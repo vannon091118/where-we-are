@@ -246,6 +246,9 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             world->tick += 1;
             world->rng_counter += 1;
             world_step_citizens(world);
+            /* Geschosse nach den Bürgern, vor der Tagesregel: feste Reihenfolge,
+               damit derselbe Tick immer dieselbe Trefferlage ergibt. */
+            world_step_projectiles(world);
             if (world->ticks_per_day > 0 && world->tick % world->ticks_per_day == 0) {
                 world_step_day(world);
             }
@@ -320,6 +323,17 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             return SIMCORE_ERR_INVALID_ARG;
         }
         return simcore_assign_recipe(world, (uint32_t)command->arg1, (uint32_t)command->arg2);
+
+    case SIMCORE_CMD_FIRE:
+        /* Erlaubt mitten im Spiel: der Bogen schießt, sobald es beide Stätten
+           gibt. arg3 ist die Geschwindigkeit in Festkomma, 0 heißt Vorgabe. */
+        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX
+            || command->arg2 <= 0 || command->arg2 > UINT32_MAX
+            || command->arg3 < 0) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return world_fire_projectile(world, (uint32_t)command->arg1,
+                                     (uint32_t)command->arg2, command->arg3);
 
     case SIMCORE_CMD_CLAIM_REGION:
         if (command->arg1 <= 0 || command->arg1 > SIMCORE_MAX_REGIONS) {

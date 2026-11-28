@@ -13,7 +13,8 @@ simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_siz
         return ready;
     }
 
-    *out_size = serialized_size(world->site_count, world->citizen_count, world->room_count);
+    /* Der Geschossblock kommt nur dazu, wenn je geschossen wurde. */
+    *out_size = serialized_size_world(world);
     return SIMCORE_OK;
 }
 
@@ -27,8 +28,7 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
         return ready;
     }
 
-    size_t required_size = serialized_size(world->site_count, world->citizen_count,
-                                           world->room_count);
+    size_t required_size = serialized_size_world(world);
     if (buffer_size < required_size) {
         return SIMCORE_ERR_INVALID_ARG;
     }
@@ -79,8 +79,27 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     size_t expected_size = serialized_size_version(version, site_count, citizen_count, room_count);
     if (site_count > SIMCORE_MAX_SITES || citizen_count > SIMCORE_MAX_CITIZENS
         || room_count > SIMCORE_MAX_ROOMS
-        || buffer_size != expected_size
         || tick < 0) {
+        return SIMCORE_ERR_SAVE_CORRUPT;
+    }
+    /* Der Geschossblock ist optional und steht hinter dem Weltblock; fehlt er,
+       ist es ein Save von vor den Geschossen und damit weiter gültig. */
+    /* Lage im Puffer: Weltblock, optionaler Geschossblock, zuletzt 8 Byte
+       Prüfsumme. Die Prüfsumme steht also hinter dem Geschossblock. */
+    size_t world_size = expected_size - 8;
+    int has_projectiles = 0;
+    if (buffer_size > expected_size) {
+        if (buffer_size < expected_size + (size_t)PROJECTILE_BLOCK_HEAD) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+        uint32_t projectile_count = read_u32_le(buffer + world_size);
+        if (projectile_count > SIMCORE_MAX_PROJECTILES) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+        expected_size += projectile_block_size(projectile_count);
+        has_projectiles = 1;
+    }
+    if (buffer_size != expected_size) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 
@@ -276,6 +295,14 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     }
     world->home_region = home_region;
     world->claim_count = claim_count;
+    if (has_projectiles) {
+        /* Der Block liegt hinter dem Weltblock und ist bereits größen­geprüft. */
+        simcore_result_t shot_ready = load_projectiles(
+            world, buffer + world_size, (expected_size - 8) - world_size);
+        if (shot_ready != SIMCORE_OK) {
+            return shot_ready;
+        }
+    }
     world->initialized = 1;
     return SIMCORE_OK;
 }

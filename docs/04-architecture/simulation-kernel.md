@@ -91,6 +91,16 @@ Die Karte liegt in `preview/lib/world-look.js` und rechnet nur aus dem Seed: Hö
 
 Individualisierung passiert in der Phase der Ursache, ausgeführt vom Owner Population in seiner nächsten Schreibscheibe: noch in INTAKE, wenn der Befehl dort liegt, sonst als Command, der Population im nächsten INTAKE erreicht, falls die Ursache nach NEEDS liegt. Population schreibt den Moduswechsel selbst. Andere schicken nur den Command.
 
+## Geschosse
+
+Ein Pfeil ist Weltzustand, nicht Anzeige. `SIMCORE_CMD_FIRE` (im Spiel `fire <Schütze> <Ziel> [Tempo]`) legt ein Geschoss an: Ausgangsstätte, Zielstätte, Position, Richtung je Tick, Steiggeschwindigkeit und Flugdauer. Danach gehört es dem Tick: `world_step_projectiles` bewegt jedes Geschoss nach den Bürgern und vor der Tagesregel, prüft zuerst den Boden und dann die Ankunft und nimmt es aus der Welt, sobald es angekommen ist — als Treffer, als Aufschlag oder als Fehlschlag.
+
+Gerechnet wird ausschließlich in Festkomma-Kacheln (`simcore_fixed_t`, 1e6 je Kachel): waagerecht gleichmäßig mit `PROJECTILE_SPEED`, senkrecht mit der Schwerkraft `PROJECTILE_GRAVITY` je Tick. Die Steiggeschwindigkeit wird beim Abschuss aus der Ballistik gelöst (`h0 + n*v - g*n*(n-1)/2 = Zielhöhe`), die Entfernung über eine ganzzahlige Wurzel. Mehr als `PROJECTILE_LIFT_MAX` hebt der Bogen nicht; dann fliegt der Pfeil zu flach und kommt vor dem Ziel herunter. Die Reichweite ist damit keine zweite Regel, sondern folgt aus Tempo, Schwerkraft und Bogenkraft.
+
+Ein Schuss ändert den Hash. Welten ohne Schuss bleiben unverändert: der Geschossblock (Zahl der Geschosse, Bilanz, zuletzt getroffene Stätte, je Geschoss 40 Byte) steht optional hinter dem Weltblock und fehlt, solange nie geschossen wurde. Save-Version bleibt 8; ein Save ohne Block lädt wie bisher, ein Save mit Block wird größen­geprüft und danach geladen. Abgeleitet ist nichts davon — Position und Flug gehören zum Zustand, sonst wäre ein Schuss nicht reproduzierbar.
+
+Höchstens `SIMCORE_MAX_PROJECTILES` (acht) Geschosse gleichzeitig; das nächste wird mit `SIMCORE_ERR_PROJECTILE_LIMIT` abgewiesen, ohne den Zustand anzufassen. Die Anzeige liest Position und Höhe über `simcore_get_projectile` und zeichnet daraus die Bahn.
+
 ## Hash
 
 SHA-256 über die kanonische Bytefolge, Abschnitte in fester Ordnung: Welt, Personen nach Id, Kohorten nach Schlüssel, Haushalte, Lots, Konten, Transporte, Wissen, offene Commands, Gesetze. Ganze Zahlen little-endian int64. Keine Gleitkommazahl. Kamera, FPS und Wanduhr fehlen.

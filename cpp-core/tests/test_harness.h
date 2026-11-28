@@ -32,6 +32,7 @@ void run_select_tests(void);
 void run_recipe_tests(void);
 void run_store_tests(void);
 void run_perf_tests(void);
+void run_projectile_tests(void);
 
 
 #define CHECK(name, expression) do { \

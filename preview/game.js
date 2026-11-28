@@ -12,6 +12,7 @@ import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
 import { roomSignature } from "./lib/rooms.js";
 import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
 import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
+import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 
 window.game = game;
@@ -29,7 +30,7 @@ function loadCommands() {
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
     return list.filter((item) => typeof item === "string"
-      && /^(tick|transfer|consume|add|create|yield|claim|build)\s+[-0-9\s]+$/.test(item));
+      && /^(tick|transfer|consume|add|create|yield|claim|build|fire)\s+[-0-9\s]+$/.test(item));
   } catch (error) {
     return [];
   }
@@ -145,6 +146,7 @@ async function refresh(announce) {
     const state = await post("/api/game", { seed: game.seed, commands: game.commands });
     applyState(state, announce);
     renderWork();
+    renderShot();
     renderSelection();
     saveCommands();
     return true;
@@ -356,6 +358,7 @@ function setMode(mode) {
   updateWorldPanel();
   setBuildVisible(mode);
   setWorkVisible(mode);
+  setShotVisible(mode);
   renderSelection();
   el("hint").hidden = game.mode === "map";
 }
@@ -447,6 +450,8 @@ async function boot() {
   setBuildVisible(game.mode);
   mountWork({ refresh, say });
   setWorkVisible(game.mode);
+  mountShot({ refresh, say });
+  setShotVisible(game.mode);
   await refresh();
   setZoom(1);
   centerCamera();
@@ -470,6 +475,7 @@ game.roomInfo = () => ({
   rooms: (game.state && game.state.rooms) || [],
 });
 game.mapInfo = () => ({ mode: game.mode, bounds: mapBounds(), regions: regions().length });
+game.shotInfo = shotInfo;   /* Prüfhaken für den Bogen */
 
 let last = performance.now();
 function loop(now) {

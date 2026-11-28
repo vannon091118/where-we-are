@@ -48,7 +48,9 @@ typedef enum {
     SIMCORE_ERR_RECIPE_LIMIT = -22,
     /* Genau ein Lager: ein zweites Vorratszelt wird abgewiesen, statt still
        unerreichbar neben dem ersten zu stehen. */
-    SIMCORE_ERR_STORE_EXISTS = -23
+    SIMCORE_ERR_STORE_EXISTS = -23,
+    /* Es fliegen schon so viele Geschosse, wie die Welt gleichzeitig trägt. */
+    SIMCORE_ERR_PROJECTILE_LIMIT = -24
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -73,7 +75,11 @@ typedef enum {
     SIMCORE_CMD_SELECT = 14,
     /* Person an ein Rezept binden: Stätte plus Werkzeug erzeugt das Ergebnis
        statt einer Rohstoffladung. 0 nimmt das Rezept wieder weg. */
-    SIMCORE_CMD_ASSIGN_RECIPE = 15
+    SIMCORE_CMD_ASSIGN_RECIPE = 15,
+    /* Pfeil abschießen: arg1 ist die Stätte des Schützen, arg2 das Ziel,
+       arg3 die waagerechte Geschwindigkeit in Festkomma (0 heißt Vorgabe).
+       Das Geschoss lebt danach im Weltzustand und fliegt über Ticks. */
+    SIMCORE_CMD_FIRE = 16
 } simcore_command_t;
 
 /* Raumarten der Siedlung. Maße und Kosten setzt der Kern durch; die Anzeige
@@ -339,11 +345,16 @@ simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_rec
 simcore_result_t simcore_assign_recipe(simcore_world_t *world, uint32_t citizen_id,
                                        uint32_t recipe_id);
 /* Auswahl für die Anzeige: dieselbe Kennung, die Touch und Maus schicken. */
+
 simcore_result_t simcore_select_citizen(simcore_world_t *world, uint32_t citizen_id);
 simcore_result_t simcore_get_selected_citizen(const simcore_world_t *world, uint32_t *out_id);
 simcore_fixed_t simcore_fixed_from_int(int64_t value);
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b);
 int64_t simcore_fixed_to_int(simcore_fixed_t value);
+
+/* Geschosse: eigener Kopf, damit dieser Kopf lesbar bleibt. */
+#include "simcore_projectile.h"
+
 #ifdef __cplusplus
 }
 #endif

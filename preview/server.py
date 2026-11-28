@@ -16,6 +16,10 @@ from pathlib import Path
 
 from atlas import load_atlas
 from recipes import build_recipes
+from seed import seed_script
+from server_config import (
+    SITES, RESOURCES, SITE_RULES, ROOM_RULES, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, DAYS, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
+)
 from checks import edge_cases
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,63 +27,8 @@ CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
 COMMAND_RE = re.compile(
-    r"^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe)\s+[-0-9\s]+$"
+    r"^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire)\s+[-0-9\s]+$"
 )
-
-
-def load_json(rel: str) -> dict:
-    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
-
-
-SITES = load_json("content/site-instances.json")["instances"]
-RESOURCES = load_json("content/resources.json")["items"]
-SITE_RULES = load_json("content/sites.json")["siteRules"]
-ROOM_RULES = load_json("content/rooms.json")["roomRules"]
-ROOM_NAMES = {rule["numericId"]: rule["id"] for rule in ROOM_RULES}
-KERNEL = load_json("content/kernel.json")
-START = load_json("content/start-state.json")
-
-RESOURCE_IDS = {item["id"]: item["numericId"] for item in RESOURCES}
-RESOURCE_NAMES = [item["id"] for item in RESOURCES]
-RESOURCE_DISPLAY = {item["id"]: item["display"] for item in RESOURCES}
-SITE_IDS = {item["id"]: item["numericId"] for item in SITE_RULES}
-SITE_NAMES = {rule["numericId"]: rule["id"] for rule in SITE_RULES}
-TICKS_PER_DAY = int(KERNEL["ticksPerDay"])
-NEEDS = KERNEL["citizenNeeds"]
-FOOD_PER_DAY = int(KERNEL["settlementFoodPerDayMilli"])
-FOOD_RESOURCE = RESOURCE_IDS[KERNEL["foodResource"]]
-PEOPLE = int(START["adults"]) + int(START["children"])
-DAYS = 10
-# Sammelstätten, an denen Arbeit am Ort möglich ist; die Namen sind Anzeige.
-WORK_TYPES = {"tree": "Wald", "bush": "Staude", "stone_scatter": "Stein",
-              "ore_node": "Erz", "coal_node": "Kohle"}
-def work_site(item: dict) -> dict:
-    """Eine Sammelstätte mit dem, was sie hergibt. Der Name ist Anzeige, die
-    Zahl kommt aus dem Kern."""
-    rule = next((entry for entry in SITE_RULES if entry["id"] == item["type"]), {})
-    resource = next(iter(rule.get("dailyYield") or {}), None) or \
-        next(iter(item.get("stockpile") or {}), None)
-    return {
-        "id": item["id"],
-        "type": item["type"],
-        "display": WORK_TYPES[item["type"]],
-        "resource": resource,
-        "resourceDisplay": RESOURCE_DISPLAY.get(resource, resource),
-    }
-
-
-WORK_SITES = [work_site(item) for item in SITES if item["type"] in WORK_TYPES]
-SITE_TYPE_IDS = {rule["id"]: rule["numericId"] for rule in SITE_RULES}
-RECIPES = build_recipes(
-    work_types=WORK_TYPES,
-    site_type_ids=SITE_TYPE_IDS,
-    resource_ids=RESOURCE_IDS,
-    resource_display=RESOURCE_DISPLAY,
-)
-RECIPE_BY_CONTENT = {recipe["contentId"]: recipe for recipe in RECIPES}
-FIRE_ID = next(item["id"] for item in SITES if item["type"] == "firepit")
-STORE_ID = next(item["id"] for item in SITES if item["type"] == "store_tent")
-BUSH_ID = next(item["id"] for item in SITES if item["type"] == "bush")
 
 
 def load_assets() -> dict:
@@ -100,45 +49,6 @@ def ensure_binary() -> str | None:
     if result.returncode != 0:
         return (result.stderr or result.stdout).strip()[-600:]
     return None
-
-
-def seed_script(seed: int) -> list[str]:
-    lines = [
-        f"init {seed} 10 {TICKS_PER_DAY} {FOOD_PER_DAY} {FOOD_RESOURCE} "
-        f"{int(NEEDS['rationMilliPerPerson'])} {int(NEEDS['hungerPerDay'])} "
-        f"{int(NEEDS['restPerDay'])} {int(NEEDS['eatAtHunger'])} {int(NEEDS['restAtRest'])}"
-    ]
-    # Rezepte vor den Stätten: der Kern prüft beim Zuweisen, ob der Ort passt.
-    for recipe in RECIPES:
-        lines.append(
-            "recipe {id} {site} {tool} {input} {input_amount} {output} {output_amount}".format(
-                id=recipe["id"], site=recipe["siteTypeId"], tool=recipe["tool"],
-                input=recipe["input"], input_amount=recipe["inputAmount"],
-                output=recipe["output"], output_amount=recipe["outputAmount"],
-            )
-        )
-    yields = {rule["id"]: rule for rule in SITE_RULES}
-    for site in SITES:
-        lines.append(
-            "create {id} {type} {x} {y}".format(
-                id=site["id"], type=SITE_IDS[site["type"]], x=site["x"], y=site["y"],
-            )
-        )
-        for resource_id, amount in sorted(site.get("stockpile", {}).items()):
-            lines.append(f"add {site['id']} {RESOURCE_IDS[resource_id]} {amount}")
-        rule = yields.get(site["type"], {})
-        for resource_id, amount in sorted(rule.get("dailyYield", {}).items()):
-            cap = rule.get("stockCap", {}).get(resource_id, amount)
-            lines.append(f"yield {site['id']} {RESOURCE_IDS[resource_id]} {amount} {cap}")
-    # Feste Verteilung, keine Zufallszahl: dieselbe Id beginnt immer im selben
-    # Zustand, damit Hash und Replay über Läufe gleich bleiben. Die letzte Person
-    # startet müde, damit Ruhe im Bild zu sehen ist.
-    count = int(NEEDS["modeledCitizens"])
-    for index in range(count):
-        hunger = 120 + (index * 37) % 560
-        rest = 250 if index == count - 1 else 900 - (index * 29) % 620
-        lines.append(f"citizen {index + 1} {hunger} {rest}")
-    return lines
 
 
 def run_script(lines: list[str]) -> tuple[list[dict], str | None]:
@@ -228,6 +138,20 @@ def replay(seed: int, commands: list[str]) -> dict:
         "sites": sites,
         "rooms": rooms,
         "citizens": raw_state.get("citizens", []),
+        # Geschosse: der Kern rechnet in Festkomma-Kacheln, das Bild in Kacheln.
+        "shots": [
+            {
+                "id": shot["id"],
+                "target": shot["target"],
+                "x": shot["x"] / 1000000,
+                "y": shot["y"] / 1000000,
+                "height": shot["height"] / 1000000,
+                "ticks": shot["ticks"],
+                "flight": shot["flight"],
+            }
+            for shot in raw_state.get("shots", [])
+        ],
+        "shot": raw_state.get("shot", {}),
         "world": raw_state.get("world", {}),
         "needs": {
             "eatAtHunger": int(NEEDS["eatAtHunger"]),
@@ -254,6 +178,9 @@ def describe(command: str, status: int | None) -> dict:
     if kind == "work" and len(parts) == 3:
         answer["person"] = int(parts[1])
         answer["site"] = int(parts[2])
+    if kind == "fire" and len(parts) >= 3:
+        answer["from"] = int(parts[1])
+        answer["target"] = int(parts[2])
     if kind == "craft" and len(parts) == 3:
         answer["person"] = int(parts[1])
         answer["recipe"] = int(parts[2])

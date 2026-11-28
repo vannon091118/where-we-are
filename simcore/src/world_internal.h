@@ -30,6 +30,40 @@
 /* Eine Ladung je abgeschlossenem Zyklus, in Milli-Einheiten wie die Lots. */
 #define CITIZEN_WORK_YIELD 1000
 
+/* Geschosse: Festkomma-Kacheln, der Tick rechnet ganzzahlig.
+   PROJECTILE_SPEED ist die waagerechte Geschwindigkeit je Tick, die
+   Schwerkraft zieht senkrecht nach unten. Der Abschuss zielt ballistisch auf
+   PROJECTILE_AIM_HEIGHT; mehr als PROJECTILE_LIFT_MAX kann der Bogen nicht
+   heben, dann fliegt der Pfeil zu flach und schlägt auf dem Boden auf. */
+#define SIMCORE_MAX_PROJECTILES 8u
+#define PROJECTILE_SPEED INT64_C(300000)
+#define PROJECTILE_SPEED_MAX INT64_C(900000)
+#define PROJECTILE_GRAVITY INT64_C(40000)
+#define PROJECTILE_LAUNCH_HEIGHT INT64_C(1000000)
+#define PROJECTILE_AIM_HEIGHT INT64_C(500000)
+#define PROJECTILE_HIT_RADIUS INT64_C(100000)
+#define PROJECTILE_LIFT_MAX INT64_C(600000)
+#define PROJECTILE_MAX_TICKS INT64_C(600)
+#define PROJECTILE_RESULT_HIT 1
+#define PROJECTILE_RESULT_GROUND 2
+#define PROJECTILE_RESULT_WHIFF 3
+/* Kopf des optionalen Blocks im Save plus ein Rekord je Geschoss. */
+#define PROJECTILE_BLOCK_HEAD 36u
+#define PROJECTILE_RECORD_SIZE 40u
+
+typedef struct {
+    uint32_t id;
+    uint32_t target;
+    int32_t x;
+    int32_t y;
+    int32_t height;
+    int32_t vertical;
+    int32_t dir_x;
+    int32_t dir_y;
+    int32_t ticks_left;
+    int32_t ticks;
+} simcore_projectile_t;
+
 typedef struct {
     uint32_t id;
     uint32_t type_id;
@@ -143,6 +177,19 @@ struct simcore_world {
     simcore_region_t regions[SIMCORE_MAX_REGIONS];
     simcore_history_t history[SIMCORE_HISTORY_SLOTS];
     uint32_t history_count;
+    /* Geschosse im Flug und die Bilanz der Abschüsse. Beides ist Weltzustand:
+       es wandert in den Save und in den Hash — aber nur, wenn je geschossen
+       wurde. Welten ohne Schuss speichern und hashen wie bisher. */
+    uint32_t projectile_count;
+    uint32_t projectile_serial;
+    uint32_t shots_fired;
+    uint32_t shots_hit;
+    uint32_t shots_landed;
+    uint32_t shots_missed;
+    uint32_t last_shot_target;
+    int32_t last_shot_result;
+    int32_t last_shot_ticks;
+    simcore_projectile_t projectiles[SIMCORE_MAX_PROJECTILES];
 };
 
 /* Serialization helpers */
@@ -187,5 +234,17 @@ simcore_site_t *settlement_store(simcore_world_t *world);
 void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen);
 /* Bedürfnisse je Tick: Anstieg, Handlungswahl, Mahlzeit aus dem Lager, Ruhe. */
 void world_step_citizens(simcore_world_t *world);
+
+/* Geschosse: Abschuss, Flug je Tick, Bilanz. Alles ganzzahlig. */
+simcore_result_t world_fire_projectile(simcore_world_t *world, uint32_t from_site,
+                                       uint32_t target_site, int64_t speed);
+void world_step_projectiles(simcore_world_t *world);
+/* Der Geschossblock im Save ist optional: er fehlt, solange nie geschossen
+   wurde, damit alte Hashes und alte Saves gleich bleiben. */
+int world_has_projectile_history(const simcore_world_t *world);
+size_t projectile_block_size(uint32_t projectile_count);
+void serialize_projectiles(const simcore_world_t *world, uint8_t *out);
+simcore_result_t load_projectiles(simcore_world_t *world, const uint8_t *in, size_t size);
+size_t serialized_size_world(const simcore_world_t *world);
 
 #endif /* WORLD_INTERNAL_H */
