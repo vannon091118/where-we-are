@@ -1,6 +1,6 @@
 {
   "placeholders": {
-    "speed": "int, one of 0, 1, 3, 10",
+    "speed": "int, one of 0, 1, 3",
     "name": "string, person display name",
     "discovery": "string, discovery display",
     "amount": "int",

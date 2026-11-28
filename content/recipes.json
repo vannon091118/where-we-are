@@ -221,7 +221,8 @@
       ],
       "tool": "stone_axe",
       "site": "tree",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
     },
     {
       "id": "charcoal",
@@ -243,7 +244,8 @@
       ],
       "tool": null,
       "site": "firepit",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
     },
     {
       "id": "mine_ore",
@@ -428,7 +430,8 @@
       ],
       "tool": null,
       "site": "forge",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
     },
     {
       "id": "wheel",

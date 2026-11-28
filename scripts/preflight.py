@@ -306,6 +306,24 @@ def main() -> int:
     check_content_contracts(root, files, contents, blocking)
     check_decision_register(contents, blocking)
 
+    # Build & Test-Check (F-12): Preflight soll nicht nur Dokumente prüfen,
+    # sondern auch den C++-Build und die Tests ausführen.
+    try:
+        build_result = subprocess.run(
+            ["make", "-C", str(root / "cpp-core"), "test"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if build_result.returncode != 0:
+            blocking.append(f"make test fehlgeschlagen: {build_result.stderr.strip() or build_result.stdout.strip()}")
+        else:
+            # Extrahiere Testergebnis-Zeile für Bericht
+            for line in build_result.stdout.splitlines():
+                if "Ergebnis:" in line or "Tests bestanden" in line:
+                    warnings.append(f"Build-Test: {line.strip()}")
+                    break
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        blocking.append(f"Build-Test nicht ausführbar: {exc}")
+
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
 

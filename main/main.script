@@ -6,6 +6,7 @@ local WORLD_SEED = 20261128
 local CMD_CREATE_SITE = 5
 local CMD_ADD_LOT = 6
 local CMD_TRANSFER_LOT = 7
+local CMD_CONSUME_LOT = 8
 local STORE_SITE_ID = 1
 local CLEAR_GROUND_SITE_ID = 7
 

@@ -129,26 +129,63 @@ static int GetHash(lua_State* L) {
     return 2;
 }
 
-static int Create(lua_State* L) {
-    simcore_world_t** handle=(simcore_world_t**)lua_newuserdata(L,sizeof(*handle));
-    *handle=0;
-    simcore_result_t result=simcore_create(handle);
-    if(result!=SIMCORE_OK){lua_pushinteger(L,(lua_Integer)result);lua_pushnil(L);return 2;}
-    luaL_getmetatable(L,WORLD_METATABLE);
-    lua_setmetatable(L,-2);
-    lua_pushinteger(L,SIMCORE_OK);
-    lua_insert(L,-2);
+static int GetSiteInfo(lua_State* L) {
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
+    lua_Integer raw_site = luaL_checkinteger(L, 2);
+    uint32_t out_type = 0; int32_t out_x = 0; int32_t out_y = 0;
+    simcore_result_t r = simcore_get_site_info(*world, (uint32_t)raw_site, &out_type, &out_x, &out_y);
+    lua_pushinteger(L, (int)r);
+    if (r == SIMCORE_OK) {
+        lua_pushinteger(L, (lua_Integer)out_type);
+        lua_pushinteger(L, out_x);
+        lua_pushinteger(L, out_y);
+        return 4;
+    }
+    lua_pushnil(L); lua_pushnil(L); lua_pushnil(L);
+    return 4;
+}
+
+static int Save(lua_State* L) {
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
+    size_t needed = 0;
+    simcore_result_t r = simcore_save_size(*world, &needed);
+    if (r != SIMCORE_OK) { lua_pushinteger(L, (int)r); lua_pushnil(L); return 2; }
+    uint8_t* buffer = (uint8_t*)lua_newuserdata(L, needed);
+    r = simcore_save(*world, buffer, needed);
+    lua_pushinteger(L, (int)r);
+    if (r == SIMCORE_OK) {
+        lua_pushlstring(L, (const char*)buffer, needed);
+        return 2;
+    }
+    lua_pushnil(L);
     return 2;
 }
 
-static int Destroy(lua_State* L) {
-    simcore_world_t** handle = CheckWorld(L);
-    if (!handle || !*handle) {
-        lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED);
-        lua_pushnil(L);
+static int Load(lua_State* L) {
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
+    size_t len = 0;
+    const char* data = luaL_checklstring(L, 2, &len);
+    simcore_result_t r = simcore_load(*world, (const uint8_t*)data, len);
+    lua_pushinteger(L, (int)r);
+    lua_pushnil(L);
+    return 2;
+}
+
+static int Sha256(lua_State* L) {
+    size_t len = 0;
+    const char* data = luaL_checklstring(L, 1, &len);
+    uint8_t hash[32];
+    simcore_result_t r = simcore_sha256((const uint8_t*)data, len, hash);
+    lua_pushinteger(L, (int)r);
+    if (r == SIMCORE_OK) {
+        lua_pushlstring(L, (const char*)hash, 32);
         return 2;
     }
-    return DestroyHandle(L);
+    lua_pushnil(L);
+    return 2;
 }
 
 static const luaL_reg ExtensionMethods[] = {
@@ -161,7 +198,11 @@ static const luaL_reg ExtensionMethods[] = {
     {"get_resource", GetResource},
     {"get_site_resource", GetSiteResource},
     {"get_site_count", GetSiteCount},
+    {"get_site_info", GetSiteInfo},
     {"get_hash", GetHash},
+    {"save", Save},
+    {"load", Load},
+    {"sha256", Sha256},
     {0, 0}
 };
 
@@ -171,7 +212,7 @@ static void LuaInit(lua_State* L) {
     lua_pushcfunction(L, DestroyHandle);
     lua_setfield(L, -2, "__gc");
     lua_pop(L, 1);
-    luaL_newlib(L, ExtensionMethods);
+    luaL_register(L, "simcore", ExtensionMethods);
     lua_pop(L, 1);
     assert(top == lua_gettop(L));
 }
