@@ -2,6 +2,7 @@
    Liest nur den Zustand, den der Kern liefert. */
 import { game, el, TILE, VIEW, ZOOM } from "./state.js";
 import { CELL } from "./world-look.js";
+import { figureId } from "./figures.js";
 
 /* ---------- Atlas zu Bildern ---------- */
 export function decode(drawing, palette) {
@@ -49,13 +50,16 @@ export function paint(ctx, id, x, y, elapsed, scale = TILE / CELL, bottom = true
   ctx.drawImage(frame.canvas, px, py, w, h);
 }
 
-/* Kamera so schieben, dass keine Figur oben aus dem Bild läuft. */
+/* Kamera führt weich zur Handlung: beim Tragen zum Träger, sonst zur Mitte
+   aller Figuren. Senkrecht bleibt jede Figur im Bild, waagerecht zieht die
+   Kamera nach, damit niemand aus der Sicht läuft. */
 export function frameActors() {
   if (!game.world || !game.actors.size) return;
   const cam = game.camera;
+  const list = [...game.actors.values()];
   let head = Infinity;
   let foot = -Infinity;
-  for (const actor of game.actors.values()) {
+  for (const actor of list) {
     head = Math.min(head, actor.y - 52);
     foot = Math.max(foot, actor.y + 8);
   }
@@ -63,13 +67,22 @@ export function frameActors() {
   if (foot > cam.y + VIEW.h) {
     cam.y = Math.max(0, Math.min(game.world.rows * TILE - VIEW.h, foot - VIEW.h));
   }
+
+  const hero = list.find((actor) => actor.carrying) || null;
+  const middle = hero
+    ? hero.x
+    : list.reduce((sum, actor) => sum + actor.x, 0) / list.length;
+  const target = Math.max(0, Math.min(game.world.cols * TILE - VIEW.w, middle - VIEW.w / 2));
+  if (Math.abs(target - cam.x) > 1) cam.x += (target - cam.x) * 0.08;
 }
 
-export function spriteName(actor, now) {
-  if (actor.action === 2) return "human-worker-eat";
-  if (actor.action === 4) return "human-worker-rest";
-  if (now < actor.carryUntil) return "human-worker-carry";
-  return actor.moving ? "human-worker-walk" : "human-worker-idle";
+/* Handlung und Blickrichtung bestimmen das Bild. Essen und Ruhen laufen
+   weiter, Gehen nur solange die Beine in Bewegung sind. */
+export function actorAction(actor, now) {
+  if (actor.action === 2) return "eat";
+  if (actor.action === 4) return "rest";
+  if (actor.carrying || now < actor.carryUntil) return "carry";
+  return actor.moving ? "walk" : "idle";
 }
 
 /* ---------- Szene ---------- */
@@ -133,10 +146,13 @@ export function draw() {
   }
 
   for (const actor of game.actors.values()) {
-    const sprite = game.images.get(spriteName(actor, now));
+    const action = actorAction(actor, now);
+    const sprite = game.images.get(figureId(action, actor.face || "down"));
     if (!sprite) continue;
     const scale = TILE / CELL;
-    ctx.drawImage(frameOf(sprite, now + actor.id * 137).canvas,
+    const still = action === "eat" || action === "rest";
+    const elapsed = still ? now : actor.anim || 0;
+    ctx.drawImage(frameOf(sprite, elapsed).canvas,
       Math.round(actor.x - cam.x - sprite.anchor.x * scale), Math.round(actor.y - cam.y - sprite.anchor.y * scale),
       sprite.width * scale, sprite.height * scale);
   }

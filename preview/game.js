@@ -4,6 +4,8 @@ import { game, el, TILE, VIEW, SITE_DRAWING, SPAN, SOLID, LAYOUT } from "./lib/s
 import { decode, frameOf, paint, draw, frameActors } from "./lib/scene.js";
 import { generateLook, CELL } from "./lib/world-look.js";
 import { findPath, nearestOpen } from "./lib/pathing.js";
+import { figureSet } from "./lib/figures.js";
+import { syncActors, stepActors } from "./lib/actors.js";
 
 window.game = game;
 
@@ -109,86 +111,6 @@ function siteAt(worldX, worldY) {
     }
   }
   return null;
-}
-
-/* ---------- Bürger: Weg aus der Karte, Handlung aus dem Kern ---------- */
-function spotsAround(entry, limit = 10) {
-  const free = [];
-  for (let r = 1; r <= 4 && free.length < limit; r++) {
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const x = entry.col + dx;
-        const y = entry.row + dy;
-        if (x < 0 || y < 0 || x >= game.world.cols || y >= game.world.rows) continue;
-        if (game.world.blocked[y][x]) continue;
-        if (free.some((cell) => cell.x === x && cell.y === y)) continue;
-        free.push({ x, y, d: dx * dx + dy * dy });
-      }
-    }
-  }
-  return free.sort((a, b) => a.d - b.d);
-}
-
-function targetCell(citizen, index) {
-  const world = game.world;
-  const fire = world.sites.find((entry) => entry.site.type === "firepit");
-  const store = world.sites.find((entry) => entry.site.type === "store_tent");
-  const atFire = citizen.action === 1 || citizen.action === 2 || citizen.action === 3 || citizen.action === 4;
-  const base = atFire && fire ? fire : store;
-  if (!base) return { x: 1, y: 1 };
-  const spots = spotsAround(base, 12);
-  if (!spots.length) return { x: base.col, y: base.row + 2 };
-  return spots[index % spots.length];
-}
-
-function syncActors(state) {
-  const seen = new Set();
-  (state.citizens || []).forEach((citizen, index) => {
-    seen.add(citizen.id);
-    let actor = game.actors.get(citizen.id);
-    const home = nearestOpen(game.world.blocked, ...Object.values(targetCell({ action: 0 }, index)));
-    if (!actor) {
-      actor = {
-        id: citizen.id, index, x: (home.x + 0.5) * TILE, y: (home.y + 0.5) * TILE,
-        path: [], moving: false, carryUntil: 0, action: 0, goal: null,
-      };
-      game.actors.set(citizen.id, actor);
-    }
-    actor.action = citizen.action;
-    actor.hunger = citizen.hunger;
-    actor.rest = citizen.rest;
-    const goal = targetCell(citizen, index);
-    const goalKey = `${goal.x}:${goal.y}`;
-    if (goalKey !== actor.goal) {
-      actor.goal = goalKey;
-      const from = { x: Math.floor(actor.x / TILE), y: Math.floor(actor.y / TILE) };
-      actor.path = findPath(game.world.blocked, from, goal);
-      if (actor.path.length && actor.path[0].x === from.x && actor.path[0].y === from.y) actor.path.shift();
-    }
-  });
-  for (const id of [...game.actors.keys()]) if (!seen.has(id)) game.actors.delete(id);
-}
-
-function stepActors(dt) {
-  for (const actor of game.actors.values()) {
-    const next = actor.path[0];
-    if (!next) { actor.moving = false; continue; }
-    const tx = (next.x + 0.5) * TILE;
-    const ty = (next.y + 0.5) * TILE;
-    const dx = tx - actor.x;
-    const dy = ty - actor.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance < 2) {
-      actor.path.shift();
-      actor.moving = actor.path.length > 0;
-      continue;
-    }
-    const step = Math.min(distance, SPEED * dt);
-    actor.x += (dx / distance) * step;
-    actor.y += (dy / distance) * step;
-    actor.moving = true;
-  }
 }
 
 /* ---------- Austausch mit dem Server ---------- */
@@ -312,7 +234,28 @@ async function harvest() {
   if (available <= 0) { say("An der Staude hängt gerade nichts.", "warn"); return; }
   game.commands.push(`transfer ${bushSite.id} ${storeSite.id} ${game.meta.foodId} ${available}`);
   const carrier = [...game.actors.values()][0];
-  if (carrier) carrier.carryUntil = performance.now() + 1600;
+  if (carrier) {
+    carrier.carryUntil = performance.now() + 1600;
+    const bushEntry = game.world.sites.find((entry) => entry.site.type === "bush");
+    const storeEntry = game.world.sites.find((entry) => entry.site.type === "store_tent");
+    const blocked = game.world.blocked;
+    const there = bushEntry && nearestOpen(blocked, bushEntry.col + 2, bushEntry.row + 1);
+    const back = storeEntry && nearestOpen(blocked, storeEntry.col + 3, storeEntry.row + 3);
+    if (there && back) {
+      const from = { x: Math.floor(carrier.x / TILE), y: Math.floor(carrier.y / TILE) };
+      const out = findPath(blocked, from, there);
+      const home = findPath(blocked, there, back);
+      const legs = [...out.slice(1), ...home.slice(1)];
+      if (legs.length > 0) {
+        carrier.path = legs;
+        carrier.stepIndex = 0;
+        /* Am Strauch nimmt er die Last auf; steht er schon dort, sofort. */
+        carrier.carryAt = out.length > 1 ? out.length : 1;
+        carrier.carrying = out.length <= 1;
+        carrier.holdGoal = performance.now() + 14000;
+      }
+    }
+  }
   /* Buchen, sobald die Leitung frei ist: ein laufender Tick darf den Transfer
      nicht als Fehler erscheinen lassen. */
   let booked = false;
@@ -372,11 +315,13 @@ async function boot() {
   game.atlas = atlas;
   for (const drawing of assets.drawings) game.images.set(drawing.id, decode(drawing, assets.palette));
   for (const drawing of atlas.drawings) game.images.set(drawing.id, decode(drawing, atlas.palette));
+  for (const drawing of figureSet()) game.images.set(drawing.id, decode(drawing, assets.palette));
   await refresh();
   loadCheckLine();
 }
 
 game.harvest = harvest;
+game.stepActors = stepActors;
 game.draw = draw;  /* Prüfhaken für den Durchklick */
 game.siteAt = siteAt;
 
@@ -384,6 +329,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  game.frames = (game.frames || 0) + 1;
   stepActors(dt);
   frameActors();
   draw();

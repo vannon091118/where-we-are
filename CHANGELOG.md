@@ -2,6 +2,15 @@
 
 - D-67 entschieden: Spieltexte nennen die Welt statt der Technik, Aktionen laufen am Weltobjekt, Listen und Menüs sind außerhalb der Statistiken verboten. Die Oberfläche trägt Beeren per Tipp auf die Staude und meldet eine Zeile statt eines Logs.
 
+## Richtungen und Gehzyklus, 28.11.2026 (Zyklus 9)
+
+- `preview/lib/figures.js` zeichnet die Bürger prozedural in vier Blickrichtungen (unten, oben, links, rechts): Kopf, Rumpf, Arme und Beine als Pixelreihen, rechts gespiegelt aus dem Profil. Keine Binärdatei, keine Handpflege.
+- Gehzyklus mit vier Phasen je Richtung: Bein vor, zusammen mit einem Pixel Hub, anderes Bein vor, zusammen. Dazu Tragen, Essen und Ruhen in jeder Richtung (`human-worker-<handlung>-<richtung>`).
+- Der Bürger dreht sich in Laufrichtung (stärkere Achse gewinnt, Diagonalen fallen darauf); die Beine laufen nur, solange er unterwegs ist, am Ziel steht der Körper still.
+- Posten kommen aus der Kernhandlung: Arbeit führt zur Staude, Hunger und Erholung zum Feuer. Die Kamera zieht waagerecht nach und führt beim Ernte-Transfer zum Träger.
+- Ernte: Der Träger läuft zur Staude und mit der Last (Korb) zurück zum Lager; das Tragebild gilt auf dem Rückweg.
+- Belegt im laufenden Preview: `artifacts/buerger-richtungen.png` (zwei Geher, verschiedene Richtungen und Phasen), `artifacts/buerger-tragen-nah.png` (Last in Laufrichtung), `artifacts/buerger-lauf.png`.
+
 ## Atlas und Kachelwelt, 28.11.2026 (Zyklus 8)
 
 - 47 Zeichnungen aus dem temporären Repo übernommen (`assets/atlas`): Gelände, Karte, Stätten, Gebäude, eine 32×20-Region, eigene Palette, alles im vorhandenen JSON-Format.
