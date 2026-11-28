@@ -5,7 +5,7 @@
 const W = 16;
 const H = 24;
 const ANCHOR = { x: 8, y: 22 };
-const C = { dark: "1", skin: "2", hair: "3", tunic: "4", pants: "5", boot: "6", bundle: "a", basket: "6", mouth: "a" };
+const C = { dark: "1", skin: "2", hair: "3", tunic: "4", pants: "5", boot: "6", bundle: "a", basket: "6", mouth: "a", haft: "9", blade: "7" };
 
 export const DIRECTIONS = ["down", "up", "left", "right"];
 export const ACTION_IDS = {
@@ -14,6 +14,7 @@ export const ACTION_IDS = {
   carry: "human-worker-carry",
   eat: "human-worker-eat",
   rest: "human-worker-rest",
+  work: "human-worker-work",
 };
 
 /* Vier Phasen: Bein vor, zusammen, anderes Bein vor, zusammen. Bei den
@@ -157,6 +158,33 @@ function legsSitting(grid, top) {
   box(grid, 8, y0 + 2, 3, 2, C.boot);
 }
 
+/* Werkzeug: Axt mit Stiel in der Hand. `raised` holt zum Schlag aus.
+   box() nimmt Breite und Höhe, nicht die zweite Ecke. */
+function tool(grid, dir, top, raised) {
+  const hand = top + 11;
+  if (dir === "left") {
+    /* Seitenansicht: senkrechter Stiel vor der Brust, Blatt oben oder unten. */
+    if (raised) {
+      box(grid, 3, top + 2, 1, 10, C.haft);
+      box(grid, 2, top + 2, 3, 2, C.blade);
+    } else {
+      box(grid, 3, hand, 1, 10, C.haft);
+      box(grid, 2, top + 19, 3, 2, C.blade);
+    }
+    put(grid, 3, hand, C.skin);
+  } else if (dir === "down") {
+    const oben = raised ? top + 1 : top + 9;
+    box(grid, 12, oben, 1, 8, C.haft);
+    box(grid, 11, oben, 3, 2, C.blade);
+    put(grid, 12, oben + 8, C.skin);
+  } else {
+    const oben = raised ? top + 1 : top + 9;
+    box(grid, 3, oben, 1, 8, C.haft);
+    box(grid, 2, oben, 3, 2, C.blade);
+    put(grid, 3, oben + 8, C.skin);
+  }
+}
+
 /* Ein vollständiges Bild in einer Richtung. */
 function figure(dir, action, phase) {
   const grid = empty();
@@ -187,6 +215,8 @@ function figure(dir, action, phase) {
   } else {
     legsFront(grid, top, step.leg);
   }
+  /* Rechts wird gespiegelt, deshalb zeichnet rechts das Werkzeug wie links. */
+  if (action === "work") tool(grid, dir === "right" ? "left" : dir, top, phase % 2 === 0);
 
   if (dir === "right") return mirror(grid);
   return grid;
@@ -197,6 +227,7 @@ const PLAN = {
   idle: { frames: [0, 1], ms: 620 },
   walk: { frames: [0, 1, 2, 3], ms: 118 },
   carry: { frames: [0, 1, 2, 3], ms: 132 },
+  work: { frames: [0, 1], ms: 320 },
   eat: { frames: [0, 1], ms: 420 },
   rest: { frames: [0, 1], ms: 900 },
 };

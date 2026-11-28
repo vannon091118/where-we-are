@@ -1,6 +1,6 @@
 /* Szene: Atlaszeichnungen zu Pixeln, Kamera, Tag und Nacht.
    Liest nur den Zustand, den der Kern liefert. */
-import { game, el, TILE, VIEW, ZOOM } from "./state.js";
+import { game, el, TILE, VIEW } from "./state.js";
 import { CELL } from "./world-look.js";
 import { figureId } from "./figures.js";
 
@@ -74,6 +74,21 @@ export function frameActors() {
     : list.reduce((sum, actor) => sum + actor.x, 0) / list.length;
   const target = Math.max(0, Math.min(game.world.cols * TILE - VIEW.w, middle - VIEW.w / 2));
   if (Math.abs(target - cam.x) > 1) cam.x += (target - cam.x) * 0.08;
+
+  /* Lager, Feuer und Staude sind bedienbar: sie bleiben im Bild, sonst ist
+     der Ernte-Klick nicht erreichbar. */
+  const focus = game.world.sites.filter((entry) =>
+    entry.site.type === "store_tent" || entry.site.type === "firepit" || entry.site.type === "bush");
+  if (focus.length) {
+    const left = Math.min(...focus.map((entry) => entry.col * TILE));
+    const right = Math.max(...focus.map((entry) => (entry.col + entry.span[0]) * TILE));
+    const limit = Math.max(0, game.world.cols * TILE - VIEW.w);
+    if (right - left <= VIEW.w) {
+      const lo = Math.max(0, Math.min(right - VIEW.w, limit));
+      const hi = Math.max(lo, Math.min(left, limit));
+      cam.x = Math.max(lo, Math.min(hi, cam.x));
+    }
+  }
 }
 
 /* Handlung und Blickrichtung bestimmen das Bild. Essen und Ruhen laufen
@@ -82,7 +97,10 @@ export function actorAction(actor, now) {
   if (actor.action === 2) return "eat";
   if (actor.action === 4) return "rest";
   if (actor.carrying || now < actor.carryUntil) return "carry";
-  return actor.moving ? "walk" : "idle";
+  if (actor.moving) return "walk";
+  /* Arbeit (0) sieht man am Werkzeug, Untätige stehen ohne Werkzeug da. */
+  if (actor.action === 0) return "work";
+  return "idle";
 }
 
 /* ---------- Szene ---------- */
@@ -115,7 +133,7 @@ export function draw() {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.setTransform(ZOOM, 0, 0, ZOOM, 0, 0);
+  ctx.setTransform(VIEW.zoom, 0, 0, VIEW.zoom, 0, 0);
   const state = game.state;
   const progress = state ? (state.tick % game.meta.ticksPerDay) / game.meta.ticksPerDay : 0.35;
   const night = progress < 0.06 || progress > 0.94;
@@ -129,7 +147,17 @@ export function draw() {
 
   if (!game.bake) return;
   const cam = game.camera;
-  ctx.drawImage(game.bake, Math.round(cam.x), Math.round(cam.y), VIEW.w, VIEW.h, 0, 0, VIEW.w, VIEW.h);
+  const worldW = game.world.cols * TILE;
+  const worldH = game.world.rows * TILE;
+  if (worldW <= VIEW.w || worldH <= VIEW.h) {
+    /* Weiter als die Region: außen liegt offenes Land, die Region steht mittig. */
+    ctx.fillStyle = "#0f1a22";
+    ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+    ctx.drawImage(game.bake, Math.round((VIEW.w - worldW) / 2 - cam.x), Math.round((VIEW.h - worldH) / 2 - cam.y), worldW, worldH);
+  } else {
+    ctx.drawImage(game.bake, Math.round(cam.x), Math.round(cam.y), VIEW.w, VIEW.h, 0, 0, VIEW.w, VIEW.h);
+  }
+  if (game.grid) drawBuildGrid(ctx, cam);
 
   const now = performance.now();
   if (state) {
@@ -150,8 +178,8 @@ export function draw() {
     const sprite = game.images.get(figureId(action, actor.face || "down"));
     if (!sprite) continue;
     const scale = TILE / CELL;
-    const still = action === "eat" || action === "rest";
-    const elapsed = still ? now : actor.anim || 0;
+    const animated = action === "eat" || action === "rest" || action === "work";
+    const elapsed = animated ? now : actor.anim || 0;
     ctx.drawImage(frameOf(sprite, elapsed).canvas,
       Math.round(actor.x - cam.x - sprite.anchor.x * scale), Math.round(actor.y - cam.y - sprite.anchor.y * scale),
       sprite.width * scale, sprite.height * scale);
@@ -161,4 +189,34 @@ export function draw() {
     ctx.fillStyle = "rgba(10,14,24,0.2)";
     ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   }
+}
+
+/* Baufläche: Raster über jedem Feld, belegte Felder sind getönt.
+   So sieht man beim weiten Blick, wo noch gebaut werden kann. */
+function drawBuildGrid(ctx, cam) {
+  const world = game.world;
+  if (!world) return;
+  const x0 = Math.max(0, Math.floor(cam.x / TILE));
+  const y0 = Math.max(0, Math.floor(cam.y / TILE));
+  const x1 = Math.min(world.cols, Math.ceil((cam.x + VIEW.w) / TILE));
+  const y1 = Math.min(world.rows, Math.ceil((cam.y + VIEW.h) / TILE));
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      if (!world.blocked[y][x]) continue;
+      ctx.fillStyle = "rgba(196,92,64,0.30)";
+      ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+    }
+  }
+  ctx.strokeStyle = "rgba(255,248,232,0.22)";
+  ctx.lineWidth = 1 / VIEW.zoom;
+  ctx.beginPath();
+  for (let x = x0; x <= x1; x++) {
+    ctx.moveTo(x * TILE, y0 * TILE);
+    ctx.lineTo(x * TILE, y1 * TILE);
+  }
+  for (let y = y0; y <= y1; y++) {
+    ctx.moveTo(x0 * TILE, y * TILE);
+    ctx.lineTo(x1 * TILE, y * TILE);
+  }
+  ctx.stroke();
 }

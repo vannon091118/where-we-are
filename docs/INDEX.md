@@ -13,6 +13,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [design-pillars](01-vision/design-pillars.md)
 - [game-vision](01-vision/game-vision.md)
 - [visual-style-contract](01-vision/visual-style-contract.md)
+- [referenz-songs-of-syx](01-vision/referenz-songs-of-syx.md)
 - [start-slice](02-gameplay/start-slice.md)
 - [population-and-identity](02-gameplay/population-and-identity.md)
 - [work-and-production](02-gameplay/work-and-production.md)

@@ -1,0 +1,118 @@
+# Referenz: Songs of Syx
+
+Was wir aus Songs of Syx (SoS) übernehmen und was nicht. Reine Referenz, keine
+Simulationsregel: Zahlen aus SoS stehen hier als Vorbild, nicht als Vertrag.
+Verbindlich für unsere Zahlen sind `content/` und die Verträge in `docs/`.
+
+## Quellen
+
+- Songs of Syx Wiki, Welt: <https://songsofsyx.com/wiki/index.php/World>
+- Songs of Syx Wiki, Start: <https://songsofsyx.com/wiki/index.php/Songs_of_Syx>
+- Steam-Leitfaden „Building Tips And Tricks": <https://steamcommunity.com/sharedfiles/filedetails?id=2917733394>
+- Baulehre mit den vier Raumregeln (japanisch, gut bebildert):
+  <https://ailvgames.com/2026/01/04/songs-of-syx-gameguide2>
+- Wirtschaft und Arbeitskräfte: <https://game.lb-product.com/en/games/songs-of-syx/guides/songs-of-syx_economy-guide>
+- Wohnformen und Privatsphäre: <https://medium.com/@gamejulsocial/songs-of-syx-building-tips-room-plans-7b98f7cde416>
+- Raumdateien des Spiels (Mod-Dokumentation): <https://github.com/4rg0n/songs-of-syx-mod-example/blob/master/doc/config/room.md>
+- Diskussion zu Raumintegrität und Umbau:
+  <https://steamcommunity.com/app/1162750/discussions/0/4145068260011021224>
+
+## Bauen in Räumen
+
+SoS baut nicht einzelne Möbel, sondern **Räume**: ein umschlossener Grundriss mit
+Boden, Wänden, Eingang und Einrichtung. Erst der fertige Raum hat eine Funktion
+(Lager, Werkstatt, Wohnung, Feld).
+
+Vier Bedingungen machen einen Raum gültig:
+
+1. **Ein Weg hinein.** Der Raum braucht einen Eingang; ohne Tür bleibt er tot.
+2. **Zugangsfelder sind erreichbar.** Jedes Möbelstück hat Felder, auf denen
+   jemand stehen muss. Diese Felder müssen über begehbaren Boden mit dem
+   Eingang verbunden sein.
+3. **Keine Inseln.** Begehbarer Boden darf nicht in getrennte Stücke zerfallen.
+4. **Pflichteinrichtung.** Ein Lager ohne Kisten ist kein Lager, eine Werkstatt
+   ohne Werkbank produziert nichts.
+
+Weitere Beobachtungen:
+
+- Zwischen zwei Räumen braucht es keine doppelte Wand; die Außenhülle trägt.
+  Ein Loch in der Hülle senkt die „Unabhängigkeit" des Raums.
+- Viele Türen senken die Privatsphäre. Wohnraum wird danach bewertet.
+- Ein Raum lässt sich nachträglich erweitern („Refurnish"), statt einen zweiten
+  daneben zu setzen. Zwei Räume in einer Hülle bleiben zwei Räume.
+- Raumgröße ist ein Handel: große Räume sind platzsparend und leichter zu
+  bilanzieren, kleine sind billiger, schneller gebaut und kürzer im Weg.
+  Unfälle in großen Räumen treffen mehr Leute.
+- Möbel haben Größenstufen; die Effizienz soll bei 100 % bleiben, statt in
+  einen Nachteil zu laufen.
+- Bauen geht über Planung: Grundriss setzen, Bau pausieren, später aktivieren.
+
+Raumdateien im Spiel tragen unter anderem `FLOOR`, `WORK`, `SERVICE`,
+`INDUSTRY.IN`/`INDUSTRY.OUT` (Verbrauch und Ertrag je Ressource), `DEGRADE_RATE`
+und bei Feldern ein `INDOORS`-Kennzeichen (nur mit Wänden gültig).
+
+## Arbeit, Wirtschaft, Logistik
+
+- Arbeitsplätze hängen an Räumen, nicht an Personen. Der Spieler setzt
+  Arbeiterzahlen je Raum und Beruf.
+- Erfahrung kommt über viele Arbeiter im gleichen Beruf; Spezialisierung schlägt
+  breite Streuung. Halb besetzte Räume sind der typische Fehler.
+- Waren laufen nicht von selbst zum Verbraucher. Lagerhäuser sammeln im Umkreis
+  und verteilen weiter; ohne Lager verrotten Vorräte und nichts erscheint in der
+  Bilanz.
+- Handel braucht zwei Gebäude: Ausfuhr- und Einfuhrdepot. Karren fahren sichtbar
+  über die Weltkarte.
+- Produktionsketten: Rohstoff, Verarbeitung, Fertigware. Jede Kette bricht am
+  schwächsten Glied.
+- Forschung ist ein Vorrat, der verfällt (Innovation, Knowledge). Wer nicht
+  nachproduziert, verliert Boni und Wartung.
+
+## Bevölkerung
+
+- Zuwanderung ist steuerbar: Bewerber warten, der Spieler lässt eine bestimmte
+  Zahl herein.
+- Wohnformen staffeln Größe und Privatsphäre (kleine Wohnung bis Langhaus).
+  Ein Haus beherbergt nur eine Art.
+- Zufriedenheit entsteht aus Nahrung, Wohnen, Kultur, Sauberkeit und Arbeit;
+  jede neue Welle Zuwanderer drückt sie kurzfristig.
+
+## Weltkarte
+
+- Die Welt besteht aus **Regionen** mit Grenzen. Jede Region hat Klima,
+  Ressourcen, Bevölkerung, Betriebe, Armeen und Fraktionskontrolle.
+- Beim Start wählt man die Hauptstadtregion; Klima entscheidet, was gedeiht.
+- Regionen handeln, sind neutral, verbündet oder feindlich. Eroberung ist
+  möglich, wenn die eigene Armee stark genug ist.
+- „Havens" sind kleine Siedlungen einer Art; sie schließen sich einer Fraktion
+  an, wenn deren Werte die Bedingungen erfüllen (Nahrung, Glaube, Ordnung,
+  Bevölkerung). Der Fortschritt ist sichtbar.
+- Verwaltungspunkte aus Verwaltungsgebäuden bezahlen Effizienz und Steuern;
+  Steuernsenkung kostet Loyalität.
+- Die Karte lebt sichtbar: Handelskarren, Wetter, Wachstum.
+
+## Was wir übernehmen
+
+| SoS | where-we-are |
+|---|---|
+| Raum statt Möbel | Gebäude sind Räume mit Boden, Wänden, Eingang, Einrichtung |
+| Zugangsfelder | jedes Arbeitsmöbel nennt die Felder, auf denen gearbeitet wird |
+| Vier Raumregeln | Prüfung im Kern, Meldung in der Ansicht |
+| Effizienz je Raum | ein Wert je Raum, sichtbar im Panel, nicht neu erfunden |
+| Baufläche im weiten Blick | Zoomstufen bis zur ganzen Region, Bauraster als Umschalter |
+| Regionen mit Grenzen | persistente Weltkarte, ein Datensatz je Region |
+| Karren und Wetter sichtbar | Ereignisse der Weltkarte laufen als Bewegung über die Karte |
+
+## Was wir nicht übernehmen
+
+- Keine zweite Wahrheit in der Ansicht: Räume, Effizienz und Bestände kommen aus
+  dem Kern, die Ansicht liest sie nur.
+- Keine SoS-Zahlen. Rezepte, Pools und Takte bleiben in `content/`.
+- Keine feste Zoomstufe. Die weite Sicht ist Pflicht, weil Bauen Platz braucht.
+
+## Offene Punkte
+
+| ID | Frage | Status |
+|---|---|---|
+| V-31 | Wie viele Felder darf ein Raum je Zoomstufe zeigen, ohne unlesbar zu werden? | VORGESCHLAGEN |
+| V-32 | Wird die Weltkarte je Region als eigener Datensatz geführt oder als ein Feld? | VORGESCHLAGEN |
+| V-33 | Zieht die Kamera weiter den Bürgern nach oder bleibt sie auf der Baufläche? | VORGESCHLAGEN |

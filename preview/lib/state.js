@@ -1,7 +1,8 @@
 /* Gemeinsamer Spielzustand und Maße. */
 export const TILE = 32;                 /* 16-px-Zeichnung bei 2x */
-export const VIEW = { w: 480, h: 270 };   /* sichtbarer Weltausschnitt */
-export const ZOOM = 2;                    /* Bildpunkte je Welteinheit */
+/* Sichtbarer Weltausschnitt in Weltpunkten. Die Leinwand ist 960 x 540
+   Bildpunkte; bei Zoom 1 ist der Ausschnitt 960 x 540 Weltpunkte weit. */
+export const VIEW = { w: 960, h: 540, zoom: 1 };
 export const SPEED = 46;                /* Weltbildpunkte je Sekunde */
 
 export const SITE_DRAWING = {
@@ -22,6 +23,6 @@ export const el = (id) => document.getElementById(id);
 export const game = {
   seed: 20261128, commands: [], state: null, meta: null, atlas: null, paused: false, busy: false,
   images: new Map(), world: null, bake: null, camera: { x: 0, y: 0 },
-  actors: new Map(), holdUntil: 0, lastDay: 0, spriteAt: {},
+  actors: new Map(), holdUntil: 0, lastDay: 0, spriteAt: {}, grid: false,
 };
 window.game = game;

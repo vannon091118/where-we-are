@@ -1,3 +1,7 @@
+#include <cassert>
+#include <climits>
+#include <cstdint>
+
 #include <dmsdk/dmsdk.h>
 #include <dmsdk/sdk.h>
 #include <dmsdk/extension.h>
@@ -215,6 +219,8 @@ static int Sha256(lua_State* L) {
     return 2;
 }
 
+/* Rückgabe ist immer (Status, Handle). Der Handle liegt als Userdata auf dem
+   Stack, damit Lua die Lebensdauer über __gc führt. */
 static int Create(lua_State* L) {
     simcore_world_t** world = (simcore_world_t**)lua_newuserdata(L, sizeof(simcore_world_t*));
     *world = NULL;
@@ -226,6 +232,7 @@ static int Create(lua_State* L) {
         lua_pushnil(L);
         return 2;
     }
+    lua_pushvalue(L, -2);
     return 2;
 }
 
@@ -248,7 +255,7 @@ static int Destroy(lua_State* L) {
     return 2;
 }
 
-static const luaL_reg ExtensionMethods[] = {
+static const luaL_Reg ExtensionMethods[] = {
     {"create", Create},
     {"destroy", Destroy},
     {"init_world", InitWorld},
@@ -272,8 +279,9 @@ static void LuaInit(lua_State* L) {
     lua_pushcfunction(L, DestroyHandle);
     lua_setfield(L, -2, "__gc");
     lua_pop(L, 1);
-    luaL_register(L, "simcore", ExtensionMethods);
-    lua_pop(L, 1);
+    /* luaL_newlib statt luaL_register: seit Lua 5.2 die einzige Variante. */
+    luaL_newlib(L, ExtensionMethods);
+    lua_setglobal(L, "simcore");
     assert(top == lua_gettop(L));
 }
 

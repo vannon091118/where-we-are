@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## Weite Sicht und SoS-Referenz, 28.11.2026 (Zyklus 10)
+
+- Die Region wächst von 32 × 20 auf 64 × 40 Felder (2048 × 1280 Weltpunkte): Baufläche für Siedlung, Feldbau und spätere Expansion.
+- Fünf Sichtstufen (50 %, 75 %, 100 %, 150 %, 200 %) in `preview/lib/view.js`, umschaltbar mit Mausrad, `+`/`−` und Knöpfen. Vorgabe ist 100 %; 50 % zeigt die ganze Region.
+- `preview/lib/scene.js` zeichnet die Region mittig, wenn die Sicht weiter ist als die Karte, statt den Rest mit Himmel zu füllen.
+- Bauraster (`G` oder Knopf): Zelllinien und getönte belegte Zellen, damit beim weiten Blick sichtbar bleibt, wo gebaut werden kann.
+- Die Kamera hält Lager, Feuer und Staude im Bild; ohne das lag die Staude beim weiten Blick außerhalb und der Ernte-Tipp ging ins Leere.
+- Arbeiter tragen sichtbar Werkzeug: `work` als eigene Haltung mit Holzstiel und Steinblatt in allen vier Richtungen, zwei Frames (Ausholen, Zuschlagen). Die Axt nutzt die Indizes der Figuren-Palette (`9`, `7`); `h`/`b` gibt es dort nicht und blieb unsichtbar.
+- Lagerzelt, Schmiede und Werkstatt neu in der Aufsicht: Zelt mit verjüngten Bahnen, First, Abspannleinen und dunklem Eingang, Gebäude mit Dachfirst, heller Nord- und dunkler Südbahn, waagerechten Wandbrettern und Tor mit warmem Licht.
+- Neue Referenz [referenz-songs-of-syx](docs/01-vision/referenz-songs-of-syx.md): Raumbau, Zugangsfelder, Effizienz, Arbeit, Logistik, Bevölkerung und Weltkarte mit Quellenangaben, dazu die Übertragung auf dieses Projekt.
+
 - D-67 entschieden: Spieltexte nennen die Welt statt der Technik, Aktionen laufen am Weltobjekt, Listen und Menüs sind außerhalb der Statistiken verboten. Die Oberfläche trägt Beeren per Tipp auf die Staude und meldet eine Zeile statt eines Logs.
 
 ## Richtungen und Gehzyklus, 28.11.2026 (Zyklus 9)

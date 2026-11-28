@@ -6,8 +6,12 @@ import { generateLook, CELL } from "./lib/world-look.js";
 import { findPath, nearestOpen } from "./lib/pathing.js";
 import { figureSet } from "./lib/figures.js";
 import { syncActors, stepActors } from "./lib/actors.js";
+import { setZoom, zoomBy, clampCamera, announce as announceView } from "./lib/view.js";
 
 window.game = game;
+
+const WORLD_COLS = 64;
+const WORLD_ROWS = 40;
 
 const ae = (milli) => (milli / 1000).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -20,7 +24,8 @@ function say(text, tone) {
 
 /* ---------- Welt aus Kernstand plus Seed ---------- */
 function buildWorld(state) {
-  const look = generateLook(game.seed, 32, 20);
+  /* Große Region: aus dem weiten Blick lässt sich bauen und planen. */
+  const look = generateLook(game.seed, WORLD_COLS, WORLD_ROWS);
   const blocked = look.blocked.map((row) => row.slice());
   const sites = [];
 
@@ -217,8 +222,8 @@ function centerCamera() {
   }, { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity });
   const cx = ((box.minX + box.maxX) / 2) * TILE;
   const cy = ((box.minY + box.maxY) / 2) * TILE;
-  game.camera.x = Math.max(0, Math.min(world.cols * TILE - VIEW.w, cx - VIEW.w / 2));
-  game.camera.y = Math.max(0, Math.min(world.rows * TILE - VIEW.h, cy - VIEW.h / 2));
+  game.camera.x = Math.max(0, Math.min(Math.max(0, world.cols * TILE - VIEW.w), cx - VIEW.w / 2));
+  game.camera.y = Math.max(0, Math.min(Math.max(0, world.rows * TILE - VIEW.h), cy - VIEW.h / 2));
 }
 
 async function harvest() {
@@ -280,6 +285,30 @@ el("world").addEventListener("click", (event) => {
   if (entry && entry.site.type === "bush") harvest();
 });
 
+/* Sicht: Rad, Tasten und Knöpfe. Die weite Stufe zeigt die ganze Baufläche. */
+el("world").addEventListener("wheel", (event) => {
+  event.preventDefault();
+  zoomBy(event.deltaY > 0 ? -1 : 1);
+}, { passive: false });
+
+el("zoomIn").addEventListener("click", () => zoomBy(1));
+el("zoomOut").addEventListener("click", () => zoomBy(-1));
+el("grid").addEventListener("click", () => {
+  game.grid = !game.grid;
+  announceView();
+  say(game.grid ? "Raster an: freie und belegte Felder." : "Raster aus.", "good");
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLInputElement) return;
+  if (event.key === "+" || event.key === "=") zoomBy(1);
+  else if (event.key === "-" || event.key === "_") zoomBy(-1);
+  else if (event.key.toLowerCase() === "g") {
+    game.grid = !game.grid;
+    announceView();
+  }
+});
+
 el("pause").addEventListener("click", () => {
   game.paused = !game.paused;
   el("pause").textContent = game.paused ? "▶" : "❚❚";
@@ -317,6 +346,9 @@ async function boot() {
   for (const drawing of atlas.drawings) game.images.set(drawing.id, decode(drawing, atlas.palette));
   for (const drawing of figureSet()) game.images.set(drawing.id, decode(drawing, assets.palette));
   await refresh();
+  setZoom(1);
+  centerCamera();
+  clampCamera();
   loadCheckLine();
 }
 
@@ -324,6 +356,7 @@ game.harvest = harvest;
 game.stepActors = stepActors;
 game.draw = draw;  /* Prüfhaken für den Durchklick */
 game.siteAt = siteAt;
+game.setZoom = setZoom;   /* Prüfhaken für die Sicht */
 
 let last = performance.now();
 function loop(now) {

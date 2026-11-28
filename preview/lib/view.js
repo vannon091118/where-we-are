@@ -1,0 +1,45 @@
+/* Sicht auf die Region: Zoomstufen, Ausschnitt, Kameragrenzen.
+   Weit herausgezoomt sieht man die ganze Baufläche, nah heran die Figuren.
+   Nur Darstellung: der Sim-Kern kennt weder Zoom noch Kamera. */
+import { game, el, TILE, VIEW } from "./state.js";
+
+/* Stufen von weit nach nah. 1 ist die Übersicht, 2 die alte Nahsicht. */
+export const ZOOM_STEPS = [0.5, 0.75, 1, 1.5, 2];
+
+export function zoomIndex() {
+  const index = ZOOM_STEPS.indexOf(VIEW.zoom);
+  return index < 0 ? 2 : index;
+}
+
+export function setZoom(zoom) {
+  const canvas = el("world");
+  const step = ZOOM_STEPS.reduce((best, value) =>
+    Math.abs(value - zoom) < Math.abs(best - zoom) ? value : best, ZOOM_STEPS[0]);
+  VIEW.zoom = step;
+  VIEW.w = canvas.width / step;
+  VIEW.h = canvas.height / step;
+  clampCamera();
+  announce();
+}
+
+export function zoomBy(direction) {
+  const next = ZOOM_STEPS[Math.max(0, Math.min(ZOOM_STEPS.length - 1, zoomIndex() + direction))];
+  setZoom(next);
+}
+
+export function clampCamera() {
+  const world = game.world;
+  if (!world) return;
+  const maxX = Math.max(0, world.cols * TILE - VIEW.w);
+  const maxY = Math.max(0, world.rows * TILE - VIEW.h);
+  game.camera.x = Math.max(0, Math.min(maxX, game.camera.x));
+  game.camera.y = Math.max(0, Math.min(maxY, game.camera.y));
+}
+
+/* Sicht in Prozent, damit die Stufe im Bild lesbar ist. */
+export function announce() {
+  const label = el("zoomChip");
+  if (label) label.textContent = `Sicht ${Math.round(VIEW.zoom * 100)} %`;
+  const grid = el("grid");
+  if (grid) grid.setAttribute("aria-pressed", game.grid ? "true" : "false");
+}
