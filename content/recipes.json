@@ -15,7 +15,8 @@
       ],
       "tool": null,
       "site": "tree",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
     },
     {
       "id": "hand_gather_stone",
@@ -32,7 +33,8 @@
       ],
       "tool": null,
       "site": "stone_scatter",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
     },
     {
       "id": "hand_gather_flint",
@@ -49,7 +51,8 @@
       ],
       "tool": null,
       "site": "stone_scatter",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
     },
     {
       "id": "hand_gather_berry",
@@ -66,7 +69,8 @@
       ],
       "tool": null,
       "site": "bush",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
     },
     {
       "id": "hand_gather_fiber",
@@ -83,7 +87,8 @@
       ],
       "tool": null,
       "site": "bush",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
     },
     {
       "id": "stone_axe",
@@ -113,7 +118,8 @@
       ],
       "tool": null,
       "site": "clear_ground",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
     },
     {
       "id": "stone_pick",
@@ -143,7 +149,8 @@
       ],
       "tool": null,
       "site": "clear_ground",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
     },
     {
       "id": "hoe",
@@ -169,7 +176,8 @@
       ],
       "tool": null,
       "site": "clear_ground",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
     },
     {
       "id": "anvil",
@@ -195,7 +203,8 @@
       ],
       "tool": null,
       "site": "clear_ground",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
     },
     {
       "id": "chop_log",
@@ -251,7 +260,8 @@
       ],
       "tool": "stone_pick",
       "site": "ore_node",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
     },
     {
       "id": "iron_bar",
@@ -275,11 +285,12 @@
           "count": 1
         }
       ],
-      "tool": null,
+      "tool": "anvil",
       "site": "forge",
       "minSkill": {
         "smithing": 20
-      }
+      },
+      "practiceDomain": "SMITHING"
     },
     {
       "id": "plow",
@@ -307,11 +318,12 @@
           "count": 1
         }
       ],
-      "tool": null,
+      "tool": "anvil",
       "site": "forge",
       "minSkill": {
         "smithing": 40
-      }
+      },
+      "practiceDomain": "SMITHING"
     },
     {
       "id": "mine_coal",
@@ -328,7 +340,8 @@
       ],
       "tool": "stone_pick",
       "site": "coal_node",
-      "minSkill": {}
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
     },
     {
       "id": "irrigation_ditch",
@@ -352,7 +365,8 @@
       "minSkill": {
         "farming": 20
       },
-      "effect": "field_irrigated"
+      "effect": "field_irrigated",
+      "practiceDomain": "FARMING"
     },
     {
       "id": "crop_rotation",
@@ -372,7 +386,8 @@
       "minSkill": {
         "farming": 30
       },
-      "effect": "rotation_active"
+      "effect": "rotation_active",
+      "practiceDomain": "FARMING"
     },
     {
       "id": "timbered_shaft",
@@ -390,7 +405,8 @@
       "tool": null,
       "site": "ore_node",
       "minSkill": {},
-      "effect": "shaft_timbered"
+      "effect": "shaft_timbered",
+      "practiceDomain": "EXTRACTION"
     },
     {
       "id": "coal_sorting",
@@ -440,7 +456,8 @@
       "site": "forge",
       "minSkill": {
         "smithing": 30
-      }
+      },
+      "practiceDomain": "MECHANICS"
     },
     {
       "id": "gears",
@@ -464,7 +481,8 @@
       "site": "forge",
       "minSkill": {
         "smithing": 50
-      }
+      },
+      "practiceDomain": "MECHANICS"
     },
     {
       "id": "engineering_shop",
@@ -488,7 +506,146 @@
       "minSkill": {
         "smithing": 60
       },
-      "effect": "site_engineering_shop"
+      "effect": "site_engineering_shop",
+      "practiceDomain": "MECHANICS"
+    },
+    {
+      "id": "grain_harvest",
+      "display": "Wildgetreide ernten",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "grain",
+          "count": 4
+        }
+      ],
+      "tool": "hoe",
+      "site": "field",
+      "minSkill": {
+        "farming": 0
+      },
+      "practiceDomain": "FARMING"
+    },
+    {
+      "id": "weave_cloth",
+      "display": "Tuch weben",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "fiber",
+          "count": 4
+        }
+      ],
+      "outputs": [
+        {
+          "id": "cloth",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {},
+      "practiceDomain": "CRAFTING"
+    },
+    {
+      "id": "build_forge",
+      "display": "Schmiede errichten",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 144,
+      "inputs": [
+        {
+          "id": "stone",
+          "count": 20
+        },
+        {
+          "id": "wood_log",
+          "count": 8
+        }
+      ],
+      "outputs": [],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {
+        "building": 10
+      },
+      "effect": "site_forge",
+      "practiceDomain": "BUILDING"
+    },
+    {
+      "id": "plow_field",
+      "display": "Feld pflügen",
+      "knownAtStart": false,
+      "discovery": "plow",
+      "ticks": 36,
+      "inputs": [],
+      "outputs": [],
+      "tool": "plow",
+      "site": "field",
+      "minSkill": {
+        "farming": 30
+      },
+      "effect": "field_prepared",
+      "practiceDomain": "FARMING"
+    },
+    {
+      "id": "build_cart",
+      "display": "Transportkarren bauen",
+      "knownAtStart": false,
+      "discovery": "wheel",
+      "ticks": 72,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 4
+        }
+      ],
+      "outputs": [
+        {
+          "id": "cart",
+          "count": 1
+        }
+      ],
+      "tool": "wheel",
+      "site": "clear_ground",
+      "minSkill": {
+        "mechanics": 20
+      },
+      "practiceDomain": "MECHANICS"
+    },
+    {
+      "id": "build_watermill",
+      "display": "Wassermühle bauen",
+      "knownAtStart": false,
+      "discovery": "gears",
+      "ticks": 120,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 8
+        },
+        {
+          "id": "iron_bar",
+          "count": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "watermill",
+          "count": 1
+        }
+      ],
+      "tool": "gears",
+      "site": "clear_ground",
+      "minSkill": {
+        "mechanics": 40
+      },
+      "practiceDomain": "MECHANICS"
     }
   ]
 }

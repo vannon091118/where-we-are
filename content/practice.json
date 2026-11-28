@@ -3,10 +3,12 @@
   "unitsPerWorkTick": "2 + skill/25",
   "personalCap": null,
   "domains": [
+    "FORAGING",
     "FARMING",
     "EXTRACTION",
     "SMITHING",
     "MECHANICS",
+    "CRAFTING",
     "BUILDING",
     "HAULING",
     "CARE",
@@ -21,5 +23,26 @@
     "GUARD": "ADMINISTRATION",
     "ADMIN": "ADMINISTRATION",
     "NONE": null
+  },
+  "practiceSource": "Recipe.practiceDomain is authoritative; occupation-band mapping is fallback only for duties without a recipe.",
+  "activityRules": {
+    "hand_gather_branch": "FORAGING",
+    "hand_gather_stone": "FORAGING",
+    "hand_gather_flint": "FORAGING",
+    "hand_gather_berry": "FORAGING",
+    "hand_gather_fiber": "FORAGING",
+    "grain_harvest": "FARMING",
+    "crop_rotation": "FARMING",
+    "irrigation_ditch": "FARMING",
+    "mine_ore": "EXTRACTION",
+    "mine_coal": "EXTRACTION",
+    "timbered_shaft": "EXTRACTION",
+    "iron_bar": "SMITHING",
+    "plow": "SMITHING",
+    "wheel": "MECHANICS",
+    "gears": "MECHANICS",
+    "build_cart": "MECHANICS",
+    "build_watermill": "MECHANICS",
+    "weave_cloth": "CRAFTING"
   }
 }
