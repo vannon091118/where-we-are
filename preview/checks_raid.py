@@ -117,6 +117,12 @@ def peace_cases(seed, base, claimable, fed, plan, *, replay, ticks_per_day, stor
                                         f"tick {ticks_per_day * (next_wave_start + 1 - march_day)}"])
     second_threat = second.get("threat") or {}
 
+    # Abwehr über den Kern-Befehl `watch`: Stärke Wachen halten Stärke Angreifer.
+    strength = int(plan.get("strength", 0))
+    held = replay(seed, fed + [f"claim {claimable['id']}", f"watch {strength}",
+                               f"tick {ticks_per_day * arrives}"])
+    held_threat = held.get("threat") or {}
+
     def deaths(state):
         return (state.get("provisions") or {}).get("deaths", 0)
 
@@ -154,5 +160,14 @@ def peace_cases(seed, base, claimable, fed, plan, *, replay, ticks_per_day, stor
             "label": "Ohne Zug kein Anschluss",
             "ok": (no_raid.get("events") or [{}])[0].get("status") == -30,
             "detail": f"Status {(no_raid.get('events') or [{}])[0].get('status')}",
+        },
+        {
+            "label": "Volle Wache wehrt den Zug ab (Zustand 3)",
+            "ok": int(held_threat.get("state", 0)) == 3
+            and int(held_threat.get("losses", 9)) == 0
+            and int(held_threat.get("archers", 0)) == strength
+            and deaths(held) == 0,
+            "detail": f"Zustand {held_threat.get('state')}, "
+                      f"{held_threat.get('archers')} Wachen, Bilanz {deaths(held)}",
         },
     ]
