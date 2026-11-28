@@ -10,6 +10,26 @@ ALLOWED_DECISION_STATUSES = {
 }
 
 
+def validate_stockpile(stockpile: object, resources: set[str]) -> list[str]:
+    if not isinstance(stockpile, dict):
+        return ["Startbestand stockpile muss ein Objekt sein"]
+    issues = []
+    for resource_id, amount in stockpile.items():
+        if resource_id not in resources:
+            issues.append(f"Startbestand unbekannte Ressource: {resource_id}")
+        if type(amount) is not int or amount < 0:
+            issues.append(f"Startbestand ungültige Menge: {resource_id}={amount}")
+    return issues
+
+
+def self_test() -> None:
+    assert validate_stockpile({"berry": 2}, {"berry"}) == []
+    assert validate_stockpile(None, {"berry"}) == ["Startbestand stockpile muss ein Objekt sein"]
+    assert any("unbekannte Ressource" in item for item in validate_stockpile({"unknown": 1}, {"berry"}))
+    assert any("ungültige Menge" in item for item in validate_stockpile({"berry": -1}, {"berry"}))
+    assert any("ungültige Menge" in item for item in validate_stockpile({"berry": True}, {"berry"}))
+
+
 def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents: dict[str, str], blocking: list[str]) -> None:
     required = [
         "content/kernel.json", "content/recipes.json", "content/resources.json",
@@ -51,11 +71,7 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
         for recipe_id in start["knownRecipeIds"]:
             if recipe_id not in recipe_ids:
                 blocking.append(f"Startrezept unbekannt: {recipe_id}")
-        for resource_id, amount in start.get("stockpile", {}).items():
-            if resource_id not in resources:
-                blocking.append(f"Startbestand unbekannte Ressource: {resource_id}")
-            if not isinstance(amount, int) or amount < 0:
-                blocking.append(f"Startbestand ungültige Menge: {resource_id}={amount}")
+        blocking.extend(validate_stockpile(start.get("stockpile", {}), resources))
         for discovery_id in start.get("knownDiscoveryIds", []):
             if discovery_id not in discovery_ids:
                 blocking.append(f"Startentdeckung unbekannt: {discovery_id}")
@@ -78,7 +94,7 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
                     blocking.append(f"Zeichnungsbreite in Frame {frame_index}, Zeile {row_index}")
                 if any(char not in colors for char in row):
                     blocking.append(f"Zeichnungsfarbe in Frame {frame_index}, Zeile {row_index}")
-    except (KeyError, TypeError, json.JSONDecodeError) as exc:
+    except (AttributeError, KeyError, TypeError, json.JSONDecodeError) as exc:
         blocking.append(f"Inhaltsvertrag nicht prüfbar: {exc}")
 
 

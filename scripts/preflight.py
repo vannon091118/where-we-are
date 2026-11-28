@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from preflight_contracts import BANNED, check_content_contracts, check_decision_register
+from preflight_contracts import BANNED, check_content_contracts, check_decision_register, self_test as contracts_self_test
 
 CONFLICT_RE = re.compile(r"^<{7}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
@@ -34,6 +34,8 @@ def self_test() -> None:
     assert pattern.search("Hacke bauen") is None
     assert pattern.search("ÄTODO") is None
     assert pattern.search("TODOüber") is None
+    assert markdown_files([("README.md", Path("README.md")), ("docs/guide.md", Path("docs/guide.md")), ("scripts/preflight.py", Path("scripts/preflight.py"))]) == ["README.md", "docs/guide.md"]
+    contracts_self_test()
     assert nonblank_lines("a\n\n b \n") == 2
     previous = "\n".join(f"line {i}" for i in range(500))
     assert hotzone_growth_blocked("src/a.py", 501, 500, True, {"src/a.py": " M"}, previous)
@@ -73,6 +75,10 @@ def excluded(path: str, cfg: dict[str, Any]) -> bool:
 
 def nonblank_lines(text: str) -> int:
     return sum(1 for line in text.splitlines() if line.strip())
+
+
+def markdown_files(files: list[tuple[str, Path]]) -> list[str]:
+    return [rel for rel, _ in files if Path(rel).suffix.lower() == ".md"]
 
 
 def collect_files(root: Path, cfg: dict[str, Any]) -> list[tuple[str, Path]]:
@@ -269,19 +275,18 @@ def main() -> int:
 
     index_rel = normalize(cfg["index_file"])
     index_text = contents.get(index_rel, "")
-    md_files = [rel for rel, _ in files if rel.startswith("docs/") and rel.endswith(".md")]
+    md_files = markdown_files(files)
     index_targets = {normalize(match.group(1).split("#", 1)[0]) for match in LINK_RE.finditer(index_text)}
     for rel in md_files:
-        if rel == index_rel:
-            continue
-        relative_to_docs = rel[len("docs/"):]
-        if relative_to_docs not in index_targets and rel not in index_targets:
-            blocking.append(f"Index fehlt: {rel}")
         source = contents.get(rel)
         if source is None:
             continue
+        if rel.startswith("docs/") and rel != index_rel:
+            relative_to_docs = rel[len("docs/"):]
+            if relative_to_docs not in index_targets and rel not in index_targets:
+                blocking.append(f"Index fehlt: {rel}")
         for line_number, line in enumerate(source.splitlines(), 1):
-            if any(word in line for word in BANNED):
+            if rel.startswith("docs/") and any(word in line for word in BANNED):
                 blocking.append(f"verbotenes Restwort {rel}:{line_number}")
             for match in LINK_RE.finditer(line):
                 target = match.group(1)
