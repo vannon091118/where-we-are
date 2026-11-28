@@ -89,7 +89,7 @@ int valid_resource(int64_t resource_id) {
 }
 
 size_t serialized_size(uint32_t site_count) {
-    return (size_t)SAVE_BASE_SIZE + (size_t)site_count * (size_t)SITE_RECORD_SIZE;
+    return (size_t)SAVE_BASE_SIZE + (size_t)site_count * (size_t)SITE_RECORD_SIZE + 8;
 }
 
 size_t serialize_world(const simcore_world_t *world, uint8_t *out) {

@@ -28,6 +28,8 @@ Der Lauf muss:
 6. eine unlesbare Datei als Block melden, nicht als sauber
 7. einen Bericht mit PASS, WARN oder BLOCK schreiben, außerhalb des Scans
 
+**WARN sind BLOCK.** Eine Warnung hat keine Alternative außer sofortiger Behebung. Ein Lauf mit WARN ist kein bestandener Lauf. Vor jedem Commit muss Preflight PASS melden. Niemals mit WARN commiten, mergen oder pushen.
+
 ## Regel 3: Kein Selbstcommit
 
 Preflight committet, pusht und merged nicht. `never_auto_commit` muss wahr sein. Ein Commit braucht eine menschliche Freigabe, außer die laufende Anweisung des Menschen sagt ausdrücklich, ein Repository anzulegen.

@@ -54,7 +54,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     uint64_t rng_counter = read_u64_le(buffer + 24);
     uint32_t site_count = read_u32_le(buffer + 32);
 
-    size_t expected_size = serialized_size(site_count) + 8;
+    size_t expected_size = serialized_size(site_count);
     if (site_count > SIMCORE_MAX_SITES
         || buffer_size != expected_size
         || tick < 0) {
