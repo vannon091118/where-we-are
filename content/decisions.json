@@ -33,7 +33,7 @@
     "id": "D-06",
     "status": "ENTSCHIEDEN",
     "topic": "Kohorten",
-    "text": "Schlüssel nur regionId, lifeStage, occupationBand. Obergrenze 384. Keine versteckte Personenliste."
+    "text": "Schlüssel nur settlementId, lifeStage, occupationBand. Obergrenze 3072. Keine versteckte Personenliste."
   },
   {
     "id": "D-07",
