@@ -71,6 +71,7 @@ simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_has
 
     /* NULL-Zeiger mit beliebiger Laenge: keinesfalls dereferenzieren */
     if (data == NULL) {
+        if (len > 0) return SIMCORE_ERR_INVALID_ARG;
         static const uint8_t empty_hash[32] = {
             0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
             0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f, 0xb9, 0x24,
@@ -144,16 +145,11 @@ simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b) {
     int64_t bb = b < 0 ? -b : b;
     if (a < 0) sign = -sign;
     if (b < 0) sign = -sign;
-    /* q = aa / FIXED_SCALE, r = aa % FIXED_SCALE.
-     * (q * bb) + ((r * bb) / FIXED_SCALE) koennen ohne __int128 ueberlaufen.
-     * Verwende __int128 fuer sichere Zwischenberechnung. */
-    __int128 q128 = (__int128)(aa / FIXED_SCALE) * bb;
-    __int128 r128 = ((__int128)(aa % FIXED_SCALE) * bb) / FIXED_SCALE;
-    __int128 res128 = q128 + r128;
-    if (res128 > INT64_MAX) return sign < 0 ? INT64_MIN : INT64_MAX;
-    if (res128 < INT64_MIN) return sign < 0 ? INT64_MIN : INT64_MAX;
-    int64_t res = (int64_t)res128;
-    return sign < 0 ? -res : res;
+    /* (aa * bb) / FIXED_SCALE mit __int128 als sicherer Zwischentyp. */
+    __int128 res128 = ((__int128)aa * bb) / FIXED_SCALE;
+    if (res128 > INT64_MAX) return INT64_MAX;
+    if (res128 < INT64_MIN) return INT64_MIN;
+    return sign < 0 ? -(int64_t)res128 : (int64_t)res128;
 }
 
 int64_t simcore_fixed_to_int(simcore_fixed_t value) {

@@ -27,7 +27,8 @@ static uint64_t world_rng_next(simcore_world_t *w) {
     memcpy(input, &w->seed, 8);
     memcpy(input + 8, &w->rng_counter, 8);
     w->rng_counter++;
-    simcore_sha256(input, sizeof(input), hash);
+    simcore_result_t r = simcore_sha256(input, sizeof(input), hash);
+    if (r != SIMCORE_OK) return 0;
     uint64_t v;
     memcpy(&v, hash, 8);
     return v;
@@ -48,7 +49,8 @@ static void world_compute_hash(const simcore_world_t *w, uint8_t out_hash[32]) {
     }
     memcpy(buf + pos, &w->rng_counter, 8); pos += 8;
     memset(buf + pos, 0, sizeof(buf) - pos);
-    simcore_sha256(buf, sizeof(buf), out_hash);
+    simcore_result_t r = simcore_sha256(buf, sizeof(buf), out_hash);
+    if (r != SIMCORE_OK) return;
 }
 
 /* -------------------------------------------------------------
@@ -92,6 +94,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
 
     switch (cmd->cmd) {
     case SIMCORE_CMD_INIT_WORLD:
+        if (world->initialized) return SIMCORE_ERR_ALREADY_INITIALIZED;
         world->seed = (uint64_t)cmd->arg1;
         world->rng_counter = 0;
         world->tick = 0;
@@ -103,6 +106,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
     case SIMCORE_CMD_ADD_RESOURCE: {
         int idx = (int)cmd->arg1;
         if (idx < 0 || idx >= SIMCORE_RES_COUNT) return SIMCORE_ERR_INVALID_ARG;
+        if (cmd->arg2 < 0) return SIMCORE_ERR_INVALID_ARG;
         world->resources[idx] += cmd->arg2;
         return SIMCORE_OK;
     }
@@ -110,6 +114,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
     case SIMCORE_CMD_CONSUME_RESOURCE: {
         int idx = (int)cmd->arg1;
         if (idx < 0 || idx >= SIMCORE_RES_COUNT) return SIMCORE_ERR_INVALID_ARG;
+        if (cmd->arg2 < 0) return SIMCORE_ERR_INVALID_ARG;
         if (world->resources[idx] < cmd->arg2) return SIMCORE_ERR_INVALID_ARG;
         world->resources[idx] -= cmd->arg2;
         return SIMCORE_OK;
@@ -166,7 +171,8 @@ simcore_result_t simcore_get_resource(const simcore_world_t *world, simcore_reso
 
 simcore_result_t simcore_get_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
     if (!world || !out_hash) return SIMCORE_ERR_INVALID_ARG;
-    world_compute_hash(world, out_hash);
+    simcore_result_t r = world_compute_hash(world, out_hash);
+    if (r != SIMCORE_OK) return r;
     return SIMCORE_OK;
 }
 
@@ -178,7 +184,7 @@ simcore_result_t simcore_get_hash(const simcore_world_t *world, uint8_t out_hash
 
 simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_size) {
     if (!world || !out_size) return SIMCORE_ERR_INVALID_ARG;
-    *out_size = 4 + 4 + 8 + 8 + (size_t)8 * SIMCORE_RES_COUNT + 8 + 4;
+    *out_size = 4 + 4 + 8 + 8 + (size_t)8 * SIMCORE_RES_COUNT + 8 + 8;
     return SIMCORE_OK;
 }
 
@@ -198,10 +204,11 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
     }
     memcpy(buffer + pos, &world->rng_counter, 8); pos += 8;
     uint8_t hash32[32];
-    uint32_t checksum;
-    simcore_sha256(buffer, pos, hash32);
-    memcpy(&checksum, hash32, 4);
-    memcpy(buffer + pos, &checksum, 4); pos += 4;
+    uint64_t checksum_lo;
+    simcore_result_t r = simcore_sha256(buffer, pos, hash32);
+    if (r != SIMCORE_OK) return SIMCORE_ERR_INVALID_ARG;
+    memcpy(&checksum_lo, hash32, 8);
+    memcpy(buffer + pos, &checksum_lo, 8); pos += 8;
     return SIMCORE_OK;
 }
 
@@ -216,13 +223,14 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     uint32_t version = 0;
     memcpy(&version, buffer + pos, 4); pos += 4;
     if (version != 1) return SIMCORE_ERR_SAVE_CORRUPT;
-    uint32_t stored_checksum = 0;
-    memcpy(&stored_checksum, buffer + needed - 4, 4);
+    uint64_t stored_checksum_lo = 0;
+    memcpy(&stored_checksum_lo, buffer + needed - 8, 8);
     uint8_t hash32[32];
-    uint32_t computed_checksum;
-    simcore_sha256(buffer, needed - 4, hash32);
-    memcpy(&computed_checksum, hash32, 4);
-    if (stored_checksum != computed_checksum) return SIMCORE_ERR_SAVE_CORRUPT;
+    uint64_t computed_checksum_lo;
+    simcore_result_t r = simcore_sha256(buffer, needed - 8, hash32);
+    if (r != SIMCORE_OK) return SIMCORE_ERR_INVALID_ARG;
+    memcpy(&computed_checksum_lo, hash32, 8);
+    if (stored_checksum_lo != computed_checksum_lo) return SIMCORE_ERR_SAVE_CORRUPT;
     memcpy(&world->seed, buffer + pos, 8); pos += 8;
     memcpy(&world->tick, buffer + pos, 8); pos += 8;
     for (int i = 0; i < SIMCORE_RES_COUNT; i++) {
