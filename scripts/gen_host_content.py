@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""M1-/M2-Inhalte für den Raylib-Host aus `content/` erzeugen.
+"""M1-/M2-/M3-Inhalte für den Raylib-Host aus `content/` erzeugen.
 
-Der Generator liest dieselben Daten wie der Preview-Seed und schreibt drei
-Ausgaben: `host/generated_content.h` für den C-Host, `host/m1_commands.txt`
-und `host/m2_commands.txt` für `simcore_cli`. Alle beschreiben dieselbe
-Startaufstellung; die M2-Sequenz ergänzt die bedienbare 12+12-Tick-Folge.
-Es gibt keine zweiten Zahlen im Host.
+Der Generator liest dieselben Daten wie der Preview-Seed und schreibt vier
+Ausgaben: `host/generated_content.h` für den C-Host, `host/m1_commands.txt`,
+`host/m2_commands.txt` und `host/m3_commands.txt` für `simcore_cli`. Alle
+beschreiben dieselbe Startaufstellung; M2 prüft Skalierung/Auswahl, M3 die
+UI-Schale mit Arbeit und zwei Spieltagen. Es gibt keine zweiten Zahlen im Host.
 """
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ SEED = 20261128
 TICKS = int(sc.TICKS_PER_DAY)
 M2_STEP = 12
 M2_TICKS = M2_STEP * 2
+M3_TICKS = TICKS * 2
+M3_CLICKS = M3_TICKS // M2_STEP
 
 
 def c_string(value: str) -> str:
@@ -48,6 +50,7 @@ def primary_resource(site: dict) -> int:
 sites = list(sc.SITES)
 store = next(site for site in sites if site["type"] == "store_tent")
 tree = next(site for site in sites if site["type"] == "tree")
+bush = next(site for site in sites if site["type"] == "bush")
 citizen_count = int(sc.NEEDS["modeledCitizens"])
 dist = sc.START["startDistribution"]
 citizens = []
@@ -95,6 +98,11 @@ add(f"#define HOST_SEED {SEED}ULL")
 add(f"#define HOST_TICKS {TICKS}")
 add(f"#define HOST_M2_STEP {M2_STEP}")
 add(f"#define HOST_M2_TICKS {M2_TICKS}")
+add(f"#define HOST_M3_STEP {M2_STEP}")
+add(f"#define HOST_M3_TICKS {M3_TICKS}")
+add(f"#define HOST_M3_CLICKS {M3_CLICKS}")
+add(f"#define HOST_M3_WORK_SITE {int(bush['id'])}")
+add(f"#define HOST_M3_WORK_CITIZEN {int(citizens[1][0])}")
 add(f"#define HOST_TICK_MINUTES {int(sc.KERNEL['tickMinutes'])}")
 add(f"#define HOST_TICKS_PER_DAY {TICKS}")
 add(f"#define HOST_FOOD_PER_DAY_MILLI {int(sc.FOOD_PER_DAY)}")
@@ -269,19 +277,31 @@ m2_commands = setup + [
     "hash",
     "quit",
 ]
+m3_commands = setup + [
+    "hash",
+    f"select {citizens[1][0]}",
+    f"work {citizens[1][0]} {bush['id']}",
+    "hash",
+] + [f"tick {M2_STEP}"] * M3_CLICKS + [
+    "hash",
+    "quit",
+]
 
 out_dir = ROOT / "host"
 out_dir.mkdir(exist_ok=True)
 header_text = "\n".join(header) + "\n"
 command_text = "\n".join(commands) + "\n"
 m2_text = "\n".join(m2_commands) + "\n"
+m3_text = "\n".join(m3_commands) + "\n"
 (out_dir / "generated_content.h").write_text(header_text, encoding="utf-8")
 (out_dir / "m1_commands.txt").write_text(command_text, encoding="utf-8")
 (out_dir / "m2_commands.txt").write_text(m2_text, encoding="utf-8")
+(out_dir / "m3_commands.txt").write_text(m3_text, encoding="utf-8")
 
 print(f"Sites {len(site_rows)}, Rezepte {len(sc.RECIPES)}, "
       f"Entdeckungen {len(sc.DISCOVERIES)}, Bürger {len(citizens)}, "
-      f"Ticks {TICKS}, M2 {M2_STEP}+{M2_STEP}")
+      f"Ticks {TICKS}, M2 {M2_STEP}+{M2_STEP}, M3 {M3_TICKS}")
 print("Header", hashlib.sha256(header_text.encode()).hexdigest()[:16])
 print("M1-Sequenz", hashlib.sha256(command_text.encode()).hexdigest()[:16])
 print("M2-Sequenz", hashlib.sha256(m2_text.encode()).hexdigest()[:16])
+print("M3-Sequenz", hashlib.sha256(m3_text.encode()).hexdigest()[:16])

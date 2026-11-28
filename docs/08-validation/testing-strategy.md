@@ -36,6 +36,17 @@ M2 ist bestanden, wenn der Host aus dem 480×270-Renderpuffer in ein ganzzahlig 
 
 Beleg: [raylib-m2-evidence.md](raylib-m2-evidence.md). M1 und der Preview-Prüflauf werden in diesem Slice nicht wiederholt. Der Host ist bedienbar, aber noch keine vollständige Spiel-UI.
 
+## M3: UI-Schale mit Kernwerten
+
+M3 ist bestanden, wenn Status, Auswahl, Arbeit und Ereignisse ausschließlich aus Kern-Views stammen, die Arbeitszuweisung über `SIMCORE_CMD_ASSIGN_WORK` läuft und dieselbe Klickfolge dieselben Hashes wie `simcore_cli` ergibt:
+
+1. `make -C host` baut gegen den aktuellen `libsimcore.a`; `./host/build/where-we-are-host.exe --demo` endet mit Exit 0 und schreibt `raylib-m3-shell.png`, `raylib-m3-interaction.png`, `raylib-m3-events.png` und `raylib-m3-run.json`.
+2. `python scripts/verify_m3.py` führt `host/m3_commands.txt` einmal mit `simcore_cli` aus und vergleicht Start-, Arbeits- und End-Hash.
+3. `run.json` nennt 288 Ticks/Tag 2, P2, Arbeitsplatz #4, ein Kernereignis und die drei Layoutprüfungen für 960×540, 1280×720 und 1920×1080.
+4. Die drei PNGs sind 1280×720, paarweise verschieden und wurden visuell auf Letterbox, Überlappung und Abschneiden geprüft.
+
+Beleg: [raylib-m3-evidence.md](raylib-m3-evidence.md). M1/M2 und der Preview-Prüflauf werden in diesem Slice nicht wiederholt. M3 ist eine UI-Schale, keine vollständige Spiel-UI.
+
 ## Android und Browser
 
 Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build mit echtem SDK/Build-Server ist nicht nachgewiesen. Wenn diese Ziele wieder aufgenommen werden, brauchen sie ein eigenes Gate:
@@ -50,7 +61,7 @@ Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build
 
 Der Desktop-Beleg wird nicht auf Android oder Browser übertragen. Fehlende Plattformbelege bleiben BLOCK/NO-GO.
 
-## Simulation nach Gate 0, M1 und M2
+## Simulation nach Gate 0, M1, M2 und M3
 
 1. Hash zweimal ohne Commands: identisch.
 2. Dieselbe Command-Folge zweimal: identisch, einschließlich `SelectCohortMember`.
