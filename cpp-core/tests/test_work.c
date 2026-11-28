@@ -205,13 +205,15 @@ void run_work_tests(void) {
         uint8_t *legacy = (uint8_t *)malloc(legacy_size);
         if (legacy) {
             memcpy(legacy, buffer, prefix);
+            /* Aus dem aktuellen Rekord die ersten 36 Byte übernehmen: Id,
+               Bedürfnisse und Handlung stehen vorn, Rezept und Arbeitsplatz hinten. */
             for (uint32_t i = 0; i < citizens; ++i) {
                 memcpy(legacy + prefix + (size_t)i * V6_CITIZEN_RECORD,
-                       buffer + prefix + (size_t)i * 40u,
+                       buffer + prefix + (size_t)i * 44u,
                        V6_CITIZEN_RECORD);
             }
             memcpy(legacy + prefix + (size_t)citizens * V6_CITIZEN_RECORD,
-                   buffer + prefix + (size_t)citizens * 40u,
+                   buffer + prefix + (size_t)citizens * 44u,
                    tail);
             legacy[4] = 6;
             legacy[5] = 0;

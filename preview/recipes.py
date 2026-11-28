@@ -1,0 +1,58 @@
+"""Rezepte für die Arbeit am Ort: Sammelstätte plus Werkzeug ergibt ein Ergebnis.
+
+Die Zahlen kommen aus `content/recipes.json`, die Kennungen vergibt die Reihenfolge.
+Der Kern prüft Ort, Werkzeug und Material; hier wird nur übersetzt.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_items() -> list[dict]:
+    return json.loads((ROOT / "content" / "recipes.json").read_text(encoding="utf-8"))["items"]
+
+
+RECIPE_ITEMS = load_items()
+
+
+def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
+                resource_ids: dict, resource_display: dict) -> dict | None:
+    """Ein Rezept, das an einer Sammelstätte mit Werkzeug läuft. Nur diese Familie
+    gehört zur Arbeit am Ort; alles andere ist Herstellung an einem anderen Ort."""
+    outputs = item.get("outputs") or []
+    if item.get("site") not in work_types or not item.get("tool") or len(outputs) != 1:
+        return None
+    inputs = item.get("inputs") or []
+    material = inputs[0] if inputs else None
+    return {
+        "id": number,
+        "contentId": item["id"],
+        "display": item["display"],
+        "site": item["site"],
+        "siteTypeId": site_type_ids[item["site"]],
+        "siteDisplay": work_types[item["site"]],
+        "tool": resource_ids[item["tool"]],
+        "toolDisplay": resource_display[item["tool"]],
+        "input": resource_ids[material["id"]] if material else -1,
+        "inputAmount": int(material["count"]) * 1000 if material else 0,
+        "inputDisplay": resource_display[material["id"]] if material else "",
+        "output": resource_ids[outputs[0]["id"]],
+        "outputKey": outputs[0]["id"],
+        "outputAmount": int(outputs[0]["count"]) * 1000,
+        "outputDisplay": resource_display[outputs[0]["id"]],
+        "ticks": int(item["ticks"]),
+    }
+
+
+def build_recipes(work_types: dict, site_type_ids: dict, resource_ids: dict,
+                  resource_display: dict) -> list[dict]:
+    """Nur die Familie mit Sammelstätte, Werkzeug und genau einem Ergebnis."""
+    return [
+        recipe for recipe in (
+            work_recipe(item, index + 1, work_types, site_type_ids, resource_ids, resource_display)
+            for index, item in enumerate(load_items())
+        ) if recipe
+    ]

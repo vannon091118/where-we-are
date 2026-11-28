@@ -91,8 +91,12 @@ int valid_resource(int64_t resource_id) {
 
 size_t serialized_size_version(uint32_t version, uint32_t site_count,
                                uint32_t citizen_count, uint32_t room_count) {
-    size_t citizen_record = (version == SAVE_VERSION_WITHOUT_WORK)
-        ? (size_t)CITIZEN_RECORD_SIZE_LEGACY : (size_t)CITIZEN_RECORD_SIZE;
+    size_t citizen_record = (size_t)CITIZEN_RECORD_SIZE;
+    if (version == SAVE_VERSION_WITHOUT_WORK) {
+        citizen_record = (size_t)CITIZEN_RECORD_SIZE_LEGACY;
+    } else if (version == SAVE_VERSION_WITHOUT_RECIPE) {
+        citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_RECIPE;
+    }
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
         + (size_t)citizen_count * citizen_record
@@ -197,6 +201,8 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
         write_u32_le(out + pos, citizen->workplace);
         pos += 4;
+        write_u32_le(out + pos, citizen->recipe);
+        pos += 4;
     }
 
     for (uint32_t i = 0; i < world->room_count; ++i) {
@@ -278,6 +284,9 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world->eat_threshold = config->eat_threshold;
     world->rest_threshold = config->rest_threshold;
     world->citizen_count = 0;
+    /* Rezepte meldet der Host nach der Initialisierung an; sie sind Inhalt. */
+    world->recipe_count = 0;
+    memset(world->recipes, 0, sizeof(world->recipes));
     world->selected_citizen = 0;
     memset(world->citizens, 0, sizeof(world->citizens));
     world->ticks_per_day = config->ticks_per_day;
@@ -293,6 +302,36 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world_clear_rooms(world);
     world_generate_regions(world);
     world->initialized = 1;
+    return SIMCORE_OK;
+}
+
+/* Rezept anmelden: der Inhalt liefert Ort, Werkzeug, Material und Ergebnis. */
+simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_recipe_t *recipe) {
+    if (!recipe || recipe->id == 0) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    if (recipe->site_type < 0
+        || (recipe->tool >= 0 && recipe->tool >= SIMCORE_RES_COUNT)
+        || (recipe->input >= 0 && recipe->input >= SIMCORE_RES_COUNT)
+        || recipe->output < 0 || recipe->output >= SIMCORE_RES_COUNT
+        || recipe->input_amount < 0 || recipe->output_amount <= 0) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    for (uint32_t i = 0; i < world->recipe_count; ++i) {
+        if (world->recipes[i].id == recipe->id) {
+            world->recipes[i] = *recipe;
+            return SIMCORE_OK;
+        }
+    }
+    if (world->recipe_count >= SIMCORE_MAX_RECIPES) {
+        return SIMCORE_ERR_RECIPE_LIMIT;
+    }
+    world->recipes[world->recipe_count] = *recipe;
+    world->recipe_count += 1;
     return SIMCORE_OK;
 }
 

@@ -35,6 +35,14 @@ Jeder abgeschlossene Arbeitszyklus trägt eine Ladung von 1000 Milli der Ressour
 
 Der Arbeitsplatz ist Teil des Personenrekords und überlebt Save und Load. Ein Stand der Version 6 kennt das Feld nicht und lädt mit allen Personen ohne Arbeitsplatz.
 
+### Arbeit mit Werkzeug und Rezept
+
+Eine Person kann an einem Arbeitsplatz nach Rezept arbeiten: `craft <Person> <Rezept>` (`SIMCORE_CMD_ASSIGN_RECIPE`), mitten im Spiel erlaubt. Die Rezepte meldet der Host aus `content/recipes.json` an (`simcore_define_recipe`); sie sind Inhalt und stehen nicht im Save. Der Kern kennt nur Ort, Werkzeug, Material und Ergebnis.
+
+Zugewiesen wird nur, wenn die Regel erfüllt ist: unbekanntes Rezept `-19`, keine Stätte dieses Typs `-20`, Werkzeug nicht im Lager `-21`, Material fehlt `-6`. Sonst übernimmt die Person das Rezept und, wenn ihr bisheriger Platz nicht passt, die erste Stätte des Rezepttyps. Rezept `0` nimmt das Rezept weg, der Arbeitsplatz bleibt.
+
+Jeder abgeschlossene Arbeitszyklus läuft dann als Rezept: Werkzeug und Material kommen aus dem Lager, das Ergebnis geht ins Lager — statt der Rohstoffladung, nicht zusätzlich. Fehlt das Werkzeug später oder das Material, bucht der Zyklus nichts; es gibt keinen Rückfall auf den Rohstoff. Das Rezept ist Simulationszustand: es steht im Personenrekord, im Hash und im Save.
+
 ### Auswahl einer Person
 
 `select <Person>` (`SIMCORE_CMD_SELECT`) klappt genau eine Person für die Anzeige auf; `0` hebt auf, eine unbekannte Person ergibt `-17` und lässt die alte Auswahl stehen. Die Auswahl ist Anzeigezustand: sie steht nicht im Save, nicht im Hash und beeinflusst keinen Tick. Sonst würde ein Klick den Weltzustand verschieben und zwei Läufe wären nicht mehr vergleichbar. Nach dem Laden ist deshalb niemand ausgewählt.

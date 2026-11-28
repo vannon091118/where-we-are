@@ -35,6 +35,7 @@ export function renderSelection() {
     return;
   }
   const site = (game.meta.workSites || []).find((entry) => entry.id === citizen.workplace);
+  const recipe = (game.meta.recipes || []).find((entry) => entry.id === citizen.recipe);
   const size = (value) => (value / 1000).toLocaleString("de-DE", {
     minimumFractionDigits: 1, maximumFractionDigits: 1,
   });
@@ -42,11 +43,12 @@ export function renderSelection() {
   line.textContent = [
     `Person ${citizen.id}`,
     site ? `arbeitet am ${site.display}` : "ohne Arbeitsplatz",
+    recipe ? `nach Rezept ${recipe.display}` : null,
     `${citizen.cycles} Zyklen`,
     `Hunger ${size(citizen.hunger)}`,
     `Erholung ${size(citizen.rest)}`,
     ACTIONS[citizen.action] || "unterwegs",
-  ].join(" · ");
+  ].filter(Boolean).join(" · ");
 }
 
 async function send(id, { refresh, say }) {

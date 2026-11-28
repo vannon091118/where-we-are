@@ -129,9 +129,9 @@ int main(void) {
     size_t save_size = 0;
     CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 1296u);
     uint8_t *save = (uint8_t *)malloc(save_size);
-    CHECK("save writes SCOR v7",
+    CHECK("save writes SCOR v8",
         save && simcore_save(world, save, save_size) == SIMCORE_OK
-        && memcmp(save, "SCOR", 4) == 0 && save[4] == 7);
+        && memcmp(save, "SCOR", 4) == 0 && save[4] == 8);
 
     simcore_world_t *loaded = new_world(0);
     CHECK("load preserves state",
@@ -225,6 +225,7 @@ int main(void) {
     run_population_tests();
     run_work_tests();
     run_select_tests();
+    run_recipe_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);

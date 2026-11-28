@@ -9,6 +9,9 @@ extern "C" {
 /* Platz für den Prüfbestand von 150 Individuen, die 48 Startpersonen und
    Reserve für Geburten. Die Siedlung und der Prüfbestand stehen nie zusammen. */
 #define SIMCORE_MAX_CITIZENS 192
+/* Rezepte, die der Host anmeldet. Acht reichen für die Sammelstätten und ihre
+   Werkzeuge; mehr wäre ein Zeichen, dass die Rezepte in den Kern gehören. */
+#define SIMCORE_MAX_RECIPES 8
 /* Weltkarte: feste Regionen in einem Raster. Die Zahl ist Teil des Vertrags. */
 #define SIMCORE_MAX_REGIONS 12
 #define SIMCORE_REGION_COLS 4
@@ -37,7 +40,12 @@ typedef enum {
     SIMCORE_ERR_ROOM_BLOCKED = -15,
     SIMCORE_ERR_ROOM_LIMIT = -16,
     SIMCORE_ERR_CITIZEN_NOT_FOUND = -17,
-    SIMCORE_ERR_NO_WORKPLACE = -18
+    SIMCORE_ERR_NO_WORKPLACE = -18,
+    SIMCORE_ERR_RECIPE_NOT_FOUND = -19,
+    /* Keine Stätte für das Rezept: falscher Ort oder gar keine passende Stätte. */
+    SIMCORE_ERR_RECIPE_SITE = -20,
+    SIMCORE_ERR_TOOL_MISSING = -21,
+    SIMCORE_ERR_RECIPE_LIMIT = -22
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -59,7 +67,10 @@ typedef enum {
     SIMCORE_CMD_ASSIGN_WORK = 13,
     /* Person für die Anzeige auswählen; 0 hebt die Auswahl auf. Reiner
        Anzeigezustand: nicht gespeichert, nicht gehasht, kein Tick-Einfluss. */
-    SIMCORE_CMD_SELECT = 14
+    SIMCORE_CMD_SELECT = 14,
+    /* Person an ein Rezept binden: Stätte plus Werkzeug erzeugt das Ergebnis
+       statt einer Rohstoffladung. 0 nimmt das Rezept wieder weg. */
+    SIMCORE_CMD_ASSIGN_RECIPE = 15
 } simcore_command_t;
 
 /* Raumarten der Siedlung. Maße und Kosten setzt der Kern durch; die Anzeige
@@ -249,6 +260,8 @@ typedef struct {
     uint32_t work_cycles;
     /* Arbeitsplatz am Ort: Kennung einer Sammelstätte, 0 heißt ohne Arbeit. */
     uint32_t workplace;
+    /* Rezept, das an diesem Arbeitsplatz läuft; 0 heißt Rohstoffladung. */
+    uint32_t work_recipe;
 } simcore_citizen_view_t;
 
 simcore_result_t simcore_create(simcore_world_t **out_world);
@@ -307,6 +320,21 @@ simcore_result_t simcore_room_occupied(const simcore_world_t *world, int32_t col
    der Stätte ins Lager. Ohne Arbeitsplatz entsteht kein Ertrag. */
 simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citizen_id,
                                           uint32_t site_id);
+/* Rezepte gehören zum Inhalt, nicht zum Weltzustand: der Host meldet sie aus
+   content/recipes.json an. Ort, Werkzeug, Material und Ergebnis stehen hier. */
+typedef struct {
+    uint32_t id;
+    int32_t site_type;
+    int32_t tool;          /* Werkzeugressource im Lager, -1 heißt ohne */
+    int32_t input;         /* Material aus dem Lager, -1 heißt ohne */
+    int64_t input_amount;
+    int32_t output;        /* Ergebnisressource, die ins Lager geht */
+    int64_t output_amount;
+} simcore_recipe_t;
+
+simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_recipe_t *recipe);
+simcore_result_t simcore_assign_recipe(simcore_world_t *world, uint32_t citizen_id,
+                                       uint32_t recipe_id);
 /* Auswahl für die Anzeige: dieselbe Kennung, die Touch und Maus schicken. */
 simcore_result_t simcore_select_citizen(simcore_world_t *world, uint32_t citizen_id);
 simcore_result_t simcore_get_selected_citizen(const simcore_world_t *world, uint32_t *out_id);

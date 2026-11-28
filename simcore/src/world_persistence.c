@@ -48,10 +48,11 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (buffer_size < SAVE_BASE_SIZE + 8 || read_u32_le(buffer) != SAVE_MAGIC) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
-    /* Version 7 kennt den Arbeitsplatz je Person, Version 6 nicht. Beide laden;
-       ein alter Stand bringt alle Personen ohne Arbeitsplatz mit. */
+    /* Version 8 kennt Arbeitsplatz und Rezept, Version 7 nur den Arbeitsplatz,
+       Version 6 keins von beiden. Alle drei laden; fehlende Felder bleiben 0. */
     uint32_t version = read_u32_le(buffer + 4);
-    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_WORK) {
+    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_RECIPE
+        && version != SAVE_VERSION_WITHOUT_WORK) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 
@@ -170,8 +171,14 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         pos += 4;
         citizens[i].accum_rest = read_u32_le(buffer + pos);
         pos += 4;
-        if (version == SAVE_VERSION) {
+        if (version != SAVE_VERSION_WITHOUT_WORK) {
             citizens[i].workplace = read_u32_le(buffer + pos);
+            pos += 4;
+        }
+        if (version == SAVE_VERSION) {
+            /* Das Rezept bleibt als Kennung stehen, auch wenn der Host es nicht
+               kennt; es wirkt dann nicht. So bleibt der Hash über Save und Load. */
+            citizens[i].recipe = read_u32_le(buffer + pos);
             pos += 4;
         }
         if (citizens[i].id == 0

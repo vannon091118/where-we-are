@@ -15,13 +15,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from atlas import load_atlas
+from recipes import build_recipes
 from checks import edge_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
-COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim|build|work|select)\s+[-0-9\s]+$")
+COMMAND_RE = re.compile(
+    r"^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe)\s+[-0-9\s]+$"
+)
 
 
 def load_json(rel: str) -> dict:
@@ -66,6 +69,14 @@ def work_site(item: dict) -> dict:
 
 
 WORK_SITES = [work_site(item) for item in SITES if item["type"] in WORK_TYPES]
+SITE_TYPE_IDS = {rule["id"]: rule["numericId"] for rule in SITE_RULES}
+RECIPES = build_recipes(
+    work_types=WORK_TYPES,
+    site_type_ids=SITE_TYPE_IDS,
+    resource_ids=RESOURCE_IDS,
+    resource_display=RESOURCE_DISPLAY,
+)
+RECIPE_BY_CONTENT = {recipe["contentId"]: recipe for recipe in RECIPES}
 FIRE_ID = next(item["id"] for item in SITES if item["type"] == "firepit")
 STORE_ID = next(item["id"] for item in SITES if item["type"] == "store_tent")
 BUSH_ID = next(item["id"] for item in SITES if item["type"] == "bush")
@@ -97,6 +108,15 @@ def seed_script(seed: int) -> list[str]:
         f"{int(NEEDS['rationMilliPerPerson'])} {int(NEEDS['hungerPerDay'])} "
         f"{int(NEEDS['restPerDay'])} {int(NEEDS['eatAtHunger'])} {int(NEEDS['restAtRest'])}"
     ]
+    # Rezepte vor den Stätten: der Kern prüft beim Zuweisen, ob der Ort passt.
+    for recipe in RECIPES:
+        lines.append(
+            "recipe {id} {site} {tool} {input} {input_amount} {output} {output_amount}".format(
+                id=recipe["id"], site=recipe["siteTypeId"], tool=recipe["tool"],
+                input=recipe["input"], input_amount=recipe["inputAmount"],
+                output=recipe["output"], output_amount=recipe["outputAmount"],
+            )
+        )
     yields = {rule["id"]: rule for rule in SITE_RULES}
     for site in SITES:
         lines.append(
@@ -234,6 +254,9 @@ def describe(command: str, status: int | None) -> dict:
     if kind == "work" and len(parts) == 3:
         answer["person"] = int(parts[1])
         answer["site"] = int(parts[2])
+    if kind == "craft" and len(parts) == 3:
+        answer["person"] = int(parts[1])
+        answer["recipe"] = int(parts[2])
     return answer
 
 
@@ -301,6 +324,7 @@ class Handler(BaseHTTPRequestHandler):
                 "branchId": RESOURCE_IDS["branch"],
                 "stoneId": RESOURCE_IDS["stone"],
                 "workSites": WORK_SITES,
+                "recipes": RECIPES,
             })
             return
         self.send_json(404, {"error": "Hier ist nichts."})
@@ -325,6 +349,8 @@ class Handler(BaseHTTPRequestHandler):
                 branch_resource=RESOURCE_IDS["branch"], stone_resource=RESOURCE_IDS["stone"],
                 tree_id=next((item["id"] for item in SITES if item["type"] == "tree"), 0),
                 fire_id=FIRE_ID,
+                recipe_id=RECIPE_BY_CONTENT["chop_log"]["id"],
+                axe_resource=RESOURCE_IDS["stone_axe"],
             )})
             return
         if self.path == "/api/game":
