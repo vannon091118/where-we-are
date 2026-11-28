@@ -188,6 +188,38 @@ static int Sha256(lua_State* L) {
     return 2;
 }
 
+static int Create(lua_State* L) {
+    simcore_world_t** world = (simcore_world_t**)lua_newuserdata(L, sizeof(simcore_world_t*), 0);
+    *world = NULL;
+    luaL_setmetatable(L, WORLD_METATABLE);
+    simcore_result_t r = simcore_create(world);
+    lua_pushinteger(L, (int)r);
+    if (r != SIMCORE_OK) {
+        lua_pushnil(L);
+        return 2;
+    }
+    return 2;
+}
+
+static int Destroy(lua_State* L) {
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) {
+        lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG);
+        lua_pushnil(L);
+        return 2;
+    }
+    simcore_result_t r = simcore_destroy(*world);
+    if (r != SIMCORE_OK) {
+        lua_pushinteger(L, (int)r);
+        lua_pushnil(L);
+        return 2;
+    }
+    *world = NULL;
+    lua_pushinteger(L, SIMCORE_OK);
+    lua_pushnil(L);
+    return 2;
+}
+
 static const luaL_reg ExtensionMethods[] = {
     {"create", Create},
     {"destroy", Destroy},
@@ -212,7 +244,7 @@ static void LuaInit(lua_State* L) {
     lua_pushcfunction(L, DestroyHandle);
     lua_setfield(L, -2, "__gc");
     lua_pop(L, 1);
-    luaL_register(L, "simcore", ExtensionMethods);
+    luaL_newlib(L, "simcore", ExtensionMethods);
     lua_pop(L, 1);
     assert(top == lua_gettop(L));
 }
