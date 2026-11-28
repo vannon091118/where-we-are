@@ -66,7 +66,21 @@ static void sha256_block(uint32_t state[8], const uint8_t block[64]) {
 }
 
 void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
-    /* leere Eingabe: bekannten Hash zurückgeben, ohne data zu dereferenzieren */
+    /* NULL-Zeiger mit beliebiger Laenge: keinesfalls dereferenzieren */
+    if (data == NULL) {
+        if (out_hash != NULL) {
+            /* SHA-256 von leerer Eingabe als sicheres Fallback-Ergebnis */
+            static const uint8_t empty_hash[32] = {
+                0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
+                0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f, 0xb9, 0x24,
+                0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c,
+                0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55
+            };
+            memcpy(out_hash, empty_hash, 32);
+        }
+        return;
+    }
+    /* leere Eingabe mit gueltigem Zeiger: bekannten Hash zurueckgeben */
     if (len == 0) {
         static const uint8_t empty_hash[32] = {
             0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,

@@ -129,6 +129,10 @@ static int Destroy(lua_State* L) {
     simcore_world_t* world = (simcore_world_t*)lua_touserdata(L, 1);
     if (world) {
         simcore_destroy(world);
+        /* WICHTIG: lightuserdata-Handle kann nicht invalidiert werden.
+         * Der an Lua zurueckgegebene Zeiger zeigt nach diesem Aufruf auf
+         * freigegebenen Speicher. Lua darf den Handle nicht wiederverwenden.
+         * Siehe https://github.com/vannon091118/where-we-are/pull/4#review-security */
     }
     return 0;
 }

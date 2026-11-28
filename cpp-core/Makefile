@@ -30,7 +30,7 @@ $(TEST): $(TEST_SRC) $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_SRC) $(OBJS) -o $@ $(LDFLAGS)
 
 $(SHARED_LIB): $(OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -shared -fPIC $(SRC_DIR)/determinism.c $(SRC_DIR)/world.c -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) -shared -fPIC $(OBJS) -o $@ $(LDFLAGS)
 
 test: $(TEST)
 	@echo "=== Ausfuehre SimCore Tests ==="

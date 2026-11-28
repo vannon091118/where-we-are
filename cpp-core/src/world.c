@@ -213,7 +213,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (!world || !buffer) return SIMCORE_ERR_INVALID_ARG;
     size_t needed;
     simcore_save_size(world, &needed);
-    if (buffer_size < needed) return SIMCORE_ERR_SAVE_CORRUPT;
+    if (buffer_size != needed) return SIMCORE_ERR_SAVE_CORRUPT;
     size_t pos = 0;
     /* Magic prüfen */
     if (memcmp(buffer + pos, "SIMC", 4) != 0) return SIMCORE_ERR_SAVE_CORRUPT;
@@ -222,11 +222,11 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     uint32_t version = 0;
     memcpy(&version, buffer + pos, 4); pos += 4;
     if (version != 1) return SIMCORE_ERR_SAVE_CORRUPT;
-    /* Prüfsumme verifizieren (am Ende des Buffers) */
+    /* Prüfsumme verifizieren (über die ersten needed - 4 Bytes) */
     uint32_t stored_checksum = 0;
-    memcpy(&stored_checksum, buffer + buffer_size - 4, 4);
+    memcpy(&stored_checksum, buffer + needed - 4, 4);
     uint32_t computed_checksum = 0;
-    for (size_t i = 0; i < buffer_size - 4; i++) {
+    for (size_t i = 0; i < needed - 4; i++) {
         computed_checksum += buffer[i];
     }
     if (stored_checksum != computed_checksum) return SIMCORE_ERR_SAVE_CORRUPT;
