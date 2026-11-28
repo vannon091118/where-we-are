@@ -28,7 +28,7 @@ Tage auf dem Feld füllen einen Pool der Siedlung. Es gibt keine persönliche Fo
 
 ## Plattform
 
-Desktop ist der erste belegte Host. D-71 legt Raylib 5.5 fest: Der C11-Kern wird direkt über sein C-ABI gelinkt, Fenster, Eingabe, UI und Darstellung gehören dem Host. Gate 0 ist mit Fenster, PNG und `run.json` belegt; M1 mit der 144-Tick-Sequenz, Start-/End-PNG und identischem Host-/CLI-Hash. Android und Browser sind spätere, eigene Gates; Defold bleibt als Zwischenstand liegen. D-34 und D-49 sind ersetzt. Verträge: [native-engine.md](../07-engine/native-engine.md), [platform-architecture.md](../07-engine/platform-architecture.md).
+Desktop ist der erste belegte Host. D-71 legt Raylib 5.5 fest: Der C11-Kern wird direkt über sein C-ABI gelinkt, Fenster, Eingabe, UI und Darstellung gehören dem Host. Gate 0 ist mit Fenster, PNG und `run.json` belegt; M1 mit der 144-Tick-Sequenz und identischem Host-/CLI-Hash; M2 mit 480×270-Renderpuffer, Letterbox und erster Bedienung. Android und Browser sind spätere, eigene Gates; Defold bleibt als Zwischenstand liegen. D-34 und D-49 sind ersetzt. Verträge: [native-engine.md](../07-engine/native-engine.md), [platform-architecture.md](../07-engine/platform-architecture.md).
 
 Die Simulation bleibt offline spielbar. Cloudflare Pages ist als statische Web-Auslieferung vorgesehen; Worker, Datenbanken und Sync kommen nur für ein konkretes Online-Feature hinzu. Vertrag: [online-services.md](../07-engine/online-services.md).
 

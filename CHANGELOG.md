@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## M2: 480×270-Renderpuffer und erste Bedienung, 28.11.2026 (Zyklus 38)
+
+- **Renderpfad:** `host/sim_host.c` zeichnet in eine 480×270-`RenderTexture2D`; `host/view.c` präsentiert sie mit Nearest-Neighbor und ganzzahliger Skalierung zentriert im Fenster. Bei 1280×720 ist das 2× mit einem 960×540-Viewport und 160/90-Letterbox. Die Fenstergröße wird je Frame neu in Skalierung und Offset übersetzt; Klicks außerhalb des Viewports werden ignoriert.
+- **Erste Bedienung:** `+1 Tick`, `+12 Ticks` und die fünf Bürgerzeilen sind klickbar; `LEER`, `RECHTS` und `1`–`5` sind Tastaturäquivalente. Ticks und Auswahl laufen über `simcore_tick` und `SIMCORE_CMD_SELECT`, nicht über Host-Regeln. Die Demo benutzt denselben Bildschirm-→Virtuell-Pfad wie die Maus.
+- **Deterministischer Beleg:** Klickfolge `+12` → `P2` → `+12`, also 24 Ticks. Host und `simcore_cli` mit `host/m2_commands.txt` liefern Start `528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67`, nach 12 `7c21bb56f46eb9bda08573ecd137997b1333e26679bcda2b0ecb0c5af1470abe` und nach 24 `007ad46e29e8322d6c5d320a87a8f4ab0919ef1a014b5263ef17d3d35a17b2f7`.
+- **Belege:** `docs/09-planning/bilder/raylib-m2-scaled.png`, `raylib-m2-interaction.png` und `raylib-m2-run.json` (Scale 2, Offsets 160/90, Viewport 960×540, P2, drei Hashes, Klickkoordinaten). `scripts/verify_m2.py` prüft die echten CLI-Hashes und beide PNGs.
+- **Struktur:** Weltaufbau nach `host/world.c` getrennt; Generator erzeugt zusätzlich `host/m2_commands.txt` und die M2-Schrittweite/-Länge. Kein Kernverhalten geändert, keine erfundenen Simulationszahlen im Host.
+- **Geprüft:** Host-Build und `--demo` Exit 0; `scripts/verify_m2.py` PASS für 0/12/24-Hashes, P2, Scale 2 und beide 1280×720-PNGs; Kern **304/0**; Python-Preflight vor der Änderung und PowerShell-Preflight `-Strict` nach der Änderung jeweils PASS ohne WARN. M1-Beleg und Preview-Prüflauf wurden nicht wiederholt; Android/Browser bleiben ohne Build.
+
 ## M1: Host-Sequenz über das C-ABI, 28.11.2026 (Zyklus 37)
 
 - **Content-Generator statt Host-Zahlen:** `scripts/gen_host_content.py` liest Rezepte, Entdeckungen, Stätten, Lots, Erträge und die neue `startDistribution` aus `content/` und schreibt `host/generated_content.h` plus `host/m1_commands.txt`. Preview-Seed und Host-Generator teilen die Startverteilung.

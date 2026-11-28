@@ -73,18 +73,16 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 und M1 belegt (Fenster, 144-Tick-Sequenz, Start-/End-PNG, Host-/CLI-Hash, 304/0). Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/08-validation/raylib-m1-evidence.md`, `preview/` | M2 Renderpuffer und bedienbare Ansicht; Android/Browser als eigene Gates |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0, M1 und M2 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Host-/CLI-Hashes, 304/0). Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/08-validation/raylib-m2-evidence.md`, `preview/` | M3 UI-Schale; Android/Browser als eigene Gates |
 | Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
 ## Nächste Scheiben
 
-Zwei Scheiben passen zur Vision und zur Roadmap; jede ist klein genug für einen
-Zyklus mit Kern, Test und Beleg.
+Die nächste Scheibe passt zur Vision und zur Roadmap; sie ist klein genug für
+einen Zyklus mit Kern, Test und Beleg.
 
-1. **M2 — Renderpuffer.** 480×270, ganzzahlige Skalierung, drei Auflösungen und
-   Letterbox. Beleg: Bilder in allen drei Größen, Hash unverändert.
-2. **M3 — UI-Schale.** Status, Auswahl, Arbeit und Ereignisse aus dem Kern;
+1. **M3 — UI-Schale.** Status, Auswahl, Arbeit und Ereignisse aus dem Kern;
    keine Regel in der Oberfläche. Beleg: bedienbare Sequenz mit Bild.
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein

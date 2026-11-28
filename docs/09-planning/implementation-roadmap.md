@@ -17,9 +17,15 @@ Der Host baut die Welt aus `content/` über das C-ABI auf und fährt eine feste 
 
 **Ausgang (belegt):** 4 Rezepte, 8 Entdeckungen, 9 Stätten, 5 Bürger; Bürger 1 am Baum; Tick 0/Tag 0 → Tick 144/Tag 1; Ast 60 → 6.060 milli, Beeren 42.000 → 87.625 milli; Host- und CLI-Hash identisch (`528ecc79…` → `19fdcd86…`). Bilder: [Start](../09-planning/bilder/raylib-m1-start.png), [Ende](../09-planning/bilder/raylib-m1-end.png); Details im [M1-Beleg](../08-validation/raylib-m1-evidence.md).
 
-## Phase 1 — Boden (M1 bestanden, M2 offen)
+## M2 — 480×270-Renderpuffer und erste Bedienung (bestanden)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. 480×270-Renderpuffer, ganzzahlige Skalierung und die erste bedienbare Ansicht mit Maus und Tastatur. Touch folgt mit einem mobilen Gate.
+Der Host zeichnet in eine 480×270-Textur und präsentiert sie mit Nearest-Neighbor und ganzzahliger Skalierung zentriert im Fenster; 1280×720 ergibt 2× und 160/90-Letterbox. `+1 Tick`, `+12 Ticks` und die Bürgerzeilen sind klickbar, die Tasten `LEER`, `RECHTS` und `1`–`5` sind Äquivalente. Die Demo benutzt denselben Bildschirm-→Virtuell-Pfad wie die Maus; Klicks in der Letterbox werden ignoriert.
+
+**Ausgang (belegt):** Klickfolge `+12` → `P2` → `+12`, 24 Ticks, P2 ausgewählt; Host- und CLI-Hashes identisch (`528ecc79…` → `7c21bb56…` → `007ad46e…`). Bilder: [skaliert](../09-planning/bilder/raylib-m2-scaled.png), [Interaktion](../09-planning/bilder/raylib-m2-interaction.png); Details im [M2-Beleg](../08-validation/raylib-m2-evidence.md).
+
+## Phase 1 — Boden (M2 bestanden, M3 offen)
+
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die UI-Schale mit Status, Auswahl, Arbeit und Ereignissen aus dem Kern folgt in M3; Touch folgt mit einem mobilen Gate.
 
 **Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate.
 

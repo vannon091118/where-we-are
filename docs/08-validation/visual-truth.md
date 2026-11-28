@@ -2,7 +2,7 @@
 
 Die Wahrheit der Spielwelt ist der kanonische Simulationszustand. Ein Bild belegt, dass ein Renderer einen Snapshot gezeigt hat, nicht dass Wirtschaft, Identität oder Kausalität korrekt sind.
 
-Seit Gate 0 existiert ein echter Desktop-Host; seit M1 zeigt er einen Zustand aus dem Kern nach 144 Ticks. Ein Fensterbild belegt Fenster, Grafik und Darstellung, ein Replay-Hash belegt die Simulation. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das bleibt ein Strukturtest, kein visueller Beweis für einen bedienbaren Build.
+Seit Gate 0 existiert ein echter Desktop-Host; seit M1 zeigt er einen Zustand aus dem Kern nach 144 Ticks, seit M2 einen bedienbaren 480×270-Ausschnitt im Letterbox-Fenster. Ein Fensterbild belegt Fenster, Grafik und Darstellung, ein Replay-Hash belegt die Simulation. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das bleibt ein Strukturtest, kein visueller Beweis für den vollen Spielumfang.
 
 Screenshots und Frames müssen aus dem echten laufenden Host stammen. Für den Desktop ist das der Raylib-Host; Android und Browser kommen erst nach ihrem eigenen Gate hinzu. Keine separate Web-Mock-Oberfläche und keine DOM-Struktur als Ersatz für das Spiel. Touch-Layouts, abgeschnittene UI, Pixeldichte, Zoom, Lesbarkeit und Eingabeverhalten werden auf realen Mobilgeräten geprüft, sobald es einen mobilen Build gibt.
 
@@ -16,10 +16,16 @@ M1 zeigt zwei echte Frames aus dem Raylib-Host: [Start](../09-planning/bilder/ra
 
 Der M1-Frame ist eine feste Sequenz, keine Bedienung. Er belegt Darstellung und Hash-Parität (`528ecc79…` → `19fdcd86…`), nicht Maus, Kamera, Touch oder Spielbarkeit. Details: [M1-Beleg](raylib-m1-evidence.md).
 
-## Abhängigkeit von Gate 0 und M1
+## M2: skalierte, bedienbare Ansicht
 
-Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0); M1 ergänzt den ersten Simulationsframe. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+M2 zeigt zwei echte Frames aus dem 480×270-Puffer, 2× in 1280×720 mit 160/90-Letterbox: [Skalierung](../09-planning/bilder/raylib-m2-scaled.png) bei Tick 0 und [Interaktion](../09-planning/bilder/raylib-m2-interaction.png) bei Tick 24 mit ausgewähltem P2. Beide wurden visuell geprüft: vollständiger Viewport, keine abgeschnittenen Panels, keine Textüberlappung, Letterbox sichtbar; die Umlaute der Ressourcennamen werden für Raylibs Default-Font transliteriert.
 
-Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host ist die M1-Ansicht vorhanden; der 480×270-Puffer wird mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
+Die Demo benutzt denselben Bildschirm-→Virtuell-Klickpfad wie die Maus; `run.json` hält Screen-/Virtuell-Koordinaten, Scale 2, Offsets und Viewport fest. M2 belegt Tick-/Auswahlbedienung und Hash-Parität (`528ecc79…` → `7c21bb56…` → `007ad46e…`), keine Kamera, Touch oder vollständige Spiel-UI. Details: [M2-Beleg](raylib-m2-evidence.md).
+
+## Abhängigkeit von Gate 0, M1 und M2
+
+Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0); M1 ergänzt den ersten Simulationsframe, M2 den 480×270-Renderpfad und die erste Bedienung. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+
+Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host sind die M1- und M2-Ansichten vorhanden; der 480×270-Puffer ist mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
 
 Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Host. Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge; das Bild prüft Darstellung und Bedienbarkeit.

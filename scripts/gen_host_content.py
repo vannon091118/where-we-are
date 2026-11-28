@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""M1-Inhalte für den Raylib-Host aus `content/` erzeugen.
+"""M1-/M2-Inhalte für den Raylib-Host aus `content/` erzeugen.
 
-Der Generator liest dieselben Daten wie der Preview-Seed und schreibt zwei
-Ausgaben: `host/generated_content.h` für den C-Host und
-`host/m1_commands.txt` für `simcore_cli`. Beide beschreiben dieselbe
-Startaufstellung und dieselbe Tick-Folge. Es gibt keine zweiten Zahlen im Host.
+Der Generator liest dieselben Daten wie der Preview-Seed und schreibt drei
+Ausgaben: `host/generated_content.h` für den C-Host, `host/m1_commands.txt`
+und `host/m2_commands.txt` für `simcore_cli`. Alle beschreiben dieselbe
+Startaufstellung; die M2-Sequenz ergänzt die bedienbare 12+12-Tick-Folge.
+Es gibt keine zweiten Zahlen im Host.
 """
 from __future__ import annotations
 
@@ -19,6 +20,8 @@ import server_config as sc  # noqa: E402
 
 SEED = 20261128
 TICKS = int(sc.TICKS_PER_DAY)
+M2_STEP = 12
+M2_TICKS = M2_STEP * 2
 
 
 def c_string(value: str) -> str:
@@ -90,6 +93,8 @@ add("#include \"simcore.h\"")
 add("")
 add(f"#define HOST_SEED {SEED}ULL")
 add(f"#define HOST_TICKS {TICKS}")
+add(f"#define HOST_M2_STEP {M2_STEP}")
+add(f"#define HOST_M2_TICKS {M2_TICKS}")
 add(f"#define HOST_TICK_MINUTES {int(sc.KERNEL['tickMinutes'])}")
 add(f"#define HOST_TICKS_PER_DAY {TICKS}")
 add(f"#define HOST_FOOD_PER_DAY_MILLI {int(sc.FOOD_PER_DAY)}")
@@ -217,39 +222,50 @@ add("#define HOST_CITIZEN_COUNT (sizeof(HOST_CITIZENS) / sizeof(HOST_CITIZENS[0]
 add("")
 add("#endif /* HOST_GENERATED_CONTENT_H */")
 
-commands = [
+setup = [
     f"init {SEED} {int(sc.KERNEL['tickMinutes'])} {TICKS} {int(sc.FOOD_PER_DAY)} "
     f"{int(sc.FOOD_RESOURCE)} {int(sc.NEEDS['rationMilliPerPerson'])} "
     f"{int(sc.NEEDS['hungerPerDay'])} {int(sc.NEEDS['restPerDay'])} "
     f"{int(sc.NEEDS['eatAtHunger'])} {int(sc.NEEDS['restAtRest'])}"
 ]
 for recipe in sc.RECIPES:
-    commands.append(
+    setup.append(
         "recipe %d %d %d %d %d %d %d %d %d" % (
             recipe["id"], recipe["siteTypeId"], recipe["tool"], recipe["input"],
             recipe["inputAmount"], recipe["output"], recipe["outputAmount"],
             recipe["domain"], recipe["requires"]))
 for discovery in sc.DISCOVERIES:
-    commands.append(
+    setup.append(
         "discovery %d %d %d %d %d %d %d" % (
             discovery["id"], discovery["domain"], discovery["threshold"],
             discovery["half"], discovery["requires"], discovery["input"],
             discovery["inputAmount"]))
 for site in sites:
-    commands.append(f"create {site['id']} {sc.SITE_IDS[site['type']]} {site['x']} {site['y']}")
+    setup.append(f"create {site['id']} {sc.SITE_IDS[site['type']]} {site['x']} {site['y']}")
     for resource_id, amount in sorted((site.get("stockpile") or {}).items()):
-        commands.append(f"add {site['id']} {sc.RESOURCE_IDS[resource_id]} {int(amount)}")
+        setup.append(f"add {site['id']} {sc.RESOURCE_IDS[resource_id]} {int(amount)}")
     rule = rule_of(site["type"])
     for resource_id, amount in sorted((rule.get("dailyYield") or {}).items()):
         cap = (rule.get("stockCap") or {}).get(resource_id, amount)
-        commands.append(
+        setup.append(
             f"yield {site['id']} {sc.RESOURCE_IDS[resource_id]} {int(amount)} {int(cap)}")
 for citizen_id, hunger, rest in citizens:
-    commands.append(f"citizen {citizen_id} {hunger} {rest}")
-commands += [
+    setup.append(f"citizen {citizen_id} {hunger} {rest}")
+setup += [
     f"work {citizens[0][0]} {tree['id']}",
+]
+commands = setup + [
     "hash",
     f"tick {TICKS}",
+    "hash",
+    "quit",
+]
+m2_commands = setup + [
+    "hash",
+    f"tick {M2_STEP}",
+    "hash",
+    f"select {citizens[1][0]}",
+    f"tick {M2_STEP}",
     "hash",
     "quit",
 ]
@@ -258,11 +274,14 @@ out_dir = ROOT / "host"
 out_dir.mkdir(exist_ok=True)
 header_text = "\n".join(header) + "\n"
 command_text = "\n".join(commands) + "\n"
+m2_text = "\n".join(m2_commands) + "\n"
 (out_dir / "generated_content.h").write_text(header_text, encoding="utf-8")
 (out_dir / "m1_commands.txt").write_text(command_text, encoding="utf-8")
+(out_dir / "m2_commands.txt").write_text(m2_text, encoding="utf-8")
 
 print(f"Sites {len(site_rows)}, Rezepte {len(sc.RECIPES)}, "
       f"Entdeckungen {len(sc.DISCOVERIES)}, Bürger {len(citizens)}, "
-      f"Ticks {TICKS}")
+      f"Ticks {TICKS}, M2 {M2_STEP}+{M2_STEP}")
 print("Header", hashlib.sha256(header_text.encode()).hexdigest()[:16])
-print("Sequenz", hashlib.sha256(command_text.encode()).hexdigest()[:16])
+print("M1-Sequenz", hashlib.sha256(command_text.encode()).hexdigest()[:16])
+print("M2-Sequenz", hashlib.sha256(m2_text.encode()).hexdigest()[:16])
