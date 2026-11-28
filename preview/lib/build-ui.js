@@ -123,4 +123,7 @@ export function mountBuild({ refresh, say }) {
 export function setBuildVisible(mode) {
   const bar = el("bauBar");
   if (bar) bar.hidden = mode === "map";
+  /* Die Klappe unten zeigt an, ob die Bauliste offen ist. */
+  const knob = el("bau");
+  if (knob) knob.setAttribute("aria-pressed", String(!!bar && !bar.hidden));
 }

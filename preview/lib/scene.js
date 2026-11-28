@@ -152,7 +152,7 @@ export function draw() {
     return;
   }
 
-  if (!game.bake) return;
+  if (!game.bake || !game.world) return;
   const cam = game.camera;
   const worldW = game.world.cols * TILE;
   const worldH = game.world.rows * TILE;

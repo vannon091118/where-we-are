@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## Statusleiste, Arbeitspanel und Werkzeugleiste, 28.11.2026 (Zyklus 21)
+
+- Aufbau der Seite neu, nach den Bildern aus dem Vergleichsstand: die Bühne liegt zwischen einer Statusleiste oben und einer Werkzeugleiste unten. Oben stehen Marke und Vorgeschichte (`60 Jahre zuvor · Tag n`), der Tag mit Fortschrittsbogen, Lager, Hunger, das nächste Ziel und die Meldung; unten die Griffe. Die Karte liegt briefkastenförmig in der Mitte (`max-width`/`max-height`), wird also nicht mehr gestreckt, und bleibt `pixelated`.
+- Arbeit ist ein Panel über der Bühne (`#workPanel`): Überschrift mit Schließen, Suchfeld „Stätte oder Rezept“, die Stätten als Tasten, darunter die Werkzeug-Rezepte und die Bilanz des Bogens. Die Suche filtert nur die Tasten und fasst den Zustand nicht an.
+- Zeit in der Leiste: `Schritt` (ein Tick), `Tag` (bis zur nächsten Tagesgrenze), `Rasch` (drei Ticks je Umlauf, wie bisher), `Eilig` (sechs) und die Pause. Das ändert nur den Takt der Befehle, keine Regel im Kern; der Zustand bleibt derselbe.
+- Behoben: nach `Neustart` blieb die Bühne leer. Der Grund war die Zeichenschleife — ein Fehler in einem Bild (Welt kurz `null`, Bake noch da) beendete `requestAnimationFrame` für immer. Jetzt wird das nächste Bild zuerst bestellt, `loop` steigt ohne Welt aus, und `draw` prüft Welt und Bake zusammen.
+- Neu `preview/lib/controls.js` für Panel, Klappen, Suche und Tempo; `preview/game.js` bleibt damit unter der Hotzone von 500 Zeilen. `preview/lib/build-ui.js` meldet den Zustand der Bauliste an die `Bauen`-Klappe.
+- Geprüft: `test_simcore` **213/0**, `/api/edge` **39/39**, `scripts/preflight.py` PASS; Bild im Browser bei Tag 1 nach `Neustart` und mit offenem Arbeitspanel.
+
+
 ## Pfeile mit eigener Bahn, 28.11.2026 (Zyklus 20)
 
 - Neues System im Kern: ein Abschuss (`SIMCORE_CMD_FIRE`, `fire <Schütze> <Ziel> [Tempo]`) legt ein Geschoss in den Weltzustand — Position, Richtung je Tick, Steiggeschwindigkeit, Flugdauer. Der Tick bewegt es (`world_step_projectiles`, `simcore/src/world_projectile.c`), es kommt an, schlägt auf oder geht daneben und verschwindet danach. Höchstens acht gleichzeitig; das neunte wird mit `SIMCORE_ERR_PROJECTILE_LIMIT` (`-24`) abgewiesen, ohne den Zustand anzufassen.
