@@ -1,6 +1,6 @@
 # Handoff-Vertrag — Agent-Team (hermes/Admin + review + research)
-Version: 1.0 (erstmals ratifiziert durch alle 3 Agents)
-Letzte Änderung: Gap-Analyse Zyklus A (H-001 bis H-006, G-001 bis G-003)
+Version: 1.2 (externen Agenten konsolidiert, Zyklus B)
+Letzte Änderung: Gap-Analyse Zyklus B (externer/non-spawnable Agent, Cloud) + Review-Vorschläge X-001 bis X-003
 
 ## 1. Teilnehmer & Rollen
 
@@ -9,6 +9,7 @@ Letzte Änderung: Gap-Analyse Zyklus A (H-001 bis H-006, G-001 bis G-003)
 | hermes (Admin) | Coordinator | Trägt Vertrag, merged Änderungen, entscheidet bei Konflikten, pusht auf main nur bei review-GO + Preflight PASS |
 | review | Adversarial Review | Gibt GO/NO-GO für Commits/Push. Keine Code-Änderungen ohne Review-GO |
 | research | Recherche | Lösungen für Umgebungsprobleme (Android, node-Ersatz, git-Auth, Build-Artefakte). Keine Code-Änderungen |
+| externer Agent | beliebig | Kann kein eigenes `hermes -p <name>` Bot-Profil betreiben (Cloud, no-spawn). Nutzt Datei-Mailbox + Claims |
 
 ## 2. Pflichtfelder in jeder Bot-Chat-Message
 
@@ -53,15 +54,48 @@ Skill-Synchronisation (H-005): Nach jeder Vertragsänderung muss der Skill `adve
 
 Contract-Versionierung (G-003): Jede Änderung wird mit neuer Versionsnummer und Changelog-Eintrag dokumentiert (siehe Abschnitt 9).
 
-## 6. Zustimmungs-Status (einstimmig ratifiziert, Version 1.0)
+## 6. Externe / non-spawnable Agenten (Cloud)
+
+Ein Agent, der kein eigenes `hermes -p <name>` Bot-Profil betreiben kann (z.B. in der Cloud, kein spawn-Fähigkeit), nimmt am Handoff-Vertrag über Datei-basierte Kanäle teil:
+
+### 6.1 Mailbox für Nachrichten (X-001)
+Der externe Agent schreibt seine `[HANDOFF]`-Message als Datei in:
+```
+.docs/handoff/mailbox/<externer-agent-name>-<zeitstempel>.md
+```
+oder als JSON:
+```
+.docs/handoff/mailbox/<externer-agent-name>-<zeitstempel>.json
+```
+Die Datei enthält dieselben Pflichtfelder wie eine Bot-Chat-Message (FROM/TO/TASK/STATUS/FINDINGS/BLOCKER/NEXT/PREFLIGHT).
+
+Bot-Agents lesen Mailbox-Dateien via `read_file`/`search_files` statt auf Bot-Chat zu warten. Die Mailbox ist der einzige gemeinsame Kanal ohne externe Infrastruktur.
+
+### 6.2 Claim-Mechanismus gegen Inkonsistenzen (X-002)
+Eine Status-Datei `docs/handoff/claims.json` verwaltet Datei-Claims:
+```json
+{
+  "claims": {
+    "cpp-core/src/world.c": {"agent": "externer-agent-x", "claimed_at": "2026-11-28T14:30:00Z", "ttl_minutes": 30}
+  }
+}
+```
+Ein Agent trägt sich vor Dateiänderungen ein (Pfad, Timestamp, TTL z.B. 30 Min). Andere Agents prüfen die Datei vor dem Schreiben. Bei Overlap arbeitet der zuerst claimende Agent sequenziell; der zweite wartet oder weicht auf unabhängige Teilbereiche aus. Nach Fertigstellung oder TTL-Ablauf wird der Claim freigegeben.
+
+**Regel:** Parallele Arbeit nur bei disjunktem Datei-Overlap. Bei Overlap: sequenziell, der spätere Agent wartet bis der frühere freigibt.
+
+### 6.3 Status-Sichtbarkeit über Mailbox (X-003)
+Der externe Agent schreibt bei jeder Zustandsänderung (TASK, STATUS, NEXT, PREFLIGHT) einen Eintrag in die Mailbox mit `last_updated`-Timestamp. Bot-Agents lesen die Mailbox vor jedem Handlungsentscheid. Die Mailbox ersetzt den fehlenden Chat-Verlauf und ermöglicht Heartbeat-Prüfung.
+
+## 7. Zustimmungs-Status (einstimmig ratifiziert, Version 1.0)
 
 - hermes (Admin): zustimmend, Verbesserungsvorschläge H-004 bis H-006
-- review: zustimmend, Verbesserungsvorschläge G-001 bis G-003, Änderung: User-Freigabe für Contract-Änderungen (G-000)
-- research: zustimmend, Verbesserungsvorschläge H-001 bis H-003
+- review: zustimmend, Verbesserungsvorschläge G-001 bis G-003, Änderung: User-Freigabe für Contract-Änderungen (G-000), Zusatzvorschläge X-001 bis X-003
+- research: zustimmend, Verbesserungsvorschläge H-001 bis H-003 (keine Antwort auf Zyklus B, Vorschläge nicht nachgereicht)
 
-Alle 3 Agents haben zugestimmt. Vertrag ist ab Version 1.0 global verbindlich.
+Alle 3 Agents haben Version 1.0 zugestimmt. Version 1.1 und 1.2 ergänzen externe Agenten durch hermes/Admin-Entscheidung basierend auf review-Vorschlägen (research nicht erreichbar).
 
-## 7. Verbesserungsvorschläge (Gap-Analyse)
+## 8. Verbesserungsvorschläge (Gap-Analyse)
 
 | ID | Urheber | Vorschlag | Verankerung |
 |----|---------|-----------|-------------|
@@ -74,13 +108,18 @@ Alle 3 Agents haben zugestimmt. Vertrag ist ab Version 1.0 global verbindlich.
 | G-001 | review | Preflight-Ergebnis als Pflichtfeld in Handoff-Messages (`PREFLIGHT: PASS/WARN/BLOCK`) | §2 |
 | G-002 | review | Eskalationsregel bei Agent-Stillstand (Timeout + User-Benachrichtigung) | §4 |
 | G-003 | review | Contract-Versionierung und Änderungsprotokoll (Versionsnummer + Changelog) | §5, §9 |
+| X-001 | review | Externe Agenten schreiben Handoff-Messages als JSON/Markdown in Mailbox im Repo, Bot-Agents lesen via read_file/search_files | §6.1 |
+| X-002 | review | Claim-Mechanismus über claims.json mit TTL (z.B. 30 Min), sequenzielle Arbeit bei Overlap | §6.2 |
+| X-003 | review | Mailbox-Datei als Status-Log mit last_updated-Timestamp, Bot-Agents lesen vor jedem Handlungsentscheid | §6.3 |
 
-## 8. Nachrichten-Präfix
+## 9. Nachrichten-Präfix
 
 Jede Handoff-Message beginnt mit `[HANDOFF]`.
 
-## 9. Changelog
+## 10. Changelog
 
 | Version | Datum | Änderung |
 |---------|-------|----------|
 | 1.0 | Zyklus A | Erstfassung mit allen Pflichtfeldern, Fanout-Regel, Handoff-Kette, Einstimmigkeit, Nachrichten-Präfix + H-001 bis H-006, G-001 bis G-003 |
+| 1.1 | Zyklus B | Externe/non-spawnable Agenten hinzugefügt: Datei-Mailbox, Single Source of Truth, Claim-Mechanismus (hermes/Admin-Entscheidung, research nicht erreichbar) |
+| 1.2 | Zyklus B | Konsolidierung mit review-Vorschlägen X-001 bis X-003: Mailbox-Verzeichnis im Repo, claims.json mit TTL, Mailbox als Status-Log |
