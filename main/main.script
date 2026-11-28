@@ -2,6 +2,7 @@
 -- dt begrenzt nur Catch-up; die fachliche Zeit läuft in festen 100-ms-Ticks.
 local FIXED_STEP = 0.1
 local MAX_CATCHUP = 3
+local BACKGROUND_PAUSE_THRESHOLD = 0.5
 local WORLD_SEED = 20261128
 local CMD_ADD_RESOURCE = 1
 local RES_WOOD = 0
@@ -23,8 +24,13 @@ function init(self)
 end
 
 function update(self, dt)
-    local accepted_dt = math.min(dt, FIXED_STEP * MAX_CATCHUP)
-    self.tick_accumulator = math.min(self.tick_accumulator + accepted_dt, FIXED_STEP * MAX_CATCHUP)
+    -- Ein langer Frame-Abstand gilt als Hintergrundpause, nicht als Simulationszeit.
+    if dt > BACKGROUND_PAUSE_THRESHOLD then
+        self.tick_accumulator = 0
+        return
+    end
+    -- Bei normalen Frame-Spikes bleibt Restschuld erhalten; Zeit wird nicht still verworfen.
+    self.tick_accumulator = self.tick_accumulator + dt
     local steps = 0
     while self.tick_accumulator >= FIXED_STEP and steps < MAX_CATCHUP do
         expect_ok(simcore.tick(self.world, 1), "simcore.tick")
