@@ -1,0 +1,178 @@
+#ifndef SIMCORE_VIEWS_H
+#define SIMCORE_VIEWS_H
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "simcore_types.h"
+
+
+typedef struct {
+    int32_t year;
+    int32_t kind;
+    int32_t region;
+    int32_t faction;
+} simcore_history_view_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t from;
+    int32_t to;
+    int32_t progress;
+} simcore_caravan_view_t;
+
+typedef struct {
+    int64_t tick;
+    int32_t kind;
+    int32_t region;
+} simcore_event_view_t;
+
+typedef struct {
+    simcore_command_t cmd;
+    int64_t arg1;
+    int64_t arg2;
+    int64_t arg3;
+    int64_t arg4;
+} simcore_command_t_payload;
+typedef struct {
+    uint64_t seed;
+    int32_t tick_length;
+    int32_t ticks_per_day;
+    int64_t food_per_day_milli;
+    int32_t food_resource;
+    /* Bedürfnisse: Ration je Person, Anstieg pro Tag, Schwellen 0..1000. */
+    int64_t citizen_ration_milli;
+    int32_t hunger_per_day;
+    int32_t rest_per_day;
+    int32_t eat_threshold;
+    int32_t rest_threshold;
+} simcore_config_t;
+typedef enum {
+    SIMCORE_CITIZEN_WORK = 0,
+    SIMCORE_CITIZEN_TO_FOOD = 1,
+    SIMCORE_CITIZEN_EATING = 2,
+    SIMCORE_CITIZEN_TO_REST = 3,
+    SIMCORE_CITIZEN_RESTING = 4,
+    SIMCORE_CITIZEN_BLOCKED = 5
+} simcore_citizen_action_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t hunger;
+    int32_t rest;
+    int32_t action;
+    int32_t ticks_left;
+    int32_t work_progress;
+    uint32_t work_cycles;
+    /* Arbeitsplatz am Ort: Kennung einer Sammelstätte, 0 heißt ohne Arbeit. */
+    uint32_t workplace;
+    /* Rezept, das an diesem Arbeitsplatz läuft; 0 heißt Rohstoffladung. */
+    uint32_t work_recipe;
+} simcore_citizen_view_t;
+typedef struct {
+    int32_t level;          /* 0 ruhig, 1 knapp, 2 Hunger, 3 Schwäche, 4 Sterben */
+    int64_t missing_milli;  /* fehlende Tagesration, 0 wenn gedeckt */
+    uint32_t hungry;        /* Personen ab Essensschwelle */
+    uint32_t critical;      /* Personen ab 900 von 1000 */
+    uint32_t citizens;
+    uint32_t deaths;
+    uint32_t arrivals;
+} simcore_provisions_view_t;
+typedef struct {
+    int32_t expansion_level;   /* 0 ruhig, 1 spürbar, 2 hoch, 3 überdehnt */
+    int32_t stagnation_level;  /* 0 ruhig, 1 spürbar, 2 hoch, 3 kritisch */
+    int32_t claims;            /* eigene Regionen außer der Heimat */
+    int32_t open_neighbours;   /* erreichbare, noch fremde Nachbarn */
+    int32_t threat;            /* Garnison der Mächte rings um das Eigene */
+    int32_t defense;           /* Bürger plus zwei je eigener Region */
+    int32_t idle_days;         /* Tage ohne neue Region */
+    int64_t supply_milli;      /* Tagesration für die eigenen Regionen */
+} simcore_pressure_view_t;
+
+/* Spielstand aus Sicht der Siedlung. Eroberung ist das einzige Ende. */
+typedef enum {
+    SIMCORE_STATUS_PLAYING = 0,
+    SIMCORE_STATUS_CONQUERED = 1
+} simcore_status_t;
+
+typedef struct {
+    int32_t status;    /* simcore_status_t */
+    int32_t faction;   /* wer die Heimat hält, wenn erobert */
+} simcore_status_view_t;
+/* Siedlung: Räume auf dem Bauraster. Belegt wird je Feld, nicht je Raum. */
+typedef struct {
+    uint32_t id;
+    int32_t type;
+    int32_t col;
+    int32_t row;
+    int32_t width;
+    int32_t height;
+} simcore_room_view_t;
+
+/* Maße und Kosten je Raumtyp. Die Preise stehen im Kern, nicht in der Anzeige. */
+typedef struct {
+    int32_t type;
+    int32_t width;
+    int32_t height;
+    int32_t cost_branch;
+    int32_t cost_stone;
+} simcore_room_type_view_t;
+typedef struct {
+    uint32_t id;
+    int32_t site_type;
+    int32_t tool;          /* Werkzeugressource im Lager, -1 heißt ohne */
+    int32_t input;         /* Material aus dem Lager, -1 heißt ohne */
+    int64_t input_amount;
+    int32_t output;        /* Ergebnisressource, die ins Lager geht */
+    int64_t output_amount;
+    /* Domäne, in die Arbeit an diesem Rezept Wissen schreibt; 0 heißt keine. */
+    int32_t domain;
+} simcore_recipe_t;
+#define SIMCORE_DOMAIN_COUNT 10
+#define SIMCORE_MAX_DISCOVERIES 8
+typedef enum {
+    SIMCORE_DOMAIN_NONE = 0,
+    SIMCORE_DOMAIN_FORAGING = 1,
+    SIMCORE_DOMAIN_FARMING = 2,
+    SIMCORE_DOMAIN_EXTRACTION = 3,
+    SIMCORE_DOMAIN_SMITHING = 4,
+    SIMCORE_DOMAIN_MECHANICS = 5,
+    SIMCORE_DOMAIN_CRAFTING = 6,
+    SIMCORE_DOMAIN_BUILDING = 7,
+    SIMCORE_DOMAIN_HAULING = 8,
+    SIMCORE_DOMAIN_CARE = 9,
+    SIMCORE_DOMAIN_ADMINISTRATION = 10
+} simcore_domain_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t domain;
+    int64_t threshold;        /* Pool, ab dem der Kandidat in den Wurf kommt */
+    int64_t half_saturation;  /* Pool, bei dem die Chance die Hälfte erreicht */
+    uint32_t requires;        /* Kennung, die vorher erkannt sein muss; 0 keine */
+    int32_t input;            /* Material für den Versuch, -1 heißt ohne */
+    int64_t input_amount;
+} simcore_discovery_t;
+
+typedef struct {
+    int64_t pools[SIMCORE_DOMAIN_COUNT];
+    uint32_t candidates;
+    uint32_t known;
+    uint32_t events;
+    uint32_t last;
+} simcore_knowledge_view_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t domain;
+    int64_t pool;
+    int64_t threshold;
+    int64_t probability_milli;
+    uint32_t requires;
+    int32_t known;
+} simcore_discovery_view_t;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* SIMCORE_VIEWS_H */

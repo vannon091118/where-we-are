@@ -1,0 +1,212 @@
+#ifndef SIMCORE_TYPES_H
+#define SIMCORE_TYPES_H
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include <stddef.h>
+#include <stdint.h>
+
+#define SIMCORE_MAX_SITES 32
+#define SIMCORE_MAX_CITIZENS 192
+#define SIMCORE_MAX_RECIPES 8
+/* Weltkarte: feste Regionen in einem Raster. Die Zahl ist Teil des Vertrags. */
+#define SIMCORE_MAX_REGIONS 12
+#define SIMCORE_REGION_COLS 4
+#define SIMCORE_REGION_ROWS 3
+/* Bauraster einer Region: ebenso Teil des Vertrags wie die Kartenmaße. */
+#define SIMCORE_MAX_ROOMS 48
+#define SIMCORE_REGION_FIELD_COLS 96
+#define SIMCORE_REGION_FIELD_ROWS 60
+
+typedef enum {
+    SIMCORE_OK = 0,
+    SIMCORE_ERR_INVALID_ARG = -1,
+    SIMCORE_ERR_OUT_OF_MEMORY = -2,
+    SIMCORE_ERR_NOT_INITIALIZED = -3,
+    SIMCORE_ERR_ALREADY_INITIALIZED = -4,
+    SIMCORE_ERR_SAVE_CORRUPT = -5,
+    SIMCORE_ERR_INSUFFICIENT_RESOURCE = -6,
+    SIMCORE_ERR_OVERFLOW = -7,
+    SIMCORE_ERR_SITE_NOT_FOUND = -8,
+    SIMCORE_ERR_SITE_EXISTS = -9,
+    SIMCORE_ERR_SITE_LIMIT = -10,
+    SIMCORE_ERR_REGION_OWNED = -11,
+    SIMCORE_ERR_REGION_FAR = -12,
+    SIMCORE_ERR_REGION_TOO_STRONG = -13,
+    SIMCORE_ERR_ROOM_EXISTS = -14,
+    SIMCORE_ERR_ROOM_BLOCKED = -15,
+    SIMCORE_ERR_ROOM_LIMIT = -16,
+    SIMCORE_ERR_CITIZEN_NOT_FOUND = -17,
+    SIMCORE_ERR_NO_WORKPLACE = -18,
+    SIMCORE_ERR_RECIPE_NOT_FOUND = -19,
+    /* Keine Stätte für das Rezept: falscher Ort oder gar keine passende Stätte. */
+    SIMCORE_ERR_RECIPE_SITE = -20,
+    SIMCORE_ERR_TOOL_MISSING = -21,
+    SIMCORE_ERR_RECIPE_LIMIT = -22,
+    /* Genau ein Lager: ein zweites Vorratszelt wird abgewiesen, statt still
+       unerreichbar neben dem ersten zu stehen. */
+    SIMCORE_ERR_STORE_EXISTS = -23,
+    /* Es fliegen schon so viele Geschosse, wie die Welt gleichzeitig trägt. */
+    SIMCORE_ERR_PROJECTILE_LIMIT = -24,
+    /* Die Siedlung trägt keine weitere Person (SIMCORE_MAX_CITIZENS). */
+    SIMCORE_ERR_CITIZEN_LIMIT = -25,
+    /* Mehr Kandidaten, als die Welt gleichzeitig führt. */
+    SIMCORE_ERR_DISCOVERY_LIMIT = -26,
+    /* Dieselbe Kennung wurde schon angemeldet. */
+    SIMCORE_ERR_DISCOVERY_EXISTS = -27,
+    SIMCORE_ERR_DISCOVERY_NOT_FOUND = -28
+} simcore_result_t;
+
+typedef struct simcore_world simcore_world_t;
+typedef int64_t simcore_fixed_t;
+
+typedef enum {
+    SIMCORE_CMD_INIT_WORLD = 0,
+    SIMCORE_CMD_TICK = 3,
+    SIMCORE_CMD_SET_SEED = 4,
+    SIMCORE_CMD_CREATE_SITE = 5,
+    SIMCORE_CMD_ADD_LOT = 6,
+    SIMCORE_CMD_TRANSFER_LOT = 7,
+    SIMCORE_CMD_CONSUME_LOT = 8,
+    SIMCORE_CMD_SET_SITE_YIELD = 9,
+    SIMCORE_CMD_CREATE_CITIZEN = 10,
+    SIMCORE_CMD_CLAIM_REGION = 11,
+    SIMCORE_CMD_BUILD_ROOM = 12,
+    /* Person an einen Arbeitsplatz am Ort binden; Ort 0 hebt die Bindung auf. */
+    SIMCORE_CMD_ASSIGN_WORK = 13,
+    /* Person für die Anzeige auswählen; 0 hebt die Auswahl auf. Reiner
+       Anzeigezustand: nicht gespeichert, nicht gehasht, kein Tick-Einfluss. */
+    SIMCORE_CMD_SELECT = 14,
+    /* Person an ein Rezept binden: Stätte plus Werkzeug erzeugt das Ergebnis
+       statt einer Rohstoffladung. 0 nimmt das Rezept wieder weg. */
+    SIMCORE_CMD_ASSIGN_RECIPE = 15,
+    /* Pfeil abschießen: arg1 ist die Stätte des Schützen, arg2 das Ziel,
+       arg3 die waagerechte Geschwindigkeit in Festkomma (0 heißt Vorgabe).
+       Das Geschoss lebt danach im Weltzustand und fliegt über Ticks. */
+    SIMCORE_CMD_FIRE = 16,
+    /* Zuwanderung: arg1 ist die gewünschte Zahl ankommender Personen. Der Kern
+       nimmt nur so viele auf, wie Vorrat und Platz hergeben. */
+    SIMCORE_CMD_RECRUIT = 17
+} simcore_command_t;
+typedef enum {
+    SIMCORE_ROOM_HOUSE = 0,
+    SIMCORE_ROOM_FIELD = 1,
+    SIMCORE_ROOM_WORKSHOP = 2,
+    SIMCORE_ROOM_STORAGE = 3,
+    SIMCORE_ROOM_ROAD = 4,
+    SIMCORE_ROOM_TYPE_COUNT = 5
+} simcore_room_type_t;
+
+typedef enum {
+    SIMCORE_RES_BRANCH = 0,
+    SIMCORE_RES_WOOD_LOG = 1,
+    SIMCORE_RES_STONE = 2,
+    SIMCORE_RES_FLINT = 3,
+    SIMCORE_RES_BERRY = 4,
+    SIMCORE_RES_FIBER = 5,
+    SIMCORE_RES_GRAIN = 6,
+    SIMCORE_RES_IRON_ORE = 7,
+    SIMCORE_RES_CHARCOAL = 8,
+    SIMCORE_RES_IRON_BAR = 9,
+    SIMCORE_RES_COAL = 10,
+    SIMCORE_RES_WHEEL = 11,
+    SIMCORE_RES_GEARS = 12,
+    SIMCORE_RES_COIN = 13,
+    SIMCORE_RES_STONE_AXE = 14,
+    SIMCORE_RES_STONE_PICK = 15,
+    SIMCORE_RES_HOE = 16,
+    SIMCORE_RES_ANVIL = 17,
+    SIMCORE_RES_PLOW = 18,
+    SIMCORE_RES_CLOTH = 19,
+    SIMCORE_RES_CART = 20,
+    SIMCORE_RES_WATERMILL = 21,
+    SIMCORE_RES_SIMPLE_MECHANISM = 22,
+    SIMCORE_RES_COUNT = 23
+} simcore_resource_t;
+
+typedef enum {
+    SIMCORE_SITE_TREE = 0,
+    SIMCORE_SITE_STONE_SCATTER = 1,
+    SIMCORE_SITE_BUSH = 2,
+    SIMCORE_SITE_ORE_NODE = 3,
+    SIMCORE_SITE_COAL_NODE = 4,
+    SIMCORE_SITE_CLEAR_GROUND = 5,
+    SIMCORE_SITE_FIELD = 6,
+    SIMCORE_SITE_FIREPIT = 7,
+    SIMCORE_SITE_STORE_TENT = 8,
+    SIMCORE_SITE_FORGE = 9,
+    SIMCORE_SITE_ENGINEERING_SHOP = 10,
+    SIMCORE_SITE_TYPE_COUNT = 11
+} simcore_site_type_t;
+typedef enum {
+    SIMCORE_FACTION_NEUTRAL = 0,
+    SIMCORE_FACTION_PLAYER = 1,
+    SIMCORE_FACTION_CROWN = 2,
+    SIMCORE_FACTION_HAVEN = 3,
+    SIMCORE_FACTION_MARCH = 4,
+    SIMCORE_FACTION_COUNT = 5
+} simcore_faction_t;
+
+/* Vorgeschichte: so viele Jahre werden vor dem Spielstart simuliert. */
+#define SIMCORE_HISTORY_YEARS 60
+#define SIMCORE_HISTORY_SLOTS 12
+
+typedef enum {
+    SIMCORE_HISTORY_FOUNDING = 0,
+    SIMCORE_HISTORY_WAR = 1,
+    SIMCORE_HISTORY_COLLAPSE = 2,
+    SIMCORE_HISTORY_SECESSION = 3,
+    SIMCORE_HISTORY_ARRIVAL = 4,
+    SIMCORE_HISTORY_KINDS = 5
+} simcore_history_kind_t;
+
+/* Geländeart einer Region. Die Darstellung wählt danach ihre Kachel. */
+typedef enum {
+    SIMCORE_TERRAIN_PLAIN = 0,
+    SIMCORE_TERRAIN_FOREST = 1,
+    SIMCORE_TERRAIN_HILLS = 2,
+    SIMCORE_TERRAIN_MOUNTAIN = 3,
+    SIMCORE_TERRAIN_COAST = 4,
+    SIMCORE_TERRAIN_WETLAND = 5,
+    SIMCORE_TERRAIN_COUNT = 6
+} simcore_terrain_t;
+
+typedef enum {
+    SIMCORE_CLIMATE_WARM = 0,
+    SIMCORE_CLIMATE_TEMPERATE = 1,
+    SIMCORE_CLIMATE_COLD = 2,
+    SIMCORE_CLIMATE_COUNT = 3
+} simcore_climate_t;
+
+typedef enum {
+    SIMCORE_EVENT_WEATHER = 0,
+    SIMCORE_EVENT_GROWTH = 1,
+    SIMCORE_EVENT_RAID = 2,
+    SIMCORE_EVENT_HAVEN = 3,
+    SIMCORE_EVENT_KINDS = 4
+} simcore_event_kind_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t col;
+    int32_t row;
+    int32_t climate;
+    int32_t terrain;
+    int32_t wood;
+    int32_t stone;
+    int32_t ore;
+    int32_t food;
+    uint32_t population;
+    uint32_t garrison;
+    int32_t faction;
+    int32_t claim_cost;
+    int32_t neighbour_of_player;
+    /* Siedlungen des Volkes und seine Herkunft aus der Vorgeschichte. */
+    int32_t sites;
+} simcore_region_view_t;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* SIMCORE_TYPES_H */
