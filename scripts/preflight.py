@@ -38,10 +38,12 @@ def self_test() -> None:
     contracts_self_test()
     assert nonblank_lines("a\n\n b \n") == 2
     previous = "\n".join(f"line {i}" for i in range(500))
+    assert not hotzone_growth_blocked("src/a.py", 500, 500, True, {"src/a.py": " M"}, previous)
     assert hotzone_growth_blocked("src/a.py", 501, 500, True, {"src/a.py": " M"}, previous)
     assert not hotzone_growth_blocked("src/a.py", 480, 500, True, {"src/a.py": " M"}, previous)
     assert not hotzone_growth_blocked("src/a.py", 501, 500, False, {}, None)
-    assert hotzone_growth_blocked("src/new.py", 500, 500, True, {"src/new.py": "??"}, None)
+    assert not hotzone_growth_blocked("src/new.py", 500, 500, True, {"src/new.py": "??"}, None)
+    assert hotzone_growth_blocked("src/new.py", 501, 500, True, {"src/new.py": "??"}, None)
 
 
 def repo_root() -> Path:
@@ -149,7 +151,7 @@ def hotzone_growth_blocked(
     changes: dict[str, str],
     previous_text: str | None,
 ) -> bool:
-    if loc < block_at or not has_git or rel not in changes:
+    if loc <= block_at or not has_git or rel not in changes:
         return False
     return previous_text is None or loc > nonblank_lines(previous_text)
 
@@ -250,7 +252,10 @@ def main() -> int:
         contents[rel] = source
 
         loc = nonblank_lines(source)
-        hotzone_file = path.suffix.lower() in {".md", ".py", ".ps1", ".java"}
+        hotzone_file = path.suffix.lower() in {
+            ".md", ".py", ".ps1", ".java", ".c", ".cc", ".cpp", ".cxx",
+            ".h", ".hh", ".hpp", ".hxx", ".lua",
+        }
         if hotzone_file and loc >= warn_at:
             hot_warnings.append(f"{rel}: {loc} nichtleere Zeilen")
         previous = head_text(root, rel) if hotzone_file and rel in changes else None
