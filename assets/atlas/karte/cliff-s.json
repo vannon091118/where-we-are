@@ -12,22 +12,22 @@
     {
       "durationMs": 1000,
       "pixels": [
-        "hhhggghghhhggggh",
-        "hggghhghgggghghg",
-        "ghhgggggggghhghh",
-        "ghhggghgghggghgg",
-        "ghhhghhhghhhghhh",
-        "f6g6666fg6f666f6",
-        "ff66666g6ff6g6f6",
-        "66f6g6666gfg6g66",
-        "66666f6f6f6f666g",
-        "gg6fg6fgg6ggfgf6",
-        "6g6fff666fg6g66f",
-        "g66f6fg666g6666f",
-        "6g66666ffgf66f66",
-        "ff6f6f6f666g666f",
-        "aaaaaaaaaaaaaaaa",
-        "7777787787778887"
+        "ghhhhghhhhghhhhg",
+        "hhhhghhhhghhhhgh",
+        "hhhghhhhghhhhghh",
+        "hhghhhhghhhhghhh",
+        "hhhhhhhhhhhhhhhh",
+        "hhhhhhhhhhhhhhhh",
+        "ggfgggfgggfgggfg",
+        "gfgggfgggfgggfgg",
+        "f6ggfg6gfgg6fggg",
+        "g6gfgg6fggg6gggf",
+        "f6ffff6ffff6ffff",
+        "f6ffff6ffff6ffff",
+        "agagagagagagagag",
+        "gagagagagagagaga",
+        "8888788888788888",
+        "8887888887888887"
       ]
     }
   ]

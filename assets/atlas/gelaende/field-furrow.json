@@ -12,21 +12,21 @@
     {
       "durationMs": 1000,
       "pixels": [
-        "ccccccccmccccccc",
-        "bbbbbbbbbbbtbbbb",
-        "aaaaaaaaaaaaaaaa",
         "bbbbbbbbbbbbbbbb",
-        "ccccccmccccccccc",
+        "aaaabaaaaabaaaab",
         "bbbbbbbbbbbbbbbb",
-        "aaaaaaaaaaaaaaaa",
-        "bbbbbbbbbbbbbbbt",
-        "cccccccctctcctcc",
+        "b8bbbbb8bbbbb8bb",
         "bbbbbbbbbbbbbbbb",
-        "aaaaaaaaaaaaaaaa",
-        "bbbbbbbbbbbbbbbt",
-        "cccmcccccccccccc",
+        "aaaabaaaaabaaaab",
         "bbbbbbbbbbbbbbbb",
-        "aaaaaaaaaaaaaaaa",
+        "bb8bbbbb8bbbbb8b",
+        "bbbbbbbbbbbbbbbb",
+        "aaaabaaaaabaaaab",
+        "bbbbbbbbbbbbbbbb",
+        "b8bbbbb8bbbbb8bb",
+        "bbbbbbbbbbbbbbbb",
+        "aaaabaaaaabaaaab",
+        "bbbbbbbbbbbbbbbb",
         "bbbbbbbbbbbbbbbb"
       ]
     }
