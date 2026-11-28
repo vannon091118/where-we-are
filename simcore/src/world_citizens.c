@@ -203,20 +203,31 @@ static void take_meal(simcore_world_t *world, simcore_citizen_t *citizen) {
 }
 
 static void step_citizen(simcore_world_t *world, simcore_citizen_t *citizen) {
-    /* Bedürfnisse wachsen exakt, ohne Rundungsverlust. */
-    citizen->accum_hunger += (uint32_t)world->hunger_per_day;
-    while (citizen->accum_hunger >= (uint32_t)world->ticks_per_day) {
-        citizen->accum_hunger -= (uint32_t)world->ticks_per_day;
-        if (citizen->hunger < 1000) {
-            citizen->hunger += 1;
+    /* Bedürfnisse wachsen exakt, ohne Rundungsverlust und ohne Schleife:
+       Quotient und Rest kennt die Welt seit init/load. Der Rest wird addiert,
+       ein Vergleich entscheidet über den einen zusätzlichen Schritt. */
+    uint32_t ticks_per_day = (uint32_t)world->ticks_per_day;
+    uint32_t hunger_steps = world->hunger_steps;
+    citizen->accum_hunger += world->hunger_remainder;
+    if (citizen->accum_hunger >= ticks_per_day) {
+        citizen->accum_hunger -= ticks_per_day;
+        hunger_steps += 1;
+    }
+    if (hunger_steps > 0 && citizen->hunger < 1000) {
+        citizen->hunger += (int32_t)hunger_steps;
+        if (citizen->hunger > 1000) {
+            citizen->hunger = 1000;
         }
     }
-    citizen->accum_rest += (uint32_t)world->rest_per_day;
-    while (citizen->accum_rest >= (uint32_t)world->ticks_per_day) {
-        citizen->accum_rest -= (uint32_t)world->ticks_per_day;
-        if (citizen->rest > 0) {
-            citizen->rest -= 1;
-        }
+    uint32_t rest_steps = world->rest_steps;
+    citizen->accum_rest += world->rest_remainder;
+    if (citizen->accum_rest >= ticks_per_day) {
+        citizen->accum_rest -= ticks_per_day;
+        rest_steps += 1;
+    }
+    if (rest_steps > 0) {
+        citizen->rest -= (int32_t)(rest_steps > (uint32_t)citizen->rest
+            ? (uint32_t)citizen->rest : rest_steps);
     }
 
     switch (citizen->action) {

@@ -292,6 +292,7 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world->ticks_per_day = config->ticks_per_day;
     world->food_per_day_milli = config->food_per_day_milli;
     world->food_resource = config->food_resource;
+    world_cache_need_steps(world);
     world->hunger_events = 0;
     world->citizens_fed_milli = 0;
     world->seed = config->seed;
