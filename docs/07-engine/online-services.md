@@ -1,6 +1,6 @@
-# Online-Dienste und Hosting
+## Online-Dienste und Hosting
 
-## Leitlinie: Die Welt gehört dem lokalen Spielstand
+**Status: Phase 6+ (nicht für Gate 0 relevant).** Dieser Abschnitt beschreibt optionale Cloud-Erweiterungen, die erst nach Gate 0 und einem erfolgreichen lokalen Build relevant werden. Für Gate 0 sind keine Online-Dienste erforderlich.
 
 Die Simulation läuft vollständig lokal auf Android und im Browser. Kein Server-Tick, keine per-NPC-Aufrufe, keine Pflichtanmeldung. Neues Leben, Spielen, Speichern, Laden und Replay funktionieren ohne Netzwerk. Cloud-Ausfall, abgelaufene Anmeldung oder erschöpfte Quotas dürfen lokale Spielstände nicht sperren, löschen oder verändern.
 

@@ -28,6 +28,7 @@
       "initiallyPresent": true,
       "placementCost": null,
       "renewable": false,
+      "quantity": 500,
       "numericId": 3
     },
     {
@@ -36,6 +37,7 @@
       "initiallyPresent": true,
       "placementCost": null,
       "renewable": false,
+      "quantity": 200,
       "numericId": 4
     },
     {

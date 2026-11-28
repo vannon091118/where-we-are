@@ -43,4 +43,4 @@ Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/l
 
 ## Was noch nicht existiert
 
-Es gibt keinen bestätigten Engine-Build, keine spielbare Welt-, Bevölkerungs- oder Produktionssimulation, keine SaveStore-Adapter und keine Plattform-Launcher. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. Der nächste vertikale Schritt ist die lokale physische Produktionskette vom Ast bis zum ersten Eisenbarren.
+Es gibt keinen bestätigten Engine-Build, keine spielbare Welt-, Bevölkerungs- oder Produktionssimulation, keine SaveStore-Adapter und keine Plattform-Launcher. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. **Gate 0 muss zuerst bestanden werden, bevor Simulationsfeatures ausgebaut werden.** Der nächste Schritt ist der erfolgreiche Defold-Build auf Android und HTML5 mit dem engine-unabhängigen C++-Kern.
