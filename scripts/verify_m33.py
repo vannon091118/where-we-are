@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Verifier für die M3.3-Sequenz S3 (Arbeit/Bauen).
 
-Prüft die echten Kern-Commands hinter den UI-Klicks, den Zustand, die drei
-Belegbilder samt UI-Dumps, die Trefferflächen und die Byte-Wiederholung.
+Prüft die echten Kern-Commands hinter den UI-Klicks, den Zustand, die neun
+Belegbilder in drei Auflösungen samt UI-Dumps, die Trefferflächen und die
+Byte-Wiederholung.
 """
 from __future__ import annotations
 
@@ -33,6 +34,13 @@ SHOTS = (
     ("raum", "room", 2, "none", "world.build.1",
      "Weg #2 gebaut · 1 Ast"),
 )
+
+RESOLUTIONS = ((960, 540), (1280, 720), (1920, 1080))
+
+
+def layout_for(width: int, height: int) -> tuple[int, int, int]:
+    scale = max(1, min(width // 480, height // 270))
+    return scale, (width - 480 * scale) // 2, (height - 270 * scale) // 2
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -158,13 +166,17 @@ def check_actions(run: dict, errors: list[str]) -> None:
 
 
 def check_shot(shot: dict, ui: dict, view: str, kind: str, object_id: int,
-               tool: str, click_widget: str, notice: str,
-               errors: list[str]) -> None:
-    label = f"S3/{view}"
-    if (shot.get("width"), shot.get("height")) != (1280, 720):
+               tool: str, click_widget: str, notice: str, width: int,
+               height: int, errors: list[str]) -> None:
+    label = f"S3/{view}/{width}x{height}"
+    scale, offset_x, offset_y = layout_for(width, height)
+    viewport = f"{480 * scale}x{270 * scale}"
+    if (shot.get("width"), shot.get("height")) != (width, height):
         fail(errors, f"{label}: Größe falsch")
-    if shot.get("scale") != 2 or shot.get("offset") != [160, 90]:
+    if shot.get("scale") != scale or shot.get("offset") != [offset_x, offset_y]:
         fail(errors, f"{label}: Skalierung/Letterbox falsch")
+    if shot.get("viewport") != viewport:
+        fail(errors, f"{label}: Viewport {shot.get('viewport')!r}")
     if shot.get("view") != view:
         fail(errors, f"{label}: Ansicht {shot.get('view')}")
     if shot.get("selection") != {"kind": kind, "id": object_id}:
@@ -172,14 +184,13 @@ def check_shot(shot: dict, ui: dict, view: str, kind: str, object_id: int,
     if shot.get("tool") != tool or shot.get("notice") != notice:
         fail(errors, f"{label}: Werkzeug/Meldung falsch")
     png = ROOT / shot.get("file", "")
-    ui_path = ROOT / shot.get("ui", "")
     try:
-        width, height, rgba = decode_rgba(png)
+        png_width, png_height, rgba = decode_rgba(png)
     except Exception as exc:
         fail(errors, f"{png.name}: {exc}")
         return
-    if (width, height) != (1280, 720):
-        fail(errors, f"{png.name}: PNG ist {width}x{height}")
+    if (png_width, png_height) != (width, height):
+        fail(errors, f"{png.name}: PNG ist {png_width}x{png_height}")
     if hashlib.sha256(rgba).hexdigest() != shot.get("pixelSha"):
         fail(errors, f"{png.name}: Pixel-SHA weicht ab")
     if not ui:
@@ -192,8 +203,12 @@ def check_shot(shot: dict, ui: dict, view: str, kind: str, object_id: int,
         fail(errors, f"{label}: UI-Werkzeug/Meldung falsch")
     if ui.get("tick") != 0:
         fail(errors, f"{label}: UI-Tick falsch")
-    if ui.get("scale") != 2 or ui.get("letterbox") != [160, 90]:
+    if ui.get("resolution") != f"{width}x{height}":
+        fail(errors, f"{label}: UI-Auflösung {ui.get('resolution')!r}")
+    if ui.get("scale") != scale or ui.get("letterbox") != [offset_x, offset_y]:
         fail(errors, f"{label}: UI-Skalierung falsch")
+    if ui.get("viewport") != [480 * scale, 270 * scale]:
+        fail(errors, f"{label}: UI-Viewport {ui.get('viewport')!r}")
     if ui.get("clip") != [0, 0, 480, 270]:
         fail(errors, f"{label}: Clip falsch")
     interaction = ui.get("interaction") or {}
@@ -201,8 +216,8 @@ def check_shot(shot: dict, ui: dict, view: str, kind: str, object_id: int,
         fail(errors, f"{label}: Interaktion {interaction.get('widget')!r}")
     screen = interaction.get("screen", [0, 0])
     virtual = interaction.get("virtual", [0, 0])
-    if abs((screen[0] - 160) / 2 - virtual[0]) > 0.01 \
-            or abs((screen[1] - 90) / 2 - virtual[1]) > 0.01:
+    if abs((screen[0] - offset_x) / scale - virtual[0]) > 0.01 \
+            or abs((screen[1] - offset_y) / scale - virtual[1]) > 0.01:
         fail(errors, f"{label}: UI-Screen→Virtual falsch")
     widgets = ui.get("widgets", [])
     wmap = {w.get("id"): w for w in widgets}
@@ -303,14 +318,15 @@ def check() -> list[str]:
     check_state(state, run, errors)
     check_actions(run, errors)
     shots = run.get("shots", [])
-    if len(shots) != 3:
-        fail(errors, f"{len(shots)} Shots statt 3")
+    if len(shots) != len(SHOTS) * len(RESOLUTIONS):
+        fail(errors, f"{len(shots)} Shots statt {len(SHOTS) * len(RESOLUTIONS)}")
         return errors
-    for index, (view, kind, object_id, tool, widget, notice) in enumerate(SHOTS):
-        shot = shots[index]
-        ui_path = ROOT / shot.get("ui", "")
-        ui = load(ui_path, errors)
-        check_shot(shot, ui, view, kind, object_id, tool, widget, notice, errors)
+    for view_index, (view, kind, object_id, tool, widget, notice) in enumerate(SHOTS):
+        for res_index, (width, height) in enumerate(RESOLUTIONS):
+            shot = shots[view_index * len(RESOLUTIONS) + res_index]
+            ui = load(ROOT / shot.get("ui", ""), errors)
+            check_shot(shot, ui, view, kind, object_id, tool, widget, notice,
+                       width, height, errors)
     return errors
 
 
@@ -356,7 +372,8 @@ def main() -> int:
         return 1
     tail = "inkl. Wiederholung byte-identisch" if args.repeat else ""
     print("PASS M3.3 S3: Arbeit 2->4, Weg 7,0, zwei Räume, Ast 59->58, "
-          f"3 PNGs/UI-Dumps, Klickpfad {tail}".rstrip())
+          f"9 PNGs/UI-Dumps in {len(RESOLUTIONS)} Auflösungen, "
+          f"Klickpfad {tail}".rstrip())
     return 0
 
 

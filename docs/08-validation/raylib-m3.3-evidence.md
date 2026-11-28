@@ -1,12 +1,12 @@
 # M3.3-Beleg: Arbeit und Bauen, S3
 
-Stand 28.11.2026, Branch `raylib-host-m3` (lokal auf dem M3.1/M3.2-Merge
-`48488c3`). Dieser Beleg deckt ausschließlich M3.3 ab: Die Werkzeugleiste
-weist eine gewählte Person per Klick einer Arbeits-Site zu und baut den
-ausgewiesenen Bauplatz 7,0 als Weg. Beide Pfade enden in echten
+Stand 28.11.2026, Grundlage `main` `e636fee`. Dieser Beleg deckt
+ausschließlich M3.3 ab: Die Werkzeugleiste weist eine gewählte Person per
+Klick einer Arbeits-Site zu und baut den ausgewiesenen Bauplatz 7,0 als Weg. Beide Pfade enden in echten
 Kern-Commands; der Host erfindet keinen Arbeits-, Raum- oder Ressourcenzustand.
-M3.4+ (Karte/Kamera), freie Raumtyp-Auswahl und mobile Gates sind nicht Teil
-dieses Belegs.
+M3.5+ (Karte/Kamera), freie Raumtyp-Auswahl und mobile Gates sind nicht Teil
+dieses Belegs. S3 liegt in 960×540, 1280×720 und 1920×1080 vor; die
+1280×720-Dateien bleiben byte-identisch zum vorherigen Beleg.
 
 ## Bauen und starten
 
@@ -47,11 +47,12 @@ S3 nutzt nur die öffentliche UI:
 
 `host/s3_commands.txt` enthält die sichtbaren Schritte
 `select person 1`, `tool work`, `assign 4`, `select build`, `tool build`,
-`build` sowie die drei `shot`-Zeilen. Es gibt keinen versteckten
-Host-Command: `assign` und `build` lösen dieselbe Funktion aus wie ein
-Mausklick auf die jeweilige Trefferfläche; der Command-Pfad ist
-`host_action_click` → `SIMCORE_CMD_ASSIGN_WORK` bzw.
-`SIMCORE_CMD_BUILD_ROOM`.
+`build` sowie drei `shot`-Zeilen; der Lauf wiederholt sie auf einer frischen
+M3.2-Welt in jeder Auflösung. `run.json` führt die neun Shots in der
+Reihenfolge Ansicht × Auflösung (960, 1280, 1920). Es gibt keinen versteckten Host-Command:
+`assign` und `build` lösen dieselbe Funktion aus wie ein Mausklick auf die
+jeweilige Trefferfläche; der Command-Pfad ist `host_action_click` →
+`SIMCORE_CMD_ASSIGN_WORK` bzw. `SIMCORE_CMD_BUILD_ROOM`.
 
 ## S3: Arbeit und Weg
 
@@ -71,33 +72,37 @@ zweite Buchung und keine Host-Ressourcenregel.
 
 ## UI-Belege
 
-Je Ansicht entsteht ein PNG mit UI-Dump in 1280×720 (Skala 2, Letterbox
-160/90, Viewport 960×540):
+Je Ansicht entsteht ein PNG mit UI-Dump in drei Auflösungen: 960×540
+(Skala 2, Letterbox 0/0, Viewport 960×540), 1280×720 (2, 160/90,
+Viewport 960×540) und 1920×1080 (4, 0/0, Viewport 1920×1080). Die
+1280×720-Dateien bleiben byte-identisch zum vorherigen Beleg.
 
 | Ansicht | Datei | Auswahl | Werkzeug | Interaktion |
 |---|---|---|---|---|
-| Arbeit | `raylib-m3.3-s3-arbeit-1280x720.png` | Person 1 | `work` | `toolbar.1` |
-| Bau | `raylib-m3.3-s3-bau-1280x720.png` | Bauplatz 1 | `build` | `toolbar.2` |
-| Raum | `raylib-m3.3-s3-raum-1280x720.png` | Raum 2 | `none` | `world.build.1` |
+| Arbeit | `raylib-m3.3-s3-arbeit-{960x540,1280x720,1920x1080}.png` | Person 1 | `work` | `toolbar.1` |
+| Bau | `raylib-m3.3-s3-bau-{960x540,1280x720,1920x1080}.png` | Bauplatz 1 | `build` | `toolbar.2` |
+| Raum | `raylib-m3.3-s3-raum-{960x540,1280x720,1920x1080}.png` | Raum 2 | `none` | `world.build.1` |
 
 Pixel-SHA-256 über dekodiertes RGBA:
 
-| Ansicht | Pixel-SHA-256 |
-|---|---|
-| Arbeit | `88a70779a050212e848d82500508f2c164399f08ca743df0e5d9243a489eea48` |
-| Bau | `37c2a263c212916cd6f867d9cd98ced7f2cba9771a8db759e3b5dbdcf2718d0d` |
-| Raum | `5c3bafb28bbe6c37fe36c907f739e33896f76718b91f7445e5a03c26f9a1a525` |
+| Ansicht | 960×540 | 1280×720 | 1920×1080 |
+|---|---|---|---|
+| Arbeit | `1d0ffa6d9b299c964c3e8712dc2f98a8c71c529ddef9638bc2bfb339c7ca71b4` | `88a70779a050212e848d82500508f2c164399f08ca743df0e5d9243a489eea48` | `5d20c67a750c74e04bc7f80057ef74fe6b45431e36ce7fff4dfea749f0c14c57` |
+| Bau | `ba2b88fd803e4dc56f28b1680cba1584e9d6920a9b432258b05bfa24e49fe4e2` | `37c2a263c212916cd6f867d9cd98ced7f2cba9771a8db759e3b5dbdcf2718d0d` | `648cd736a6d0e937f297885a2cac64d157b55b19d06f4e2ea0ba1a86e1e933cc` |
+| Raum | `4a72fd5eb6a5b3218ba82664f3eeeee2e6dfdbd5e78dd46c52179abfabb0745e` | `5c3bafb28bbe6c37fe36c907f739e33896f76718b91f7445e5a03c26f9a1a525` | `f179844278f22b8e61ed9f6c835a0db47cbe86c3f45bef7770c9ad1dff3c40c0` |
 
 Die UI-Dumps tragen `uiVersion: M3.3`, `sequence: S3`, Tick 0, Clip
 `[0,0,480,270]` und den jeweiligen Klick als Screen- und Virtuell-Punkt.
 Der ausgewählte Karten-Rect ist zugleich Hitbox und Fokus; der Bauplatz
 verschwindet nach dem Bau, Raum 2 erscheint an seiner Stelle.
-Der Footer nennt in allen drei Ansichten den echten Start-Hash `6df07a3a…`,
+Der Footer nennt in allen neun Ansichten den echten Start-Hash `6df07a3a…`,
 nicht den Zwischen- oder Endhash.
 
 ## Sichtprüfung
 
-Alle drei 1280×720-PNGs wurden angesehen:
+Alle neun PNGs wurden angesehen. 960×540 und 1920×1080 füllen den Viewport
+ohne Letterbox (Skala 2 bzw. 4); 1280×720 behält die 160/90-Letterbox. Die
+1280×720-PNGs und UI-Dumps sind byte-identisch zum vorherigen Beleg.
 
 - **Arbeit:** Person 1 gold markiert, Werkzeug „Arbeit“ fokussiert, Toolbar
   meldet `ARBEIT: Site anklicken · Person 1`; der Personeninspektor zeigt
@@ -110,7 +115,7 @@ Alle drei 1280×720-PNGs wurden angesehen:
   Kosten. Der Bauplatz ist nicht mehr sichtbar.
 
 Es gibt keine abgeschnittenen Texte, keine Überlappung von Karten oder
-Texten und keinen Bruch der 480×270-Letterbox.
+Texten und keinen Bruch der 480×270-Skalierung in einer der drei Auflösungen.
 
 ## Prüfung
 
@@ -121,16 +126,18 @@ python scripts/verify_sequence.py --repeat
 
 `verify_m33.py` prüft:
 
-1. S3-Datei, Seed 20261128, sechs sichtbare Aktionen und die drei Shots.
+1. S3-Datei, Seed 20261128, sechs sichtbare Aktionen und die neun Shots.
 2. Start-/End-Hash, Tick/Tag, Person 1 an Site 4, zwei Räume (Raum 2 Weg
    auf 7,0), Ast 59→58, Stein 80 und `gameOver: 0`.
 3. Die sechs Klickpfade: Widget, Auswahl, Werkzeug, Treffer, Screen→Virtual,
    Meldung und letzte Aktion.
-4. Alle drei PNGs auf Größe und Pixel-SHA.
-5. Alle drei UI-Dumps: Fokus, Disabled/Grund, Statusphase, Start-Hash im
-   Footer, Bauplatz vor dem Bau bzw. Raum 2 danach, Inspektorwerte,
-   Textgrenzen und Clip.
-6. Byte-Wiederholung von Run, State, UI-Dumps und PNGs.
+4. Alle neun PNGs auf Größe und Pixel-SHA; 960×540, 1280×720 und
+   1920×1080 mit Scale 2/2/4 und Letterbox 0/0, 160/90, 0/0.
+5. Alle neun UI-Dumps: Auflösung, Skalierung, Viewport, Fokus,
+   Disabled/Grund, Statusphase, Start-Hash im Footer, Bauplatz vor dem Bau
+   bzw. Raum 2 danach, Inspektorwerte, Textgrenzen und Clip.
+6. Byte-Wiederholung von Run, State, UI-Dumps und PNGs; die 1280er-Dateien
+   bleiben zusätzlich gegen den vorherigen Stand identisch.
 
 `verify_sequence.py --repeat` bleibt für S1/S2 grün und byte-identisch; die
 M3.3-Änderungen berühren den M3.2-Auswahlmodus nicht.
@@ -140,4 +147,5 @@ M3.3-Änderungen berühren den M3.2-Auswahlmodus nicht.
 Nicht belegt und nicht behauptet: freie Kamera, Karte, Zellen, Mausziehen,
 Raumtyp-Auswahl, mehrere Bauplätze, Rezeptverwaltung, Save/Load, Touch,
 Android, Browser oder Packaging. M3.3 ist Arbeit/Bauen über genau den
-ausgewiesenen Bauplatz 7,0 plus die Sequenz S3.
+ausgewiesenen Bauplatz 7,0 plus die Sequenz S3. M3.5+ (Karte/Kamera) bleibt
+offen.

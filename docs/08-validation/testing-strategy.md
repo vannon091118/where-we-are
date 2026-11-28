@@ -96,16 +96,17 @@ jeweils über echte Kern-Commands und mit byte-identischer Wiederholung:
 1. `make -C host all` baut gegen `libsimcore.a`; das interaktive Fenster
    öffnet den M3.3-Zustand ohne Command.
 2. `./host/build/where-we-are-host.exe --sequence S3` spielt sechs sichtbare
-   Klicks und drei Shots über `host/s3_commands.txt` und schreibt
-   `raylib-m3.3-s3-run.json`, `-state.json`, drei PNGs und drei UI-Dumps.
+   Klicks und neun Shots über `host/s3_commands.txt` und schreibt
+   `raylib-m3.3-s3-run.json`, `-state.json`, neun PNGs und neun UI-Dumps.
 3. `python scripts/verify_m33.py` prüft Seed, Command-Datei, Start-/End-Hash,
    Arbeitsplatz 2→4, Räume 1→2, Weg 7,0, Ast 59→58, Klickpfade,
    Screen→Virtual, UI-Fokus/Disabled/Grund, Inspektor, Textgrenzen und
    Pixel-SHA.
 4. `python scripts/verify_m33.py --repeat` fährt S3 erneut und verlangt
    byte-identische Belege.
-5. Die drei PNGs (Arbeit, Bau, Raum) wurden visuell auf Werkzeugfokus,
-   Bauplatz, Raum 2, Letterbox und Abschneiden geprüft.
+5. Die neun PNGs (Arbeit, Bau, Raum in 960×540, 1280×720, 1920×1080)
+   wurden visuell auf Werkzeugfokus, Bauplatz, Raum 2, Skalierung/Letterbox
+   und Abschneiden geprüft; die 1280×720-Dateien blieben byte-identisch.
 6. `python scripts/verify_sequence.py --repeat` bleibt für S1/S2 grün; der
    M3.2-Auswahlmodus wird nicht neu interpretiert.
 

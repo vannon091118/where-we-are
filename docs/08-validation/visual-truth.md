@@ -59,15 +59,19 @@ Details: [M3.2-Beleg](raylib-m3.2-evidence.md).
 
 ## M3.3: Arbeit und Bauen in S3
 
-M3.3 zeigt drei echte Frames aus demselben Puffer: [Arbeit](../09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720.png),
-[Bau](../09-planning/bilder/raylib-m3.3-s3-bau-1280x720.png) und
-[Raum](../09-planning/bilder/raylib-m3.3-s3-raum-1280x720.png), alle 1280×720
-mit 160/90-Letterbox. Sichtprüfung: Werkzeug „Arbeit“ bzw. „Bauen“
-fokussiert, Person 1 bzw. Bauplatz 7,0 gold markiert, Toolbar-Meldung
-lesbar; nach dem Bau ist der Bauplatz weg, Raum 2 (Weg, Feld 7,0) markiert,
-kein Werkzeug fokussiert. Keine Textüberlappung, kein abgeschnittener Text,
-Pixel nicht geglättet. Die UI-Dumps halten Rects, Trefferflächen,
-Screen-/Virtuell-Punkt, Fokus, Disabled/Grund und die letzte Aktion fest.
+M3.3 zeigt neun echte Frames aus demselben Puffer, je Arbeit, Bau und Raum
+in 960×540, 1280×720 und 1920×1080. Beispiele: [Arbeit 960](../09-planning/bilder/raylib-m3.3-s3-arbeit-960x540.png),
+[Arbeit 1280](../09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720.png),
+[Arbeit 1920](../09-planning/bilder/raylib-m3.3-s3-arbeit-1920x1080.png);
+Bau und Raum liegen unter demselben Muster `raylib-m3.3-s3-{bau,raum}-*`.
+Skala 2/2/4, Letterbox 0/0, 160/90, 0/0. Sichtprüfung: Werkzeug „Arbeit“
+bzw. „Bauen“ fokussiert, Person 1 bzw. Bauplatz 7,0 gold markiert,
+Toolbar-Meldung lesbar; nach dem Bau ist der Bauplatz weg, Raum 2 (Weg,
+Feld 7,0) markiert, kein Werkzeug fokussiert. Keine Textüberlappung, kein
+abgeschnittener Text, Pixel nicht geglättet; 960×540 und 1920×1080 füllen
+den Viewport, 1280×720 behält die Letterbox. Die UI-Dumps halten Rects,
+Trefferflächen, Screen-/Virtuell-Punkt, Fokus, Disabled/Grund und die letzte
+Aktion fest.
 M3.3 ist Arbeit/Bauen an einem festen Bauplatz, keine Kamera und keine
 freie Karte. Details: [M3.3-Beleg](raylib-m3.3-evidence.md).
 
