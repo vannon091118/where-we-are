@@ -1,0 +1,126 @@
+-- where-we-are Gate 0: Lua-Script für den Simulationskern-Adapter.
+-- Ruft den C++-Core über die Native Extension auf.
+-- Keine fachlichen Simulationsregeln werden hier dupliziert.
+
+local M = {}
+
+local CMD_INIT_WORLD = 0
+local CMD_ADD_RESOURCE = 1
+local CMD_CONSUME_RESOURCE = 2
+local CMD_TICK = 3
+local CMD_SET_SEED = 4
+
+local RES_WOOD = 0
+local RES_STONE = 1
+local RES_FOOD = 2
+
+local EXT_NAME = "simcore"
+
+local world_handle = nil
+
+function M.on_extension_initialized(handle)
+    world_handle = handle
+    print("SimCore Extension initialisiert, Handle: " .. tostring(handle))
+end
+
+function M.init_world(seed)
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    local cmd = {}
+    cmd.cmd = CMD_INIT_WORLD
+    cmd.arg1 = seed
+    cmd.arg2 = 0
+    cmd.arg3 = 0
+    return simcore.dispatch(world_handle, cmd)
+end
+
+function M.add_resource(resource_type, amount)
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    local cmd = {}
+    cmd.cmd = CMD_ADD_RESOURCE
+    cmd.arg1 = resource_type
+    cmd.arg2 = amount
+    cmd.arg3 = 0
+    return simcore.dispatch(world_handle, cmd)
+end
+
+function M.consume_resource(resource_type, amount)
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    local cmd = {}
+    cmd.cmd = CMD_CONSUME_RESOURCE
+    cmd.arg1 = resource_type
+    cmd.arg2 = amount
+    cmd.arg3 = 0
+    return simcore.dispatch(world_handle, cmd)
+end
+
+function M.tick(count)
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    local cmd = {}
+    cmd.cmd = CMD_TICK
+    cmd.arg1 = count or 1
+    cmd.arg2 = 0
+    cmd.arg3 = 0
+    return simcore.dispatch(world_handle, cmd)
+end
+
+function M.get_tick()
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    local tick = {}
+    tick.value = 0
+    local result = simcore.get_tick(world_handle, tick)
+    if result ~= 0 then
+        error("get_tick failed: " .. tostring(result))
+    end
+    return tick.value
+end
+
+function M.get_resource(resource_type)
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    local amount = {}
+    amount.value = 0
+    local result = simcore.get_resource(world_handle, resource_type, amount)
+    if result ~= 0 then
+        error("get_resource failed: " .. tostring(result))
+    end
+    return amount.value
+end
+
+function M.get_hash()
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    local hash = simcore.get_hash(world_handle)
+    return hash
+end
+
+function M.destroy_world()
+    if world_handle == nil then
+        error("SimCore Extension nicht initialisiert")
+    end
+    simcore.destroy(world_handle)
+    world_handle = nil
+end
+
+function M.on_input(action_id, action)
+    if action_id == hash("touch") or action_id == hash("mouse_click") then
+        if action.pressed then
+            M.add_resource(RES_WOOD, 10)
+            M.tick(1)
+            print("Input: Tick=" .. M.get_tick() .. ", Wood=" .. M.get_resource(RES_WOOD))
+        end
+    end
+end
+
+return M

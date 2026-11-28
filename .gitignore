@@ -8,3 +8,12 @@
 *~
 .DS_Store
 Thumbs.db
+
+# Build artefacts (block Preflight: unreadable binaries)
+cpp-core/build/
+*.o
+*.so
+
+# Python bytecode
+__pycache__/
+scripts/__pycache__/
