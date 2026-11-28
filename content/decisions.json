@@ -1,0 +1,194 @@
+[
+  {
+    "id": "D-01",
+    "status": "ENTSCHIEDEN",
+    "topic": "Stack",
+    "text": "Java 21, LWJGL 3, OpenGL 3.3 Core, Maven, JUnit 5. Kein Gradle, kein Kotlin."
+  },
+  {
+    "id": "D-02",
+    "status": "ENTSCHIEDEN",
+    "topic": "Phasen",
+    "text": "Genau eine Reihenfolge. Steht nur in content/kernel.json und simulation-kernel.md."
+  },
+  {
+    "id": "D-03",
+    "status": "ENTSCHIEDEN",
+    "topic": "Kamera",
+    "text": "Kamera, FPS und Wanduhr sind kein Simulationsinput und nicht Teil des Zustandshash."
+  },
+  {
+    "id": "D-04",
+    "status": "ENTSCHIEDEN",
+    "topic": "PersonId",
+    "text": "Vergabe bei Geburt oder Gründung aus Weltseed. Individualisierung vergibt nie eine neue Id."
+  },
+  {
+    "id": "D-05",
+    "status": "ENTSCHIEDEN",
+    "topic": "Modi",
+    "text": "Nur INDIVIDUAL und AGGREGATED. Kein dritter Modus. Eine Person zählt genau einmal."
+  },
+  {
+    "id": "D-06",
+    "status": "ENTSCHIEDEN",
+    "topic": "Kohorten",
+    "text": "Schlüssel nur regionId, lifeStage, occupationBand. Obergrenze 384. Keine versteckte Personenliste."
+  },
+  {
+    "id": "D-07",
+    "status": "ENTSCHIEDEN",
+    "topic": "Tick",
+    "text": "1 Tick = 10 Spielminuten. 144 Ticks = 1 Tag. Renderziel 60 FPS, davon entkoppelt."
+  },
+  {
+    "id": "D-08",
+    "status": "ENTSCHIEDEN",
+    "topic": "Geld",
+    "text": "Konto plus Münz-Lot, doppelte Buchführung, Owner Economy, Schreiben nur in ECONOMY oder eigener INTAKE-Scheibe."
+  },
+  {
+    "id": "D-09",
+    "status": "ENTSCHIEDEN",
+    "topic": "Bootstrap",
+    "text": "Handsammlung und Steinaxt sind Startrezepte. Der Pflug ist eine Erkenntnis und braucht eine Schmiede."
+  },
+  {
+    "id": "D-10",
+    "status": "ENTSCHIEDEN",
+    "topic": "Wissen",
+    "text": "Siedlungspool ohne Personenobergrenze. Pipeline inklusive FAILED. Kein Forschungspunkt, kein sichtbarer Baum."
+  },
+  {
+    "id": "D-11",
+    "status": "ENTSCHIEDEN",
+    "topic": "Körper",
+    "text": "Beruf driftet Stärke und Intellekt in milli-Punkten. Kinder regressieren zur Mitte. Mechaniker gleichen den Bergbau aus."
+  },
+  {
+    "id": "D-12",
+    "status": "ENTSCHIEDEN",
+    "topic": "Lots",
+    "text": "Zustände AVAILABLE, RESERVED, IN_TRANSIT, LOST, PLUNDERED, DAMAGED, CONSUMED. DELIVERED ist ein Event."
+  },
+  {
+    "id": "D-13",
+    "status": "ENTSCHIEDEN",
+    "topic": "Kausalkette",
+    "text": "Bestand geht durch Logistik in die Produktion. Produktion liest keine fernen Güter."
+  },
+  {
+    "id": "D-14",
+    "status": "ENTSCHIEDEN",
+    "topic": "Vorgeschichte",
+    "text": "40 Jahre nur als Kohorten, Wandbudget 2000 ms auf der Referenzmaschine. Ersetzt den Satz der vollständig individuellen Vorgeschichte."
+  },
+  {
+    "id": "D-15",
+    "status": "ENTSCHIEDEN",
+    "topic": "Ebenen",
+    "text": "World, Region, Settlement, Site, Cell. Ein geladenes Gebiet ist Scheduler-Scope, keine eigene Ebene."
+  },
+  {
+    "id": "D-16",
+    "status": "ENTSCHIEDEN",
+    "topic": "Priorität",
+    "text": "Sortierung tick, phase, priorityClass, sequence, commandId. Klassen: PLAYER, INSTITUTION, INDIVIDUAL, BACKGROUND."
+  },
+  {
+    "id": "D-17",
+    "status": "ENTSCHIEDEN",
+    "topic": "Schnittstelle",
+    "text": "Kohorten existieren ab dem ersten Simulationsskelett, nicht als späterer Umbau."
+  },
+  {
+    "id": "D-18",
+    "status": "ENTSCHIEDEN",
+    "topic": "Budgets",
+    "text": "Tickziele in kernel.json sind Abnahmeschwellen, keine behaupteten Messwerte."
+  },
+  {
+    "id": "D-19",
+    "status": "ENTSCHIEDEN",
+    "topic": "Begriffe",
+    "text": "Kostenklasse, Relevanz, Verdichtung und Hash sind in scaling und persistence definiert."
+  },
+  {
+    "id": "D-20",
+    "status": "ENTSCHIEDEN",
+    "topic": "Snapshots",
+    "text": "Alle 1440 Ticks, zusätzlich bei Spieler-Save. Drei Snapshots bleiben."
+  },
+  {
+    "id": "D-21",
+    "status": "ENTSCHIEDEN",
+    "topic": "Recht",
+    "text": "Der Spieler erlässt Gesetze. Ein besetztes Gericht wendet sie an. Vorher ist der Spieler das Gericht."
+  },
+  {
+    "id": "D-22",
+    "status": "ENTSCHIEDEN",
+    "topic": "Speicher",
+    "text": "Versionierter Binärsnapshot plus Command-Log. Keine relationale Sim-Datenbank."
+  },
+  {
+    "id": "D-23",
+    "status": "ENTSCHIEDEN",
+    "topic": "Hotzone",
+    "text": "500 nichtleere Zeilen. Eine Datei, die über der Grenze liegt und schrumpft, blockiert nicht."
+  },
+  {
+    "id": "D-24",
+    "status": "ENTSCHIEDEN",
+    "topic": "Start",
+    "text": "48 Personen, eine Siedlung, konkrete Lagerzahlen in start-state.json."
+  },
+  {
+    "id": "D-25",
+    "status": "ENTSCHIEDEN",
+    "topic": "Maßstab",
+    "text": "Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung."
+  },
+  {
+    "id": "D-26",
+    "status": "ENTSCHIEDEN",
+    "topic": "Oberfläche",
+    "text": "Der Spieler sieht Freischaltungen und Engpässe. Den Baum und die Pools nur im Debug."
+  },
+  {
+    "id": "D-27",
+    "status": "ENTSCHIEDEN",
+    "topic": "Statusworte",
+    "text": "VORGESCHLAGEN, IN_PRUEFUNG, ENTSCHIEDEN, PRAEZISIERT, ABGELEHNT, ERSETZT."
+  },
+  {
+    "id": "D-28",
+    "status": "ENTSCHIEDEN",
+    "topic": "Menü",
+    "text": "Der Eintrag heißt Neues Leben."
+  },
+  {
+    "id": "D-29",
+    "status": "ENTSCHIEDEN",
+    "topic": "Zufall",
+    "text": "SHA-256-Zählerstände, Festkomma, keine Hash-Iteration, kein globaler Zufall."
+  },
+  {
+    "id": "D-30",
+    "status": "ENTSCHIEDEN",
+    "topic": "Ordner",
+    "text": "Vorlagen bleiben in 10-templates, Verträge in 11-interfaces. Ein Wirtschaftsdokument, nicht zwei."
+  },
+  {
+    "id": "D-31",
+    "status": "ENTSCHIEDEN",
+    "topic": "Preflight",
+    "text": "Eine Python-Prüfung. PowerShell startet sie nur. Ohne Interpreter ist das Ergebnis eine Blockade, kein stilles Bestehen."
+  },
+  {
+    "id": "D-32",
+    "status": "ENTSCHIEDEN",
+    "topic": "Auswahl",
+    "text": "SelectPerson und SelectCohortMember sind Commands. Nur sie individualisieren auf Spielerwunsch."
+  }
+]
