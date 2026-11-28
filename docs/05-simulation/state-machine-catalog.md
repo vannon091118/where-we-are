@@ -6,6 +6,15 @@ Eine Liste. Abweichende Schreibweisen in anderen Dateien sind falsch.
 
 `AGGREGATED` ↔ `INDIVIDUAL`. Ereignisse: `PersonIndividualized`, `PersonAggregated`. Kein dritter Zustand.
 
+
+## Arbeit
+
+`UNASSIGNED` → `AVAILABLE` → `ASSIGNED` → `RUNNING` → `COMPLETED` oder `BLOCKED`. Blockgründe: Kapazität, Skill, Site, Werkzeug, Material oder Prioritätsentzug. Arbeitsband ist kein Praxis-Domain.
+
+## Bau
+
+`REQUESTED` → `COSTS_RESERVED` → `SITE_PLACED` oder `BLOCKED`. Abbruch vor Site-Platzierung gibt reservierte Lots zurück. Kosten werden nur einmal verbraucht.
+
 ## Lot
 
 `AVAILABLE` → `RESERVED` → `IN_TRANSIT` → (`AVAILABLE` am Ziel über Event `TransportDelivered` | `LOST` | `PLUNDERED` | `DAMAGED`). `AVAILABLE` → `CONSUMED`. `DAMAGED` verhält sich wie `AVAILABLE` mit Qualitätsfeld.

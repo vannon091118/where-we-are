@@ -12,6 +12,9 @@ Queries haben dieselben Felder außer `targetOwner` und schreiben nicht.
 | `PlaceSite` | COMMAND | World | Stätte setzen, wenn die Zellen frei sind |
 | `RequestTransport` | COMMAND | Logistics | Transport anlegen |
 | `RequestProduction` | COMMAND | Production | Auftrag, sofern das Rezept darf |
+| `BuildSite` | COMMAND | World | Site anhand content/sites.json mit Kosten und Footprint errichten |
+| `RecordPractice` | COMMAND | Knowledge | Praxis aus activityId, domain und units buchen |
+| `SubmitProductionOutputs` | COMMAND | Logistics | Output-Lots nach erfolgreichem Production-Commit übernehmen |
 | `PayWage` | COMMAND | Economy | Buchung und Münzbewegung |
 | `DeclareWar` | COMMAND | Security | bitte um Krieg, noch kein Krieg |
 | `ProposeExperiment` | COMMAND | Knowledge | Experiment prüfen |
@@ -21,12 +24,15 @@ Queries haben dieselben Felder außer `targetOwner` und schreiben nicht.
 | `PersonIndividualized` | EVENT | Population | Modus gewechselt, Zähler minus eins |
 | `PersonAggregated` | EVENT | Population | Zähler plus eins |
 | `WorkOrderCreated` | EVENT | Labor | Auftrag existiert |
+| `WorkOrderStarted` | EVENT | Labor | ausführbare Kapazität zugewiesen |
+| `WorkOrderBlocked` | EVENT | Labor | Voraussetzungen fehlen |
 | `InventoryReserved` | EVENT | Logistics | Lot reserviert |
 | `TransportDelivered` | EVENT | Logistics | Lot am Ziel verfügbar |
 | `TransportFailed` | EVENT | Logistics | siehe Lot-Zustand im Payload |
 | `LotLost` | EVENT | Logistics | terminal |
 | `LotPlundered` | EVENT | Logistics | neues Lot beim Nehmer |
 | `LotDamaged` | EVENT | Logistics | Qualität runter |
+| `SitePlaced` | EVENT | World | Site mit bezahlten Kosten und Footprint erstellt |
 | `ProductionCompleted` | EVENT | Production | Output-Lot erzeugt |
 | `ProductionBlocked` | EVENT | Production | Grund im Payload |
 | `PracticeAdded` | EVENT | Knowledge | Pool um den Betrag erhöht |

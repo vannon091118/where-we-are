@@ -23,3 +23,13 @@ Worker schreiben Puffer. Der Owner mischt sie sortiert in seiner Phase. Kein gem
 48, 150, 500, 10000, 100000. Die 48 sind das Startleben. Die 150 sind die Unterkante der dauerhaft individuellen Spielersiedlung. Die 500 sind die Kappe pro Siedlung. Darüber Kohorten. Weltweit höchstens 2000 Individuen, inklusive Karren und Kampf.
 
 Die Referenzmaschine steht im Kernel-JSON. Ohne diese Maschine ist ein Benchmark ein Anekdote und gilt nicht als Abnahme.
+
+## Aggregierte Ausführung und Hashkosten
+
+Kohorten werden je Settlement geführt. Aggregierte Produktionsbatches verwenden dieselben Rezept-, Site-, Lot-, Werkzeug- und Skill-Verträge wie individuelle Arbeit. Der Aggregatresolver führt keine versteckte Personenliste und erzeugt keine PersonIds. Praxis entsteht aus der tatsächlichen Rezeptaktivität.
+
+COMMIT hasht nur dirty canonical sections. Vollständige Reconciliation erfolgt bei Snapshot, Save und Replay-Ende. Identitätsrecords bleiben persistiert und zählen zum Speicherbudget, werden aber nicht pro Tick vollständig neu gescannt.
+
+## Plattformprofile
+
+Android bleibt ohne genehmigtes Referenzgerät UNVERIFIZIERT. Maximalgeschwindigkeit ist bis Messungen 3x; 10x ist wegen des 800-ms-CPU-Aufwands pro Sekunde bei 100 Ticks/s und 8ms/Tick nicht freigegeben.

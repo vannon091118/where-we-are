@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "unit": "milli-cost per resource unit per cell",
+  "modes": [
+    {
+      "id": "HAND_CARRY",
+      "capacityKgMilli": 25000,
+      "costPerCellMilli": 1,
+      "requires": "worker"
+    },
+    {
+      "id": "CART",
+      "capacityKgMilli": 250000,
+      "costPerCellMilli": 1,
+      "requires": "cart and trained hauler"
+    }
+  ],
+  "rules": [
+    "Transport capacity is mass- and volume-limited.",
+    "Transport cost is labor/time, not a money source. Wages transfer existing coin lots.",
+    "Remote lots are unavailable to Production until TransportDelivered."
+  ]
+}
