@@ -36,7 +36,10 @@ def load_config(root: Path) -> dict:
 
 
 def normalize(path: str) -> str:
-    return path.replace("\\", "/").lstrip("./")
+    text = path.replace("\\", "/")
+    if text.startswith("./"):
+        text = text[2:]
+    return text
 
 
 def excluded(path: str, cfg: dict) -> bool:
