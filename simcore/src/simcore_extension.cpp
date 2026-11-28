@@ -73,7 +73,7 @@ static int GetTick(lua_State* L) {
     simcore_world_t** world = CheckWorld(L);
     if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
     int64_t tick = 0;
-    simcore_result_t r = simcore_get_tick(*world, &tick);
+    simcore_result_t r = simcore_get_tick(world, &tick);
     lua_pushinteger(L, (int)r);
     if (r == SIMCORE_OK) lua_pushinteger(L, (lua_Integer)tick); else lua_pushnil(L);
     return 2;
@@ -123,7 +123,7 @@ static int GetHash(lua_State* L) {
     simcore_world_t** world = CheckWorld(L);
     if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
     uint8_t hash[32];
-    simcore_result_t r = simcore_get_hash(*world, hash);
+    simcore_result_t r = simcore_get_hash(world, hash);
     lua_pushinteger(L, (int)r);
     if (r == SIMCORE_OK) lua_pushlstring(L, (const char*)hash, 32); else lua_pushnil(L);
     return 2;

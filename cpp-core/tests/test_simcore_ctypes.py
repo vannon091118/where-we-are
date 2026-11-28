@@ -357,6 +357,138 @@ def test_fixed_point():
     assert_eq(r2, 6, "2 * 3 should be 6 in fixed-point")
     pass_test()
 
+def test_sha256_null_with_len():
+    test("SHA-256: NULL data mit len>0 muss nicht crashen, leeren Hash zurückgeben")
+    hash_out = (ctypes.c_uint8 * 32)()
+    lib.simcore_sha256(None, 100, hash_out)
+    h = bytes(hash_out)
+    expected_hex = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    assert_eq(h.hex(), expected_hex, "SHA-256 NULL+len>0 muss leeren Hash zurückgeben")
+    pass_test()
+
+def test_save_load_wrong_size():
+    test("save/load: buffer_size != needed muss SAVE_CORRUPT zurückgeben")
+    w_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w_ptr))
+    cfg = simcore_config_t(seed=1, tick_length=10)
+    lib.simcore_init(w_ptr, ctypes.byref(cfg))
+
+    size = ctypes.c_size_t()
+    lib.simcore_save_size(w_ptr, ctypes.byref(size))
+    buffer = (ctypes.c_uint8 * size.value)()
+    lib.simcore_save(w_ptr, buffer, size.value)
+
+    # Zu grosser Buffer
+    big_buffer = (ctypes.c_uint8 * (size.value + 10))()
+    memcpy_big = big_buffer
+    for i in range(size.value):
+        memcpy_big[i] = buffer[i]
+
+    w2_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w2_ptr))
+    r = lib.simcore_load(w2_ptr, big_buffer, size.value + 10)
+    assert_eq(r, SIMCORE_ERR_SAVE_CORRUPT, "load mit zu grossem Buffer muss fehlschlagen")
+
+    # Zu kleiner Buffer
+    small_buffer = (ctypes.c_uint8 * (size.value - 1))()
+    w3_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w3_ptr))
+    r = lib.simcore_load(w3_ptr, small_buffer, size.value - 1)
+    assert_eq(r, SIMCORE_ERR_SAVE_CORRUPT, "load mit zu kleinem Buffer muss fehlschlagen")
+
+    lib.simcore_destroy(w_ptr)
+    lib.simcore_destroy(w2_ptr)
+    lib.simcore_destroy(w3_ptr)
+    pass_test()
+
+def test_sha256_null_input():
+    test("SHA-256: NULL data with len=0 must not crash, return known hash")
+    hash_out = (ctypes.c_uint8 * 32)()
+    # data=NULL, len=0 -> soll nicht crashen (kein memcpy von NULL)
+    lib.simcore_sha256(None, 0, hash_out)
+    h = bytes(hash_out)
+    expected_hex = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    assert_eq(h.hex(), expected_hex, "SHA-256 of NULL+0 must match empty-input known vector")
+    pass_test()
+
+def test_save_load_corrupt_magic():
+    test("save/load: corrupt magic must return SAVE_CORRUPT")
+    w_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w_ptr))
+    cfg = simcore_config_t(seed=1, tick_length=10)
+    lib.simcore_init(w_ptr, ctypes.byref(cfg))
+
+    size = ctypes.c_size_t()
+    lib.simcore_save_size(w_ptr, ctypes.byref(size))
+    buffer = (ctypes.c_uint8 * size.value)()
+    lib.simcore_save(w_ptr, buffer, size.value)
+
+    # Magic zerstören
+    buffer[0] = ord('X')
+    buffer[1] = ord('X')
+    buffer[2] = ord('X')
+    buffer[3] = ord('X')
+
+    w2_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w2_ptr))
+    r = lib.simcore_load(w2_ptr, buffer, size.value)
+    assert_eq(r, SIMCORE_ERR_SAVE_CORRUPT, "load with corrupt magic must fail")
+
+    lib.simcore_destroy(w_ptr)
+    lib.simcore_destroy(w2_ptr)
+    pass_test()
+
+def test_save_load_corrupt_version():
+    test("save/load: wrong version must return SAVE_CORRUPT")
+    w_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w_ptr))
+    cfg = simcore_config_t(seed=1, tick_length=10)
+    lib.simcore_init(w_ptr, ctypes.byref(cfg))
+
+    size = ctypes.c_size_t()
+    lib.simcore_save_size(w_ptr, ctypes.byref(size))
+    buffer = (ctypes.c_uint8 * size.value)()
+    lib.simcore_save(w_ptr, buffer, size.value)
+
+    # Version zerstören (Byte 4-7)
+    buffer[4] = 0xFF
+    buffer[5] = 0xFF
+    buffer[6] = 0xFF
+    buffer[7] = 0xFF
+
+    w2_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w2_ptr))
+    r = lib.simcore_load(w2_ptr, buffer, size.value)
+    assert_eq(r, SIMCORE_ERR_SAVE_CORRUPT, "load with wrong version must fail")
+
+    lib.simcore_destroy(w_ptr)
+    lib.simcore_destroy(w2_ptr)
+    pass_test()
+
+def test_save_load_corrupt_checksum():
+    test("save/load: corrupt checksum must return SAVE_CORRUPT")
+    w_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w_ptr))
+    cfg = simcore_config_t(seed=1, tick_length=10)
+    lib.simcore_init(w_ptr, ctypes.byref(cfg))
+
+    size = ctypes.c_size_t()
+    lib.simcore_save_size(w_ptr, ctypes.byref(size))
+    buffer = (ctypes.c_uint8 * size.value)()
+    lib.simcore_save(w_ptr, buffer, size.value)
+
+    # Letztes Byte (Prüfsumme) zerstören
+    buffer[size.value - 1] = (buffer[size.value - 1] + 1) & 0xFF
+
+    w2_ptr = ctypes.c_void_p()
+    lib.simcore_create(ctypes.byref(w2_ptr))
+    r = lib.simcore_load(w2_ptr, buffer, size.value)
+    assert_eq(r, SIMCORE_ERR_SAVE_CORRUPT, "load with corrupt checksum must fail")
+
+    lib.simcore_destroy(w_ptr)
+    lib.simcore_destroy(w2_ptr)
+    pass_test()
+
 def test_sha256():
     test("SHA-256: known vector for empty input")
     data = (ctypes.c_uint8 * 0)()
@@ -387,7 +519,13 @@ if __name__ == "__main__":
     test_different_seed()
     test_save_load()
     test_fixed_point()
+    test_sha256_null_input()
+    test_sha256_null_with_len()
     test_sha256()
+    test_save_load_corrupt_magic()
+    test_save_load_corrupt_version()
+    test_save_load_corrupt_checksum()
+    test_save_load_wrong_size()
 
     print(f"\n=== Ergebnis: {tests_passed}/{tests_run} Tests bestanden, {tests_failed} fehlgeschlagen ===\n")
     sys.exit(1 if tests_failed > 0 else 0)
