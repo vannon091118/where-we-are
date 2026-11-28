@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## Licht aus Nordwesten und Bodenstruktur im Nahzoom, 28.11.2026 (Zyklus 35)
+
+- **Schatten für alles, was steht (neu `preview/lib/light.js`):** Figuren, Bäume, Stauden, Zelt und Feuerstelle werfen eine Silhouette nach Südosten. Der Schatten ist die Zeichnung selbst, schwarz und halbtransparent — kein zweites Asset, keine eigene Palette. Die Silhouette wird einmal je Bild gebaut und in einer `WeakMap` gemerkt; gezeichnet wird nur ein `drawImage`. Ein erster Versuch mit `ctx.filter` je Bild fror die Seite ein (Filterkosten pro Bild und Frame), der Zwischenschritt ist verworfen.
+- **Bodenstruktur ab 200 % (neu `preview/lib/ground-detail.js`):** Grashalme, Erdschollen, Kiesel, Wegekrümel und Laub liegen auf dem Feld, gewählt aus Seed und Feldposition. Größen stehen in Bildpunkten, damit das Detail nicht mit dem Zoom zum Balken wächst; unter Räumen wird nichts gezeichnet. Weiter heraus als 200 % bleibt der gebackene Boden unverändert.
+- **Verdrahtung:** `preview/lib/terrain.js` gibt Störungen und Stätten ihren Schatten mit (`paint(..., shadow)`), `preview/lib/scene.js` zeichnet Figurenschatten und ruft die Bodenstruktur nach der gebackenen Fläche auf.
+- **Doku:** `docs/01-vision/visual-style-contract.md` um die Sichtstufe 450 % und den Abschnitt „Licht und Boden“ erweitert.
+- **Belege:** `docs/09-planning/bilder/batch13-1-boden-450.png` (450 %, Halme, Scholle, Schatten) und `batch13-2-schatten-300.png` (300 %, Siedlung mit Zelt- und Figurenschatten), beide 1280 × 800, Seed 20261128.
+- **Geprüft:** Build grün, `test_simcore` **304/0**, `POST /api/edge` **66/66**, `scripts/preflight.py` **PASS** ohne WARN. Kein Kernverhalten geändert — nur Darstellung.
+
 ## Fünf Zustände der Weltbedrohung sichtbar und belegt, 28.11.2026 (Zyklus 34)
 
 - **Jeder Zustand hat seine eigene Zeichnung:** `neutral` violett mit gepunktetem Ring und Zahl Y, `marschiert` orange mit durchgezogenem Ring, Zahl Y und gestricheltem Weg zur Heimat (Linie jetzt 4 px statt 3 px, damit sie bei 450 % nicht ausdünnt), `angekommen` rot mit dickem Ring und ✖, `abgewehrt` grün mit ✓, `angeschlossen` blau mit dem gezahlten Tribut als Zahl. Vorher teilten sich `angeschlossen` und `abgewehrt` das ✓ — auf der Karte nicht unterscheidbar; jetzt trennen Farbe, Ringstil und Glyphe jeden Zustand.

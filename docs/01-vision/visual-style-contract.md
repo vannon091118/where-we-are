@@ -32,12 +32,21 @@ Die Region ist 128 auf 80 Felder groß (4096 auf 2560 Weltpunkte). Die Leinwand 
 | 150 % | 640 × 360 | Gebäude und Wege prüfen |
 | 200 % | 480 × 270 | Figuren, Kacheln, Material |
 | 300 % | 320 × 180 | einzelne Kachel als Materialprobe |
+| 450 % | 213 × 120 | engste Stufe: Bodenstruktur, Material und Figur von Nahem |
 
 Gewechselt wird mit Mausrad, `+`/`−` oder den Knöpfen; `G` schaltet das Bauraster. Das Raster zeigt jede Zelle als Linie und belegte Zellen getönt, damit beim weiten Blick sichtbar bleibt, wo gebaut werden kann.
 
 Skalierung: weiter als 100 % wird weich gezeichnet, damit beim Schieben nichts flimmert; ab 100 % wird ohne Filter vergrößert, damit Kacheln Pixel bleiben und die Schrift nicht verwaschen wird. Beschriftungen der Weltkarte werden mit `1 / Sicht` gesetzt und bleiben dadurch auf jeder Stufe gleich groß.
 
 Die Kamera folgt den Bürgern, hält aber Lager, Feuer und Staude im Bild, weil sie bedienbar sind. Ab 45 % und weiter heraus bleibt der Blick stehen, wo der Spieler ihn hinschiebt: Bauflächen planen braucht Ruhe. Bei 20 % liegt die ganze Region im Bild, außen liegt offenes Land.
+
+## Licht und Boden
+
+Das Licht kommt aus Nordwesten. Alles, was steht — Figur, Baum, Staude, Zelt, Feuerstelle — wirft eine Silhouette nach Südosten (`preview/lib/light.js`). Der Schatten ist die Zeichnung selbst, schwarz und halbtransparent, kein zweites Bild und keine eigene Palette: so bleibt er an jedem Material gleich und verrät trotzdem die Form. Die Silhouette wird einmal je Bild gebaut und gemerkt, gezeichnet wird danach nur ein `drawImage` — kein Filter je Bild, damit 48 Figuren bezahlbar bleiben. Versatz 2,2 auf 1,6 Bildpunkte.
+
+Ab 200 % bekommt der Boden Struktur (`preview/lib/ground-detail.js`): Grashalme, Erdschollen, Kiesel und Wegekrümel. Die Lage kommt aus Seed und Feldposition, nicht aus Zufall zur Laufzeit — dieselbe Welt zeigt dieselben Halme, und beim Neuladen flimmert nichts. Die Größen stehen in **Bildpunkten**, nicht in Feldern: sonst wüchse das Detail mit dem Zoom zum Balken. Unter Räumen liegt kein Boden; dort hat das Haus ihn gedeckt. Weiter heraus als 200 % wird nichts gezeichnet: in der weiten Sicht würde Detail nur flimmern.
+
+Beleg: [`batch13-1-boden-450.png`](../09-planning/bilder/batch13-1-boden-450.png) (450 %, Halme, Scholle und Schatten) und [`batch13-2-schatten-300.png`](../09-planning/bilder/batch13-2-schatten-300.png) (300 %, Siedlung mit Zelt- und Figurenschatten).
 
 ## Bauweise
 

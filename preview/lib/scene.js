@@ -5,6 +5,8 @@ import { CELL } from "./world-look.js";
 import { figureId } from "./figures.js";
 import { drawWorldMap } from "./world-map.js";
 import { drawBuildOverlay } from "./rooms.js";
+import { castSilhouette, castFigureShadow } from "./light.js";
+import { drawGroundDetail } from "./ground-detail.js";
 
 /* ---------- Atlas zu Bildern ---------- */
 export function decode(drawing, palette) {
@@ -41,7 +43,7 @@ export function frameOf(sprite, elapsed) {
   return sprite.frames[0];
 }
 
-export function paint(ctx, id, x, y, elapsed, scale = TILE / CELL, bottom = true) {
+export function paint(ctx, id, x, y, elapsed, scale = TILE / CELL, bottom = true, shadow = 0) {
   const sprite = game.images.get(id);
   if (!sprite) return;
   const frame = frameOf(sprite, elapsed);
@@ -49,6 +51,7 @@ export function paint(ctx, id, x, y, elapsed, scale = TILE / CELL, bottom = true
   const h = sprite.height * scale;
   const px = Math.round(bottom ? x - w / 2 + TILE / 2 : x);
   const py = Math.round(bottom ? y + TILE - h : y);
+  if (shadow > 0) castSilhouette(ctx, frame.canvas, px, py, w, h, shadow);
   ctx.drawImage(frame.canvas, px, py, w, h);
 }
 
@@ -173,6 +176,8 @@ export function draw() {
     ctx.drawImage(game.bake, Math.round(cam.x), Math.round(cam.y), VIEW.w, VIEW.h, 0, 0, VIEW.w, VIEW.h);
   }
   ctx.imageSmoothingEnabled = false;
+  /* Erst nah tritt der Boden hervor: Halme, Scholle und Kiesel statt Fläche. */
+  drawGroundDetail(ctx);
   /* Weit heraus deckt das Dach den Grundriss; nah tritt der Innenraum hervor. */
   if (game.roofBake && VIEW.zoom < 0.75) {
     ctx.drawImage(game.roofBake.canvas, game.roofBake.x - cam.x, game.roofBake.y - cam.y);
@@ -202,9 +207,13 @@ export function draw() {
     const scale = TILE / CELL;
     const animated = action === "eat" || action === "rest" || action === "work";
     const elapsed = animated ? now : actor.anim || 0;
-    ctx.drawImage(frameOf(sprite, elapsed).canvas,
-      Math.round(actor.x - cam.x - sprite.anchor.x * scale), Math.round(actor.y - cam.y - sprite.anchor.y * scale),
-      sprite.width * scale, sprite.height * scale);
+    const frame = frameOf(sprite, elapsed).canvas;
+    const px = Math.round(actor.x - cam.x - sprite.anchor.x * scale);
+    const py = Math.round(actor.y - cam.y - sprite.anchor.y * scale);
+    const w = sprite.width * scale;
+    const h = sprite.height * scale;
+    castFigureShadow(ctx, frame, px, py, w, h);
+    ctx.drawImage(frame, px, py, w, h);
   }
 
   /* Pfeile: der Kern führt ihre Bahn, hier wird sie nur gezeichnet. */

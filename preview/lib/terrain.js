@@ -4,6 +4,7 @@ import { game, TILE, SITE_DRAWING, SPAN, SOLID, LAYOUT } from "./state.js";
 import { paint, frameOf } from "./scene.js";
 import { generateLook, CELL } from "./world-look.js";
 import { hash } from "./pixel-kit.js";
+import { castSilhouette } from "./light.js";
 import { drawRooms, drawRoofs, roofedRooms } from "./rooms.js";
 
 export const WORLD_COLS = 128;   /* SIMCORE_REGION_FIELD_COLS */
@@ -161,7 +162,8 @@ export function bakeWorld() {
   }
   scatterGround(ctx, world);
   const props = world.look.props.slice().sort((a, b) => a.row - b.row || a.col - b.col);
-  for (const prop of props) paint(ctx, prop.id, prop.col * TILE, prop.row * TILE, 0);
+  /* Licht aus Nordwesten: jede Störung bekommt ihren Schatten, bevor sie steht. */
+  for (const prop of props) paint(ctx, prop.id, prop.col * TILE, prop.row * TILE, 0, TILE / CELL, true, 0.3);
 
   /* Räume liegen über Gelände und Störsteinen: ein Haus deckt, was darunter war. */
   drawRooms(ctx, (game.state && game.state.rooms) || []);
@@ -173,10 +175,13 @@ export function bakeWorld() {
     if (entry.span[0] > 1 || entry.span[1] > 1) {
       const sprite = game.images.get(id);
       if (!sprite) continue;
-      ctx.drawImage(frameOf(sprite, 0).canvas, entry.col * TILE, entry.row * TILE,
+      const art = frameOf(sprite, 0).canvas;
+      castSilhouette(ctx, art, entry.col * TILE, entry.row * TILE,
+        entry.span[0] * TILE, entry.span[1] * TILE, 0.3);
+      ctx.drawImage(art, entry.col * TILE, entry.row * TILE,
         entry.span[0] * TILE, entry.span[1] * TILE);
     } else {
-      paint(ctx, id, entry.col * TILE, entry.row * TILE, 0);
+      paint(ctx, id, entry.col * TILE, entry.row * TILE, 0, TILE / CELL, true, 0.3);
     }
   }
   game.bake = canvas;
