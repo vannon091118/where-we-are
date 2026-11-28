@@ -1,0 +1,82 @@
+# RTS-Oberfläche: Befund, Konzept und Batch-Plan
+
+Stand 28.11.2026. Grundlage ist der tatsächlich laufende Stand: `main` mit der
+Zehn-Tage-Scheibe über `preview/server.py`, der echte `simcore_cli`-Kern hinter
+jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
+
+## 1. Befund: was wirklich da ist
+
+- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 213
+  Kernprüfungen, `simcore_cli` als Host. Bürger, Bedürfnisse, Arbeit an Stätten,
+  Rezepte, Räume, Lager, Regionen, Geschosse — alles im Kern, nicht in der UI.
+- **Defold:** `game.project`, `main/main.collection`, `main/main.script` und die
+  Native Extension sind vorhanden. Ein nativer Build (bob/Editor, Android oder
+  HTML5) ist in dieser Umgebung **nicht** nachweisbar; es gibt hier keinen
+  Defold-Editor. Die native Oberfläche ist Ziel, nicht Beleg.
+- **Laufende Oberfläche:** `preview/` (Canvas, HTML, ES-Module) über denselben
+  Kern. Das ist die einzige Umgebung, in der heute ein Bild entsteht — und damit
+  die einzige, in der visuelle Änderungen belegt werden können.
+- **Bedienstruktur vor diesem Batch:** Welt in der Mitte, Arbeit als Panel,
+  Werkzeugleiste unten. Es fehlten Kontextinspektor und Ereignisbereich; die
+  Auswahl einer Person endete in einer Textzeile, Stätten und Räume waren gar
+  nicht inspizierbar.
+
+## 2. Konzept: Welt zuerst
+
+Drei feste Zonen, keine scrollende Verwaltungsseite:
+
+1. **Statusleiste oben** — Vorgeschichte, Tag mit Fortschritt, Lager, Hunger,
+   nächstes Ziel, letzte Meldung. Nur was eine Entscheidung trägt.
+2. **Welt in der Mitte** — größter Bereich, direkt bedienbar. Person antippen
+   wählt sie (`select`-Command), Stätte antippen zeigt ihren Bestand, Raum
+   antippen seine Lage. Die Welt bleibt Bedienfläche, nicht Hintergrundbild.
+3. **Spalte rechts: Lage und Auswahl** — „Lage" ist die Ereignisliste aus dem
+   Snapshot (Lager zu klein, Hunger, ohne Arbeit, Beeren an der Staude), jeder
+   Eintrag führt zur Ursache. „Auswahl" ist der Kontextinspektor: bei Personen
+   Tätigkeit, Arbeitsplatz, Rezept, Erfahrung, Hunger und Erholung; bei Stätten
+   Bestand und Arbeiterzahl; bei Räumen Art, Größe und Feld.
+4. **Werkzeugleiste unten** — Arbeit, Bauen, Weltkarte, Raster, Sicht, Zeit,
+   Neustart. Die Bauliste ist zu, bis „Bauen" sie öffnet; auf der Weltkarte
+   immer zu.
+
+Auf schmalen Geräten wird die rechte Spalte zur Schublade mit dem Griff „Lage"
+und einer Zahl offener Punkte. Keine winzigen Ziehgriffe, kein Desktop-Fenster
+im Telefonformat.
+
+## 3. Regeln, die im Code gelten
+
+- Die UI liest Snapshots und sendet Commands. Keine Simulationswahrheit in JS:
+  Bestände, Hunger, Handlungen und Tagesfortschritt kommen aus dem Kern.
+- Handlungsnamen stehen einmal in `preview/lib/state.js` (`ACTIONS`) und sind
+  die Reihenfolge von `simcore_citizen_action_t`. Vorher lagen sie doppelt in
+  `selection.js` und im Inspektor.
+- Ein leerer Wert wird als leer benannt („Rezept: keins", „Arbeitsplatz: ohne
+  Arbeit"), nicht als `0` ausgegeben.
+- Abgelehnte Commands zeigen ihren Status; die Meldung ist Daten, kein Techniktext.
+
+## 4. Batch-Plan
+
+| Batch | Inhalt | Stand |
+| --- | --- | --- |
+| 0 | Grundfläche: Statusleiste, Welt, Werkzeugleiste, Bühne ohne Streckung | erledigt (Zyklus 21) |
+| 1 | Welt und Interaktion: Auswahl, Kontextinspektor, Lage/Ereignisse, Bauliste als Klappe | erledigt (Zyklus 22) |
+| 2 | Bauen: Platzierungsvorschau, Rasterregeln, Rauminspektor mit Belegung | offen |
+| 3 | Bevölkerung und Arbeit: Zuweisung je Person, Ursachen bei ausbleibender Produktion | offen |
+| 4 | Wirtschaft: Lagerkapazität, Transporte, Engpässe als Kette | offen |
+| 5 | Fenster und Tastatur: andockbare Panels, Mehrfachauswahl, Kürzel | offen |
+| 6 | Grafik und Qualität: Geländeübergänge, Silhouetten, Kontrast, Regressionen | offen |
+| 7 | Native Defold-Oberfläche auf denselben Snapshots | blockiert: kein Defold-Build in dieser Umgebung |
+
+## 5. Offene Punkte, klar benannt
+
+- **Native Defold-GUI fehlt.** `main/main.script` führt Ticks und Touch aus, hat
+  aber noch keine GUI-Szenen. Ohne Editor/`bob.jar` ist hier kein Build und
+  damit kein nativer Screenshot möglich. Der Batch-Plan führt das als eigenen
+  Batch, nicht als erledigt.
+- **Fehlende SimCore-Abfragen für Batch 2/3:** Arbeiter je Raum, Belegung und
+  laufende Produktion je Werkstatt stehen nicht im Snapshot. Sie brauchen neue
+  Read-Views im Kern, bevor die UI sie zeigen darf.
+- **Kein Fenstermanager.** Die rechte Spalte ist bewusst eine Spalte, kein
+  frei schwebendes Fenstersystem: erst wenn Batch 5 kommt, wird daraus ein Dock.
+- **Keine Zeitstufen im Kern.** `Schritt`, `Tag`, `Rasch`, `Eilig` ändern nur den
+  Befehlstakt der Seite; der Kern kennt keine Geschwindigkeit.

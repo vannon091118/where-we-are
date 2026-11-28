@@ -1,15 +1,11 @@
 /* Auswahl einer Person: Klick und Tippen schicken denselben Command `select`.
    Die Kennung steht im Kernzustand; die Zeile zeigt nur, was dort steht, und
    rechnet nichts nach. */
-import { game, el } from "./state.js";
+import { game, el, ACTIONS } from "./state.js";
 
 /* Griffweite um den Standort einer Figur in Weltpunkten. Kleiner als eine
    Kachel, damit der Klick auf die Staude weiterhin die Staude trifft. */
 const PICK = 14;
-
-const ACTIONS = [
-  "arbeitet", "geht zum Essen", "isst", "geht ruhen", "ruht", "wartet auf Vorrat",
-];
 
 export function actorAt(worldX, worldY) {
   let best = null;

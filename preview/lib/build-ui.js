@@ -121,9 +121,11 @@ export function mountBuild({ refresh, say }) {
 }
 
 export function setBuildVisible(mode) {
+  /* Die Bauliste gehört dem Griff „Bauen“: sie ist zu, bis er sie öffnet, und
+     auf der Weltkarte immer zu. Der Griff zeigt genau diesen Zustand. */
   const bar = el("bauBar");
-  if (bar) bar.hidden = mode === "map";
-  /* Die Klappe unten zeigt an, ob die Bauliste offen ist. */
+  const open = mode !== "map" && !!game.buildOpen;
+  if (bar) bar.hidden = !open;
   const knob = el("bau");
-  if (knob) knob.setAttribute("aria-pressed", String(!!bar && !bar.hidden));
+  if (knob) knob.setAttribute("aria-pressed", String(open));
 }

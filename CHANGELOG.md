@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## Welt zuerst: Kontextinspektor und Lage, 28.11.2026 (Zyklus 22)
+
+- Die Oberfläche hat jetzt drei Zonen statt einer Spalte: Statusleiste oben, Welt in der Mitte, rechts „Lage" und „Auswahl", unten die Werkzeugleiste. Auf schmalen Geräten wird die rechte Spalte zur Schublade mit dem Griff „Lage" und der Zahl offener Punkte (`preview/lib/inspector.js`, `preview/index.html`).
+- **Kontextinspektor**: Person antippen zeigt Tätigkeit, Arbeitsplatz, Rezept, Erfahrung, Hunger und Erholung mit Balken. Stätte antippen zeigt Bestand und Arbeiterzahl, die Staude zusätzlich die Ernte („Beeren pflücken" oder „leer bis zum Tageswechsel"). Raum antippen zeigt Art, Größe und Feld. Ohne Auswahl steht dort der Hinweis, was zu tun ist.
+- **Lage** ist eine Ereignisliste aus dem Snapshot: Lager unter der Tagesration, hungrige Bürger, Bürger ohne Arbeit, Beeren an der Staude. Jeder Eintrag führt zur Ursache — Stätte in den Inspektor, Arbeitspunkt ins Arbeitspanel. Es gibt keine erfundenen Warnungen: jede Zeile ist aus Kernwerten abgeleitet.
+- Die Bauliste gehört jetzt dem Griff „Bauen": sie ist zu, bis er sie öffnet, und auf der Weltkarte immer zu. Vorher stand sie dauerhaft offen, während der Griff „aus" meldete.
+- Handlungsnamen stehen einmal in `preview/lib/state.js` und folgen `simcore_citizen_action_t`; vorher lag dieselbe Tabelle doppelt in `selection.js` und im Inspektor. Leere Werte werden benannt („Rezept: keins"), nicht als `0` gezeigt. Der Balken für Hunger und Erholung rechnete in Prozent falsch (0,7 % statt 70 %) — behoben.
+- Doku: `docs/09-planning/rts-ui-concept.md` mit Befund, Konzept, Batch-Plan und den offenen Punkten (kein nativer Defold-Build in dieser Umgebung, fehlende Read-Views für Arbeiter je Raum, kein Fenstermanager).
+- Geprüft: `test_simcore` **213/0**, `/api/edge` **39/39**, `scripts/preflight.py` PASS, Bild im Browser bei offener Schublade mit gewählter Person.
+
+
 ## Statusleiste, Arbeitspanel und Werkzeugleiste, 28.11.2026 (Zyklus 21)
 
 - Aufbau der Seite neu, nach den Bildern aus dem Vergleichsstand: die Bühne liegt zwischen einer Statusleiste oben und einer Werkzeugleiste unten. Oben stehen Marke und Vorgeschichte (`60 Jahre zuvor · Tag n`), der Tag mit Fortschrittsbogen, Lager, Hunger, das nächste Ziel und die Meldung; unten die Griffe. Die Karte liegt briefkastenförmig in der Mitte (`max-width`/`max-height`), wird also nicht mehr gestreckt, und bleibt `pixelated`.

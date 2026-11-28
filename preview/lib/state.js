@@ -24,6 +24,12 @@ export const CONTROL_COLOR = { 1: "#e8a33c", 2: "#c2453f", 3: "#7fc4a2", 4: "#a5
 
 export const el = (id) => document.getElementById(id);
 
+/* Handlungen des Kerns (simcore_citizen_action_t). Die Darstellung liest sie,
+   entscheidet sie nicht: die Reihenfolge ist die des C-Enums. */
+export const ACTIONS = [
+  "arbeitet", "geht zum Essen", "isst", "geht ruhen", "ruht", "wartet auf Vorrat",
+];
+
 export const game = {
   seed: 20261128, commands: [], state: null, meta: null, atlas: null, paused: false, busy: false,
   images: new Map(), world: null, bake: null, camera: { x: 0, y: 0 },
@@ -31,6 +37,8 @@ export const game = {
   mode: "region", selectedRegion: null, mapDrag: null,
   /* Ticks je Umlauf der Uhr: 3 ist rasch, 6 eilig. */
   speed: 3,
+  /* Die Bauliste ist zu, bis der Griff „Bauen“ sie öffnet. */
+  buildOpen: false,
   /* Bauen: gewählte Raumart, Rasterfeld unter dem Zeiger, Gerüst bis zum Klick. */
   build: { type: null, span: null, hover: null },
 };
