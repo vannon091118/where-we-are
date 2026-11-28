@@ -14,6 +14,7 @@ import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
 import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
 import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
+import { mountControls, setWorkOpen } from "./lib/controls.js";
 
 window.game = game;
 
@@ -97,12 +98,23 @@ function applyState(state, announce) {
 
   el("dayChip").textContent = `${state.day} / ${state.days}`;
   el("foodChip").textContent = ae(state.store[game.meta.foodResource] || 0);
-  el("bushChip").textContent = ae(state.bush[game.meta.foodResource] || 0);
-  el("hungerChip").textContent = state.hunger;
+  /* Statusleiste: Vorgeschichte, Tagbogen und das nächste Ziel in einem Bild. */
+  const year = (state.world && state.world.year) || 0;
+  el("brandLine").textContent = `${year} Jahre Vorgeschichte · Tag ${state.day}`;
+  const ticksPerDay = game.meta.ticksPerDay || 144;
+  const intoDay = (state.tick || 0) % ticksPerDay;
+  el("dayBar").style.width = `${Math.round((intoDay / ticksPerDay) * 100)}%`;
   const citizens = state.citizens || [];
+  const working = citizens.filter((citizen) => citizen.workplace).length;
+  const nextFood = state.store[game.meta.foodResource] || 0;
+  el("goal").textContent = working === 0
+    ? `${citizens.length} ohne Arbeit. Öffne Arbeit und weise eine Stätte oder ein Rezept zu.`
+    : nextFood >= game.meta.foodPerDayMilli
+      ? "Das Lager reicht für den nächsten Tag."
+      : `${working} bei der Arbeit. Trag Beeren ins Lager, bevor der Tag endet.`;
   const hungry = citizens.filter((citizen) => citizen.hunger >= state.needs.eatAtHunger).length;
   el("hungryChip").textContent = hungry;
-  el("hungryStat").className = `stat${hungry > 0 ? " alert" : ""}`;
+  el("hungryStat").className = `metric${hungry > 0 ? " alert" : ""}`;
 
   const dayChanged = game.lastDay !== 0 && state.day !== game.lastDay;
   game.lastDay = state.day;
@@ -160,7 +172,13 @@ async function refresh(announce) {
 
 async function tick() {
   if (game.paused || game.busy || !game.state || game.state.status !== "playing") return;
-  game.commands.push("tick 3");
+  game.commands.push(`tick ${game.speed || 3}`);
+  await refresh();
+}
+
+async function advance(count) {
+  if (!game.state || game.state.status !== "playing" || game.busy) return;
+  game.commands.push(`tick ${Math.max(1, count)}`);
   await refresh();
 }
 
@@ -359,6 +377,7 @@ function setMode(mode) {
   setBuildVisible(mode);
   setWorkVisible(mode);
   setShotVisible(mode);
+  if (mode === "map") setWorkOpen(false);
   renderSelection();
   el("hint").hidden = game.mode === "map";
 }
@@ -452,6 +471,7 @@ async function boot() {
   setWorkVisible(game.mode);
   mountShot({ refresh, say });
   setShotVisible(game.mode);
+  mountControls({ advance, say });
   await refresh();
   setZoom(1);
   centerCamera();
@@ -479,16 +499,19 @@ game.shotInfo = shotInfo;   /* Prüfhaken für den Bogen */
 
 let last = performance.now();
 function loop(now) {
+  /* Das nächste Bild wird zuerst bestellt: ein Fehler in einem Bild darf die
+     Schleife nicht anhalten, sonst bleibt die Bühne für immer leer. */
+  requestAnimationFrame(loop);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   game.frames = (game.frames || 0) + 1;
+  if (!game.world) return;
   if (game.mode === "map") frameMap();
   else {
     stepActors(dt);
     frameActors();
   }
   draw();
-  requestAnimationFrame(loop);
 }
 
 boot().then(() => {

@@ -6,106 +6,187 @@
 <title>Zehn Tage</title>
 <style>
   :root { color-scheme: dark; --line:#3b372f; --muted:#a89e8d; --ok:#8fb79a; --bad:#d98b7f;
-    --bg:#14130f; --panel:#1e1c17; --warn:#d3a468; }
+    --bg:#14130f; --panel:#1e1c17; --warn:#d3a468; --ink:#efe9dd; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:#efe9dd; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
-  main { max-width: 1000px; margin: 0 auto; padding: 14px 16px 32px; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:8px; margin-bottom:10px; }
-  .stat { border:1px solid var(--line); border-radius:9px; padding:7px 10px; background:var(--panel);
-    font-size:12px; color:var(--muted); }
-  .stat b { display:block; color:#efe9dd; font:600 18px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .stat.alert b { color:var(--bad); }
-  .stage { position:relative; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#0f0e0b; }
-  canvas { display:block; width:100%; max-width:960px; height:auto; image-rendering: pixelated; }
-  button { font:inherit; font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
-    background:var(--panel); color:#efe9dd; cursor:pointer; }
-  .hint { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; font-size:12px;
-    color:#efe9dd; background:rgba(20,19,15,.82); border:1px solid var(--line); border-radius:8px;
-    padding:5px 10px; pointer-events:none; }
-  .hint[hidden] { display:none; }
-  .bar { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:12px; flex-wrap:wrap; }
-  .message { font-size:14px; min-height:1.5em; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; overflow:hidden; }
+
+  /* Aufbau: Statusleiste oben, Bühne in der Mitte, Werkzeuge unten. */
+  .app { height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+
+  .top { display:grid; grid-template-columns:auto repeat(3, auto) minmax(0,1fr) auto;
+    align-items:center; gap:14px; padding:9px 18px; border-bottom:1px solid var(--line);
+    background:var(--panel); }
+  .brand b { display:block; font:600 15px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing:.14em; text-transform:uppercase; }
+  .brand span { font-size:11px; color:var(--muted); }
+  .metric { display:flex; flex-direction:column; gap:2px; min-width:64px; }
+  .metric > span { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .metric > b { font:600 16px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .metric.alert > b { color:var(--bad); }
+  .track { display:block; width:110px; height:3px; border-radius:2px; background:#2b2822; overflow:hidden; }
+  .track u { display:block; height:100%; width:0%; background:var(--ok); transition:width .18s linear; }
+  .goal { font-size:12px; color:var(--muted); margin:0; }
+  .message { margin:0; text-align:right; font-size:12px; color:var(--muted); max-width:34ch; }
   .message.good { color:var(--ok); }
   .message.bad { color:var(--bad); }
   .message.warn { color:var(--warn); }
-  .clock { display:flex; gap:8px; align-items:center; }
-  .checkline { margin-top:8px; font-size:12px; color:var(--muted); }
-  .zoomChip { font:12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted);
-    border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:var(--panel); }
-  button[aria-pressed="true"] { border-color:var(--ok); color:var(--ok); }
-  .welt { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
-    margin-top:10px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--panel); }
-  .welt[hidden] { display:none; }
-  .weltText { margin:0; font-size:13px; color:var(--muted); max-width:720px; }
-  .weltMain { display:flex; flex-direction:column; gap:6px; }
-  .weltList { margin:0; padding:0; list-style:none; font-size:12px; color:var(--muted); display:grid; gap:2px; }
-  .weltList b { color:#efe6d2; font-weight:600; }
-  .weltLegend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
-  .weltLegend span { display:inline-flex; gap:5px; align-items:center; }
-  .weltLegend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
-  .bau { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .bau[hidden] { display:none; }
-  .bau button { font-size:13px; }
-  .bau button[aria-pressed="true"] { border-color:var(--warn); color:var(--warn); }
-  .bau .note { font-size:13px; color:var(--muted); align-self:center; margin-right:6px; }
-  .auswahl { font-size:13px; color:var(--muted); margin-top:6px; }
-  .auswahl[hidden] { display:none; }
-  .bau button:disabled { opacity:.45; }
+
+  .stage { position:relative; display:flex; align-items:center; justify-content:center;
+    min-height:0; background:#0f0e0b; overflow:hidden; }
+  canvas { display:block; max-width:100%; max-height:100%; image-rendering: pixelated; }
+  .hint { position:absolute; left:50%; transform:translateX(-50%); bottom:14px; font-size:12px;
+    color:var(--ink); background:rgba(20,19,15,.86); border:1px solid var(--line); border-radius:8px;
+    padding:5px 11px; pointer-events:none; }
+  .hint[hidden] { display:none; }
   .over { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
     justify-content:center; gap:6px; text-align:center; background:rgba(12,11,9,.82); }
   .over[hidden] { display:none; }
   .over b { font-size:22px; }
-  .over span { color:var(--muted); font-size:14px; }
+  .over span { color:var(--muted); font-size:13px; }
+
+  /* Panel: schwebt über der Bühne, nichts verdeckt die Werkzeugleiste. */
+  .panel { position:absolute; left:16px; top:16px; width:286px; max-height:calc(100% - 32px);
+    overflow:auto; display:flex; flex-direction:column; gap:8px; padding:12px 12px 14px;
+    background:rgba(30,28,23,.97); border:1px solid var(--line); border-radius:10px; }
+  .panel[hidden] { display:none; }
+  .panelHead { display:flex; align-items:center; justify-content:space-between; }
+  .panelHead h2 { margin:0; font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing:.14em; text-transform:uppercase; }
+  .panelHead button { border:none; background:none; color:var(--muted); font-size:16px; padding:2px 6px; }
+  .search { display:flex; flex-direction:column; gap:4px; }
+  .search span { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .search input { font:inherit; font-size:13px; color:var(--ink); background:#161510;
+    border:1px solid var(--line); border-radius:7px; padding:7px 9px; }
+
+  button { font:inherit; font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); cursor:pointer; }
+  button:hover { border-color:#544f44; }
+  button[aria-pressed="true"] { border-color:var(--warn); color:var(--warn); }
+  button:disabled { opacity:.45; cursor:default; }
+
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:9px 16px; border-top:1px solid var(--line); background:var(--panel); flex-wrap:wrap; }
+  .group { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .group.time { margin-left:auto; }
+  .zoomChip { font:12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted);
+    border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:#161510; }
+  .checkline { margin:0; padding:4px 16px 8px; font-size:11px; color:var(--muted); }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+  /* Arbeits- und Bauleisten: Raster aus Tasten mit Notizzeile. */
+  .bau { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .bau[hidden] { display:none; }
+  .bau .note { grid-column:1 / -1; font-size:11px; color:var(--muted); }
+  .auswahl { font-size:12px; color:var(--muted); }
+  .auswahl[hidden] { display:none; }
+  #bauBar { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:7px;
+    padding:9px 16px; border-top:1px solid var(--line); background:#191813; }
+  #bauBar[hidden] { display:none; }
+  #bauBar .note { grid-column:1 / -1; font-size:11px; color:var(--muted); }
+  #auswahl { padding:0 16px; }
+
+  .welt { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    padding:8px 16px; border-top:1px solid var(--line); background:#191813; }
+  .welt[hidden] { display:none; }
+  .weltText { margin:0; font-size:12px; color:var(--muted); max-width:720px; }
+  .weltMain { display:flex; flex-direction:column; gap:6px; }
+  .weltList { margin:0; padding:0; list-style:none; font-size:11px; color:var(--muted); display:grid; gap:2px; }
+  .weltList b { color:#efe6d2; font-weight:600; }
+  .weltLegend { display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--muted); }
+  .weltLegend span { display:inline-flex; gap:5px; align-items:center; }
+  .weltLegend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+
+  @media (max-width: 1100px) { .goal { display:none; } }
+  @media (max-width: 860px) {
+    .top { grid-template-columns:repeat(4, auto); gap:10px 12px; padding:8px 12px; }
+    .message { grid-column:1 / -1; text-align:left; max-width:none; }
+    .panel { left:8px; top:8px; width:min(240px, calc(100% - 16px)); }
+    .bar { padding:8px 12px; gap:9px; }
+    .group.time { margin-left:0; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="stats">
-    <div class="stat">Tag<b id="dayChip">1 / 10</b></div>
-    <div class="stat">Beeren im Lager<b id="foodChip">42,0</b></div>
-    <div class="stat">Beeren an der Staude<b id="bushChip">0,0</b></div>
-    <div class="stat" id="hungryStat">Bürger mit Hunger<b id="hungryChip">0</b></div>
-    <div class="stat">hungrige Tage<b id="hungerChip">0</b></div>
-  </div>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <b>Zehn Tage</b>
+      <span id="brandLine">Vorgeschichte · Tag 1</span>
+    </div>
+    <div class="metric">
+      <span>Tag</span>
+      <b id="dayChip">1 / 10</b>
+      <i class="track"><u id="dayBar"></u></i>
+    </div>
+    <div class="metric">
+      <span>Lager</span>
+      <b id="foodChip">42,0</b>
+    </div>
+    <div class="metric" id="hungryStat">
+      <span>Hunger</span>
+      <b id="hungryChip">0</b>
+    </div>
+    <p class="goal" id="goal">48 ohne Arbeit. Öffne Arbeit und weise eine Stätte oder ein Rezept zu.</p>
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+  </header>
 
-  <div class="stage">
+  <main class="stage">
     <canvas id="world" width="960" height="540" aria-label="Die Region mit Siedlung, Staude, Feld, Wald und Feuerstelle"></canvas>
     <div class="hint" id="hint" hidden></div>
     <div class="over" id="over" hidden></div>
-  </div>
 
-  <div class="bau" id="arbeitBar" hidden aria-label="Arbeit am Ort"></div>
-  <div class="bau" id="recipeBar" hidden aria-label="Arbeit mit Werkzeug"></div>
-  <div class="bau" id="shotBar" hidden aria-label="Bogen"></div>
-  <div class="auswahl" id="auswahl" hidden aria-live="polite"></div>
+    <section class="panel" id="workPanel" hidden aria-label="Arbeit">
+      <div class="panelHead">
+        <h2>Arbeit</h2>
+        <button id="workClose" aria-label="Arbeit schließen">×</button>
+      </div>
+      <label class="search">
+        <span>Suchen</span>
+        <input id="workSearch" type="search" placeholder="Stätte oder Rezept" autocomplete="off">
+      </label>
+      <div class="bau" id="arbeitBar"></div>
+      <div class="bau" id="recipeBar"></div>
+      <div class="bau" id="shotBar"></div>
+      <p class="auswahl" id="auswahl" hidden aria-live="polite"></p>
+    </section>
+  </main>
 
-  <div class="bau" id="bauBar" hidden aria-label="Räume bauen"></div>
-
-  <div class="bar">
-    <div class="message" id="message" role="status" aria-live="polite"></div>
-    <div class="clock">
+  <footer class="bar">
+    <div class="group">
+      <button id="work" aria-pressed="false">Arbeit</button>
+      <button id="bau" aria-pressed="false">Bauen</button>
       <button id="mode" aria-label="Weltkarte anzeigen" aria-pressed="false">Weltkarte</button>
+    </div>
+    <div class="group">
+      <button id="grid" aria-label="Bauraster anzeigen" aria-pressed="false">Raster</button>
       <span class="zoomChip" id="zoomChip">Sicht 100 %</span>
       <button id="zoomOut" aria-label="Weiter hinaus zoomen">−</button>
       <button id="zoomIn" aria-label="Näher heran zoomen">+</button>
-      <button id="grid" aria-label="Bauraster anzeigen" aria-pressed="false">Raster</button>
-      <button id="pause" aria-label="Zeit anhalten">❚❚</button>
-      <button id="restart" aria-label="Von vorn beginnen">↺</button>
+      <button id="claim" hidden>Beanspruchen</button>
     </div>
-  </div>
+    <div class="group time">
+      <button id="pause" aria-label="Zeit anhalten">❚❚</button>
+      <button id="step" aria-label="Einen Schritt laufen lassen">Schritt</button>
+      <button id="dayStep" aria-label="Bis zum nächsten Tag laufen lassen">Tag</button>
+      <button id="speedNormal" aria-pressed="true">Rasch</button>
+      <button id="speedFast" aria-pressed="false">Eilig</button>
+      <button id="restart" aria-label="Von vorn beginnen">Neustart</button>
+    </div>
+  </footer>
+
+  <div class="bau" id="bauBar" hidden aria-label="Räume bauen"></div>
   <div class="welt" id="weltPanel" hidden>
     <div class="weltMain">
       <p class="weltText" id="weltText"></p>
       <div class="weltLegend" id="weltLegende"></div>
       <ul class="weltList" id="weltGeschichte"></ul>
     </div>
-    <button id="claim" hidden>Beanspruchen</button>
   </div>
-  <p class="checkline">Raum wählen, auf das Raster klicken; Esc legt die Bauart ab. Rad oder −/+ ändert die Sicht, G schaltet das Bauraster, M öffnet die Weltkarte.</p>
   <p class="checkline" id="checkline"></p>
   <p class="sr" id="sr"></p>
-</main>
-<script type="module" src="/game.js"></script>
+</div>
+<script type="module" src="game.js"></script>
 </body>
 </html>

@@ -29,6 +29,8 @@ export const game = {
   images: new Map(), world: null, bake: null, camera: { x: 0, y: 0 },
   actors: new Map(), holdUntil: 0, lastDay: 0, spriteAt: {}, grid: false,
   mode: "region", selectedRegion: null, mapDrag: null,
+  /* Ticks je Umlauf der Uhr: 3 ist rasch, 6 eilig. */
+  speed: 3,
   /* Bauen: gewählte Raumart, Rasterfeld unter dem Zeiger, Gerüst bis zum Klick. */
   build: { type: null, span: null, hover: null },
 };
