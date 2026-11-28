@@ -194,6 +194,22 @@ int main(void) {
                 SIMCORE_CMD_FIRE, from, target, speed, 0
             };
             emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "watch") == 0) {
+            long long archers = 0;
+            sscanf(line, "%23s %lld", name, &archers);
+            simcore_result_t status = simcore_set_watch(
+                world, (uint32_t)((archers > 0) ? archers : 0));
+            emit_status(status);
+        } else if (strcmp(name, "threat") == 0) {
+            simcore_threat_view_t view = { 0 };
+            simcore_result_t status = simcore_get_threat(world, &view);
+            printf("{\"status\":%d,\"active\":%d,\"state\":%d,\"wave\":%d,"
+                   "\"region\":%d,\"from\":%d,\"target\":%d,\"distance\":%d,"
+                   "\"travelled\":%d,\"arrivesDay\":%d,\"strength\":%d,"
+                   "\"archers\":%d,\"losses\":%d}\n",
+                   (int)status, view.active, view.state, view.wave, view.region,
+                   view.from, view.target, view.distance, view.travelled,
+                   view.arrives_day, view.strength, view.archers, view.losses);
         } else if (strcmp(name, "migrate") == 0) {
             long long want = 0;
             sscanf(line, "%23s %lld", name, &want);

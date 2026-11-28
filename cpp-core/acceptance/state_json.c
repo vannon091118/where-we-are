@@ -84,7 +84,28 @@ void emit_state(simcore_world_t *world) {
     }
     /* Rezepte als Lesart: frei oder gesperrt, mit Können und Fähigkeit. Die
        Seite muss dafür nichts nachrechnen und nichts raten. */
-    printf("]},\"recipes\":[");
+    printf("]}");
+    /* Überfall: wo der Zug steht, was er fordert, was Wachen halten. Alles
+       Lesart aus dem Kern; die Seite rechnet nichts nach. */
+    simcore_threat_view_t threat = { 0 };
+    simcore_get_threat(world, &threat);
+    printf(",\"threat\":{\"active\":%" PRId32 
+       ",\"state\":%" PRId32 
+       ",\"wave\":%" PRId32 
+       ",\"faction\":%" PRId32 
+       ",\"region\":%" PRId32 
+       ",\"from\":%" PRId32 
+       ",\"target\":%" PRId32 
+       ",\"distance\":%" PRId32 
+       ",\"travelled\":%" PRId32 
+       ",\"arrivesDay\":%" PRId32 
+       ",\"strength\":%" PRId32 
+       ",\"archers\":%" PRId32 
+       ",\"losses\":%" PRId32 "}",
+           threat.active, threat.state, threat.wave, threat.faction, threat.region,
+           threat.from, threat.target, threat.distance, threat.travelled,
+           threat.arrives_day, threat.strength, threat.archers, threat.losses);
+    printf(",\"recipes\":[");
     uint32_t recipes = 0;
     simcore_get_recipe_count(world, &recipes);
     for (uint32_t i = 0; i < recipes; ++i) {

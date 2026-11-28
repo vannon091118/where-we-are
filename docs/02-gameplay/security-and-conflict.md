@@ -16,6 +16,17 @@ Expansion ist eine Handlung — ein Anspruch auf eine Nachbarregion (`simcore_cl
 
 Beide Drücke eskalieren in Stufen 0–3 wie die Vorratslage und beenden nie das Spiel.
 
+## Der erste Zug: Überfall und Wache
+
+Der erste externe Akteur ist eine Marschkolonne, kein Zufallsereignis: Ein Verband einer fremden Macht steht am Kartenrand, zieht ab Tag 3 los und erreicht die Heimat nach so vielen Tagen, wie Schritte zwischen ihm und der Heimat liegen (erst Spalten, dann Zeilen). Start, Weg, Ankunftstag und Stärke sind aus Karte und Tag abgeleitet (`simcore_get_threat`); gespeichert ist nur die Zahl der Wachen.
+
+- **Auslöser.** Ein Zug zieht erst gegen eine Siedlung, die Land hält (`claims > 0`) — ohne Anspruch gibt es nichts zu nehmen. Der Token steht trotzdem sichtbar am Rand, damit der Spieler die Macht sieht, bevor sie losgeht.
+- **Ankunft.** Am Ankunftstag fordert der Zug Y Bürger: `Y = 4 + (Welle − 1)`, höchstens 9; eine Welle folgt alle 10 Tage. Die Toten gehen denselben Weg wie der Hungertod (`world_kill_citizens`): Person entfernt, `deaths` erhöht, im Save und im Hash. Der Tod bleibt stehen.
+- **Reaktion: Wachen.** `SET_WATCH n` bindet n Bürger als Wache; der Kern löst sie von ihrer Arbeit, denn wer Wache hält, arbeitet nicht. Jede Wache hält einen Angreifer ab: `Verluste = max(0, Y − Wachen)`. Volle Wache heißt kein Toter, halbe Wache halbe Verluste. Die Zahl ist Weltzustand und überlebt das Laden (Wehrblock ab Save-Version 11).
+- **Grenze.** Wachen sind Bürger: mehr als die Siedlung trägt, weist der Kern ab (`SIMCORE_ERR_CITIZEN_LIMIT`, -25).
+
+Bis Phase 5 bleibt die Auflösung eine Zahl am Ankunftstag. Das Schlachtfeld als temporärer Zustand, Bogen als Ausrüstung und Tribut statt Kampf sind die nächsten Stufen; sie ersetzen die Auflösung, nicht den Zug.
+
 ## Eroberung: das einzige Spielende
 
 Der Ring um die Heimat schließt sich, wenn die Siedlung ihn nicht mehr hält: mindestens eine eigene Region, mindestens ein Bewohner, Heimat noch in eigener Hand und `threat ≥ 3 × defense`. Dann geht die Heimatregion an die stärkste angrenzende Macht (bei Gleichstand entscheidet die feste Nachbarreihenfolge), und `simcore_get_status` meldet `1`.

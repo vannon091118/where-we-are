@@ -88,6 +88,31 @@ typedef struct {
     int64_t supply_milli;      /* Tagesration für die eigenen Regionen */
 } simcore_pressure_view_t;
 
+/* Der Zug einer Fremdmacht auf der Weltkarte. Position, Zustand und Ankunftstag
+   folgen aus Karte und Tag; gesetzt ist nur die Zahl der Wachen. */
+typedef enum {
+    SIMCORE_THREAT_NEUTRAL = 0,
+    SIMCORE_THREAT_MARCH = 1,
+    SIMCORE_THREAT_ARRIVED = 2,
+    SIMCORE_THREAT_HELD = 3
+} simcore_threat_state_t;
+
+typedef struct {
+    int32_t active;      /* 0 solange der Zug noch nicht losgezogen ist */
+    int32_t state;       /* simcore_threat_state_t */
+    int32_t wave;        /* 1, 2, 3 ... */
+    int32_t faction;     /* wer marschiert */
+    int32_t region;      /* wo der Zug heute steht */
+    int32_t from;        /* wo er losgezogen ist */
+    int32_t target;      /* die eigene Heimatregion */
+    int32_t distance;    /* Schritte bis zur Heimat */
+    int32_t travelled;   /* heute zurückgelegte Schritte */
+    int32_t arrives_day; /* Tag, an dem er ankommt */
+    int32_t strength;    /* Y: Bürger, die ohne Abwehr sterben */
+    int32_t archers;     /* zugewiesene Wachen */
+    int32_t losses;      /* was nach Abwehr noch stirbt */
+} simcore_threat_view_t;
+
 /* Spielstand aus Sicht der Siedlung. Eroberung ist das einzige Ende. */
 typedef enum {
     SIMCORE_STATUS_PLAYING = 0,

@@ -140,6 +140,23 @@ void world_bury_dead(simcore_world_t *world) {
     }
 }
 
+/* Der Überfall tötet ohne Umweg über den Hunger: die Zahl fällt sofort und
+   steht in derselben Bilanz wie jeder andere Tod. Genommen werden die zuletzt
+   angekommenen Personen, damit die Reihenfolge festliegt. */
+void world_kill_citizens(simcore_world_t *world, uint32_t count) {
+    while (count > 0 && world->citizen_count > 0) {
+        world->citizen_count -= 1;
+        if (world->selected_citizen == world->citizens[world->citizen_count].id) {
+            world->selected_citizen = 0;
+        }
+        world->deaths += 1;
+        count -= 1;
+    }
+    if (world->archers > world->citizen_count) {
+        world->archers = world->citizen_count;
+    }
+}
+
 /* Vorratslage: vier Stufen vor dem Tod, abgeleitet aus Lager und Bedürfnissen.
    Die Stufe ist keine zweite Wahrheit, sondern eine Lesart derselben Zahlen. */
 simcore_result_t simcore_get_provisions(const simcore_world_t *world,

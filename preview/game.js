@@ -15,7 +15,7 @@ import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
 import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
 import { mountMigration, renderMigration, setMigrationVisible } from "./lib/migration-ui.js";
 import { nextGoal } from "./lib/status-bar.js";
-import { renderOverlay } from "./lib/pressure-ui.js";
+import { renderOverlay, threatLine } from "./lib/pressure-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
@@ -342,6 +342,15 @@ function updateWorldPanel() {
       item.innerHTML = `<i style="background:${color}"></i>${label} (${held})`;
       legend.appendChild(item);
     }
+  }
+
+  /* Der Überfall: wo der Zug steht und was er fordert. Eine Zeile, aus dem
+     Kern gelesen; die Seite rechnet nichts nach. */
+  const wehr = el("weltWehr");
+  if (wehr) {
+    const line = threatLine((game.state && game.state.threat) || null);
+    wehr.hidden = !line;
+    wehr.textContent = line;
   }
 
   /* Die Vorgeschichte als Liste: sie ist der Grund für die Startlage. */

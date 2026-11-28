@@ -45,6 +45,12 @@ simcore_result_t simcore_recruit(simcore_world_t *world, uint32_t requested,
 
 simcore_result_t simcore_get_pressure(const simcore_world_t *world, simcore_pressure_view_t *out_view);
 
+/* Überfall: der Zug einer Fremdmacht auf der Weltkarte. Position, Zustand und
+   Ankunftstag sind Lesart aus Karte und Tag; gesetzt ist nur die Zahl der
+   Wachen, und die stirbt oder hält. */
+simcore_result_t simcore_get_threat(const simcore_world_t *world, simcore_threat_view_t *out_view);
+simcore_result_t simcore_set_watch(simcore_world_t *world, uint32_t archers);
+
 simcore_result_t simcore_get_status(const simcore_world_t *world, simcore_status_view_t *out_view);
 simcore_result_t simcore_get_citizen_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_citizen(const simcore_world_t *world, uint32_t index, simcore_citizen_view_t *out_view);

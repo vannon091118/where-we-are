@@ -156,6 +156,7 @@ def replay(seed: int, commands: list[str]) -> dict:
         ],
         "shot": raw_state.get("shot", {}),
         "world": raw_state.get("world", {}),
+        "threat": raw_state.get("threat", {}),
         "needs": {
             "eatAtHunger": int(NEEDS["eatAtHunger"]),
             "restAtRest": int(NEEDS["restAtRest"]),

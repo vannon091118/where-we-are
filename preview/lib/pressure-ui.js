@@ -3,7 +3,7 @@
    Beides ist Lesart des Snapshots: `pressure` und `status` kommen aus dem Kern.
    Die Seite rechnet nichts nach und führt keinen zweiten Zähler. */
 import { game, el } from "./state.js";
-import { controlNameOf } from "./world-map.js";
+import { controlNameOf, regionNameById } from "./world-map.js";
 
 export const EXPANSION_NAME = ["ruhig", "spürbar", "hoch", "überdehnt"];
 export const STAGNATION_NAME = ["ruhig", "spürbar", "hoch", "kritisch"];
@@ -46,6 +46,28 @@ export function renderOverlay(state) {
   over.hidden = false;
   over.innerHTML = `<b>Die Siedlung ist erobert.</b>`
     + `<span>${controlNameOf(by)} hält die Heimat. Neustart beginnt denselben Anfang.</span>`;
+}
+
+/* Der Überfall als Satz. Der Kern liefert Position, Tag und Verluste; hier
+   steht nur, was das für die Siedlung bedeutet. */
+export function threatLine(threat) {
+  if (!threat || !threat.region) return "";
+  const place = regionNameById(threat.region);
+  const archers = Number(threat.archers) || 0;
+  const strength = Number(threat.strength) || 0;
+  if (Number(threat.state) === 0) {
+    return `Kein Zug unterwegs: ${controlNameOf(threat.faction)} steht in ${place}, `
+      + `${threat.distance} Tagesmärsche entfernt.`;
+  }
+  if (Number(threat.state) === 1) {
+    return `Überfall unterwegs: ${controlNameOf(threat.faction)} aus ${regionNameById(threat.from)} `
+      + `steht in ${place}, Ankunft an Tag ${threat.arrivesDay}. `
+      + `${strength} Bürger ohne Wache, ${archers} Wachen halten ${strength - (Number(threat.losses) || 0)} ab.`;
+  }
+  if (Number(threat.state) === 2) {
+    return `Überfall angekommen: ${threat.losses} Bürger getötet, ${archers} Wachen haben gehalten.`;
+  }
+  return `Überfall abgewehrt: ${archers} Wachen hielten ${strength} Angreifer auf.`;
 }
 
 /* Für die Weltkarte: dieselben Zahlen als Satz. */

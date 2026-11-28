@@ -83,4 +83,9 @@ void world_step_day(simcore_world_t *world) {
     if (shortfall && world->hunger_events >= 2) {
         world_bury_dead(world);
     }
+
+    /* ÜBERFALL: der Zug einer Fremdmacht erreicht die Heimat. Die Auflösung ist
+       genau am Ankunftstag fällig; danach ist der Tag vorbei, und derselbe Zug
+       fordert an keinem weiteren Tag noch einmal Tote. */
+    world_resolve_raid(world);
 }
