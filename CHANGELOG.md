@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## Ein Lager je Siedlung, 28.11.2026 (Zyklus 18)
+
+- Das Vorratszelt war bisher implizit „das erste gefundene": Mahlzeit, Arbeitsertrag und Rezept buchten dorthin, ein zweites Lager stand ohne Wirkung daneben. Jetzt sagt der Kern die Regel: `create_site` weist ein zweites `STORE_TENT` mit `SIMCORE_ERR_STORE_EXISTS` (`-23`) ab, ohne den Weltzustand anzufassen und ohne die Kennung zu verbrauchen.
+- Der Helfer heißt `settlement_store` statt `food_store` und trägt die Regel im Kommentar; die Rezept- und Bürgerpfade buchen unverändert in dieses eine Lager. Mehrere Lager bleiben der Transportphase vorbehalten.
+- Neuer Test `cpp-core/tests/test_store.c` mit zehn Prüfungen: leere Welt ohne Lager, erstes Lager angenommen, zweites abgewiesen, Ablehnung ohne neue Site und ohne Hash-Änderung, Kennung bleibt frei, genau ein Lager über Save/Load, Lager darf später gebaut werden. Gesamtstand 160/0.
+- Randprüfungen im Spiel auf 39 erweitert: zweites Lager wird abgewiesen (Status `-23`, Hash unverändert, ein Lager im Zustand), und die abgewiesene Kennung lässt sich danach als Wald anlegen.
+
+
 ## Arbeit mit Werkzeug und Rezept, 28.11.2026 (Zyklus 17)
 
 - Neuer Command `craft <Person> <Rezept>` (`SIMCORE_CMD_ASSIGN_RECIPE`). Eine Person arbeitet an ihrer Sammelstätte nach Rezept: Werkzeug und Material kommen aus dem Lager, das Ergebnis geht ins Lager — statt der Rohstoffladung, nicht zusätzlich. Ohne Werkzeug, mit unbekanntem Rezept oder ohne passende Stätte wird die Zuweisung abgewiesen (`-21`, `-19`, `-20`), Materialmangel meldet `-6`; der Weltzustand bleibt dabei unverändert.

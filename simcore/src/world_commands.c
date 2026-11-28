@@ -17,6 +17,11 @@ simcore_result_t create_site(
     if (find_site(world, site_id)) {
         return SIMCORE_ERR_SITE_EXISTS;
     }
+    /* Ein Lager je Siedlung: sonst steht das zweite Zelt da, wird aber nie
+       beliefert und nie geleert — ein Bauplatz ohne Wirkung. */
+    if (site_type_id == (uint32_t)SIMCORE_SITE_STORE_TENT && settlement_store(world)) {
+        return SIMCORE_ERR_STORE_EXISTS;
+    }
     if (world->site_count >= SIMCORE_MAX_SITES) {
         return SIMCORE_ERR_SITE_LIMIT;
     }

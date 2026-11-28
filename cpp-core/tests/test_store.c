@@ -1,0 +1,69 @@
+/* Ein Lager je Siedlung: das Vorratszelt ist kein gewöhnlicher Bauplatz.
+
+   Mahlzeit, Arbeitsertrag und Rezept buchen in genau ein Lager. Damit daraus
+   keine stille "das erste gefundene"-Regel wird, weist der Kern ein zweites
+   Vorratszelt mit SIMCORE_ERR_STORE_EXISTS ab und lässt den Stand unberührt. */
+#include "test_harness.h"
+
+#define STORE_ID 1
+#define TREE_ID 2
+
+static simcore_result_t create(simcore_world_t *world, int id, int type, int x, int y) {
+    simcore_command_t_payload command = { SIMCORE_CMD_CREATE_SITE, id, type, x, y };
+    return simcore_dispatch(world, &command);
+}
+
+static int count_sites(simcore_world_t *world) {
+    uint32_t count = 0;
+    if (simcore_get_site_count(world, &count) != SIMCORE_OK) {
+        return -1;
+    }
+    return (int)count;
+}
+
+void run_store_tests(void) {
+    simcore_world_t *world = new_world(77);
+    CHECK("store rule: an empty world has no store", count_sites(world) == 0);
+    CHECK("store rule: the first store is accepted",
+        create(world, STORE_ID, SIMCORE_SITE_STORE_TENT, 0, 0) == SIMCORE_OK);
+    CHECK("store rule: a work site next to it is accepted",
+        create(world, TREE_ID, SIMCORE_SITE_TREE, 1, 1) == SIMCORE_OK);
+
+    uint8_t before[32];
+    CHECK("store rule: hash before the refused store",
+        simcore_get_hash(world, before) == SIMCORE_OK);
+    CHECK("store rule: a second store is refused",
+        create(world, 9, SIMCORE_SITE_STORE_TENT, 4, 4) == SIMCORE_ERR_STORE_EXISTS);
+    CHECK("store rule: the refusal adds no site", count_sites(world) == 2);
+
+    uint8_t after[32];
+    CHECK("store rule: the refusal leaves the world untouched",
+        simcore_get_hash(world, after) == SIMCORE_OK
+        && memcmp(before, after, sizeof(before)) == 0);
+    CHECK("store rule: the refused id stays free",
+        create(world, 9, SIMCORE_SITE_BUSH, 4, 4) == SIMCORE_OK);
+
+    /* Speichern und Laden bringt genau ein Lager zurück, nicht zwei. */
+    size_t size = 0;
+    uint8_t *buffer = NULL;
+    int saved = simcore_save_size(world, &size) == SIMCORE_OK && size > 0
+        && (buffer = (uint8_t *)malloc(size)) != NULL
+        && simcore_save(world, buffer, size) == SIMCORE_OK;
+    simcore_world_t *loaded = NULL;
+    int loaded_ok = simcore_create(&loaded) == SIMCORE_OK
+        && simcore_load(loaded, buffer, size) == SIMCORE_OK;
+    CHECK("store rule: one store survives save and load",
+        saved && loaded_ok && count_sites(loaded) == 3 && hashes_equal(world, loaded));
+
+    /* Die Reihenfolge der Sites entscheidet nichts: das Lager darf später kommen. */
+    simcore_world_t *later = new_world(78);
+    create(later, 5, SIMCORE_SITE_TREE, 0, 0);
+    CHECK("store rule: the store may be built later",
+        create(later, 1, SIMCORE_SITE_STORE_TENT, 1, 1) == SIMCORE_OK
+        && create(later, 2, SIMCORE_SITE_STORE_TENT, 2, 2) == SIMCORE_ERR_STORE_EXISTS);
+
+    free(buffer);
+    simcore_destroy(loaded);
+    simcore_destroy(later);
+    simcore_destroy(world);
+}

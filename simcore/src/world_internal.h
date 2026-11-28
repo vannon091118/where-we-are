@@ -173,7 +173,7 @@ void world_step_day(simcore_world_t *world);
 simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hunger, int32_t rest);
 simcore_result_t assign_workplace(simcore_world_t *world, uint32_t citizen_id, uint32_t site_id);
 simcore_citizen_t *find_citizen(simcore_world_t *world, uint32_t id);
-simcore_site_t *food_store(simcore_world_t *world);
+simcore_site_t *settlement_store(simcore_world_t *world);
 /* Rezeptzyklus: Werkzeug und Material aus dem Lager, Ergebnis ins Lager. */
 void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen);
 /* Bedürfnisse je Tick: Anstieg, Handlungswahl, Mahlzeit aus dem Lager, Ruhe. */

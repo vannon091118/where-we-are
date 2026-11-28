@@ -36,7 +36,7 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (!site || site->type_id != (uint32_t)recipe->site_type) {
         return;
     }
-    simcore_site_t *store = food_store(world);
+    simcore_site_t *store = settlement_store(world);
     if (!store || store == site) {
         return;
     }
@@ -87,7 +87,7 @@ static simcore_result_t assign_recipe(simcore_world_t *world, uint32_t citizen_i
     if (!site) {
         return SIMCORE_ERR_RECIPE_SITE;
     }
-    simcore_site_t *store = food_store(world);
+    simcore_site_t *store = settlement_store(world);
     if (!store) {
         return SIMCORE_ERR_RECIPE_SITE;
     }

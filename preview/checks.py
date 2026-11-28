@@ -23,6 +23,8 @@ def edge_cases(
     fire_id: int,
     recipe_id: int,
     axe_resource: int,
+    store_type: int,
+    tree_type: int,
 ) -> list[dict]:
     """Prüfungen am Rand: jede Zahl kommt aus dem Kern, keine wird hier gerechnet."""
     base = replay(seed, [])
@@ -66,6 +68,11 @@ def edge_cases(
         seed_script(seed) + [f"craft 1 {recipe_id}", "savecheck"]
     )
     recipe_save = next((item for item in recipe_answers if "equal" in item), {})
+
+    # Ein Lager je Siedlung: ein zweites Vorratszelt wird abgewiesen, ohne den
+    # Stand anzufassen; die Kennung bleibt für einen echten Bauplatz frei.
+    second_store = replay(seed, [f"create 99 {store_type} 5 5"])
+    freed_id = replay(seed, [f"create 99 {store_type} 5 5", f"create 99 {tree_type} 6 6"])
 
     # Auswahl: derselbe Command für Touch und Maus, aber kein Simulationszustand.
     picked = replay(seed, ["select 3"])
@@ -324,6 +331,20 @@ def edge_cases(
             "ok": bool(made.get("hash")) and made.get("hash") != base.get("hash")
             and bool(recipe_problem) is False and bool(recipe_save.get("equal")),
             "detail": f"Hash mit Rezept ungleich Start, Save/Load gleich ({recipe_save.get('size', 0)} Bytes)",
+        },
+        {
+            "label": "Ein zweites Lager wird abgewiesen, ohne den Stand zu ändern",
+            "ok": (second_store.get("events") or [{}])[0].get("status") == -23
+            and second_store.get("hash") == base.get("hash")
+            and sum(1 for site in second_store.get("sites", []) if site["type"] == "store_tent") == 1,
+            "detail": f"Status {(second_store.get('events') or [{}])[0].get('status')}, "
+            f"Lager {sum(1 for site in second_store.get('sites', []) if site['type'] == 'store_tent')}",
+        },
+        {
+            "label": "Die abgewiesene Lagernummer bleibt für einen Bauplatz frei",
+            "ok": (freed_id.get("events") or [{}, {}])[-1].get("status") == 0
+            and any(site.get("id") == 99 for site in freed_id.get("sites", [])),
+            "detail": "dieselbe Kennung danach als Wald angelegt",
         },
         {
             "label": "Der Server rechnet nichts selbst",

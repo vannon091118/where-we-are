@@ -351,6 +351,8 @@ class Handler(BaseHTTPRequestHandler):
                 fire_id=FIRE_ID,
                 recipe_id=RECIPE_BY_CONTENT["chop_log"]["id"],
                 axe_resource=RESOURCE_IDS["stone_axe"],
+                store_type=SITE_IDS["store_tent"],
+                tree_type=SITE_IDS["tree"],
             )})
             return
         if self.path == "/api/game":
