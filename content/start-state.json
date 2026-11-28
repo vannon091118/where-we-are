@@ -24,6 +24,9 @@
     "CARE": 4,
     "GUARD": 2
   },
+  "defaultSkills": {
+    "building": 1
+  },
   "namedSlots": [
     {
       "slot": "smith",
