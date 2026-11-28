@@ -272,6 +272,8 @@ static void test_sha256_known_vector(void) {
     TEST("SHA-256: known vector for empty input");
     uint8_t hash[32];
     simcore_sha256((const uint8_t *)"", 0, hash);
+    uint8_t null_empty_hash[32];
+    simcore_sha256(NULL, 0, null_empty_hash);
     /* SHA-256("") = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 */
     const uint8_t expected[32] = {
         0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
@@ -284,6 +286,7 @@ static void test_sha256_known_vector(void) {
         if (hash[i] != expected[i]) { ok = 0; break; }
     }
     ASSERT(ok, "SHA-256 of empty input must match known vector");
+    ASSERT(memcmp(hash, null_empty_hash, 32) == 0, "NULL empty input must match empty input");
     PASS();
 }
 

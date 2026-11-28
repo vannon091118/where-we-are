@@ -5,7 +5,7 @@
 
 /* -------------------------------------------------------------
  * SHA-256 (FIPS 180-4) – selbstdurchgehende Implementierung.
- * Fuer D-29: SHA-256-basierte Zaehlerstaende, kein globaler Zufall.
+ * Fuer kanonische Zustands-Hashes und reproduzierbare Byte-Pruefungen.
  * ------------------------------------------------------------- */
 
 #define ROTR(x, n) (((x) >> (n)) | ((x) << (32 - (n))))
@@ -79,7 +79,7 @@ void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
     /* Restliche Daten + Padding in den letzten Block(e). */
     uint8_t block[64];
     size_t rest = len - offset;
-    memcpy(block, data + offset, rest);
+    if (rest) memcpy(block, data + offset, rest);
     block[rest] = 0x80;
     if (rest + 1 + 8 > 64) {
         memset(block + rest + 1, 0, 64 - rest - 1);
