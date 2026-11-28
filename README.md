@@ -1,6 +1,6 @@
 # where we are
 
-Pre-0.1. Noch kein vollständiger Spielbuild. **Gate 0, M1, M2, M3, M3.1 und M3.2 sind für den Desktop-Host belegt:** Ein eigener Raylib-Host baut die Welt aus `content/`, fährt Ticks über das C-ABI des C11-Kerns, rendert in 480×270 und macht mit M3.2 Figur, Site und Raum per Klick auswählbar. S1 und S2 laufen als echte Sequenzen durch den Verifier. Android und Browser sind später dran und nicht gebaut.
+Pre-0.1. Noch kein vollständiger Spielbuild. **Gate 0, M1, M2, M3, M3.1, M3.2 und M3.3 sind für den Desktop-Host belegt:** Ein eigener Raylib-Host baut die Welt aus `content/`, fährt Ticks über das C-ABI des C11-Kerns, rendert in 480×270 und macht Figur, Site und Raum per Klick auswählbar. Seit M3.3 werden Arbeit und Bauen über dieselben Klickflächen als echte Kern-Commands ausgelöst. S1, S2 und S3 laufen als Sequenzen durch die Verifier. Android und Browser sind später dran und nicht gebaut.
 
 **Sandbox:** Es gibt keinen Sieg und kein Game over durch Eroberung. Die Siedlung endet nur, wenn kein Bewohner mehr lebt; Besatzung ist ein Zustand, kein Blocker (D-73).
 
@@ -8,7 +8,7 @@ Die Welt beginnt nicht mit dem Spieler: fünf Leute, 42,0 Einheiten Nahrung im L
 
 ## Architektur
 
-- **Host:** Raylib 5.5, statisch, OpenGL 2.1, Fenster und Darstellung. `host/sim_host.c` hält Fenster und Hauptloop, `host/session.c` rendert und hasht, `host/m32.c`/`host/m32_io.c` fahren S1/S2 und schreiben die Belege; `host/view.c` präsentiert 480×270, `host/ui.c` zeichnet die M3.2-Auswahl-UI mit `host/ui_inspector.c` und `host/ui_chrome.c`, `host/selection.c` hält das Trefferflächenmodell, `host/font.c` lädt Pixel Operator 8/16, `host/ui_dump.c` schreibt Rechtecke/Textbounds/Hitboxen/Auswahl, `host/state_dump.c` die Kern-Views, `host/world.c` baut die Welt. D-71.
+- **Host:** Raylib 5.5, statisch, OpenGL 2.1, Fenster und Darstellung. `host/sim_host.c` hält Fenster und Hauptloop, `host/session.c` rendert und hasht, `host/m32.c`/`host/m32_io.c` fahren S1/S2, `host/m33.c`/`host/m33_io.c` fahren S3 und schreiben die Belege; `host/view.c` präsentiert 480×270, `host/ui.c` zeichnet die UI mit `host/ui_inspector.c`, `host/ui_chrome.c`, `host/ui_build.c` und `host/ui_cards.c`; `host/actions.c` führt Arbeits- und Bauklicks über den Command-Pfad, `host/selection.c` hält das Trefferflächenmodell, `host/font.c` lädt Pixel Operator 8/16, `host/ui_dump.c` schreibt Rechtecke/Textbounds/Hitboxen/Auswahl, `host/state_dump.c` die Kern-Views, `host/world.c` baut die Welt. D-71.
 - **Simulationskern:** engine-unabhängig, C11 mit C-ABI, deterministische Regeln, Commands, Events, RNG, Weltzustand und Snapshots. Der Host linkt ihn direkt; es gibt keine zweite Regelquelle.
 - **Defold:** bleibt als Zwischenstand liegen, ist aber nicht der aktuelle Host. D-34 und D-49 sind durch D-71 ersetzt.
 - **Weltmaßstab:** Individuen und Kohorten werden hybrid verarbeitet. Beobachtung darf keine Personen erschaffen.
@@ -31,9 +31,11 @@ Gate 0 beweist Fenster, Grafik und Kern-Link. M1 zeigt den ersten Spielstand aus
 - M3 schreibt `raylib-m3-shell.png`, `raylib-m3-interaction.png`, `raylib-m3-events.png` und `raylib-m3-run.json`: P2 auswählen, Arbeit #4 setzen, 24× `+12` = 288 Ticks/Tag 2; ein Kernereignis (`Zuflucht`, Region 1), drei gleiche Host-/CLI-Hashes `528ecc79…` → `aa34c30e…` → `e7cf2fa4…`.
 - M3.1 bleibt als archivierter S0-Beleg erhalten: 75 UI-Widgets, Kernhash `528ecc79…`, keine Commands.
 - M3.2 schreibt je Sequenz `raylib-m3.2-s1-run.json`, `-s1-state.json`, drei Ansichten × drei Auflösungen (9 PNGs, 9 UI-Dumps); S1 endet Tick 144/Tag 1 mit Tagesration 4.375 und Hash `85fca85f…`, S2 endet Tick 194/Tag 1 mit einem 100-Punkte-Arbeitszyklus, Transfer 1.000 und Mahlzeit 875 sowie Hash `88af5503…`. Start-Hash der M3.2-Welt: `6df07a3a…`.
-- Details: [M1-Beleg](docs/08-validation/raylib-m1-evidence.md), [M2-Beleg](docs/08-validation/raylib-m2-evidence.md), [M3-Beleg](docs/08-validation/raylib-m3-evidence.md), [M3.1-Beleg](docs/08-validation/raylib-m3.1-evidence.md), [M3.2-Beleg](docs/08-validation/raylib-m3.2-evidence.md).
+- M3.3 öffnet den M3.2-Zustand und aktiviert die Werkzeuge „Arbeit“ und „Bauen“. Person 1 wird per Klick von Baum #2 an Staude #4 gesetzt (Arbeitsplatz 2→4); der ausgewiesene Bauplatz 7,0 wird als Weg #2 gebaut (Räume 1→2, Ast 59→58). S3 endet Tick 0 mit Hash `c0f3e224…`; drei PNGs/UI-Dumps belegen Werkzeugfokus, Bauplatz und Raum 2.
+- Details: [M1-Beleg](docs/08-validation/raylib-m1-evidence.md), [M2-Beleg](docs/08-validation/raylib-m2-evidence.md), [M3-Beleg](docs/08-validation/raylib-m3-evidence.md), [M3.1-Beleg](docs/08-validation/raylib-m3.1-evidence.md), [M3.2-Beleg](docs/08-validation/raylib-m3.2-evidence.md), [M3.3-Beleg](docs/08-validation/raylib-m3.3-evidence.md).
 - Der Kern meldet historisch **304 bestanden, 0 fehlgeschlagen**; der M3.2-Lauf baute den Host gegen denselben Kern, wiederholte den Kern-Testlauf aber nicht.
-- M3.2 ist Auswahl/Lage: Person, Site und Raum sind klickbar, der Inspektor liest Kern-Views, und die Ursache steht am gewählten Weltobjekt. Arbeit, Bauen, Kamera, Karte und Touch folgen in M3.3 ff.
+- M3.3 ist Arbeit/Bauen: Die Werkzeugleiste setzt Person 1 an eine Arbeitssite und baut den ausgewiesenen Weg; alle Zahlen kommen aus dem Kern.
+- M3.4 ist Bedürfnisse/Wissen: S5 belegt Hunger → Essen → Ruhen (fünf Mahlzeiten, `fed = 4.375`, Lager 37.625); S6 belegt die physische Kette Holz/Stein/Eisen bis zum Barren und die Freischaltung des Verzimmerten Schachts. Beide Läufe sind headless über `simcore_cli` belegt, nicht als Raylib-Bilder. Kamera, Karte, Typauswahl für Räume und Touch folgen in M3.5 ff.
 
 ## Bauen und prüfen
 
@@ -44,10 +46,13 @@ make -C host
 ./host/build/where-we-are-host.exe
 ./host/build/where-we-are-host.exe --sequence S1
 ./host/build/where-we-are-host.exe --sequence S2
+./host/build/where-we-are-host.exe --sequence S3
 python scripts/verify_sequence.py --repeat
+python scripts/verify_m33.py --repeat
+python scripts/verify_m34.py --repeat
 ```
 
-`./host/build/where-we-are-host.exe` öffnet den interaktiven M3.2-Zustand; Klick auf Figur, Site oder Raum füllt den Inspektor und zeigt die Ursache direkt am Objekt. `--sequence S1` und `--sequence S2` schreiben die Belege. Der archivierte M3.1-`--demo` wird für neue Belege nicht mehr verwendet.
+`./host/build/where-we-are-host.exe` öffnet den interaktiven M3.3-Zustand; Klick auf Figur, Site, Raum oder Bauplatz füllt den Inspektor. „Arbeit“ weist die gewählte Person einer Site zu, „Bauen“ baut den Weg am Bauplatz 7,0. `--sequence S1`/`S2` schreiben die M3.2-Belege, `--sequence S3` den M3.3-Beleg. Der archivierte M3.1-`--demo` wird für neue Belege nicht mehr verwendet.
 
 Auf Windows liegt die Toolchain in `tools/w64devkit` (nicht versioniert); vor dem Bauen `export PATH="$PWD/tools/w64devkit/bin:$PATH"`. Raylib wird einmalig mit `PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=STATIC GRAPHICS=GRAPHICS_API_OPENGL_21` gebaut; der Pin steht in `scripts/raylib-pin.json`.
 
@@ -55,6 +60,6 @@ Auf Windows liegt die Toolchain in `tools/w64devkit` (nicht versioniert); vor de
 
 ## Was noch nicht existiert
 
-Es gibt noch keine vollständige Spiel-UI im Raylib-Host: keine Kamera, keine Karte, keinen SaveStore-Adapter, keinen Android- oder Browser-Build und keine Plattformabnahme. M3.2 bietet die Auswahl/Lage im 480×270-Letterbox-Fenster; die Welt ist noch keine frei bedienbare Karte, und die Werkzeugleiste bleibt gesperrt. Die Zehn-Tage-Scheibe läuft weiterhin über `preview/server.py` und den echten Kern; das ist eine Spielscheibe über dem C-Kern, kein Engine-Build. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds.
+Es gibt noch keine vollständige Spiel-UI im Raylib-Host: keine Kamera, keine Karte, keinen SaveStore-Adapter, keinen Android- oder Browser-Build und keine Plattformabnahme. M3.3 bietet Auswahl/Lage sowie Arbeit und einen festen Bauplatz im 480×270-Letterbox-Fenster; die Welt ist noch keine frei bedienbare Karte, und eine Raumtyp-Auswahl gibt es nicht. Die Zehn-Tage-Scheibe läuft weiterhin über `preview/server.py` und den echten Kern; das ist eine Spielscheibe über dem C-Kern, kein Engine-Build. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds.
 
-Der nächste Schnitt ist M3.3 (Arbeit/Bauen) gemäß der Aufgabenmatrix; M3.2 endet bewusst bei Auswahl/Lage und den Sequenzen S1/S2.
+Der nächste Schnitt ist M3.5 (Karte/Kamera) gemäß der Aufgabenmatrix; M3.4 endet bewusst bei den headless belegten Bedürfnissen/Wissen und den Sequenzen S5/S6. Die sichtbare M3.4-Oberfläche und die drei Auflösungen bleiben als eigener visueller Gate offen.

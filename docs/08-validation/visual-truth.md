@@ -2,7 +2,7 @@
 
 Die Wahrheit der Spielwelt ist der kanonische Simulationszustand. Ein Bild belegt, dass ein Renderer einen Snapshot gezeigt hat, nicht dass Wirtschaft, Identität oder Kausalität korrekt sind.
 
-Seit Gate 0 existiert ein echter Desktop-Host; seit M1 zeigt er einen Zustand aus dem Kern nach 144 Ticks, seit M2 einen bedienbaren 480×270-Ausschnitt im Letterbox-Fenster, seit M3 eine historische UI-Schale aus Status, Auswahl, Arbeit und Ereignissen, seit M3.1 die commandfreie Grund-UI (Status, Welt, Inspektor, Werkzeugleiste) mit Pixel Operator und Umlauten, seit M3.2 die klickbare Auswahl/Lage mit Ursache am Objekt und den Sequenzen S1/S2. Ein Fensterbild belegt Fenster, Grafik und Darstellung, ein Replay-Hash belegt die Simulation. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das bleibt ein Strukturtest, kein visueller Beweis für den vollen Spielumfang.
+Seit Gate 0 existiert ein echter Desktop-Host; seit M1 zeigt er einen Zustand aus dem Kern nach 144 Ticks, seit M2 einen bedienbaren 480×270-Ausschnitt im Letterbox-Fenster, seit M3 eine historische UI-Schale aus Status, Auswahl, Arbeit und Ereignissen, seit M3.1 die commandfreie Grund-UI (Status, Welt, Inspektor, Werkzeugleiste) mit Pixel Operator und Umlauten, seit M3.2 die klickbare Auswahl/Lage mit Ursache am Objekt und den Sequenzen S1/S2, seit M3.3 Arbeit und Bauen über echte Commands mit S3. Ein Fensterbild belegt Fenster, Grafik und Darstellung, ein Replay-Hash belegt die Simulation. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das bleibt ein Strukturtest, kein visueller Beweis für den vollen Spielumfang.
 
 Screenshots und Frames müssen aus dem echten laufenden Host stammen. Für den Desktop ist das der Raylib-Host; Android und Browser kommen erst nach ihrem eigenen Gate hinzu. Keine separate Web-Mock-Oberfläche und keine DOM-Struktur als Ersatz für das Spiel. Touch-Layouts, abgeschnittene UI, Pixeldichte, Zoom, Lesbarkeit und Eingabeverhalten werden auf realen Mobilgeräten geprüft, sobald es einen mobilen Build gibt.
 
@@ -57,10 +57,32 @@ Textbounds, Trefferflächen, Screen-/Virtuell-Punkt und Auswahl fest.
 M3.2 ist Auswahl/Lage, keine freie Kamera und keine Arbeits-/Baufläche.
 Details: [M3.2-Beleg](raylib-m3.2-evidence.md).
 
-## Abhängigkeit von Gate 0, M1, M2, M3, M3.1 und M3.2
+## M3.3: Arbeit und Bauen in S3
 
-Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0); M1 ergänzt den ersten Simulationsframe, M2 den 480×270-Renderpfad und die erste Bedienung, M3 die historische UI-Schale, M3.1 die commandfreie Grund-UI aus Kernwerten, M3.2 die klickbare Auswahl/Lage mit S1/S2. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+M3.3 zeigt drei echte Frames aus demselben Puffer: [Arbeit](../09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720.png),
+[Bau](../09-planning/bilder/raylib-m3.3-s3-bau-1280x720.png) und
+[Raum](../09-planning/bilder/raylib-m3.3-s3-raum-1280x720.png), alle 1280×720
+mit 160/90-Letterbox. Sichtprüfung: Werkzeug „Arbeit“ bzw. „Bauen“
+fokussiert, Person 1 bzw. Bauplatz 7,0 gold markiert, Toolbar-Meldung
+lesbar; nach dem Bau ist der Bauplatz weg, Raum 2 (Weg, Feld 7,0) markiert,
+kein Werkzeug fokussiert. Keine Textüberlappung, kein abgeschnittener Text,
+Pixel nicht geglättet. Die UI-Dumps halten Rects, Trefferflächen,
+Screen-/Virtuell-Punkt, Fokus, Disabled/Grund und die letzte Aktion fest.
+M3.3 ist Arbeit/Bauen an einem festen Bauplatz, keine Kamera und keine
+freie Karte. Details: [M3.3-Beleg](raylib-m3.3-evidence.md).
 
-Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host sind die M1-, M2-, M3- und M3.1-Ansichten vorhanden; der 480×270-Puffer ist mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
+## M3.4: Bedürfnisse/Wissen ohne Bildbeleg
+
+M3.4 belegt S5 (Hunger/Essen/Ruhen) und S6 (Holz/Stein/Eisen sowie
+Wissen/Freischaltung) **headless** über `simcore_cli`. Es gibt in diesem
+Lauf bewusst keine neuen Raylib-PNGs und keine drei Auflösungen; die
+JSON-Belege sind kein visueller Beweis. Die sichtbare M3.4-Anzeige bleibt
+offen. Details: [M3.4-Beleg](m34-headless-evidence.md).
+
+## Abhängigkeit von Gate 0, M1, M2, M3, M3.1, M3.2 und M3.3
+
+Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0); M1 ergänzt den ersten Simulationsframe, M2 den 480×270-Renderpfad und die erste Bedienung, M3 die historische UI-Schale, M3.1 die commandfreie Grund-UI aus Kernwerten, M3.2 die klickbare Auswahl/Lage mit S1/S2, M3.3 Arbeit/Bauen mit S3. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+
+Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host sind die M1-, M2-, M3-, M3.1-, M3.2- und M3.3-Ansichten vorhanden; der 480×270-Puffer ist mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
 
 Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Host. Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge; das Bild prüft Darstellung und Bedienbarkeit.

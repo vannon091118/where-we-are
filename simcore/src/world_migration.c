@@ -172,6 +172,7 @@ simcore_result_t simcore_get_provisions(const simcore_world_t *world,
     out_view->citizens = world->citizen_count;
     out_view->deaths = world->deaths;
     out_view->arrivals = world->arrivals;
+    out_view->fed_milli = world->citizens_fed_milli;
 
     int64_t food = store_food_readonly(world);
     if (world->food_per_day_milli > 0) {

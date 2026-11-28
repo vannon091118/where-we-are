@@ -76,6 +76,8 @@ typedef struct {
     uint32_t citizens;
     uint32_t deaths;
     uint32_t arrivals;
+    /* Seit dem letzten Tageswechsel von Bürgern bezahlte Mahlzeiten. */
+    int64_t fed_milli;
 } simcore_provisions_view_t;
 typedef struct {
     int32_t expansion_level;   /* 0 ruhig, 1 spürbar, 2 hoch, 3 überdehnt */

@@ -104,6 +104,11 @@ simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citiz
    content/recipes.json an. Ort, Werkzeug, Material und Ergebnis stehen hier. */
 
 simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_recipe_t *recipe);
+/* Weitere Verbrauchsgüter eines Rezepts, etwa Stein und Feuerstein neben dem
+   Ast. Höchstens drei Zusatzposten; der Kern prüft und bucht sie zusammen mit
+   dem Hauptmaterial. Rezepte bleiben Inhalt, nicht Weltzustand. */
+simcore_result_t simcore_add_recipe_input(simcore_world_t *world, uint32_t recipe_id,
+                                          int32_t resource, int64_t amount);
 simcore_result_t simcore_assign_recipe(simcore_world_t *world, uint32_t citizen_id,
                                        uint32_t recipe_id);
 /* Können und Freischaltung je Rezept: ob es frei ist und wie gut es gelingt. */

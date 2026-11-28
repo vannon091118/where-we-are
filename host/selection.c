@@ -23,12 +23,17 @@
 #define ROOM_Y 185.0f
 #define ROOM_W 88.0f
 #define ROOM_H 20.0f
+#define BUILD_X 108.0f
+#define BUILD_Y 185.0f
+#define BUILD_W 88.0f
+#define BUILD_H 20.0f
 
 const char *host_select_kind_key(host_select_kind_t kind) {
     switch (kind) {
     case HOST_SELECT_CITIZEN: return "person";
     case HOST_SELECT_SITE: return "site";
     case HOST_SELECT_ROOM: return "room";
+    case HOST_SELECT_BUILD: return "build";
     default: return "none";
     }
 }
@@ -101,6 +106,28 @@ static Rectangle room_rect(uint32_t index) {
     return r;
 }
 
+static Rectangle build_rect(void) {
+    Rectangle r = { BUILD_X, BUILD_Y, BUILD_W, BUILD_H };
+    return r;
+}
+
+bool host_build_spot_present(const simcore_world_t *world) {
+    if (!world) return false;
+    uint32_t count = 0;
+    if (simcore_get_room_count(world, &count) != SIMCORE_OK) return false;
+    for (uint32_t i = 0; i < count; ++i) {
+        simcore_room_view_t room = { 0 };
+        if (simcore_get_room(world, i, &room) != SIMCORE_OK) continue;
+        if (room.col <= HOST_BUILD_SPOT_COL
+            && room.col + room.width > HOST_BUILD_SPOT_COL
+            && room.row <= HOST_BUILD_SPOT_ROW
+            && room.row + room.height > HOST_BUILD_SPOT_ROW) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool host_selection_rect(const simcore_world_t *world,
                          const host_selection_t *selection, Rectangle *out) {
     if (!world || !selection || !out) return false;
@@ -118,6 +145,11 @@ bool host_selection_rect(const simcore_world_t *world,
         if (!room_index(world, selection->id, &index) || index >= 3u) return false;
         *out = room_rect(index);
         return true;
+    case HOST_SELECT_BUILD:
+        if (selection->id != HOST_BUILD_SPOT_ID
+            || !host_build_spot_present(world)) return false;
+        *out = build_rect();
+        return true;
     default:
         return false;
     }
@@ -128,9 +160,9 @@ static bool inside_rect(Rectangle r, Vector2 point) {
         && point.y >= r.y && point.y < r.y + r.height;
 }
 
-bool host_hit_test(const simcore_world_t *world, Vector2 virtual_point,
-                   host_selection_t *out, char widget[32],
-                   Rectangle *out_rect) {
+bool host_hit_test_mode(const simcore_world_t *world, Vector2 virtual_point,
+                        bool include_build, host_selection_t *out,
+                        char widget[32], Rectangle *out_rect) {
     if (!world || !out) return false;
     uint32_t citizens = 0;
     uint32_t rooms = 0;
@@ -158,6 +190,16 @@ bool host_hit_test(const simcore_world_t *world, Vector2 virtual_point,
             return true;
         }
     }
+    if (include_build && host_build_spot_present(world)) {
+        Rectangle r = build_rect();
+        if (inside_rect(r, virtual_point)) {
+            out->kind = HOST_SELECT_BUILD;
+            out->id = HOST_BUILD_SPOT_ID;
+            if (widget) snprintf(widget, 32, "world.build.%u", HOST_BUILD_SPOT_ID);
+            if (out_rect) *out_rect = r;
+            return true;
+        }
+    }
     for (uint32_t i = 0; i < rooms && i < 3u; ++i) {
         simcore_room_view_t view = { 0 };
         if (simcore_get_room(world, i, &view) != SIMCORE_OK) continue;
@@ -173,6 +215,13 @@ bool host_hit_test(const simcore_world_t *world, Vector2 virtual_point,
     return false;
 }
 
+bool host_hit_test(const simcore_world_t *world, Vector2 virtual_point,
+                   host_selection_t *out, char widget[32],
+                   Rectangle *out_rect) {
+    return host_hit_test_mode(world, virtual_point, false, out, widget,
+                              out_rect);
+}
+
 static bool apply_selection(simcore_world_t *world,
                             const host_selection_t *selection) {
     uint32_t citizen = selection->kind == HOST_SELECT_CITIZEN ? selection->id : 0;
@@ -180,9 +229,9 @@ static bool apply_selection(simcore_world_t *world,
     return simcore_dispatch(world, &select) == SIMCORE_OK;
 }
 
-bool host_click(simcore_world_t *world, host_layout_t layout,
-                Vector2 screen_point, host_selection_t *selection,
-                host_click_trace_t *trace) {
+bool host_click_select(simcore_world_t *world, host_layout_t layout,
+                       Vector2 screen_point, host_selection_t *selection,
+                       bool include_build, host_click_trace_t *trace) {
     host_click_trace_t local = { 0 };
     local.screen = screen_point;
     local.selected = *selection;
@@ -196,7 +245,8 @@ bool host_click(simcore_world_t *world, host_layout_t layout,
     host_selection_t hit = { 0 };
     Rectangle rect = { 0 };
     char widget[32] = "";
-    if (!host_hit_test(world, virtual_point, &hit, widget, &rect)) {
+    if (!host_hit_test_mode(world, virtual_point, include_build, &hit, widget,
+                            &rect)) {
         if (trace) *trace = local;
         return false;
     }
@@ -204,7 +254,7 @@ bool host_click(simcore_world_t *world, host_layout_t layout,
     local.rect = rect;
     snprintf(local.widget, sizeof(local.widget), "%s", widget);
     local.selected = hit;
-    if (!apply_selection(world, &hit)) {
+    if (hit.kind != HOST_SELECT_BUILD && !apply_selection(world, &hit)) {
         local.hit = false;
         if (trace) *trace = local;
         return false;
@@ -212,4 +262,11 @@ bool host_click(simcore_world_t *world, host_layout_t layout,
     *selection = hit;
     if (trace) *trace = local;
     return true;
+}
+
+bool host_click(simcore_world_t *world, host_layout_t layout,
+                Vector2 screen_point, host_selection_t *selection,
+                host_click_trace_t *trace) {
+    return host_click_select(world, layout, screen_point, selection, false,
+                             trace);
 }
