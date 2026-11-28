@@ -1,0 +1,21 @@
+name: "simcore"
+platforms: [android, js-web]
+
+targets:
+  android:
+    sources:
+      - src/simcore_extension.cpp
+      - ../../../cpp-core/src/determinism.c
+      - ../../../cpp-core/src/world.c
+    includes:
+      - ../../../cpp-core/include
+    flags: ["-std=c11", "-O2"]
+  
+  js-web:
+    sources:
+      - src/simcore_extension.cpp
+      - ../../../cpp-core/src/determinism.c
+      - ../../../cpp-core/src/world.c
+    includes:
+      - ../../../cpp-core/include
+    flags: ["-std=c11", "-O2"]

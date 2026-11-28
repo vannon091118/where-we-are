@@ -30,7 +30,8 @@
       "out",
       "__pycache__",
       "artifacts",
-      "node_modules"
+      "node_modules",
+      "build"
     ]
   },
   "wip_markers": [

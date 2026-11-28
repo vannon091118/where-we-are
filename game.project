@@ -1,0 +1,27 @@
+title = "Where We Are - Gate 0 POC"
+engine = "defold"
+
+display_width = 960
+display_height = 640
+window_width = 960
+window_height = 640
+
+synchronize_content = false
+bundle_identifier = "com.whereweare.poc"
+bundle_title = "Where We Are POC"
+
+version = "0.0.1"
+
+[render]
+render = "/builtins/render/render.render"
+material = "/builtins/materials/render.default"
+
+[input]
+
+[project]
+
+[physics]
+
+[physics2d]
+
+[modules]
