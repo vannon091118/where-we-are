@@ -4,8 +4,10 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-#define SAVE_VERSION UINT32_C(4)
-#define SAVE_BASE_SIZE 92u
+#define SAVE_VERSION UINT32_C(5)
+/* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, ein Besitzer je Region. */
+#define SAVE_BASE_SIZE (92u + 8u)
+#define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
 #define CITIZEN_RECORD_SIZE 36u
 
@@ -26,6 +28,40 @@ typedef struct {
     int64_t yield_amount[SIMCORE_RES_COUNT];
     int64_t yield_cap[SIMCORE_RES_COUNT];
 } simcore_site_t;
+
+/* Eine Region der Weltkarte. Gelände und Reichtümer kommen aus dem Seed,
+   der Besitzer ändert sich durch Expansion. */
+typedef struct {
+    uint32_t id;
+    int32_t col;
+    int32_t row;
+    int32_t climate;
+    int32_t terrain;
+    int32_t wood;
+    int32_t stone;
+    int32_t ore;
+    int32_t food;
+    uint32_t population;
+    uint32_t garrison;
+    int32_t faction;
+    uint32_t sites;
+} simcore_region_t;
+
+/* Ein Eintrag der Vorgeschichte. Die Liste ist abgeleitet: sie entsteht bei
+   jeder Initialisierung neu aus dem Seed und wird nicht gespeichert. */
+typedef struct {
+    int32_t year;
+    int32_t kind;
+    int32_t region;
+    int32_t faction;
+} simcore_history_t;
+
+/* Kartenregeln. Karawanen pendeln, Ereignisse laufen alle zwei Spieltage. */
+#define SIMCORE_CARAVANS 3u
+#define SIMCORE_EVENT_SLOTS 6u
+#define SIMCORE_EVENT_PERIOD_DAYS 2
+#define CLAIM_STONE_BASE 10u
+#define CLAIM_STONE_PER_GARRISON 2u
 
 typedef struct {
     uint32_t id;
@@ -58,8 +94,13 @@ struct simcore_world {
     int32_t       eat_threshold;
     int32_t       rest_threshold;
     uint32_t      citizen_count;
+    uint32_t      home_region;
+    uint32_t      claim_count;
     simcore_site_t sites[SIMCORE_MAX_SITES];
     simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
+    simcore_region_t regions[SIMCORE_MAX_REGIONS];
+    simcore_history_t history[SIMCORE_HISTORY_SLOTS];
+    uint32_t history_count;
 };
 
 /* Serialization helpers */

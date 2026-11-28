@@ -127,11 +127,11 @@ int main(void) {
         && hashes_equal(left, right));
 
     size_t save_size = 0;
-    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 1236u);
+    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 1292u);
     uint8_t *save = (uint8_t *)malloc(save_size);
-    CHECK("save writes SCOR v4",
+    CHECK("save writes SCOR v5",
         save && simcore_save(world, save, save_size) == SIMCORE_OK
-        && memcmp(save, "SCOR", 4) == 0 && save[4] == 4);
+        && memcmp(save, "SCOR", 4) == 0 && save[4] == 5);
 
     simcore_world_t *loaded = new_world(0);
     CHECK("load preserves state",
@@ -220,6 +220,7 @@ int main(void) {
         && hashes_equal(left, right));
 
     run_needs_tests();
+    run_world_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);

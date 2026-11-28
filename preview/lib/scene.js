@@ -3,6 +3,7 @@
 import { game, el, TILE, VIEW } from "./state.js";
 import { CELL } from "./world-look.js";
 import { figureId } from "./figures.js";
+import { drawWorldMap } from "./world-map.js";
 
 /* ---------- Atlas zu Bildern ---------- */
 export function decode(drawing, palette) {
@@ -144,6 +145,11 @@ export function draw() {
   air.addColorStop(1, sky.bottom);
   ctx.fillStyle = air;
   ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+
+  if (game.mode === "map") {
+    drawWorldMap(ctx);
+    return;
+  }
 
   if (!game.bake) return;
   const cam = game.camera;

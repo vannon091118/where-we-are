@@ -2,108 +2,48 @@
    Der Kern entscheidet Handlung und Zahlen; hier wird nur gezeichnet und gelaufen. */
 import { game, el, TILE, VIEW, SITE_DRAWING, SPAN, SOLID, LAYOUT } from "./lib/state.js";
 import { decode, frameOf, paint, draw, frameActors } from "./lib/scene.js";
-import { generateLook, CELL } from "./lib/world-look.js";
+import { buildWorld, bakeWorld, WORLD_COLS, WORLD_ROWS } from "./lib/terrain.js";
 import { findPath, nearestOpen } from "./lib/pathing.js";
 import { figureSet } from "./lib/figures.js";
 import { syncActors, stepActors } from "./lib/actors.js";
 import { setZoom, zoomBy, clampCamera, announce as announceView } from "./lib/view.js";
+import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
+  describeRegion, mapBounds, regions, historyLine } from "./lib/world-map.js";
 
 window.game = game;
 
-const WORLD_COLS = 64;
-const WORLD_ROWS = 40;
-
 const ae = (milli) => (milli / 1000).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/* Das Speichern ist der Befehlsstrom: gleicher Seed, gleiche Befehle, gleiche
+   Welt. Er liegt im Browser, damit ein Neuladen die Siedlung fortsetzt. */
+const SAVE_KEY = "zehn-tage-commands";
+
+function loadCommands() {
+  try {
+    const raw = window.localStorage.getItem(SAVE_KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return list.filter((item) => typeof item === "string"
+      && /^(tick|transfer|consume|add|create|yield|claim)\s+[-0-9\s]+$/.test(item));
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveCommands() {
+  try {
+    window.localStorage.setItem(SAVE_KEY, JSON.stringify(game.commands));
+  } catch (error) {
+    /* Ohne Speicher läuft das Spiel weiter, nur ohne Fortsetzung. */
+  }
+}
 
 function say(text, tone) {
   const message = el("message");
   message.textContent = text;
   message.className = `message${tone ? " " + tone : ""}`;
   el("sr").textContent = text;
-}
-
-/* ---------- Welt aus Kernstand plus Seed ---------- */
-function buildWorld(state) {
-  /* Große Region: aus dem weiten Blick lässt sich bauen und planen. */
-  const look = generateLook(game.seed, WORLD_COLS, WORLD_ROWS);
-  const blocked = look.blocked.map((row) => row.slice());
-  const sites = [];
-
-  const fits = (col, row, span) => {
-    for (let y = 0; y < span[1]; y++) {
-      for (let x = 0; x < span[0]; x++) {
-        const gx = col + x;
-        const gy = row + y;
-        if (gx < 0 || gy < 0 || gx >= look.cols || gy >= look.rows) return false;
-        if (blocked[gy][gx]) return false;
-      }
-    }
-    return true;
-  };
-
-  const ordered = [...state.sites].sort((a, b) => {
-    const rank = (site) => (SPAN[site.type] ? 0 : site.type === "firepit" ? 1 : site.type === "clear_ground" ? 2 : 3);
-    return rank(a) - rank(b) || a.id - b.id;
-  });
-
-  for (const site of ordered) {
-    const span = SPAN[site.type] || [1, 1];
-    const wish = LAYOUT[site.type] || [0, 0];
-    let placed = null;
-    const preferred = { x: look.spot.x + wish[0], y: look.spot.y + wish[1] };
-    if (fits(preferred.x, preferred.y, span)) placed = preferred;
-    for (let r = 1; !placed && r < 14; r++) {
-      for (let dy = -r; dy <= r && !placed; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-          if (fits(preferred.x + dx, preferred.y + dy, span)) {
-            placed = { x: preferred.x + dx, y: preferred.y + dy };
-            break;
-          }
-        }
-      }
-    }
-    if (!placed) continue;
-    if (SOLID.has(site.type)) {
-      for (let y = 0; y < span[1]; y++) for (let x = 0; x < span[0]; x++) blocked[placed.y + y][placed.x + x] = true;
-    }
-    sites.push({ site, col: placed.x, row: placed.y, span });
-  }
-
-  return { look, blocked, sites, cols: look.cols, rows: look.rows };
-}
-
-/* Einmal backen: Gelände, Streuung und Stätten ändern sich nur mit dem Stand. */
-function bakeWorld() {
-  const world = game.world;
-  const canvas = document.createElement("canvas");
-  canvas.width = world.cols * TILE;
-  canvas.height = world.rows * TILE;
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-
-  for (let y = 0; y < world.rows; y++) {
-    for (let x = 0; x < world.cols; x++) {
-      paint(ctx, world.look.terrain[y][x], x * TILE, y * TILE, 0, TILE / CELL, false);
-    }
-  }
-  const props = world.look.props.slice().sort((a, b) => a.row - b.row || a.col - b.col);
-  for (const prop of props) paint(ctx, prop.id, prop.col * TILE, prop.row * TILE, 0);
-
-  for (const entry of world.sites.slice().sort((a, b) => a.row - b.row || a.col - b.col)) {
-    const id = entry.site.type === "bush"
-      ? ((game.state.bush[game.meta.foodResource] || 0) > 0 ? "bush-berry" : "bush")
-      : SITE_DRAWING[entry.site.type];
-    if (entry.span[0] > 1 || entry.span[1] > 1) {
-      const sprite = game.images.get(id);
-      if (!sprite) continue;
-      ctx.drawImage(frameOf(sprite, 0).canvas, entry.col * TILE, entry.row * TILE,
-        entry.span[0] * TILE, entry.span[1] * TILE);
-    } else {
-      paint(ctx, id, entry.col * TILE, entry.row * TILE, 0);
-    }
-  }
-  game.bake = canvas;
 }
 
 function siteAt(worldX, worldY) {
@@ -142,6 +82,13 @@ function applyState(state, announce) {
     bakeWorld();
   }
   syncActors(state);
+  if (game.mode === "map") {
+    const selected = game.selectedRegion
+      ? regions().find((entry) => entry.id === game.selectedRegion.id) || null
+      : null;
+    game.selectedRegion = selected;
+    updateWorldPanel();
+  }
 
   el("dayChip").textContent = `${state.day} / ${state.days}`;
   el("foodChip").textContent = ae(state.store[game.meta.foodResource] || 0);
@@ -181,8 +128,10 @@ function applyState(state, announce) {
   else if (bush > 0) say("Trag Beeren von der Staude ins Lager, bevor der Tag endet.", "warn");
   else say("Im Lager liegt nichts. Ein neuer Tag ohne Essen wäre das Ende.", "bad");
 
-  el("hint").hidden = bush <= 0;
-  el("hint").textContent = bush > 0 ? "Auf die Staude tippen: Beeren ins Lager tragen" : "";
+  /* Der Erntehinweis gehört zur Region; auf der Karte steht er im Weg. */
+  const showHint = bush > 0 && game.mode !== "map";
+  el("hint").hidden = !showHint;
+  el("hint").textContent = showHint ? "Auf die Staude tippen: Beeren ins Lager tragen" : "";
 }
 
 async function refresh(announce) {
@@ -191,6 +140,7 @@ async function refresh(announce) {
   try {
     const state = await post("/api/game", { seed: game.seed, commands: game.commands });
     applyState(state, announce);
+    saveCommands();
     return true;
   } catch (error) {
     say(error.message, "bad");
@@ -281,9 +231,134 @@ el("world").addEventListener("click", (event) => {
   const rect = el("world").getBoundingClientRect();
   const viewX = ((event.clientX - rect.left) / rect.width) * VIEW.w;
   const viewY = ((event.clientY - rect.top) / rect.height) * VIEW.h;
+  if (game.mode === "map") {
+    const region = regionAt(viewX + game.camera.x, viewY + game.camera.y);
+    game.selectedRegion = region;
+    updateWorldPanel();
+    if (region) {
+      say(`${regionName(region)} · ${terrainName(region)} · ${controlName(region)}`, region.faction === 1 ? "good" : "warn");
+    }
+    return;
+  }
   const entry = siteAt(viewX + game.camera.x, viewY + game.camera.y);
   if (entry && entry.site.type === "bush") harvest();
 });
+
+/* Ziehen verschiebt die Karte, damit die 200-%-Sicht brauchbar bleibt. */
+el("world").addEventListener("pointerdown", (event) => {
+  if (game.mode !== "map") return;
+  game.mapDrag = { x: event.clientX, y: event.clientY, camX: game.camera.x, camY: game.camera.y };
+});
+el("world").addEventListener("pointermove", (event) => {
+  if (!game.mapDrag) return;
+  const rect = el("world").getBoundingClientRect();
+  const scale = VIEW.w / rect.width;
+  game.camera.x = game.mapDrag.camX - (event.clientX - game.mapDrag.x) * scale;
+  game.camera.y = game.mapDrag.camY - (event.clientY - game.mapDrag.y) * scale;
+  frameMap();
+});
+el("world").addEventListener("pointerup", () => { game.mapDrag = null; });
+el("world").addEventListener("pointerleave", () => { game.mapDrag = null; });
+
+el("mode").addEventListener("click", () => setMode(game.mode === "map" ? "region" : "map"));
+el("claim").addEventListener("click", () => claim(game.selectedRegion));
+
+/* ---------- Weltkarte ---------- */
+
+const CLAIM_HINTS = {
+  [-11]: "Die Region gehört schon dir.",
+  [-12]: "Nur eine Nachbarregion lässt sich beanspruchen.",
+  [-13]: "Die Garnison ist stärker als deine Siedlung.",
+  [-6]: "Es fehlt an Steinen oder an der Tagesration.",
+};
+
+function updateWorldPanel() {
+  const panel = el("weltPanel");
+  const region = game.selectedRegion;
+  if (!panel) return;
+  if (game.mode !== "map") {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const world = (game.state && game.state.world) || {};
+  el("weltText").textContent = region
+    ? `${describeRegion(region)} Beanspruchen kostet ${region.claimCost} Steine.`
+    : `${world.year || 0} Jahre Vorgeschichte, ${regions().length} Regionen. `
+      + `Deine Siedlung: ${regionName(regions().find((entry) => entry.id === world.home) || { id: 1 })}.`;
+
+  /* Legende: Farbe, Macht und wie viele Regionen sie hält. */
+  const legend = el("weltLegende");
+  if (legend) {
+    const powers = [[1, "#e8a33c", "eigene Siedlung"], [2, "#c2453f", "Krone"],
+      [3, "#7fc4a2", "Hafen"], [4, "#a58bd0", "Mark"], [0, "#b8ae92", "freies Land"]];
+    legend.textContent = "";
+    for (const [faction, color, label] of powers) {
+      const held = regions().filter((entry) => entry.faction === faction).length;
+      const item = document.createElement("span");
+      item.innerHTML = `<i style="background:${color}"></i>${label} (${held})`;
+      legend.appendChild(item);
+    }
+  }
+
+  /* Die Vorgeschichte als Liste: sie ist der Grund für die Startlage. */
+  const list = el("weltGeschichte");
+  if (list) {
+    list.textContent = "";
+    for (const entry of (world.history || []).slice(0, 5)) {
+      const item = document.createElement("li");
+      item.textContent = historyLine(entry);
+      list.appendChild(item);
+    }
+  }
+  const button = el("claim");
+  const stone = (game.state && game.state.store && game.state.store.stone) || 0;
+  const possible = region && region.faction !== 1 && region.neighbour && stone >= region.claimCost;
+  button.hidden = !region || region.faction === 1;
+  button.disabled = !possible;
+  button.textContent = region && region.faction !== 1
+    ? `Beanspruchen (${region.claimCost} Steine)`
+    : "Beanspruchen";
+}
+
+function setMode(mode) {
+  game.mode = mode;
+  game.selectedRegion = null;
+  el("mode").textContent = mode === "map" ? "Region" : "Weltkarte";
+  el("mode").setAttribute("aria-pressed", mode === "map" ? "true" : "false");
+  if (mode === "map") {
+    /* Die ganze Karte im Blick: 100 % zeigt alle zwölf Regionen. */
+    setZoom(1);
+    centerOnHome();
+    say("Weltkarte: Regionen antippen, Nachbarregion beanspruchen.", "good");
+  } else {
+    centerCamera();
+    clampCamera();
+    say("Zurück in der Region.", "good");
+  }
+  updateWorldPanel();
+  el("hint").hidden = game.mode === "map";
+}
+
+async function claim(region) {
+  if (!region || !game.state || game.state.status !== "playing") return;
+  while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+  game.commands.push(`claim ${region.id}`);
+  const ok = await refresh({
+    text: `${regionName(region)} gehört jetzt zur Siedlung.`,
+    tone: "good",
+  });
+  if (!ok) {
+    game.commands.pop();
+    await refresh();
+    const status = (game.state.events || []).slice(-1)[0];
+    say(CLAIM_HINTS[status && status.status] || "Der Anspruch wurde abgelehnt.", "bad");
+    return;
+  }
+  const latest = regions().find((entry) => entry.id === region.id) || null;
+  game.selectedRegion = latest;
+  updateWorldPanel();
+}
 
 /* Sicht: Rad, Tasten und Knöpfe. Die weite Stufe zeigt die ganze Baufläche. */
 el("world").addEventListener("wheel", (event) => {
@@ -303,6 +378,7 @@ window.addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement) return;
   if (event.key === "+" || event.key === "=") zoomBy(1);
   else if (event.key === "-" || event.key === "_") zoomBy(-1);
+  else if (event.key.toLowerCase() === "m") setMode(game.mode === "map" ? "region" : "map");
   else if (event.key.toLowerCase() === "g") {
     game.grid = !game.grid;
     announceView();
@@ -318,6 +394,7 @@ el("pause").addEventListener("click", () => {
 
 el("restart").addEventListener("click", () => {
   game.commands = [];
+  try { window.localStorage.removeItem(SAVE_KEY); } catch (error) { /* egal */ }
   game.lastDay = 0;
   game.actors.clear();
   game.world = null;
@@ -335,6 +412,7 @@ async function loadCheckLine() {
 }
 
 async function boot() {
+  game.commands = loadCommands();
   const [meta, atlas, assets] = await Promise.all([
     (await fetch("/api/meta")).json(),
     (await fetch("/api/atlas")).json(),
@@ -357,14 +435,20 @@ game.stepActors = stepActors;
 game.draw = draw;  /* Prüfhaken für den Durchklick */
 game.siteAt = siteAt;
 game.setZoom = setZoom;   /* Prüfhaken für die Sicht */
+game.setMode = setMode;   /* Prüfhaken für die Weltkarte */
+game.claim = claim;
+game.mapInfo = () => ({ mode: game.mode, bounds: mapBounds(), regions: regions().length });
 
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   game.frames = (game.frames || 0) + 1;
-  stepActors(dt);
-  frameActors();
+  if (game.mode === "map") frameMap();
+  else {
+    stepActors(dt);
+    frameActors();
+  }
   draw();
   requestAnimationFrame(loop);
 }

@@ -24,6 +24,7 @@ extern int tests_failed;
 } while (0)
 
 void run_needs_tests(void);
+void run_world_tests(void);
 
 
 #define CHECK(name, expression) do { \

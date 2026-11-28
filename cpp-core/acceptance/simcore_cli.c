@@ -81,7 +81,72 @@ static void emit_state(simcore_world_t *world) {
                ",\"action\":%" PRId32 ",\"ticksLeft\":%" PRId32 "}",
                i ? "," : "", view.id, view.hunger, view.rest, view.action, view.ticks_left);
     }
-    printf("]}\n");
+    printf("],\"world\":{");
+
+    uint32_t home = 0;
+    uint32_t claims = 0;
+    simcore_get_home_region(world, &home);
+    simcore_get_claim_count(world, &claims);
+    /* Heimat als Region-Kennung 1..12, nicht als Index. */
+    printf("\"home\":%" PRIu32 ",\"claims\":%" PRIu32 ",\"regions\":[", home + 1u, claims);
+    uint32_t regions = 0;
+    simcore_get_region_count(world, &regions);
+    for (uint32_t i = 0; i < regions; ++i) {
+        simcore_region_view_t view = { 0 };
+        if (simcore_get_region(world, i, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"id\":%" PRIu32 ",\"col\":%" PRId32 ",\"row\":%" PRId32
+               ",\"climate\":%" PRId32 ",\"terrain\":%" PRId32
+               ",\"wood\":%" PRId32 ",\"stone\":%" PRId32 ",\"ore\":%" PRId32
+               ",\"food\":%" PRId32 ",\"population\":%" PRIu32
+               ",\"garrison\":%" PRIu32 ",\"faction\":%" PRId32
+               ",\"claimCost\":%" PRId32 ",\"neighbour\":%" PRId32
+               ",\"sites\":%" PRId32 "}",
+               i ? "," : "", view.id, view.col, view.row, view.climate, view.terrain,
+               view.wood, view.stone, view.ore, view.food, view.population,
+               view.garrison, view.faction, view.claim_cost, view.neighbour_of_player,
+               view.sites);
+    }
+    printf("],\"caravans\":[");
+    uint32_t caravans = 0;
+    simcore_get_caravan_count(world, &caravans);
+    for (uint32_t i = 0; i < caravans; ++i) {
+        simcore_caravan_view_t view = { 0 };
+        if (simcore_get_caravan(world, i, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"id\":%" PRIu32 ",\"from\":%" PRId32 ",\"to\":%" PRId32
+               ",\"progress\":%" PRId32 "}",
+               i ? "," : "", view.id, view.from, view.to, view.progress);
+    }
+    printf("],\"events\":[");
+    uint32_t events = 0;
+    simcore_get_event_count(world, &events);
+    for (uint32_t i = 0; i < events; ++i) {
+        simcore_event_view_t view = { 0 };
+        if (simcore_get_event(world, i, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"tick\":%" PRId64 ",\"kind\":%" PRId32 ",\"region\":%" PRId32 "}",
+               i ? "," : "", view.tick, view.kind, view.region);
+    }
+    /* Vorgeschichte: dieselbe Liste bei gleichem Seed, vor und nach dem Laden. */
+    int32_t year = 0;
+    simcore_get_history_year(world, &year);
+    printf("],\"year\":%" PRId32 ",\"history\":[", year);
+    uint32_t history = 0;
+    simcore_get_history_count(world, &history);
+    for (uint32_t i = 0; i < history; ++i) {
+        simcore_history_view_t view = { 0 };
+        if (simcore_get_history(world, i, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"year\":%" PRId32 ",\"kind\":%" PRId32 ",\"region\":%" PRId32
+               ",\"faction\":%" PRId32 "}",
+               i ? "," : "", view.year, view.kind, view.region, view.faction);
+    }
+    printf("]}}\n");
 }
 
 static void emit_savecheck(simcore_world_t *world) {
@@ -210,6 +275,13 @@ int main(void) {
             long long count = 1;
             sscanf(line, "%23s %lld", name, &count);
             emit_status(simcore_tick(world, (int32_t)count));
+        } else if (strcmp(name, "claim") == 0) {
+            long long region = 0;
+            sscanf(line, "%23s %lld", name, &region);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_CLAIM_REGION, region, 0, 0, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
         } else if (strcmp(name, "hash") == 0) {
             emit_hash(world);
         } else if (strcmp(name, "state") == 0) {

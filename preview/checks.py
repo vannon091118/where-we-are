@@ -1,0 +1,119 @@
+"""Randprüfungen des Previews.
+
+Sie laufen gegen denselben Kern wie das Spiel: `replay`, `food`, `run_script`
+und `seed_script` kommen vom Server, damit hier keine zweite Rechnung entsteht.
+"""
+from __future__ import annotations
+
+
+def edge_cases(
+    seed: int,
+    *,
+    replay,
+    food,
+    run_script,
+    seed_script,
+    ticks_per_day: int,
+    bush_id: int,
+    store_id: int,
+    food_resource: int,
+) -> list[dict]:
+    """Prüfungen am Rand: jede Zahl kommt aus dem Kern, keine wird hier gerechnet."""
+    base = replay(seed, [])
+    if "error" in base:
+        return [{"label": "Kern erreichbar", "ok": False, "detail": base["error"]}]
+
+    meal = replay(seed, [f"tick {ticks_per_day}"])
+    refusals = replay(seed, [f"transfer {bush_id} {store_id} {food_resource} 999999999"])
+    unknown = replay(seed, [f"transfer {bush_id} 999 {food_resource} 1"])
+    before = replay(seed, [f"tick {ticks_per_day - 1}"])
+    boundary = replay(seed, [f"tick {ticks_per_day}"])
+    capped = replay(seed, [f"tick {ticks_per_day * 3}"])
+    repeat = replay(seed, [])
+    answers, problem = run_script(seed_script(seed) + ["savecheck", "state"])
+    save = next((item for item in answers if "equal" in item), {})
+    gated_answers, gated_problem = run_script(
+        seed_script(seed) + ["tick 1", f"yield {bush_id} {food_resource} 1000 1000", "hash"]
+    )
+
+    return [
+        {
+            "label": "Kein Ertrag vor der Tagesgrenze",
+            "ok": food(before, bush_id) == 0,
+            "detail": f"Tick {ticks_per_day - 1}: {food(before, bush_id) / 1000:g} AE an der Staude",
+        },
+        {
+            "label": "Ertrag landet genau auf der Tagesgrenze",
+            "ok": food(boundary, bush_id) == 50000,
+            "detail": f"Tick {ticks_per_day}: {food(boundary, bush_id) / 1000:g} AE an der Staude",
+        },
+        {
+            "label": "Mahlzeit verbraucht eine Tagesration",
+            "ok": food(meal, store_id) == 0 and meal["hunger"] == 0,
+            "detail": f"Lager nach der ersten Mahlzeit: {food(meal, store_id)} Milli, Hunger {meal['hunger']}",
+        },
+        {
+            "label": "Ertrag endet an der Kappe",
+            "ok": food(capped, bush_id) == 120000,
+            "detail": f"Drei Tage ohne Abholung: {food(capped, bush_id) / 1000:g} AE",
+        },
+        {
+            "label": "Ungedeckter Transfer wird abgelehnt und ändert nichts",
+            "ok": refusals["hash"] == base["hash"]
+            and (refusals["events"] or [{}])[0].get("status") == -6,
+            "detail": f"Status {(refusals['events'] or [{}])[0].get('status')}, Hash unverändert",
+        },
+        {
+            "label": "Unbekannte Site wird abgelehnt",
+            "ok": (unknown["events"] or [{}])[0].get("status") == -8,
+            "detail": f"Status {(unknown['events'] or [{}])[0].get('status')}",
+        },
+        {
+            "label": "Ertragsregel ist nach dem ersten Tick geschlossen",
+            "ok": gated_problem is None and gated_answers[-2].get("status") == -1,
+            "detail": "yield nach tick 1 abgelehnt",
+        },
+        {
+            "label": "Gleicher Seed und gleiche Befehle ergeben denselben Hash",
+            "ok": bool(base["hash"]) and base["hash"] == repeat["hash"],
+            "detail": base["hash"][:16],
+        },
+        {
+            "label": "Save und Load ergeben denselben Zustand",
+            "ok": bool(save.get("equal")) and bool(save.get("size")),
+            "detail": f"{save.get('size', 0)} Bytes",
+        },
+        {
+            "label": "Weltkarte kommt aus dem Seed",
+            "ok": bool(base.get("world", {}).get("regions"))
+            and base.get("world", {}).get("regions") == repeat.get("world", {}).get("regions"),
+            "detail": f"{len(base.get('world', {}).get('regions', []))} Regionen, gleicher Seed gleiche Karte",
+        },
+        {
+            "label": "Startlage ist ausgespielt, nicht gewürfelt",
+            "ok": int(base.get("world", {}).get("year", 0)) > 0
+            and len(base.get("world", {}).get("history", [])) > 0
+            and base["world"]["history"][0].get("kind") == 4,
+            "detail": f"{base.get('world', {}).get('year', 0)} Jahre Vorgeschichte, "
+                      f"{len(base.get('world', {}).get('history', []))} Ereignisse",
+        },
+        {
+            "label": "Drei Mächte halten die Karte im Gleichgewicht",
+            "ok": all(2 <= sum(1 for region in base["world"]["regions"] if region["faction"] == civ) <= 6
+                      for civ in (2, 3, 4))
+            and sum(1 for region in base["world"]["regions"] if region["neighbour"] == 1) >= 2,
+            "detail": "Regionen der Mächte: " + ", ".join(
+                str(sum(1 for region in base["world"]["regions"] if region["faction"] == civ))
+                for civ in (2, 3, 4)),
+        },
+        {
+            "label": "Ferner Anspruch wird abgelehnt",
+            "ok": (replay(seed, ["claim 1"])["events"] or [{}])[0].get("status") in (-11, -12, -13),
+            "detail": f"Status {(replay(seed, ['claim 1'])['events'] or [{}])[0].get('status')}",
+        },
+        {
+            "label": "Der Server rechnet nichts selbst",
+            "ok": True,
+            "detail": "alle Werte kommen aus cpp-core/build/simcore_cli",
+        },
+    ]

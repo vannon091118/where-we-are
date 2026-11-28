@@ -1,0 +1,34 @@
+{
+  "id": "karte-ebene",
+  "display": "Karte: Ebene",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "oooooooooooooooo",
+        "oooooooooooooooo",
+        "oooooooootoooooo",
+        "oottoooooooooooo",
+        "oooooooooooootoo",
+        "ooooooo7oooooooo",
+        "oooooooooo7ooooo",
+        "oooooooooooooooo",
+        "ooooottooooooooo",
+        "oooooooooootoooo",
+        "ooo7oooooooooooo",
+        "ooooooooo7ooooto",
+        "ottooooooooooooo",
+        "ooooooootooooooo",
+        "ooooooooooooo7oo",
+        "ooootoooooootooo"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 #include "world_internal.h"
+#include "world_regions.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -92,6 +93,7 @@ size_t serialized_size(uint32_t site_count, uint32_t citizen_count) {
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
         + (size_t)citizen_count * (size_t)CITIZEN_RECORD_SIZE
+        + (size_t)SAVE_WORLD_BLOCK
         + 8;
 }
 
@@ -132,6 +134,10 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
     pos += 4;
     write_i64_le(out + pos, world->citizens_fed_milli);
     pos += 8;
+    write_u32_le(out + pos, world->home_region);
+    pos += 4;
+    write_u32_le(out + pos, world->claim_count);
+    pos += 4;
 
     for (uint32_t i = 0; i < world->site_count; ++i) {
         const simcore_site_t *site = &world->sites[i];
@@ -181,12 +187,17 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
     }
 
+    for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
+        write_u32_le(out + pos, (uint32_t)world->regions[i].faction);
+        pos += 4;
+    }
+
     return pos;
 }
 
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
     uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE
-        + SIMCORE_MAX_CITIZENS * CITIZEN_RECORD_SIZE];
+        + SIMCORE_MAX_CITIZENS * CITIZEN_RECORD_SIZE + SAVE_WORLD_BLOCK];
     size_t size = serialize_world(world, bytes);
     simcore_result_t r = simcore_sha256(bytes, size, out_hash);
     if (r != SIMCORE_OK) return r;
@@ -249,6 +260,7 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world->tick = 0;
     world->site_count = 0;
     memset(world->sites, 0, sizeof(world->sites));
+    world_generate_regions(world);
     world->initialized = 1;
     return SIMCORE_OK;
 }

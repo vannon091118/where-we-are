@@ -15,12 +15,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from atlas import load_atlas
+from checks import edge_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
-COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield)\s+[-0-9\s]+$")
+COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim)\s+[-0-9\s]+$")
 
 
 def load_json(rel: str) -> dict:
@@ -169,6 +170,7 @@ def replay(seed: int, commands: list[str]) -> dict:
         "bush": bush["lots"],
         "sites": sites,
         "citizens": raw_state.get("citizens", []),
+        "world": raw_state.get("world", {}),
         "needs": {
             "eatAtHunger": int(NEEDS["eatAtHunger"]),
             "restAtRest": int(NEEDS["restAtRest"]),
@@ -202,79 +204,6 @@ def lots_of(state: dict, site_id: int) -> dict[str, int]:
 
 def food(state: dict, site_id: int) -> int:
     return lots_of(state, site_id).get(KERNEL["foodResource"], 0)
-
-
-def edge_cases(seed: int) -> list[dict]:
-    base = replay(seed, [])
-    if "error" in base:
-        return [{"label": "Kern erreichbar", "ok": False, "detail": base["error"]}]
-
-    meal = replay(seed, [f"tick {TICKS_PER_DAY}"])
-    refusals = replay(seed, [f"transfer {BUSH_ID} {STORE_ID} {FOOD_RESOURCE} 999999999"])
-    unknown = replay(seed, [f"transfer {BUSH_ID} 999 {FOOD_RESOURCE} 1"])
-    before = replay(seed, [f"tick {TICKS_PER_DAY - 1}"])
-    boundary = replay(seed, [f"tick {TICKS_PER_DAY}"])
-    capped = replay(seed, [f"tick {TICKS_PER_DAY * 3}"])
-    repeat = replay(seed, [])
-    answers, problem = run_script(seed_script(seed) + ["savecheck", "state"])
-    save = next((item for item in answers if "equal" in item), {})
-    gated_answers, gated_problem = run_script(
-        seed_script(seed) + ["tick 1", f"yield {BUSH_ID} {FOOD_RESOURCE} 1000 1000", "hash"]
-    )
-
-    return [
-        {
-            "label": "Kein Ertrag vor der Tagesgrenze",
-            "ok": food(before, BUSH_ID) == 0,
-            "detail": f"Tick {TICKS_PER_DAY - 1}: {food(before, BUSH_ID) / 1000:g} AE an der Staude",
-        },
-        {
-            "label": "Ertrag landet genau auf der Tagesgrenze",
-            "ok": food(boundary, BUSH_ID) == 50000,
-            "detail": f"Tick {TICKS_PER_DAY}: {food(boundary, BUSH_ID) / 1000:g} AE an der Staude",
-        },
-        {
-            "label": "Mahlzeit verbraucht eine Tagesration",
-            "ok": food(meal, STORE_ID) == 0 and meal["hunger"] == 0,
-            "detail": f"Lager nach der ersten Mahlzeit: {food(meal, STORE_ID)} Milli, Hunger {meal['hunger']}",
-        },
-        {
-            "label": "Ertrag endet an der Kappe",
-            "ok": food(capped, BUSH_ID) == 120000,
-            "detail": f"Drei Tage ohne Abholung: {food(capped, BUSH_ID) / 1000:g} AE",
-        },
-        {
-            "label": "Ungedeckter Transfer wird abgelehnt und ändert nichts",
-            "ok": refusals["hash"] == base["hash"]
-            and (refusals["events"] or [{}])[0].get("status") == -6,
-            "detail": f"Status {(refusals['events'] or [{}])[0].get('status')}, Hash unverändert",
-        },
-        {
-            "label": "Unbekannte Site wird abgelehnt",
-            "ok": (unknown["events"] or [{}])[0].get("status") == -8,
-            "detail": f"Status {(unknown['events'] or [{}])[0].get('status')}",
-        },
-        {
-            "label": "Ertragsregel ist nach dem ersten Tick geschlossen",
-            "ok": gated_problem is None and gated_answers[-2].get("status") == -1,
-            "detail": "yield nach tick 1 abgelehnt",
-        },
-        {
-            "label": "Gleicher Seed und gleiche Befehle ergeben denselben Hash",
-            "ok": bool(base["hash"]) and base["hash"] == repeat["hash"],
-            "detail": base["hash"][:16],
-        },
-        {
-            "label": "Save und Load ergeben denselben Zustand",
-            "ok": bool(save.get("equal")) and bool(save.get("size")),
-            "detail": f"{save.get('size', 0)} Bytes",
-        },
-        {
-            "label": "Der Server rechnet nichts selbst",
-            "ok": True,
-            "detail": "alle Werte kommen aus cpp-core/build/simcore_cli",
-        },
-    ]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -343,7 +272,11 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if self.path == "/api/edge":
-            self.send_json(200, {"checks": edge_cases(seed)})
+            self.send_json(200, {"checks": edge_cases(
+                seed, replay=replay, food=food, run_script=run_script,
+                seed_script=seed_script, ticks_per_day=TICKS_PER_DAY,
+                bush_id=BUSH_ID, store_id=STORE_ID, food_resource=FOOD_RESOURCE,
+            )})
             return
         if self.path == "/api/game":
             commands = payload.get("commands", [])

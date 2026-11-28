@@ -7,6 +7,10 @@ extern "C" {
 #include <stdint.h>
 #define SIMCORE_MAX_SITES 32
 #define SIMCORE_MAX_CITIZENS 64
+/* Weltkarte: feste Regionen in einem Raster. Die Zahl ist Teil des Vertrags. */
+#define SIMCORE_MAX_REGIONS 12
+#define SIMCORE_REGION_COLS 4
+#define SIMCORE_REGION_ROWS 3
 
 typedef enum {
     SIMCORE_OK = 0,
@@ -19,7 +23,10 @@ typedef enum {
     SIMCORE_ERR_OVERFLOW = -7,
     SIMCORE_ERR_SITE_NOT_FOUND = -8,
     SIMCORE_ERR_SITE_EXISTS = -9,
-    SIMCORE_ERR_SITE_LIMIT = -10
+    SIMCORE_ERR_SITE_LIMIT = -10,
+    SIMCORE_ERR_REGION_OWNED = -11,
+    SIMCORE_ERR_REGION_FAR = -12,
+    SIMCORE_ERR_REGION_TOO_STRONG = -13
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -34,7 +41,8 @@ typedef enum {
     SIMCORE_CMD_TRANSFER_LOT = 7,
     SIMCORE_CMD_CONSUME_LOT = 8,
     SIMCORE_CMD_SET_SITE_YIELD = 9,
-    SIMCORE_CMD_CREATE_CITIZEN = 10
+    SIMCORE_CMD_CREATE_CITIZEN = 10,
+    SIMCORE_CMD_CLAIM_REGION = 11
 } simcore_command_t;
 
 typedef enum {
@@ -78,6 +86,95 @@ typedef enum {
     SIMCORE_SITE_ENGINEERING_SHOP = 10,
     SIMCORE_SITE_TYPE_COUNT = 11
 } simcore_site_type_t;
+
+/* Wer eine Region hält. Drei Völker entstehen in der Vorgeschichte, die eigene
+   Siedlung kommt in freiem Land zwischen ihnen an. */
+typedef enum {
+    SIMCORE_FACTION_NEUTRAL = 0,
+    SIMCORE_FACTION_PLAYER = 1,
+    SIMCORE_FACTION_CROWN = 2,
+    SIMCORE_FACTION_HAVEN = 3,
+    SIMCORE_FACTION_MARCH = 4,
+    SIMCORE_FACTION_COUNT = 5
+} simcore_faction_t;
+
+/* Vorgeschichte: so viele Jahre werden vor dem Spielstart simuliert. */
+#define SIMCORE_HISTORY_YEARS 60
+#define SIMCORE_HISTORY_SLOTS 12
+
+typedef enum {
+    SIMCORE_HISTORY_FOUNDING = 0,
+    SIMCORE_HISTORY_WAR = 1,
+    SIMCORE_HISTORY_COLLAPSE = 2,
+    SIMCORE_HISTORY_SECESSION = 3,
+    SIMCORE_HISTORY_ARRIVAL = 4,
+    SIMCORE_HISTORY_KINDS = 5
+} simcore_history_kind_t;
+
+/* Geländeart einer Region. Die Darstellung wählt danach ihre Kachel. */
+typedef enum {
+    SIMCORE_TERRAIN_PLAIN = 0,
+    SIMCORE_TERRAIN_FOREST = 1,
+    SIMCORE_TERRAIN_HILLS = 2,
+    SIMCORE_TERRAIN_MOUNTAIN = 3,
+    SIMCORE_TERRAIN_COAST = 4,
+    SIMCORE_TERRAIN_WETLAND = 5,
+    SIMCORE_TERRAIN_COUNT = 6
+} simcore_terrain_t;
+
+typedef enum {
+    SIMCORE_CLIMATE_WARM = 0,
+    SIMCORE_CLIMATE_TEMPERATE = 1,
+    SIMCORE_CLIMATE_COLD = 2,
+    SIMCORE_CLIMATE_COUNT = 3
+} simcore_climate_t;
+
+typedef enum {
+    SIMCORE_EVENT_WEATHER = 0,
+    SIMCORE_EVENT_GROWTH = 1,
+    SIMCORE_EVENT_RAID = 2,
+    SIMCORE_EVENT_HAVEN = 3,
+    SIMCORE_EVENT_KINDS = 4
+} simcore_event_kind_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t col;
+    int32_t row;
+    int32_t climate;
+    int32_t terrain;
+    int32_t wood;
+    int32_t stone;
+    int32_t ore;
+    int32_t food;
+    uint32_t population;
+    uint32_t garrison;
+    int32_t faction;
+    int32_t claim_cost;
+    int32_t neighbour_of_player;
+    /* Siedlungen des Volkes und seine Herkunft aus der Vorgeschichte. */
+    int32_t sites;
+} simcore_region_view_t;
+
+typedef struct {
+    int32_t year;
+    int32_t kind;
+    int32_t region;
+    int32_t faction;
+} simcore_history_view_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t from;
+    int32_t to;
+    int32_t progress;
+} simcore_caravan_view_t;
+
+typedef struct {
+    int64_t tick;
+    int32_t kind;
+    int32_t region;
+} simcore_event_view_t;
 
 typedef struct {
     simcore_command_t cmd;
@@ -143,6 +240,22 @@ simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_siz
 simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, size_t buffer_size);
 simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, size_t buffer_size);
 simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]);
+
+/* Weltkarte: feste Regionen, Karawanen aus dem Tick, Ereignisse aus dem Kalender.
+   Lesemodell; geändert wird nur der Besitz, und zwar über CLAIM_REGION. */
+simcore_result_t simcore_get_region_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_region(const simcore_world_t *world, uint32_t index, simcore_region_view_t *out_view);
+simcore_result_t simcore_get_home_region(const simcore_world_t *world, uint32_t *out_region);
+simcore_result_t simcore_get_claim_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_caravan_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_caravan(const simcore_world_t *world, uint32_t index, simcore_caravan_view_t *out_view);
+simcore_result_t simcore_get_event_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_event(const simcore_world_t *world, uint32_t index, simcore_event_view_t *out_view);
+simcore_result_t simcore_claim_region(simcore_world_t *world, uint32_t region_id);
+/* Vorgeschichte: Jahre, Ereignisse und wer am Ende wo siedelt. */
+simcore_result_t simcore_get_history_year(const simcore_world_t *world, int32_t *out_year);
+simcore_result_t simcore_get_history_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_history(const simcore_world_t *world, uint32_t index, simcore_history_view_t *out_view);
 simcore_fixed_t simcore_fixed_from_int(int64_t value);
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b);
 int64_t simcore_fixed_to_int(simcore_fixed_t value);

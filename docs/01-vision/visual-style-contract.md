@@ -36,3 +36,14 @@ Weiter als die Region zoomt die Ansicht nicht sinnvoll: dann steht die Region mi
 ## Bauweise
 
 Gebäude sind Räume, keine Möbelhaufen: Boden, Wände, Eingang, Einrichtung. Die Regeln, die einen Raum gültig machen, stehen mit ihren Quellen in [referenz-songs-of-syx](referenz-songs-of-syx.md). Zeichnerisch gilt: Wände und Dächer müssen von oben als solche lesbar sein — Dach mit First und Schattierung, Wand mit anderer Plankenrichtung, Eingang dunkel und gerahmt.
+
+## Weltkarte
+
+Die Karte zeigt dieselbe Welt wie die Region, nur weiter heraus: eine Fläche je Region mit Geländekachel, eine farbige Linie je Macht, kleine Häuser für Siedlungen, Wimpel und Name mit Einwohnerzahl, Karawanen und Ereignisse darüber. Vorbild ist die Weltkarte der Steam-Fassung von Dwarf Fortress: Biome als Fläche, Grenzen als Linie, Städte als Symbol, Jahre und Mächte in einer schmalen Leiste statt in einem Menü.
+
+- Farben: eigene Siedlung Orange, Krone Rot, Hafen Grün, Mark Violett, freies Land ohne Rahmen. Die Legende zählt die Regionen je Macht.
+- Kein Raster über die ganze Karte: jede Region setzt ihr Kachelmuster anders an, darüber weiche Flecken aus dem Seed.
+- Die Vorgeschichte steht als Liste neben der Karte, höchstens fünf Zeilen, jüngste zuerst. Keine Chronik zum Aufklappen, keine Filter.
+- Die Sichtstufen gelten auch hier: 100 % zeigt alle zwölf Regionen, 200 % Details und Beschriftung.
+
+Rechnung und Regeln: `docs/03-world/world-history-and-factions.md`.

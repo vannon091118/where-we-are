@@ -1,4 +1,5 @@
 #include "world_internal.h"
+#include "world_regions.h"
 
 #include <string.h>
 
@@ -166,6 +167,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         world->tick = 0;
         world->site_count = 0;
         memset(world->sites, 0, sizeof(world->sites));
+        world_generate_regions(world);
         world->initialized = 1;
         return SIMCORE_OK;
     }
@@ -274,6 +276,12 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             command->arg4
         );
     }
+
+    case SIMCORE_CMD_CLAIM_REGION:
+        if (command->arg1 <= 0 || command->arg1 > SIMCORE_MAX_REGIONS) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return claim_region(world, (uint32_t)command->arg1);
 
     case SIMCORE_CMD_SET_SEED:
         if (!is_seeding_window(world)) {

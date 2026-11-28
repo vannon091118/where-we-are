@@ -1,5 +1,17 @@
 # Änderungsprotokoll
 
+## Vorgespielte Welt und drei Mächte, 28.11.2026 (Zyklus 11)
+
+- Die Startlage wird nicht mehr gewürfelt, sondern wie bei Dwarf Fortress über 60 Jahre simuliert: `simcore/src/world_history.c` setzt drei Völker, lässt Bevölkerung wachsen, Städte gründen, Land nehmen, Krieg führen und Reiche zerfallen.
+- Ausgleich nach den Jahren: jede Macht hält 2 bis 6 der zwölf Regionen, keine verschwindet, keine schluckt die Karte. Die Siedlung des Spielers entsteht in freiem Land zwischen mindestens zwei Mächten.
+- Neue Verträge im Kern: `SIMCORE_HISTORY_YEARS`, `SIMCORE_HISTORY_SLOTS`, `simcore_history_kind_t`, `SIMCORE_FACTION_MARCH`, `simcore_get_history*`, Siedlungszahl je Region im Lesemodell.
+- Gespeichert wird weiter nur der Besitz der Siedlung; Geografie und Vorgeschichte entstehen beim Laden neu aus dem Seed. Save-Format bleibt Version 5.
+- Weltkarte: Kontrollfarben für drei Mächte, Siedlungssymbole, Wimpel an den Namen, Legende mit Regionszahlen, Vorgeschichte als Liste neben der Karte. Kein Raster mehr über die ganze Karte, weil jede Region ihr Muster anders ansetzt.
+- Gelände der Regionsansicht bricht die Kachelwiederholung: Flecken über zwei Felder, Grassbüschel und Fundstücke aus dem Seed.
+- Zwei neue Prüfungen im Preview: „Startlage ist ausgespielt, nicht gewürfelt" und „Drei Mächte halten die Karte im Gleichgewicht" (14 von 14 bestanden).
+- `test_simcore`: 87 Prüfungen, keine Fehler.
+- Neu geschrieben: [world-history-and-factions](docs/03-world/world-history-and-factions.md); Bildsprache um den Abschnitt Weltkarte ergänzt.
+
 ## Weite Sicht und SoS-Referenz, 28.11.2026 (Zyklus 10)
 
 - Die Region wächst von 32 × 20 auf 64 × 40 Felder (2048 × 1280 Weltpunkte): Baufläche für Siedlung, Feldbau und spätere Expansion.

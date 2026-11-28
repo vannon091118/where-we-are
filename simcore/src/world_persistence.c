@@ -1,4 +1,5 @@
 #include "world_internal.h"
+#include "world_regions.h"
 
 #include <string.h>
 
@@ -72,7 +73,10 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     int32_t eat_threshold = read_i32_le(buffer + 76);
     int32_t rest_threshold = read_i32_le(buffer + 80);
     int64_t citizens_fed_milli = read_i64_le(buffer + 84);
-    if (citizens_fed_milli < 0) {
+    uint32_t home_region = read_u32_le(buffer + 92);
+    uint32_t claim_count = read_u32_le(buffer + 96);
+    if (citizens_fed_milli < 0 || home_region >= SIMCORE_MAX_REGIONS
+        || claim_count > SIMCORE_MAX_REGIONS) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
     if (ticks_per_day <= 0 || food_per_day_milli < 0
@@ -168,6 +172,18 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         }
     }
 
+    uint32_t factions[SIMCORE_MAX_REGIONS];
+    for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
+        factions[i] = read_u32_le(buffer + pos);
+        pos += 4;
+        if (factions[i] >= (uint32_t)SIMCORE_FACTION_COUNT) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+    }
+    if (home_region >= SIMCORE_MAX_REGIONS || claim_count > SIMCORE_MAX_REGIONS) {
+        return SIMCORE_ERR_SAVE_CORRUPT;
+    }
+
     world->seed = seed;
     world->tick = tick;
     world->rng_counter = rng_counter;
@@ -185,6 +201,16 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     world->citizens_fed_milli = citizens_fed_milli;
     memcpy(world->sites, sites, (size_t)site_count * sizeof(simcore_site_t));
     memcpy(world->citizens, citizens, (size_t)citizen_count * sizeof(simcore_citizen_t));
+    /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist nur, welche
+       Regionen die Siedlung beansprucht hat. */
+    world_generate_regions(world);
+    for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
+        if (factions[i] == (uint32_t)SIMCORE_FACTION_PLAYER) {
+            world->regions[i].faction = SIMCORE_FACTION_PLAYER;
+        }
+    }
+    world->home_region = home_region;
+    world->claim_count = claim_count;
     world->initialized = 1;
     return SIMCORE_OK;
 }

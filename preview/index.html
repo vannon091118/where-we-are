@@ -33,6 +33,16 @@
   .zoomChip { font:12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted);
     border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:var(--panel); }
   button[aria-pressed="true"] { border-color:var(--ok); color:var(--ok); }
+  .welt { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    margin-top:10px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:var(--panel); }
+  .welt[hidden] { display:none; }
+  .weltText { margin:0; font-size:13px; color:var(--muted); max-width:720px; }
+  .weltMain { display:flex; flex-direction:column; gap:6px; }
+  .weltList { margin:0; padding:0; list-style:none; font-size:12px; color:var(--muted); display:grid; gap:2px; }
+  .weltList b { color:#efe6d2; font-weight:600; }
+  .weltLegend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .weltLegend span { display:inline-flex; gap:5px; align-items:center; }
+  .weltLegend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
   .over { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
     justify-content:center; gap:6px; text-align:center; background:rgba(12,11,9,.82); }
   .over[hidden] { display:none; }
@@ -60,6 +70,7 @@
   <div class="bar">
     <div class="message" id="message" role="status" aria-live="polite"></div>
     <div class="clock">
+      <button id="mode" aria-label="Weltkarte anzeigen" aria-pressed="false">Weltkarte</button>
       <span class="zoomChip" id="zoomChip">Sicht 100 %</span>
       <button id="zoomOut" aria-label="Weiter hinaus zoomen">−</button>
       <button id="zoomIn" aria-label="Näher heran zoomen">+</button>
@@ -68,7 +79,15 @@
       <button id="restart" aria-label="Von vorn beginnen">↺</button>
     </div>
   </div>
-  <p class="checkline">Rad oder −/+ ändert die Sicht, G schaltet das Bauraster.</p>
+  <div class="welt" id="weltPanel" hidden>
+    <div class="weltMain">
+      <p class="weltText" id="weltText"></p>
+      <div class="weltLegend" id="weltLegende"></div>
+      <ul class="weltList" id="weltGeschichte"></ul>
+    </div>
+    <button id="claim" hidden>Beanspruchen</button>
+  </div>
+  <p class="checkline">Rad oder −/+ ändert die Sicht, G schaltet das Bauraster, M öffnet die Weltkarte.</p>
   <p class="checkline" id="checkline"></p>
   <p class="sr" id="sr"></p>
 </main>
