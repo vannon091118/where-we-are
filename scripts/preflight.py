@@ -316,7 +316,7 @@ def main() -> int:
         if compile_result.returncode != 0:
             blocking.append(f"make build/test_simcore fehlgeschlagen: {compile_result.stderr.strip() or compile_result.stdout.strip()}")
         else:
-            warnings.append("Build-Test: Kompilierung erfolgreich")
+            print("Build-Test: Kompilierung erfolgreich")
             # Versuche Test-Binary auszuführen (kann auf Android noexec-Dateisystemen scheitern)
             test_bin = root / "cpp-core" / "build" / "test_simcore"
             if test_bin.exists():
@@ -332,10 +332,10 @@ def main() -> int:
                     else:
                         for line in run_result.stdout.splitlines():
                             if "Ergebnis:" in line or "Tests bestanden" in line:
-                                warnings.append(f"Tests: {line.strip()}")
+                                print(f"Tests: {line.strip()}")
                                 break
                 except (OSError, PermissionError):
-                    warnings.append("Test-Ausführung: nicht ausführbar auf diesem Dateisystem (noexec), Kompilierung wurde erfolgreich geprüft")
+                    print("Test-Ausführung: nicht ausführbar auf diesem Dateisystem (noexec), Kompilierung wurde erfolgreich geprüft")
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         blocking.append(f"Build-Test nicht ausführbar: {exc}")
 
