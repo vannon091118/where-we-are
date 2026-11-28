@@ -1,39 +1,55 @@
 # Event- und Command-Katalog
 
-Pflichtfelder jeder Nachricht: id, tick, phase, sender, kind (COMMAND, EVENT oder QUERY), targetOwner bei Commands, entityIds, causedBy, schemaVersion.
+Pflichtfelder jeder Nachricht: `id`, `tick`, `phase`, `sender`, `kind` (`COMMAND`, `EVENT` oder `QUERY`), `targetOwner` bei Commands, `entityIds`, `causedBy`, `schemaVersion`.
+
+Queries haben dieselben Felder außer `targetOwner` und schreiben nicht.
 
 | Name | Art | Owner | Wirkung |
 |---|---|---|---|
-| SelectPerson | COMMAND | Population | individualisiert eine vorhandene PersonId |
-| SelectCohortMember | COMMAND | Population | wählt deterministisch eine existierende aggregierte Identität |
-| SetWorkPriority | COMMAND | Labor | Priorität einer Bandbreite setzen |
-| PlaceSite | COMMAND | World | Site nur mit definierten Kosten und freiem Footprint setzen |
-| BuildSite | COMMAND | World | Bau-Rezept ausführen und Site-Kosten atomar abbuchen |
-| RequestTransport | COMMAND | Logistics | Transport anlegen |
-| RequestProduction | COMMAND | Production | Auftrag nach Rezept-/Site-/Werkzeug-/Skill-/Lot-Prüfung anlegen |
-| RecordPractice | COMMAND | Knowledge | Praxis aus activityId, domain und units buchen |
-| SubmitProductionOutputs | COMMAND | Logistics | Output-Lots nach erfolgreichem Production-Commit übernehmen |
-| PayWage | COMMAND | Economy | Konten umbuchen, Münz-Lots bewegen |
-| DeclareWar | COMMAND | Security | Kriegsantrag stellen |
-| ProposeExperiment | COMMAND | Knowledge | Experiment prüfen |
-| EnactStatute | COMMAND | Law | Gesetz aktivieren |
-| PersonIndividualized | EVENT | Population | Modus gewechselt, Zähler atomar angepasst |
-| PersonAggregated | EVENT | Population | Modus gewechselt, Zähler atomar angepasst |
-| WorkOrderCreated | EVENT | Labor | Arbeitsauftrag existiert |
-| WorkOrderStarted | EVENT | Labor | ausführbare Kapazität zugewiesen |
-| WorkOrderBlocked | EVENT | Labor | Voraussetzungen fehlen |
-| SitePlaced | EVENT | World | Site mit bezahlten Kosten und Footprint erstellt |
-| TransportDelivered | EVENT | Logistics | Lot am Ziel AVAILABLE |
-| ProductionCompleted | EVENT | Production | Output-Lot erzeugt |
-| ProductionBlocked | EVENT | Production | Blockgrund im Payload |
-| PracticeAdded | EVENT | Knowledge | Pool steigt aus tatsächlicher activityDomain |
-| ExperimentFailed | EVENT | Knowledge | Zustand FAILED |
-| DiscoveryRecorded | EVENT | Knowledge | Erkenntnis vorhanden, kein Gegenstand |
-| WagePaid | EVENT | Economy | Konten ausgeglichen; Geldmenge unverändert |
-| GetLocalLots | QUERY | Logistics | lokale Lots lesen |
-| GetAccountBalance | QUERY | Economy | Kontensumme lesen |
-| GetDiscoveryState | QUERY | Knowledge | Erkenntniszustand lesen |
-| GetCohortCount | QUERY | Population | Kohortenzähler lesen |
-| GetPerson | QUERY | Population | individueller oder kompakter Datensatz lesen |
+| `SelectPerson` | COMMAND | Population | klappt diese Id auf, wenn aggregiert |
+| `SelectCohortMember` | COMMAND | Population | kleinste Id im Schlüssel, klappt sie auf |
+| `SetWorkPriority` | COMMAND | Labor | Priorität einer Bandbreite |
+| `PlaceSite` | COMMAND | World | Stätte setzen, wenn die Zellen frei sind |
+| `RequestTransport` | COMMAND | Logistics | Transport anlegen |
+| `RequestProduction` | COMMAND | Production | Auftrag, sofern das Rezept darf |
+| `BuildSite` | COMMAND | World | Site anhand content/sites.json mit Kosten und Footprint errichten |
+| `RecordPractice` | COMMAND | Knowledge | Praxis aus activityId, domain und units buchen |
+| `SubmitProductionOutputs` | COMMAND | Logistics | Output-Lots nach erfolgreichem Production-Commit übernehmen |
+| `PayWage` | COMMAND | Economy | Buchung und Münzbewegung |
+| `DeclareWar` | COMMAND | Security | bitte um Krieg, noch kein Krieg |
+| `ProposeExperiment` | COMMAND | Knowledge | Experiment prüfen |
+| `EnactStatute` | COMMAND | Law | Gesetz aktivieren |
+| `PersonBorn` | EVENT | Population | Id vergeben |
+| `PersonDied` | EVENT | Population | zählt nicht mehr |
+| `PersonIndividualized` | EVENT | Population | Modus gewechselt, Zähler minus eins |
+| `PersonAggregated` | EVENT | Population | Zähler plus eins |
+| `WorkOrderCreated` | EVENT | Labor | Auftrag existiert |
+| `WorkOrderStarted` | EVENT | Labor | ausführbare Kapazität zugewiesen |
+| `WorkOrderBlocked` | EVENT | Labor | Voraussetzungen fehlen |
+| `InventoryReserved` | EVENT | Logistics | Lot reserviert |
+| `TransportDelivered` | EVENT | Logistics | Lot am Ziel verfügbar |
+| `TransportFailed` | EVENT | Logistics | siehe Lot-Zustand im Payload |
+| `LotLost` | EVENT | Logistics | terminal |
+| `LotPlundered` | EVENT | Logistics | neues Lot beim Nehmer |
+| `LotDamaged` | EVENT | Logistics | Qualität runter |
+| `SitePlaced` | EVENT | World | Site mit bezahlten Kosten und Footprint erstellt |
+| `ProductionCompleted` | EVENT | Production | Output-Lot erzeugt |
+| `ProductionBlocked` | EVENT | Production | Grund im Payload |
+| `PracticeAdded` | EVENT | Knowledge | Pool um den Betrag erhöht |
+| `ExperimentFailed` | EVENT | Knowledge | Zustand FAILED |
+| `DiscoveryRecorded` | EVENT | Knowledge | Erkenntnis da, kein Gegenstand |
+| `WagePaid` | EVENT | Economy | Konten ausgeglichen |
+| `WarDeclared` | EVENT | Security | Krieg ist Tatsache |
+| `BattleStarted` | EVENT | Security | Front existiert |
+| `ThreatDetected` | EVENT | Security | Bedrohung mit Ort |
+| `PetitionSubmitted` | EVENT | Society | Forderung |
+| `TrustChanged` | EVENT | Relations | Kante neu |
+| `GetLocalLots` | QUERY | Logistics | Lots an einem Ort |
+| `GetAccountBalance` | QUERY | Economy | Summe, die zu den Lots passen muss |
+| `GetDiscoveryState` | QUERY | Knowledge | Stand einer Erkenntnis |
+| `GetCohortCount` | QUERY | Population | Zähler, keine Ids |
+| `GetPerson` | QUERY | Population | voll, nur wenn individuell, sonst kompakt |
 
-Alle Commands und Events müssen causedBy/causation tragen. Commands sind idempotent über commandId; Events über eventId. Kein namenloser Command ist zulässig.
+`InstitutionEstablished` gibt es nicht als namenloses Ereignis. Eine Institution ist eine Stätte plus Personal und entsteht über `PlaceSite` und Arbeitsaufträge.
+
+Beobachtung ohne Command kommt im Katalog nicht vor. Absicht.
