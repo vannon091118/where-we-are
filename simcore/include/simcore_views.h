@@ -94,7 +94,10 @@ typedef enum {
     SIMCORE_THREAT_NEUTRAL = 0,
     SIMCORE_THREAT_MARCH = 1,
     SIMCORE_THREAT_ARRIVED = 2,
-    SIMCORE_THREAT_HELD = 3
+    SIMCORE_THREAT_HELD = 3,
+    /* Angeschlossen: der Zug ist gegen Tribut umgekehrt. Der Frieden gilt für
+       diese eine Welle. */
+    SIMCORE_THREAT_TRIBUTE = 4
 } simcore_threat_state_t;
 
 typedef struct {
@@ -111,6 +114,9 @@ typedef struct {
     int32_t strength;    /* Y: Bürger, die ohne Abwehr sterben */
     int32_t archers;     /* zugewiesene Wachen */
     int32_t losses;      /* was nach Abwehr noch stirbt */
+    int32_t price;       /* Tribut für einen Anschluss, in Lagermengen */
+    int32_t paid;        /* bisher gezahlter Tribut, dieselbe Einheit */
+    int32_t period_days; /* Abstand der Wellen: der nächste Zug kommt so viel später */
 } simcore_threat_view_t;
 
 /* Spielstand aus Sicht der Siedlung. Eroberung ist das einzige Ende. */

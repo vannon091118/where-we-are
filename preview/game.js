@@ -12,6 +12,8 @@ import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
 import { roomSignature } from "./lib/rooms.js";
 import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
 import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
+import { mountPeace, updatePeaceButton } from "./lib/peace-ui.js";
+import { claimHint } from "./lib/claim-ui.js";
 import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
 import { mountMigration, renderMigration, setMigrationVisible } from "./lib/migration-ui.js";
 import { nextGoal } from "./lib/status-bar.js";
@@ -92,6 +94,9 @@ function applyState(state, announce) {
     bakeWorld();
   }
   syncActors(state);
+  /* Der Anschluss-Knopf hängt an Zug und Lager, nicht am Modus: er soll auch
+     erscheinen, während die Siedlung ihren Tag läuft. */
+  updatePeaceButton();
   if (game.mode === "map") {
     const selected = game.selectedRegion
       ? regions().find((entry) => entry.id === game.selectedRegion.id) || null
@@ -308,13 +313,6 @@ el("claim").addEventListener("click", () => claim(game.selectedRegion));
 
 /* ---------- Weltkarte ---------- */
 
-const CLAIM_HINTS = {
-  [-11]: "Die Region gehört schon dir.",
-  [-12]: "Nur eine Nachbarregion lässt sich beanspruchen.",
-  [-13]: "Die Garnison ist stärker als deine Siedlung.",
-  [-6]: "Es fehlt an Steinen oder an der Tagesration.",
-};
-
 function updateWorldPanel() {
   const panel = el("weltPanel");
   const region = game.selectedRegion;
@@ -410,7 +408,7 @@ async function claim(region) {
     game.commands.pop();
     await refresh();
     const status = (game.state.events || []).slice(-1)[0];
-    say(CLAIM_HINTS[status && status.status] || "Der Anspruch wurde abgelehnt.", "bad");
+    say(claimHint(status && status.status), "bad");
     return;
   }
   const latest = regions().find((entry) => entry.id === region.id) || null;
@@ -485,6 +483,7 @@ async function boot() {
   setBuildVisible(game.mode);
   mountWork({ refresh, say });
   setWorkVisible(game.mode);
+  mountPeace({ refresh });
   mountMigration({ refresh, say });
   setMigrationVisible(game.mode);
   mountShot({ refresh, say });

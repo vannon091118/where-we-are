@@ -218,7 +218,8 @@ def edge_cases(
         start_berries=start_berries, start_ids=start_ids,
     ) + raid_cases(
         seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
-        food_resource=food_resource, start_ids=start_ids,
+        food_resource=food_resource, stone_resource=stone_resource,
+        start_ids=start_ids,
     ) + knowledge_cases(
         seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
         recipe_id=recipe_id, food_resource=food_resource, food_per_day=food_per_day,

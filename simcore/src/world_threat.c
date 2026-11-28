@@ -97,6 +97,12 @@ static int32_t raid_strength(int32_t wave) {
     return strength;
 }
 
+/* Preis eines Anschlusses für diese Welle, in Lagermengen wie die Steinkosten
+   eines Anspruchs. Jede Welle wird teurer: Aufschub ist kein Sonderpreis. */
+static int32_t raid_price(int32_t wave) {
+    return SIMCORE_TRIBUTE_BASE + wave * SIMCORE_TRIBUTE_PER_WAVE;
+}
+
 simcore_result_t simcore_get_threat(
     const simcore_world_t *world,
     simcore_threat_view_t *out_view
@@ -141,6 +147,9 @@ simcore_result_t simcore_get_threat(
     out_view->archers = archers;
     out_view->losses = strength - defense;
     out_view->arrives_day = (int32_t)(start + distance);
+    out_view->price = raid_price(wave);
+    out_view->paid = (int32_t)world->tribute;
+    out_view->period_days = SIMCORE_RAID_PERIOD_DAYS;
 
     if (day < (int64_t)SIMCORE_RAID_FIRST_DAY || world->claim_count == 0) {
         /* Noch kein Zug unterwegs: die Macht steht an ihrem Rand und wird
@@ -150,6 +159,18 @@ simcore_result_t simcore_get_threat(
         out_view->state = SIMCORE_THREAT_NEUTRAL;
         out_view->region = from + 1;
         out_view->travelled = 0;
+        return SIMCORE_OK;
+    }
+
+    /* Angeschlossen: für diese Welle ist der Tribut gezahlt, der Zug kehrt an
+       seinen Rand zurück und fordert nichts. Die nächste Welle ist davon nicht
+       berührt — der Frieden gilt genau eine Welle. */
+    if (world->peace_wave == (uint32_t)(wave + 1)) {
+        out_view->active = 0;
+        out_view->state = SIMCORE_THREAT_TRIBUTE;
+        out_view->region = from + 1;
+        out_view->travelled = 0;
+        out_view->losses = 0;
         return SIMCORE_OK;
     }
 
@@ -215,5 +236,63 @@ simcore_result_t simcore_set_watch(simcore_world_t *world, uint32_t archers) {
         ++bound;
     }
     world->archers = archers;
+    return SIMCORE_OK;
+}
+
+/* Tribut zählen und abziehen: dasselbe Lager, aus dem auch Ansprüche bezahlt
+   werden, in Id-Reihenfolge der Stätten. Keine Schulden, kein Rest. */
+static int64_t tribute_total(const simcore_world_t *world) {
+    int64_t total = 0;
+    for (uint32_t i = 0; i < world->site_count; ++i) {
+        if (world->sites[i].type_id == (uint32_t)SIMCORE_SITE_STORE_TENT) {
+            total += world->sites[i].lots[SIMCORE_RES_STONE];
+        }
+    }
+    return total;
+}
+
+static void tribute_pay(simcore_world_t *world, int64_t amount) {
+    int64_t left = amount;
+    for (uint32_t i = 0; i < world->site_count && left > 0; ++i) {
+        simcore_site_t *site = &world->sites[i];
+        if (site->type_id != (uint32_t)SIMCORE_SITE_STORE_TENT) {
+            continue;
+        }
+        int64_t take = site->lots[SIMCORE_RES_STONE] < left
+            ? site->lots[SIMCORE_RES_STONE] : left;
+        site->lots[SIMCORE_RES_STONE] -= take;
+        left -= take;
+    }
+}
+
+/* Anschluss kaufen. Der Befehl ist ein Handel, keine Sonderregel der Anzeige:
+   er prüft den Zug, den Vorrat und bucht den Tribut ins Lager. Reicht der
+   Vorrat nicht, bleibt alles, wie es war. */
+simcore_result_t simcore_make_peace(simcore_world_t *world) {
+    if (!world) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    simcore_threat_view_t threat;
+    if (simcore_get_threat(world, &threat) != SIMCORE_OK) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    /* Nur ein laufender Zug lässt sich abkaufen: vor dem Aufbruch gibt es
+       nichts zu verhandeln, nach der Ankunft ist der Tag vorbei. */
+    if (threat.state != SIMCORE_THREAT_MARCH) {
+        return SIMCORE_ERR_NO_RAID;
+    }
+    if (!settlement_store(world)) {
+        return SIMCORE_ERR_NO_STORE;
+    }
+    if (tribute_total(world) < (int64_t)threat.price) {
+        return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
+    }
+    tribute_pay(world, (int64_t)threat.price);
+    world->tribute += (uint32_t)threat.price;
+    world->peace_wave = (uint32_t)threat.wave;
     return SIMCORE_OK;
 }

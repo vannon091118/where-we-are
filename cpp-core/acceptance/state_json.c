@@ -101,10 +101,14 @@ void emit_state(simcore_world_t *world) {
        ",\"arrivesDay\":%" PRId32 
        ",\"strength\":%" PRId32 
        ",\"archers\":%" PRId32 
-       ",\"losses\":%" PRId32 "}",
+       ",\"losses\":%" PRId32 
+       ",\"price\":%" PRId32 
+       ",\"paid\":%" PRId32 
+       ",\"periodDays\":%" PRId32 "}",
            threat.active, threat.state, threat.wave, threat.faction, threat.region,
            threat.from, threat.target, threat.distance, threat.travelled,
-           threat.arrives_day, threat.strength, threat.archers, threat.losses);
+           threat.arrives_day, threat.strength, threat.archers, threat.losses,
+           threat.price, threat.paid, threat.period_days);
     printf(",\"recipes\":[");
     uint32_t recipes = 0;
     simcore_get_recipe_count(world, &recipes);
