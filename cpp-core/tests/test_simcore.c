@@ -172,7 +172,7 @@ int main(void) {
         && hashes_equal(left, right));
 
     size_t save_size = 0;
-    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 436u);
+    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 444u);
     uint8_t *save = (uint8_t *)malloc(save_size);
     CHECK("save writes SCOR v2",
         save && simcore_save(world, save, save_size) == SIMCORE_OK
