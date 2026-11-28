@@ -4,7 +4,7 @@ Alle Einträge sind geschlossen. Statusvokabular: VORGESCHLAGEN, IN_PRUEFUNG, EN
 
 | ID | Status | Thema | Festlegung |
 |---|---|---|---|
-| D-01 | ENTSCHIEDEN | Stack | Java 21, LWJGL 3, OpenGL 3.3 Core, Maven, JUnit 5. Kein Gradle, kein Kotlin. |
+| D-01 | ERSETZT | Stack | Ursprünglich Java 21, LWJGL 3, OpenGL 3.3 Core, Maven. Ersetzt durch D-33. |
 | D-02 | ENTSCHIEDEN | Phasen | Genau eine Reihenfolge. Steht nur in content/kernel.json und simulation-kernel.md. |
 | D-03 | ENTSCHIEDEN | Kamera | Kamera, FPS und Wanduhr sind kein Simulationsinput und nicht Teil des Zustandshash. |
 | D-04 | ENTSCHIEDEN | PersonId | Vergabe bei Geburt oder Gründung aus Weltseed. Individualisierung vergibt nie eine neue Id. |
@@ -25,7 +25,7 @@ Alle Einträge sind geschlossen. Statusvokabular: VORGESCHLAGEN, IN_PRUEFUNG, EN
 | D-19 | ENTSCHIEDEN | Begriffe | Kostenklasse, Relevanz, Verdichtung und Hash sind in scaling und persistence definiert. |
 | D-20 | ENTSCHIEDEN | Snapshots | Alle 1440 Ticks, zusätzlich bei Spieler-Save. Drei Snapshots bleiben. |
 | D-21 | ENTSCHIEDEN | Recht | Der Spieler erlässt Gesetze. Ein besetztes Gericht wendet sie an. Vorher ist der Spieler das Gericht. |
-| D-22 | ENTSCHIEDEN | Speicher | Versionierter Binärsnapshot plus Command-Log. Keine relationale Sim-Datenbank. |
+| D-22 | ENTSCHIEDEN | Speicherformat | Versionierter Binärsnapshot plus Command-Log. Keine relationale Sim-Datenbank. |
 | D-23 | ENTSCHIEDEN | Hotzone | 500 nichtleere Zeilen. Eine Datei, die über der Grenze liegt und schrumpft, blockiert nicht. |
 | D-24 | ENTSCHIEDEN | Start | 48 Personen, eine Siedlung, konkrete Lagerzahlen in start-state.json. |
 | D-25 | ENTSCHIEDEN | Maßstab | Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. |
@@ -36,13 +36,15 @@ Alle Einträge sind geschlossen. Statusvokabular: VORGESCHLAGEN, IN_PRUEFUNG, EN
 | D-30 | ENTSCHIEDEN | Ordner | Vorlagen bleiben in 10-templates, Verträge in 11-interfaces. Ein Wirtschaftsdokument, nicht zwei. |
 | D-31 | ENTSCHIEDEN | Preflight | Eine Python-Prüfung. PowerShell startet sie nur. Ohne Interpreter ist das Ergebnis eine Blockade, kein stilles Bestehen. |
 | D-32 | ENTSCHIEDEN | Auswahl | SelectPerson und SelectCohortMember sind Commands. Nur sie individualisieren auf Spielerwunsch. |
+| D-33 | ENTSCHIEDEN | Plattformen und Hybrid-Speicher | Gemeinsamer Java-Core mit libGDX: Android und Browser gleichberechtigt, Desktop als Entwicklungs-/Zusatzplattform. Gradle Wrapper, JUnit 5. HTML5 über GWT; gemeinsamer Core bleibt im unterstützten GWT-Java/API-Subset. Lokale Saves sind primär (Android-Dateispeicher, Browser-IndexedDB, Desktop-Dateispeicher); Cloud-Sync optional, offline spielbar, divergierende Saves werden nicht automatisch zusammengeführt. |
 
 Ersetzt und damit nicht mehr gültig:
 
+- D-01: native Desktop-Anwendung als einziges Ziel, direktes LWJGL-/OpenGL- und Maven-Setup
 - der Satz, die Vorgeschichte sei individuell vollständig simuliert
 - der Satz, Beobachtung individualisiere
 - der Satz, wiederholte Arbeit ändere den Intellekt nicht
 - zwei Phasenlisten, drei Bevölkerungsmodi, ein Kohortenschlüssel aus acht Merkmalen
-- offene Nummern zu Stack, Speicherformat, Takt, Start, Maßstab, Oberfläche und Recht
+- offene Nummern zu Stack, Speicherformat, Takt, Start, Maßstab, Oberfläche, Recht und Plattformen
 
 `PRAEZISIERT` wird in dieser Fassung nicht gebraucht. Die Sätze sind eng genug, um gebaut zu werden, oder sie stehen in JSON.
