@@ -153,10 +153,10 @@ static size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
     return pos;
 }
 
-static void world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
+static simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
     uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE];
     size_t size = serialize_world(world, bytes);
-    simcore_sha256(bytes, size, out_hash);
+    return simcore_sha256(bytes, size, out_hash);
 }
 
 static simcore_result_t create_site(
@@ -529,8 +529,7 @@ simcore_result_t simcore_get_hash(const simcore_world_t *world, uint8_t out_hash
         return ready;
     }
 
-    world_compute_hash(world, out_hash);
-    return SIMCORE_OK;
+    return world_compute_hash(world, out_hash);
 }
 
 simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_size) {
