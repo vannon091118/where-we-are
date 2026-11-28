@@ -1,46 +1,49 @@
 # Plattformarchitektur
 
-## Entscheidung
+## Ziel und Status
 
-Zielplattformen sind Android und Browser gleichberechtigt. Desktop bleibt als Entwicklungs-, Debug- und zusätzliche Veröffentlichungsplattform erhalten.
+Android und Browser sind gleichberechtigt. Desktop bleibt als Entwicklungs- und Zusatzplattform. Der derzeitige Stack ist ein **Vorschlag in Prüfung**: Defold + engine-unabhängiger C++-Simulationskern + kleine native Anbindung.
 
-Die Anwendung nutzt eine gemeinsame Java-/libGDX-Codebasis:
-- Android über das Android-Backend
-- Browser über das HTML5/GWT-Backend
-- Desktop über das LWJGL3-Backend
+## Architektur-Skizze
 
-Es gibt keinen separaten Simulationsfork pro Plattform. Die Simulation ist ein plattformneutraler Core und darf keine UI-, Grafik-, Netzwerk- oder Dateisystemklassen importieren.
+```
+Android / Browser / Desktop
+        Defold Engine
+     Lua: Input / UI / Render glue
+               |
+       Native Extension ABI
+               |
+     shared C++ Simulation Core
+  Tick / World / NPCs / RNG / Rules
+               |
+      canonical snapshots + saves
+```
 
-## Gemeinsame Zuständigkeiten
+Der Simulationskern darf keine Defold-, Android-, Browser-, UI-, Grafik-, Netzwerk- oder Dateisystem-API importieren. Er wird unabhängig getestet und erzeugt Snapshots für die Darstellung.
 
-Der Core besitzt Weltzustand, Tick, deterministische Zufallsströme, Commands, Events, Regeln, Snapshot-Erzeugung und Replay. Plattformmodule stellen nur Laufzeit, Darstellung, Eingabe, Lebenszyklus und Speicherzugriff bereit.
+## Verantwortlichkeiten
 
-Touch, Maus und Tastatur werden auf dieselben Commands abgebildet. UI-Ansichten und Kamera dürfen den Simulationshash nicht beeinflussen.
+- **C++-Core:** Weltzustand, Simulation, Phasen, Commands, Events, RNG, Hash, Scheduler, Snapshot und save-format-nahe Logik.
+- **Lua/Defold:** Engine-Lifecycle, Input, Darstellung, UI, Animation, Audio und Adapter. Keine konkurrierenden fachlichen Regeln.
+- **Plattformadapter:** lokale SaveStore, Export/Import, Lifecycle, Input und optional CloudTransport.
+- **Cloud:** Account-/Sync-/Community-API nur bei Bedarf. Cloud ist niemals Tick-Owner oder Simulationsautorität.
 
-## Browser- und Java-Grenze
+## Determinismus
 
-Das offizielle libGDX-HTML5-Backend nutzt GWT und transpiliert Java-Quellcode nach JavaScript. Es unterstützt nicht die vollständige Java-21-Sprache und -API. Daher gilt:
-- JDK 21 ist Build-/Desktop-Toolchain, nicht die gemeinsame API-Garantie.
-- Gemeinsamer Core bleibt im unterstützten Java-Subset der fixierten GWT-Version.
-- Keine Java-21-exklusiven Sprachkonstrukte, nicht unterstützten JDK-Klassen, Reflexionsannahmen oder zwingenden Threads im Core.
-- Die konkrete GWT-Version, Java-Sprachstufe und API-Allowlist werden durch einen frühen Browser-Prototyp verifiziert und danach festgeschrieben.
-- Kritische Ganzzahl-, RNG- und Hashoperationen erhalten plattformübergreifende Golden-Vector-Tests.
+- Framerate und Wanduhr sind keine Simulationsinputs.
+- Touch und Maus werden in dieselben Commands übersetzt.
+- Integer-/Fixed-Point-Vertrag für deterministische Entscheidungen.
+- Golden-Vector-Tests für RNG, Hash und kanonische Bytes.
+- Cross-platform Replay muss denselben Hash auf Android und Browser ergeben.
 
-Der HTML5-Build wird als statische Website ausgeliefert. Er benötigt einen Webserver und eine Browserumgebung mit WebGL-Unterstützung.
+## Offline- und Lebenszyklus
 
-## Laufzeit und Hintergrund
+New Life, Spielen, Speichern, Laden und Replay funktionieren ohne Konto oder Netz. Android Background und Browser-hidden-tab pausieren standardmäßig kontrolliert. Kein stilles Nachholen von Wanduhrzeit.
 
-Simulationstakt und Rendering bleiben entkoppelt. Display-Refresh und Frame-Dauer beeinflussen keine Simulationsentscheidung. Wenn Android in den Hintergrund wechselt oder ein Browser-Tab verborgen wird, pausiert die Simulation standardmäßig. Kein ungefragtes Nachholen von Wandzeit.
+## Browser
 
-## Plattformadapter
+HTML5 wird als statische Webausgabe bereitgestellt. Browser-Speicher zielt auf IndexedDB; Implementierung, Quota-Fehler, Export/Import und Wiederherstellung sind im frühen POC zu testen. Keine lokale Datei-URL als unterstützter Release-Start.
 
-Der Core spricht ausschließlich Interfaces. Plattformmodule implementieren:
-- `SaveStore`: lokales Speichern, Laden, Auflisten und Löschen von Spielständen
-- `CloudTransport`: optionale Synchronisierung
-- `Lifecycle`: Pause/Fortsetzen und kontrolliertes Herunterfahren
-- `InputAdapter`: Touch, Maus und Tastatur zu Commands
-- `Clock`: monotone Zeitquelle nur für Laufzeitmessung, nie als Simulationszufall
+## Abnahme
 
-## Abnahmekriterien
-
-Android und Browser sind keine bloßen späteren Portierungsversprechen. Beide müssen früh im Projekt gebaut werden. Ein gemeinsamer Seed und Command-Log müssen auf Desktop, Android und Browser denselben Simulationshash ergeben. Jede Plattform muss einen Save laden und fortsetzen können, der auf einer anderen Plattform erstellt wurde.
+Die Stack-Wahl wird erst nach realen Builds auf Android und Browser sowie einem identischen Replay-Hash festgelegt. Performance- und Speicherprofile werden pro Ziel protokolliert. 100.000 Einwohner sind ein Entwurfsziel, keine bestätigte Fähigkeit.
