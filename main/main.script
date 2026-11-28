@@ -3,10 +3,13 @@ local FIXED_STEP = 0.1
 local MAX_CATCHUP = 3
 local BACKGROUND_PAUSE_THRESHOLD = 0.5
 local WORLD_SEED = 20261128
-local CMD_CREATE_SITE = 5
-local CMD_ADD_LOT = 6
-local CMD_TRANSFER_LOT = 7
-local CMD_CONSUME_LOT = 8
+-- Command IDs must match simcore_command_t enum in simcore/include/simcore.h
+local CMD_CREATE_SITE = 5   -- SIMCORE_CMD_CREATE_SITE
+local CMD_ADD_LOT = 6       -- SIMCORE_CMD_ADD_LOT
+local CMD_TRANSFER_LOT = 7  -- SIMCORE_CMD_TRANSFER_LOT
+local CMD_CONSUME_LOT = 8   -- SIMCORE_CMD_CONSUME_LOT
+-- STORE_SITE_ID and CLEAR_GROUND_SITE_ID are site instance IDs (not C enums),
+-- resolved from content/site-instances.json at runtime
 local STORE_SITE_ID = 1
 local CLEAR_GROUND_SITE_ID = 7
 
