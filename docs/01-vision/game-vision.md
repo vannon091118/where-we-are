@@ -11,3 +11,16 @@ Der Markt ist lokal, weil Wege etwas kosten. Vertrauen ist eine Kante zwischen z
 Bedürfnisse sind kein Balken, sondern ein Zustand: Wer hungrig ist, geht zur Feuerstelle und isst, wer müde ist, ruht. Was er isst, hängt an seinem Hunger; reicht der Vorrat nicht, bleibt er hungrig und arbeitet langsamer. Man sieht das an der Figur, nicht an einer Zahl.
 
 Die Welt ist ein Ort, kein Schaubild: Gelände, Wasser, Wald und Wege entstehen aus dem Seed, die Stätten stehen als gezeichnete Kacheln darin, und Figuren laufen auf Wegen um Hindernisse herum. Was man sieht, ist an den Zustand gekoppelt, den der Kern führt.
+
+## Stand der Mission
+
+Grafik ist in drei Schritten unterwegs: Weltgenerierung, Kartenkacheln, Gebäudekacheln.
+
+| Schritt | Stand |
+|---|---|
+| Weltgenerierung | fertig: Seed erzeugt Gelände, Wasser, Wald, Stätten; zwölf Regionen mit vorgespielter Geschichte (60 Jahre, drei Mächte, Ankunft in freiem Land), gespeichert als Version 5 |
+| Kartenkacheln | fertig: 26 gezeichnete Kacheln für Welt- und Regionskarte, Kanten für Küste, Wald, Fels, Sand und Sumpf, sieben Sichtstufen von 35 % bis 300 % |
+| Siedlungsgelände | fertig: Boden, Wasser, Wald, Fels, Acker und Wege der Region sind gezeichnete Stätten-Kacheln aus `assets/drawings/world/` |
+| Gebäudekacheln | offen: Räume aus Boden, Wand, Dach, Eingang und Einrichtung; Regeln in [referenz-songs-of-syx](referenz-songs-of-syx.md), Bildsprache im Abschnitt „Bauweise" |
+
+Die Welt ist keine statische Karte: Geschichte, Regionsbesitz, Bevölkerung und Karawanen laufen im Kern und werden als Karte, Band und Wimpel gezeigt. Was noch fehlt, ist die gebaute Siedlung selbst — bis dahin zeigt das Bauraster, wo gebaut werden kann.

@@ -25,3 +25,9 @@ Audio bleibt außen vor, bis ein Vertrag es benötigt. Hier wird keines nebenbei
 `assets/drawings/world/` enthält je Site-Typ eine Zeichnung: `tree`, `stone_scatter`, `bush`, `bush_empty`, `ore_node`, `coal_node`, `clear_ground`, `field`, `firepit`, `store_tent`, `forge`, `engineering_shop`. `assets/drawings/human/` enthält `human-worker-walk` und `human-worker-carry`, `examples/` die ruhende Figur.
 
 Der Preflight prüft jede Zeichnung: Maße, Zeilenbreite, Palettenzeichen, Frame-Dauer, Anker innerhalb der Fläche und mindestens einen Frame. Er prüft außerdem, dass jede Site-Regel aus `content/sites.json` eine Zeichnung hat und dass die drei Figurenanimationen vorhanden sind. Eine fehlende Zeichnung ist eine Blockade, kein stiller Platzhalter.
+
+## Kartenkacheln
+
+`assets/atlas/welt/` enthält den Kartensatz: 26 gezeichnete 16 × 16-Kacheln für Gelände und Kanten der Weltkarte, dazu Symbole (Karawane, vier Ereignisse, Banner). Quelle ist `scripts/karte_tiles.py`; `scripts/build_world_atlas.py` schreibt die JSON-Dateien, trägt sie in `assets/atlas/catalog.json` ein und zeichnet auf Wunsch ein Kontaktblatt (`--sheet artifacts/karte-tiles.png`). Alte Kartenkacheln, die das Skript nicht mehr erzeugt, fallen aus dem Katalog und aus dem Verzeichnis, damit keine tote Zeichnung bleibt.
+
+Jede Kachel nennt nur Palettenindizes, hat einen Anker in der Mitte und genau eine Frame-Dauer. Kacheln sind so gezeichnet, dass Grundton und Struktur aneinanderpassen; die Kantenzeichnungen sind teilweise durchscheinend und werden zur Laufzeit gedreht, nicht gespiegelt.

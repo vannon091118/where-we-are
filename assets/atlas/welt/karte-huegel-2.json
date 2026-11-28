@@ -1,0 +1,34 @@
+{
+  "id": "karte-huegel-2",
+  "display": "Karte: Hügel, wellig",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "88999998t88t88t8",
+        "8t78888t88t88t88",
+        "t88777t88t88t88t",
+        "88t88t88t88t88t8",
+        "8t88t88t88t88t88",
+        "t88t88t8g999988t",
+        "88t88t88788888t8",
+        "8t88t88t87778t88",
+        "t88t88t88t88t88t",
+        "88t88t88t88t88t8",
+        "8t88t88t88t88999",
+        "t88t88t88t88t788",
+        "88tg8t88t88t8878",
+        "8t88t88t88t88t88",
+        "t88t88t88t88t88t",
+        "88t88t88t88t88t8"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "karte-wasser-2",
+  "display": "Karte: Wasser, tief",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "dddddddddddddddd",
+        "dddddddddddddddd",
+        "dddddddddedddded",
+        "ddeedddddddddddd",
+        "dddddddddddddddd",
+        "ddddddddddeddddd",
+        "ddddeddddddddddd",
+        "dddddddddddddddd",
+        "dddddeeddddddddd",
+        "deddddddddddeddd",
+        "dddddddddddddddd",
+        "dddddddddddddddd",
+        "dddddddddddddddd",
+        "eddddddddddddddd",
+        "ddddddddeddddddd",
+        "dddddddddddddddd"
+      ]
+    }
+  ]
+}

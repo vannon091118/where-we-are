@@ -5,8 +5,8 @@ import { paint, frameOf } from "./scene.js";
 import { generateLook, CELL } from "./world-look.js";
 import { hash } from "./pixel-kit.js";
 
-export const WORLD_COLS = 64;
-export const WORLD_ROWS = 40;
+export const WORLD_COLS = 96;
+export const WORLD_ROWS = 60;
 
 /* ---------- Welt aus Kernstand plus Seed ---------- */
 export function buildWorld(state) {

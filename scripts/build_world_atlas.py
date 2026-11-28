@@ -2,8 +2,10 @@
 
 Aufruf: python3 scripts/build_world_atlas.py [--sheet artifacts/weltkarte-assets.png]
 
-Die Kacheln sind 16 x 16 und wiederholen sich über eine Region. Symbole sind
-16 x 16 und werden über die Karte gelegt. Alles nennt nur Indizes der
+Das Gelände der Weltkarte liegt als gezeichnete 16 x 16-Kacheln in
+`scripts/karte_tiles.py`: mehrere Fassungen je Geländeart, dazu durchscheinende
+Ränder für Ufer, Wald, Fels, Sand und Sumpf. Symbole sind ebenfalls 16 x 16 und
+werden über die Karte gelegt. Alles nennt nur Indizes der
 Atlas-Palette (assets/atlas/base-palette.json).
 """
 from __future__ import annotations
@@ -11,6 +13,9 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import karte_tiles  # noqa: E402  (liegt neben diesem Skript)
 
 ROOT = Path(__file__).resolve().parent.parent
 ATLAS = ROOT / "assets" / "atlas"
@@ -44,69 +49,6 @@ def hline(g, y: int, x0: int, x1: int, ch: str) -> None:
 def speckle(g, ch: str, points: list[tuple[int, int]]) -> None:
     for x, y in points:
         put(g, x, y, ch)
-
-
-def karte_ebene() -> list[list[str]]:
-    g = grid()
-    box(g, 0, 0, 15, 15, "o")
-    speckle(g, "t", [(2, 3), (3, 3), (9, 2), (13, 4), (5, 8), (6, 8), (11, 9),
-                     (1, 12), (2, 12), (8, 13), (14, 11), (4, 15), (12, 15)])
-    speckle(g, "7", [(7, 5), (10, 6), (3, 10), (9, 11), (13, 14)])
-    return g
-
-
-def karte_wald() -> list[list[str]]:
-    g = grid()
-    box(g, 0, 0, 15, 15, "n")
-    for y0, x0 in ((0, 0), (0, 8), (8, 4)):
-        box(g, x0 + 1, y0 + 1, x0 + 5, y0 + 4, "o")
-    speckle(g, "7", [(1, 2), (3, 2), (2, 4), (9, 3), (12, 2), (11, 5),
-                     (5, 9), (7, 10), (6, 12), (13, 9), (14, 12), (2, 12)])
-    return g
-
-
-def karte_huegel() -> list[list[str]]:
-    g = grid()
-    box(g, 0, 0, 15, 15, "t")
-    for y, x0, x1 in ((2, 1, 5), (4, 9, 14), (8, 2, 7), (11, 8, 13), (13, 0, 4)):
-        hline(g, y, x0, x1, "j")
-        hline(g, y + 1, x0 + 1, x1, "7")
-    speckle(g, "o", [(6, 3), (12, 6), (4, 10), (15, 2), (0, 7)])
-    return g
-
-
-def karte_berg() -> list[list[str]]:
-    g = grid()
-    box(g, 0, 0, 15, 15, "q")
-    for y, x0, x1 in ((1, 2, 9), (3, 7, 14), (6, 0, 6), (9, 8, 15), (12, 3, 10)):
-        hline(g, y, x0, x1, "h")
-        hline(g, y + 1, x0 + 1, x1, "f")
-        hline(g, y + 2, x0 + 1, x1 - 1, "g")
-    speckle(g, "7", [(0, 15), (15, 15), (5, 5), (11, 11)])
-    return g
-
-
-def karte_kueste() -> list[list[str]]:
-    g = grid()
-    box(g, 0, 0, 15, 15, "e")
-    box(g, 0, 0, 15, 4, "c")
-    hline(g, 5, 0, 15, "k")
-    for x in range(0, 16, 3):
-        hline(g, 7 + (x % 4), x, min(15, x + 1), "u")
-    for x in range(1, 16, 4):
-        hline(g, 12, x, min(15, x + 1), "u")
-    speckle(g, "q", [(2, 2), (7, 1), (11, 3), (14, 0)])
-    return g
-
-
-def karte_moor() -> list[list[str]]:
-    g = grid()
-    box(g, 0, 0, 15, 15, "d")
-    for x0, y0 in ((0, 2), (8, 1), (3, 9), (11, 10)):
-        box(g, x0 + 1, y0 + 1, x0 + 4, y0 + 3, "e")
-    speckle(g, "t", [(1, 6), (6, 1), (12, 5), (5, 13), (14, 8), (9, 14)])
-    speckle(g, "7", [(0, 0), (15, 15), (7, 7)])
-    return g
 
 
 def karawane(second: bool) -> list[list[str]]:
@@ -191,12 +133,6 @@ def banner_eigen() -> list[list[str]]:
 
 
 DRAWINGS = [
-    ("karte-ebene", "Karte: Ebene", karte_ebene, 1),
-    ("karte-wald", "Karte: Wald", karte_wald, 1),
-    ("karte-huegel", "Karte: Hügel", karte_huegel, 1),
-    ("karte-berg", "Karte: Gebirge", karte_berg, 1),
-    ("karte-kueste", "Karte: Küste", karte_kueste, 1),
-    ("karte-moor", "Karte: Moor", karte_moor, 1),
     ("karawane", "Karawane auf der Weltkarte", karawane, 2),
     ("ereignis-wetter", "Ereignis: Unwetter", ereignis_wetter, 1),
     ("ereignis-wachstum", "Ereignis: Wachstum", ereignis_wachstum, 1),
@@ -206,8 +142,20 @@ DRAWINGS = [
 ]
 
 
+def atlas_entry(drawing: dict) -> dict:
+    return {"id": drawing["id"], "display": drawing["display"], "group": "welt",
+            "file": f"welt/{drawing['id']}.json", "span": [1, 1], "place": "nw",
+            "siteId": None}
+
+
 def build() -> list[dict]:
+    """Geländekacheln aus karte_tiles plus die Symbole über der Karte."""
     entries = []
+    for drawing in karte_tiles.drawings():
+        path = ATLAS / "welt" / f"{drawing['id']}.json"
+        path.write_text(json.dumps(drawing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        entries.append(atlas_entry(drawing))
+
     for drawing_id, display, painter, frame_count in DRAWINGS:
         frames = []
         for index in range(frame_count):
@@ -246,11 +194,19 @@ def write_catalog(catalog: dict) -> None:
 
 
 def update_catalog(entries: list[dict]) -> None:
+    """Alte Kartenkacheln fallen aus dem Katalog, damit keine toten Zeichnungen bleiben."""
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-    known = {item["id"] for item in catalog["drawings"]}
-    added = [entry for entry in entries if entry["id"] not in known]
-    if added:
-        catalog["drawings"].extend(added)
+    produced = {entry["id"] for entry in entries}
+    kept = [item for item in catalog["drawings"]
+            if not (item["id"].startswith("karte-") and item["id"] not in produced)]
+    for item in catalog["drawings"]:
+        if item["id"].startswith("karte-") and item["id"] not in produced:
+            stale = ATLAS / item["file"]
+            if stale.exists():
+                stale.unlink()
+    known = {item["id"] for item in kept}
+    kept.extend(entry for entry in entries if entry["id"] not in known)
+    catalog["drawings"] = kept
     write_catalog(catalog)
 
 
@@ -261,8 +217,9 @@ def contact_sheet(target: Path) -> None:
 
     scale = 6
     cols = 6
-    tiles = [json.loads((ATLAS / "welt" / f"{drawing_id}.json").read_text(encoding="utf-8"))
-             for drawing_id, *_ in DRAWINGS]
+    tiles = [json.loads(path.read_text(encoding="utf-8"))
+             for path in sorted((ATLAS / "welt").glob("*.json"))]
+    tiles = [tile for tile in tiles if tile["width"] == 16 and tile["height"] == 16]
     width = cols * 16 * scale
     height = ((len(tiles) + cols - 1) // cols) * 16 * scale
     pixels = [[(24, 26, 22)] * width for _ in range(height)]

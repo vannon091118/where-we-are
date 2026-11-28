@@ -1,0 +1,34 @@
+{
+  "id": "karte-wasser-1",
+  "display": "Karte: Wasser, offen",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eeeeeeeeeeeeeeee",
+        "eeeeeeeeeeeedeee",
+        "eeeuueeeeeeeeeee",
+        "eeeeeeeeeeuueeee",
+        "eeeeeeeeeeeeeeee",
+        "deeeeeedeeeeeeee",
+        "eeeeeeeeeeeeeeee",
+        "eeeeeeuueeeeeeee",
+        "eeeeeeeeeeeeeuee",
+        "eedeeeeeeeeeeeee",
+        "eeeeeeeeeeeeeeee",
+        "euueeeeeeeeeeeee",
+        "eeeeeeeeeueeeeee",
+        "eeeeeeeeeeedeeee",
+        "eeeeeueeeeeeeeue",
+        "eeeeeeeeeeeeeeee"
+      ]
+    }
+  ]
+}

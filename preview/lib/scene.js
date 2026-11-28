@@ -155,6 +155,10 @@ export function draw() {
   const cam = game.camera;
   const worldW = game.world.cols * TILE;
   const worldH = game.world.rows * TILE;
+  /* Weit heraus skaliert weich (kein Flimmern beim Schieben), nah heran scharf
+     (Kacheln bleiben Pixel). */
+  ctx.imageSmoothingEnabled = VIEW.zoom < 1;
+  ctx.imageSmoothingQuality = "high";
   if (worldW <= VIEW.w || worldH <= VIEW.h) {
     /* Weiter als die Region: außen liegt offenes Land, die Region steht mittig. */
     ctx.fillStyle = "#0f1a22";
@@ -163,6 +167,7 @@ export function draw() {
   } else {
     ctx.drawImage(game.bake, Math.round(cam.x), Math.round(cam.y), VIEW.w, VIEW.h, 0, 0, VIEW.w, VIEW.h);
   }
+  ctx.imageSmoothingEnabled = false;
   if (game.grid) drawBuildGrid(ctx, cam);
 
   const now = performance.now();

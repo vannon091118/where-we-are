@@ -327,8 +327,8 @@ function setMode(mode) {
   el("mode").textContent = mode === "map" ? "Region" : "Weltkarte";
   el("mode").setAttribute("aria-pressed", mode === "map" ? "true" : "false");
   if (mode === "map") {
-    /* Die ganze Karte im Blick: 100 % zeigt alle zwölf Regionen. */
-    setZoom(1);
+    /* Die ganze Karte im Blick: die halbe Sicht zeigt alle zwölf Regionen. */
+    setZoom(0.5);
     centerOnHome();
     say("Weltkarte: Regionen antippen, Nachbarregion beanspruchen.", "good");
   } else {

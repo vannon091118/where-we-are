@@ -1,0 +1,34 @@
+{
+  "id": "karte-sand-1",
+  "display": "Karte: Sand, Dünen",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "ccckccckccckccck",
+        "cckccckccckccckc",
+        "ckccckccckcccscc",
+        "kckkkkkkkkkkkccc",
+        "cccbbbbbbbbbccck",
+        "cckccckccckccckc",
+        "csccckccckccckcc",
+        "kccckccckccckccc",
+        "kkkkkkkkccckccck",
+        "cbbbbbbbcckccckc",
+        "ckccckcccsccckcc",
+        "kccckccckccckccc",
+        "ccckcckkkkkkkkkk",
+        "cckccckbbbbbbbbb",
+        "ckccckccckccckcc",
+        "kccckccckccckccc"
+      ]
+    }
+  ]
+}

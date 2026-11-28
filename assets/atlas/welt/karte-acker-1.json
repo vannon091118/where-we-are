@@ -1,0 +1,34 @@
+{
+  "id": "karte-acker-1",
+  "display": "Karte: Acker, Furchen quer",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "aabaabaabaabaaba",
+        "abaabaabaabaabaa",
+        "baabaabaa3aabaab",
+        "abjbjbjbjbjbjbjb",
+        "abaabaabaabaabca",
+        "ba3baabaabaabaab",
+        "aabaabcabaabaaba",
+        "abjabjabjabjabja",
+        "baabaabaabaabaab",
+        "acbaabaabaaba3ba",
+        "abaabaabaabaabaa",
+        "bbjbabjaabjabbjb",
+        "aabaabaabaabaaba",
+        "abaab3abaabaabaa",
+        "baabaabaaba3baab",
+        "abjbjbjbjbjbjbjb"
+      ]
+    }
+  ]
+}

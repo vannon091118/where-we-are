@@ -1,0 +1,34 @@
+{
+  "id": "karte-steinrand",
+  "display": "Karte: Felskante",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "................",
+        "................",
+        "................",
+        "..hggggg........",
+        "..gggggg.hggggg.",
+        "..gggggg.gggggg.",
+        "g.fgffgf.ggggggg",
+        "..g..g..gffgffgf",
+        ".f..g..gf.g..g..",
+        "g..g.fg..g..g..g",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ]
+}

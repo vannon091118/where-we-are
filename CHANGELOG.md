@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## Gezeichneter Kartensatz und weiterer Zoom, 28.11.2026 (Zyklus 12)
+
+- Neuer Kartensatz `assets/atlas/welt/`: 26 gezeichnete 16 × 16-Kacheln — Gras, Acker, Wald, Hügel, Berge, Sand, Wasser mit Ufer und Sumpf, je in mehreren Fassungen, dazu sechs durchscheinende Kanten (Ufer, Wasser, Wald, Fels, Sand, Sumpf). Quelle: `scripts/karte_tiles.py`, gebaut von `scripts/build_world_atlas.py`. Die sechs flachen Farbkacheln sind gelöscht.
+- `preview/lib/world-terrain.js` legt das Gelände der Karte auf ein durchgehendes Raster, wählt Fassungen blockweise, zeichnet Kanten gedreht über die Nachbarkachel und backt die ganze Welt einmal in eine Fläche. Zoomen skaliert nur noch diese Fläche.
+- Kontrollfarben sind jetzt ein Band am Regionsrand und nur dort, wo der Besitzer wechselt; die Textur darunter bleibt sichtbar. Die Karte liegt auf einem Kartenblatt.
+- Region wächst von 64 × 40 auf 96 × 60 Felder (3072 × 1920 Weltpunkte), sieben Sichtstufen von 35 % bis 300 %. Die weiteste Stufe zeigt 2743 × 1543 Weltpunkte statt 1920 × 1080 — rund die doppelte Fläche — und die größte Nahsicht ist dreifach statt zweifach.
+- Skalierung: unter 100 % weich (kein Flimmern beim Schieben), ab 100 % ohne Filter (Kacheln bleiben Pixel). Kartenbeschriftung wird mit `1 / Sicht` gesetzt und bleibt auf jeder Stufe gleich groß.
+- Belege: `artifacts/karte-weit.png`, `artifacts/karte-mittel.png`, `artifacts/karte-nah.png`, `artifacts/region-weit.png`, `artifacts/region-nah.png`, `artifacts/karte-anspruch-vorher.png`, `artifacts/karte-anspruch-nachher.png`, `artifacts/karte-nach-neuladen.png`, `artifacts/karte-tiles.png`.
+- Doku: Bildsprache mit Geländetabelle, Kantenregeln und neuer Sichtstaffel; Asset-Pipeline um den Kartensatz ergänzt.
+
 ## Vorgespielte Welt und drei Mächte, 28.11.2026 (Zyklus 11)
 
 - Die Startlage wird nicht mehr gewürfelt, sondern wie bei Dwarf Fortress über 60 Jahre simuliert: `simcore/src/world_history.c` setzt drei Völker, lässt Bevölkerung wachsen, Städte gründen, Land nehmen, Krieg führen und Reiche zerfallen.

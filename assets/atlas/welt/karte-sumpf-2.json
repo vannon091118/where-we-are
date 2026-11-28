@@ -1,0 +1,34 @@
+{
+  "id": "karte-sumpf-2",
+  "display": "Karte: Sumpf, Wasserlöcher",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eddeddeddeddedde",
+        "dteddeddeddedded",
+        "deddeddetdeddedd",
+        "eddedddeeedde97e",
+        "ddeddeeeedded77d",
+        "deddeddeddeddedd",
+        "eddeddedd97dedde",
+        "ddeddedde77eddtd",
+        "dedd97deddeddedd",
+        "edde77eddeddedde",
+        "ddeeeeddeddedded",
+        "deeeddteddeddedd",
+        "eddeddeddedddeee",
+        "ddedded97ddeeeed",
+        "deddedd77detdedd",
+        "edteddeddeddedde"
+      ]
+    }
+  ]
+}

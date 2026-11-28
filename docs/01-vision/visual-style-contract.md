@@ -19,19 +19,23 @@ Gleiche Schlüssel, teils andere Farben: `7` ist im Atlas Moosgrün, bei den Fig
 
 ## Sicht
 
-Die Region ist 64 auf 40 Felder groß (2048 auf 1280 Weltpunkte). Die Leinwand ist 960 auf 540 Bildpunkte.
+Die Region ist 96 auf 60 Felder groß (3072 auf 1920 Weltpunkte). Die Leinwand ist 960 auf 540 Bildpunkte.
 
 | Stufe | Ausschnitt | Zweck |
 |---|---|---|
-| 50 % | 1920 × 1080 Weltpunkte | ganze Region, Planung, Bauflächen |
-| 75 % | 1280 × 720 | Übersicht über die Siedlung |
+| 35 % | 2743 × 1543 Weltpunkte | fast die ganze Region: Bauflächen auf einen Blick |
+| 50 % | 1920 × 1080 | Übersicht über Land und Wasser |
+| 75 % | 1280 × 720 | Siedlung und Umland |
 | 100 % | 960 × 540 | arbeiten und lesen (Vorgabe) |
 | 150 % | 640 × 360 | Gebäude und Wege prüfen |
-| 200 % | 480 × 270 | Figuren und Animationen |
+| 200 % | 480 × 270 | Figuren, Kacheln, Material |
+| 300 % | 320 × 180 | einzelne Kachel als Materialprobe |
 
 Gewechselt wird mit Mausrad, `+`/`−` oder den Knöpfen; `G` schaltet das Bauraster. Das Raster zeigt jede Zelle als Linie und belegte Zellen getönt, damit beim weiten Blick sichtbar bleibt, wo gebaut werden kann.
 
-Weiter als die Region zoomt die Ansicht nicht sinnvoll: dann steht die Region mittig, außen liegt offenes Land. Die Kamera folgt den Bürgern, hält aber Lager, Feuer und Staude im Bild, weil sie bedienbar sind.
+Skalierung: weiter als 100 % wird weich gezeichnet, damit beim Schieben nichts flimmert; ab 100 % wird ohne Filter vergrößert, damit Kacheln Pixel bleiben und die Schrift nicht verwaschen wird. Beschriftungen der Weltkarte werden mit `1 / Sicht` gesetzt und bleiben dadurch auf jeder Stufe gleich groß.
+
+Die Kamera folgt den Bürgern, hält aber Lager, Feuer und Staude im Bild, weil sie bedienbar sind. Bei 35 % steht die Region nicht mehr mittig gequetscht: der Ausschnitt ist größer als die halbe Region, außen liegt offenes Land.
 
 ## Bauweise
 
@@ -39,11 +43,34 @@ Gebäude sind Räume, keine Möbelhaufen: Boden, Wände, Eingang, Einrichtung. D
 
 ## Weltkarte
 
-Die Karte zeigt dieselbe Welt wie die Region, nur weiter heraus: eine Fläche je Region mit Geländekachel, eine farbige Linie je Macht, kleine Häuser für Siedlungen, Wimpel und Name mit Einwohnerzahl, Karawanen und Ereignisse darüber. Vorbild ist die Weltkarte der Steam-Fassung von Dwarf Fortress: Biome als Fläche, Grenzen als Linie, Städte als Symbol, Jahre und Mächte in einer schmalen Leiste statt in einem Menü.
+Die Karte zeigt dieselbe Welt wie die Region, nur weiter heraus. Vorbild ist die Weltkarte der Steam-Fassung von Dwarf Fortress: Biome als gezeichnete Fläche, Grenzen als Linie, Städte als Symbol, Jahre und Mächte in einer schmalen Leiste statt in einem Menü.
 
-- Farben: eigene Siedlung Orange, Krone Rot, Hafen Grün, Mark Violett, freies Land ohne Rahmen. Die Legende zählt die Regionen je Macht.
-- Kein Raster über die ganze Karte: jede Region setzt ihr Kachelmuster anders an, darüber weiche Flecken aus dem Seed.
+### Gelände
+
+Jede Region ist 12 × 9 Kacheln groß (384 × 288 Weltpunkte), die Kachel ist 16 × 16 Pixel und wird auf 32 Weltpunkte gezeichnet. Die Kacheln liegen auf einem Raster über die ganze Karte, damit sie an Regionsgrenzen ohne Versatz aneinanderliegen.
+
+| Gelände | Zeichnungen |
+|---|---|
+| Gras | `karte-gras-1..3` (gleiche Grundfarbe, andere Halme) |
+| Acker | `karte-acker-1..2` (Furchen längs und quer) |
+| Wald | `karte-wald-1..3` (Kronen, dichter Kern, Lichtung) |
+| Hügel | `karte-huegel-1..3` (Rücken mit Lichtkante und Schatten) |
+| Berge | `karte-berg-1..2` (Grate, Kammlinie, Schneeflecken) |
+| Sand | `karte-sand-1..2` (Dünen, feuchter Saum) |
+| Wasser | `karte-wasser-1..2`, `karte-wasser-ufer` (Tiefe, Wellen, Schaum) |
+| Sumpf | `karte-sumpf-1..2` (Wasserlöcher, Bulten, Röhricht) |
+| Kanten | `karte-ufersaum`, `karte-wassersaum`, `karte-waldrand`, `karte-steinrand`, `karte-sandrand`, `karte-sumpfrand` |
+
+Kanten sind durchscheinende Zeichnungen. Sie werden über die Nachbarkachel gelegt und für die vier Seiten gedreht: Land bekommt am Wasser Sand, Kies und Schaum, Wasser bekommt eine Schaumlinie, Wald und Fels greifen mit einzelnen Kronen und Geröll auf die Nachbarfläche über. So fügen sich Küsten und Regionsgrenzen ohne harte Kante zusammen.
+
+Gezeichnet wird in `scripts/karte_tiles.py`, gebaut von `scripts/build_world_atlas.py`. Die ganze Karte wird einmal in eine Fläche gebacken (`preview/lib/world-terrain.js`); beim Zoomen wird nur diese Fläche skaliert.
+
+### Lesbarkeit
+
+- Kontrollfarben liegen als Band am Rand der Region, aber nur dort, wo der Besitzer wechselt. Regionen derselben Macht teilen sich eine Kante ohne Linie; freies Land hat kein Band. Die Fläche darunter bleibt Textur, die Farbe ersetzt sie nicht.
+- Siedlungen sind kleine Häuser in der Kontrollfarbe, Wimpel und Name mit Einwohnerzahl stehen am unteren Rand der Region.
+- Die Karte liegt auf einem Kartenblatt, nicht im Nichts.
 - Die Vorgeschichte steht als Liste neben der Karte, höchstens fünf Zeilen, jüngste zuerst. Keine Chronik zum Aufklappen, keine Filter.
-- Die Sichtstufen gelten auch hier: 100 % zeigt alle zwölf Regionen, 200 % Details und Beschriftung.
+- Sichtstufen wie in der Region. 50 % zeigt alle zwölf Regionen, 100 % einzelne Regionen mit Beschriftung, 200 % Kacheln und Material.
 
 Rechnung und Regeln: `docs/03-world/world-history-and-factions.md`.

@@ -2,17 +2,11 @@
    Liest nur, was der Kern liefert (`game.state.world`). Gezeichnet wird auf
    derselben Leinwand wie die Region, mit derselben Sicht und Kamera. */
 import { game, el, TILE, VIEW } from "./state.js";
-import { hash } from "./pixel-kit.js";
+import { bakeMapTerrain, MAP_REGION_W as REGION_W, MAP_REGION_H as REGION_H } from "./world-terrain.js";
 
-/* Maße einer Region auf der Karte, in Weltpunkten. */
-export const REGION_W = 232;
-export const REGION_H = 184;
-const TILE_MAP = 32;   /* Kachel der Regionalzeichnung auf der Karte */
-
-const TERRAIN = ["karte-ebene", "karte-wald", "karte-huegel", "karte-berg", "karte-kueste", "karte-moor"];
+export { REGION_W, REGION_H };
 const TERRAIN_NAME = ["Ebene", "Wald", "Hügel", "Gebirge", "Küste", "Moor"];
 const CLIMATE_NAME = ["warm", "gemäßigt", "kalt"];
-const CLIMATE_TINT = ["rgba(206,132,64,0.10)", "rgba(0,0,0,0.0)", "rgba(120,176,206,0.16)"];
 /* Drei Mächte aus der Vorgeschichte, die eigene Siedlung und freies Land.
    Die Farben sind die einzige Legende, die die Karte braucht. */
 const CONTROL_COLOR = { 1: "#e8a33c", 2: "#c2453f", 3: "#7fc4a2", 4: "#a58bd0" };
@@ -104,57 +98,6 @@ export function centerOnHome() {
   frameMap();
 }
 
-function tintRect(ctx, x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
-}
-
-function drawRegionGround(ctx, region) {
-  const sprite = game.images.get(TERRAIN[region.terrain] || TERRAIN[0]);
-  const x0 = region.col * REGION_W;
-  const y0 = region.row * REGION_H;
-  if (!sprite) {
-    tintRect(ctx, x0, y0, REGION_W, REGION_H, "#3a4624");
-    return;
-  }
-  const canvas = sprite.frames[0].canvas;
-  const scale = TILE_MAP / sprite.width;
-  const step = sprite.width * scale;
-  /* Jede Region setzt das Muster anders an: sonst läuft ein Raster über die
-     ganze Karte und die Kacheln verraten sich. */
-  const ox = hash(region.id, 1, game.seed || 1) * step;
-  const oy = hash(region.id, 2, game.seed || 1) * step;
-  for (let y = y0 - oy; y < y0 + REGION_H; y += step) {
-    for (let x = x0 - ox; x < x0 + REGION_W; x += step) {
-      const left = Math.max(x, x0);
-      const top = Math.max(y, y0);
-      const right = Math.min(x + step, x0 + REGION_W);
-      const bottom = Math.min(y + step, y0 + REGION_H);
-      if (right <= left || bottom <= top) continue;
-      const sx = (left - x) / scale;
-      const sy = (top - y) / scale;
-      ctx.drawImage(canvas, sx, sy, (right - left) / scale, (bottom - top) / scale,
-        left, top, right - left, bottom - top);
-    }
-  }
-  /* Weiche Flecken: Klima und Boden sind nicht überall gleich. */
-  for (let blob = 0; blob < 5; blob++) {
-    const bx = x0 + 20 + hash(region.id, 10 + blob, game.seed || 1) * (REGION_W - 40);
-    const by = y0 + 20 + hash(region.id, 20 + blob, game.seed || 1) * (REGION_H - 40);
-    const radius = 28 + hash(region.id, 30 + blob, game.seed || 1) * 34;
-    const light = hash(region.id, 40 + blob, game.seed || 1) > 0.5;
-    const gradient = ctx.createRadialGradient(bx, by, 2, bx, by, radius);
-    gradient.addColorStop(0, light ? "rgba(232,220,180,0.10)" : "rgba(16,24,16,0.14)");
-    gradient.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(bx - radius, by - radius, radius * 2, radius * 2);
-  }
-  tintRect(ctx, x0, y0, REGION_W, REGION_H, CLIMATE_TINT[region.climate] || "rgba(0,0,0,0)");
-  if (CONTROL_COLOR[region.faction]) {
-    tintRect(ctx, x0, y0, REGION_W, REGION_H, "rgba(255,255,255,0.05)");
-  }
-}
-
 /* Siedlungen eines Volkes: je mehr, desto dichter steht der Weiler. */
 function drawSites(ctx, region) {
   if (!region.sites || region.faction === 0) return;
@@ -173,10 +116,16 @@ function drawSites(ctx, region) {
   }
 }
 
+/* Grenzen: dünne Linie zwischen allen Regionen, dicke Kontrollkante nur dort,
+   wo der Besitzer wechselt. So bleibt die Karte politisch lesbar, ohne dass
+   jede Region ein farbiger Rahmen wird. */
 function drawBorders(ctx) {
   const bounds = mapBounds();
-  ctx.lineWidth = 2 / VIEW.zoom;
-  ctx.strokeStyle = "rgba(12,18,14,0.85)";
+  const byPlace = new Map();
+  for (const region of regions()) byPlace.set(`${region.col}:${region.row}`, region);
+
+  ctx.lineWidth = 1.5 / VIEW.zoom;
+  ctx.strokeStyle = "rgba(12,18,14,0.75)";
   ctx.beginPath();
   for (let col = 0; col <= bounds.cols; col++) {
     ctx.moveTo(col * REGION_W, 0);
@@ -188,12 +137,26 @@ function drawBorders(ctx) {
   }
   ctx.stroke();
 
+  const band = 7;
   for (const region of regions()) {
     const color = CONTROL_COLOR[region.faction];
     if (!color) continue;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 4 / VIEW.zoom;
-    ctx.strokeRect(region.col * REGION_W + 3, region.row * REGION_H + 3, REGION_W - 6, REGION_H - 6);
+    const x0 = region.col * REGION_W;
+    const y0 = region.row * REGION_H;
+    const sides = [
+      ["n", x0, y0, REGION_W, band, 0, -1],
+      ["s", x0, y0 + REGION_H - band, REGION_W, band, 0, 1],
+      ["w", x0, y0, band, REGION_H, -1, 0],
+      ["e", x0 + REGION_W - band, y0, band, REGION_H, 1, 0],
+    ];
+    for (const [, bx, by, bw, bh, dx, dy] of sides) {
+      const other = byPlace.get(`${region.col + dx}:${region.row + dy}`);
+      if (other && other.faction === region.faction) continue;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.globalAlpha = 1;
+    }
   }
 }
 
@@ -297,11 +260,24 @@ function drawLabels(ctx) {
 
 export function drawWorldMap(ctx) {
   const bounds = mapBounds();
+  /* Die Karte liegt in Weltpunkten; die Kamera verschiebt sie wie die Region. */
+  ctx.save();
+  ctx.translate(-Math.round(game.camera.x), -Math.round(game.camera.y));
   ctx.fillStyle = "#0e1a20";
   ctx.fillRect(game.camera.x - 8, game.camera.y - 8, VIEW.w + 16, VIEW.h + 16);
 
-  for (const region of regions()) {
-    drawRegionGround(ctx, region);
+  /* Kartenblatt: die Welt liegt auf einem Bogen, nicht im Nichts. */
+  const margin = 26;
+  ctx.fillStyle = "#171d16";
+  ctx.fillRect(-margin, -margin, bounds.w + margin * 2, bounds.h + margin * 2);
+
+  /* Gezeichnetes Gelände: eine gebackene Fläche, beim Zoomen nur skaliert. */
+  const terrain = regions().length ? bakeMapTerrain(game.seed, regions()) : null;
+  if (terrain) {
+    ctx.imageSmoothingEnabled = VIEW.zoom < 1;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(terrain, 0, 0);
+    ctx.imageSmoothingEnabled = false;
   }
   drawBorders(ctx);
   for (const region of regions()) {
@@ -317,6 +293,7 @@ export function drawWorldMap(ctx) {
   ctx.strokeStyle = "rgba(240,224,190,0.25)";
   ctx.lineWidth = 2 / VIEW.zoom;
   ctx.strokeRect(0, 0, bounds.w, bounds.h);
+  ctx.restore();
 }
 
 /* Text neben der Karte: dieselbe Auskunft wie in der Auswahl. */

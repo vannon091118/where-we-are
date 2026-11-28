@@ -1,0 +1,34 @@
+{
+  "id": "karte-berg-1",
+  "display": "Karte: Berg, Grate",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "gfggsggfggfggfgg",
+        "fggfgsfggfggfggf",
+        "gghhhhhhhhhhhgfg",
+        "gfqqqqqqqqqsqfgg",
+        "fggffffffffffggf",
+        "ggfggfggfggfggfg",
+        "ghhhhhhhggfggfgg",
+        "fqqqqqqqgfggfggf",
+        "ggfffff7fggfggfg",
+        "gfggfggfggfggfgg",
+        "fggfghhhhhhhhhhf",
+        "ggfggqqqqqqqqqqg",
+        "gfggfgffffffffgg",
+        "fggfggfggfggfggf",
+        "ggfggfggfggfggfg",
+        "7fggfggfggfggfg7"
+      ]
+    }
+  ]
+}

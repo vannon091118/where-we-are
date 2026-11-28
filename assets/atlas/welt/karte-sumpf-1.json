@@ -1,0 +1,34 @@
+{
+  "id": "karte-sumpf-1",
+  "display": "Karte: Sumpf, Bulten",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eddeddeddeddedde",
+        "dteddeddeddedded",
+        "deddeddetdeddedd",
+        "eddeddeddeddedde",
+        "dddeeeddedde97ed",
+        "deeeeddedded77dd",
+        "edded97ddeddedde",
+        "ddedd77deddeddtd",
+        "deddeddeddeddedd",
+        "eddeddedddeeedde",
+        "ddeddeddeeeedded",
+        "deddedteddeddedd",
+        "edd97deddeddedde",
+        "dde77eddeddedded",
+        "deddeddeddetdedd",
+        "edteddeddeddedde"
+      ]
+    }
+  ]
+}
