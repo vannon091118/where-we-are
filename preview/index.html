@@ -66,6 +66,8 @@
     color:var(--ink); background:rgba(20,19,15,.86); border:1px solid var(--line); border-radius:8px;
     padding:5px 11px; pointer-events:none; }
   .hint[hidden] { display:none; }
+  /* Bauhinweis: eigener Platz, damit der Erntehinweis ihn nicht überschreibt. */
+  .hint.build { bottom:auto; top:10px; max-width:min(92%, 520px); text-align:center; }
   .over { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
     justify-content:center; gap:6px; text-align:center; background:rgba(12,11,9,.82); }
   .over[hidden] { display:none; }
@@ -169,6 +171,7 @@
   <main class="stage">
     <canvas id="world" width="960" height="540" aria-label="Die Region mit Siedlung, Staude, Feld, Wald und Feuerstelle"></canvas>
     <div class="hint" id="hint" hidden></div>
+    <div class="hint build" id="buildHint" role="status" hidden></div>
     <div class="over" id="over" hidden></div>
 
     <section class="panel" id="workPanel" hidden aria-label="Arbeit">

@@ -3,6 +3,7 @@
    Befehl `build` und zeigt, was der Kern antwortet. */
 import { game, el, TILE, VIEW } from "./state.js";
 import { placementProblem } from "./rooms.js";
+import { inspectRoom } from "./inspector.js";
 
 const REFUSAL = {
   [-1]: "Diese Platzierung passt nicht.",
@@ -26,6 +27,27 @@ function mark() {
   }
 }
 
+/* Plan des Kerns: ein Zeichen je Feld, dazu Maße und Preis. Eine Abfrage beim
+   Wählen und nach jedem Bau; dazwischen hält der Plan, was der Kern sagte. */
+async function loadPlan(rule) {
+  const build = game.build;
+  build.plan = null;
+  const response = await fetch("/api/plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ seed: game.seed, commands: game.commands, type: rule.numericId }),
+  });
+  const payload = await response.json();
+  if (build.type !== rule || payload.error) return;
+  build.plan = payload.plans;
+}
+
+function hintText(rule, problem) {
+  return problem
+    ? `${rule.display} · ${problem}`
+    : `${rule.display} · ${label(rule)} · Klick setzt den Raum`;
+}
+
 function choose(rule, say) {
   if (game.mode === "map") return;
   game.build.type = game.build.type === rule ? null : rule;
@@ -34,12 +56,13 @@ function choose(rule, say) {
   mark();
   if (!game.build.type) {
     say("Bauart abgelegt.", "good");
-    el("hint").hidden = true;
+    el("buildHint").hidden = true;
     return;
   }
   say(`${rule.display}: auf das Raster klicken, Esc legt die Bauart ab.`, "good");
-  el("hint").hidden = false;
-  el("hint").textContent = `${rule.display} · ${label(rule)} · Klick setzt den Raum`;
+  el("buildHint").hidden = false;
+  el("buildHint").textContent = hintText(rule, null);
+  loadPlan(rule).catch(() => { say("Der Bauplan des Kerns kam nicht an.", "warn"); });
 }
 
 function hoverAt(event) {
@@ -61,10 +84,10 @@ export async function placeBuild({ refresh, say }) {
   const hover = build.hover;
   if (!build.type || !hover || !game.state) return false;
   if (game.state.status !== "playing") return false;
-  const problem = placementProblem(game.world, game.state.rooms || [],
-    build.type.id, hover.col, hover.row, build.span);
+  const problem = placementProblem(build, game.world, hover.col, hover.row);
   if (problem) {
     say(problem, "warn");
+    el("buildHint").textContent = hintText(build.type, problem);
     return false;
   }
   while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
@@ -79,8 +102,12 @@ export async function placeBuild({ refresh, say }) {
     say(REFUSAL[answer && answer.status] || "Der Bau wurde abgelehnt.", "bad");
     return false;
   }
+  /* Der Snapshot führt den Raum: der Inspektor zeigt ihn sofort. */
+  const built = (game.state.rooms || []).find((room) => room.col === hover.col && room.row === hover.row);
   say(`${build.type.display} steht. ${label(build.type)} verbaut.`, "good");
-  el("hint").textContent = `${build.type.display} · ${label(build.type)} · Klick setzt den Raum`;
+  el("buildHint").textContent = hintText(build.type, null);
+  if (built) inspectRoom(built.id);
+  await loadPlan(build.type).catch(() => {});
   return true;
 }
 
@@ -102,7 +129,13 @@ export function mountBuild({ refresh, say }) {
   const canvas = el("world");
   canvas.addEventListener("pointermove", (event) => {
     if (game.mode !== "region" || !game.build.type) return;
-    game.build.hover = hoverAt(event);
+    const hover = hoverAt(event);
+    const previous = game.build.hover;
+    game.build.hover = hover;
+    /* Nur bei neuem Feld neu texten, nicht bei jedem Pixel. */
+    if (previous && previous.col === hover.col && previous.row === hover.row) return;
+    const problem = placementProblem(game.build, game.world, hover.col, hover.row);
+    el("buildHint").textContent = hintText(game.build.type, problem);
   });
   canvas.addEventListener("pointerleave", () => { game.build.hover = null; });
 
@@ -111,8 +144,9 @@ export function mountBuild({ refresh, say }) {
       game.build.type = null;
       game.build.span = null;
       game.build.hover = null;
+      game.build.plan = null;
       mark();
-      el("hint").hidden = true;
+      el("buildHint").hidden = true;
       say("Bauart abgelegt.", "good");
     }
   });
@@ -126,6 +160,8 @@ export function setBuildVisible(mode) {
   const bar = el("bauBar");
   const open = mode !== "map" && !!game.buildOpen;
   if (bar) bar.hidden = !open;
+  /* Ohne Bauliste kein Platzierungshinweis: er gehört zur Auswahl. */
+  if (!open && !game.build.type) { const hint = el("buildHint"); if (hint) hint.hidden = true; }
   const knob = el("bau");
   if (knob) knob.setAttribute("aria-pressed", String(open));
 }

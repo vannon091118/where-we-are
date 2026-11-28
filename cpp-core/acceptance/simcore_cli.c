@@ -191,6 +191,22 @@ int main(void) {
                 SIMCORE_CMD_FIRE, from, target, speed, 0
             };
             emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "rooms") == 0) {
+            emit_rooms();
+        } else if (strcmp(name, "plan") == 0) {
+            long long type = 0, col = 0, row = 0;
+            sscanf(line, "%23s %lld %lld %lld", name, &type, &col, &row);
+            int32_t branch = 0;
+            int32_t stone = 0;
+            simcore_result_t status = simcore_plan_room(world, (int32_t)type,
+                                                        (int32_t)col, (int32_t)row,
+                                                        &branch, &stone);
+            emit_plan((int32_t)type, (int32_t)col, (int32_t)row, (int32_t)status,
+                      branch, stone);
+        } else if (strcmp(name, "plans") == 0) {
+            long long type = 0;
+            sscanf(line, "%23s %lld", name, &type);
+            emit_plans(world, (int32_t)type);
         } else if (strcmp(name, "hash") == 0) {
             emit_hash(world);
         } else if (strcmp(name, "state") == 0) {

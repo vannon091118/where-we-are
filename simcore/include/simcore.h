@@ -83,7 +83,7 @@ typedef enum {
 } simcore_command_t;
 
 /* Raumarten der Siedlung. Maße und Kosten setzt der Kern durch; die Anzeige
-   liest dieselben Zahlen aus content/rooms.json. */
+   liest sie über die Read-Views, nicht aus einer eigenen Tabelle. */
 typedef enum {
     SIMCORE_ROOM_HOUSE = 0,
     SIMCORE_ROOM_FIELD = 1,
@@ -318,6 +318,21 @@ typedef struct {
     int32_t height;
 } simcore_room_view_t;
 
+/* Maße und Kosten je Raumtyp. Die Preise stehen im Kern, nicht in der Anzeige. */
+typedef struct {
+    int32_t type;
+    int32_t width;
+    int32_t height;
+    int32_t cost_branch;
+    int32_t cost_stone;
+} simcore_room_type_view_t;
+
+simcore_result_t simcore_get_room_type(int32_t type, simcore_room_type_view_t *out_view);
+/* Trockenlauf derselben Regel, die das Bauen durchsetzt: ändert nichts,
+   liefert nur den Grund und die Kosten. Die Anzeige ratet damit nicht. */
+simcore_result_t simcore_plan_room(const simcore_world_t *world, int32_t type,
+                                   int32_t col, int32_t row,
+                                   int32_t *out_branch, int32_t *out_stone);
 simcore_result_t simcore_build_room(simcore_world_t *world, uint32_t room_id,
                                     int32_t type, int32_t col, int32_t row);
 simcore_result_t simcore_get_room_count(const simcore_world_t *world, uint32_t *out_count);

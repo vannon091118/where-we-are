@@ -18,7 +18,7 @@ from atlas import load_atlas
 from recipes import build_recipes
 from seed import seed_script
 from server_config import (
-    SITES, RESOURCES, SITE_RULES, ROOM_RULES, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, DAYS, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
+    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, DAYS, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
 )
 from checks import edge_cases
 
@@ -70,6 +70,29 @@ def run_script(lines: list[str]) -> tuple[list[dict], str | None]:
         except json.JSONDecodeError:
             return [], f"CLI-Antwort nicht lesbar: {line[:120]}"
     return answers, None
+
+
+def core_rooms() -> list[dict]:
+    """Maße und Preise der Räume kommen aus dem Kern, nicht aus content/.
+    content/rooms.json liefert nur Kennung und Anzeigename."""
+    # Der Kern braucht eine Welt, bevor er antwortet; die Maße hängen nicht am Seed.
+    answers, problem = run_script(seed_script(DEFAULT_SEED) + ["rooms"])
+    if problem or not answers or "rooms" not in answers[-1]:
+        # Lieber keine Bauliste als erfundene Preise.
+        print(f"Raeume aus dem Kern fehlen: {problem or 'keine Antwort'}", file=sys.stderr)
+        return []
+    names = {rule["numericId"]: rule for rule in ROOM_DEFS}
+    rooms = []
+    for entry in answers[-1]["rooms"]:
+        rule = names.get(entry["type"], {})
+        rooms.append({
+            "id": rule.get("id", f"raum-{entry['type']}"),
+            "numericId": entry["type"],
+            "display": rule.get("display", f"Raum {entry['type']}"),
+            "span": [entry["width"], entry["height"]],
+            "placementCost": {"branch": entry["branch"], "stone": entry["stone"]},
+        })
+    return rooms
 
 
 def replay(seed: int, commands: list[str]) -> dict:
@@ -247,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
                 "foodId": FOOD_RESOURCE,
                 "display": RESOURCE_DISPLAY,
                 "needs": NEEDS,
-                "rooms": ROOM_RULES,
+                "rooms": core_rooms(),
                 "branchId": RESOURCE_IDS["branch"],
                 "stoneId": RESOURCE_IDS["stone"],
                 "workSites": WORK_SITES,
@@ -281,6 +304,27 @@ class Handler(BaseHTTPRequestHandler):
                 store_type=SITE_IDS["store_tent"],
                 tree_type=SITE_IDS["tree"],
             )})
+            return
+        if self.path == "/api/plan":
+            commands = payload.get("commands", [])
+            if not isinstance(commands, list) or not all(
+                isinstance(item, str) and COMMAND_RE.match(item) for item in commands
+            ):
+                self.send_json(400, {"error": "Diese Handlung kennt das Spiel nicht."})
+                return
+            kind = payload.get("type")
+            if not isinstance(kind, int) or isinstance(kind, bool):
+                self.send_json(400, {"error": "Der Raumtyp fehlt."})
+                return
+            answers, problem = run_script(seed_script(seed) + commands + [f"plans {kind}"])
+            if problem:
+                self.send_json(502, {"error": problem})
+                return
+            plan = answers[-1].get("plans") if answers else None
+            if not plan:
+                self.send_json(400, {"error": "Der Kern liefert keinen Bauplan."})
+                return
+            self.send_json(200, {"plans": plan})
             return
         if self.path == "/api/game":
             commands = payload.get("commands", [])
