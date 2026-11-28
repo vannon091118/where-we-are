@@ -32,6 +32,7 @@
       "slot": "smith",
       "band": "CRAFT",
       "smithing": 25,
+      "building": 10,
       "strength": 55000,
       "intellect": 48000
     },
