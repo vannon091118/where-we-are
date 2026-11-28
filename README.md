@@ -37,9 +37,16 @@ Gate 0 beweist Fenster, Grafik und Kern-Link. M1 zeigt den ersten Spielstand aus
 - M3.3 ist Arbeit/Bauen: Die Werkzeugleiste setzt Person 1 an eine Arbeitssite und baut den ausgewiesenen Weg; alle Zahlen kommen aus dem Kern.
 - M3.4 ist Bedürfnisse/Wissen: S5 belegt Hunger → Essen → Ruhen (fünf Mahlzeiten, `fed = 4.375`, Lager 37.625); S6 belegt die physische Kette Holz/Stein/Eisen bis zum Barren und die Freischaltung des Verzimmerten Schachts. Beide Läufe sind headless über `simcore_cli` belegt, nicht als Raylib-Bilder. Kamera, Karte, Typauswahl für Räume und Touch folgen in M3.5 ff.
 
+## Abhängigkeiten
+
+- **Python >= 3.12**, ausschließlich Standardbibliothek. `python -m pip install -r requirements.txt` ist der installierbare Einstieg und zieht keine Fremdpakete nach.
+- **Windows-Toolchain:** `tools/w64devkit` liegt lokal und ist nicht versioniert; vor dem Bauen `export PATH="$PWD/tools/w64devkit/bin:$PATH"`.
+- **Raylib 5.5:** wird über `python scripts/fetch_raylib.py` aus dem gepinnten Tarball nach `build/vendor/` geladen und vor dem Entpacken per SHA-256 geprüft.
+
 ## Bauen und prüfen
 
 ```bash
+python -m pip install -r requirements.txt
 python scripts/fetch_raylib.py
 make -C cpp-core all
 make -C host

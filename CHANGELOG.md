@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## Worktree-Setup: lokale Artefakte und Abhängigkeiten, 28.11.2026
+
+- **Lokale Ablagen ignoriert:** `.claude/`, `.cloud-attachments/`, `.freebuff/`, `.temp/`, `.xyz/` und `*.xyz` stehen jetzt in `.gitignore`. Worktrees, Tool-Zustand und temporäre Ablagen bleiben damit aus dem Basis-Repository.
+- **Requirements:** `requirements.txt` dokumentiert, dass die Python-Werkzeuge nur die Standardbibliothek ab Python 3.12 nutzen; `python -m pip install -r requirements.txt` ist der direkte Worktree-Einstieg. Die echten C-Abhängigkeiten bleiben der lokale w64devkit und das gepinnte Raylib, das `scripts/fetch_raylib.py` nach `build/vendor/` zieht.
+- **README:** eigener Abschnitt „Abhängigkeiten“ mit Python-Version, Toolchain und Raylib-Weg.
+
 ## M3.4: Bedürfnisse und physische Ressourcenkette, 28.11.2026
 
 - **S5 Bedürfnisse:** `provisions.fed` liest `citizens_fed_milli` als echte Mahlzeitbuchung; der Kern führt weiterhin `TO_FOOD → EATING → Arbeit/Ruhe`. S5 belegt nach 100 Ticks fünf Mahlzeiten (4.375 Milli), Lager 42.000 → 37.625, Ruhe bei Person 5, Hash `04911823…`; Start `221ebda2…`.
