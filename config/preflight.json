@@ -25,6 +25,7 @@
     ],
     "exclude_directories": [
       ".git",
+      ".claude",
       "target",
       "dist",
       "out",

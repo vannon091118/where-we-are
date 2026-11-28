@@ -1,0 +1,23 @@
+{
+  "sequence": "M1.2",
+  "seed": 20261128,
+  "ticks": 144,
+  "startTick": 0,
+  "endTick": 144,
+  "startDay": 0,
+  "endDay": 1,
+  "citizens": 5,
+  "siteCount": 9,
+  "foodStart": 42000,
+  "foodEnd": 87625,
+  "branchStart": 60,
+  "branchEnd": 6060,
+  "gameOver": 0,
+  "startHash": "528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67",
+  "endHash": "19fdcd869ce048993a66972898168e8345dadd58cf6a5d41ed1f85e03e2010a6",
+  "sequenceFile": "host/m1_commands.txt",
+  "screenshotStart": "docs/09-planning/bilder/raylib-m1-start.png",
+  "screenshotEnd": "docs/09-planning/bilder/raylib-m1-end.png",
+  "window": "1280x720",
+  "ui": "fixed panels; labels ASCII; no overlap"
+}

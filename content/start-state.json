@@ -66,5 +66,14 @@
     "tinker_mechanism"
   ],
   "knownDiscoveryIds": [],
-  "siteInstancesFile": "/content/site-instances.json"
+  "siteInstancesFile": "/content/site-instances.json",
+  "startDistribution": {
+    "hungerBase": 120,
+    "hungerStep": 37,
+    "hungerModulo": 560,
+    "restBase": 900,
+    "restStep": 29,
+    "restModulo": 620,
+    "lastRest": 250
+  }
 }

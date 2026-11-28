@@ -2,7 +2,7 @@
 
    Dieselben Zahlen wie content/; der Kern führt sie aus. Keine Zufallszahl,
    damit Hash und Replay über Läufe gleich bleiben."""
-from server_config import SITES, SITE_RULES, RECIPES, DISCOVERIES, RESOURCE_IDS, NEEDS, TICKS_PER_DAY, FOOD_PER_DAY, FOOD_RESOURCE, SITE_IDS
+from server_config import SITES, SITE_RULES, RECIPES, DISCOVERIES, RESOURCE_IDS, NEEDS, TICKS_PER_DAY, FOOD_PER_DAY, FOOD_RESOURCE, SITE_IDS, START
 
 
 def seed_script(seed: int) -> list[str]:
@@ -50,9 +50,11 @@ def seed_script(seed: int) -> list[str]:
     # Zustand, damit Hash und Replay über Läufe gleich bleiben. Die letzte Person
     # startet müde, damit Ruhe im Bild zu sehen ist.
     count = int(NEEDS["modeledCitizens"])
+    dist = START["startDistribution"]
     for index in range(count):
-        hunger = 120 + (index * 37) % 560
-        rest = 250 if index == count - 1 else 900 - (index * 29) % 620
+        hunger = dist["hungerBase"] + (index * dist["hungerStep"]) % dist["hungerModulo"]
+        rest = dist["lastRest"] if index == count - 1 else \
+            dist["restBase"] - (index * dist["restStep"]) % dist["restModulo"]
         lines.append(f"citizen {index + 1} {hunger} {rest}")
     return lines
 

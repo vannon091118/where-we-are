@@ -2,7 +2,7 @@
 
 ## Ziel und Status
 
-Desktop ist der erste belegte Host. **D-71** legt Raylib 5.5 als Desktop-Host fest: Der C11-Kern wird direkt über sein C-ABI gelinkt, der Host besitzt Fenster, Eingabe, UI und Darstellung. Gate 0 ist für den Desktop mit Fenster, PNG und `run.json` belegt.
+Desktop ist der erste belegte Host. **D-71** legt Raylib 5.5 als Desktop-Host fest: Der C11-Kern wird direkt über sein C-ABI gelinkt, der Host besitzt Fenster, Eingabe, UI und Darstellung. Gate 0 ist mit Fenster, PNG und `run.json` belegt; M1 mit der 144-Tick-Sequenz und identischem Host-/CLI-Hash.
 
 Android und Browser sind spätere, eigene Gates. Sie sind weder gebaut noch abgenommen. Defold bleibt als Zwischenstand liegen; D-34 und D-49 sind ersetzt.
 
@@ -53,6 +53,6 @@ New Life, Spielen, Speichern, Laden und Replay funktionieren ohne Konto oder Net
 
 ## Abnahme
 
-Desktop-Gate 0: Build aus dem Pin, Fenster, PNG, `run.json`, Kern 304/0, Sichtprüfung. Das ist belegt.
+Desktop-Gate 0: Build aus dem Pin, Fenster, PNG, `run.json`, Kern 304/0, Sichtprüfung. M1: Content-Generator, 144 Ticks über das C-ABI, Start-/End-PNG, Host-/CLI-Hash gleich. Beides ist belegt.
 
 Android/Browser: eigener Build, echtes Gerät bzw. echter Browser, identisches Replay, Save-Roundtrip und Touch-/Maus-Test. Dafür gibt es heute keinen Beleg. Performance- und Speicherprofile werden pro Ziel protokolliert; 100.000 Einwohner bleiben ein Entwurfsziel.
