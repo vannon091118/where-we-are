@@ -256,6 +256,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     world->eat_threshold = eat_threshold;
     world->rest_threshold = rest_threshold;
     world->citizens_fed_milli = citizens_fed_milli;
+    world_cache_need_steps(world);
     memcpy(world->sites, sites, (size_t)site_count * sizeof(simcore_site_t));
     world->room_count = room_count;
     memset(world->rooms, 0, sizeof(world->rooms));

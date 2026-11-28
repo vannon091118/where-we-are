@@ -11,12 +11,14 @@ TEST := $(BUILD_DIR)/test_simcore
 TEST_SRC := $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
 	$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \
 	$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \
-	$(TEST_DIR)/test_store.c
+	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c
 LIB := $(BUILD_DIR)/libsimcore.so
 CLI := $(BUILD_DIR)/simcore_cli
 CLI_SRC := acceptance/simcore_cli.c
-.PHONY: all clean test run
-all: $(TEST) $(LIB) $(CLI)
+BENCH := $(BUILD_DIR)/bench_tick
+BENCH_SRC := bench/bench_tick.c
+.PHONY: all clean test run bench
+all: $(TEST) $(LIB) $(CLI) $(BENCH)
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
@@ -29,6 +31,11 @@ $(LIB): $(OBJS) | $(BUILD_DIR)
 	$(CC) -shared $(OBJS) -o $@
 $(CLI): $(CLI_SRC) $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CLI_SRC) $(OBJS) -o $@ $(LDFLAGS)
+# Benchmark nutzt den Weltaufbau der Tests, damit Messung und Prüfung dieselbe Last haben.
+$(BENCH): $(BENCH_SRC) $(TEST_DIR)/saturated_world.h $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -I $(TEST_DIR) $(BENCH_SRC) $(OBJS) -o $@ $(LDFLAGS)
+bench: $(BENCH)
+	@./$(BENCH)
 test: $(TEST)
 	@./$(TEST)
 run: test

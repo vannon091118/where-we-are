@@ -19,7 +19,7 @@ Beides ist ganzzahlig und gehört zum kanonischen Zustand: Hungertage und Ertrag
 
 ## Bedürfnisse
 
-Jeder Bürger trägt Hunger und Erholung als Zustand von 0 bis 1000. Beide wachsen je Tick aus `content/kernel.json` (`citizenNeeds`). Die Handlung folgt aus dem Zustand, nicht aus einem Skript:
+Jeder Bürger trägt Hunger und Erholung als Zustand von 0 bis 1000. Beide wachsen je Tick aus `content/kernel.json` (`citizenNeeds`). Gerechnet wird mit Quotient und Rest aus der Konfiguration (`world_cache_need_steps`), nicht mit einer Schleife je Bürger und Tick: derselbe Zuwachs, ein Bruchteil der Arbeit. Die beiden Werte sind abgeleitet, stehen weder im Save noch im Hash. Die Handlung folgt aus dem Zustand, nicht aus einem Skript:
 
 - Ab `eatAtHunger` geht der Bürger zur Feuerstelle, isst und kehrt zur Arbeit zurück.
 - Unter `restAtRest` ruht er an der Feuerstelle, bis sich die Erholung erholt hat.

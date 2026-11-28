@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## Gemessene Ticklast und ein behobener Break Point, 28.11.2026 (Zyklus 19)
+
+- Neues Werkzeug `cpp-core/bench/bench_tick.c` (Ziel `make -C cpp-core bench`): baut die gesättigte Welt (192 Bürger, 32 Stätten, Seed 2026) aus `cpp-core/tests/saturated_world.h`, tickt 20000 Schritte je Runde und misst die Wanduhrzeit außerhalb der Simulation. Jede Runde startet frisch; der Hash wird mitgedruckt.
+- Messung zerlegt statt geraten: 32 Stätten gegen ein Lager liegen in beiden Ständen im Rauschen, Arbeit an Stätten kostet wenige Prozent. Der heiße Pfad war der Bedürfniszuwachs je Bürger: eine `while`-Schleife mit rund sieben (Hunger) und drei (Erholung) Durchläufen je Bürger und Tick.
+- Behoben: `world_cache_need_steps` (jetzt `simcore/src/world_needs.c`) zerlegt die Rate einmal bei `init` und `load` in Quotient und Rest; der Tick addiert nur noch und vergleicht. Median aus je zwölf Runden gegen den Kern von `ba13ae7`, abwechselnd gemessen: **2496 → 1296 ns/Tick** (−48 %, Faktor 1,93) bei 192 Bürgern und 32 Stätten mit Arbeit, 2656 → 1280 ns/Tick ohne Arbeitsplatz, 2244 → 1272 ns/Tick mit nur einem Lager. Die Felder sind abgeleitet und stehen weder im Save noch im Hash.
+- Regressionsschutz `cpp-core/tests/test_perf.c`: Zuwachs gegen die alte Schleife für fünf Raten/Tageslängen, feste Hashes der gesättigten Welt nach 20000 Ticks vor und nach dem Umbau, und ein geladener Stand tickt im gleichen Takt. Gesamtstand 168/0.
+- Nicht angefasst: `find_site`/`find_citizen` bleiben linear, weil die Messung dort keinen Beitrag zeigt. Kein neues Gameplay, kein Umbau der Engine-Brücke.
+- Doku: `docs/05-simulation/scaling-and-scheduling.md` mit Protokoll, Bedingungen, Vorher/Nachher-Tabelle und der Einschränkung, dass die Messung nicht auf der Referenzmaschine lief.
+
+
 ## Ein Lager je Siedlung, 28.11.2026 (Zyklus 18)
 
 - Das Vorratszelt war bisher implizit „das erste gefundene": Mahlzeit, Arbeitsertrag und Rezept buchten dorthin, ein zweites Lager stand ohne Wirkung daneben. Jetzt sagt der Kern die Regel: `create_site` weist ein zweites `STORE_TENT` mit `SIMCORE_ERR_STORE_EXISTS` (`-23`) ab, ohne den Weltzustand anzufassen und ohne die Kennung zu verbrauchen.

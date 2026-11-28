@@ -114,6 +114,13 @@ struct simcore_world {
        gegen die Tagesration der Siedlung, sonst wäre der Tag doppelt gebucht. */
     int64_t       citizens_fed_milli;
     int64_t       citizen_ration_milli;
+    /* Abgeleitet aus Rate und Tageslänge: Zuwachs je Tick als Quotient und
+       Rest. Der Tickpfad addiert damit statt zu schleifen. Nicht gespeichert
+       und nicht gehasht — beides folgt aus den Zahlen darüber. */
+    uint32_t      hunger_steps;
+    uint32_t      hunger_remainder;
+    uint32_t      rest_steps;
+    uint32_t      rest_remainder;
     int32_t       hunger_per_day;
     int32_t       rest_per_day;
     int32_t       eat_threshold;
@@ -157,6 +164,8 @@ size_t serialized_size(uint32_t site_count, uint32_t citizen_count, uint32_t roo
 size_t serialized_size_version(uint32_t version, uint32_t site_count,
                                uint32_t citizen_count, uint32_t room_count);
 void world_clear_rooms(simcore_world_t *world);
+/* Quotient und Rest der Bedürfnisraten cachen; nach init und load aufrufen. */
+void world_cache_need_steps(simcore_world_t *world);
 void world_rebuild_occupancy(simcore_world_t *world);
 size_t serialize_world(const simcore_world_t *world, uint8_t *out);
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]);

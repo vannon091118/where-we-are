@@ -41,6 +41,8 @@ Die Stack-Entscheidung ist mit **D-34 entschieden**: Defold für Android und Bro
 
 `scripts/preflight.ps1` delegiert an `scripts/preflight.py`. Zweimal hintereinander auf sauberem Baum ist das Minimum. Der zweite Lauf darf sich nicht selbst als Baustelle melden.
 
+Kernprüfungen und Messung: `make -C cpp-core` baut `build/test_simcore` und `build/bench_tick`; `./cpp-core/build/test_simcore` prüft, `./cpp-core/build/bench_tick 20000 3` misst die gesättigte Welt (192 Bürger, 32 Stätten). Zahlen und Bedingungen stehen in [Skalierung](docs/05-simulation/scaling-and-scheduling.md).
+
 ## Was noch nicht existiert
 
 Es gibt keinen bestätigten Engine-Build, keine Bevölkerungs- oder Produktionssimulation, keine SaveStore-Adapter und keine Plattform-Launcher. Die Zehn-Tage-Scheibe des Kerns läuft im Browser über `preview/server.py`; das ist eine Spielscheibe über dem C-Kern, kein Engine-Build. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. **Gate 0 muss zuerst bestanden werden, bevor Simulationsfeatures ausgebaut werden.** Der nächste Schritt ist der erfolgreiche Defold-Build auf Android und HTML5 mit dem engine-unabhängigen C11-Kern.
