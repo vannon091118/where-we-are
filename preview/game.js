@@ -12,7 +12,7 @@ import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
 import { roomSignature } from "./lib/rooms.js";
 import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
 import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
-import { mountPeace, updatePeaceButton } from "./lib/peace-ui.js";
+import { mountPeace, updateThreatButtons } from "./lib/peace-ui.js";
 import { claimHint } from "./lib/claim-ui.js";
 import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
 import { mountMigration, renderMigration, setMigrationVisible } from "./lib/migration-ui.js";
@@ -36,8 +36,10 @@ function loadCommands() {
     if (!raw) return [];
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
+    /* Dieselbe Liste wie der Server: ein Anschluss muss das Neuladen überleben,
+       sonst stünde nach dem Fortsetzen wieder ein Zug auf der Karte. */
     return list.filter((item) => typeof item === "string"
-      && /^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|fire|migrate)\s+[-0-9\s]+$/.test(item));
+      && /^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$/.test(item));
   } catch (error) {
     return [];
   }
@@ -96,7 +98,7 @@ function applyState(state, announce) {
   syncActors(state);
   /* Der Anschluss-Knopf hängt an Zug und Lager, nicht am Modus: er soll auch
      erscheinen, während die Siedlung ihren Tag läuft. */
-  updatePeaceButton();
+  updateThreatButtons();
   if (game.mode === "map") {
     const selected = game.selectedRegion
       ? regions().find((entry) => entry.id === game.selectedRegion.id) || null

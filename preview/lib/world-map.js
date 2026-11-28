@@ -284,12 +284,15 @@ function drawThreat(ctx) {
   const state = Number(threat.state) || 0;
   const a = centerOf(here);
   const home = list.find((entry) => entry.id === threat.target);
+  const zoom = VIEW.zoom || 1;
   if (state === 1 && home) {
+    /* Der Weg nur, solange der Zug geht: er ist die Aussage von „marschiert“.
+       Breite und Takt in Bildpunkten, damit die Linie bei 450 % nicht ausdünnt. */
     const b = centerOf(home);
     ctx.save();
-    ctx.strokeStyle = "rgba(224,132,79,0.55)";
-    ctx.lineWidth = 3 / VIEW.zoom;
-    ctx.setLineDash([10 / VIEW.zoom, 8 / VIEW.zoom]);
+    ctx.strokeStyle = "rgba(224,132,79,0.75)";
+    ctx.lineWidth = 4 / zoom;
+    ctx.setLineDash([12 / zoom, 9 / zoom]);
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
@@ -297,30 +300,37 @@ function drawThreat(ctx) {
     ctx.restore();
   }
   /* Größe in Bildpunkten, nicht in Weltpunkten: der Token soll beim nächsten
-     Zoom größer werden, nicht zur Briefmarke schrumpfen. Die Zahl steht im
-     Kreis — sie ist die Aussage des Tokens, das Banner nur der Rand. */
-  const zoom = VIEW.zoom || 1;
+     Zoom größer werden, nicht zur Briefmarke schrumpfen. Jeder Zustand hat
+     seine eigene Zeichenkombination — Ring, Linienstil und Glyphe —, damit er
+     auch ohne Farbe vom Nachbarn zu unterscheiden ist. */
   const radius = 30 / zoom;
   const color = THREAT_COLOR[state] || THREAT_COLOR[0];
   ctx.save();
   ctx.beginPath();
   ctx.arc(a.x, a.y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(14,18,15,0.85)";
+  ctx.fillStyle = "rgba(10,12,10,0.9)";
   ctx.fill();
-  ctx.lineWidth = 4 / zoom;
+  ctx.lineWidth = (state === 2 ? 6 : 4) / zoom;
   ctx.strokeStyle = color;
+  ctx.setLineDash(state === 0 ? [3 / zoom, 5 / zoom] : []);
   ctx.stroke();
+  ctx.setLineDash([]);
   ctx.beginPath();
   ctx.arc(a.x, a.y, radius + 7 / zoom, 0, Math.PI * 2);
   ctx.lineWidth = 2 / zoom;
   ctx.strokeStyle = "rgba(240,224,190,0.45)";
   ctx.stroke();
-  const label = state === 4 || state === 3 ? "✓" : String(threat.strength);
-  ctx.fillStyle = "#efe9dd";
-  ctx.font = `bold ${Math.round(20 / zoom)}px system-ui, sans-serif`;
+  /* Die Glyphe ist die Aussage des Tokens: was der Zug fordert, wie viele
+     starben, dass er abgewehrt wurde oder was der Frieden gekostet hat. */
+  const GLYPH = {
+    0: String(threat.strength), 1: String(threat.strength), 2: "✖", 3: "✓",
+    4: String(threat.paid),
+  };
+  ctx.fillStyle = "#f6f0e2";
+  ctx.font = `bold ${Math.round(21 / zoom)}px system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, a.x, a.y);
+  ctx.fillText(GLYPH[state] || "?", a.x, a.y);
   ctx.restore();
 }
 

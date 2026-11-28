@@ -9,7 +9,7 @@ das Weltmodell in [`docs/03-world/world-model.md`](../03-world/world-model.md).
 |---|---|---|
 | 1 — Siedlung überlebt | Bürger zugewiesen, Hunger frisst Lager, Tod ist permanent | **fertig** (Zyklus 32): `world_kill_citizens`, dieselbe Bilanz wie der Hunger |
 | 2 — Weltkarte bekommt einen Akteur | Fremd-Fraktion als Kern-Datenpunkt, Zug ab Tag 3, Ankunft tötet Y, Wachen halten ab | **fertig** (Zyklus 32): `simcore_get_threat`, `SET_WATCH`, Belegbild `batch10-1-ueberfall.png` |
-| 3 — Diplomatie als Alternative | Anschluss per Befehl, Tribut aus dem Lager, kein Toter, ein Aufschub | **fertig** (Zyklus 33): `MAKE_PEACE`, `simcore_make_peace`, Belege `batch11-1-*` |
+| 3 — Diplomatie als Alternative | Anschluss per Befehl, Tribut aus dem Lager, kein Toter, ein Aufschub | **fertig** (Zyklus 33); alle fünf Zustände belegt in Zyklus 34 (`batch12-1` … `batch12-5`) |
 | 4 — Territorial-Ressourcen | jede Region liefert täglich eine Ressource, die der Heimat fehlt | offen |
 | 5 — Kampfmechanik | Schlachtfeld als temporärer Zustand, Schützen gegen Einheiten in Echtzeit | offen; ersetzt die Zahl am Ankunftstag |
 | 6 — Zeitalter | Rezeptbaum Stein → Eisen → Stahl → Elektronik → autonom | offen; nur mehr Content im bestehenden Rezeptsystem |
@@ -29,17 +29,32 @@ das Weltmodell in [`docs/03-world/world-model.md`](../03-world/world-model.md).
   teurer.
 - **Save:** Wehr- und Friedensblock, Version 12, 20 Byte (`archers`, `peace_wave`,
   `tribute`, Kennung `RAID`). Der Block fehlt ohne Buchung.
-- **Sicht:** der Token zeichnet einen gefüllten Kreis mit der Zahl Y (bzw. ✓) und
-  bleibt in Bildpunkten konstant groß; die oberste Zoomstufe ist 450 %.
+- **Sicht:** der Token zeichnet einen gefüllten Kreis mit einer Glyphe und bleibt
+  in Bildpunkten konstant groß (60 px Durchmesser); die oberste Zoomstufe ist
+  450 %.
+- **Bedienung:** zwei Knöpfe im Kartenfuß, beide nur solange der Zug läuft:
+  `Wache halten (N)` schickt `watch N` und der zweite Klick zieht die Wachen
+  wieder ab; `Anschluss kaufen (N Steine)` schickt `peace`.
 
-## Belege
+## Die fünf Zustände
 
-| Bild | Was es zeigt |
-|---|---|
-| `bilder/batch11-1-vorher.png` | Sicht 300 %: Zug unterwegs, oranger Ring mit „4“, gestrichelter Weg, Lage-Satz mit Preis, Knopf „Anschluss kaufen (30 Steine)“ |
-| `bilder/batch11-2-nachher.png` | Sicht 300 %, nach dem Befehl: blauer Ring mit ✓, kein Weg, Lage-Satz mit 30 Steine Tribut, Knopf verschwunden |
-| `bilder/batch11-3-nah.png` | Sicht 450 %: derselbe Token, unverändert 60 px breit und lesbar |
-| `bilder/batch10-1-ueberfall.png` | Sicht 80 % (Zyklus 32): Token, Weg und Lage-Zeile vor dem Anschluss |
+Jeder Zustand hat Farbe, Ringstil, Glyphe und einen eigenen Satz — die Karte
+allein verwechselt keinen mit dem anderen, die Lage-Zeile nennt Zahl und Namen.
+Alle Bilder entstehen aus einem echten Lauf mit Seed 20261128 bei **450 %**
+(engste Stufe), 1280 × 800; der Kernwert steht jeweils dabei.
 
-Alle Bilder sind 1280 × 800 und stammen aus der laufenden Vorschau mit Seed
-20261128; die Zahlen im Lage-Satz sind die Zahlen des Kerns.
+| Zustand | Wert | Token (Farbe · Ring · Glyphe) | Lage-Satz (gekürzt) | Bild |
+|---|---|---|---|---|
+| `neutral` | 0 | violett · gepunktet · Zahl 4 | „Kein Zug unterwegs: Hafen steht in Aschenfeld, 3 Tagesmärsche entfernt. Der Anschluss wird 30 Steine kosten.“ | [`bilder/batch12-1-neutral.png`](bilder/batch12-1-neutral.png) |
+| `marschiert` | 1 | orange · durchgezogen · Zahl 4 · gestrichelter Weg zur Heimat | „Überfall unterwegs … Ankunft an Tag 6. 4 Bürger ohne Wache, 0 Wachen halten 0 ab. Anschluss kostet 30 Steine.“ | [`bilder/batch12-2-marschiert.png`](bilder/batch12-2-marschiert.png) |
+| `angeschlossen` | 4 | blau · durchgezogen · gezahlter Tribut 30 | „Angeschlossen: 30 Steine Tribut gezahlt, der Zug ist umgekehrt und fordert nichts. Der Frieden gilt eine Welle.“ | [`bilder/batch12-3-angeschlossen.png`](bilder/batch12-3-angeschlossen.png) |
+| `angekommen` | 2 | rot · dick · ✖ | „Überfall angekommen: 4 Bürger getötet, 0 Wachen haben gehalten. Kein Tribut gezahlt — der Anschluss hätte 30 Steine gekostet.“ | [`bilder/batch12-4-angekommen.png`](bilder/batch12-4-angekommen.png) |
+| `abgewehrt` | 3 | grün · durchgezogen · ✓ | „Überfall abgewehrt: 4 Wachen hielten 4 Angreifer auf. Kein Tribut gezahlt — der Anschluss hätte 30 Steine gekostet.“ | [`bilder/batch12-5-abgewehrt.png`](bilder/batch12-5-abgewehrt.png) |
+
+So entstehen die Zustände im Spiel: `neutral` ist der Start (Tag 1, kein
+Anspruch), `marschiert` folgt auf einen Anspruch ab Tag 3, `angeschlossen` auf
+`Anschluss kaufen`, `angekommen` lässt den Zug mit 0 Wachen ankommen,
+`abgewehrt` mit `Wache halten (4)` vor der Ankunft. Die Bilder der Vorfassung
+(`batch11-1-vorher.png`, `batch11-2-nachher.png`, `batch11-3-nah.png`,
+`batch10-1-ueberfall.png`) bleiben als Verlauf liegen; der Glyphenwechsel beim
+Anschluss (vorher ✓, jetzt die gezahlte Summe) ist dort noch der alte Stand.

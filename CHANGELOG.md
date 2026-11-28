@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## Fünf Zustände der Weltbedrohung sichtbar und belegt, 28.11.2026 (Zyklus 34)
+
+- **Jeder Zustand hat seine eigene Zeichnung:** `neutral` violett mit gepunktetem Ring und Zahl Y, `marschiert` orange mit durchgezogenem Ring, Zahl Y und gestricheltem Weg zur Heimat (Linie jetzt 4 px statt 3 px, damit sie bei 450 % nicht ausdünnt), `angekommen` rot mit dickem Ring und ✖, `abgewehrt` grün mit ✓, `angeschlossen` blau mit dem gezahlten Tribut als Zahl. Vorher teilten sich `angeschlossen` und `abgewehrt` das ✓ — auf der Karte nicht unterscheidbar; jetzt trennen Farbe, Ringstil und Glyphe jeden Zustand.
+- **Lage-Zeile nennt Zustand, Zahl und Preis:** `threatLine` beginnt mit `name (zahl) ·` und nennt in jedem der fünf Fälle den Preis bzw. den gezahlten Tribut („… der Anschluss hätte 30 Steine gekostet“, „30 Steine Tribut gezahlt“). `neutral` und die beiden Endzustände hatten vorher keinen Preis im Satz.
+- **Abwehr im Spiel erreichbar:** neuer Knopf `Wache halten (N)` / `Wachen abziehen (N)` (`preview/lib/peace-ui.js`) schickt den bestehenden Kern-Befehl `watch`. Ohne ihn war `abgewehrt` nur über die Kommandozeile erreichbar.
+- **Anschluss überlebt das Neuladen:** der Kommandofilter in `preview/game.js` kannte `peace`/`anschluss` nicht — nach einem Reload war der Frieden aus dem Befehlsstrom verschwunden und der Zug stand wieder auf der Karte. Der Filter entspricht jetzt der Server-Whitelist; ein Reload behält `angeschlossen` samt Tribut.
+- **Neue Randprüfung:** `preview/checks_raid.py` prüft zusätzlich „Volle Wache wehrt den Zug ab (Zustand 3)“ über `watch` + Ankunftstag → `POST /api/edge` **66/66**.
+- **Belege in `docs/09-planning/phasen-der-weltbedrohung.md`:** fünf Bilder aus echten Läufen (Seed 20261128, Sicht 450 %, 1280 × 800) mit dem jeweiligen Kernwert — `batch12-1-neutral.png` (0), `batch12-2-marschiert.png` (1), `batch12-3-angeschlossen.png` (4), `batch12-4-angekommen.png` (2), `batch12-5-abgewehrt.png` (3).
+- **Geprüft:** Build grün, `test_simcore` **304/0**, `POST /api/edge` **66/66**, `scripts/preflight.py` **PASS** ohne WARN, alles zusätzlich im Frisch-Klon des gemergten Commits.
+
 ## Anschluss statt Kampf: Tribut als Kern-Entscheidung, 28.11.2026 (Zyklus 33)
 
 - **Diplomatie als Befehl (neu in `simcore/src/world_threat.c`):** `SIMCORE_CMD_MAKE_PEACE` (Kommandozeile `peace`, Inhalt `ereignis-anschluss`) folgt dem Command-Muster und ist im Kern verdrahtet — kein Sonderfall in der Darstellung. Der Kern prüft den laufenden Zug, das Lager und den Vorrat, bucht den Tribut und setzt den Zustand auf `angeschlossen` (4).

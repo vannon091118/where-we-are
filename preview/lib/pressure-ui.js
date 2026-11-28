@@ -50,29 +50,45 @@ export function renderOverlay(state) {
 
 /* Der Überfall als Satz. Der Kern liefert Position, Tag und Verluste; hier
    steht nur, was das für die Siedlung bedeutet. */
+/* Die fünf Zustände der Weltbedrohung, wie der Kern sie zählt. Der Name steht
+   mit der Zahl im Satz, damit Karte und Zeile dasselbe sagen. */
+export const THREAT_STATE_NAME = {
+  0: "neutral", 1: "marschiert", 2: "angekommen", 3: "abgewehrt", 4: "angeschlossen",
+};
+
+export function threatStateName(threat) {
+  const state = Number(threat && threat.state) || 0;
+  return THREAT_STATE_NAME[state] || "unbekannt";
+}
+
 export function threatLine(threat) {
   if (!threat || !threat.region) return "";
+  const state = Number(threat.state) || 0;
+  const head = `${threatStateName(threat)} (${state}) · `;
   const place = regionNameById(threat.region);
   const archers = Number(threat.archers) || 0;
   const strength = Number(threat.strength) || 0;
-  if (Number(threat.state) === 0) {
-    return `Kein Zug unterwegs: ${controlNameOf(threat.faction)} steht in ${place}, `
-      + `${threat.distance} Tagesmärsche entfernt.`;
+  const price = Number(threat.price) || 0;
+  if (state === 0) {
+    return head + `Kein Zug unterwegs: ${controlNameOf(threat.faction)} steht in ${place}, `
+      + `${threat.distance} Tagesmärsche entfernt. Der Anschluss wird ${price} Steine kosten.`;
   }
-  if (Number(threat.state) === 1) {
-    return `Überfall unterwegs: ${controlNameOf(threat.faction)} aus ${regionNameById(threat.from)} `
+  if (state === 1) {
+    return head + `Überfall unterwegs: ${controlNameOf(threat.faction)} aus ${regionNameById(threat.from)} `
       + `steht in ${place}, Ankunft an Tag ${threat.arrivesDay}. `
       + `${strength} Bürger ohne Wache, ${archers} Wachen halten ${strength - (Number(threat.losses) || 0)} ab. `
-      + `Anschluss kostet ${threat.price} Steine.`;
+      + `Anschluss kostet ${price} Steine.`;
   }
-  if (Number(threat.state) === 2) {
-    return `Überfall angekommen: ${threat.losses} Bürger getötet, ${archers} Wachen haben gehalten.`;
+  if (state === 2) {
+    return head + `Überfall angekommen: ${Number(threat.losses) || 0} Bürger getötet, `
+      + `${archers} Wachen haben gehalten. Kein Tribut gezahlt — der Anschluss hätte ${price} Steine gekostet.`;
   }
-  if (Number(threat.state) === 4) {
-    return `Angeschlossen: ${threat.paid} Steine Tribut gezahlt, der Zug ist umgekehrt und `
+  if (state === 4) {
+    return head + `Angeschlossen: ${Number(threat.paid) || 0} Steine Tribut gezahlt, der Zug ist umgekehrt und `
       + `fordert nichts. Der Frieden gilt eine Welle — die nächste zieht wieder los.`;
   }
-  return `Überfall abgewehrt: ${archers} Wachen hielten ${strength} Angreifer auf.`;
+  return head + `Überfall abgewehrt: ${archers} Wachen hielten ${strength} Angreifer auf. `
+    + `Kein Tribut gezahlt — der Anschluss hätte ${price} Steine gekostet.`;
 }
 
 /* Für die Weltkarte: dieselben Zahlen als Satz. */
