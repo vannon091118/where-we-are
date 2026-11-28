@@ -8,6 +8,7 @@ from __future__ import annotations
 from checks_knowledge import knowledge_cases
 from checks_work import lot, work_cases
 from checks_pressure import pressure_cases
+from checks_raid import raid_cases
 
 
 def edge_cases(
@@ -215,6 +216,9 @@ def edge_cases(
         seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
         food_resource=food_resource, empty_store=empty_store,
         start_berries=start_berries, start_ids=start_ids,
+    ) + raid_cases(
+        seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
+        food_resource=food_resource, start_ids=start_ids,
     ) + knowledge_cases(
         seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
         recipe_id=recipe_id, food_resource=food_resource, food_per_day=food_per_day,

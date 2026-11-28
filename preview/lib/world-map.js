@@ -269,6 +269,51 @@ function drawEvents(ctx) {
   }
 }
 
+/* Der Zug einer Fremdmacht: Token mit Banner, gestrichelter Weg zur Heimat und
+   die Zahl, die er ohne Wache fordert. Der Ring trägt den Zustand. */
+const THREAT_COLOR = { 0: "#a58bd0", 1: "#e0844f", 2: "#c2453f", 3: "#7fc4a2" };
+
+function drawThreat(ctx) {
+  const threat = game.state && game.state.threat;
+  if (!threat || !threat.region) return;
+  const list = regions();
+  const here = list.find((entry) => entry.id === threat.region);
+  if (!here) return;
+  const state = Number(threat.state) || 0;
+  const a = centerOf(here);
+  const home = list.find((entry) => entry.id === threat.target);
+  if (state === 1 && home) {
+    const b = centerOf(home);
+    ctx.save();
+    ctx.strokeStyle = "rgba(224,132,79,0.55)";
+    ctx.lineWidth = 3 / VIEW.zoom;
+    ctx.setLineDash([10 / VIEW.zoom, 8 / VIEW.zoom]);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  const size = 44;
+  const sprite = game.images.get("ereignis-ueberfall");
+  if (sprite) {
+    ctx.drawImage(sprite.frames[0].canvas, a.x - size / 2, a.y - size / 2, size, size);
+  }
+  ctx.save();
+  ctx.strokeStyle = THREAT_COLOR[state] || THREAT_COLOR[0];
+  ctx.lineWidth = 3 / VIEW.zoom;
+  ctx.beginPath();
+  ctx.arc(a.x, a.y, size / 2 + 5, 0, Math.PI * 2);
+  ctx.stroke();
+  if (state === 0 || state === 1) {
+    ctx.fillStyle = "#efe9dd";
+    ctx.font = `${Math.round(15 / VIEW.zoom)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(String(threat.strength), a.x, a.y - size / 2 - 10 / VIEW.zoom);
+  }
+  ctx.restore();
+}
+
 function drawCaravans(ctx) {
   const caravans = (game.state.world && game.state.world.caravans) || [];
   const sprite = game.images.get("karawane");
@@ -360,6 +405,7 @@ export function drawWorldMap(ctx) {
   }
   drawCaravans(ctx);
   drawEvents(ctx);
+  drawThreat(ctx);
   drawSelection(ctx);
   const home = regions().find((region) => region.id === (game.state.world && game.state.world.home));
   if (home) drawHomeMarker(ctx, home);

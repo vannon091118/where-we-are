@@ -22,11 +22,14 @@
    erarbeitete Können die Einheiten je Arbeitstakt (2 + Können/25), die Pools
    wachsen also schneller als zuvor. Die ruhende Welt meldet niemanden zur
    Arbeit an; dort ändert sich nur das Format, nicht die Regel. Beide Werte sind
-   gegen denselben Lauf (20000 Ticks, Seed 2026, gesättigte Welt) gemessen. */
+   gegen denselben Lauf (20000 Ticks, Seed 2026, gesättigte Welt) gemessen.
+   Mit Version 11 trägt der Save die Wehr; die Hashes sind deshalb einmalig neu
+   gemessen. Die Regel selbst ist unverändert — beide Welten halten keine
+   Wachen, der Wehrblock fehlt also. */
 static const char *GOLDEN_WORK =
-    "554e4c5e452590b34e4d7cc3a28829dc3d0745a6adb500368f3e30bdf31fa0b0";
+    "4e4dd4a771898dd30d51ea2bee355f443e582d45b4498e3fedf8d579ad4f54f1";
 static const char *GOLDEN_IDLE =
-    "2f58435b565240b1fe6bc0c18acc137a66746b09d4c071834479b319d48cf529";
+    "0e28e9f052261b4fccf6213cc59526d510749e81a04fa841292a6796f3aeebe0";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";

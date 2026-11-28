@@ -88,7 +88,12 @@ typedef enum {
     SIMCORE_CMD_FIRE = 16,
     /* Zuwanderung: arg1 ist die gewünschte Zahl ankommender Personen. Der Kern
        nimmt nur so viele auf, wie Vorrat und Platz hergeben. */
-    SIMCORE_CMD_RECRUIT = 17
+    SIMCORE_CMD_RECRUIT = 17,
+    /* Wachen setzen: arg1 ist die Zahl der Bürger, die Wache halten. Der Kern
+       löst dafür so viele Bürger von ihrer Arbeit, wie neu dazukommen; wer
+       nicht arbeitet, kann Wache halten. Die Zahl ist Weltzustand und
+       überlebt das Laden. */
+    SIMCORE_CMD_SET_WATCH = 18
 } simcore_command_t;
 typedef enum {
     SIMCORE_ROOM_HOUSE = 0,
@@ -148,6 +153,15 @@ typedef enum {
     SIMCORE_FACTION_MARCH = 4,
     SIMCORE_FACTION_COUNT = 5
 } simcore_faction_t;
+
+/* Überfall: der erste Tag, der Abstand der Wellen und die Stärke Y. Jede Welle
+   ist einen Bürger stärker, bis zur Kappe; eine wachsende Siedlung wächst mit,
+   der Zug bleibt aber bezwingbar. */
+#define SIMCORE_RAID_FIRST_DAY 3
+#define SIMCORE_RAID_PERIOD_DAYS 10
+#define SIMCORE_RAID_BASE_STRENGTH 4
+#define SIMCORE_RAID_GAIN 1
+#define SIMCORE_RAID_MAX_STRENGTH 9
 
 /* Vorgeschichte: so viele Jahre werden vor dem Spielstart simuliert. */
 #define SIMCORE_HISTORY_YEARS 60

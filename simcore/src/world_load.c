@@ -17,7 +17,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
        Version 8 Arbeitsplatz und Rezept, Version 7 nur den Arbeitsplatz,
        Version 6 keins von beiden. Alle laden; fehlende Felder bleiben 0. */
     uint32_t version = read_u32_le(buffer + 4);
-    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_SKILL
+    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_WATCH
+        && version != SAVE_VERSION_WITHOUT_SKILL
         && version != SAVE_VERSION_WITHOUT_RECIPE
         && version != SAVE_VERSION_WITHOUT_WORK) {
         return SIMCORE_ERR_SAVE_CORRUPT;
@@ -49,48 +50,19 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         || tick < 0) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
-    /* Der Geschossblock ist optional und steht hinter dem Weltblock; fehlt er,
-       ist es ein Save von vor den Geschossen und damit weiter gültig. */
-    /* Lage im Puffer: Weltblock, optionaler Geschossblock, zuletzt 8 Byte
-       Prüfsumme. Die Prüfsumme steht also hinter dem Geschossblock. */
+    /* Lage im Puffer: fester Teil, dann die optionalen Blöcke, zuletzt acht
+       Byte Prüfsumme. Was fehlt, ist ein Save von vor dem Block und bleibt
+       gültig; was da ist, muss genau passen. Die Erkennung steht in
+       world_blocks.c, damit dieser Weg lesbar bleibt. */
     size_t world_size = expected_size - 8;
-    int has_projectiles = 0;
-    size_t projectile_size = 0;
-    size_t population_offset = 0;
-    int has_population = 0;
-    size_t rest = (buffer_size > expected_size) ? buffer_size - expected_size : 0;
-    if (rest > 0) {
-        if (rest == (size_t)POPULATION_BLOCK_SIZE) {
-            /* Nur die Bevölkerungsbilanz: Tote und Ankünfte vor der Prüfsumme. */
-            population_offset = expected_size - 8;
-            has_population = 1;
-            expected_size += POPULATION_BLOCK_SIZE;
-        } else {
-            if (rest < (size_t)PROJECTILE_BLOCK_HEAD) {
-                return SIMCORE_ERR_SAVE_CORRUPT;
-            }
-            uint32_t projectile_count = read_u32_le(buffer + world_size);
-            if (projectile_count > SIMCORE_MAX_PROJECTILES) {
-                return SIMCORE_ERR_SAVE_CORRUPT;
-            }
-            projectile_size = projectile_block_size(projectile_count);
-            if (rest == projectile_size) {
-                has_projectiles = 1;
-                expected_size += projectile_size;
-            } else if (rest == projectile_size + (size_t)POPULATION_BLOCK_SIZE) {
-                /* Beide Blöcke: erst Geschosse, dann die Bilanz. */
-                has_projectiles = 1;
-                population_offset = expected_size - 8 + projectile_size;
-                has_population = 1;
-                expected_size += projectile_size + POPULATION_BLOCK_SIZE;
-            } else {
-                return SIMCORE_ERR_SAVE_CORRUPT;
-            }
-        }
+    simcore_blocks_t blocks = { 0 };
+    simcore_result_t blocks_ok = world_parse_blocks(
+        buffer, buffer_size, expected_size, world_size, &blocks);
+    if (blocks_ok != SIMCORE_OK) {
+        return blocks_ok;
     }
-    if (buffer_size != expected_size) {
-        return SIMCORE_ERR_SAVE_CORRUPT;
-    }
+    size_t projectile_size = blocks.projectile_size;
+    uint32_t archers = blocks.archers;
 
     if (citizens_fed_milli < 0 || home_region >= SIMCORE_MAX_REGIONS
         || claim_count > SIMCORE_MAX_REGIONS) {
@@ -108,8 +80,9 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     /* Checksum prüfen bevor Daten übernommen werden */
     uint8_t hash32[32];
     uint64_t stored_checksum = 0;
-    memcpy(&stored_checksum, buffer + expected_size - 8, 8);
-    simcore_result_t r = simcore_sha256(buffer, expected_size - 8, hash32);
+    /* Die Prüfsumme steht hinter allen Blöcken, also am Ende des Puffers. */
+    memcpy(&stored_checksum, buffer + buffer_size - 8, 8);
+    simcore_result_t r = simcore_sha256(buffer, buffer_size - 8, hash32);
     if (r != SIMCORE_OK) return SIMCORE_ERR_INVALID_ARG;
     uint64_t computed_checksum = 0;
     memcpy(&computed_checksum, hash32, 8);
@@ -324,8 +297,12 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     memcpy(world->citizens, citizens, (size_t)citizen_count * sizeof(simcore_citizen_t));
     /* Die Auswahl ist Anzeigezustand: nach dem Laden ist niemand ausgewählt. */
     world->selected_citizen = 0;
-    world->deaths = has_population ? read_u32_le(buffer + population_offset) : 0;
-    world->arrivals = has_population ? read_u32_le(buffer + population_offset + 4) : 0;
+    world->deaths = blocks.has_population ? read_u32_le(buffer + blocks.population_offset) : 0;
+    world->arrivals = blocks.has_population ? read_u32_le(buffer + blocks.population_offset + 4) : 0;
+    if (archers > citizen_count) {
+        return SIMCORE_ERR_SAVE_CORRUPT;
+    }
+    world->archers = archers;
     /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist, wem die
        Regionen gehören. Der Besitz ist die Wahrheit — auch eine verlorene
        Heimat bleibt verloren. */
@@ -348,7 +325,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     for (uint32_t i = 0; i < SIMCORE_MAX_DISCOVERIES; ++i) {
         world->known_discoveries += discovery_known[i] ? 1u : 0u;
     }
-    if (has_projectiles) {
+    if (blocks.has_projectiles) {
         /* Der Block liegt hinter dem Weltblock und ist bereits größen­geprüft. */
         simcore_result_t shot_ready = load_projectiles(
             world, buffer + world_size, projectile_size);

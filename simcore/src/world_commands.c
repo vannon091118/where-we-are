@@ -80,6 +80,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         world->eat_threshold = 0;
         world->rest_threshold = 0;
         world->citizen_count = 0;
+        world->archers = 0;
         memset(world->citizens, 0, sizeof(world->citizens));
         world->seed = (uint64_t)command->arg1;
         world->rng_counter = 0;
@@ -255,6 +256,14 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             return SIMCORE_ERR_INVALID_ARG;
         }
         return simcore_recruit(world, (uint32_t)command->arg1, NULL);
+    }
+
+    case SIMCORE_CMD_SET_WATCH: {
+        /* Wachen sind Bürger: mehr als die Siedlung trägt, geht nicht. */
+        if (command->arg1 < 0) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return simcore_set_watch(world, (uint32_t)command->arg1);
     }
 
     case SIMCORE_CMD_CLAIM_REGION:
