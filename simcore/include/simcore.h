@@ -52,7 +52,12 @@ typedef enum {
     /* Es fliegen schon so viele Geschosse, wie die Welt gleichzeitig trägt. */
     SIMCORE_ERR_PROJECTILE_LIMIT = -24,
     /* Die Siedlung trägt keine weitere Person (SIMCORE_MAX_CITIZENS). */
-    SIMCORE_ERR_CITIZEN_LIMIT = -25
+    SIMCORE_ERR_CITIZEN_LIMIT = -25,
+    /* Mehr Kandidaten, als die Welt gleichzeitig führt. */
+    SIMCORE_ERR_DISCOVERY_LIMIT = -26,
+    /* Dieselbe Kennung wurde schon angemeldet. */
+    SIMCORE_ERR_DISCOVERY_EXISTS = -27,
+    SIMCORE_ERR_DISCOVERY_NOT_FOUND = -28
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -405,11 +410,69 @@ typedef struct {
     int64_t input_amount;
     int32_t output;        /* Ergebnisressource, die ins Lager geht */
     int64_t output_amount;
+    /* Domäne, in die Arbeit an diesem Rezept Wissen schreibt; 0 heißt keine. */
+    int32_t domain;
 } simcore_recipe_t;
 
 simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_recipe_t *recipe);
 simcore_result_t simcore_assign_recipe(simcore_world_t *world, uint32_t citizen_id,
                                        uint32_t recipe_id);
+
+/* Wissen und Erkenntnis: ein gemeinsamer Pool je Domäne, kein Forschungsbaum
+   und keine persönlichen Punkte. Der Host meldet die Kandidaten aus
+   content/discoveries.json an; erkannt wird im Kern am Tageswechsel. */
+#define SIMCORE_DOMAIN_COUNT 10
+#define SIMCORE_MAX_DISCOVERIES 8
+typedef enum {
+    SIMCORE_DOMAIN_NONE = 0,
+    SIMCORE_DOMAIN_FORAGING = 1,
+    SIMCORE_DOMAIN_FARMING = 2,
+    SIMCORE_DOMAIN_EXTRACTION = 3,
+    SIMCORE_DOMAIN_SMITHING = 4,
+    SIMCORE_DOMAIN_MECHANICS = 5,
+    SIMCORE_DOMAIN_CRAFTING = 6,
+    SIMCORE_DOMAIN_BUILDING = 7,
+    SIMCORE_DOMAIN_HAULING = 8,
+    SIMCORE_DOMAIN_CARE = 9,
+    SIMCORE_DOMAIN_ADMINISTRATION = 10
+} simcore_domain_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t domain;
+    int64_t threshold;        /* Pool, ab dem der Kandidat in den Wurf kommt */
+    int64_t half_saturation;  /* Pool, bei dem die Chance die Hälfte erreicht */
+    uint32_t requires;        /* Kennung, die vorher erkannt sein muss; 0 keine */
+    int32_t input;            /* Material für den Versuch, -1 heißt ohne */
+    int64_t input_amount;
+} simcore_discovery_t;
+
+simcore_result_t simcore_define_discovery(simcore_world_t *world,
+                                          const simcore_discovery_t *discovery);
+
+typedef struct {
+    int64_t pools[SIMCORE_DOMAIN_COUNT];
+    uint32_t candidates;
+    uint32_t known;
+    uint32_t events;
+    uint32_t last;
+} simcore_knowledge_view_t;
+
+simcore_result_t simcore_get_knowledge(const simcore_world_t *world,
+                                       simcore_knowledge_view_t *out_view);
+
+typedef struct {
+    uint32_t id;
+    int32_t domain;
+    int64_t pool;
+    int64_t threshold;
+    int64_t probability_milli;
+    uint32_t requires;
+    int32_t known;
+} simcore_discovery_view_t;
+
+simcore_result_t simcore_get_discovery(const simcore_world_t *world, uint32_t index,
+                                       simcore_discovery_view_t *out_view);
 /* Auswahl für die Anzeige: dieselbe Kennung, die Touch und Maus schicken. */
 
 simcore_result_t simcore_select_citizen(simcore_world_t *world, uint32_t citizen_id);

@@ -232,6 +232,9 @@ static void step_citizen(simcore_world_t *world, simcore_citizen_t *citizen) {
 
     switch (citizen->action) {
     case SIMCORE_CITIZEN_WORK: {
+        /* Jeder Arbeitstakt mehrt den Wissenspool der Domäne: Wissen entsteht
+           aus Tätigkeit, nicht aus einem Knopf. */
+        world_practice_tick(world, citizen);
         /* Hungrige arbeiten langsamer: halber Fortschritt je Tick. */
         citizen->work_progress += (citizen->hunger >= world->eat_threshold) ? 1 : 2;
         if (citizen->work_progress >= CITIZEN_WORK_CYCLE) {

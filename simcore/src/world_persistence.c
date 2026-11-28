@@ -48,8 +48,9 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (buffer_size < SAVE_BASE_SIZE + 8 || read_u32_le(buffer) != SAVE_MAGIC) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
-    /* Version 8 kennt Arbeitsplatz und Rezept, Version 7 nur den Arbeitsplatz,
-       Version 6 keins von beiden. Alle drei laden; fehlende Felder bleiben 0. */
+    /* Version 9 kennt den Wissensblock, Version 8 Arbeitsplatz und Rezept,
+       Version 7 nur den Arbeitsplatz, Version 6 keins von beiden. Alle laden;
+       fehlende Felder bleiben 0. */
     uint32_t version = read_u32_le(buffer + 4);
     if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_RECIPE
         && version != SAVE_VERSION_WITHOUT_WORK) {
@@ -282,6 +283,35 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 
+    int64_t practice[SIMCORE_DOMAIN_COUNT];
+    memset(practice, 0, sizeof(practice));
+    uint8_t discovery_known[SIMCORE_MAX_DISCOVERIES];
+    memset(discovery_known, 0, sizeof(discovery_known));
+    uint32_t discovery_events = 0;
+    uint32_t last_discovery = 0;
+    if (version == SAVE_VERSION) {
+        /* Wissen: Pools, erkannte Verfahren, zwei Zähler. Negative Pools und
+           fremde Erkenntnisfelder sind ein kaputter Stand, kein Spielstand. */
+        for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
+            practice[i] = read_i64_le(buffer + pos);
+            pos += 8;
+            if (practice[i] < 0) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+        }
+        for (uint32_t i = 0; i < SIMCORE_MAX_DISCOVERIES; ++i) {
+            discovery_known[i] = buffer[pos];
+            pos += 1;
+            if (discovery_known[i] > 1) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+        }
+        discovery_events = read_u32_le(buffer + pos);
+        pos += 4;
+        last_discovery = read_u32_le(buffer + pos);
+        pos += 4;
+    }
+
     world->seed = seed;
     world->tick = tick;
     world->rng_counter = rng_counter;
@@ -318,6 +348,17 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     }
     world->home_region = home_region;
     world->claim_count = claim_count;
+    /* Wissen gehört zum Stand: Pools und erkannte Verfahren kommen aus dem
+       Save, nicht aus dem Seed. Welche Kennung welcher Kandidat ist, meldet der
+       Host nach dem Laden erneut an. */
+    memcpy(world->practice, practice, sizeof(practice));
+    memcpy(world->discovery_known, discovery_known, sizeof(discovery_known));
+    world->discovery_events = discovery_events;
+    world->last_discovery = last_discovery;
+    world->known_discoveries = 0;
+    for (uint32_t i = 0; i < SIMCORE_MAX_DISCOVERIES; ++i) {
+        world->known_discoveries += discovery_known[i] ? 1u : 0u;
+    }
     if (has_projectiles) {
         /* Der Block liegt hinter dem Weltblock und ist bereits größen­geprüft. */
         simcore_result_t shot_ready = load_projectiles(

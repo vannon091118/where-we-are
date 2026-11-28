@@ -148,12 +148,13 @@ int main(void) {
         } else if (strcmp(name, "recipe") == 0) {
             /* recipe <Id> <Stättentyp> <Werkzeug> <Material> <Menge> <Ergebnis> <Ertrag> */
             long long id = 0, site_type = 0, tool = -1, input = -1, input_amount = 0;
-            long long output = 0, output_amount = 0;
-            sscanf(line, "%23s %lld %lld %lld %lld %lld %lld %lld",
-                   name, &id, &site_type, &tool, &input, &input_amount, &output, &output_amount);
+            long long output = 0, output_amount = 0, domain = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld %lld %lld %lld %lld",
+                   name, &id, &site_type, &tool, &input, &input_amount, &output,
+                   &output_amount, &domain);
             simcore_recipe_t recipe = {
                 (uint32_t)id, (int32_t)site_type, (int32_t)tool, (int32_t)input,
-                input_amount, (int32_t)output, output_amount
+                input_amount, (int32_t)output, output_amount, (int32_t)domain
             };
             emit_status(simcore_define_recipe(world, &recipe));
         } else if (strcmp(name, "craft") == 0) {
@@ -215,6 +216,19 @@ int main(void) {
                    (int)ready, view.expansion_level, view.stagnation_level, view.claims,
                    view.open_neighbours, view.threat, view.defense, view.idle_days,
                    view.supply_milli, status.status, status.faction);
+        } else if (strcmp(name, "discovery") == 0) {
+            /* discovery <Id> <Domäne> <Schwelle> <Halbwert> <Bedarf> <Material> <Menge> */
+            long long id = 0, domain = 0, threshold = 0, half = 0;
+            long long requires = 0, input = -1, amount = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld %lld %lld %lld",
+                   name, &id, &domain, &threshold, &half, &requires, &input, &amount);
+            simcore_discovery_t discovery = {
+                (uint32_t)id, (int32_t)domain, threshold, half, (uint32_t)requires,
+                (int32_t)input, amount
+            };
+            emit_status(simcore_define_discovery(world, &discovery));
+        } else if (strcmp(name, "knowledge") == 0) {
+            emit_knowledge(world);
         } else if (strcmp(name, "rooms") == 0) {
             emit_rooms();
         } else if (strcmp(name, "plan") == 0) {

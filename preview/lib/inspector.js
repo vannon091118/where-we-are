@@ -3,6 +3,7 @@
    reine Ansicht. Keine Zahl wird hier gerechnet, nur gelesen und benannt. */
 import { game, el, ACTIONS } from "./state.js";
 import { pressureLine } from "./pressure-ui.js";
+import { knowledgeLine } from "./knowledge-ui.js";
 
 const size = (value) => (value / 1000).toLocaleString("de-DE", {
   minimumFractionDigits: 1, maximumFractionDigits: 1,
@@ -190,6 +191,15 @@ export function renderSituation({ say } = {}) {
     text: pressureState.text,
     go: () => { if (game.mode !== "map") el("mode").click(); },
   });
+  /* Wissen: ein gemeinsamer Pool, Erkenntnis erst am Tageswechsel. */
+  const knowledgeState = knowledgeLine(state, meta);
+  if (knowledgeState) {
+    items.push({
+      tone: knowledgeState.tone,
+      text: knowledgeState.text,
+      go: () => { el("work").click(); },
+    });
+  }
   if (idle > 0) {
     items.push({
       tone: "warn",

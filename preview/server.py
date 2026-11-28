@@ -18,7 +18,7 @@ from atlas import load_atlas
 from recipes import build_recipes
 from seed import seed_script
 from server_config import (
-    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
+    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, DISCOVERIES, DOMAIN_DISPLAY, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
 )
 from checks import edge_cases
 
@@ -165,6 +165,10 @@ def replay(seed: int, commands: list[str]) -> dict:
         "migration": migration,
         "pressure": pressure,
         "conquest": {"by": int(conquest.get("faction", 0))},
+        # Wissen: Pools und zuletzt erkanntes Verfahren, direkt aus dem Kern.
+        "knowledge": raw_state.get("knowledge") or {
+            "known": 0, "events": 0, "last": 0, "pools": [0] * 10,
+        },
         # Auswahl für die Anzeige: Kennung aus dem Kern, 0 heißt keine.
         "selected": int(raw_state.get("selected", 0)),
         "status": status,
@@ -292,6 +296,8 @@ class Handler(BaseHTTPRequestHandler):
                 "stoneId": RESOURCE_IDS["stone"],
                 "workSites": WORK_SITES,
                 "recipes": RECIPES,
+                "discoveries": DISCOVERIES,
+                "domains": DOMAIN_DISPLAY,
             })
             return
         self.send_json(404, {"error": "Hier ist nichts."})
@@ -316,6 +322,7 @@ class Handler(BaseHTTPRequestHandler):
                 bush_id=BUSH_ID, store_id=STORE_ID, food_resource=FOOD_RESOURCE,
                 branch_resource=RESOURCE_IDS["branch"], stone_resource=RESOURCE_IDS["stone"],
                 tree_id=next((item["id"] for item in SITES if item["type"] == "tree"), 0),
+                discoveries=DISCOVERIES,
                 fire_id=FIRE_ID,
                 recipe_id=RECIPE_BY_CONTENT["chop_log"]["id"],
                 axe_resource=RESOURCE_IDS["stone_axe"],

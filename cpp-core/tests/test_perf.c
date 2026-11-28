@@ -16,10 +16,14 @@
 #define TICKS 20000
 #define NEED_TICKS 100
 
+/* Einmalig neu gemessen in Zyklus 27: Save-Version 9 hängt den Wissensblock
+   (Pools, Erkenntnisse, zwei Zähler) an jede Welt, damit Wissen über Laden
+   erhalten bleibt. Der Tickpfad selbst ist unverändert; die gesättigte Welt
+   meldet keine Rezepte an, die Pools bleiben null. */
 static const char *GOLDEN_WORK =
-    "0654b36939be0d15732adf1e2040a86faa5968e0cfac8dcc268c8adc22f13907";
+    "978bce60398841c7f6058d434e8bd10190c1d810d953c30fdadc3af9363d9b82";
 static const char *GOLDEN_IDLE =
-    "632281b675cd3e9c98679ec889d8a688344b1ecc78b6fb06a0094bef1ed6fad7";
+    "56ff34c46261c529e5ca647b2b8101e46ec733cb5b05c8d2404ebc4ece48ffb0";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";

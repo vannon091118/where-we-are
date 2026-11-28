@@ -19,7 +19,7 @@ RECIPE_ITEMS = load_items()
 
 
 def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
-                resource_ids: dict, resource_display: dict) -> dict | None:
+                resource_ids: dict, resource_display: dict, domains: dict) -> dict | None:
     """Ein Rezept, das an einer Sammelstätte mit Werkzeug läuft. Nur diese Familie
     gehört zur Arbeit am Ort; alles andere ist Herstellung an einem anderen Ort."""
     outputs = item.get("outputs") or []
@@ -44,15 +44,18 @@ def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
         "outputAmount": int(outputs[0]["count"]) * 1000,
         "outputDisplay": resource_display[outputs[0]["id"]],
         "ticks": int(item["ticks"]),
+        "domain": domains.get(item.get("practiceDomain") or "", 0),
     }
 
 
 def build_recipes(work_types: dict, site_type_ids: dict, resource_ids: dict,
-                  resource_display: dict) -> list[dict]:
+                  resource_display: dict, domains: dict | None = None) -> list[dict]:
+    domains = domains or {}
     """Nur die Familie mit Sammelstätte, Werkzeug und genau einem Ergebnis."""
     return [
         recipe for recipe in (
-            work_recipe(item, index + 1, work_types, site_type_ids, resource_ids, resource_display)
+            work_recipe(item, index + 1, work_types, site_type_ids, resource_ids,
+                        resource_display, domains)
             for index, item in enumerate(load_items())
         ) if recipe
     ]

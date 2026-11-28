@@ -4,7 +4,7 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-#define SAVE_VERSION UINT32_C(8)
+#define SAVE_VERSION UINT32_C(9)
 /* Version 6 kennt keinen Arbeitsplatz, Version 7 kein Rezept; beide werden gelesen. */
 #define SAVE_VERSION_WITHOUT_WORK UINT32_C(6)
 #define SAVE_VERSION_WITHOUT_RECIPE UINT32_C(7)
@@ -12,6 +12,8 @@
    ein Besitzer je Region. */
 #define SAVE_BASE_SIZE (92u + 12u)
 #define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
+/* Wissensblock ab Version 9: zehn Pools, acht Erkenntnisfelder, zwei Zähler. */
+#define SAVE_KNOWLEDGE_SIZE 96u
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
 /* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7,
    mit Rezept 44 Byte ab Version 8. */
@@ -183,6 +185,17 @@ struct simcore_world {
     uint8_t occupied[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     simcore_room_t rooms[SIMCORE_MAX_ROOMS];
     simcore_region_t regions[SIMCORE_MAX_REGIONS];
+    /* Wissen: Pool je Domäne und die erkannten Verfahren. Der Pool kennt keine
+       Obergrenze; er wächst nur aus Arbeit und wird nie verbraucht. */
+    int64_t practice[SIMCORE_DOMAIN_COUNT];
+    uint8_t discovery_known[SIMCORE_MAX_DISCOVERIES];
+    uint32_t known_discoveries;
+    uint32_t discovery_events;
+    uint32_t last_discovery;
+    /* Kandidaten aus content/discoveries.json: vom Host angemeldet, nicht Teil
+       des Saves. Die Reihenfolge der Anmeldung ist die Reihenfolge der Felder. */
+    uint32_t discovery_count;
+    simcore_discovery_t discoveries[SIMCORE_MAX_DISCOVERIES];
     simcore_history_t history[SIMCORE_HISTORY_SLOTS];
     uint32_t history_count;
     /* Geschosse im Flug und die Bilanz der Abschüsse. Beides ist Weltzustand:
@@ -246,6 +259,12 @@ void world_step_citizens(simcore_world_t *world);
 void world_bury_dead(simcore_world_t *world);
 /* Wer die Heimat nimmt, wenn der Ring geschlossen ist. 0 heißt: niemand. */
 int32_t world_home_attacker(const simcore_world_t *world);
+/* Wissen: Arbeit mehrt den Pool der Domäne, der Tageswurf erkennt Verfahren. */
+void world_practice_add(simcore_world_t *world, int32_t domain, int64_t units);
+void world_practice_tick(simcore_world_t *world, const simcore_citizen_t *citizen);
+int32_t world_recipe_domain(const simcore_world_t *world, uint32_t recipe_id);
+int world_discovery_known(const simcore_world_t *world, uint32_t id);
+void world_step_knowledge(simcore_world_t *world);
 
 /* Geschosse: Abschuss, Flug je Tick, Bilanz. Alles ganzzahlig. */
 simcore_result_t world_fire_projectile(simcore_world_t *world, uint32_t from_site,

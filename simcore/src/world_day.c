@@ -62,6 +62,10 @@ void world_step_day(simcore_world_t *world) {
         }
     }
 
+    /* WISSEN: einmal je Tag und Kandidat. Der Wurf beendet nichts und kostet
+       nichts, außer dem Material, das ein gelungenes Experiment verbraucht. */
+    world_step_knowledge(world);
+
     /* EROBERUNG: der einzige Weg zum Spielende. Wer expandiert hat und den Ring
        um die Heimat nicht halten kann, verliert sie an die stärkste Macht. Alle
        anderen Wege — Vorrat, Hunger, Tod — bleiben Zustände. */
