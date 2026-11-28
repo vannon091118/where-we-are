@@ -1,30 +1,39 @@
 # where we are
 
-Pre-0.1. Kein spielbarer Build. Die technische Grundlage, auf der einer gebaut werden kann, ohne die Regeln zu raten.
+Pre-0.1. Kein spielbarer Build. Die technische Grundlage wird vor dem ersten Engine-Projekt anhand eines kleinen Plattform-Prototyps überprüft.
 
-Das Ziel sind Android und Browser, gleichberechtigt. Desktop bleibt Entwicklungs- und Zusatzplattform. Eine gemeinsame Java-Simulation wird über libGDX auf allen drei Zielen ausgegeben. Lokale Spielstände funktionieren ohne Konto und Netzwerk; Cloud-Synchronisierung ist optional.
+Zielplattformen sind **Android und Browser gleichberechtigt**. Desktop bleibt Entwicklungs- und Zusatzplattform. Die Simulation soll lokal und offline laufen; Online-Dienste sind optional.
 
-Der Mensch, der später auf **Neues Leben** drückt, soll eine Siedlung vorfinden, die schon Ursachen hat: 48 Leute, Holz am Boden, eine Axt, die man aus dem bauen kann, was herumliegt, und einen Pflug, den niemand herbeiwünscht. Den gibt es erst, wenn die Felder lange genug bearbeitet wurden und ein Schmied ihn wirklich macht.
+Die Welt beginnt nicht mit dem Spieler: 48 Leute, Holz am Boden, eine Axt, die aus vorhandenen Gütern hergestellt werden kann, und ein Pflug, der erst entsteht, wenn Wissen, Schmied, Material und Arbeit vorhanden sind.
 
-## Was diese Fassung festnagelt
+## Aktueller Architekturvorschlag
 
-- ein Takt, eine Phasenliste, ein Owner je Zustand
-- Identität, die nicht davon abhängt, wohin die Kamera zeigt
-- Kohorten, die zählen, statt 50.000 fast leere Schubladen zu öffnen
-- Wissen als Siedlungspool ohne persönliche Obergrenze, Herstellung als physischer Vorgang
-- Körper, die sich über Generationen verschieben, ohne dass ein Baum auf dem Bildschirm liegt
-- Zufall und Hash, die ein Replay überleben
-- ein gemeinsamer Java-Core für Android, Browser und Desktop
-- plattformneutrale Saves; lokale Speicherung zuerst, Cloud optional
+- **Engine:** Defold für Android, HTML5 und Desktop.
+- **Simulation:** gemeinsamer, engine-unabhängiger C++-Kern; deterministische Regeln, Commands, Events, RNG, Weltzustand und Snapshots.
+- **Engine-Anbindung:** kleine Native-Extension-Schnittstelle für den C++-Kern; Lua bleibt für Defold-Eingabe, Darstellung, UI und Lifecycle-Glue.
+- **Weltmaßstab:** Individuen und Kohorten werden hybrid verarbeitet. Beobachtung darf keine Personen erschaffen.
+- **Wissen:** globaler Siedlungspool ohne persönliche Obergrenze; Wissen allein erzeugt keine Produktionsfähigkeit.
+- **Persistenz:** lokale Spielstände zuerst, plattformneutral und offline nutzbar. Cloud-Sync optional.
+- **Web-Auslieferung:** Cloudflare Pages als bevorzugter kostenloser Startpunkt. Workers nur für tatsächlich benötigte API-Aufgaben.
+- **Cloud ist nicht die Simulation:** keine Tick- oder NPC-Aufrufe zum Server.
 
-## Plattformvertrag
+Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/libGDX/GWT ist der vorherige Vorschlag und wird durch D-34 ersetzt, sobald die POC-Abnahme bestanden und die Entscheidung geschlossen wurde. Siehe [Engine](docs/07-engine/native-engine.md), [Plattformarchitektur](docs/07-engine/platform-architecture.md), [Online-Dienste](docs/07-engine/online-services.md) und [Entscheidungsregister](docs/09-planning/decision-register.md).
 
-Siehe [Plattformarchitektur](docs/07-engine/platform-architecture.md) und [Engine](docs/07-engine/native-engine.md). Der Browser-Build nutzt libGDX HTML5/GWT. Deshalb muss der gemeinsame Java-Code innerhalb des unterstützten GWT-Sprach- und API-Subsets bleiben. JDK 21 ist die Build-/Desktop-Toolchain, nicht die Garantie, dass jede Java-21-Funktion im Browser verfügbar ist.
+## Was diese Fassung festhält
+
+- eine Phasenliste und ein Owner je Zustand
+- Identität unabhängig von Kamera oder Darstellung
+- Kohorten, statt 100.000 leere Personenschubladen
+- Wissen als Siedlungspool; Herstellung als physischer Vorgang
+- deterministische Zufallsströme und reproduzierbare Replays
+- ein gemeinsamer Simulationskern für Android, Browser und Desktop
+- lokale Saves ohne Konto und Netzwerk
+- Online-Sync als optionale, konfliktbewusste Ergänzung
 
 ## Prüfung
 
-`scripts/preflight.ps1` delegiert an `scripts/preflight.py`. Zweimal hintereinander auf einem sauberen Baum ist das Minimum. Der zweite Lauf darf sich nicht selbst als Baustelle melden.
+`scripts/preflight.ps1` delegiert an `scripts/preflight.py`. Zweimal hintereinander auf sauberem Baum ist das Minimum. Der zweite Lauf darf sich nicht selbst als Baustelle melden.
 
 ## Was noch nicht existiert
 
-Es gibt noch keinen Maven-/Gradle-Build, keine Simulation und keine Plattform-Launcher. Android- und Browser-Unterstützung sind jetzt Architekturentscheidungen, aber noch keine gemessenen Builds oder bestätigten Performancewerte.
+Es gibt keinen Engine-Build, keine Simulation und keine Plattform-Launcher. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. Defold, C++ Native Extension, Save-Adapter und Cloudflare-Deployment müssen zuerst in einem kleinen Proof of Concept verifiziert werden.
