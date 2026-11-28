@@ -11,6 +11,6 @@ Status, und nur diese: `VORGESCHLAGEN`, `IN_PRUEFUNG`, `ENTSCHIEDEN`, `PRAEZISIE
 | ABGELEHNT | gilt nicht |
 | ERSETZT | galt, eine neuere ID hat sie abgelöst |
 
-`PRAEZISIERT` ist kein Synonym für unfertig. Unfertiges ist `VORGESCHLAGEN` oder `IN_PRUEFUNG` und wird in `open-decisions.md` geführt. Das Register kann deshalb offene Plattformentscheidungen enthalten. D-34 ist aktuell ein solcher Vorschlag; es wird erst nach dem Android-/HTML5-Prototyp und den dort beschriebenen Belegen geschlossen.
+`PRAEZISIERT` ist kein Synonym für unfertig. Unfertiges ist `VORGESCHLAGEN` oder `IN_PRUEFUNG` und wird in `open-decisions.md` geführt. D-34 ist entschieden; die Plattformabnahme bleibt davon getrennt und wird über Gate 0 belegt. Ein Beschluss ist keine Messung.
 
 Eine Ersetzung nennt die alte ID, die neue ID und den Satz, der nicht mehr gilt. Templates: [adr-template.md](../10-templates/adr-template.md).

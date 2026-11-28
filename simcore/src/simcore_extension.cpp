@@ -35,6 +35,33 @@ static int InitWorld(lua_State* L) {
     lua_Integer raw_tick_length = luaL_optinteger(L, 3, 10);
     if (raw_tick_length <= 0 || raw_tick_length > INT32_MAX) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
     cfg.tick_length = (int32_t)raw_tick_length;
+    lua_Integer raw_ticks_per_day = luaL_optinteger(L, 4, 144);
+    lua_Integer raw_food_per_day = luaL_optinteger(L, 5, 42000);
+    lua_Integer raw_food_resource = luaL_optinteger(L, 6, SIMCORE_RES_BERRY);
+    if (raw_ticks_per_day <= 0 || raw_ticks_per_day > INT32_MAX
+        || raw_food_per_day < 0
+        || raw_food_resource < 0 || raw_food_resource >= SIMCORE_RES_COUNT) {
+        lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1;
+    }
+    cfg.ticks_per_day = (int32_t)raw_ticks_per_day;
+    cfg.food_per_day_milli = (int64_t)raw_food_per_day;
+    cfg.food_resource = (int32_t)raw_food_resource;
+    lua_Integer raw_ration = luaL_optinteger(L, 7, 875);
+    lua_Integer raw_hunger = luaL_optinteger(L, 8, 1000);
+    lua_Integer raw_rest = luaL_optinteger(L, 9, 400);
+    lua_Integer raw_eat_at = luaL_optinteger(L, 10, 700);
+    lua_Integer raw_rest_at = luaL_optinteger(L, 11, 300);
+    if (raw_ration < 0 || raw_ration > INT64_MAX
+        || raw_hunger < 0 || raw_rest < 0
+        || raw_eat_at < 0 || raw_eat_at > 1000
+        || raw_rest_at < 0 || raw_rest_at > 1000) {
+        lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1;
+    }
+    cfg.citizen_ration_milli = (int64_t)raw_ration;
+    cfg.hunger_per_day = (int32_t)raw_hunger;
+    cfg.rest_per_day = (int32_t)raw_rest;
+    cfg.eat_threshold = (int32_t)raw_eat_at;
+    cfg.rest_threshold = (int32_t)raw_rest_at;
     simcore_result_t r = simcore_init(*world, &cfg);
     lua_pushinteger(L, (int)r);
     return 1;
@@ -45,7 +72,7 @@ static int Dispatch(lua_State* L) {
     simcore_world_t** world = CheckWorld(L);
     if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); return 1; }
     lua_Integer raw_cmd = luaL_checkinteger(L, 2);
-    if (raw_cmd < SIMCORE_CMD_INIT_WORLD || raw_cmd > SIMCORE_CMD_CONSUME_LOT) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
+    if (raw_cmd < SIMCORE_CMD_INIT_WORLD || raw_cmd > SIMCORE_CMD_CREATE_CITIZEN) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
     simcore_command_t_payload cmd;
     cmd.cmd = (simcore_command_t)raw_cmd;
     cmd.arg1 = (int64_t)luaL_checkinteger(L, 3);
@@ -189,9 +216,10 @@ static int Sha256(lua_State* L) {
 }
 
 static int Create(lua_State* L) {
-    simcore_world_t** world = (simcore_world_t**)lua_newuserdata(L, sizeof(simcore_world_t*), 0);
+    simcore_world_t** world = (simcore_world_t**)lua_newuserdata(L, sizeof(simcore_world_t*));
     *world = NULL;
-    luaL_setmetatable(L, WORLD_METATABLE);
+    luaL_getmetatable(L, WORLD_METATABLE);
+    lua_setmetatable(L, -2);
     simcore_result_t r = simcore_create(world);
     lua_pushinteger(L, (int)r);
     if (r != SIMCORE_OK) {
@@ -244,16 +272,18 @@ static void LuaInit(lua_State* L) {
     lua_pushcfunction(L, DestroyHandle);
     lua_setfield(L, -2, "__gc");
     lua_pop(L, 1);
-    luaL_newlib(L, "simcore", ExtensionMethods);
+    luaL_register(L, "simcore", ExtensionMethods);
     lua_pop(L, 1);
     assert(top == lua_gettop(L));
 }
 
 static dmExtension::Result AppInitializeSimCore(dmExtension::AppParams* params) {
+    (void)params;
     return dmExtension::RESULT_OK;
 }
 
 static dmExtension::Result AppFinalizeSimCore(dmExtension::AppParams* params) {
+    (void)params;
     return dmExtension::RESULT_OK;
 }
 
@@ -263,10 +293,12 @@ static dmExtension::Result InitializeSimCore(dmExtension::Params* params) {
 }
 
 static dmExtension::Result UpdateSimCore(dmExtension::Params* params) {
+    (void)params;
     return dmExtension::RESULT_OK;
 }
 
 static dmExtension::Result FinalizeSimCore(dmExtension::Params* params) {
+    (void)params;
     return dmExtension::RESULT_OK;
 }
 

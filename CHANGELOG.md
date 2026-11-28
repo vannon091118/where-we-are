@@ -1,5 +1,48 @@
 # Änderungsprotokoll
 
+- D-67 entschieden: Spieltexte nennen die Welt statt der Technik, Aktionen laufen am Weltobjekt, Listen und Menüs sind außerhalb der Statistiken verboten. Die Oberfläche trägt Beeren per Tipp auf die Staude und meldet eine Zeile statt eines Logs.
+
+## Atlas und Kachelwelt, 28.11.2026 (Zyklus 8)
+
+- 47 Zeichnungen aus dem temporären Repo übernommen (`assets/atlas`): Gelände, Karte, Stätten, Gebäude, eine 32×20-Region, eigene Palette, alles im vorhandenen JSON-Format.
+- Neue Darstellung: Kachelkarte aus dem Seed (Höhe, Feuchte, Flüsse, Ufer, Wege), Stätten als Atlaszeichnungen, Streuung als Zierde, Kamera auf die Siedlung.
+- Bürger laufen mit A* um blockierte Stätten; die Handlung kommt weiter aus dem Kern.
+- Gelände und Stätten werden einmal gebacken, je Bild nur Figuren, Feuerlicht und Nacht.
+- Preflight prüft den Atlas (Format, Palette, Raster, Abdeckung aller Site-Regeln) und dass er in der Darstellung benutzt wird.
+- Ernte-Klick im neuen Renderer verifiziert: Lager 0 → 50,0 AE, Transfer im Kern gebucht, Tragen-Animation.
+
+## Bedürfnisse mit Wirkung, 28.11.2026 (Zyklus 7)
+
+- D-69 entschieden: Hunger und Erholung sind Zustand im Kern, die Handlung folgt daraus, die Mahlzeit zahlt das Lager, der Tageswechsel verrechnet nur den Rest der Siedlung.
+- Kern: Bürger mit Hunger, Erholung, Handlung und Arbeitsfortschritt; Mahlzeit kostet eine Ration, bei vollem Hunger zwei; ohne Vorrat bleibt der Bürger hungrig und arbeitet mit halbem Fortschritt. Save-Format auf v4, 13 neue Tests (62 gesamt).
+- Zeichnungen: `human-worker-eat` und `human-worker-rest` mit je vier Frames. Der Preflight verlangt jetzt fünf Figurenanimationen und prüft, dass jede in der Darstellung verwendet wird.
+- Die Seite wählt die Animation aus der Handlung im Kern: hungrig → zur Feuerstelle → Ess-Animation → zurück zur Arbeit.
+
+## Sichtbare Welt, 28.11.2026 (Zyklus 6)
+
+- D-68 entschieden: Systemarbeit endet in einer sichtbaren Wirkung; Zeichnungen liegen als JSON plus Palette in `assets/`, ganzzahlig skaliert, ohne Weichzeichnen.
+- Zwölf Weltzeichnungen und drei Figurenanimationen ergänzt (Baum, Staude mit und ohne Beeren, Steine, Erz, Kohle, freie Fläche, Feld, Feuerstelle, Lagerzelt, Schmiede, Werkstatt; Gehen, Tragen, Ruhen). Palette um Stein, Laub, Weizen und Beere erweitert.
+- Der Preflight prüft jetzt jede Zeichnung (Maße, Zeilen, Palette, Frame-Dauer, Anker) und die Abdeckung: jede Site-Regel hat eine Zeichnung, jede Figur eine Animation.
+- `preview/index.html` zeichnet die Welt als Pixel-Sprites aus denselben Daten, mit Tag und Nacht nach Spielstand, laufenden und tragenden Figuren, Feuerlicht und anklickbarer Staude.
+
+## Spielbare Scheibe und Tagesregel, 28.11.2026 (Zyklus 5)
+
+- D-66 entschieden: Beim Tageswechsel isst jede Vorratssite 42 AE Beeren aus `content/kernel.json`, danach erzeugen Naturstätten ihren Tagesertrag aus `content/sites.json` bis zur Kappe. Reicht der Vorrat nicht, fällt der Bestand auf null und der Tag zählt als Hungertag.
+- Der C11-Kern kennt damit Tag, Mahlzeit, Ertrag und Hungertage. Save-Format auf v3 gehoben, weil Ertragsregeln und Hungertage Teil des kanonischen Zustands sind.
+- `preview/server.py` und `preview/index.html` bilden die Zehn-Tage-Scheibe im Browser ab: Beeren tragen, Tag beenden, verlieren oder zehn Tage überstehen. Der Server rechnet nichts, er ruft `cpp-core/build/simcore_cli` auf.
+- Die Seite prüft zehn Randfälle am Kern, darunter Tagesgrenze, Ertragskappe, abgelehnter Transfer, unbekannte Site, geschlossenes Ertragsfenster und Save/Load-Gleichheit.
+- 49 von 49 Kerntests grün, zehn davon neu für die Tagesregel.
+
+## Reparatur und Entscheidungen, 28.11.2026 (Zyklus 4
+
+- Kern wieder lauffähig: `TRANSFER_LOT` und `CONSUME_LOT` rechnen, `ADD_LOT` und `SET_SEED` nur im Seeding-Fenster. 39 von 39 Tests grün.
+- Duplikatbaum `cpp-core/src` entfernt, einzige Quelle ist `simcore/`. Das Makefile baut mit dem Systemcompiler statt mit einem fest verdrahteten clang.
+- D-34 bleibt entschieden; der Wortlaut ist auf den tatsächlichen Kern gezogen: C11 mit C-ABI, C++ nur als Native-Extension-Brücke. Die Abnahme bleibt Gate 0.
+- D-28 wieder Menü, D-35 entschieden: Kohorten ab dem ersten Datenmodell, Ausführung in Phase 2. D-17 wird durch D-35 ersetzt.
+- D-29 präzisiert: Akteur der Abnahme ist die Siedlung, der Spieler führt indirekt. Die Zahl 42 bleibt unverändert.
+- Preflight vergleicht Entscheidungsregister und `content/decisions.json`; Bauartefakte blockieren nur noch, wenn sie versioniert sind.
+- Keine offene Designentscheidung im Register. Offen ist allein die Plattformabnahme.
+
 ## Architekturprüfung, 28.11.2026
 
 - Bisherige Java/libGDX/GWT-Plattformwahl durch D-34 als Vorschlag zur Prüfung ersetzt: Defold, engine-unabhängiger C++-Simulationskern, dünne Native Extension und Lua als Engine-/UI-/Input-Schicht.

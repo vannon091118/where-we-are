@@ -1,0 +1,34 @@
+{
+  "id": "shore-n",
+  "display": "Ufer, Land im Norden",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "9888898888988889",
+        "8888988889888898",
+        "8889888898888978",
+        "8898888988889888",
+        "8788889888898878",
+        "98888978c8988889",
+        "888s988cc988s898",
+        "s8ccc8scus8ccc8s",
+        "cccucccuecccuccc",
+        "ucueucueeucuducu",
+        "dueeeueeddueddue",
+        "ddeeeeeeddeeddee",
+        "ddeeddeeueeeedee",
+        "ddeuddeeeeeeeeee",
+        "eeddeeeeeeeeeuee",
+        "eeddeeeeeeeeeeee"
+      ]
+    }
+  ]
+}

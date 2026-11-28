@@ -2,7 +2,7 @@
 
 ## Schema
 
-Versionierter, plattformneutraler Snapshot in kanonischer Byteordnung plus Command-Log seit dem Snapshot. Das Format ist unabhängig von Engine, C++, Lua, Android, Browser und Desktop. Kein rein relationales Lager für den Tick, kein Event-Sourcing jeder Fußbewegung.
+Versionierter, plattformneutraler Snapshot in kanonischer Byteordnung plus Command-Log seit dem Snapshot. Das Format ist unabhängig von Engine, Implementierungssprache, Lua, Android, Browser und Desktop. Kein rein relationales Lager für den Tick, kein Event-Sourcing jeder Fußbewegung.
 
 Das Format darf keine plattformspezifischen Pfade, Objektserialisierung, native Pointer oder UI-Zustände enthalten. Alle Plattformen müssen dasselbe Format lesen und schreiben.
 

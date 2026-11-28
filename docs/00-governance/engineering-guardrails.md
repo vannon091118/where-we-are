@@ -13,7 +13,7 @@
 - Forschungspunkte, sichtbarer Technikbaum, Herstellung aus einer Erkenntnis allein
 - Geld, das eine Oberfläche erzeugt, ohne Buchung und ohne Münz-Lot
 - Schreiben außerhalb der eigenen Phase, außer der eigenen Scheibe in INTAKE
-- fachliche Simulationsregeln in Lua parallel zum C++-Owner
+- fachliche Simulationsregeln in Lua parallel zum C-Owner
 - Netzwerk-/Cloudzugriff als Voraussetzung für lokalen Simulationsfortschritt
 
 ## Erlaubt
@@ -25,4 +25,4 @@
 
 ## Plattformvertrag
 
-D-34 schlägt Defold für Android und Browser sowie einen engine-unabhängigen C++-Simulationskern vor. Lua ist Engine-/Input-/UI-/Render-Glue. Der Vorschlag ist nicht bestätigt, bevor Gate 0 auf beiden Plattformen bestanden ist. `wasm-web` ist der nicht-threaded Basispfad; der Thread-Build darf nur eine optionale Optimierung sein.
+D-34 legt Defold für Android und Browser sowie einen engine-unabhängigen Kern in C11 mit C-ABI fest. Lua ist Engine-/Input-/UI-/Render-Glue, C++ nur die Native-Extension-Brücke. Die Abnahme ist offen, bis Gate 0 auf beiden Plattformen bestanden ist. `wasm-web` ist der nicht-threaded Basispfad; der Thread-Build darf nur eine optionale Optimierung sein.

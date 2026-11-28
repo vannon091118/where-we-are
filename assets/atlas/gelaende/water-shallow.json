@@ -1,0 +1,55 @@
+{
+  "id": "water-shallow",
+  "display": "Flaches Wasser",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 420,
+      "pixels": [
+        "eeddeeddddeeeeee",
+        "eeddeedddddeedee",
+        "ddddeeddddeeeeee",
+        "ddddeeddddeeeeee",
+        "eeeueeeeeeddeeee",
+        "eeeeeeeeeeddeeee",
+        "eeeeeeddeeeueedd",
+        "eeeeeeddedeeeedd",
+        "ddddddeeeeeedddd",
+        "ddddddeeeeeedddd",
+        "eeddeeddeeddeeee",
+        "eeddeeudeeddeeee",
+        "ddeeeeddeeeeddee",
+        "ddeeeeddeeeeddee",
+        "eeddeeedddeeeedd",
+        "eeddeeeeddeeeedd"
+      ]
+    },
+    {
+      "durationMs": 420,
+      "pixels": [
+        "eeddeeddddeeeeee",
+        "eeddeedddddeedee",
+        "ddddeeddddeeeeee",
+        "ddddeeddddeeeeee",
+        "eeeeeeeeeeddeeee",
+        "eeeeueeeeeddeeee",
+        "eeeeeeddeeeeeedd",
+        "eeeeeeddedeeuedd",
+        "ddddddeeeeeedddd",
+        "ddddddeeeeeedddd",
+        "eeddeeddeeddeeee",
+        "eeddeeddeeddeeee",
+        "ddeeeedueeeeddee",
+        "ddeeeeddeeeeddee",
+        "eeddeeedddeeeedd",
+        "eeddeeeeddeeeedd"
+      ]
+    }
+  ]
+}

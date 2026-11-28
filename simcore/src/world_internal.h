@@ -4,9 +4,18 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-#define SAVE_VERSION UINT32_C(2)
-#define SAVE_BASE_SIZE 36u
-#define SITE_RECORD_SIZE (16u + (8u * SIMCORE_RES_COUNT))
+#define SAVE_VERSION UINT32_C(4)
+#define SAVE_BASE_SIZE 92u
+#define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
+#define CITIZEN_RECORD_SIZE 36u
+
+/* Tagesregel der Bürger: Reisedauer, Ess- und Ruhezeit in Ticks. */
+#define CITIZEN_TRAVEL_TICKS 6
+#define CITIZEN_EAT_TICKS 8
+#define CITIZEN_REST_BASE_TICKS 6
+#define CITIZEN_BLOCKED_TICKS 6
+#define CITIZEN_REST_PER_TICK 200
+#define CITIZEN_WORK_CYCLE 100
 
 typedef struct {
     uint32_t id;
@@ -14,7 +23,21 @@ typedef struct {
     int32_t x;
     int32_t y;
     int64_t lots[SIMCORE_RES_COUNT];
+    int64_t yield_amount[SIMCORE_RES_COUNT];
+    int64_t yield_cap[SIMCORE_RES_COUNT];
 } simcore_site_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t hunger;
+    int32_t rest;
+    int32_t action;
+    int32_t ticks_left;
+    int32_t work_progress;
+    uint32_t work_cycles;
+    uint32_t accum_hunger;
+    uint32_t accum_rest;
+} simcore_citizen_t;
 
 struct simcore_world {
     int           initialized;
@@ -22,7 +45,21 @@ struct simcore_world {
     uint64_t      rng_counter;
     int64_t       tick;
     uint32_t      site_count;
+    int32_t       ticks_per_day;
+    int64_t       food_per_day_milli;
+    int32_t       food_resource;
+    uint32_t      hunger_events;
+    /* Seit dem letzten Tageswechsel von Bürgern bezahlte Mahlzeiten. Sie zählen
+       gegen die Tagesration der Siedlung, sonst wäre der Tag doppelt gebucht. */
+    int64_t       citizens_fed_milli;
+    int64_t       citizen_ration_milli;
+    int32_t       hunger_per_day;
+    int32_t       rest_per_day;
+    int32_t       eat_threshold;
+    int32_t       rest_threshold;
+    uint32_t      citizen_count;
     simcore_site_t sites[SIMCORE_MAX_SITES];
+    simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
 };
 
 /* Serialization helpers */
@@ -40,7 +77,7 @@ simcore_result_t require_world(const simcore_world_t *world);
 simcore_site_t *find_site(simcore_world_t *world, uint32_t site_id);
 const simcore_site_t *find_site_const(const simcore_world_t *world, uint32_t site_id);
 int valid_resource(int64_t resource_id);
-size_t serialized_size(uint32_t site_count);
+size_t serialized_size(uint32_t site_count, uint32_t citizen_count);
 size_t serialize_world(const simcore_world_t *world, uint8_t *out);
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]);
 
@@ -49,5 +86,12 @@ simcore_result_t create_site(simcore_world_t *world, uint32_t site_id, uint32_t 
 simcore_result_t add_lot(simcore_world_t *world, uint32_t site_id, int64_t resource_id, int64_t amount);
 simcore_result_t consume_lot(simcore_world_t *world, uint32_t site_id, int64_t resource_id, int64_t amount);
 simcore_result_t transfer_lot(simcore_world_t *world, uint32_t source_id, uint32_t dest_id, int64_t resource_id, int64_t amount);
+simcore_result_t set_site_yield(simcore_world_t *world, uint32_t site_id, int64_t resource_id, int64_t amount, int64_t cap);
+/* Tagesregel: Mahlzeit der Vorratssites (NEEDS), dann Ertrag der Naturstätten
+   (PRODUCTION). Feste Reihenfolge, keine Gleitkommazahl. */
+void world_step_day(simcore_world_t *world);
+simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hunger, int32_t rest);
+/* Bedürfnisse je Tick: Anstieg, Handlungswahl, Mahlzeit aus dem Lager, Ruhe. */
+void world_step_citizens(simcore_world_t *world);
 
 #endif /* WORLD_INTERNAL_H */

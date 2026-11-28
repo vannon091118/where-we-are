@@ -19,11 +19,11 @@ Siehe Kern. Ein System leiht sich nicht den Strom eines anderen. Der Index steig
 Mauszeiger, Fenster, FPS, Thread-Zeitplan, Locale, Zeitzone der Maschine. Die Spieluhr ist Simulationszeit und ist drin.
 
 
-## C++ / WASM32 / ARM64
+## C11 / WASM32 / ARM64
 
 - Kanonische Typen haben feste Breiten: uint8_t/uint16_t/uint32_t/uint64_t und int32_t/int64_t. size_t, Pointer und native Structs sind nie serialisierte Werte.
 - Keine Gleitkommawerte im Simulationszustand. Compilerflags verbieten fast-math und FMA-Reassociation; Builds setzen -fno-fast-math und -ffp-contract=off oder Toolchain-Äquivalente.
-- C++ signed integer division rundet Richtung null. Mathematisches floor benötigt eine explizite floor_div-Funktion. Division durch null ist BLOCK.
+- C11 signed integer division rundet Richtung null. Mathematisches floor benötigt eine explizite floor_div-Funktion. Division durch null ist BLOCK.
 - Abbildung auf 0..999 verwendet Rejection Sampling, nicht modulo.
 - Counter-RNG: SHA-256(worldSeed || streamId || entityId || counter), mit persistiertem Counter je Stream und festgelegter Byte-Reihenfolge. Keine Ableitung aus Thread-ID oder Containeriteration.
 - std::sort ist zulässig, wenn der Comparator eine strikte totale Ordnung inklusive eindeutiger Tie-Break-ID herstellt. unordered_map/unordered_set sind nur Lookup-Strukturen; Schlüssel vor jeder Entscheidungs-, Event-, Hash- oder Persistenziteration sortieren.

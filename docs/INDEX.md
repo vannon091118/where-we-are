@@ -48,6 +48,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [decision-register](09-planning/decision-register.md)
 - [open-decisions](09-planning/open-decisions.md)
 - [implementation-roadmap](09-planning/implementation-roadmap.md)
+- [repair-cycle-4](09-planning/repair-cycle-4.md)
 - [risk-register](09-planning/risk-register.md)
 - [adr-template](10-templates/adr-template.md)
 - [system-spec-template](10-templates/system-spec-template.md)

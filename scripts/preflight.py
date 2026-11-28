@@ -309,10 +309,14 @@ def main() -> int:
     # Build & Test-Check (F-12): Preflight baut den SimCore-Kern (inklusive
     # libsimcore.so) und fuehrt die C-Tests aus. Ein Test-Ausfall blockiert,
     # statt still PASS zu melden.
-    build_dir = root / "cpp-core" / "build"
-    if build_dir.is_dir() and any(build_dir.iterdir()):
+    # Nur versionierte Artefakte blockieren. Der Ordner ist ignoriert; dieser
+    # Lauf baut selbst hinein und darf sich nicht als Baustelle melden.
+    tracked = subprocess.run(
+        ["git", "ls-files", "cpp-core/build"], cwd=root, capture_output=True, text=True,
+    )
+    if tracked.returncode == 0 and tracked.stdout.strip():
         blocking.append(
-            "cpp-core/build/ enthaelt Build-Artefakte; 'make clean' vor Commit ausfuehren"
+            "cpp-core/build/ enthaelt versionierte Build-Artefakte; 'make clean' vor Commit ausfuehren"
         )
 
     try:

@@ -1,0 +1,34 @@
+{
+  "id": "shore-corner-se",
+  "display": "Uferecke Südost",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eeeeddeeddeedduc",
+        "eeeeddeeddeeducc",
+        "dddddueeeeeeuccc",
+        "ddudddeeeeeucccc",
+        "deeeeeddeeucccc8",
+        "eeeeeeddeucccc89",
+        "eeeeeedducccc888",
+        "eeeeeeducccc9888",
+        "dddddducccc88988",
+        "ddddducccc888898",
+        "ddeeucccc8988889",
+        "ddeucccc88898888",
+        "eeucccc988889888",
+        "eucccc8898888988",
+        "ucccc88889888898",
+        "cccc898888988889"
+      ]
+    }
+  ]
+}

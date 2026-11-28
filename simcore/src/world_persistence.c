@@ -12,7 +12,7 @@ simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_siz
         return ready;
     }
 
-    *out_size = serialized_size(world->site_count);
+    *out_size = serialized_size(world->site_count, world->citizen_count);
     return SIMCORE_OK;
 }
 
@@ -26,7 +26,7 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
         return ready;
     }
 
-    size_t required_size = serialized_size(world->site_count);
+    size_t required_size = serialized_size(world->site_count, world->citizen_count);
     if (buffer_size < required_size) {
         return SIMCORE_ERR_INVALID_ARG;
     }
@@ -53,11 +53,34 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     int64_t tick = read_i64_le(buffer + 16);
     uint64_t rng_counter = read_u64_le(buffer + 24);
     uint32_t site_count = read_u32_le(buffer + 32);
+    uint32_t citizen_count = read_u32_le(buffer + 36);
 
-    size_t expected_size = serialized_size(site_count);
-    if (site_count > SIMCORE_MAX_SITES
+    size_t expected_size = serialized_size(site_count, citizen_count);
+    if (site_count > SIMCORE_MAX_SITES || citizen_count > SIMCORE_MAX_CITIZENS
         || buffer_size != expected_size
         || tick < 0) {
+        return SIMCORE_ERR_SAVE_CORRUPT;
+    }
+
+    int32_t ticks_per_day = read_i32_le(buffer + 40);
+    int64_t food_per_day_milli = read_i64_le(buffer + 44);
+    int32_t food_resource = read_i32_le(buffer + 52);
+    uint32_t hunger_events = read_u32_le(buffer + 56);
+    int64_t citizen_ration_milli = read_i64_le(buffer + 60);
+    int32_t hunger_per_day = read_i32_le(buffer + 68);
+    int32_t rest_per_day = read_i32_le(buffer + 72);
+    int32_t eat_threshold = read_i32_le(buffer + 76);
+    int32_t rest_threshold = read_i32_le(buffer + 80);
+    int64_t citizens_fed_milli = read_i64_le(buffer + 84);
+    if (citizens_fed_milli < 0) {
+        return SIMCORE_ERR_SAVE_CORRUPT;
+    }
+    if (ticks_per_day <= 0 || food_per_day_milli < 0
+        || citizen_ration_milli < 0 || hunger_per_day < 0 || rest_per_day < 0
+        || eat_threshold < 0 || eat_threshold > 1000
+        || rest_threshold < 0 || rest_threshold > 1000
+        || (food_per_day_milli > 0
+            && (food_resource < 0 || food_resource >= SIMCORE_RES_COUNT))) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 
@@ -98,13 +121,70 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
                 return SIMCORE_ERR_SAVE_CORRUPT;
             }
         }
+        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+            sites[i].yield_amount[resource] = read_i64_le(buffer + pos);
+            pos += 8;
+            if (sites[i].yield_amount[resource] < 0) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+        }
+        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+            sites[i].yield_cap[resource] = read_i64_le(buffer + pos);
+            pos += 8;
+            if (sites[i].yield_cap[resource] < sites[i].yield_amount[resource]) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+        }
+    }
+
+    simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
+    memset(citizens, 0, sizeof(citizens));
+    for (uint32_t i = 0; i < citizen_count; ++i) {
+        citizens[i].id = read_u32_le(buffer + pos);
+        pos += 4;
+        citizens[i].hunger = read_i32_le(buffer + pos);
+        pos += 4;
+        citizens[i].rest = read_i32_le(buffer + pos);
+        pos += 4;
+        citizens[i].action = read_i32_le(buffer + pos);
+        pos += 4;
+        citizens[i].ticks_left = read_i32_le(buffer + pos);
+        pos += 4;
+        citizens[i].work_progress = read_i32_le(buffer + pos);
+        pos += 4;
+        citizens[i].work_cycles = read_u32_le(buffer + pos);
+        pos += 4;
+        citizens[i].accum_hunger = read_u32_le(buffer + pos);
+        pos += 4;
+        citizens[i].accum_rest = read_u32_le(buffer + pos);
+        pos += 4;
+        if (citizens[i].id == 0
+            || citizens[i].hunger < 0 || citizens[i].hunger > 1000
+            || citizens[i].rest < 0 || citizens[i].rest > 1000
+            || citizens[i].action < SIMCORE_CITIZEN_WORK
+            || citizens[i].action > SIMCORE_CITIZEN_BLOCKED
+            || (i > 0 && citizens[i - 1].id >= citizens[i].id)) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
     }
 
     world->seed = seed;
     world->tick = tick;
     world->rng_counter = rng_counter;
     world->site_count = site_count;
+    world->citizen_count = citizen_count;
+    world->ticks_per_day = ticks_per_day;
+    world->food_per_day_milli = food_per_day_milli;
+    world->food_resource = food_resource;
+    world->hunger_events = hunger_events;
+    world->citizen_ration_milli = citizen_ration_milli;
+    world->hunger_per_day = hunger_per_day;
+    world->rest_per_day = rest_per_day;
+    world->eat_threshold = eat_threshold;
+    world->rest_threshold = rest_threshold;
+    world->citizens_fed_milli = citizens_fed_milli;
     memcpy(world->sites, sites, (size_t)site_count * sizeof(simcore_site_t));
+    memcpy(world->citizens, citizens, (size_t)citizen_count * sizeof(simcore_citizen_t));
     world->initialized = 1;
     return SIMCORE_OK;
 }

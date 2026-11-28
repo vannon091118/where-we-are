@@ -1,0 +1,34 @@
+{
+  "id": "soil-fertile",
+  "display": "Fruchtbarer Boden",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "aabb77aaaabb7777",
+        "aab877aaaabb7777",
+        "77aat777aaaa7777",
+        "77aa7777aa8t7777",
+        "taaaaaaaaaaa7taa",
+        "aaaaaaaaataa77aa",
+        "aatabbaaaa77bbaa",
+        "aaaabbaaaa77bbaa",
+        "aaaabbt7aaaaaaaa",
+        "aaaabb77aaaaaaaa",
+        "aaaa8baa7777aaaa",
+        "aaaabbaa7777aaaa",
+        "aaaaaaaa77bbaa77",
+        "aaaaaa8a77bbaa77",
+        "77aaaaaa77aaaaaa",
+        "77aaaaaa77aataaa"
+      ]
+    }
+  ]
+}

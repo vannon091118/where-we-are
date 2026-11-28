@@ -1,5 +1,15 @@
 {
   "tickMinutes": 10,
+  "settlementFoodPerDayMilli": 42000,
+  "foodResource": "berry",
+  "citizenNeeds": {
+    "rationMilliPerPerson": 875,
+    "hungerPerDay": 1000,
+    "restPerDay": 400,
+    "eatAtHunger": 700,
+    "restAtRest": 300,
+    "modeledCitizens": 8
+  },
   "ticksPerHour": 6,
   "ticksPerDay": 144,
   "daysPerYear": 365,

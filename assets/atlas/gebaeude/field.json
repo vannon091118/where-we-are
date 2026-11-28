@@ -1,0 +1,50 @@
+{
+  "id": "field",
+  "display": "Feld",
+  "width": 32,
+  "height": 32,
+  "palette": "base",
+  "anchor": {
+    "x": 16,
+    "y": 31
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "88778888997799888877888888998877",
+        "88778888997799888877888888998877",
+        "88777799887788778888889988888877",
+        "88777777777777777777777777777877",
+        "997ccccmcccccccccccccccccmccc888",
+        "997bbbbbbbbbbbbbbtbbtbbbbbbbb888",
+        "889aaaaaaaaaaaaaaaaaaaaaaaaaa788",
+        "889bbbbbbbbbbbbbbbbbbbbbbbbbb788",
+        "998ccccccccctcccccccccccccccc888",
+        "998bbbbbbbbbbbbbbbbbbbbbbbbbb888",
+        "779aaaaaaaaaaaaaaaaaaaaaaaaaa988",
+        "779bbbbbbbbbbbbbbbbbbbbbbbbbb988",
+        "888cccccccccccmccccccccccccct799",
+        "888bbbbbbbbbbbbbbbbbbbbbbbbbb799",
+        "887aaaaaaaaaaaaaaaaaaaaaaaaaa888",
+        "887bbbbbbbbbbbbbbbbbbbbbbbbbb888",
+        "778cccccccccccccctccccccccccc899",
+        "778bbbbbbbbbbbbbbbbbbbbbbbbbb899",
+        "997aaaaaaaaaaaaaaaaaaaaaaaaaa888",
+        "997bbbbbbbbbbbbbbbbbbbbbbtbbb888",
+        "889cccctcccccmccccccccccccccc788",
+        "889bbbbbbbtbbbbbbbbbbbbbbbbbb788",
+        "777aaaaaaaaaaaaaaaaaaaaaaaaaa888",
+        "777bbbbbbbbbbtbbbbbbbbbbbbbbb888",
+        "999cccccmccmccccccccccctccccc888",
+        "999bbbbbbbbbbbbbbbbbbbbbbbbbb888",
+        "888aaaaaaaaaaaaaaaaaaaaaaaaaa988",
+        "888bbbbbbbbbbbbbbbbbbbbbbbbbb988",
+        "99877777777777777777777777777899",
+        "99888877888899888888887788888899",
+        "88889988997788779988887788779988",
+        "88889988997788779988887788779988"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 #define SIMCORE_MAX_SITES 32
+#define SIMCORE_MAX_CITIZENS 64
 
 typedef enum {
     SIMCORE_OK = 0,
@@ -31,7 +32,9 @@ typedef enum {
     SIMCORE_CMD_CREATE_SITE = 5,
     SIMCORE_CMD_ADD_LOT = 6,
     SIMCORE_CMD_TRANSFER_LOT = 7,
-    SIMCORE_CMD_CONSUME_LOT = 8
+    SIMCORE_CMD_CONSUME_LOT = 8,
+    SIMCORE_CMD_SET_SITE_YIELD = 9,
+    SIMCORE_CMD_CREATE_CITIZEN = 10
 } simcore_command_t;
 
 typedef enum {
@@ -84,7 +87,42 @@ typedef struct {
     int64_t arg4;
 } simcore_command_t_payload;
 
-typedef struct { uint64_t seed; int32_t tick_length; } simcore_config_t;
+/* Tagesregel: ticks_per_day > 0 ist Pflicht. food_per_day_milli ist die
+   Tagesration je Vorratssite, 0 schaltet die Mahlzeit ab. */
+typedef struct {
+    uint64_t seed;
+    int32_t tick_length;
+    int32_t ticks_per_day;
+    int64_t food_per_day_milli;
+    int32_t food_resource;
+    /* Bedürfnisse: Ration je Person, Anstieg pro Tag, Schwellen 0..1000. */
+    int64_t citizen_ration_milli;
+    int32_t hunger_per_day;
+    int32_t rest_per_day;
+    int32_t eat_threshold;
+    int32_t rest_threshold;
+} simcore_config_t;
+
+/* Handlung eines Bürgers. Der Kern entscheidet sie aus dem Zustand,
+   die Darstellung liest sie nur. */
+typedef enum {
+    SIMCORE_CITIZEN_WORK = 0,
+    SIMCORE_CITIZEN_TO_FOOD = 1,
+    SIMCORE_CITIZEN_EATING = 2,
+    SIMCORE_CITIZEN_TO_REST = 3,
+    SIMCORE_CITIZEN_RESTING = 4,
+    SIMCORE_CITIZEN_BLOCKED = 5
+} simcore_citizen_action_t;
+
+typedef struct {
+    uint32_t id;
+    int32_t hunger;
+    int32_t rest;
+    int32_t action;
+    int32_t ticks_left;
+    int32_t work_progress;
+    uint32_t work_cycles;
+} simcore_citizen_view_t;
 
 simcore_result_t simcore_create(simcore_world_t **out_world);
 simcore_result_t simcore_destroy(simcore_world_t *world);
@@ -92,6 +130,10 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *cf
 simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_t_payload *cmd);
 simcore_result_t simcore_tick(simcore_world_t *world, int32_t count);
 simcore_result_t simcore_get_tick(const simcore_world_t *world, int64_t *out_tick);
+simcore_result_t simcore_get_day(const simcore_world_t *world, int64_t *out_day);
+simcore_result_t simcore_get_hunger_events(const simcore_world_t *world, uint32_t *out_events);
+simcore_result_t simcore_get_citizen_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_citizen(const simcore_world_t *world, uint32_t index, simcore_citizen_view_t *out_view);
 simcore_result_t simcore_get_resource(const simcore_world_t *world, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_resource(const simcore_world_t *world, uint32_t site_id, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_info(const simcore_world_t *world, uint32_t site_id, uint32_t *out_type, int32_t *out_x, int32_t *out_y);

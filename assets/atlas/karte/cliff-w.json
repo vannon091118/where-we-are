@@ -1,0 +1,34 @@
+{
+  "id": "cliff-w",
+  "display": "Klippe nach Westen",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "7af6g6g66ffggghh",
+        "7afg6gg66f6hhhgh",
+        "7a666666f6ghhhgh",
+        "7af6fff6666hgggg",
+        "7a666fg6g66ggghg",
+        "8af6ff6f666hgghg",
+        "7a66g6f6666hhggh",
+        "7aff66gf6gfhgghg",
+        "8a6f66g666gggggh",
+        "7a6g6f6fgf6hhggh",
+        "7a6fggg6fffhgggh",
+        "7ag666gfg66hghgg",
+        "8a666gf66g6gghhg",
+        "8a6f66g6g66hhggg",
+        "8a6666f66ffhghhg",
+        "7af6ff6g666hghgh"
+      ]
+    }
+  ]
+}

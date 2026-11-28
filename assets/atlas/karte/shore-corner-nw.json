@@ -1,0 +1,34 @@
+{
+  "id": "shore-corner-nw",
+  "display": "Uferecke Nordwest",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "988889888898cccc",
+        "89888898888ccccu",
+        "8898888988ccccue",
+        "888988889ccccuee",
+        "88889888ccccuedd",
+        "9888898ccccueedd",
+        "898888ccccuddddd",
+        "88988ccccudddddd",
+        "8889ccccudeeeeee",
+        "888ccccuddeeeeee",
+        "98ccccueddeeeeee",
+        "8ccccueeddeeeeed",
+        "ccccueeeeedddudd",
+        "cccueeeeeeuddddd",
+        "ccudeeddeeddeeee",
+        "cuddeeddeeddeeee"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # SimCore Host-Tests und Shared Library kompilieren dieselben C-Dateien wie die Defold-Extension.
-CC := clang
+CC ?= cc
 CFLAGS := -Wall -Wextra -Werror -std=c11 -O2 -g -fno-fast-math -ffp-contract=off -fPIC -I ../simcore/include
 LDFLAGS :=
 SRC_DIR := ../simcore/src
@@ -8,10 +8,12 @@ BUILD_DIR := build
 SRCS := $(wildcard $(SRC_DIR)/*.c)
 OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 TEST := $(BUILD_DIR)/test_simcore
-TEST_SRC := $(TEST_DIR)/test_simcore.c
+TEST_SRC := $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c
 LIB := $(BUILD_DIR)/libsimcore.so
+CLI := $(BUILD_DIR)/simcore_cli
+CLI_SRC := acceptance/simcore_cli.c
 .PHONY: all clean test run
-all: $(TEST) $(LIB)
+all: $(TEST) $(LIB) $(CLI)
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
@@ -20,6 +22,8 @@ $(TEST): $(TEST_SRC) $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_SRC) $(OBJS) -o $@ $(LDFLAGS)
 $(LIB): $(OBJS) | $(BUILD_DIR)
 	$(CC) -shared $(OBJS) -o $@
+$(CLI): $(CLI_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CLI_SRC) $(OBJS) -o $@ $(LDFLAGS)
 test: $(TEST)
 	@./$(TEST)
 run: test

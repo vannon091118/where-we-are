@@ -1,0 +1,76 @@
+{
+  "id": "firepit",
+  "display": "Feuerstelle",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 13
+  },
+  "frames": [
+    {
+      "durationMs": 160,
+      "pixels": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....aaaaaa.....",
+        "....aaaahaaa....",
+        "...aahaamaaga...",
+        "...aafala4afa...",
+        "...agaaalaaag...",
+        "...afaiiiiaaf...",
+        "...agai6piaaa...",
+        "...afaaaaaaag...",
+        "....aagaagaaf...",
+        ".....afaafa.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "durationMs": 160,
+      "pixels": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....aaaaaa.....",
+        "....aaaahaaa....",
+        "...aahaalaaga...",
+        "...aafamalafa...",
+        "...agaaa4aaag...",
+        "...afaiiiiaaf...",
+        "...agai6piaaa...",
+        "...afaaaaaaag...",
+        "....aagaagaaf...",
+        ".....afaafa.....",
+        "................",
+        "................"
+      ]
+    },
+    {
+      "durationMs": 160,
+      "pixels": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....aaaaaa.....",
+        "....aaaamaaa....",
+        "...aaha4fmaga...",
+        "...aafaalaafa...",
+        "...agaaaaaaag...",
+        "...afaiiiiaaf...",
+        "...agai6piaaa...",
+        "...afaaaaaaag...",
+        "....aagaagaaf...",
+        ".....afaafa.....",
+        "................",
+        "................"
+      ]
+    }
+  ]
+}

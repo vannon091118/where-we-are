@@ -6,6 +6,8 @@
       "kind": "NATURAL",
       "initiallyPresent": true,
       "placementCost": null,
+      "dailyYield": { "branch": 6000 },
+      "stockCap": { "branch": 24000 },
       "numericId": 0
     },
     {
@@ -13,6 +15,8 @@
       "kind": "NATURAL",
       "initiallyPresent": true,
       "placementCost": null,
+      "dailyYield": { "stone": 4000 },
+      "stockCap": { "stone": 16000 },
       "numericId": 1
     },
     {
@@ -20,6 +24,8 @@
       "kind": "NATURAL",
       "initiallyPresent": true,
       "placementCost": null,
+      "dailyYield": { "berry": 50000 },
+      "stockCap": { "berry": 120000 },
       "numericId": 2
     },
     {

@@ -1,0 +1,34 @@
+{
+  "id": "mountain",
+  "display": "Berg",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "66ffhhffffggggff",
+        "66ffhhffffggggff",
+        "ffffhhhh66ff6666",
+        "ffffhhhh66ff6666",
+        "fhfffffffff6ffhh",
+        "fffffff6hfffffhh",
+        "ggfhffhhffggggff",
+        "ggffffhhffggggff",
+        "hhffggffffhhf6hh",
+        "hhffggffffhhffhh",
+        "hhhhffggfh6666ff",
+        "hhhhffg6ff6666ff",
+        "ffhhhhhhffffhhhh",
+        "ffhhhhhhffffhhhh",
+        "gggg6666ffhh6666",
+        "gggg6666ffhh6666"
+      ]
+    }
+  ]
+}

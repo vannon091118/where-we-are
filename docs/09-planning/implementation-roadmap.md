@@ -16,9 +16,9 @@ Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Geme
 
 ## MVP-Meilenstein (D-29)
 
-Ziel: Zehn Spieltage überleben, Spieler sammelt 42 Nahrung pro Tag, überlebt Tag 1–10. Nachweis headless plus Android plus HTML5 mit identischem Replay-Hash über gleichen Seed und gleiche Command-Folge. Basis: `content/start-state.json` (48 Personen, 36 Erwachsene, 12 Kinder) und `content/recipes.json` (knownAtStart).
+Ziel: Zehn Spieltage überleben; die Siedlung sichert 42 Nahrung pro Tag, der Spieler führt indirekt und sammelt nicht selbst. Nachweis headless plus Android plus HTML5 mit identischem Replay-Hash über gleichen Seed und gleiche Command-Folge. Basis: `content/start-state.json` (48 Personen, 36 Erwachsene, 12 Kinder) und `content/recipes.json` (knownAtStart).
 
-**Exit-Kriterien:** D-29 Wortlaut – zehn Spieltage, 42 Nahrung pro Tag, Tag 1–10 ohne Identitätsdrift.
+**Exit-Kriterien:** D-29 (`PRAEZISIERT`) – zehn Spieltage, 42 Nahrung pro Tag, Tag 1–10 ohne Identitätsdrift, Akteur ist die Siedlung.
 
 ## Phase 2 — Leute
 

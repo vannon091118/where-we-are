@@ -88,8 +88,11 @@ int valid_resource(int64_t resource_id) {
     return resource_id >= 0 && resource_id < SIMCORE_RES_COUNT;
 }
 
-size_t serialized_size(uint32_t site_count) {
-    return (size_t)SAVE_BASE_SIZE + (size_t)site_count * (size_t)SITE_RECORD_SIZE + 8;
+size_t serialized_size(uint32_t site_count, uint32_t citizen_count) {
+    return (size_t)SAVE_BASE_SIZE
+        + (size_t)site_count * (size_t)SITE_RECORD_SIZE
+        + (size_t)citizen_count * (size_t)CITIZEN_RECORD_SIZE
+        + 8;
 }
 
 size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
@@ -107,6 +110,28 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
     pos += 8;
     write_u32_le(out + pos, world->site_count);
     pos += 4;
+    write_u32_le(out + pos, world->citizen_count);
+    pos += 4;
+    write_i32_le(out + pos, world->ticks_per_day);
+    pos += 4;
+    write_i64_le(out + pos, world->food_per_day_milli);
+    pos += 8;
+    write_i32_le(out + pos, world->food_resource);
+    pos += 4;
+    write_u32_le(out + pos, world->hunger_events);
+    pos += 4;
+    write_i64_le(out + pos, world->citizen_ration_milli);
+    pos += 8;
+    write_i32_le(out + pos, world->hunger_per_day);
+    pos += 4;
+    write_i32_le(out + pos, world->rest_per_day);
+    pos += 4;
+    write_i32_le(out + pos, world->eat_threshold);
+    pos += 4;
+    write_i32_le(out + pos, world->rest_threshold);
+    pos += 4;
+    write_i64_le(out + pos, world->citizens_fed_milli);
+    pos += 8;
 
     for (uint32_t i = 0; i < world->site_count; ++i) {
         const simcore_site_t *site = &world->sites[i];
@@ -124,13 +149,44 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
             write_i64_le(out + pos, site->lots[resource]);
             pos += 8;
         }
+        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+            write_i64_le(out + pos, site->yield_amount[resource]);
+            pos += 8;
+        }
+        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+            write_i64_le(out + pos, site->yield_cap[resource]);
+            pos += 8;
+        }
+    }
+
+    for (uint32_t i = 0; i < world->citizen_count; ++i) {
+        const simcore_citizen_t *citizen = &world->citizens[i];
+        write_u32_le(out + pos, citizen->id);
+        pos += 4;
+        write_i32_le(out + pos, citizen->hunger);
+        pos += 4;
+        write_i32_le(out + pos, citizen->rest);
+        pos += 4;
+        write_i32_le(out + pos, citizen->action);
+        pos += 4;
+        write_i32_le(out + pos, citizen->ticks_left);
+        pos += 4;
+        write_i32_le(out + pos, citizen->work_progress);
+        pos += 4;
+        write_u32_le(out + pos, citizen->work_cycles);
+        pos += 4;
+        write_u32_le(out + pos, citizen->accum_hunger);
+        pos += 4;
+        write_u32_le(out + pos, citizen->accum_rest);
+        pos += 4;
     }
 
     return pos;
 }
 
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
-    uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE];
+    uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE
+        + SIMCORE_MAX_CITIZENS * CITIZEN_RECORD_SIZE];
     size_t size = serialize_world(world, bytes);
     simcore_result_t r = simcore_sha256(bytes, size, out_hash);
     if (r != SIMCORE_OK) return r;
@@ -165,10 +221,29 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     if (world->initialized) {
         return SIMCORE_ERR_ALREADY_INITIALIZED;
     }
-    if (config->tick_length <= 0) {
+    if (config->tick_length <= 0 || config->ticks_per_day <= 0
+        || config->food_per_day_milli < 0
+        || config->citizen_ration_milli < 0 || config->hunger_per_day < 0
+        || config->rest_per_day < 0
+        || config->eat_threshold < 0 || config->eat_threshold > 1000
+        || config->rest_threshold < 0 || config->rest_threshold > 1000
+        || (config->food_per_day_milli > 0
+            && (config->food_resource < 0 || config->food_resource >= SIMCORE_RES_COUNT))) {
         return SIMCORE_ERR_INVALID_ARG;
     }
 
+    world->citizen_ration_milli = config->citizen_ration_milli;
+    world->hunger_per_day = config->hunger_per_day;
+    world->rest_per_day = config->rest_per_day;
+    world->eat_threshold = config->eat_threshold;
+    world->rest_threshold = config->rest_threshold;
+    world->citizen_count = 0;
+    memset(world->citizens, 0, sizeof(world->citizens));
+    world->ticks_per_day = config->ticks_per_day;
+    world->food_per_day_milli = config->food_per_day_milli;
+    world->food_resource = config->food_resource;
+    world->hunger_events = 0;
+    world->citizens_fed_milli = 0;
     world->seed = config->seed;
     world->rng_counter = 0;
     world->tick = 0;
@@ -189,5 +264,33 @@ simcore_result_t simcore_get_tick(const simcore_world_t *world, int64_t *out_tic
     }
 
     *out_tick = world->tick;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_get_day(const simcore_world_t *world, int64_t *out_day) {
+    if (!out_day) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+
+    *out_day = world->tick / world->ticks_per_day;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_get_hunger_events(const simcore_world_t *world, uint32_t *out_events) {
+    if (!out_events) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+
+    *out_events = world->hunger_events;
     return SIMCORE_OK;
 }

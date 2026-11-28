@@ -1,0 +1,211 @@
+#include "world_internal.h"
+
+#include <string.h>
+
+/* Bürger: Bedürfnisse steigen mit der Zeit, die Handlung folgt aus dem Zustand.
+   Alles ganzzahlig und in fester Reihenfolge, damit der Hash stabil bleibt. */
+
+static simcore_citizen_t *find_citizen(simcore_world_t *world, uint32_t id) {
+    for (uint32_t i = 0; i < world->citizen_count; ++i) {
+        if (world->citizens[i].id == id) {
+            return &world->citizens[i];
+        }
+    }
+    return NULL;
+}
+
+simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hunger, int32_t rest) {
+    if (id == 0 || hunger < 0 || hunger > 1000 || rest < 0 || rest > 1000) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    /* Ohne konfigurierte Bedürfnisse gäbe es keine Regel: dann auch keine Bürger. */
+    if (world->hunger_per_day <= 0 || world->citizen_ration_milli <= 0) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    if (find_citizen(world, id)) {
+        return SIMCORE_ERR_SITE_EXISTS;
+    }
+    if (world->citizen_count >= SIMCORE_MAX_CITIZENS) {
+        return SIMCORE_ERR_SITE_LIMIT;
+    }
+
+    /* Nach Id einsortiert, damit Save, Hash und Iteration dieselbe Ordnung haben. */
+    uint32_t insert_at = 0;
+    while (insert_at < world->citizen_count && world->citizens[insert_at].id < id) {
+        ++insert_at;
+    }
+    if (insert_at < world->citizen_count) {
+        memmove(
+            &world->citizens[insert_at + 1],
+            &world->citizens[insert_at],
+            (size_t)(world->citizen_count - insert_at) * sizeof(simcore_citizen_t)
+        );
+    }
+    simcore_citizen_t *citizen = &world->citizens[insert_at];
+    memset(citizen, 0, sizeof(*citizen));
+    citizen->id = id;
+    citizen->hunger = hunger;
+    citizen->rest = rest;
+    citizen->action = SIMCORE_CITIZEN_WORK;
+    world->citizen_count += 1;
+    return SIMCORE_OK;
+}
+
+/* Vorratssite, die die Mahlzeit zahlt: die erste Vorratssite in Id-Reihenfolge. */
+static simcore_site_t *food_store(simcore_world_t *world) {
+    for (uint32_t i = 0; i < world->site_count; ++i) {
+        if (world->sites[i].type_id == (uint32_t)SIMCORE_SITE_STORE_TENT) {
+            return &world->sites[i];
+        }
+    }
+    return NULL;
+}
+
+/* Mahlzeit: hungrige Bürger essen mehr als satte. Der Preis folgt der Menge. */
+static void take_meal(simcore_world_t *world, simcore_citizen_t *citizen) {
+    int32_t bites = 1 + citizen->hunger / 1000;
+    int64_t cost = (int64_t)bites * world->citizen_ration_milli;
+    simcore_site_t *store = food_store(world);
+    int food = world->food_resource;
+
+    if (store && valid_resource(food) && store->lots[food] >= cost) {
+        store->lots[food] -= cost;
+        world->citizens_fed_milli += cost;
+        int32_t relief = bites * 1000;
+        citizen->hunger = (citizen->hunger > relief) ? citizen->hunger - relief : 0;
+        citizen->action = (citizen->rest <= world->rest_threshold)
+            ? SIMCORE_CITIZEN_TO_REST : SIMCORE_CITIZEN_WORK;
+        citizen->ticks_left = CITIZEN_TRAVEL_TICKS;
+        return;
+    }
+
+    /* Kein Vorrat: der Bürger bleibt hungrig und meldet sich später wieder. */
+    citizen->action = SIMCORE_CITIZEN_BLOCKED;
+    citizen->ticks_left = CITIZEN_BLOCKED_TICKS;
+}
+
+static void step_citizen(simcore_world_t *world, simcore_citizen_t *citizen) {
+    /* Bedürfnisse wachsen exakt, ohne Rundungsverlust. */
+    citizen->accum_hunger += (uint32_t)world->hunger_per_day;
+    while (citizen->accum_hunger >= (uint32_t)world->ticks_per_day) {
+        citizen->accum_hunger -= (uint32_t)world->ticks_per_day;
+        if (citizen->hunger < 1000) {
+            citizen->hunger += 1;
+        }
+    }
+    citizen->accum_rest += (uint32_t)world->rest_per_day;
+    while (citizen->accum_rest >= (uint32_t)world->ticks_per_day) {
+        citizen->accum_rest -= (uint32_t)world->ticks_per_day;
+        if (citizen->rest > 0) {
+            citizen->rest -= 1;
+        }
+    }
+
+    switch (citizen->action) {
+    case SIMCORE_CITIZEN_WORK: {
+        /* Hungrige arbeiten langsamer: halber Fortschritt je Tick. */
+        citizen->work_progress += (citizen->hunger >= world->eat_threshold) ? 1 : 2;
+        if (citizen->work_progress >= CITIZEN_WORK_CYCLE) {
+            citizen->work_progress = 0;
+            citizen->work_cycles += 1;
+        }
+        if (citizen->ticks_left > 0) {
+            citizen->ticks_left -= 1;
+            break;
+        }
+        if (citizen->hunger >= world->eat_threshold) {
+            citizen->action = SIMCORE_CITIZEN_TO_FOOD;
+            citizen->ticks_left = CITIZEN_TRAVEL_TICKS;
+        } else if (citizen->rest <= world->rest_threshold) {
+            citizen->action = SIMCORE_CITIZEN_TO_REST;
+            citizen->ticks_left = CITIZEN_TRAVEL_TICKS;
+        }
+        break;
+    }
+    case SIMCORE_CITIZEN_TO_FOOD:
+        citizen->ticks_left -= 1;
+        if (citizen->ticks_left <= 0) {
+            citizen->action = SIMCORE_CITIZEN_EATING;
+            citizen->ticks_left = CITIZEN_EAT_TICKS;
+        }
+        break;
+    case SIMCORE_CITIZEN_EATING:
+        citizen->ticks_left -= 1;
+        if (citizen->ticks_left <= 0) {
+            take_meal(world, citizen);
+        }
+        break;
+    case SIMCORE_CITIZEN_BLOCKED:
+        citizen->ticks_left -= 1;
+        if (citizen->ticks_left <= 0) {
+            citizen->action = SIMCORE_CITIZEN_WORK;
+            citizen->ticks_left = CITIZEN_BLOCKED_TICKS * 2;
+        }
+        break;
+    case SIMCORE_CITIZEN_TO_REST:
+        citizen->ticks_left -= 1;
+        if (citizen->ticks_left <= 0) {
+            int32_t deficit = 1000 - citizen->rest;
+            citizen->action = SIMCORE_CITIZEN_RESTING;
+            citizen->ticks_left = CITIZEN_REST_BASE_TICKS + deficit / 200;
+        }
+        break;
+    case SIMCORE_CITIZEN_RESTING:
+        citizen->rest += CITIZEN_REST_PER_TICK;
+        if (citizen->rest > 1000) {
+            citizen->rest = 1000;
+        }
+        citizen->ticks_left -= 1;
+        if (citizen->ticks_left <= 0) {
+            citizen->action = SIMCORE_CITIZEN_WORK;
+        }
+        break;
+    default:
+        citizen->action = SIMCORE_CITIZEN_WORK;
+        break;
+    }
+}
+
+void world_step_citizens(simcore_world_t *world) {
+    for (uint32_t i = 0; i < world->citizen_count; ++i) {
+        step_citizen(world, &world->citizens[i]);
+    }
+}
+
+simcore_result_t simcore_get_citizen_count(const simcore_world_t *world, uint32_t *out_count) {
+    if (!out_count) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    *out_count = world->citizen_count;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_get_citizen(
+    const simcore_world_t *world,
+    uint32_t index,
+    simcore_citizen_view_t *out_view
+) {
+    if (!out_view) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    if (index >= world->citizen_count) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    const simcore_citizen_t *citizen = &world->citizens[index];
+    out_view->id = citizen->id;
+    out_view->hunger = citizen->hunger;
+    out_view->rest = citizen->rest;
+    out_view->action = citizen->action;
+    out_view->ticks_left = citizen->ticks_left;
+    out_view->work_progress = citizen->work_progress;
+    out_view->work_cycles = citizen->work_cycles;
+    return SIMCORE_OK;
+}

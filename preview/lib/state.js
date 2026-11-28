@@ -1,0 +1,27 @@
+/* Gemeinsamer Spielzustand und Maße. */
+export const TILE = 32;                 /* 16-px-Zeichnung bei 2x */
+export const VIEW = { w: 480, h: 270 };   /* sichtbarer Weltausschnitt */
+export const ZOOM = 2;                    /* Bildpunkte je Welteinheit */
+export const SPEED = 46;                /* Weltbildpunkte je Sekunde */
+
+export const SITE_DRAWING = {
+  tree: "tree", bush: "bush-berry", stone_scatter: "stone-scatter", ore_node: "ore-node",
+  coal_node: "coal-node", clear_ground: "clear-ground", field: "field", firepit: "firepit",
+  store_tent: "store-tent", forge: "forge", engineering_shop: "engineering-shop",
+};
+export const SPAN = { field: [2, 2], store_tent: [2, 2], forge: [3, 3], engineering_shop: [4, 3] };
+export const SOLID = new Set(["store_tent", "firepit", "forge", "engineering_shop", "tree", "stone_scatter", "ore_node", "coal_node"]);
+/* Wunschplätze um den Siedlungsplatz; der Rest wird nach Abstand gesetzt. */
+export const LAYOUT = {
+  store_tent: [1, 1], firepit: [4, 3], field: [-1, 3], tree: [7, 0], bush: [8, 4],
+  stone_scatter: [-2, 0], ore_node: [6, 6], coal_node: [9, 2], clear_ground: [3, 5],
+};
+
+export const el = (id) => document.getElementById(id);
+
+export const game = {
+  seed: 20261128, commands: [], state: null, meta: null, atlas: null, paused: false, busy: false,
+  images: new Map(), world: null, bake: null, camera: { x: 0, y: 0 },
+  actors: new Map(), holdUntil: 0, lastDay: 0, spriteAt: {},
+};
+window.game = game;

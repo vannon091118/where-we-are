@@ -7,7 +7,7 @@
 | Bereich | Vorschlag |
 |---|---|
 | Engine | Defold |
-| Simulation | engine-unabhängiger Kern; aktueller Host-Kern in C11 mit C-ABI, endgültige Sprachwahl bleibt Teil von D-34 |
+| Simulation | engine-unabhängiger Kern in C11 mit C-ABI gemäß D-34; C++ nur als Native-Extension-Brücke |
 | Defold-Skripte | Lua für Präsentation, Eingabe, UI, Lifecycle und Adapter |
 | Native Anbindung | C++-Native-Extension mit schmaler C-kompatibler API |
 | Android | Defold Android-Build + C++-Extension |
@@ -19,7 +19,7 @@
 
 ## Grenze zwischen Simulation und Engine
 
-Der Simulationskern ist nicht an Defolds Engine-SDK gekoppelt. Der aktuelle Host-Kern ist C11 und wird als eigenständige Quelle mit C-ABI gebaut. Die endgültige Sprachwahl bleibt offen, solange D-34 nicht geschlossen ist. Die C++-Native-Extension ist ausschließlich die Engine-Brücke.
+Der Simulationskern ist nicht an Defolds Engine-SDK gekoppelt. Der aktuelle Host-Kern ist C11 und wird als eigenständige Quelle mit C-ABI gebaut. D-34 legt den Host-Kern auf C11 mit C-ABI fest. Die C++-Native-Extension ist ausschließlich die Engine-Brücke.
 
 Der Ziel-Core soll Weltzustand, Tick, Simulationsphasen, Commands, Events, deterministische RNG-Ströme, kanonischen Hash, Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt, Scheduler und Snapshot-/Replay-Verträge besitzen. Der aktuelle C11-Smoke-Test deckt davon Tick, 23 Ressourcen-IDs, bis zu 32 Site-Instanzen, site-lokale Mengen, atomare Transfers, Hash und Save ab. Individuelle Lot-IDs, Qualität, Verderb, Transportdauer, Träger-NPC und Rezeptausführung fehlen. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Simulationszustand nicht verändern.
 
@@ -74,7 +74,7 @@ Simulationstakt, RNG und Hash dürfen nicht von Framerate, Display-Refresh, Tab-
 
 ## Speicher- und Plattformadapter
 
-Plattformabhängige APIs bleiben außerhalb des C++-Simulationskerns. Adapter werden für SaveStore, Lifecycle, Input und optional CloudTransport benötigt. Android-Dateispeicher und Browser-IndexedDB sind die Zieladapter; ihre tatsächliche Implementierung, Quota-Behandlung und atomare Schreibgarantie müssen im POC verifiziert werden.
+Plattformabhängige APIs bleiben außerhalb des C11-Simulationskerns. Adapter werden für SaveStore, Lifecycle, Input und optional CloudTransport benötigt. Android-Dateispeicher und Browser-IndexedDB sind die Zieladapter; ihre tatsächliche Implementierung, Quota-Behandlung und atomare Schreibgarantie müssen im POC verifiziert werden.
 
 ## Abnahme vor Stack-Festlegung
 
@@ -87,7 +87,7 @@ Plattformabhängige APIs bleiben außerhalb des C++-Simulationskerns. Adapter we
 7. Debug-Snapshot und visuelle Belege stammen aus dem echten Engine-Build.
 8. Build, Größen, Laufzeit, Speicher, Quellcodefluss und Fehlergrenzen sind protokolliert.
 
-Erst nach diesen Nachweisen wird D-34 geschlossen. Ein Editor-Start oder Desktop-Build allein ist kein Plattformbeweis.
+Erst nach diesen Nachweisen gilt der Stack als abgenommen. Ein Editor-Start oder Desktop-Build allein ist kein Plattformbeweis.
 
 ## Offizielle Referenzen
 

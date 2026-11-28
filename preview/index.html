@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zehn Tage</title>
+<style>
+  :root { color-scheme: dark; --line:#3b372f; --muted:#a89e8d; --ok:#8fb79a; --bad:#d98b7f;
+    --bg:#14130f; --panel:#1e1c17; --warn:#d3a468; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:#efe9dd; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 14px 16px 32px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:8px; margin-bottom:10px; }
+  .stat { border:1px solid var(--line); border-radius:9px; padding:7px 10px; background:var(--panel);
+    font-size:12px; color:var(--muted); }
+  .stat b { display:block; color:#efe9dd; font:600 18px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .stat.alert b { color:var(--bad); }
+  .stage { position:relative; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#0f0e0b; }
+  canvas { display:block; width:100%; max-width:960px; height:auto; image-rendering: pixelated; }
+  button { font:inherit; font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel); color:#efe9dd; cursor:pointer; }
+  .hint { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; font-size:12px;
+    color:#efe9dd; background:rgba(20,19,15,.82); border:1px solid var(--line); border-radius:8px;
+    padding:5px 10px; pointer-events:none; }
+  .hint[hidden] { display:none; }
+  .bar { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:12px; flex-wrap:wrap; }
+  .message { font-size:14px; min-height:1.5em; }
+  .message.good { color:var(--ok); }
+  .message.bad { color:var(--bad); }
+  .message.warn { color:var(--warn); }
+  .clock { display:flex; gap:8px; align-items:center; }
+  .checkline { margin-top:8px; font-size:12px; color:var(--muted); }
+  .over { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:6px; text-align:center; background:rgba(12,11,9,.82); }
+  .over[hidden] { display:none; }
+  .over b { font-size:22px; }
+  .over span { color:var(--muted); font-size:14px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <div class="stats">
+    <div class="stat">Tag<b id="dayChip">1 / 10</b></div>
+    <div class="stat">Beeren im Lager<b id="foodChip">42,0</b></div>
+    <div class="stat">Beeren an der Staude<b id="bushChip">0,0</b></div>
+    <div class="stat" id="hungryStat">Bürger mit Hunger<b id="hungryChip">0</b></div>
+    <div class="stat">hungrige Tage<b id="hungerChip">0</b></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="world" width="960" height="540" aria-label="Die Region mit Siedlung, Staude, Feld, Wald und Feuerstelle"></canvas>
+    <div class="hint" id="hint" hidden></div>
+    <div class="over" id="over" hidden></div>
+  </div>
+
+  <div class="bar">
+    <div class="message" id="message" role="status" aria-live="polite"></div>
+    <div class="clock">
+      <button id="pause" aria-label="Zeit anhalten">❚❚</button>
+      <button id="restart" aria-label="Von vorn beginnen">↺</button>
+    </div>
+  </div>
+  <p class="checkline" id="checkline"></p>
+  <p class="sr" id="sr"></p>
+</main>
+<script type="module" src="/game.js"></script>
+</body>
+</html>

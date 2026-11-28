@@ -1,0 +1,34 @@
+{
+  "id": "ford",
+  "display": "Furt",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eeddddeeddeeeedd",
+        "deddddeeddeeeedd",
+        "eeeueeeeeedddddd",
+        "eeeeeeeeeedddddd",
+        "eeeedeeeddeuddee",
+        "eeeeeeeeddeeddee",
+        "cccccccccccccccc",
+        "ssssssssssssgsss",
+        "ssssssssssssssss",
+        "cccccgccccgccccc",
+        "ddddddddeeddeeee",
+        "ddddddddeeddeeee",
+        "eeddddddeeeeeeee",
+        "eeddddudeeeeeeee",
+        "ddeeddeeeddddddd",
+        "dddeddeeeedddddd"
+      ]
+    }
+  ]
+}

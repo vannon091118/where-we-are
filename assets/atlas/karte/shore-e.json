@@ -1,0 +1,34 @@
+{
+  "id": "shore-e",
+  "display": "Ufer, Land im Osten",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eedddducs8988889",
+        "eeddducc88878888",
+        "ddeeeeucc8889888",
+        "ddueeeeucs888988",
+        "eeddeeucc9888898",
+        "eeddeucc88988889",
+        "eeeeeeucs8798888",
+        "eeeeeeeucc889888",
+        "eeeuddeeucc88988",
+        "eeeedducs9888898",
+        "eeeeeucc88988889",
+        "eeeeeeucc8898888",
+        "eeeeddducs889888",
+        "eueddducc8888988",
+        "eeeeeucc89878798",
+        "eeeeeeucs8988889"
+      ]
+    }
+  ]
+}

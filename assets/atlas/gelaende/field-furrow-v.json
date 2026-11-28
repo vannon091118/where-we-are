@@ -1,0 +1,34 @@
+{
+  "id": "field-furrow-v",
+  "display": "Ackerfurche, quer",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "babcbabcbabcbabc",
+        "babcbabcbabcbabc",
+        "babcbabcbabcbabc",
+        "babmbabcbabcbabc",
+        "babcbabcbabcbabc",
+        "babcbabcbabcbabc",
+        "babcbabcbabmbabc",
+        "babcbabcbabcbabc",
+        "babcbabtbabcbabm",
+        "babcbabcbabcbabc",
+        "babcbabtbabcbabc",
+        "babcbabcbabcbatc",
+        "babcbabcbabcbabc",
+        "babcbabtbabcbabc",
+        "babcbabcbabcbabc",
+        "babctabctabcbabc"
+      ]
+    }
+  ]
+}

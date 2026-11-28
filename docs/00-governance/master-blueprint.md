@@ -26,9 +26,9 @@ Produktion konsumiert nur, was am Ort liegt. Logistik bringt es hin. Die erste A
 
 Tage auf dem Feld füllen einen Pool der Siedlung. Es gibt keine persönliche Forschungsobergrenze. Irgendwann wird ein Experiment fällig. Gelingt es, kennt die Siedlung den Pflug. Bauen kann ihn nur eine Schmiede mit Eisen. Bauern werden etwas stärker, Bergleute stärker und ein wenig stumpfer, Mechaniker ziehen den Verstand wieder hoch. Kinder erben das gemischt und zur Mitte gezogen. Der Spieler sieht die neue Erkenntnis, nicht den Baum. Vertrag: [skills-knowledge-innovation.md](../05-simulation/skills-knowledge-innovation.md).
 
-## Plattformvorschlag
+## Plattform
 
-Android und Browser sind gleichberechtigt, Desktop ist ergänzend. D-34 schlägt Defold plus einen engine-unabhängigen C++-Simulationskern und eine kleine Native-Extension-Brücke vor. Lua bindet Engine, Eingabe, UI und Darstellung an. Das ist noch kein bestätigter Stack: Der reale Android-/HTML5-Prototyp muss erst Native Extension, identisches Replay und lokale Saves beweisen. Verträge: [native-engine.md](../07-engine/native-engine.md), [platform-architecture.md](../07-engine/platform-architecture.md).
+Android und Browser sind gleichberechtigt, Desktop ist ergänzend. D-34 legt Defold plus einen engine-unabhängigen Kern in C11 mit C-ABI und eine kleine C++-Native-Extension-Brücke fest. Lua bindet Engine, Eingabe, UI und Darstellung an. Die Abnahme ist offen: Der reale Android-/HTML5-Prototyp muss Native Extension, identisches Replay und lokale Saves beweisen. Verträge: [native-engine.md](../07-engine/native-engine.md), [platform-architecture.md](../07-engine/platform-architecture.md).
 
 Die Simulation bleibt offline spielbar. Cloudflare Pages ist als statische Web-Auslieferung vorgesehen; Worker, Datenbanken und Sync kommen nur für ein konkretes Online-Feature hinzu. Vertrag: [online-services.md](../07-engine/online-services.md).
 

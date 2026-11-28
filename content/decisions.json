@@ -99,7 +99,7 @@
     "id": "D-17",
     "status": "ERSETZT",
     "topic": "Schnittstelle",
-    "text": "Kohorten existieren ab erstem Simulationsskelett, nicht als späterer Umbau. Ersetzt durch D-28."
+    "text": "Kohorten existieren ab erstem Simulationsskelett, nicht als späterer Umbau. Ersetzt durch D-35."
   },
   {
     "id": "D-18",
@@ -164,14 +164,14 @@
   {
     "id": "D-28",
     "status": "ENTSCHIEDEN",
-    "topic": "Kohorten MVP",
-    "text": "Kohorten existieren erst ab Phase 2. MVP mit 48 Individuen kommt ohne Kohorten aus."
+    "topic": "Menü",
+    "text": "Eintrag heißt Neues Leben."
   },
   {
     "id": "D-29",
-    "status": "ENTSCHIEDEN",
+    "status": "PRAEZISIERT",
     "topic": "MVP-Meilenstein",
-    "text": "MVP: „Zehn Spieltage, Spieler sammelt 42 Nahrung, überlebt Tag 1–10.“"
+    "text": "Zehn Spieltage, 42 Nahrung pro Tag, Tag 1 bis 10 ohne Identitätsdrift. Akteur ist die Siedlung: sie sichert die Nahrung, der Spieler führt indirekt über Prioritäten und Orte und sammelt nicht selbst."
   },
   {
     "id": "D-30",
@@ -201,13 +201,13 @@
     "id": "D-34",
     "status": "ENTSCHIEDEN",
     "topic": "Engine, Core, Hosting",
-    "text": "Defold für Android/Browser, Desktop ergänzend; engine-unabhängiger C++-Simulationskern über kleine Native Extension; Lua nur Engine-/UI-/Input-Glue. Lokal/offline first. Cloudflare Pages als Web-Auslieferung, Workers und Datendienste nur bei Bedarf. Die Simulation erhält keine Engine-Abhängigkeit: Defold darf die Welt darstellen und Eingaben liefern, aber nicht die maßgebliche Wahrheit über Bevölkerung, Wirtschaft, Wissen oder Zeit besitzen. Abnahme durch Android-/HTML5-POC, identisches Replay, Save roundtrip, Build-Privacy und reale Performanceprofile."
+    "text": "Defold für Android/Browser, Desktop ergänzend; engine-unabhängiger Simulationskern in C11 mit C-ABI, C++ nur als schmale Native-Extension-Brücke; Lua nur Engine-/UI-/Input-Glue. Lokal/offline first. Cloudflare Pages als Web-Auslieferung, Workers und Datendienste nur bei Bedarf. Die Simulation erhält keine Engine-Abhängigkeit: Defold darf die Welt darstellen und Eingaben liefern, aber nicht die maßgebliche Wahrheit über Bevölkerung, Wirtschaft, Wissen oder Zeit besitzen. Abnahme durch Android-/HTML5-POC, identisches Replay, Save roundtrip, Build-Privacy und reale Performanceprofile."
   },
   {
     "id": "D-35",
-    "status": "VORGESCHLAGEN",
+    "status": "ENTSCHIEDEN",
     "topic": "Kohorten MVP",
-    "text": "Kohorten erst ab Phase 2, MVP kommt ohne Kohorten aus. D-17 ersetzt durch D-35, nicht still umgedeutet."
+    "text": "Der Modus AGGREGATED und der Kohortenschlüssel existieren ab dem ersten Datenmodell; die Kohortenausführung kommt in Phase 2. Die vertikale Scheibe läuft mit 48 Individuen ohne Kohortenpfad. D-17 ist ersetzt."
   },
   {
     "id": "D-36",
@@ -291,7 +291,7 @@
     "id": "D-49",
     "status": "ENTSCHIEDEN",
     "topic": "Technische Architektur",
-    "text": "Defold für Rendering, Eingabe, UI, Assets und Plattformintegration. Gemeinsamer nativer C/C++-Kern. WebAssembly für Browser, Native Integration für Android, Desktop als zusätzliches Ziel. Hybrid-Speicherung: lokal auf der Plattform, optionale Cloud-Synchronisierung. Konflikte werden erkannt und behandelt, niemals blind zusammengeführt. Feste Ticks, reproduzierbare RNG, stabile Reihenfolge und kanonische Speicherung."
+    "text": "Defold für Rendering, Eingabe, UI, Assets und Plattformintegration. Gemeinsamer nativer C11-Kern mit C-ABI; C++ nur als Native-Extension-Brücke. WebAssembly für Browser, Native Integration für Android, Desktop als zusätzliches Ziel. Hybrid-Speicherung: lokal auf der Plattform, optionale Cloud-Synchronisierung. Konflikte werden erkannt und behandelt, niemals blind zusammengeführt. Feste Ticks, reproduzierbare RNG, stabile Reihenfolge und kanonische Speicherung."
   },
   {
     "id": "D-50",
@@ -382,5 +382,35 @@
     "status": "ENTSCHIEDEN",
     "topic": "Zentrale Architekturregel",
     "text": "Jedes System verändert dieselbe Welt. Unterschiede entstehen durch Perspektive, Detailgrad und Berechnungsaufwand, niemals durch unterschiedliche Wahrheiten."
+  },
+  {
+    "id": "D-66",
+    "status": "ENTSCHIEDEN",
+    "topic": "Tagesregel",
+    "text": "Beim Tageswechsel isst jede Vorratssite eine Tagesration von 42 AE Beeren aus content/kernel.json. Reicht der Vorrat nicht, fällt der Bestand auf null und der Tag zählt als Hungertag; der Bestand wird nie negativ. Danach erzeugen Naturstätten ihren Tagesertrag aus content/sites.json bis zur Kappe. Reihenfolge NEEDS vor PRODUCTION, ganzzahlig, Teil des kanonischen Zustands und des Hashes."
+  },
+  {
+    "id": "D-67",
+    "status": "ENTSCHIEDEN",
+    "topic": "Spieltexte und Bedienung",
+    "text": "Jede Meldung, jeder Hinweis und jeder Icon-Tipp nennt die Welt, nicht die Technik. Kein Hash, kein Tick, kein Site-, Kern- oder Gate-Begriff in Spieltexten. Aktionen laufen am Weltobjekt auf der Karte, nicht in Listen oder Menüs; Listen sind außerhalb der Statistiken verboten. Ein Dialog erscheint nur, wenn eine Entscheidung ansteht."
+  },
+  {
+    "id": "D-68",
+    "status": "ENTSCHIEDEN",
+    "topic": "Sichtbarkeit und Zeichnungen",
+    "text": "Jede Systemarbeit endet in einer sichtbaren Wirkung im Spielbild; ein unsichtbares System ohne sichtbare Folge wird nicht gebaut. Zeichnungen liegen als JSON plus Palette in `assets/`, nennen Palettenindizes und werden ganzzahlig ohne Weichzeichnen skaliert. Jeder Site-Typ hat eine Zeichnung, jede Figur eine Animation. Fehlt eine Zeichnung oder ein Frame, blockiert der Preflight den Lauf."
+  },
+  {
+    "id": "D-69",
+    "status": "ENTSCHIEDEN",
+    "topic": "Bedürfnisse",
+    "text": "Hunger und Erholung sind Zustand im Kern (0..1000) und wachsen je Tick. Die Handlung folgt daraus: ab Essensschwelle geht der Bürger zur Feuerstelle, isst dort und kehrt zur Arbeit zurück; bei geringer Erholung ruht er. Mahlzeiten zahlt das vorhandene Lager, die Menge hängt am Hunger (eine oder zwei Rationen). Reicht der Vorrat nicht, bleibt der Bürger hungrig, arbeitet mit halbem Fortschritt und versucht es später erneut. Was er seit dem letzten Tageswechsel gegessen hat, zählt gegen die Tagesration der Siedlung. Jede Handlung hat ihre Zeichnung, die Darstellung liest die Handlung aus dem Kern."
+  },
+  {
+    "id": "D-70",
+    "status": "ENTSCHIEDEN",
+    "topic": "Darstellung",
+    "text": "Die Welt ist eine Kachelkarte aus `assets/atlas` (Zelle 16 px, 32×20 Zellen, Gruppen Gelände, Karte, Stätten, Gebäude). Gelände, Ufer, Straßen und Streuung entstehen deterministisch aus dem Seed; Streuung ist Zierde und keine zweite Ressource (D-07). Die Stätten des Kerns stehen als Atlaszeichnungen auf der Karte, die Karte selbst trägt keinen Zustand. Bürger laufen auf Zellen mit A*-Wegsuche um blockierte Stätten; ihre Handlung kommt weiter aus dem Kern (D-69). Was sich nicht mit dem Stand ändert, wird einmal in eine Hintergrundfläche gebacken; je Bild werden nur Figuren, Feuerlicht und Nacht gezeichnet."
   }
 ]

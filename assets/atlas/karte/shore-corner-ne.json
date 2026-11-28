@@ -1,0 +1,34 @@
+{
+  "id": "shore-corner-ne",
+  "display": "Uferecke Nordost",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "cccc898888988889",
+        "ucccc88889888898",
+        "ducccc8898888988",
+        "dducccc988889888",
+        "eeeucccc88898888",
+        "eeeeucccc8988889",
+        "ddeeeucccc888898",
+        "ddeeeeucccc88988",
+        "eeeeddducccc9888",
+        "eeeedddducccc888",
+        "ddudeeeeducccc89",
+        "ddddeeeedducccc8",
+        "eeddeeeeddeucccc",
+        "eedueeeeddeeuccc",
+        "eeddeeeeddddeucc",
+        "eedddeeeddddeeuc"
+      ]
+    }
+  ]
+}

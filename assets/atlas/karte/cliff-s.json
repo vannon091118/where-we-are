@@ -1,0 +1,34 @@
+{
+  "id": "cliff-s",
+  "display": "Klippe nach Süden",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "hhhggghghhhggggh",
+        "hggghhghgggghghg",
+        "ghhgggggggghhghh",
+        "ghhggghgghggghgg",
+        "ghhhghhhghhhghhh",
+        "f6g6666fg6f666f6",
+        "ff66666g6ff6g6f6",
+        "66f6g6666gfg6g66",
+        "66666f6f6f6f666g",
+        "gg6fg6fgg6ggfgf6",
+        "6g6fff666fg6g66f",
+        "g66f6fg666g6666f",
+        "6g66666ffgf66f66",
+        "ff6f6f6f666g666f",
+        "aaaaaaaaaaaaaaaa",
+        "7777787787778887"
+      ]
+    }
+  ]
+}

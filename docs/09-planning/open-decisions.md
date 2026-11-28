@@ -1,7 +1,5 @@
 # Offene Entscheidungen
 
-|| ID | Thema | Zu prüfen | Abhängigkeiten |
-|---|---|---|---|---|
-| D-35 | Kohorten MVP | Kohorten erst ab Phase 2, MVP kommt ohne Kohorten aus | D-17 / Phase 2 |
+Derzeit führt keine Entscheidung den Status `VORGESCHLAGEN` oder `IN_PRUEFUNG`. Der Stack ist mit D-34 entschieden, die Kohortenfrage mit D-35, der MVP-Maßstab mit D-29. Was offen bleibt, ist die Abnahme: Gate 0 mit echten Builds.
 
 Neue Unklarheit erhält Status VORGESCHLAGEN und blockiert nur das Feature, das sie braucht. Sie wird nicht als Kommentar in einen bestehenden Vertrag geschrieben.

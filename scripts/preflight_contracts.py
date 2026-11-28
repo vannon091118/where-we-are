@@ -23,6 +23,9 @@ def validate_stockpile(stockpile: object, resources: set[str]) -> list[str]:
 
 
 def self_test() -> None:
+    assert decision_register_rows("| D-01 | ERSETZT | Stack | Text |") == {"D-01": ("ERSETZT", "Stack")}
+    assert decision_register_rows("| ID | Status | Thema | Festlegung |") == {}
+    assert decision_sort_key("D-09") == 9
     assert validate_stockpile({"berry": 2}, {"berry"}) == []
     assert validate_stockpile(None, {"berry"}) == ["Startbestand stockpile muss ein Objekt sein"]
     assert any("unbekannte Ressource" in item for item in validate_stockpile({"unknown": 1}, {"berry"}))
@@ -132,20 +135,127 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
                 if requirement not in discovery_ids:
                     blocking.append(f"Voraussetzung fehlt: {requirement}")
 
-        drawing = json.loads(contents["assets/drawings/examples/human-worker-idle.json"])
         palette = json.loads(contents["assets/palettes/base-palette.json"])
         colors = set(palette["colors"]) | {palette["transparent"]}
-        for frame_index, frame in enumerate(drawing["frames"]):
-            rows = frame["pixels"]
-            if len(rows) != drawing["height"]:
-                blocking.append(f"Zeichnungshöhe in Frame {frame_index}")
-            for row_index, row in enumerate(rows):
-                if len(row) != drawing["width"]:
-                    blocking.append(f"Zeichnungsbreite in Frame {frame_index}, Zeile {row_index}")
-                if any(char not in colors for char in row):
-                    blocking.append(f"Zeichnungsfarbe in Frame {frame_index}, Zeile {row_index}")
+        for index, value in palette["colors"].items():
+            if not (isinstance(value, str) and value.startswith("#") and len(value) == 7):
+                blocking.append(f"Palettenfarbe {index} ist kein Hex-Wert")
+
+        drawing_paths = sorted(
+            path for path in contents
+            if path.startswith("assets/drawings/") and path.endswith(".json")
+        )
+        if not drawing_paths:
+            blocking.append("Keine Zeichnungen gefunden")
+        drawing_ids = set()
+        for path in drawing_paths:
+            drawing = json.loads(contents[path])
+            drawing_ids.add(drawing.get("id", ""))
+            width = drawing["width"]
+            height = drawing["height"]
+            if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
+                blocking.append(f"Zeichnungsmaße ungültig: {path}")
+                continue
+            anchor = drawing["anchor"]
+            if not (0 <= anchor["x"] <= width and 0 <= anchor["y"] <= height):
+                blocking.append(f"Anker außerhalb der Zeichnung: {path}")
+            frames = drawing["frames"]
+            if not frames:
+                blocking.append(f"Zeichnung ohne Frame: {path}")
+            for frame_index, frame in enumerate(frames):
+                duration = frame.get("durationMs")
+                if not isinstance(duration, int) or duration <= 0:
+                    blocking.append(f"Frame-Dauer ungültig: {path} Frame {frame_index}")
+                rows = frame["pixels"]
+                if len(rows) != height:
+                    blocking.append(f"Zeichnungshöhe: {path} Frame {frame_index}")
+                for row_index, row in enumerate(rows):
+                    if len(row) != width:
+                        blocking.append(f"Zeichnungsbreite: {path} Frame {frame_index}, Zeile {row_index}")
+                    if any(char not in colors for char in row):
+                        blocking.append(f"Zeichnungsfarbe: {path} Frame {frame_index}, Zeile {row_index}")
+
+        for rule in site_rules:
+            if f"assets/drawings/world/{rule['id']}.json" not in contents:
+                blocking.append(f"Zeichnung fehlt für Site {rule['id']}")
+        required_animations = (
+            "human-worker-idle", "human-worker-walk", "human-worker-carry",
+            "human-worker-eat", "human-worker-rest",
+        )
+        view = "\n".join(
+            text for path, text in contents.items()
+            if path.startswith("preview/") and path.endswith((".html", ".js"))
+        )
+        for animation in required_animations:
+            if animation not in drawing_ids:
+                blocking.append(f"Figurenanimation fehlt: {animation}")
+            elif animation not in view:
+                blocking.append(f"Animation wird in der Darstellung nicht verwendet: {animation}")
+
+        # Atlas: Kacheln für Gelände, Karte, Stätten und Gebäude.
+        atlas_palette = json.loads(contents["assets/atlas/base-palette.json"])
+        atlas_colors = set(atlas_palette["colors"]) | {atlas_palette["transparent"]}
+        catalog = json.loads(contents["assets/atlas/catalog.json"])
+        cell = catalog["cellSize"]
+        catalog_files = {entry["file"] for entry in catalog["drawings"]}
+        atlas_ids = set()
+        for path in sorted(contents):
+            if not path.startswith("assets/atlas/") or not path.endswith(".json"):
+                continue
+            if path in ("assets/atlas/catalog.json", "assets/atlas/base-palette.json"):
+                continue
+            if path[len("assets/atlas/"):] not in catalog_files:
+                blocking.append(f"Atlaszeichnung steht nicht im Katalog: {path}")
+            entry = json.loads(contents[path])
+            atlas_ids.add(entry.get("id", ""))
+            width, height = entry["width"], entry["height"]
+            if width % 8 or height % 8:
+                blocking.append(f"Atlaszeichnung liegt nicht auf dem Achterraster: {path}")
+            span = entry.get("span") or [1, 1]
+            if width < span[0] * cell or height < span[1] * cell:
+                blocking.append(f"Atlaszeichnung ist kleiner als ihre Spanne: {path}")
+            anchor = entry["anchor"]
+            if not (0 <= anchor["x"] <= width and 0 <= anchor["y"] <= height):
+                blocking.append(f"Atlasanker außerhalb der Zeichnung: {path}")
+            if not entry.get("frames"):
+                blocking.append(f"Atlaszeichnung ohne Frame: {path}")
+            for frame_index, frame in enumerate(entry["frames"]):
+                if not isinstance(frame.get("durationMs"), int) or frame["durationMs"] <= 0:
+                    blocking.append(f"Atlasframe ohne Dauer: {path} Frame {frame_index}")
+                rows = frame["pixels"]
+                if len(rows) != height:
+                    blocking.append(f"Atlaszeichnungshöhe: {path} Frame {frame_index}")
+                for row_index, row in enumerate(rows):
+                    if len(row) != width:
+                        blocking.append(f"Atlaszeichnungsbreite: {path} Frame {frame_index}, Zeile {row_index}")
+                    if any(char not in atlas_colors for char in row):
+                        blocking.append(f"Atlasfarbe unbekannt: {path} Frame {frame_index}, Zeile {row_index}")
+        if len(atlas_ids) != len({entry["id"] for entry in catalog["drawings"]}):
+            blocking.append("Atlas: Katalog und Dateien tragen nicht dieselben Kennungen")
+        for rule in site_rules:
+            ids = {entry.get("siteId") for entry in catalog["drawings"]}
+            if rule["id"] not in ids:
+                blocking.append(f"Atlaszeichnung fehlt für Site {rule['id']}")
+        if "assets/atlas" not in view or "/api/atlas" not in view:
+            blocking.append("Der Atlas wird in der Darstellung nicht verwendet")
     except (AttributeError, KeyError, TypeError, json.JSONDecodeError) as exc:
         blocking.append(f"Inhaltsvertrag nicht prüfbar: {exc}")
+
+
+def decision_register_rows(text: str) -> dict[str, tuple[str, str]]:
+    rows: dict[str, tuple[str, str]] = {}
+    for line in text.splitlines():
+        if not line.startswith("| D-"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) >= 3:
+            rows[cells[0]] = (cells[1], cells[2])
+    return rows
+
+
+def decision_sort_key(decision_id: str) -> int:
+    number = decision_id[2:]
+    return int(number) if number.isdigit() else 9999
 
 
 def check_decision_register(contents: dict[str, str], blocking: list[str]) -> None:
@@ -180,3 +290,32 @@ def check_decision_register(contents: dict[str, str], blocking: list[str]) -> No
             cells = [cell.strip() for cell in matching[0].strip("|").split("|")]
             if len(cells) >= 2 and cells[1] not in {"VORGESCHLAGEN", "IN_PRUEFUNG"}:
                 blocking.append(f"offene Entscheidung hat nicht offenen Status: {decision_id} ({cells[1]})")
+
+    json_text = contents.get("content/decisions.json")
+    if json_text is None:
+        blocking.append("content/decisions.json fehlt")
+        return
+    try:
+        items = json.loads(json_text)
+    except json.JSONDecodeError as exc:
+        blocking.append(f"content/decisions.json unlesbar: {exc}")
+        return
+    if not isinstance(items, list):
+        blocking.append("content/decisions.json muss eine Liste sein")
+        return
+    json_rows: dict[str, tuple[str, str]] = {}
+    for item in items:
+        if not isinstance(item, dict) or "id" not in item:
+            blocking.append("content/decisions.json enthält einen Eintrag ohne id")
+            continue
+        json_rows[str(item["id"])] = (str(item.get("status", "")), str(item.get("topic", "")))
+    md_rows = decision_register_rows(register)
+    for decision_id in sorted(set(md_rows) | set(json_rows), key=decision_sort_key):
+        if decision_id not in json_rows:
+            blocking.append(f"Entscheidung fehlt in content/decisions.json: {decision_id}")
+        elif decision_id not in md_rows:
+            blocking.append(f"Entscheidung fehlt im Register: {decision_id}")
+        elif md_rows[decision_id] != json_rows[decision_id]:
+            blocking.append(
+                f"Entscheidung weicht ab: {decision_id} Register={md_rows[decision_id]} JSON={json_rows[decision_id]}"
+            )

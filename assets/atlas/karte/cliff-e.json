@@ -1,0 +1,34 @@
+{
+  "id": "cliff-e",
+  "display": "Klippe nach Osten",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "hghgh666g6ff6fa7",
+        "ghhghff66f6666a8",
+        "ggghh66g6g66f6a8",
+        "ghhgg6g66fg666a8",
+        "gghgh66gfg666ga7",
+        "hggghfff6gggf6a7",
+        "hgghh6fgf6f6g6a7",
+        "hggggg666g66f6a8",
+        "ghgghfg6fg66ffa7",
+        "hgghh6666f6g66a7",
+        "ghggh666f6ff6fa8",
+        "ghggg66g6gf666a7",
+        "ggggh6666fff6fa7",
+        "hghhhg6f666666a7",
+        "hghhh6f66gg6gfa7",
+        "hhgggff66g6g6fa7"
+      ]
+    }
+  ]
+}

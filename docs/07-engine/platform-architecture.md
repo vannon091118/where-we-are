@@ -2,7 +2,7 @@
 
 ## Ziel und Status
 
-Android und Browser sind gleichberechtigt. Desktop bleibt Entwicklungs- und Zusatzplattform. Der derzeitige Stack ist ein **Vorschlag in Prüfung**: Defold + engine-unabhängiger C++-Simulationskern + kleine Native Extension. D-34 bleibt VORGESCHLAGEN, bis Gate 0 mit echten Builds und Replay-Belegen bestanden ist.
+Android und Browser sind gleichberechtigt. Desktop bleibt Entwicklungs- und Zusatzplattform. Der Stack ist mit **D-34 entschieden**: Defold + engine-unabhängiger Kern in C11 mit C-ABI + kleine C++-Native-Extension. Die Abnahme ist offen: Gate 0 muss mit echten Builds und Replay-Belegen bestanden werden.
 
 ## Architektur
 
@@ -13,7 +13,7 @@ Android / Browser / Desktop
                  |
           Native Extension API
                  |
-       shared C++ Simulation Core
+       shared C11 Simulation Core
    Tick / World / NPCs / RNG / Rules
                  |
        canonical snapshots / commands
@@ -28,7 +28,7 @@ Der Simulationskern importiert keine Defold-, Android-, Browser-, UI-, Grafik-, 
 
 ## Verantwortlichkeiten
 
-- **C++-Core:** Weltzustand, Simulation, Phasen, Commands, Events, RNG, Hash, Scheduler, Snapshot und plattformneutrale Save-/Replay-Daten.
+- **C11-Core:** Weltzustand, Simulation, Phasen, Commands, Events, RNG, Hash, Scheduler, Snapshot und plattformneutrale Save-/Replay-Daten.
 - **Lua/Defold:** Engine-Lifecycle, Input, Darstellung, UI, Animation, Audio und Adapter. Keine konkurrierenden fachlichen Regeln.
 - **Plattformadapter:** lokale SaveStore, Export/Import, Lifecycle, Input und optional CloudTransport.
 - **Cloud:** Account-/Sync-/Community-API nur bei Bedarf. Cloud ist niemals Tick-Owner oder Simulationsautorität.
@@ -40,7 +40,7 @@ Der Simulationskern importiert keine Defold-, Android-, Browser-, UI-, Grafik-, 
 - Integer-/Fixed-Point-Vertrag für deterministische Entscheidungen.
 - Golden-Vector-Tests für RNG, Hash und kanonische Bytes.
 - Cross-platform Replay muss denselben Hash auf Android und Browser ergeben.
-- Der C++-Kern benötigt zuerst keine Threads. Optionales Multithreading darf nur eine gemessene Implementierungsoptimierung sein und keine andere Simulationsreihenfolge einführen.
+- Der C11-Kern benötigt zuerst keine Threads. Optionales Multithreading darf nur eine gemessene Implementierungsoptimierung sein und keine andere Simulationsreihenfolge einführen.
 
 ## Browser und Threading
 

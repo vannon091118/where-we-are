@@ -9,7 +9,7 @@ Vier Trennungen:
 
 ## Plattformvorschlag
 
-Defold als gemeinsames Engine-Projekt für Android und Browser, Desktop ergänzend. Die Simulationslogik liegt in einem eigenständigen C++-Kern, der von einer kleinen Native-Extension-Brücke aufgerufen wird. Lua übernimmt Engine-Integration, Eingabe, UI und Darstellung. Dieser Vorschlag ist noch nicht durch Builds bestätigt; siehe D-34.
+Defold als gemeinsames Engine-Projekt für Android und Browser, Desktop ergänzend. Die Simulationslogik liegt in einem eigenständigen C11-Kern mit C-ABI, der von einer kleinen C++-Native-Extension-Brücke aufgerufen wird. Lua übernimmt Engine-Integration, Eingabe, UI und Darstellung. Der Stack ist mit D-34 entschieden und noch nicht durch Builds bestätigt.
 
 Lokale Speicherung ist immer verfügbar. Optionale Cloud-Synchronisierung transportiert versionierte Saves und Replay-Logs; sie ist keine Voraussetzung zum Spielen und führt divergierende Spielstände nicht automatisch zusammen.
 

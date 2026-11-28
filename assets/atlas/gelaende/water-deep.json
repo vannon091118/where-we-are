@@ -1,0 +1,55 @@
+{
+  "id": "water-deep",
+  "display": "Tiefes Wasser",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 520,
+      "pixels": [
+        "dedddddddddddeed",
+        "ddeddeddddddeded",
+        "edeeddeedddddddd",
+        "deedddeeedddeedd",
+        "ddededddddedddee",
+        "dddeddddeddedddd",
+        "edddddddedddeddd",
+        "dedddddddddddddd",
+        "dedddededdddeedd",
+        "ddeddddedddddddd",
+        "edddddedddeddddd",
+        "ddddddddddddddee",
+        "ddddedddddddeded",
+        "ddddeddddddddedd",
+        "ddddeedddedddddd",
+        "dedddddeddddeded"
+      ]
+    },
+    {
+      "durationMs": 520,
+      "pixels": [
+        "dedddddddddddeed",
+        "ddeddeddddddeded",
+        "edeeddeedddddddd",
+        "deedddeeedddeedd",
+        "ddededddddedddee",
+        "dddeddddeddedddd",
+        "edddddddedddeddd",
+        "dedddddddddddddd",
+        "dedddddeddddeedd",
+        "ddedddeedddddddd",
+        "edddddedddeddddd",
+        "ddddddddddddddee",
+        "ddddedddddddeded",
+        "ddddeddddddddedd",
+        "ddddeedddedddddd",
+        "dedddddeddddeded"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "forest-floor",
+  "display": "Waldboden",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "aannnn7i88777777",
+        "aannnn7788777777",
+        "nnaa778naa7iaa77",
+        "nnaa7i88aa77aa77",
+        "77nnnn77aa77nnnn",
+        "77nnnn77aa77nnnn",
+        "aa8888aa88aa7788",
+        "aa8888aa88aa7788",
+        "888888nn887n88nn",
+        "888888nn887788nn",
+        "aa7777aa8888nn88",
+        "aa7777aa8888nnn8",
+        "77777777aan7aa88",
+        "77777777aa77aa88",
+        "nnnnnn8877nn7777",
+        "nnnnnn8877nnn777"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+#include "simcore.h"
+
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Zeilenprotokoll für die Abnahme im Browser.
+   Ein Kommando pro Zeile, eine JSON-Antwort pro Zeile. Kein Zustand außer
+   dem einen Weltobjekt und der Liste der angelegten Sites. */
+
+#define MAX_TRACKED_SITES 32
+
+static uint32_t tracked_ids[MAX_TRACKED_SITES];
+static int tracked_count = 0;
+
+static void emit_status(simcore_result_t result) {
+    printf("{\"status\":%d}\n", (int)result);
+}
+
+static void emit_hash(simcore_world_t *world) {
+    uint8_t hash[32];
+    if (simcore_get_hash(world, hash) != SIMCORE_OK) {
+        printf("{\"error\":\"hash\"}\n");
+        return;
+    }
+    char hex[65];
+    for (int i = 0; i < 32; ++i) {
+        snprintf(hex + (i * 2), 3, "%02x", (unsigned)hash[i]);
+    }
+    printf("{\"hash\":\"%s\"}\n", hex);
+}
+
+static void emit_state(simcore_world_t *world) {
+    int64_t tick = 0;
+    int64_t day = 0;
+    if (simcore_get_tick(world, &tick) != SIMCORE_OK
+        || simcore_get_day(world, &day) != SIMCORE_OK) {
+        printf("{\"error\":\"tick\"}\n");
+        return;
+    }
+    uint32_t hunger = 0;
+    simcore_get_hunger_events(world, &hunger);
+    int64_t totals[SIMCORE_RES_COUNT];
+    memset(totals, 0, sizeof(totals));
+    printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32 ",\"sites\":[",
+           tick, day, hunger);
+    for (int i = 0; i < tracked_count; ++i) {
+        uint32_t type_id = 0;
+        int32_t x = 0;
+        int32_t y = 0;
+        if (simcore_get_site_info(world, tracked_ids[i], &type_id, &x, &y) != SIMCORE_OK) {
+            continue;
+        }
+        if (i > 0) {
+            printf(",");
+        }
+        printf("{\"id\":%" PRIu32 ",\"type\":%" PRIu32 ",\"x\":%" PRId32 ",\"y\":%" PRId32 ",\"lots\":[",
+               tracked_ids[i], type_id, x, y);
+        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+            int64_t amount = 0;
+            simcore_get_site_resource(world, tracked_ids[i], (simcore_resource_t)resource, &amount);
+            totals[resource] += amount;
+            printf("%s%" PRId64, resource ? "," : "", amount);
+        }
+        printf("]}");
+    }
+    printf("],\"totals\":[");
+    for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+        printf("%s%" PRId64, resource ? "," : "", totals[resource]);
+    }
+    printf("],\"citizens\":[");
+    uint32_t citizens = 0;
+    simcore_get_citizen_count(world, &citizens);
+    for (uint32_t i = 0; i < citizens; ++i) {
+        simcore_citizen_view_t view = { 0 };
+        if (simcore_get_citizen(world, i, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"id\":%" PRIu32 ",\"hunger\":%" PRId32 ",\"rest\":%" PRId32
+               ",\"action\":%" PRId32 ",\"ticksLeft\":%" PRId32 "}",
+               i ? "," : "", view.id, view.hunger, view.rest, view.action, view.ticks_left);
+    }
+    printf("]}\n");
+}
+
+static void emit_savecheck(simcore_world_t *world) {
+    size_t size = 0;
+    if (simcore_save_size(world, &size) != SIMCORE_OK) {
+        printf("{\"error\":\"size\"}\n");
+        return;
+    }
+    uint8_t *buffer = (uint8_t *)malloc(size);
+    if (!buffer) {
+        printf("{\"error\":\"memory\"}\n");
+        return;
+    }
+    int equal = 0;
+    if (simcore_save(world, buffer, size) == SIMCORE_OK) {
+        simcore_world_t *copy = NULL;
+        simcore_config_t config = { 0u, 10, 144, 42000, SIMCORE_RES_BERRY, 875, 1000, 400, 700, 300 };
+        if (simcore_create(&copy) == SIMCORE_OK) {
+            if (simcore_init(copy, &config) == SIMCORE_OK
+                && simcore_load(copy, buffer, size) == SIMCORE_OK) {
+                uint8_t left[32];
+                uint8_t right[32];
+                if (simcore_get_hash(world, left) == SIMCORE_OK
+                    && simcore_get_hash(copy, right) == SIMCORE_OK
+                    && memcmp(left, right, sizeof(left)) == 0) {
+                    equal = 1;
+                }
+            }
+            simcore_destroy(copy);
+        }
+    }
+    free(buffer);
+    printf("{\"size\":%zu,\"equal\":%d}\n", size, equal);
+}
+
+int main(void) {
+    char line[256];
+    simcore_world_t *world = NULL;
+
+    while (fgets(line, sizeof(line), stdin)) {
+        char name[24] = {0};
+        if (sscanf(line, "%23s", name) != 1) {
+            continue;
+        }
+
+        if (strcmp(name, "init") == 0) {
+            long long seed = 0;
+            long long tick_length = 10;
+            long long ticks_per_day = 144;
+            long long food_per_day = 42000;
+            long long food_resource = SIMCORE_RES_BERRY;
+            long long ration = 875;
+            long long hunger_per_day = 1000;
+            long long rest_per_day = 400;
+            long long eat_threshold = 700;
+            long long rest_threshold = 300;
+            sscanf(line, "%23s %lld %lld %lld %lld %lld %lld %lld %lld %lld %lld", name, &seed,
+                   &tick_length, &ticks_per_day, &food_per_day, &food_resource, &ration,
+                   &hunger_per_day, &rest_per_day, &eat_threshold, &rest_threshold);
+            if (world) {
+                simcore_destroy(world);
+                world = NULL;
+            }
+            tracked_count = 0;
+            if (simcore_create(&world) != SIMCORE_OK) {
+                printf("{\"status\":-2}\n");
+                fflush(stdout);
+                continue;
+            }
+            simcore_config_t config = {
+                (uint64_t)seed, (int32_t)tick_length, (int32_t)ticks_per_day,
+                (int64_t)food_per_day, (int32_t)food_resource,
+                (int64_t)ration, (int32_t)hunger_per_day, (int32_t)rest_per_day,
+                (int32_t)eat_threshold, (int32_t)rest_threshold
+            };
+            emit_status(simcore_init(world, &config));
+        } else if (!world) {
+            printf("{\"status\":-3}\n");
+        } else if (strcmp(name, "create") == 0) {
+            long long id = 0, type_id = 0, x = 0, y = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld", name, &id, &type_id, &x, &y);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_CREATE_SITE, id, type_id, x, y
+            };
+            simcore_result_t result = simcore_dispatch(world, &command);
+            if (result == SIMCORE_OK && tracked_count < MAX_TRACKED_SITES) {
+                tracked_ids[tracked_count++] = (uint32_t)id;
+            }
+            emit_status(result);
+        } else if (strcmp(name, "add") == 0) {
+            long long site = 0, resource = 0, amount = 0;
+            sscanf(line, "%23s %lld %lld %lld", name, &site, &resource, &amount);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_ADD_LOT, site, resource, amount, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "consume") == 0) {
+            long long site = 0, resource = 0, amount = 0;
+            sscanf(line, "%23s %lld %lld %lld", name, &site, &resource, &amount);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_CONSUME_LOT, site, resource, amount, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "transfer") == 0) {
+            long long from = 0, to = 0, resource = 0, amount = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld", name, &from, &to, &resource, &amount);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_TRANSFER_LOT, from, to, resource, amount
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "citizen") == 0) {
+            long long id = 0, hunger = 0, rest = 1000;
+            sscanf(line, "%23s %lld %lld %lld", name, &id, &hunger, &rest);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_CREATE_CITIZEN, id, hunger, rest, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "yield") == 0) {
+            long long site = 0, resource = 0, amount = 0, cap = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld", name, &site, &resource, &amount, &cap);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_SET_SITE_YIELD, site, resource, amount, cap
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "tick") == 0) {
+            long long count = 1;
+            sscanf(line, "%23s %lld", name, &count);
+            emit_status(simcore_tick(world, (int32_t)count));
+        } else if (strcmp(name, "hash") == 0) {
+            emit_hash(world);
+        } else if (strcmp(name, "state") == 0) {
+            emit_state(world);
+        } else if (strcmp(name, "savecheck") == 0) {
+            emit_savecheck(world);
+        } else if (strcmp(name, "quit") == 0) {
+            break;
+        } else {
+            printf("{\"status\":-1}\n");
+        }
+        fflush(stdout);
+    }
+
+    if (world) {
+        simcore_destroy(world);
+    }
+    return 0;
+}

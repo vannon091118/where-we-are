@@ -1,0 +1,148 @@
+/* Szene: Atlaszeichnungen zu Pixeln, Kamera, Tag und Nacht.
+   Liest nur den Zustand, den der Kern liefert. */
+import { game, el, TILE, VIEW, ZOOM } from "./state.js";
+import { CELL } from "./world-look.js";
+
+/* ---------- Atlas zu Bildern ---------- */
+export function decode(drawing, palette) {
+  const frames = drawing.frames.map((frame) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = drawing.width;
+    canvas.height = drawing.height;
+    const ctx = canvas.getContext("2d");
+    const image = ctx.createImageData(drawing.width, drawing.height);
+    frame.pixels.forEach((row, y) => {
+      [...row].forEach((ch, x) => {
+        const hex = palette.colors[ch];
+        if (!hex) return;
+        const i = (y * drawing.width + x) * 4;
+        image.data[i] = parseInt(hex.slice(1, 3), 16);
+        image.data[i + 1] = parseInt(hex.slice(3, 5), 16);
+        image.data[i + 2] = parseInt(hex.slice(5, 7), 16);
+        image.data[i + 3] = 255;
+      });
+    });
+    ctx.putImageData(image, 0, 0);
+    return { canvas, durationMs: frame.durationMs };
+  });
+  return { width: drawing.width, height: drawing.height, anchor: drawing.anchor, frames };
+}
+
+export function frameOf(sprite, elapsed) {
+  const total = sprite.frames.reduce((sum, frame) => sum + frame.durationMs, 0);
+  let point = elapsed % total;
+  for (const frame of sprite.frames) {
+    if (point < frame.durationMs) return frame;
+    point -= frame.durationMs;
+  }
+  return sprite.frames[0];
+}
+
+export function paint(ctx, id, x, y, elapsed, scale = TILE / CELL, bottom = true) {
+  const sprite = game.images.get(id);
+  if (!sprite) return;
+  const frame = frameOf(sprite, elapsed);
+  const w = sprite.width * scale;
+  const h = sprite.height * scale;
+  const px = Math.round(bottom ? x - w / 2 + TILE / 2 : x);
+  const py = Math.round(bottom ? y + TILE - h : y);
+  ctx.drawImage(frame.canvas, px, py, w, h);
+}
+
+/* Kamera so schieben, dass keine Figur oben aus dem Bild läuft. */
+export function frameActors() {
+  if (!game.world || !game.actors.size) return;
+  const cam = game.camera;
+  let head = Infinity;
+  let foot = -Infinity;
+  for (const actor of game.actors.values()) {
+    head = Math.min(head, actor.y - 52);
+    foot = Math.max(foot, actor.y + 8);
+  }
+  if (head < cam.y) cam.y = Math.max(0, head);
+  if (foot > cam.y + VIEW.h) {
+    cam.y = Math.max(0, Math.min(game.world.rows * TILE - VIEW.h, foot - VIEW.h));
+  }
+}
+
+export function spriteName(actor, now) {
+  if (actor.action === 2) return "human-worker-eat";
+  if (actor.action === 4) return "human-worker-rest";
+  if (now < actor.carryUntil) return "human-worker-carry";
+  return actor.moving ? "human-worker-walk" : "human-worker-idle";
+}
+
+/* ---------- Szene ---------- */
+const SKY = [
+  { at: 0.0, top: "#0d1420", bottom: "#1a2430" },
+  { at: 0.2, top: "#2f3f4a", bottom: "#6f5f4a" },
+  { at: 0.4, top: "#3f6f8a", bottom: "#a8b58c" },
+  { at: 0.6, top: "#4b7fa0", bottom: "#b9c193" },
+  { at: 0.8, top: "#7a6470", bottom: "#d29a6a" },
+  { at: 0.95, top: "#3a4152", bottom: "#4a4740" },
+];
+function mix(a, b, t) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(",")})`;
+}
+function skyAt(progress) {
+  for (let i = 1; i < SKY.length; i++) {
+    if (progress <= SKY[i].at) {
+      const a = SKY[i - 1];
+      const b = SKY[i];
+      return { top: mix(a.top, b.top, (progress - a.at) / (b.at - a.at || 1)), bottom: mix(a.bottom, b.bottom, (progress - a.at) / (b.at - a.at || 1)) };
+    }
+  }
+  return { top: SKY[0].top, bottom: SKY[0].bottom };
+}
+
+export function draw() {
+  const canvas = el("world");
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(ZOOM, 0, 0, ZOOM, 0, 0);
+  const state = game.state;
+  const progress = state ? (state.tick % game.meta.ticksPerDay) / game.meta.ticksPerDay : 0.35;
+  const night = progress < 0.06 || progress > 0.94;
+  const sky = skyAt(progress);
+
+  const air = ctx.createLinearGradient(0, 0, 0, VIEW.h);
+  air.addColorStop(0, sky.top);
+  air.addColorStop(1, sky.bottom);
+  ctx.fillStyle = air;
+  ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+
+  if (!game.bake) return;
+  const cam = game.camera;
+  ctx.drawImage(game.bake, Math.round(cam.x), Math.round(cam.y), VIEW.w, VIEW.h, 0, 0, VIEW.w, VIEW.h);
+
+  const now = performance.now();
+  if (state) {
+    const fire = game.world.sites.find((entry) => entry.site.type === "firepit");
+    if (fire) {
+      const fx = fire.col * TILE + TILE / 2 - cam.x;
+      const fy = fire.row * TILE + TILE / 2 - cam.y;
+      const light = ctx.createRadialGradient(fx, fy, 4, fx, fy, 120);
+      light.addColorStop(0, `rgba(240,170,80,${night ? 0.62 : 0.26})`);
+      light.addColorStop(1, "rgba(240,170,80,0)");
+      ctx.fillStyle = light;
+      ctx.fillRect(fx - 130, fy - 130, 260, 260);
+    }
+  }
+
+  for (const actor of game.actors.values()) {
+    const sprite = game.images.get(spriteName(actor, now));
+    if (!sprite) continue;
+    const scale = TILE / CELL;
+    ctx.drawImage(frameOf(sprite, now + actor.id * 137).canvas,
+      Math.round(actor.x - cam.x - sprite.anchor.x * scale), Math.round(actor.y - cam.y - sprite.anchor.y * scale),
+      sprite.width * scale, sprite.height * scale);
+  }
+
+  if (night) {
+    ctx.fillStyle = "rgba(10,14,24,0.2)";
+    ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  }
+}

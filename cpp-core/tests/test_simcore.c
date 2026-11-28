@@ -5,55 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int tests_passed = 0;
-static int tests_failed = 0;
+#include "test_harness.h"
 
-#define CHECK(name, expression) do { \
-    printf("TEST: %s ... ", (name)); \
-    if (expression) { \
-        puts("PASS"); \
-        tests_passed++; \
-    } else { \
-        puts("FAIL"); \
-        tests_failed++; \
-    } \
-} while (0)
-
-static simcore_world_t *new_world(uint64_t seed) {
-    simcore_world_t *world = NULL;
-    simcore_config_t config = { seed, 10 };
-    if (simcore_create(&world) != SIMCORE_OK) {
-        return NULL;
-    }
-    if (simcore_init(world, &config) != SIMCORE_OK) {
-        simcore_destroy(world);
-        return NULL;
-    }
-    return world;
-}
-
-static int add_site(simcore_world_t *world, int id, int type, int x, int y) {
-    simcore_command_t_payload command = { SIMCORE_CMD_CREATE_SITE, id, type, x, y };
-    return simcore_dispatch(world, &command) == SIMCORE_OK;
-}
-
-static int add_lot(simcore_world_t *world, int site, int resource, int amount) {
-    simcore_command_t_payload command = { SIMCORE_CMD_ADD_LOT, site, resource, amount, 0 };
-    return simcore_dispatch(world, &command) == SIMCORE_OK;
-}
-
-static int transfer_lot(simcore_world_t *world, int from, int to, int resource, int amount) {
-    simcore_command_t_payload command = { SIMCORE_CMD_TRANSFER_LOT, from, to, resource, amount };
-    return simcore_dispatch(world, &command) == SIMCORE_OK;
-}
-
-static int hashes_equal(simcore_world_t *left, simcore_world_t *right) {
-    uint8_t left_hash[32];
-    uint8_t right_hash[32];
-    return simcore_get_hash(left, left_hash) == SIMCORE_OK
-        && simcore_get_hash(right, right_hash) == SIMCORE_OK
-        && memcmp(left_hash, right_hash, sizeof(left_hash)) == 0;
-}
+int tests_passed = 0;
+int tests_failed = 0;
 
 static int site_limit_is_enforced(void) {
     simcore_world_t *world = new_world(55);
@@ -172,11 +127,11 @@ int main(void) {
         && hashes_equal(left, right));
 
     size_t save_size = 0;
-    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 444u);
+    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 1236u);
     uint8_t *save = (uint8_t *)malloc(save_size);
-    CHECK("save writes SCOR v2",
+    CHECK("save writes SCOR v4",
         save && simcore_save(world, save, save_size) == SIMCORE_OK
-        && memcmp(save, "SCOR", 4) == 0 && save[4] == 2);
+        && memcmp(save, "SCOR", 4) == 0 && save[4] == 4);
 
     simcore_world_t *loaded = new_world(0);
     CHECK("load preserves state",
@@ -213,6 +168,59 @@ int main(void) {
     CHECK("fixed point saturates",
         simcore_fixed_mul(INT64_MAX, INT64_MAX) == INT64_MAX
         && simcore_fixed_mul(INT64_MIN, INT64_MAX) == INT64_MIN);
+
+    /* Tagesregel: Ertrag, Mahlzeit, Kappe, Hunger. */
+    simcore_world_t *day = new_world(4242);
+    CHECK("day world builds",
+        day && add_site(day, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_site(day, 4, SIMCORE_SITE_BUSH, 3, 0)
+        && add_lot(day, 1, SIMCORE_RES_BERRY, 42000)
+        && set_yield(day, 4, SIMCORE_RES_BERRY, 50000, 120000));
+    int64_t day_value = -1;
+    CHECK("no yield before the day boundary",
+        tick_to(day, 143) && simcore_get_site_resource(day, 4, SIMCORE_RES_BERRY, &amount) == SIMCORE_OK
+        && amount == 0 && simcore_get_day(day, &day_value) == SIMCORE_OK && day_value == 0);
+    CHECK("yield lands exactly on the day boundary",
+        tick_to(day, 1) && simcore_get_site_resource(day, 4, SIMCORE_RES_BERRY, &amount) == SIMCORE_OK
+        && amount == 50000 && simcore_get_day(day, &day_value) == SIMCORE_OK && day_value == 1);
+    CHECK("meal eats one day ration",
+        simcore_get_site_resource(day, 1, SIMCORE_RES_BERRY, &amount) == SIMCORE_OK
+        && amount == 0 && hunger_of(day) == 0);
+    CHECK("yield stops at the cap",
+        tick_to(day, 288) && simcore_get_site_resource(day, 4, SIMCORE_RES_BERRY, &amount) == SIMCORE_OK
+        && amount == 120000);
+    CHECK("yield seeding is closed after the first tick",
+        !set_yield(day, 4, SIMCORE_RES_BERRY, 1000, 1000));
+    CHECK("yield arguments are validated",
+        !set_yield(day, 4, SIMCORE_RES_BERRY, 2000, 1000)
+        && !set_yield(day, 99, SIMCORE_RES_BERRY, 1, 1)
+        && !set_yield(day, 4, SIMCORE_RES_COUNT, 1, 1));
+    simcore_destroy(day);
+
+    /* Hunger auf einer eigenen Welt: der Fall darf nicht vom Vorlauf abhängen. */
+    simcore_world_t *starve = new_world(9090);
+    CHECK("starvation clamps and counts",
+        starve && add_site(starve, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_lot(starve, 1, SIMCORE_RES_BERRY, 1000)
+        && tick_to(starve, 144)
+        && simcore_get_site_resource(starve, 1, SIMCORE_RES_BERRY, &amount) == SIMCORE_OK
+        && amount == 0 && hunger_of(starve) == 1);
+    CHECK("hunger survives save and load",
+        starve && simcore_save_size(starve, &save_size) == SIMCORE_OK
+        && (save = (uint8_t *)malloc(save_size)) != NULL
+        && simcore_save(starve, save, save_size) == SIMCORE_OK
+        && simcore_load(loaded, save, save_size) == SIMCORE_OK
+        && hashes_equal(starve, loaded) && hunger_of(loaded) == 1);
+    free(save);
+    simcore_destroy(starve);
+
+    CHECK("batched day stepping equals single steps",
+        tick_to(left, 288)
+        && tick_to(right, 144) && tick_to(right, 144)
+        && hashes_equal(left, right));
+
+    run_needs_tests();
+
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);
     simcore_destroy(world);

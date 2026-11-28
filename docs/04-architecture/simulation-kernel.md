@@ -4,9 +4,32 @@ Einzige Phasenliste. Kanon-Reihenfolge: INTAKE, TIME, WORLD, NEEDS, SOCIETY, LAB
 
 ## Zeit
 
-Ein Tick dauert die Minuten aus `content/kernel.json`. Ein Tag hat die dort genannte Tickzahl. Geschwindigkeit 0 ist Pause. 1, 3 und 10 sind Vielfache der dort genannten Ticks pro realer Sekunde. Das Renderziel ist eine andere Zahl und beeinflusst den Hash nicht.
+Ein Tick dauert die Minuten aus `content/kernel.json`. Ein Tag hat die dort genannte Tickzahl. Geschwindigkeit 0 ist Pause. 1 und 3 sind Vielfache der dort genannten Ticks pro realer Sekunde. Das Renderziel ist eine andere Zahl und beeinflusst den Hash nicht.
 
 Schlaf ist die dort genannte Stundenzahl in Ticks. Ein Feuer, ein Angriff oder ein Einsturz in diesen Ticks weckt die Person. Sie wird nicht an das Tagesende gesetzt.
+
+## Tag
+
+Ein Tag hat die Tickzahl aus `content/kernel.json`. Beim Tageswechsel läuft die Tagesregel einmal, in fester Reihenfolge und passend zur Phasenliste: NEEDS vor PRODUCTION.
+
+- NEEDS: Jede Vorratssite isst eine Tagesration aus `content/kernel.json`. Reicht der Vorrat nicht, fällt der Bestand auf null und der Tag zählt als Hungertag. Der Bestand wird nie negativ.
+- PRODUCTION: Jede Naturstätte erzeugt ihren Tagesertrag aus `content/sites.json`, begrenzt durch die dort genannte Kappe. Der Zuwachs ist nie größer als der freie Platz.
+
+Beides ist ganzzahlig und gehört zum kanonischen Zustand: Hungertage und Ertragsregeln stehen im Save und im Hash. Ertragsregeln dürfen nur gesetzt werden, solange der erste Tick nicht gelaufen ist.
+
+## Bedürfnisse
+
+Jeder Bürger trägt Hunger und Erholung als Zustand von 0 bis 1000. Beide wachsen je Tick aus `content/kernel.json` (`citizenNeeds`). Die Handlung folgt aus dem Zustand, nicht aus einem Skript:
+
+- Ab `eatAtHunger` geht der Bürger zur Feuerstelle, isst und kehrt zur Arbeit zurück.
+- Unter `restAtRest` ruht er an der Feuerstelle, bis sich die Erholung erholt hat.
+- Die Mahlzeit zahlt die Vorratssite. Sie kostet eine Ration, bei vollem Hunger zwei. Reicht der Vorrat nicht, bleibt der Bürger hungrig, arbeitet mit halbem Fortschritt und versucht es nach einer Pause erneut.
+
+Was Bürger zwischen zwei Tageswechseln gegessen haben, zählt gegen die Tagesration; der Tageswechsel verrechnet nur den Rest der Siedlung. Damit ist der Tag nicht doppelt gebucht. Bürger entstehen nur in einem Weltzustand mit konfigurierten Bedürfnissen.
+
+## Karte und Darstellung
+
+Die Karte liegt in `preview/lib/world-look.js` und rechnet nur aus dem Seed: Höhe, Feuchte, Flüsse, Ufer, Wege. Der Kern kennt keine Kacheln. Die Stätten aus dem Kern bekommen Plätze auf der Karte, die blockieren; Bürger laufen mit A* um sie herum. Gelände, Streuung und Stätten werden einmal gebacken, Figuren und Licht je Bild gezeichnet.
 
 ## Phasen
 

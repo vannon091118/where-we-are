@@ -24,7 +24,7 @@ Die Welt beginnt nicht mit dem Spieler: 48 Leute, Holz am Boden, eine Axt, die a
 - Der Host-Testlauf prüft site-lokale Bestände, Transfer-Erhaltung, deterministische Saves/Hashes, Überläufe und Festkomma-Arithmetik.
 - Ein tatsächlicher Defold-Build für Android oder HTML5 wurde noch nicht nachgewiesen. Die Zielplattformen sind weiterhin unbestätigt.
 
-Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/libGDX/GWT ist der vorherige Vorschlag und wird durch D-34 ersetzt, sobald die POC-Abnahme bestanden und die Entscheidung geschlossen wurde. Siehe [Engine](docs/07-engine/native-engine.md), [Plattformarchitektur](docs/07-engine/platform-architecture.md), [Online-Dienste](docs/07-engine/online-services.md) und [Entscheidungsregister](docs/09-planning/decision-register.md).
+Die Stack-Entscheidung ist mit **D-34 entschieden**: Defold für Android und Browser, ein engine-unabhängiger Kern in C11 mit C-ABI, C++ nur als schmale Native-Extension-Brücke. Ein Beschluss ist keine Messung: Die Plattformabnahme aus D-34 und Gate 0 steht weiter aus. Java/libGDX/GWT ist der vorherige Vorschlag und durch D-33/D-34 abgelöst. Siehe [Engine](docs/07-engine/native-engine.md), [Plattformarchitektur](docs/07-engine/platform-architecture.md), [Online-Dienste](docs/07-engine/online-services.md) und [Entscheidungsregister](docs/09-planning/decision-register.md).
 
 ## Was diese Fassung festhält
 
@@ -43,4 +43,4 @@ Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/l
 
 ## Was noch nicht existiert
 
-Es gibt keinen bestätigten Engine-Build, keine spielbare Welt-, Bevölkerungs- oder Produktionssimulation, keine SaveStore-Adapter und keine Plattform-Launcher. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. **Gate 0 muss zuerst bestanden werden, bevor Simulationsfeatures ausgebaut werden.** Der nächste Schritt ist der erfolgreiche Defold-Build auf Android und HTML5 mit dem engine-unabhängigen C++-Kern.
+Es gibt keinen bestätigten Engine-Build, keine Bevölkerungs- oder Produktionssimulation, keine SaveStore-Adapter und keine Plattform-Launcher. Die Zehn-Tage-Scheibe des Kerns läuft im Browser über `preview/server.py`; das ist eine Spielscheibe über dem C-Kern, kein Engine-Build. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. **Gate 0 muss zuerst bestanden werden, bevor Simulationsfeatures ausgebaut werden.** Der nächste Schritt ist der erfolgreiche Defold-Build auf Android und HTML5 mit dem engine-unabhängigen C11-Kern.

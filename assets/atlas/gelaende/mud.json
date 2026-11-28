@@ -1,0 +1,34 @@
+{
+  "id": "mud",
+  "display": "Schlamm",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "aaaeaaaaaaaaaabb",
+        "aaaaaaaaaaaaaabb",
+        "66bb66aaaaaa66aa",
+        "66bb66aaaaaa66aa",
+        "aaaaaaaaaabbbbaa",
+        "aaaaaaaaaabbbbaa",
+        "66aaaabbaaaabbaa",
+        "66aaaabbaaaabbaa",
+        "bbaaaaaabbaaaa66",
+        "bbaaaaaabbaaaa66",
+        "bbaa66bbbb66bbaa",
+        "bbaa66bbbb66bbaa",
+        "6666aaaa66bb66aa",
+        "6666aaea66bb66aa",
+        "66aaaaaabbbb66bb",
+        "66aaaaaabbbb66bb"
+      ]
+    }
+  ]
+}

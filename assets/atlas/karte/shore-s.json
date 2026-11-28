@@ -1,0 +1,34 @@
+{
+  "id": "shore-s",
+  "display": "Ufer, Land im Süden",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eeeeeeeeeeeeddee",
+        "eeueeeeeeeeeddee",
+        "eeeeeeeeeedduedd",
+        "eedeeeeueeddeedd",
+        "eeddeeddeeeeeedd",
+        "euddeuddeeueeeud",
+        "ucuducueeucueucu",
+        "cccuccceucccuccc",
+        "s8ccc8sucs8ccc8s",
+        "898s889cc889s888",
+        "9888898c87988889",
+        "8788988889888878",
+        "8889888898888988",
+        "8798888988889888",
+        "8988889888898888",
+        "9888898888988889"
+      ]
+    }
+  ]
+}

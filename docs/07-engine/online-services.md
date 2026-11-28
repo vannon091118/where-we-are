@@ -1,6 +1,6 @@
-## Online-Dienste und Hosting
+# Online-Dienste und Hosting
 
-**Status: Entwurf — Phase 6+ (nicht für Gate 0 relevant).** D-34 (Engine, Core, Hosting) ist `VORGESCHLAGEN`, nicht final; daher sind alle Cloud-Konkretheiten in diesem Abschnitt ein Entwurf und keine Entscheidung. Cloudflare Pages/Workers/D1/R2/KV sind vorgeschlagen, solange D-34 nicht geschlossen ist.
+**Status: Entwurf — Phase 6+ (nicht für Gate 0 relevant).** D-34 ist entschieden, deckt aber keine Online-Dienste ab: Cloud-Konkretes wird erst mit einem konkreten Feature beschlossen. Cloudflare Pages/Workers/D1/R2/KV bleiben deshalb Vorschläge, nicht Beschluss.
 
 Dieser Abschnitt beschreibt optionale Cloud-Erweiterungen, die erst nach Gate 0 und einem erfolgreichen lokalen Build relevant werden. Für Gate 0 sind keine Online-Dienste erforderlich.
 

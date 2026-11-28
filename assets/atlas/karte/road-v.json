@@ -1,0 +1,34 @@
+{
+  "id": "road-v",
+  "display": "Weg",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "aacccbssssbabbaa",
+        "aacccbssssbabbaa",
+        "bbaacbssssbbccaa",
+        "bbaacbscscbbccaa",
+        "aaccbbcsssbbccbb",
+        "aaccabssssbbccbb",
+        "bbbbcbssssbabbaa",
+        "bbbbcbssssbabbaa",
+        "bbbbbbssssbcbbaa",
+        "bbbbbbssssbcbbbb",
+        "bbbbabssscbbbbbb",
+        "babbabsssabbbbbb",
+        "aabbcbsassbbaacc",
+        "aabbcbssssbbaacc",
+        "aabbbbssssbaabcc",
+        "aabbbbsscsbabbcc"
+      ]
+    }
+  ]
+}

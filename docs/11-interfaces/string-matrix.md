@@ -8,7 +8,7 @@ Deutsch ist die Quellsprache. Status der Zeilen: `QUELLE`. Das ist kein Entschei
 | `ui.main.load_game` | Hauptmenü | Laden | keine | — | QUELLE |
 | `ui.main.options` | Hauptmenü | Optionen | keine | — | QUELLE |
 | `ui.sim.pause` | Simulation | Pause | keine | — | QUELLE |
-| `ui.sim.speed` | Simulation | Geschwindigkeit: {speed}× | `{speed}` | int, one of 0, 1, 3, 10 | QUELLE |
+| `ui.sim.speed` | Simulation | Geschwindigkeit: {speed}× | `{speed}` | int, one of 0, 1, 3 | QUELLE |
 | `ui.population.selected` | Bevölkerung | Ausgewählt: {name} | `{name}` | string, person display name | QUELLE |
 | `ui.knowledge.discovery` | Wissen | Neue Erkenntnis: {discovery} | `{discovery}` | string, discovery display | QUELLE |
 | `ui.knowledge.blocked` | Wissen | Herstellung blockiert: {missing} | `{missing}` | string | QUELLE |

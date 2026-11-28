@@ -1,0 +1,34 @@
+{
+  "id": "shore-w",
+  "display": "Ufer, Land im Westen",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "9888898scueeeeee",
+        "89787898ccueeeee",
+        "8898888ccudddeue",
+        "888988scudddeeee",
+        "8888988ccueeeeee",
+        "98888988ccueeeee",
+        "8988889scuddeeee",
+        "88988ccueeddueee",
+        "888988ccueeeeeee",
+        "8888978scueeeeee",
+        "98888988ccueddee",
+        "8988889ccueeddee",
+        "889888scueeeeudd",
+        "8889888ccueeeedd",
+        "88887888ccudddee",
+        "9888898scuddddee"
+      ]
+    }
+  ]
+}
