@@ -127,29 +127,16 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         );
 
     case SIMCORE_CMD_ADD_LOT:
-        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX) {
-            return SIMCORE_ERR_INVALID_ARG;
-        }
-        return add_lot(world, (uint32_t)command->arg1, command->arg2, command->arg3);
+        /* Phase 0: Güter-aus-dem-Nichts verboten (Regel 7, Replay-Vertrag). */
+        return SIMCORE_ERR_INVALID_ARG;
 
     case SIMCORE_CMD_CONSUME_LOT:
-        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX) {
-            return SIMCORE_ERR_INVALID_ARG;
-        }
-        return consume_lot(world, (uint32_t)command->arg1, command->arg2, command->arg3);
+        /* Phase 0: Güter-aus-dem-Nichts verboten (Regel 7, Replay-Vertrag). */
+        return SIMCORE_ERR_INVALID_ARG;
 
     case SIMCORE_CMD_TRANSFER_LOT:
-        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX
-            || command->arg2 <= 0 || command->arg2 > UINT32_MAX) {
-            return SIMCORE_ERR_INVALID_ARG;
-        }
-        return transfer_lot(
-            world,
-            (uint32_t)command->arg1,
-            (uint32_t)command->arg2,
-            command->arg3,
-            command->arg4
-        );
+        /* Phase 0: Güter-aus-dem-Nichts verboten (Regel 7, Replay-Vertrag). */
+        return SIMCORE_ERR_INVALID_ARG;
 
     case SIMCORE_CMD_TICK: {
         if (command->arg1 < 1 || command->arg1 > INT32_MAX) {
