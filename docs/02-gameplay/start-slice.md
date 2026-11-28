@@ -2,12 +2,41 @@
 
 Quelle: `content/start-state.json` und `content/kernel.json`.
 
-Ein neues Leben beginnt mit 36 Erwachsenen und 12 Kindern in 18 Haushalten, einer Siedlung, in der Region des Spielers. Alle 48 sind `INDIVIDUAL`. Die übrige Welt nach der Vorgeschichte ist `AGGREGATED` und zählt diese 48 nicht noch einmal.
+Ein neues Leben beginnt mit 3 Erwachsenen und 2 Kindern in einem Haushalt, einer Siedlung, in der Region des Spielers. Alle fünf sind `INDIVIDUAL`. Die übrige Welt nach der Vorgeschichte ist `AGGREGATED` und zählt diese fünf nicht noch einmal. Fünf ist die Startgröße; wer mehr will, muss zuwandern lassen (siehe unten).
+
+Die Siedlung isst eine Tagesration, die zur Startbevölkerung passt: `settlementFoodPerDayMilli` sind 5 × 875 = 4375, also eine Ration je Person. Wird die Bevölkerung größer, steigt der Verbrauch über die Mahlzeiten der Einzelpersonen; das Lager trägt nicht automatisch mehr. Genau daraus entsteht der Expansionsdruck.
 
 Lager, Rollen und der Schmied mit Schmiedekunst 25 stehen in der JSON-Datei. Die Kasse der Siedlung und die Haushaltkassen sind Münzen an einem Ort, nicht eine Zahl ohne Lot.
 
 Bekannte Rezepte sind die mit `knownAtStart`. Entdeckungen: keine. Der Pflug fehlt absichtlich.
 
-Die ersten zehn Spieltage dieser 48 Personen sind das vertikale Scheibe-Kriterium, zusammen mit einem headless Bestand von 150 Individuen, der dieselben Invarianten hält. Die 150 sind eine Prüfung, nicht eine zweite Startgröße.
+Zehn Spieltage bleiben die Prüfstrecke für die vertikale Scheibe — zusammen mit einem headless Bestand von 150 Individuen, der dieselben Invarianten hält. Die 150 sind eine Prüfung, nicht eine zweite Startgröße. Ein Zieltag ist damit nicht verbunden: Das Spiel ist eine Sandbox, es gibt keinen Sieg nach zehn Tagen (siehe „Kein Spielende").
 
-Seit Zyklus 14 stehen alle 48 als Personen im Kern, nicht mehr acht Platzhalter. `content/kernel.json` führt sie als `modeledCitizens`, der Spielserver legt sie mit einer festen Verteilung an: Hunger `120 + (Id − 1) · 37 mod 560`, Erholung `900 − (Id − 1) · 29 mod 620`, die letzte Person startet mit 250 müde. Diese Werte sind kein Wurf; dieselbe Kennung beginnt immer im selben Zustand, deshalb bleiben Hash und Replay über Läufe gleich. Der Kern hält 192 Personen: genug für den Prüfbestand von 150, für die 48 der Siedlung und für Geburten. Die beiden Mengen stehen nie zugleich in einer Welt. Preflight prüft, dass `modeledCitizens` gleich Erwachsene plus Kinder bleibt.
+Seit Zyklus 14 stehen alle Startpersonen als Personen im Kern, nicht als Platzhalter. `content/kernel.json` führt sie als `modeledCitizens`, der Spielserver legt sie mit einer festen Verteilung an: Hunger `120 + (Id − 1) · 37 mod 560`, Erholung `900 − (Id − 1) · 29 mod 620`, die letzte Person startet mit 250 müde. Diese Werte sind kein Wurf; dieselbe Kennung beginnt immer im selben Zustand, deshalb bleiben Hash und Replay über Läufe gleich. Der Kern hält 192 Personen: genug für den Prüfbestand von 150, für die fünf der Siedlung und für Zuwanderung. Preflight prüft, dass `modeledCitizens` gleich Erwachsene plus Kinder bleibt.
+
+## Zuwanderung
+
+Zuwanderung ist eine Regel des Kerns, kein UI-Knopf mit eigener Rechnung. `SIMCORE_CMD_RECRUIT` (17) schickt eine Wunschzahl; `simcore_recruit` nimmt auf, was Vorrat und Platz hergeben: je Person eine Ration (`citizen_ration_milli`, 875) aus dem Lager und ein freier Platz im Bestand. Ohne Lager gibt es keine Aufnahme (`SIMCORE_ERR_SITE_NOT_FOUND`), ohne Ration auch nicht (`SIMCORE_ERR_INSUFFICIENT_RESOURCE`), bei vollem Bestand nicht (`SIMCORE_ERR_CITIZEN_LIMIT`). Ankommende Personen bekommen die nächste freie Kennung, starten satt (Hunger 0) und ausgeruht (Erholung 800).
+
+`simcore_plan_recruit` ist der Trockenlauf derselben Regel: was heute aufgenommen würde und was eine Person kostet. Die Seite fragt ihn über den Snapshot ab (`migration.possible`, `migration.ration`), die Leiste „Zuwanderung" im Arbeitspanel zeigt beide Zahlen, und die Lage führt den Eintrag „n könnten zuwandern". Der Befehl läuft über denselben Command-Pfad wie alles andere und landet im Speicherstrom; ein abgelehnter Befehl wird zurückgenommen.
+
+Die Zahl der Ankünfte steht als `arrivals` in der Bevölkerungsbilanz (siehe unten) und überlebt damit Save und Laden.
+
+## Vorrat, Hunger und Tod
+
+Ein leeres Lager ist **kein Ende**, sondern ein Zustand mit Stufen. `simcore_get_provisions` liest ihn aus Lager, Bedürfnissen und Bilanz — es gibt keinen zweiten Speicher:
+
+| Stufe | Name | Bedingung |
+| 0 | ruhig | Vorrat deckt die Tagesration, niemand über der Essensschwelle |
+| 1 | knapp | Vorrat unter der Tagesration |
+| 2 | Hunger | niemand hat gegessen, jemand ist über der Essensschwelle, oder das Lager ist leer |
+| 3 | Schwäche | jemand steht ab 900 von 1000 Hunger |
+| 4 | Sterben | jemand steht am Anschlag (1000) |
+
+Der Tod kommt am Tageswechsel und erst, wenn die Tagesration an **zwei** Tagen hintereinander nicht gedeckt war (`hunger_events >= 2`): Wer dann am Anschlag steht, stirbt, wird gezählt und aus dem Bestand entfernt. Der erste Tag ohne Ration zeigt Hunger und Schwäche und lässt sich noch abwenden — Beeren ins Lager, und die Personen essen am Feuer. So bleibt die Kette lesbar: knapp, Hunger, Schwäche, Sterben. Erst danach kommt der Tod.
+
+Tote und Ankünfte stehen als zwei 32-Bit-Felder in einem **optionalen** Save-Block hinter dem Geschossblock. Fehlt der Block, ist er null; Welten ohne Tote und ohne Zuwanderung behalten Byte für Byte und im Hash ihren alten Stand. Der Kern zählt, die Seite zeigt (`provisions.deaths`, `provisions.arrivals` in der Lage), niemand rechnet nach.
+
+## Kein Spielende
+
+Es gibt keinen Sieg und keine Niederlage. Der Status des Snapshots ist immer `playing`; der Tag zählt offen weiter, ohne Zieltag. Der einzige echte Game over wäre die Eroberung der Siedlung — diese Regel ist noch nicht gebaut und darum im Code als benannte Lücke geführt (`preview/server.py`, Kommentar am Status). Ein leerer Vorrat, Hunger und Tote ändern den Status nicht: Sie ändern die Lage, die Zahlen und das Bild.

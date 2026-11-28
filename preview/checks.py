@@ -14,6 +14,7 @@ def edge_cases(
     run_script,
     seed_script,
     ticks_per_day: int,
+    food_per_day: int,
     bush_id: int,
     store_id: int,
     food_resource: int,
@@ -44,7 +45,20 @@ def edge_cases(
         seed_script(seed) + ["tick 1", f"yield {bush_id} {food_resource} 1000 1000", "hash"]
     )
 
-    ten_days = replay(seed, [f"tick {ticks_per_day * 10}"])
+    # Zehn Tage mit gedeckter Ration: die Siedlung muss essen können, sonst
+    # greift die Todesregel und die Kennungen ändern sich (das prüfen die
+    # Vorratsprüfungen unten ausdrücklich).
+    # Der Startvorrat kommt aus dem Snapshot; die Siedlung muss ihn erst leeren.
+    start_berries = base.get("store", {}).get("berry", 0)
+    empty_store = [f"consume {store_id} {food_resource} {start_berries}"]
+    starving = replay(seed, empty_store + [f"tick {ticks_per_day - 1}"])
+    hungry_days = replay(seed, empty_store + [f"tick {ticks_per_day * 2}"])
+    migration = replay(seed, ["migrate 2"])
+    no_ration = replay(seed, empty_store + ["migrate 1"])
+    ten_days = replay(seed, [
+        f"add {store_id} {food_resource} {start_berries * 12}",
+        f"tick {ticks_per_day * 10}",
+    ])
     start_ids = [item["id"] for item in base.get("citizens", [])]
     ten_ids = [item["id"] for item in ten_days.get("citizens", [])]
     stock_extra = [
@@ -126,9 +140,10 @@ def edge_cases(
             "detail": f"Tick {ticks_per_day}: {food(boundary, bush_id) / 1000:g} AE an der Staude",
         },
         {
-            "label": "Mahlzeit verbraucht eine Tagesration",
-            "ok": food(meal, store_id) == 0 and meal["hunger"] == 0,
-            "detail": f"Lager nach der ersten Mahlzeit: {food(meal, store_id)} Milli, Hunger {meal['hunger']}",
+            "label": "Mahlzeit verbraucht die Tagesration",
+            "ok": start_berries - food(meal, store_id) == food_per_day and meal["hunger"] == 0,
+            "detail": f"Lager nach einem Tag: {food(meal, store_id)} Milli, "
+                      f"{start_berries - food(meal, store_id)} Milli gegessen, Hunger {meal['hunger']}",
         },
         {
             "label": "Ertrag endet an der Kappe",
@@ -190,8 +205,8 @@ def edge_cases(
             "detail": f"Status {(replay(seed, ['claim 1'])['events'] or [{}])[0].get('status')}",
         },
         {
-            "label": "Start hat 48 Personen",
-            "ok": len(start_ids) == 48 and start_ids == list(range(1, 49)),
+            "label": "Start hat fünf Personen",
+            "ok": len(start_ids) == 5 and start_ids == list(range(1, 6)),
             "detail": f"{len(start_ids)} Personen, Kennungen 1 bis {max(start_ids) if start_ids else 0}",
         },
         {
@@ -205,6 +220,36 @@ def edge_cases(
             and len(stock_state.get("citizens", [])) == 150
             and bool(stock_save.get("equal")),
             "detail": f"{len(stock_state.get('citizens', []))} Personen, Save {stock_save.get('size', 0)} Bytes",
+        },
+        {
+            "label": "Zuwanderung nimmt auf, was der Vorrat deckt",
+            "ok": (migration.get("events") or [{}])[0].get("status") == 0
+            and len(migration.get("citizens", [])) == 7
+            and (migration.get("events") or [{}])[0].get("arrived") == 2
+            and lot(migration, store_id, "berry") == lot(base, store_id, "berry") - 2 * 875,
+            "detail": f"{len(migration.get('citizens', []))} Personen nach zwei Ankünften",
+        },
+        {
+            "label": "Ohne Vorrat keine Zuwanderung",
+            "ok": (no_ration.get("events") or [{}, {}])[-1].get("status") == -6
+            and len(no_ration.get("citizens", [])) == 5,
+            "detail": f"Status {(no_ration.get('events') or [{}, {}])[-1].get('status')} ohne Ration",
+        },
+        {
+            "label": "Am Anschlag stirbt niemand mitten im Tag",
+            "ok": starving.get("status") == "playing"
+            and (starving.get("provisions") or {}).get("level") == 4
+            and (starving.get("provisions") or {}).get("deaths") == 0,
+            "detail": f"Stufe {(starving.get('provisions') or {}).get('level')} am Tag {starving.get('day', 0)}, "
+                      f"{(starving.get('provisions') or {}).get('deaths')} tot",
+        },
+        {
+            "label": "Vorrat leer ist kein Spielende",
+            "ok": hungry_days.get("status") == "playing"
+            and int(hungry_days.get("day", 0)) >= 2
+            and (hungry_days.get("provisions") or {}).get("deaths", 0) >= 1,
+            "detail": f"Status {hungry_days.get('status')} am Tag {hungry_days.get('day', 0)}, "
+                      f"{(hungry_days.get('provisions') or {}).get('deaths', 0)} tot",
         },
         {
             "label": "Eine Person nimmt eine Arbeit am Ort an",

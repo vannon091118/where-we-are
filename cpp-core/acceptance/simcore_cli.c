@@ -191,6 +191,19 @@ int main(void) {
                 SIMCORE_CMD_FIRE, from, target, speed, 0
             };
             emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "migrate") == 0) {
+            long long want = 0;
+            sscanf(line, "%23s %lld", name, &want);
+            uint32_t arrived = 0;
+            simcore_result_t status = simcore_recruit(
+                world, (uint32_t)((want > 0) ? want : 0), &arrived);
+            printf("{\"status\":%d,\"arrived\":%u}\n", (int)status, arrived);
+        } else if (strcmp(name, "migration") == 0) {
+            uint32_t possible = 0;
+            int64_t ration = 0;
+            simcore_result_t status = simcore_plan_recruit(world, &possible, &ration);
+            printf("{\"status\":%d,\"possible\":%u,\"ration\":%" PRId64 "}\n",
+                   (int)status, possible, ration);
         } else if (strcmp(name, "rooms") == 0) {
             emit_rooms();
         } else if (strcmp(name, "plan") == 0) {

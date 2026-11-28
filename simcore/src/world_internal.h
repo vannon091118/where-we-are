@@ -47,6 +47,10 @@
 #define PROJECTILE_RESULT_HIT 1
 #define PROJECTILE_RESULT_GROUND 2
 #define PROJECTILE_RESULT_WHIFF 3
+/* Bevölkerungsbilanz im Save: Tote und Ankünfte, zwei Felder. Der Block ist
+   optional und fehlt, solange niemand starb und niemand ankam, damit Welten
+   ohne diese Ereignisse Byte für Byte und im Hash gleich bleiben. */
+#define POPULATION_BLOCK_SIZE 8u
 /* Kopf des optionalen Blocks im Save plus ein Rekord je Geschoss. */
 #define PROJECTILE_BLOCK_HEAD 36u
 #define PROJECTILE_RECORD_SIZE 40u
@@ -160,6 +164,10 @@ struct simcore_world {
     int32_t       eat_threshold;
     int32_t       rest_threshold;
     uint32_t      citizen_count;
+    /* Bevölkerungsbilanz: Tote und Zuwanderer seit dem Start. Beides wandert
+       nur in den Save, wenn es ungleich null ist. */
+    uint32_t      deaths;
+    uint32_t      arrivals;
     /* Rezepte aus content/: vom Host angemeldet, nicht Teil des Saves. */
     uint32_t      recipe_count;
     simcore_recipe_t recipes[SIMCORE_MAX_RECIPES];
@@ -234,6 +242,8 @@ simcore_site_t *settlement_store(simcore_world_t *world);
 void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen);
 /* Bedürfnisse je Tick: Anstieg, Handlungswahl, Mahlzeit aus dem Lager, Ruhe. */
 void world_step_citizens(simcore_world_t *world);
+/* Wer am Hunger stirbt, wird gezählt und entfernt. */
+void world_bury_dead(simcore_world_t *world);
 
 /* Geschosse: Abschuss, Flug je Tick, Bilanz. Alles ganzzahlig. */
 simcore_result_t world_fire_projectile(simcore_world_t *world, uint32_t from_site,

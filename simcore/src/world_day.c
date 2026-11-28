@@ -11,6 +11,7 @@ void world_step_day(simcore_world_t *world) {
     /* NEEDS: jede Vorratssite isst eine Tagesration. Reicht der Vorrat nicht,
        wird der Rest gegessen und der Tag als Hunger gezählt. Der Bestand faellt
        nicht unter null. */
+    int shortfall = 0;
     if (world->food_per_day_milli > 0 && valid_resource(world->food_resource)) {
         int food = (int)world->food_resource;
         /* Einzeln modellierte Bürger essen selbst. Was sie seit dem letzten
@@ -32,6 +33,8 @@ void world_step_day(simcore_world_t *world) {
             if (site->lots[food] < remainder) {
                 site->lots[food] = 0;
                 world->hunger_events += 1;
+                /* An diesem Tag war die Ration der Siedlung nicht gedeckt. */
+                shortfall = 1;
             } else {
                 site->lots[food] -= remainder;
             }
@@ -54,5 +57,13 @@ void world_step_day(simcore_world_t *world) {
             int64_t room = cap - site->lots[resource];
             site->lots[resource] += (amount < room) ? amount : room;
         }
+    }
+
+    /* LETZTE STUFE: erst der zweite Tag ohne gedeckte Ration tötet, wer am
+       Hungeranschlag steht. Der erste Tag zeigt knappen Vorrat, Hunger und
+       Schwäche und lässt sich noch abwenden; der Tod ist das Ende dieser Kette,
+       kein plötzliches Spielende. */
+    if (shortfall && world->hunger_events >= 2) {
+        world_bury_dead(world);
     }
 }

@@ -1,8 +1,8 @@
 {
   "menuStringId": "ui.main.new_game",
-  "adults": 36,
-  "children": 12,
-  "households": 18,
+  "adults": 3,
+  "children": 2,
+  "households": 1,
   "treasuryMark": 200,
   "householdMark": 10,
   "sites": [
@@ -17,12 +17,12 @@
     "coal_node"
   ],
   "adultBands": {
-    "FOOD": 16,
-    "EXTRACT": 4,
-    "CRAFT": 4,
-    "HAUL": 6,
-    "CARE": 4,
-    "GUARD": 2
+    "FOOD": 1,
+    "EXTRACT": 0,
+    "CRAFT": 1,
+    "HAUL": 1,
+    "CARE": 0,
+    "GUARD": 0
   },
   "defaultSkills": {
     "building": 1

@@ -34,7 +34,6 @@ NEEDS = KERNEL["citizenNeeds"]
 FOOD_PER_DAY = int(KERNEL["settlementFoodPerDayMilli"])
 FOOD_RESOURCE = RESOURCE_IDS[KERNEL["foodResource"]]
 PEOPLE = int(START["adults"]) + int(START["children"])
-DAYS = 10
 # Sammelstätten, an denen Arbeit am Ort möglich ist; die Namen sind Anzeige.
 WORK_TYPES = {"tree": "Wald", "bush": "Staude", "stone_scatter": "Stein",
               "ore_node": "Erz", "coal_node": "Kohle"}

@@ -18,7 +18,7 @@ from atlas import load_atlas
 from recipes import build_recipes
 from seed import seed_script
 from server_config import (
-    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, DAYS, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
+    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
 )
 from checks import edge_cases
 
@@ -27,7 +27,7 @@ CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
 COMMAND_RE = re.compile(
-    r"^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire)\s+[-0-9\s]+$"
+    r"^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate)\s+[-0-9\s]+$"
 )
 
 
@@ -110,6 +110,7 @@ def replay(seed: int, commands: list[str]) -> dict:
             raw_state = answer
 
     statuses = [answer.get("status") for answer in answers]
+    arrived_counts = [answer.get("arrived") for answer in answers]
     command_statuses = statuses[len(prefix):len(prefix) + len(commands)]
 
     sites = []
@@ -139,19 +140,24 @@ def replay(seed: int, commands: list[str]) -> dict:
     hunger = int(raw_state.get("hunger", 0))
     store = next((site for site in sites if site["id"] == STORE_ID), {"lots": {}})
     bush = next((site for site in sites if site["id"] == BUSH_ID), {"lots": {}})
-    if hunger > 0:
-        status = "lost"
-    elif day >= DAYS:
-        status = "won"
-    else:
-        status = "playing"
+    provisions = raw_state.get("provisions") or {
+        "level": 0, "missing": 0, "hungry": 0, "critical": 0,
+        "citizens": len(raw_state.get("citizens", [])), "deaths": 0, "arrivals": 0,
+    }
+    migration = raw_state.get("migration") or {"possible": 0, "ration": 0}
+    # Sandbox: kein Sieg, keine Niederlage. Der Vorrat ist ein Zustand, der über
+    # Hunger und Tod eskaliert. Einziges Ende wäre die Eroberung; die Regel gibt
+    # es noch nicht, also bleibt der Status offen.
+    status = "playing"
 
     return {
         "seed": seed,
         "tick": int(raw_state.get("tick", 0)),
-        "day": min(day + 1, DAYS),
-        "days": DAYS,
+        "day": day + 1,
         "hunger": hunger,
+        # Vorratslage und Zuwanderung kommen aus dem Kern, nicht aus der Seite.
+        "provisions": provisions,
+        "migration": migration,
         # Auswahl für die Anzeige: Kennung aus dem Kern, 0 heißt keine.
         "selected": int(raw_state.get("selected", 0)),
         "status": status,
@@ -181,11 +187,14 @@ def replay(seed: int, commands: list[str]) -> dict:
             "restAtRest": int(NEEDS["restAtRest"]),
             "ration": int(NEEDS["rationMilliPerPerson"]),
         },
-        "events": [describe(command, statuses[len(prefix) + index]) for index, command in enumerate(commands)],
+        "events": [
+            describe(command, statuses[len(prefix) + index], arrived_counts[len(prefix) + index])
+            for index, command in enumerate(commands)
+        ],
     }
 
 
-def describe(command: str, status: int | None) -> dict:
+def describe(command: str, status: int | None, arrived: int | None = None) -> dict:
     """Meldung als Daten, nicht als Techniktext. Das Wort führt die Seite."""
     parts = command.split()
     kind = parts[0] if parts else "?"
@@ -207,6 +216,8 @@ def describe(command: str, status: int | None) -> dict:
     if kind == "craft" and len(parts) == 3:
         answer["person"] = int(parts[1])
         answer["recipe"] = int(parts[2])
+    if kind == "migrate" and arrived is not None:
+        answer["arrived"] = int(arrived)
     return answer
 
 
@@ -261,7 +272,6 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/meta":
             self.send_json(200, {
                 "people": PEOPLE,
-                "days": DAYS,
                 "ticksPerDay": TICKS_PER_DAY,
                 "foodPerDayMilli": FOOD_PER_DAY,
                 "foodResource": KERNEL["foodResource"],
@@ -295,6 +305,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {"checks": edge_cases(
                 seed, replay=replay, food=food, run_script=run_script,
                 seed_script=seed_script, ticks_per_day=TICKS_PER_DAY,
+                food_per_day=FOOD_PER_DAY,
                 bush_id=BUSH_ID, store_id=STORE_ID, food_resource=FOOD_RESOURCE,
                 branch_resource=RESOURCE_IDS["branch"], stone_resource=RESOURCE_IDS["stone"],
                 tree_id=next((item["id"] for item in SITES if item["type"] == "tree"), 0),

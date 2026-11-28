@@ -157,8 +157,15 @@ export function renderSituation({ say } = {}) {
   const bushSite = (state.sites || []).find((site) => site.type === "bush");
   const items = [];
 
-  if (state.status === "lost") {
-    items.push({ tone: "bad", text: "Der Vorrat war leer. Neustart setzt denselben Anfang." });
+  const provisions = state.provisions || { level: 0, deaths: 0, arrivals: 0, critical: 0 };
+  const migration = state.migration || { possible: 0, ration: 0 };
+  /* Vorratslage als Kette: knapp, Hunger, Schwäche, Sterben. Kein Spielende. */
+  if (provisions.level >= 4) {
+    items.push({ tone: "bad", text: "Am Anschlag: am Tageswechsel sterben diese Personen." });
+  } else if (provisions.level === 3) {
+    items.push({ tone: "bad", text: `${provisions.critical} in Schwäche — ohne Mahlzeit folgt der Tod` });
+  } else if (provisions.level === 2) {
+    items.push({ tone: "bad", text: "Kein Vorrat. Hunger steigt, bis wieder Beeren im Lager liegen." });
   } else if (food < meta.foodPerDayMilli) {
     items.push({
       tone: "warn",
@@ -166,7 +173,15 @@ export function renderSituation({ say } = {}) {
       go: () => { if (stoneSite) inspectSite(stoneSite.id); },
     });
   }
-  if (hungry > 0) items.push({ tone: "bad", text: `${hungry} hungrig — am Feuer wird gegessen` });
+  if (hungry > 0 && provisions.level < 2) items.push({ tone: "bad", text: `${hungry} hungrig — am Feuer wird gegessen` });
+  if (provisions.deaths > 0) items.push({ tone: "bad", text: `${provisions.deaths} tot — der Vorrat trug sie nicht` });
+  if (migration.possible > 0) {
+    items.push({
+      tone: "good",
+      text: `${migration.possible} könnten zuwandern — ${size(migration.ration)} Vorrat je Person`,
+      go: () => { el("work").click(); },
+    });
+  }
   if (idle > 0) {
     items.push({
       tone: "warn",

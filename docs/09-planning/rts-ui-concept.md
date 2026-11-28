@@ -110,3 +110,16 @@ Die drei Bilder stammen aus der laufenden `preview/` gegen den echten Kern
   frei schwebendes Fenstersystem: erst wenn Batch 5 kommt, wird daraus ein Dock.
 - **Keine Zeitstufen im Kern.** `Schritt`, `Tag`, `Rasch`, `Eilig` ändern nur den
   Befehlstakt der Seite; der Kern kennt keine Geschwindigkeit.
+
+## 7. Belege zu Zuwanderung und Vorratslage
+
+Drei Bilder aus der laufenden `preview/` gegen den echten Kern (Seed 20261128).
+Sie liegen im Baum, nicht in einem Arbeitsordner. Der Cloud-Browser läuft mit
+rund 408 CSS-Pixel Breite; `.goal` ist dort ausgeblendet, die Aussage steht
+deshalb in Panel und Lage.
+
+![Zuwanderungsleiste am Start: 48 aufnehmbar, 0,9 Vorrat je Person](bilder/batch3-1-zuwanderung.png)
+
+![Drei Zuwanderer sind angekommen: acht Personen, Lager von 42,0 auf 39,4](bilder/batch3-2-ankunft.png)
+
+![Vorrat leer, Stufe „Sterben", kein Spielende: Tag 2, Lager 0,0, Lage nennt den Tod am Tageswechsel](bilder/batch3-3-hunger-kein-ende.png)

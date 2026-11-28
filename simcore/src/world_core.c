@@ -135,6 +135,8 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world->eat_threshold = config->eat_threshold;
     world->rest_threshold = config->rest_threshold;
     world->citizen_count = 0;
+    world->deaths = 0;
+    world->arrivals = 0;
     /* Rezepte meldet der Host nach der Initialisierung an; sie sind Inhalt. */
     world->recipe_count = 0;
     memset(world->recipes, 0, sizeof(world->recipes));

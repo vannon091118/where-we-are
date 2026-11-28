@@ -18,8 +18,12 @@
 #define SAT_BUSH_COUNT (SIMCORE_MAX_SITES - SAT_BUSH_FIRST + 1)
 #define SAT_CITIZENS SIMCORE_MAX_CITIZENS
 
-/* Tagesration für die volle Bürgerzahl, sonst verhungert die Messung. */
+/* Tagesration für die volle Bürgerzahl, sonst verhungert die Messung.
+   Der Vorrat deckt die ganze Messstrecke: je Person und Tag bis zu zwei
+   Mahlzeiten zu 1750, dazu Puffer. Ohne diesen Vorrat sterben unter der
+   Todesregel alle Personen und die Messung liefe ins Leere. */
 #define SAT_FOOD_PER_DAY (SAT_CITIZENS * 875)
+#define SAT_FOOD_STOCK (SAT_FOOD_PER_DAY * 400)
 
 static inline int sat_dispatch(simcore_world_t *world, int command, int arg1, int arg2,
                                int arg3, int arg4) {
@@ -46,7 +50,7 @@ static inline simcore_world_t *saturated_world(uint64_t seed, int work) {
         simcore_destroy(world);
         return NULL;
     }
-    if (!sat_dispatch(world, SIMCORE_CMD_ADD_LOT, SAT_STORE_ID, SIMCORE_RES_BERRY, SAT_FOOD_PER_DAY * 10, 0)) {
+    if (!sat_dispatch(world, SIMCORE_CMD_ADD_LOT, SAT_STORE_ID, SIMCORE_RES_BERRY, SAT_FOOD_STOCK, 0)) {
         simcore_destroy(world);
         return NULL;
     }
@@ -105,7 +109,7 @@ static inline simcore_world_t *saturated_world_store_only(uint64_t seed) {
     }
     if (!sat_dispatch(world, SIMCORE_CMD_CREATE_SITE, SAT_STORE_ID, SIMCORE_SITE_STORE_TENT, 0, 0)
         || !sat_dispatch(world, SIMCORE_CMD_ADD_LOT, SAT_STORE_ID, SIMCORE_RES_BERRY,
-                         SAT_FOOD_PER_DAY * 10, 0)) {
+                         SAT_FOOD_STOCK, 0)) {
         simcore_destroy(world);
         return NULL;
     }

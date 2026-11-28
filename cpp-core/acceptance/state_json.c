@@ -43,8 +43,19 @@ void emit_state(simcore_world_t *world) {
     simcore_get_selected_citizen(world, &selected);
     int64_t totals[SIMCORE_RES_COUNT];
     memset(totals, 0, sizeof(totals));
-    printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32 ",\"selected\":%" PRIu32 ",\"sites\":[",
-           tick, day, hunger, selected);
+    simcore_provisions_view_t provisions = { 0 };
+    simcore_get_provisions(world, &provisions);
+    uint32_t possible = 0;
+    int64_t ration = 0;
+    simcore_plan_recruit(world, &possible, &ration);
+    printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32
+           ",\"selected\":%" PRIu32 ",\"provisions\":{\"level\":%" PRId32
+           ",\"missing\":%" PRId64 ",\"hungry\":%" PRIu32 ",\"critical\":%" PRIu32
+           ",\"citizens\":%" PRIu32 ",\"deaths\":%" PRIu32 ",\"arrivals\":%" PRIu32
+           "},\"migration\":{\"possible\":%" PRIu32 ",\"ration\":%" PRId64 "},\"sites\":[",
+           tick, day, hunger, selected, provisions.level, provisions.missing_milli,
+           provisions.hungry, provisions.critical, provisions.citizens,
+           provisions.deaths, provisions.arrivals, possible, ration);
     for (int i = 0; i < tracked_count; ++i) {
         uint32_t type_id = 0;
         int32_t x = 0;

@@ -33,6 +33,7 @@ static simcore_world_t *settlement(uint64_t seed) {
         return NULL;
     }
     int built = add_site(world, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_lot(world, 1, SIMCORE_RES_BERRY, 42000 * 10)
         && add_site(world, 2, SIMCORE_SITE_TREE, 3, 0)
         && add_citizen(world, 1, 150, 900)
         && add_citizen(world, 2, 200, 900);

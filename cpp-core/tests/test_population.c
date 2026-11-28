@@ -68,6 +68,7 @@ void run_population_tests(void) {
     /* Startlage: 48 Personen, keine davon beginnt hungrig. */
     simcore_world_t *start = new_world(20261128);
     int sated = start && add_site(start, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_lot(start, 1, SIMCORE_RES_BERRY, 42000 * 100)
         && seed_people(start, START_PEOPLE);
     for (int index = 0; sated && index < START_PEOPLE; ++index) {
         if (!citizen(start, index, &view) || view.hunger >= EAT_AT_HUNGER) {
@@ -93,7 +94,7 @@ void run_population_tests(void) {
     simcore_world_t *stock = new_world(4242);
     CHECK("Der 150er-Prüfbestand passt in den Kern",
         stock && add_site(stock, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
-        && add_lot(stock, 1, SIMCORE_RES_BERRY, 42000 * 10)
+        && add_lot(stock, 1, SIMCORE_RES_BERRY, 42000 * 100)
         && seed_people(stock, STOCK_PEOPLE) && ids_are_1_to(stock, STOCK_PEOPLE));
     CHECK("150 Personen halten zehn Tage ohne Identitätsdrift",
         tick_to(stock, DAY_TICKS * 10) && ids_are_1_to(stock, STOCK_PEOPLE));

@@ -148,6 +148,15 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += projectile_block_size(world->projectile_count);
     }
 
+    /* Bevölkerungsbilanz nur, wenn es sie gibt: sonst bleibt der Stand (und der
+       Hash) einer Welt ohne Tote und ohne Zuwanderung unverändert. */
+    if (world->deaths > 0 || world->arrivals > 0) {
+        write_u32_le(out + pos, world->deaths);
+        pos += 4;
+        write_u32_le(out + pos, world->arrivals);
+        pos += 4;
+    }
+
     return pos;
 }
 
@@ -156,6 +165,9 @@ size_t serialized_size_world(const simcore_world_t *world) {
     if (world_has_projectile_history(world)) {
         size += projectile_block_size(world->projectile_count);
     }
+    if (world->deaths > 0 || world->arrivals > 0) {
+        size += POPULATION_BLOCK_SIZE;
+    }
     return size;
 }
 
@@ -163,7 +175,8 @@ simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_ha
     uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE
         + SIMCORE_MAX_CITIZENS * CITIZEN_RECORD_SIZE
         + SIMCORE_MAX_ROOMS * ROOM_RECORD_SIZE + SAVE_WORLD_BLOCK
-        + PROJECTILE_BLOCK_HEAD + SIMCORE_MAX_PROJECTILES * PROJECTILE_RECORD_SIZE];
+        + PROJECTILE_BLOCK_HEAD + SIMCORE_MAX_PROJECTILES * PROJECTILE_RECORD_SIZE
+        + POPULATION_BLOCK_SIZE];
     size_t size = serialize_world(world, bytes);
     simcore_result_t r = simcore_sha256(bytes, size, out_hash);
     if (r != SIMCORE_OK) return r;

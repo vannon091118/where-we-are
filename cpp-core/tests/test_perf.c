@@ -5,8 +5,11 @@
    dass das Ergebnis identisch bleibt: gegen eine Referenzschleife, gegen den
    Hash der gesättigten Welt von vorher und über Save/Load.
 
-   Die Hashwerte sind vor der Änderung gemessen worden (Benchmark, 20000 Ticks,
-   Seed 2026, alle 192 Bürger und 32 Stätten). Sie dürfen sich nie ändern. */
+   Die Hashwerte sind gegen den Stand mit Todesregel gemessen worden (Benchmark,
+   20000 Ticks, Seed 2026, alle 192 Bürger und 32 Stätten). Sie ändern sich nur,
+   wenn sich die Simulation selbst ändert — nicht, wenn nur der Tickpfad
+   umgebaut wird. Die gesättigte Welt führt seit der Todesregel genug Vorrat
+   mit, damit niemand stirbt; vorher lief sie nach fünf Tagen leer. */
 #include "test_harness.h"
 #include "saturated_world.h"
 
@@ -14,9 +17,9 @@
 #define NEED_TICKS 100
 
 static const char *GOLDEN_WORK =
-    "e1fc86b9dac1759b70606248a8424493b18e74d7319258ec58af6d534b5267c1";
+    "0654b36939be0d15732adf1e2040a86faa5968e0cfac8dcc268c8adc22f13907";
 static const char *GOLDEN_IDLE =
-    "bd778f01aedd0e85203c667b4616ff463dad83b9156d747671946da5e13db480";
+    "632281b675cd3e9c98679ec889d8a688344b1ecc78b6fb06a0094bef1ed6fad7";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";

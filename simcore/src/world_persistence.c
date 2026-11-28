@@ -88,16 +88,38 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
        Prüfsumme. Die Prüfsumme steht also hinter dem Geschossblock. */
     size_t world_size = expected_size - 8;
     int has_projectiles = 0;
-    if (buffer_size > expected_size) {
-        if (buffer_size < expected_size + (size_t)PROJECTILE_BLOCK_HEAD) {
-            return SIMCORE_ERR_SAVE_CORRUPT;
+    size_t projectile_size = 0;
+    size_t population_offset = 0;
+    int has_population = 0;
+    size_t rest = (buffer_size > expected_size) ? buffer_size - expected_size : 0;
+    if (rest > 0) {
+        if (rest == (size_t)POPULATION_BLOCK_SIZE) {
+            /* Nur die Bevölkerungsbilanz: Tote und Ankünfte vor der Prüfsumme. */
+            population_offset = expected_size - 8;
+            has_population = 1;
+            expected_size += POPULATION_BLOCK_SIZE;
+        } else {
+            if (rest < (size_t)PROJECTILE_BLOCK_HEAD) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+            uint32_t projectile_count = read_u32_le(buffer + world_size);
+            if (projectile_count > SIMCORE_MAX_PROJECTILES) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+            projectile_size = projectile_block_size(projectile_count);
+            if (rest == projectile_size) {
+                has_projectiles = 1;
+                expected_size += projectile_size;
+            } else if (rest == projectile_size + (size_t)POPULATION_BLOCK_SIZE) {
+                /* Beide Blöcke: erst Geschosse, dann die Bilanz. */
+                has_projectiles = 1;
+                population_offset = expected_size - 8 + projectile_size;
+                has_population = 1;
+                expected_size += projectile_size + POPULATION_BLOCK_SIZE;
+            } else {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
         }
-        uint32_t projectile_count = read_u32_le(buffer + world_size);
-        if (projectile_count > SIMCORE_MAX_PROJECTILES) {
-            return SIMCORE_ERR_SAVE_CORRUPT;
-        }
-        expected_size += projectile_block_size(projectile_count);
-        has_projectiles = 1;
     }
     if (buffer_size != expected_size) {
         return SIMCORE_ERR_SAVE_CORRUPT;
@@ -285,6 +307,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     memcpy(world->citizens, citizens, (size_t)citizen_count * sizeof(simcore_citizen_t));
     /* Die Auswahl ist Anzeigezustand: nach dem Laden ist niemand ausgewählt. */
     world->selected_citizen = 0;
+    world->deaths = has_population ? read_u32_le(buffer + population_offset) : 0;
+    world->arrivals = has_population ? read_u32_le(buffer + population_offset + 4) : 0;
     /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist nur, welche
        Regionen die Siedlung beansprucht hat. */
     world_generate_regions(world);
@@ -298,7 +322,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (has_projectiles) {
         /* Der Block liegt hinter dem Weltblock und ist bereits größen­geprüft. */
         simcore_result_t shot_ready = load_projectiles(
-            world, buffer + world_size, (expected_size - 8) - world_size);
+            world, buffer + world_size, projectile_size);
         if (shot_ready != SIMCORE_OK) {
             return shot_ready;
         }

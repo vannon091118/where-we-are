@@ -50,7 +50,9 @@ typedef enum {
        unerreichbar neben dem ersten zu stehen. */
     SIMCORE_ERR_STORE_EXISTS = -23,
     /* Es fliegen schon so viele Geschosse, wie die Welt gleichzeitig trägt. */
-    SIMCORE_ERR_PROJECTILE_LIMIT = -24
+    SIMCORE_ERR_PROJECTILE_LIMIT = -24,
+    /* Die Siedlung trägt keine weitere Person (SIMCORE_MAX_CITIZENS). */
+    SIMCORE_ERR_CITIZEN_LIMIT = -25
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -79,7 +81,10 @@ typedef enum {
     /* Pfeil abschießen: arg1 ist die Stätte des Schützen, arg2 das Ziel,
        arg3 die waagerechte Geschwindigkeit in Festkomma (0 heißt Vorgabe).
        Das Geschoss lebt danach im Weltzustand und fliegt über Ticks. */
-    SIMCORE_CMD_FIRE = 16
+    SIMCORE_CMD_FIRE = 16,
+    /* Zuwanderung: arg1 ist die gewünschte Zahl ankommender Personen. Der Kern
+       nimmt nur so viele auf, wie Vorrat und Platz hergeben. */
+    SIMCORE_CMD_RECRUIT = 17
 } simcore_command_t;
 
 /* Raumarten der Siedlung. Maße und Kosten setzt der Kern durch; die Anzeige
@@ -281,6 +286,24 @@ simcore_result_t simcore_tick(simcore_world_t *world, int32_t count);
 simcore_result_t simcore_get_tick(const simcore_world_t *world, int64_t *out_tick);
 simcore_result_t simcore_get_day(const simcore_world_t *world, int64_t *out_day);
 simcore_result_t simcore_get_hunger_events(const simcore_world_t *world, uint32_t *out_events);
+/* Vorratslage als Lesart des Zustands: vier Stufen vor dem Tod, dazu Tote und
+   Ankünfte. Kein zweiter Speicher, alles aus Lager, Hunger und Bilanz. */
+typedef struct {
+    int32_t level;          /* 0 ruhig, 1 knapp, 2 Hunger, 3 Schwäche, 4 Sterben */
+    int64_t missing_milli;  /* fehlende Tagesration, 0 wenn gedeckt */
+    uint32_t hungry;        /* Personen ab Essensschwelle */
+    uint32_t critical;      /* Personen ab 900 von 1000 */
+    uint32_t citizens;
+    uint32_t deaths;
+    uint32_t arrivals;
+} simcore_provisions_view_t;
+
+simcore_result_t simcore_get_provisions(const simcore_world_t *world, simcore_provisions_view_t *out_view);
+/* Zuwanderung: was heute aufgenommen würde und was eine Person kostet. */
+simcore_result_t simcore_plan_recruit(const simcore_world_t *world, uint32_t *out_possible,
+                                      int64_t *out_ration_milli);
+simcore_result_t simcore_recruit(simcore_world_t *world, uint32_t requested,
+                                 uint32_t *out_arrived);
 simcore_result_t simcore_get_citizen_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_citizen(const simcore_world_t *world, uint32_t index, simcore_citizen_view_t *out_view);
 simcore_result_t simcore_get_resource(const simcore_world_t *world, simcore_resource_t res, int64_t *out_amount);

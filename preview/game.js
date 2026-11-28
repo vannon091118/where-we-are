@@ -13,6 +13,8 @@ import { roomSignature } from "./lib/rooms.js";
 import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
 import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
 import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
+import { mountMigration, renderMigration, setMigrationVisible } from "./lib/migration-ui.js";
+import { nextGoal } from "./lib/status-bar.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
@@ -32,7 +34,7 @@ function loadCommands() {
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
     return list.filter((item) => typeof item === "string"
-      && /^(tick|transfer|consume|add|create|yield|claim|build|fire)\s+[-0-9\s]+$/.test(item));
+      && /^(tick|transfer|consume|add|create|yield|claim|build|fire|migrate)\s+[-0-9\s]+$/.test(item));
   } catch (error) {
     return [];
   }
@@ -97,7 +99,8 @@ function applyState(state, announce) {
     updateWorldPanel();
   }
 
-  el("dayChip").textContent = `${state.day} / ${state.days}`;
+  /* Sandbox: der Tag zählt offen weiter, es gibt kein Zieltag-Paar. */
+  el("dayChip").textContent = state.day;
   el("foodChip").textContent = ae(state.store[game.meta.foodResource] || 0);
   /* Statusleiste: Vorgeschichte, Tagbogen und das nächste Ziel in einem Bild. */
   const year = (state.world && state.world.year) || 0;
@@ -107,12 +110,7 @@ function applyState(state, announce) {
   el("dayBar").style.width = `${Math.round((intoDay / ticksPerDay) * 100)}%`;
   const citizens = state.citizens || [];
   const working = citizens.filter((citizen) => citizen.workplace).length;
-  const nextFood = state.store[game.meta.foodResource] || 0;
-  el("goal").textContent = working === 0
-    ? `${citizens.length} ohne Arbeit. Öffne Arbeit und weise eine Stätte oder ein Rezept zu.`
-    : nextFood >= game.meta.foodPerDayMilli
-      ? "Das Lager reicht für den nächsten Tag."
-      : `${working} bei der Arbeit. Trag Beeren ins Lager, bevor der Tag endet.`;
+  el("goal").textContent = nextGoal({ state, meta: game.meta, working, citizens });
   const hungry = citizens.filter((citizen) => citizen.hunger >= state.needs.eatAtHunger).length;
   el("hungryChip").textContent = hungry;
   el("hungryStat").className = `metric${hungry > 0 ? " alert" : ""}`;
@@ -122,14 +120,8 @@ function applyState(state, announce) {
   const dayChanged = game.lastDay !== 0 && state.day !== game.lastDay;
   game.lastDay = state.day;
 
-  if (state.status !== "playing") {
-    const over = el("over");
-    over.hidden = false;
-    over.innerHTML = state.status === "won"
-      ? "<b>Zehn Tage sind geschafft.</b><span>Die Siedlung hat jeden Tag gegessen.</span>"
-      : `<b>Der Vorrat war leer.</b><span>Am Tag ${state.day} war nichts mehr im Lager.</span>`;
-    return;
-  }
+  /* Kein Spielende: nur eine Eroberung wäre eines, und die Regel gibt es noch
+     nicht. Der leere Vorrat ist ein Zustand, kein Abschluss. */
   el("over").hidden = true;
 
   const eating = citizens.filter((citizen) => citizen.action === 2).length;
@@ -161,6 +153,7 @@ async function refresh(announce) {
     const state = await post("/api/game", { seed: game.seed, commands: game.commands });
     applyState(state, announce);
     renderWork();
+  renderMigration();
     renderShot();
     renderSelection();
     saveCommands();
@@ -389,6 +382,7 @@ function setMode(mode) {
   updateWorldPanel();
   setBuildVisible(mode);
   setWorkVisible(mode);
+  setMigrationVisible(mode);
   setShotVisible(mode);
   if (mode === "map") { setWorkOpen(false); clearInspect(); }
   renderSelection();
@@ -482,6 +476,8 @@ async function boot() {
   setBuildVisible(game.mode);
   mountWork({ refresh, say });
   setWorkVisible(game.mode);
+  mountMigration({ refresh, say });
+  setMigrationVisible(game.mode);
   mountShot({ refresh, say });
   setShotVisible(game.mode);
   mountControls({ advance, say });

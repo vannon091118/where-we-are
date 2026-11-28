@@ -335,6 +335,14 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         return world_fire_projectile(world, (uint32_t)command->arg1,
                                      (uint32_t)command->arg2, command->arg3);
 
+    case SIMCORE_CMD_RECRUIT: {
+        /* Zuwanderung mitten im Spiel: der Kern entscheidet über Aufnahme. */
+        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return simcore_recruit(world, (uint32_t)command->arg1, NULL);
+    }
+
     case SIMCORE_CMD_CLAIM_REGION:
         if (command->arg1 <= 0 || command->arg1 > SIMCORE_MAX_REGIONS) {
             return SIMCORE_ERR_INVALID_ARG;

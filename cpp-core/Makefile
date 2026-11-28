@@ -11,7 +11,7 @@ TEST := $(BUILD_DIR)/test_simcore
 TEST_SRC := $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
 	$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \
 	$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \
-	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c
+	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c
 LIB := $(BUILD_DIR)/libsimcore.so
 CLI := $(BUILD_DIR)/simcore_cli
 CLI_SRC := acceptance/simcore_cli.c acceptance/state_json.c
