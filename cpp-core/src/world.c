@@ -177,7 +177,8 @@ simcore_result_t simcore_get_hash(const simcore_world_t *world, uint8_t out_hash
 
 simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_size) {
     if (!world || !out_size) return SIMCORE_ERR_INVALID_ARG;
-    *out_size = 8 + 8 + (size_t)8 * SIMCORE_RES_COUNT + 8;
+    /* Save-Format: Magic(4) + Version(4) + seed(8) + tick(8) + resources(3*8) + rng_counter(8) + checksum(4) = 60 */
+    *out_size = 4 + 4 + 8 + 8 + (size_t)8 * SIMCORE_RES_COUNT + 8 + 4;
     return SIMCORE_OK;
 }
 
@@ -187,12 +188,24 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
     simcore_save_size(world, &needed);
     if (buffer_size < needed) return SIMCORE_ERR_INVALID_ARG;
     size_t pos = 0;
+    /* Magic */
+    memcpy(buffer + pos, "SIMC", 4); pos += 4;
+    /* Version */
+    uint32_t version = 1;
+    memcpy(buffer + pos, &version, 4); pos += 4;
+    /* Daten */
     memcpy(buffer + pos, &world->seed, 8); pos += 8;
     memcpy(buffer + pos, &world->tick, 8); pos += 8;
     for (int i = 0; i < SIMCORE_RES_COUNT; i++) {
         memcpy(buffer + pos, &world->resources[i], 8); pos += 8;
     }
     memcpy(buffer + pos, &world->rng_counter, 8); pos += 8;
+    /* Prüfsumme: einfache Summe aller vorherigen Bytes als uint32_t */
+    uint32_t checksum = 0;
+    for (size_t i = 0; i < pos; i++) {
+        checksum += buffer[i];
+    }
+    memcpy(buffer + pos, &checksum, 4); pos += 4;
     return SIMCORE_OK;
 }
 
@@ -202,6 +215,22 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     simcore_save_size(world, &needed);
     if (buffer_size < needed) return SIMCORE_ERR_SAVE_CORRUPT;
     size_t pos = 0;
+    /* Magic prüfen */
+    if (memcmp(buffer + pos, "SIMC", 4) != 0) return SIMCORE_ERR_SAVE_CORRUPT;
+    pos += 4;
+    /* Version prüfen */
+    uint32_t version = 0;
+    memcpy(&version, buffer + pos, 4); pos += 4;
+    if (version != 1) return SIMCORE_ERR_SAVE_CORRUPT;
+    /* Prüfsumme verifizieren (am Ende des Buffers) */
+    uint32_t stored_checksum = 0;
+    memcpy(&stored_checksum, buffer + buffer_size - 4, 4);
+    uint32_t computed_checksum = 0;
+    for (size_t i = 0; i < buffer_size - 4; i++) {
+        computed_checksum += buffer[i];
+    }
+    if (stored_checksum != computed_checksum) return SIMCORE_ERR_SAVE_CORRUPT;
+    /* Daten lesen */
     memcpy(&world->seed, buffer + pos, 8); pos += 8;
     memcpy(&world->tick, buffer + pos, 8); pos += 8;
     for (int i = 0; i < SIMCORE_RES_COUNT; i++) {

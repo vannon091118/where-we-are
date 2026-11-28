@@ -14,10 +14,11 @@ SRCS   := $(wildcard $(SRC_DIR)/*.c)
 OBJS   := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 TEST   := $(BUILD_DIR)/test_simcore
 TEST_SRC := $(TEST_DIR)/test_simcore.c
+SHARED_LIB := $(BUILD_DIR)/libsimcore.so
 
 .PHONY: all clean test run
 
-all: $(TEST)
+all: $(TEST) $(SHARED_LIB)
 
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
@@ -27,6 +28,9 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 
 $(TEST): $(TEST_SRC) $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_SRC) $(OBJS) -o $@ $(LDFLAGS)
+
+$(SHARED_LIB): $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -shared -fPIC $(SRC_DIR)/determinism.c $(SRC_DIR)/world.c -o $@ $(LDFLAGS)
 
 test: $(TEST)
 	@echo "=== Ausfuehre SimCore Tests ==="
