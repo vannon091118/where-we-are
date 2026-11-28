@@ -1,0 +1,34 @@
+{
+  "id": "grass-c",
+  "display": "Gras, Fleck",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "9888888888888888",
+        "8888888988888888",
+        "8888888888888898",
+        "8898tt8888888888",
+        "888tt8tt89878888",
+        "88tt88tttt888888",
+        "8tttt8ttttt88888",
+        "8tttt8ttt7t98888",
+        "8tt7t8tttt8tt888",
+        "8tttt8tttt8t8888",
+        "8tttt8tttt888988",
+        "8tttt8tttt8tt888",
+        "8tttt87ttt8t8888",
+        "tttt78tttt888889",
+        "ttttt8tttt888888",
+        "8tttt88tt8988888"
+      ]
+    }
+  ]
+}

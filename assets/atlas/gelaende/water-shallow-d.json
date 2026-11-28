@@ -1,0 +1,34 @@
+{
+  "id": "water-shallow-d",
+  "display": "Flaches Wasser, offen",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "deeeeeeeedeeeeee",
+        "eeeueeeededeeuee",
+        "deeeeueeeeeeeeee",
+        "ueeeeeeeeueeeeee",
+        "eeeueeeeeeeueeee",
+        "eeueeeeueeeeeeee",
+        "ueeeeeeeedeeeeee",
+        "eeeeeeeeeeeeuuee",
+        "eeeeeuedeeeeeeue",
+        "eueeeuueeeeeueee",
+        "eueueeuueeeeeeeu",
+        "eeeeeeeeeeeeeeee",
+        "eeeudueeeeudeeee",
+        "eeeeedeeeueeeeee",
+        "eeeeeeeuedueeeee",
+        "eeeeeeeuueeeeeeu"
+      ]
+    }
+  ]
+}

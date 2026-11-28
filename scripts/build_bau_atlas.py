@@ -16,6 +16,7 @@ import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dach_tiles  # noqa: E402  (liegt neben diesem Skript)
 import gebaeude_tiles  # noqa: E402  (liegt neben diesem Skript)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,7 +42,7 @@ def write_catalog(catalog: dict) -> None:
 
 def build() -> list[dict]:
     entries = []
-    for drawing in gebaeude_tiles.drawings():
+    for drawing in gebaeude_tiles.drawings() + dach_tiles.drawings():
         path = ATLAS / GROUP / f"{drawing['id']}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(drawing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -61,7 +62,8 @@ def update_catalog(entries: list[dict]) -> None:
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     produced = {entry["id"] for entry in entries}
     stale_ids = {item["id"] for item in catalog["drawings"]
-                 if item["id"].startswith("raum-") and item["id"] not in produced}
+                 if (item["id"].startswith("raum-") or item["id"].startswith("dach-"))
+                 and item["id"] not in produced}
     kept = []
     for item in catalog["drawings"]:
         if item["id"] in stale_ids:
@@ -81,7 +83,8 @@ def contact_sheet(target: Path) -> None:
     scale = 6
     cols = 7
     tiles = [json.loads(path.read_text(encoding="utf-8"))
-             for path in sorted((ATLAS / GROUP).glob("raum-*.json"))]
+             for path in sorted((ATLAS / GROUP).glob("*.json"))
+             if path.name.startswith(("raum-", "dach-"))]
     width = cols * 16 * scale
     height = ((len(tiles) + cols - 1) // cols) * 16 * scale
     pixels = [[(24, 26, 22)] * width for _ in range(height)]

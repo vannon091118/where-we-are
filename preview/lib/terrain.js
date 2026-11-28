@@ -9,6 +9,28 @@ import { drawRooms, drawRoofs, roofedRooms } from "./rooms.js";
 export const WORLD_COLS = 128;   /* SIMCORE_REGION_FIELD_COLS */
 export const WORLD_ROWS = 80;    /* SIMCORE_REGION_FIELD_ROWS */
 
+/* Varianten je Geländeart. Die Wahl hängt an Seed und Feldposition, nicht am
+   Zufall: dieselbe Welt zeigt beim Neuladen dasselbe Bild, und große Flächen
+   bekommen kein wiederkehrendes Muster. */
+const TERRAIN_VARIANTS = {
+  grass: ["grass", "grass-b", "grass-c"],
+  "grass-tuft": ["grass-tuft", "grass-tuft-b"],
+  "grass-dry": ["grass-dry", "grass-dry-b"],
+  "forest-floor": ["forest-floor", "forest-floor-b"],
+  sand: ["sand", "sand-b"],
+  /* Wasser nur aus gestreuten Varianten: die Grundkachel führt ihre Wellen in
+     langen Diagonalen, die sich über Seen als Linienraster fortsetzen. */
+  "water-shallow": ["water-shallow-b", "water-shallow-c", "water-shallow-d"],
+  "water-deep": ["water-deep-b", "water-deep-c", "water-deep-d"],
+};
+
+function terrainTile(id, col, row) {
+  const list = TERRAIN_VARIANTS[id];
+  if (!list) return id;
+  const roll = hash(col, row, game.seed + 903);
+  return list[Math.min(list.length - 1, Math.floor(roll * list.length))];
+}
+
 /* ---------- Welt aus Kernstand plus Seed ---------- */
 export function buildWorld(state) {
   /* Große Region: aus dem weiten Blick lässt sich bauen und planen. */
@@ -65,13 +87,36 @@ export function buildWorld(state) {
    Bild beim Neuladen dasselbe bleibt. */
 function scatterGround(ctx, world) {
   const soft = new Set(["grass", "grass-tuft", "grass-dry", "forest-floor", "mud"]);
-  for (let y = 0; y < world.rows; y += 2) {
-    for (let x = 0; x < world.cols; x += 2) {
-      const roll = hash(x >> 1, y >> 1, game.seed + 41);
-      const tone = roll < 0.34 ? "rgba(40,58,28,0.20)" : roll < 0.67 ? "rgba(140,150,90,0.10)" : null;
-      if (!tone) continue;
-      ctx.fillStyle = tone;
-      ctx.fillRect(x * TILE, y * TILE, TILE * 2, TILE * 2);
+  /* Weiche Flecken in unregelmäßiger Form: Ellipsen mit weichem Rand, deren
+     Lage und Größe aus dem Seed kommt. Rechtecke über dem Feldraster hätten
+     auf weiter Sicht ein Karomuster ergeben — genau die Wiederholung, die weg
+     soll. Wasser bleibt ausgenommen. */
+  const blotches = [
+    { step: 11, radius: 10, tone: ["26,42,20", "150,160,96"], alpha: 0.12 },
+    { step: 5, radius: 4.5, tone: ["30,46,22", "140,150,88"], alpha: 0.09 },
+  ];
+  for (const blotch of blotches) {
+    for (let y = 0; y < world.rows; y += blotch.step) {
+      for (let x = 0; x < world.cols; x += blotch.step) {
+        const ground = world.look.terrain[Math.min(world.rows - 1, y)][Math.min(world.cols - 1, x)];
+        if (ground.startsWith("water") || ground.startsWith("shore")) continue;
+        const roll = hash(x, y, game.seed + 131 + blotch.step);
+        if (roll > 0.6) continue;
+        const jitterX = (hash(x, y, game.seed + 132) - 0.5) * blotch.step;
+        const jitterY = (hash(x, y, game.seed + 133) - 0.5) * blotch.step;
+        const cx = (x + 0.5 + jitterX) * TILE;
+        const cy = (y + 0.5 + jitterY) * TILE;
+        const radius = blotch.radius * (0.7 + hash(x, y, game.seed + 134) * 0.9) * TILE;
+        const shade = roll < 0.3 ? blotch.tone[0] : blotch.tone[1];
+        const gradient = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius);
+        gradient.addColorStop(0, `rgba(${shade},${blotch.alpha})`);
+        gradient.addColorStop(1, `rgba(${shade},0)`);
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, radius, radius * (0.62 + hash(x, y, game.seed + 135) * 0.6),
+          hash(x, y, game.seed + 136) * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
   for (let y = 0; y < world.rows; y++) {
@@ -110,7 +155,8 @@ export function bakeWorld() {
 
   for (let y = 0; y < world.rows; y++) {
     for (let x = 0; x < world.cols; x++) {
-      paint(ctx, world.look.terrain[y][x], x * TILE, y * TILE, 0, TILE / CELL, false);
+      const id = terrainTile(world.look.terrain[y][x], x, y);
+      paint(ctx, id, x * TILE, y * TILE, 0, TILE / CELL, false);
     }
   }
   scatterGround(ctx, world);

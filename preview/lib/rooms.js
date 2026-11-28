@@ -24,9 +24,6 @@ export const ART = {
   occupied: "raum-belegt",
   soil: "karte-acker-1",
   soilAlt: "karte-acker-2",
-  roof: "raum-dach",
-  roofRidge: "raum-dach-first",
-  roofEave: "raum-dach-traufe",
 };
 
 /* Räume mit Dach: im weiten Blick ein Baukörper, nah ein Grundriss. */
@@ -179,36 +176,158 @@ function drawRoom(ctx, room, compound, roads) {
   });
 }
 
-/* Dächer: sie decken den Grundriss, solange der Blick weit ist. Die Siedlung
-   wirkt dadurch als gebauter Ort statt als Sammlung offener Böden — erst nah
-   tritt die Innenseite hervor. First in der Mitte, Traufe unten, Schatten nach
-   Süden und Osten, damit der Baukörper steht. */
+/* Dächer: sie decken den Grundriss, solange der Blick weit ist. Jede Raumart
+   hat Material und Form — Wohnung Stroh als Satteldach, Werkstatt Ziegel als
+   Satteldach mit Schornstein, Lager Schindeln als Pultdach mit Ladeluke.
+   Der First läuft über die lange Seite, die Traufe liegt außen, die
+   Giebelseiten bekommen eine schmale Kante. Stoßen zwei Dächer aneinander,
+   teilen sie die Kante statt zwei Traufen zu zeigen. */
+const ROOF = {
+  house: { material: "stroh", shape: "gable", extra: null },
+  workshop: { material: "ziegel", shape: "gable", extra: "dach-schornstein" },
+  storage: { material: "schindel", shape: "shed", extra: "dach-luke" },
+};
+
 export function roofedRooms(rooms) {
-  return (rooms || []).filter((room) => ROOFED.has(room.type));
+  return (rooms || []).filter((room) => ROOF[room.type]);
+}
+
+function roofArt(room) {
+  const { material } = ROOF[room.type];
+  return {
+    field: `dach-${material}`,
+    ridge: `dach-${material}-first`,
+    eave: `dach-${material}-traufe`,
+  };
+}
+
+/* Ein Aufbau sitzt auf dem Dach: Schornstein auf dem First, Ladeluke in der
+   Fläche davor, damit sie nicht dieselbe Stelle belegen. */
+function drawRoofExtra(ctx, room, horizontal, ridge) {
+  const extra = ROOF[room.type].extra;
+  if (!extra) return;
+  let col = room.col + Math.floor(room.w / 2);
+  let row = room.row + (ridge >= 0 ? ridge : Math.floor(room.h / 2));
+  if (extra === "dach-luke") {
+    if (horizontal && row > room.row) row -= 1;
+    else if (!horizontal && col > room.col) col -= 1;
+  }
+  paintCell(ctx, extra, col * TILE, row * TILE, horizontal ? 0 : 1);
+}
+
+/* Zwei Flächen unter einem Dach: die Sonne steht im Norden, der First wirft
+   Schatten nach Süden. Beim Pultdach fällt das Licht von der hohen Kante. */
+function shadeRoof(ctx, room, horizontal, shape, ridge) {
+  const x0 = room.col * TILE;
+  const y0 = room.row * TILE;
+  const w = room.w * TILE;
+  const h = room.h * TILE;
+  const gradient = horizontal
+    ? ctx.createLinearGradient(0, y0, 0, y0 + h)
+    : ctx.createLinearGradient(x0, 0, x0 + w, 0);
+  if (shape === "gable" && ridge >= 0) {
+    const seam = horizontal
+      ? (room.row + ridge + 1) * TILE
+      : (room.col + ridge + 1) * TILE;
+    const base = horizontal ? y0 : x0;
+    const length = horizontal ? h : w;
+    const at = Math.max(0.08, Math.min(0.92, (seam - base) / length));
+    gradient.addColorStop(0, "rgba(255,246,220,0.12)");
+    gradient.addColorStop(Math.max(0, at - 0.03), "rgba(255,246,220,0.05)");
+    gradient.addColorStop(at, "rgba(24,18,12,0.03)");
+    gradient.addColorStop(Math.min(1, at + 0.03), "rgba(24,18,12,0.18)");
+    gradient.addColorStop(1, "rgba(24,18,12,0.24)");
+  } else {
+    gradient.addColorStop(0, "rgba(255,246,220,0.12)");
+    gradient.addColorStop(1, "rgba(24,18,12,0.26)");
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0, y0, w, h);
+  ctx.clip();
+  ctx.fillStyle = gradient;
+  ctx.fillRect(x0, y0, w, h);
+  ctx.restore();
 }
 
 export function drawRoofs(ctx, rooms) {
   const roofed = roofedRooms(rooms);
   if (!roofed.length) return;
+  const covered = new Set();
   for (const room of roofed) {
-    const ridge = room.h >= 3 ? room.row + Math.floor(room.h / 2) : room.row;
-    const eave = room.row + room.h - 1;
     for (let y = 0; y < room.h; y++) {
-      for (let x = 0; x < room.w; x++) {
-        const gy = room.row + y;
-        const px = (room.col + x) * TILE;
-        const py = gy * TILE;
-        const id = gy === eave ? ART.roofEave : gy === ridge ? ART.roofRidge : ART.roof;
-        paintCell(ctx, id, px, py);
-      }
+      for (let x = 0; x < room.w; x++) covered.add(key(room.col + x, room.row + y));
     }
   }
-  /* Schatten liegt unter allen Dächern, nicht zwischen ihnen. */
+
+  for (const room of roofed) {
+    const art = roofArt(room);
+    const { shape } = ROOF[room.type];
+    const horizontal = room.w >= room.h;          /* First über die lange Seite */
+    const depth = horizontal ? room.h : room.w;   /* quer zum First */
+    const ridge = shape === "gable" ? Math.floor((depth - 1) / 2) : -1;
+    for (let y = 0; y < room.h; y++) {
+      for (let x = 0; x < room.w; x++) {
+        const along = horizontal ? y : x;
+        const gx = room.col + x;
+        const gy = room.row + y;
+        let id;
+        let turn = horizontal ? 0 : 1;
+        if (ridge >= 0 && along === ridge) {
+          id = art.ridge;
+        } else if (along === depth - 1) {
+          const outer = horizontal ? key(gx, gy + 1) : key(gx + 1, gy);
+          if (covered.has(outer)) {
+            id = art.field;   /* Anschluss: die Kante gehört beiden Dächern */
+          } else {
+            id = art.eave;
+            turn = horizontal ? 0 : 3;
+          }
+        } else if (along === 0) {
+          id = art.field;   /* Wandband oben zeichnet die Kante */
+        } else {
+          id = art.field;
+        }
+        paintCell(ctx, id, gx * TILE, gy * TILE, turn);
+      }
+    }
+    /* Giebelseiten: zwei Pixel Kante, nur wo kein Nachbardach anschließt. */
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(room.col * TILE, room.row * TILE, room.w * TILE, room.h * TILE);
+    ctx.clip();
+    ctx.fillStyle = "rgba(26,20,14,0.6)";
+    const westOpen = [...Array(room.h)].some((_, y) => !covered.has(key(room.col - 1, room.row + y)));
+    const eastOpen = [...Array(room.h)].some((_, y) => !covered.has(key(room.col + room.w, room.row + y)));
+    const northOpen = [...Array(room.w)].some((_, x) => !covered.has(key(room.col + x, room.row - 1)));
+    if (westOpen) ctx.fillRect(room.col * TILE, room.row * TILE, 2, room.h * TILE);
+    if (eastOpen) ctx.fillRect((room.col + room.w) * TILE - 2, room.row * TILE, 2, room.h * TILE);
+    if (northOpen) {
+      /* Wand oben: dunkler Abschluss und eine helle Kante darunter. */
+      ctx.fillRect(room.col * TILE, room.row * TILE, room.w * TILE, 3);
+      ctx.fillStyle = "rgba(240,226,190,0.16)";
+      ctx.fillRect(room.col * TILE, room.row * TILE + 3, room.w * TILE, 1);
+    }
+    ctx.restore();
+    shadeRoof(ctx, room, horizontal, shape, ridge);
+    drawRoofExtra(ctx, room, horizontal, ridge);
+  }
+
+  /* Schatten liegt unter allen Dächern, nicht zwischen ihnen: nur freie
+     Südkanten werfen ihn, damit der Anschluss nicht wie eine Fuge wirkt. */
   ctx.save();
   ctx.fillStyle = "rgba(12,10,8,0.32)";
   for (const room of roofed) {
-    ctx.fillRect(room.col * TILE + 8, (room.row + room.h) * TILE - 3, room.w * TILE - 8, 7);
-    ctx.fillRect((room.col + room.w) * TILE - 3, room.row * TILE + 8, 7, room.h * TILE - 8);
+    let freeSouth = 0;
+    let freeEast = 0;
+    for (let x = 0; x < room.w; x++) if (!covered.has(key(room.col + x, room.row + room.h))) freeSouth++;
+    for (let y = 0; y < room.h; y++) if (!covered.has(key(room.col + room.w, room.row + y))) freeEast++;
+    if (freeSouth === room.w) {
+      ctx.fillRect(room.col * TILE + 8, (room.row + room.h) * TILE - 3, room.w * TILE - 8, 7);
+    }
+    if (freeEast === room.h) {
+      ctx.fillRect((room.col + room.w) * TILE - 3, room.row * TILE + 8, 7, room.h * TILE - 8);
+    }
   }
   ctx.restore();
 }

@@ -1,0 +1,34 @@
+{
+  "id": "water-deep-c",
+  "display": "Tiefes Wasser, ruhig",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "ddddddddeddddddd",
+        "ddddddddddddduud",
+        "uddddddddduddddd",
+        "dddddddddddddddd",
+        "dduddedduudddddd",
+        "ddduuddduddddued",
+        "dddududddddudddu",
+        "dddddeudddduuddu",
+        "dddddddddddudddd",
+        "ddududdddeuddddd",
+        "ddddddddddddduud",
+        "dduddddddddudded",
+        "dudddddddddduudd",
+        "dudddddduddddudd",
+        "dddddedddddddddd",
+        "eddddduddddduddd"
+      ]
+    }
+  ]
+}
