@@ -55,6 +55,19 @@ static int hashes_equal(simcore_world_t *left, simcore_world_t *right) {
         && memcmp(left_hash, right_hash, sizeof(left_hash)) == 0;
 }
 
+static int site_limit_is_enforced(void) {
+    simcore_world_t *world = new_world(55);
+    if (!world) return 0;
+    int ok = 1;
+    for (int id = 1; id <= SIMCORE_MAX_SITES; ++id) {
+        if (!add_site(world, id, SIMCORE_SITE_TREE, id, 0)) ok = 0;
+    }
+    simcore_command_t_payload overflow = { SIMCORE_CMD_CREATE_SITE, SIMCORE_MAX_SITES + 1, SIMCORE_SITE_TREE, 0, 0 };
+    ok = ok && simcore_dispatch(world, &overflow) == SIMCORE_ERR_SITE_LIMIT;
+    simcore_destroy(world);
+    return ok;
+}
+
 static int uninitialized_query_is_rejected(void) {
     simcore_world_t *world = NULL;
     int64_t tick = 0;
@@ -70,6 +83,7 @@ int main(void) {
     simcore_world_t *world = new_world(123);
     CHECK("world initializes", world != NULL);
     CHECK("uninitialized reads rejected", uninitialized_query_is_rejected());
+    CHECK("site limit enforced", site_limit_is_enforced());
 
     int64_t amount = 0;
     CHECK("create store site", add_site(world, 1, SIMCORE_SITE_STORE_TENT, 0, 0));
@@ -107,6 +121,31 @@ int main(void) {
     simcore_command_t_payload negative = { SIMCORE_CMD_ADD_LOT, 1, SIMCORE_RES_BRANCH, -1, 0 };
     CHECK("negative lot rejected",
         simcore_dispatch(world, &negative) == SIMCORE_ERR_INVALID_ARG);
+
+    simcore_command_t_payload max_destination = {
+        SIMCORE_CMD_ADD_LOT, 7, SIMCORE_RES_WOOD_LOG, INT64_MAX, 0
+    };
+    simcore_command_t_payload one_source = {
+        SIMCORE_CMD_ADD_LOT, 1, SIMCORE_RES_WOOD_LOG, 1, 0
+    };
+    CHECK("large local lot accepted",
+        simcore_dispatch(world, &max_destination) == SIMCORE_OK
+        && simcore_dispatch(world, &one_source) == SIMCORE_OK);
+    simcore_command_t_payload overflow_transfer = {
+        SIMCORE_CMD_TRANSFER_LOT, 1, 7, SIMCORE_RES_WOOD_LOG, 1
+    };
+    CHECK("destination overflow rejected",
+        simcore_dispatch(world, &overflow_transfer) == SIMCORE_ERR_OVERFLOW);
+    CHECK("overflow transfer is atomic",
+        simcore_get_site_resource(world, 1, SIMCORE_RES_WOOD_LOG, &amount) == SIMCORE_OK
+        && amount == 1);
+    CHECK("aggregate overflow reported",
+        simcore_get_resource(world, SIMCORE_RES_WOOD_LOG, &amount) == SIMCORE_ERR_OVERFLOW);
+
+    simcore_command_t_payload consume = {
+        SIMCORE_CMD_CONSUME_LOT, 1, SIMCORE_RES_STONE, 5, 0
+    };
+    CHECK("local consume", simcore_dispatch(world, &consume) == SIMCORE_OK);
 
     uint32_t site_type = 0;
     int32_t x = 0;
