@@ -22,7 +22,7 @@ def marker_pattern(markers: list[str]) -> re.Pattern[str]:
     alternatives = "|".join(re.escape(item) for item in markers if item)
     if not alternatives:
         return re.compile(r"(?!x)x")
-    return re.compile(rf"(?i)(?<!\\w)(?:{alternatives})(?!\\w)")
+    return re.compile(rf"(?i)(?<!\w)(?:{alternatives})(?!\w)")
 
 
 def self_test() -> None:
