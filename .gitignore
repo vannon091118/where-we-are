@@ -1,10 +1,10 @@
 /artifacts/
-/target/
 /dist/
-/out/
-*.log
+/*.log
 *.tmp
 *.bak
 *~
 .DS_Store
 Thumbs.db
+.cache/
+*.wasm

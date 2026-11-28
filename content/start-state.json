@@ -17,7 +17,11 @@
     "firepit",
     "tree",
     "stone_scatter",
-    "bush"
+    "bush",
+    "clear_ground",
+    "field",
+    "ore_node",
+    "coal_node"
   ],
   "adultBands": {
     "FOOD": 16,
@@ -57,7 +61,12 @@
     "charcoal",
     "mine_ore",
     "iron_bar",
-    "mine_coal"
+    "mine_coal",
+    "grain_harvest",
+    "weave_cloth",
+    "build_forge",
+    "prepare_field",
+    "tinker_mechanism"
   ],
   "knownDiscoveryIds": []
 }

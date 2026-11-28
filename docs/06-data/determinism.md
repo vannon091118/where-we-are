@@ -18,6 +18,18 @@ Siehe Kern. Ein System leiht sich nicht den Strom eines anderen. Der Index steig
 
 Mauszeiger, Fenster, FPS, Thread-Zeitplan, Locale, Zeitzone der Maschine. Die Spieluhr ist Simulationszeit und ist drin.
 
-## Java-spezifisch, für später
 
-Die parameterlosen Zufallsfunktionen der Standardbibliothek sind im Tick verboten, ebenso threadlokale Generatoren und parallele Streams. StrictMath wird nicht benötigt, solange die Simulation bei int64 bleibt. Eine Wurzel im Zustand ist ein Entwurfsfehler, keine Bibliotheksfrage.
+## C++ / WASM32 / ARM64
+
+- Kanonische Typen haben feste Breiten: uint8_t/uint16_t/uint32_t/uint64_t und int32_t/int64_t. size_t, Pointer und native Structs sind nie serialisierte Werte.
+- Keine Gleitkommawerte im Simulationszustand. Compilerflags verbieten fast-math und FMA-Reassociation; Builds setzen -fno-fast-math und -ffp-contract=off oder Toolchain-Äquivalente.
+- C++ signed integer division rundet Richtung null. Mathematisches floor benötigt eine explizite floor_div-Funktion. Division durch null ist BLOCK.
+- Abbildung auf 0..999 verwendet Rejection Sampling, nicht modulo.
+- Counter-RNG: SHA-256(worldSeed || streamId || entityId || counter), mit persistiertem Counter je Stream und festgelegter Byte-Reihenfolge. Keine Ableitung aus Thread-ID oder Containeriteration.
+- std::sort ist zulässig, wenn der Comparator eine strikte totale Ordnung inklusive eindeutiger Tie-Break-ID herstellt. unordered_map/unordered_set sind nur Lookup-Strukturen; Schlüssel vor jeder Entscheidungs-, Event-, Hash- oder Persistenziteration sortieren.
+- Keine rohen Struct-Bytes hashen. Jedes Feld wird einzeln mit fester Breite und Little-Endian serialisiert; Strings UTF-8 mit u32-Längenpräfix; Collections nach stabiler ID sortiert.
+- COMMIT hasht nur dirty canonical sections. Root = SHA-256 über sortierte Section-ID/Section-Hash-Paare. Vollständige Reconciliation bei Snapshot (1440 Ticks), Save und Replay-Ende.
+
+## Gate 0
+
+Golden Vectors müssen auf x86-64, Android ARM64 und WASM32 identisch sein: RNG, Rejection Sampling, Division, Serialisierungsbytes, Section-Hashes, Root-Hash und Replay mit mindestens 100.000 Commands. Abweichung ist BLOCK.
