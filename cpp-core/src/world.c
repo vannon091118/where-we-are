@@ -1,5 +1,6 @@
 #include "simcore.h"
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -163,46 +164,6 @@ simcore_result_t simcore_get_hash(const simcore_world_t *world, uint8_t out_hash
     world_compute_hash(world,out_hash); return SIMCORE_OK;
 }
 
-/* -------------------------------------------------------------
- * Persistenz (plattformneutral, byte-serialisierbar).
- * ------------------------------------------------------------- */
-
-simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_size) {
-    if (!world || !out_size) return SIMCORE_ERR_INVALID_ARG;
-    *out_size = 8 + 8 + (size_t)8 * SIMCORE_RES_COUNT + 8;
-    return SIMCORE_OK;
-}
-
-simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, size_t buffer_size) {
-    if (!world || !buffer) return SIMCORE_ERR_INVALID_ARG;
-    size_t needed;
-    simcore_save_size(world, &needed);
-    if (buffer_size < needed) return SIMCORE_ERR_INVALID_ARG;
-    size_t pos = 0;
-    memcpy(buffer + pos, &world->seed, 8); pos += 8;
-    memcpy(buffer + pos, &world->tick, 8); pos += 8;
-    for (int i = 0; i < SIMCORE_RES_COUNT; i++) {
-        memcpy(buffer + pos, &world->resources[i], 8); pos += 8;
-    }
-    memcpy(buffer + pos, &world->rng_counter, 8); pos += 8;
-    return SIMCORE_OK;
-}
-
-simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, size_t buffer_size) {
-    if (!world || !buffer) return SIMCORE_ERR_INVALID_ARG;
-    size_t needed;
-    simcore_save_size(world, &needed);
-    if (buffer_size < needed) return SIMCORE_ERR_SAVE_CORRUPT;
-    size_t pos = 0;
-    memcpy(&world->seed, buffer + pos, 8); pos += 8;
-    memcpy(&world->tick, buffer + pos, 8); pos += 8;
-    for (int i = 0; i < SIMCORE_RES_COUNT; i++) {
-        memcpy(&world->resources[i], buffer + pos, 8); pos += 8;
-    }
-    memcpy(&world->rng_counter, buffer + pos, 8); pos += 8;
-    world->initialized = 1;
-    return SIMCORE_OK;
-}
 /* Plattformneutrales Save-Format: feste Breiten, Little-Endian, Magic und Version. */
 simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_size) {
     if(!out_size) return SIMCORE_ERR_INVALID_ARG;

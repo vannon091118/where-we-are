@@ -91,7 +91,7 @@ static void test_consume_resource(void) {
     /* Nicht genug Ressourcen */
     simcore_command_t_payload cons2 = { SIMCORE_CMD_CONSUME_RESOURCE, SIMCORE_RES_WOOD, 100, 0 };
     r = simcore_dispatch(w, &cons2);
-    ASSERT(r == SIMCORE_ERR_INVALID_ARG, "consume more than available should fail");
+    ASSERT(r == SIMCORE_ERR_INSUFFICIENT_RESOURCE, "consume more than available should fail");
 
     simcore_destroy(w);
     PASS();
