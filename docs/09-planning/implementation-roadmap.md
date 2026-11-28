@@ -1,6 +1,9 @@
 # Reihenfolge
 
-Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Android und Browser werden früh als echte Ziele verifiziert; Plattformportierung ist kein End-of-project-Schritt.
+Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Was die
+[Spielvision](../01-vision/game-vision.md) verlangt und wo der Stand je Aussage
+liegt, steht im [Abgleich](../01-vision/vision-gap-analysis.md); die Reihenfolge
+bleibt hier. Android und Browser werden früh als echte Ziele verifiziert; Plattformportierung ist kein End-of-project-Schritt.
 
 ## Phase 0 — Engine- und Core-Prototyp (Gate)
 

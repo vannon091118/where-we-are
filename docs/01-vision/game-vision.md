@@ -1,20 +1,110 @@
 # Spielvision
 
-Echtzeit mit Pause. Eine menschliche Siedlung, die vor dem ersten Klick schon vierzig Jahre Kohortengeschichte hinter sich hat. Der Spieler ist die Führung: er setzt Räume, Prioritäten und Gesetze. Er führt nicht den Arm des Holzfällers.
+Eine lebendige Zivilisation, die nicht für den Spieler existiert, sondern bereits
+vor ihm existierte und sich auch ohne ihn weiterentwickeln würde.
 
-Menschen haben Wohnort, Arbeit, Körper, Beziehungen und eine Geschichte. Die meisten Menschen einer großen Welt sind Zähler in einer Kohorte. Die der eigenen Siedlung sind Personen, solange die Kappe das trägt. Wegsehen löscht sie nicht und erschafft sie nicht neu.
+Der Spieler erschafft keine Welt aus einem leeren Menü. Er tritt in eine Welt
+voller Menschen, Ressourcen, Bedürfnisse, Wissen, Konflikte und Beziehungen ein.
+Seine Entscheidungen beeinflussen die Entwicklung, aber er ist nicht der
+Mittelpunkt sämtlicher Ereignisse.
 
-Entwicklung kommt aus Arbeit. Viele Felder machen einen Pflug wahrscheinlicher. Sie legen ihn nicht ins Lager. Dafür braucht es Eisen, Feuer und jemanden, der schmieden kann.
+## Die Welt
 
-Der Markt ist lokal, weil Wege etwas kosten. Vertrauen ist eine Kante zwischen zwei Parteien, kein Balken am Himmel.
+- Start mit einer kleinen Siedlung und einer überschaubaren Bevölkerung.
+- Menschen besitzen individuelle Eigenschaften, Fähigkeiten, Bedürfnisse,
+  Beziehungen und Lebensgeschichten.
+- Bevölkerungen können wachsen, altern, sterben, migrieren und sich verändern.
+- Große Bevölkerungen werden effizient hybrid simuliert, ohne dass die Welt ihre
+  kausale Konsistenz verliert.
+- Die Welt existiert auch außerhalb der direkten Beobachtung des Spielers.
 
-Bedürfnisse sind kein Balken, sondern ein Zustand: Wer hungrig ist, geht zur Feuerstelle und isst, wer müde ist, ruht. Was er isst, hängt an seinem Hunger; reicht der Vorrat nicht, bleibt er hungrig und arbeitet langsamer. Man sieht das an der Figur, nicht an einer Zahl.
+## Simulation und Arbeit
 
-Die Welt ist ein Ort, kein Schaubild: Gelände, Wasser, Wald und Wege entstehen aus dem Seed, die Stätten stehen als gezeichnete Kacheln darin, und Figuren laufen auf Wegen um Hindernisse herum. Was man sieht, ist an den Zustand gekoppelt, den der Kern führt.
+Arbeit ist keine abstrakte Zahl oder ein Button, der Ressourcen aus dem Nichts
+erzeugt.
+
+- Menschen müssen tatsächliche Berufe, Fähigkeiten und Arbeitsmöglichkeiten
+  besitzen.
+- Ressourcen müssen verfügbar, transportiert und verarbeitet werden.
+- Gebäude, Werkzeuge, Rohstoffe, Arbeitskraft und Wissen sind miteinander
+  verbunden.
+- Ein Schmied kann nicht einfach einen Pflug herstellen, wenn ihm Eisen,
+  Werkzeuge, Wissen oder geeignete Arbeitskräfte fehlen.
+- Fähigkeiten entstehen durch Erfahrung und tatsächliche Tätigkeit.
+
+## Wissen und Technologie
+
+Es gibt keinen klassischen Forschungsbaum und keine persönlichen
+Forschungspunkte.
+
+Wissen entsteht durch die Tätigkeiten der Bevölkerung und sammelt sich in einem
+gemeinschaftlichen Wissenspool. Mit wachsendem Wissen steigt die Wahrscheinlichkeit
+neuer Erkenntnisse oder Ereignisse, die Technologien freischalten. Aber: Wissen
+ist nicht gleich Fähigkeit. Die Bevölkerung kann wissen, wie ein Pflug
+funktioniert, ohne ihn herstellen zu können. Dafür braucht sie weiterhin Schmiede,
+Materialien, Werkzeuge und funktionierende Produktionsketten.
+
+## Wirtschaft und Gesellschaft
+
+Alles ist miteinander verbunden: Landwirtschaft und Ernährung, Rohstoffe und
+Produktion, Berufe und Ausbildung, Handel und Logistik, Eigentum und Wohlstand,
+Vertrauen und Beziehungen, Kultur und gesellschaftliche Entwicklung, Politik,
+Institutionen und Gesetze, Diplomatie, Konflikte und Militär.
+
+Eine Entscheidung erzeugt nicht nur einen direkten Effekt, sondern kann eine
+Kette von Folgen auslösen, die erst Jahre später sichtbar wird.
+
+## Vertrauen und Konflikte
+
+Vertrauen ist eine persistente Ressource zwischen zwei Parteien, keine
+Reputation-Anzeige am Himmel. Handlungen gegenüber Menschen, Gruppen, Nachbarn und
+der Umwelt verändern Beziehungen und zukünftige Möglichkeiten. Fehlende
+Verteidigung, wirtschaftliche Abhängigkeit, Ressourcenreichtum oder politische
+Entscheidungen können Konflikte erzeugen. Militärische Stärke entsteht nicht aus
+einem abstrakten Menü, sondern aus Menschen, Ausbildung, Ausrüstung, Ressourcen,
+Organisation und Versorgung.
+
+## Spieler und NPCs
+
+Der Spieler ist kein Gott mit exklusiven Fähigkeiten; sein Einfluss ist gegenüber
+gewöhnlichen NPCs nur moderat größer. NPCs können selbstständig handeln, lernen,
+experimentieren, Berufe wechseln, Beziehungen aufbauen, Fehler machen und
+Entwicklungen auslösen. Der Spieler kann Entwicklungen lenken, beschleunigen oder
+verhindern, aber nicht sämtliche Kausalität kontrollieren.
+
+## Skalierung
+
+Die Simulation soll von einer kleinen Siedlung bis zu großen Bevölkerungen
+skalieren. Einzelpersonen werden simuliert, wenn ihre Individualität relevant ist;
+Hintergrundbevölkerung kann statistisch über Kohorten verarbeitet werden.
+Beobachtung verändert nicht künstlich die Existenz oder Anzahl der Personen.
+Verdichtung darf die Simulation optimieren, aber nicht ihre grundlegende Logik
+verfälschen.
+
+## Plattform und technische Leitidee
+
+Android und Browser sind gleichwertige Plattformen, Desktop ist ergänzend.
+Offline-first, lokale Spielstände, keine Pflichtanmeldung. Die Welt wird lokal
+simuliert; Online-Dienste sind optional und dürfen niemals Voraussetzung für die
+Simulation sein. Deterministische Simulation, nachvollziehbare Ursachen und
+reproduzierbare Ergebnisse.
+
+## Die eigentliche Vision
+
+Nicht ein Spiel, in dem du eine Zivilisation verwaltest, sondern eine
+Zivilisation, in der du lebst, deren Entwicklung du beeinflussen kannst und die
+dich gelegentlich ignoriert, überrascht, belohnt oder für deine Entscheidungen zur
+Kasse bittet.
+
+## Leitsätze für die Umsetzung
+
+Echtzeit mit Pause. Der Spieler ist die Führung: er setzt Räume, Prioritäten und
+Gesetze, er führt nicht den Arm des Holzfällers. Entwicklung kommt aus Arbeit:
+viele Felder machen einen Pflug wahrscheinlicher, sie legen ihn nicht ins Lager.
+Bedürfnisse sind ein Zustand, kein Balken. Die Welt ist ein Ort, kein Schaubild:
+was man sieht, ist an den Zustand gekoppelt, den der Kern führt.
 
 ## Stand der Mission
-
-Grafik ist in drei Schritten unterwegs: Weltgenerierung, Kartenkacheln, Gebäudekacheln.
 
 | Schritt | Stand |
 |---|---|
@@ -22,5 +112,9 @@ Grafik ist in drei Schritten unterwegs: Weltgenerierung, Kartenkacheln, Gebäude
 | Kartenkacheln | fertig: 26 gezeichnete Kacheln für Welt- und Regionskarte, Kanten für Küste, Wald, Fels, Sand und Sumpf, sieben Sichtstufen von 35 % bis 300 % |
 | Siedlungsgelände | fertig: Boden, Wasser, Wald, Fels, Acker und Wege der Region sind gezeichnete Stätten-Kacheln aus `assets/drawings/world/` |
 | Gebäudekacheln | fertig: 17 Kacheln für Wand, Boden, Tür, Einrichtung, Zaun, Weg, Gerüst und Marken; Räume lassen sich auf dem Raster setzen, kosten Material und überleben ein Neuladen ([building-and-rooms](../02-gameplay/building-and-rooms.md)) |
+| Siedlung und Bevölkerung | fünf Startpersonen, Zuwanderung nach Vorrat und Plätzen, Hunger, Erholung, Tod als Zustand ([population-and-identity](../02-gameplay/population-and-identity.md)) |
+| Druck und Konflikt | Expansions- und Stagnationsdruck, aufrüstende Mächte, Eroberung als einziges Spielende ([security-and-conflict](../02-gameplay/security-and-conflict.md)) |
 
-Die Welt ist keine statische Karte: Geschichte, Regionsbesitz, Bevölkerung und Karawanen laufen im Kern und werden als Karte, Band und Wimpel gezeigt. Gebaut wird in Räumen: Wohnraum, Acker, Werkstatt, Lager und Weg stehen als gezeichnete Kacheln in der Region, ein Hoheitsrand zeigt, wem die Siedlung gehört. Offen sind Dachformen für mehr Tiefe, Räume mit eigener Funktion (Wohnen, Produktion, Lagerkapazität) und die Verbindung von Räumen zu einem Betrieb.
+Was von der Vision schon trägt und was fehlt, steht mit Beleg je Punkt in
+[vision-gap-analysis](vision-gap-analysis.md). Die Reihenfolge der Umsetzung
+bleibt bei [implementation-roadmap](../09-planning/implementation-roadmap.md).

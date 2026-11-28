@@ -12,6 +12,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [preflight-contract](00-governance/preflight-contract.md)
 - [design-pillars](01-vision/design-pillars.md)
 - [game-vision](01-vision/game-vision.md)
+- [vision-gap-analysis](01-vision/vision-gap-analysis.md)
 - [visual-style-contract](01-vision/visual-style-contract.md)
 - [referenz-songs-of-syx](01-vision/referenz-songs-of-syx.md)
 - [start-slice](02-gameplay/start-slice.md)

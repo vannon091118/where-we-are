@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## Vision als Kanon und Abgleich je Aussage, 28.11.2026 (Zyklus 26)
+
+- **Spielvision vollständig im Kanon.** `docs/01-vision/game-vision.md` trägt jetzt den ganzen Visionstext (Welt, Arbeit, Wissen, Wirtschaft, Vertrauen, Spieler/NPCs, Skalierung, Plattform) statt einer Kurzfassung; die bisherigen Leitsätze und der Stand der Mission bleiben erhalten und sind auf Zyklus 25 fortgeschrieben.
+- **Neuer Abgleich `docs/01-vision/vision-gap-analysis.md`:** jede Aussage der Vision mit Stand (umgesetzt/teilweise/offen), Beleg (Datei, Test, Vertrag) und nächstem Schritt. Kein Punkt wird geschönt: Wissenspool, Vertrauen, Gesetze, Kohorten, NPC-Eigenentscheidung und Android-Build stehen ausdrücklich als offen, „teilweise" nennt die fehlende Hälfte.
+- **Drei nächste Scheiben benannt:** Wissenspool/Erkenntnis (Phase 4), Vertrauen als Kante (Phase 5), Kohortenpfad (Phase 2) — mit Abhängigkeit und Umfang, ohne die Roadmap umzustellen.
+- **Verweise:** `docs/INDEX.md` führt die neue Datei, `implementation-roadmap.md` verweist auf den Abgleich, `game-vision.md` auf beide.
+- Geprüft: `scripts/preflight.py` ohne Blockade (Kanon, JSON, Markdown-Links), keine Codeänderung, daher keine neuen Testläufe; die genannten Prüfzahlen sind die von Zyklus 25 (`test_simcore` 257/0, `/api/edge` 49/49).
+
 ## Expansionsdruck, Stagnationsdruck, Eroberung als einziges Ende, 28.11.2026 (Zyklus 25)
 
 - **Zwei Drücke als reine Lesart** (`simcore/src/world_pressure.c`, neu; `simcore_get_pressure`): `expansion` aus Reichweite (Garnison aller angrenzenden Mächte gegen `citizens + 2 × claims`, Stufen bei 200 % und 300 %) und `stagnation` aus Zurückbleiben (`idle_days = day − 2 × claims`, Stufen bei 3, 6, 9 Tagen), dazu `claims`, `open`, `threat`, `defense`, `supply`. Kein Feld im Save, kein zweiter Block: alles aus Regionen, Bürgern, Tag und Lager gelesen.
