@@ -17,7 +17,10 @@ void world_step_day(simcore_world_t *world) {
         /* Einzeln modellierte Bürger essen selbst. Was sie seit dem letzten
            Tageswechsel bezahlt haben, zählt gegen die Tagesration; nur der Rest
            wird hier verrechnet. */
-        int64_t remainder = world->food_per_day_milli - world->citizens_fed_milli;
+        /* Jede eigene Region kostet eine Ration je Tag. Expansion wird gefühlt,
+           bevor sie zum Angriff führt. */
+        int64_t supply = (int64_t)world->claim_count * world->citizen_ration_milli;
+        int64_t remainder = world->food_per_day_milli + supply - world->citizens_fed_milli;
         if (remainder < 0) {
             remainder = 0;
         }
@@ -56,6 +59,16 @@ void world_step_day(simcore_world_t *world) {
             }
             int64_t room = cap - site->lots[resource];
             site->lots[resource] += (amount < room) ? amount : room;
+        }
+    }
+
+    /* EROBERUNG: der einzige Weg zum Spielende. Wer expandiert hat und den Ring
+       um die Heimat nicht halten kann, verliert sie an die stärkste Macht. Alle
+       anderen Wege — Vorrat, Hunger, Tod — bleiben Zustände. */
+    if (world->home_region < SIMCORE_MAX_REGIONS) {
+        int32_t attacker = world_home_attacker(world);
+        if (attacker != 0) {
+            world->regions[world->home_region].faction = attacker;
         }
     }
 

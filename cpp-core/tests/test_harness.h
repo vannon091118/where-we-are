@@ -34,6 +34,7 @@ void run_store_tests(void);
 void run_perf_tests(void);
 void run_projectile_tests(void);
 void run_migration_tests(void);
+void run_pressure_tests(void);
 
 
 #define CHECK(name, expression) do { \

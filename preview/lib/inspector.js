@@ -2,6 +2,7 @@
    Personenauswahl läuft über den Command `select`; Stätten und Räume sind
    reine Ansicht. Keine Zahl wird hier gerechnet, nur gelesen und benannt. */
 import { game, el, ACTIONS } from "./state.js";
+import { pressureLine } from "./pressure-ui.js";
 
 const size = (value) => (value / 1000).toLocaleString("de-DE", {
   minimumFractionDigits: 1, maximumFractionDigits: 1,
@@ -182,6 +183,13 @@ export function renderSituation({ say } = {}) {
       go: () => { el("work").click(); },
     });
   }
+  /* Druck der Welt: Expansion und Zurückbleiben, aus dem Kern gelesen. */
+  const pressureState = pressureLine(state.pressure);
+  items.push({
+    tone: pressureState.tone,
+    text: pressureState.text,
+    go: () => { if (game.mode !== "map") el("mode").click(); },
+  });
   if (idle > 0) {
     items.push({
       tone: "warn",

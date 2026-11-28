@@ -244,6 +244,8 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen);
 void world_step_citizens(simcore_world_t *world);
 /* Wer am Hunger stirbt, wird gezählt und entfernt. */
 void world_bury_dead(simcore_world_t *world);
+/* Wer die Heimat nimmt, wenn der Ring geschlossen ist. 0 heißt: niemand. */
+int32_t world_home_attacker(const simcore_world_t *world);
 
 /* Geschosse: Abschuss, Flug je Tick, Bilanz. Alles ganzzahlig. */
 simcore_result_t world_fire_projectile(simcore_world_t *world, uint32_t from_site,

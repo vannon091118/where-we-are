@@ -145,10 +145,15 @@ def replay(seed: int, commands: list[str]) -> dict:
         "citizens": len(raw_state.get("citizens", [])), "deaths": 0, "arrivals": 0,
     }
     migration = raw_state.get("migration") or {"possible": 0, "ration": 0}
-    # Sandbox: kein Sieg, keine Niederlage. Der Vorrat ist ein Zustand, der über
-    # Hunger und Tod eskaliert. Einziges Ende wäre die Eroberung; die Regel gibt
-    # es noch nicht, also bleibt der Status offen.
-    status = "playing"
+    pressure = raw_state.get("pressure") or {
+        "expansion": 0, "stagnation": 0, "claims": 0, "open": 0,
+        "threat": 0, "defense": 1, "idle": 0, "supply": 0,
+    }
+    conquest = raw_state.get("status") or {"state": 0, "faction": 0}
+    # Sandbox: kein Sieg, keine Niederlage. Vorrat, Hunger und Tod bleiben
+    # Zustände. Einziges Ende ist die Eroberung — und die entscheidet der Kern
+    # über den Besitz der Heimat.
+    status = "conquered" if int(conquest.get("state", 0)) == 1 else "playing"
 
     return {
         "seed": seed,
@@ -158,6 +163,8 @@ def replay(seed: int, commands: list[str]) -> dict:
         # Vorratslage und Zuwanderung kommen aus dem Kern, nicht aus der Seite.
         "provisions": provisions,
         "migration": migration,
+        "pressure": pressure,
+        "conquest": {"by": int(conquest.get("faction", 0))},
         # Auswahl für die Anzeige: Kennung aus dem Kern, 0 heißt keine.
         "selected": int(raw_state.get("selected", 0)),
         "status": status,

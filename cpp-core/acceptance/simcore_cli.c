@@ -204,6 +204,17 @@ int main(void) {
             simcore_result_t status = simcore_plan_recruit(world, &possible, &ration);
             printf("{\"status\":%d,\"possible\":%u,\"ration\":%" PRId64 "}\n",
                    (int)status, possible, ration);
+        } else if (strcmp(name, "pressure") == 0) {
+            simcore_pressure_view_t view = { 0 };
+            simcore_status_view_t status = { 0 };
+            simcore_result_t ready = simcore_get_pressure(world, &view);
+            simcore_get_status(world, &status);
+            printf("{\"status\":%d,\"expansion\":%d,\"stagnation\":%d,\"claims\":%d,"
+                   "\"open\":%d,\"threat\":%d,\"defense\":%d,\"idle\":%d,"
+                   "\"supply\":%" PRId64 ",\"conquered\":%d,\"faction\":%d}\n",
+                   (int)ready, view.expansion_level, view.stagnation_level, view.claims,
+                   view.open_neighbours, view.threat, view.defense, view.idle_days,
+                   view.supply_milli, status.status, status.faction);
         } else if (strcmp(name, "rooms") == 0) {
             emit_rooms();
         } else if (strcmp(name, "plan") == 0) {

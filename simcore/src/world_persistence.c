@@ -309,13 +309,12 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     world->selected_citizen = 0;
     world->deaths = has_population ? read_u32_le(buffer + population_offset) : 0;
     world->arrivals = has_population ? read_u32_le(buffer + population_offset + 4) : 0;
-    /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist nur, welche
-       Regionen die Siedlung beansprucht hat. */
+    /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist, wem die
+       Regionen gehören. Der Besitz ist die Wahrheit — auch eine verlorene
+       Heimat bleibt verloren. */
     world_generate_regions(world);
     for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
-        if (factions[i] == (uint32_t)SIMCORE_FACTION_PLAYER) {
-            world->regions[i].faction = SIMCORE_FACTION_PLAYER;
-        }
+        world->regions[i].faction = (int32_t)factions[i];
     }
     world->home_region = home_region;
     world->claim_count = claim_count;

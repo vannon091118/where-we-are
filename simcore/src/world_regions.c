@@ -32,8 +32,25 @@ int64_t world_store_total(const simcore_world_t *world, int64_t resource_id) {
     return total;
 }
 
-uint32_t region_claim_stone_cost(const simcore_region_t *region) {
-    return CLAIM_STONE_BASE + CLAIM_STONE_PER_GARRISON * region->garrison;
+/* Garnison wächst mit den Tagen: Wer zurückbleibt, trifft stärkere Nachbarn.
+   Nur Mächte rüsten auf; freies Land bleibt, wie es ist. */
+uint32_t world_region_garrison(const simcore_world_t *world, const simcore_region_t *region) {
+    if (!world_faction_is_civ(region->faction)) {
+        return region->garrison;
+    }
+    int64_t day = world->ticks_per_day > 0 ? world->tick / world->ticks_per_day : 0;
+    int64_t growth = day / 6;
+    if (growth < 0) {
+        growth = 0;
+    }
+    if (growth > 8) {
+        growth = 8;
+    }
+    return region->garrison + (uint32_t)growth;
+}
+
+uint32_t region_claim_stone_cost(const simcore_world_t *world, const simcore_region_t *region) {
+    return CLAIM_STONE_BASE + CLAIM_STONE_PER_GARRISON * world_region_garrison(world, region);
 }
 
 void world_generate_regions(simcore_world_t *world) {
@@ -59,7 +76,7 @@ void world_generate_regions(simcore_world_t *world) {
     world_simulate_history(world);
 }
 
-static int region_neighbour_of_player(const simcore_world_t *world, const simcore_region_t *region) {
+int world_region_neighbour_of_player(const simcore_world_t *world, const simcore_region_t *region) {
     const int32_t steps[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
     for (int i = 0; i < 4; ++i) {
         int32_t col = region->col + steps[i][0];
@@ -98,10 +115,10 @@ simcore_result_t claim_region(simcore_world_t *world, uint32_t region_id) {
     if (region->faction == SIMCORE_FACTION_PLAYER) {
         return SIMCORE_ERR_REGION_OWNED;
     }
-    if (!region_neighbour_of_player(world, region)) {
+    if (!world_region_neighbour_of_player(world, region)) {
         return SIMCORE_ERR_REGION_FAR;
     }
-    if (world->citizen_count < region->garrison) {
+    if (world->citizen_count < world_region_garrison(world, region)) {
         return SIMCORE_ERR_REGION_TOO_STRONG;
     }
     /* Wer expandiert, darf die eigene Tagesration nicht auffressen. */
@@ -109,7 +126,7 @@ simcore_result_t claim_region(simcore_world_t *world, uint32_t region_id) {
         && world_store_total(world, world->food_resource) < world->food_per_day_milli) {
         return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
     }
-    uint32_t cost = region_claim_stone_cost(region);
+    uint32_t cost = region_claim_stone_cost(world, region);
     if (world_store_total(world, SIMCORE_RES_STONE) < (int64_t)cost) {
         return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
     }
@@ -164,11 +181,11 @@ simcore_result_t simcore_get_region(const simcore_world_t *world, uint32_t index
     out_view->ore = region->ore;
     out_view->food = region->food;
     out_view->population = region->population;
-    out_view->garrison = region->garrison;
+    out_view->garrison = world_region_garrison(world, region);
     out_view->faction = region->faction;
     out_view->sites = (int32_t)region->sites;
-    out_view->claim_cost = (int32_t)region_claim_stone_cost(region);
-    out_view->neighbour_of_player = region_neighbour_of_player(world, region);
+    out_view->claim_cost = (int32_t)region_claim_stone_cost(world, region);
+    out_view->neighbour_of_player = world_region_neighbour_of_player(world, region);
     return SIMCORE_OK;
 }
 

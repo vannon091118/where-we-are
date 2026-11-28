@@ -48,14 +48,25 @@ void emit_state(simcore_world_t *world) {
     uint32_t possible = 0;
     int64_t ration = 0;
     simcore_plan_recruit(world, &possible, &ration);
+    simcore_pressure_view_t pressure = { 0 };
+    simcore_get_pressure(world, &pressure);
+    simcore_status_view_t status = { 0 };
+    simcore_get_status(world, &status);
     printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32
            ",\"selected\":%" PRIu32 ",\"provisions\":{\"level\":%" PRId32
            ",\"missing\":%" PRId64 ",\"hungry\":%" PRIu32 ",\"critical\":%" PRIu32
            ",\"citizens\":%" PRIu32 ",\"deaths\":%" PRIu32 ",\"arrivals\":%" PRIu32
-           "},\"migration\":{\"possible\":%" PRIu32 ",\"ration\":%" PRId64 "},\"sites\":[",
+           "},\"migration\":{\"possible\":%" PRIu32 ",\"ration\":%" PRId64
+           "},\"pressure\":{\"expansion\":%" PRId32 ",\"stagnation\":%" PRId32
+           ",\"claims\":%" PRId32 ",\"open\":%" PRId32 ",\"threat\":%" PRId32
+           ",\"defense\":%" PRId32 ",\"idle\":%" PRId32 ",\"supply\":%" PRId64
+           "},\"status\":{\"state\":%" PRId32 ",\"faction\":%" PRId32 "},\"sites\":[",
            tick, day, hunger, selected, provisions.level, provisions.missing_milli,
            provisions.hungry, provisions.critical, provisions.citizens,
-           provisions.deaths, provisions.arrivals, possible, ration);
+           provisions.deaths, provisions.arrivals, possible, ration,
+           pressure.expansion_level, pressure.stagnation_level, pressure.claims,
+           pressure.open_neighbours, pressure.threat, pressure.defense,
+           pressure.idle_days, pressure.supply_milli, status.status, status.faction);
     for (int i = 0; i < tracked_count; ++i) {
         uint32_t type_id = 0;
         int32_t x = 0;

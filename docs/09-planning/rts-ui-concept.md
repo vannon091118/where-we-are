@@ -103,9 +103,11 @@ Die drei Bilder stammen aus der laufenden `preview/` gegen den echten Kern
   Zellen selbst, während Belegung, Grenze und Material aus dem Kern kommen. Ein
   eigener Batch muss das Gelände in den Kern holen; bis dahin ist die Trennung
   hier benannt und nicht versteckt.
-- **Desktop-Breite ist offen.** Der Cloud-Browser dieser Umgebung misst rund 408
-  CSS-Pixel; ein Bild in Desktop-Breite entsteht hier nicht. Geprüft sind
-  Telefonbreite und Verhalten, nicht die breite Spalte.
+- **Desktop-Breite ist geprüft.** Mit `page.setViewportSize(1280, 800)` misst
+  die Seite die breite Spalte: Welt links, „Lage" rechts, Werkzeugleiste in
+  einer Zeile, `.goal` sichtbar. Die Belege in Abschnitt 8 sind in dieser
+  Breite aufgenommen; auf Telefonbreite bleibt die rechte Spalte die Schublade
+  mit dem Griff „Lage".
 - **Kein Fenstermanager.** Die rechte Spalte ist bewusst eine Spalte, kein
   frei schwebendes Fenstersystem: erst wenn Batch 5 kommt, wird daraus ein Dock.
 - **Keine Zeitstufen im Kern.** `Schritt`, `Tag`, `Rasch`, `Eilig` ändern nur den
@@ -113,13 +115,26 @@ Die drei Bilder stammen aus der laufenden `preview/` gegen den echten Kern
 
 ## 7. Belege zu Zuwanderung und Vorratslage
 
-Drei Bilder aus der laufenden `preview/` gegen den echten Kern (Seed 20261128).
-Sie liegen im Baum, nicht in einem Arbeitsordner. Der Cloud-Browser läuft mit
-rund 408 CSS-Pixel Breite; `.goal` ist dort ausgeblendet, die Aussage steht
-deshalb in Panel und Lage.
+Drei Bilder aus der laufenden `preview/` gegen den echten Kern (Seed 20261128),
+aufgenommen auf Telefonbreite (rund 408 CSS-Pixel). `.goal` ist dort
+ausgeblendet, die Aussage steht deshalb in Panel und Lage.
 
 ![Zuwanderungsleiste am Start: 48 aufnehmbar, 0,9 Vorrat je Person](bilder/batch3-1-zuwanderung.png)
 
 ![Drei Zuwanderer sind angekommen: acht Personen, Lager von 42,0 auf 39,4](bilder/batch3-2-ankunft.png)
 
 ![Vorrat leer, Stufe „Sterben", kein Spielende: Tag 2, Lager 0,0, Lage nennt den Tod am Tageswechsel](bilder/batch3-3-hunger-kein-ende.png)
+
+## 8. Belege zu Druck und Eroberung
+
+Vier Bilder aus der laufenden `preview/` gegen den echten Kern (Seed 20261128),
+aufgenommen in Desktop-Breite (1280 × 800). Jede Zahl kommt aus dem Snapshot;
+die Lage nennt beide Drücke in einer Zeile.
+
+![Expansion erzeugt Druck: eine eigene Region, Garnison 23 gegen Verteidigung 7, Stufe „überdehnt"](bilder/batch4-1-expansion.png)
+
+![Stagnation eskaliert: 13 Tage ohne neue Region, Stufe „kritisch", Vorrat gedeckt](bilder/batch4-2-stagnation.png)
+
+![Vorrat leer, fünf Tote, Tag 5 — kein Spielende: Status bleibt „playing", das Overlay bleibt aus](bilder/batch4-3-vorrat-leer.png)
+
+![Eroberung als einziges Spielende: „Die Siedlung ist erobert.", Hafen hält die Heimat](bilder/batch4-4-eroberung.png)

@@ -25,7 +25,11 @@ void world_choose_home(simcore_world_t *world);
 /* Mischfunktion ohne Zufallsstrom: gleiche Eingabe, gleiche Zahl. */
 uint32_t world_pick(uint64_t seed, uint32_t index, uint32_t salt);
 simcore_result_t claim_region(simcore_world_t *world, uint32_t region_id);
-uint32_t region_claim_stone_cost(const simcore_region_t *region);
+/* Garnison, wie sie heute zählt: Zurückbleiben lässt Nachbarn aufrüsten. */
+uint32_t world_region_garrison(const simcore_world_t *world, const simcore_region_t *region);
+uint32_t region_claim_stone_cost(const simcore_world_t *world, const simcore_region_t *region);
+/* Liegt die Region neben einer Region der Siedlung? */
+int world_region_neighbour_of_player(const simcore_world_t *world, const simcore_region_t *region);
 int64_t world_store_total(const simcore_world_t *world, int64_t resource_id);
 
 #endif /* SIMCORE_WORLD_REGIONS_H */

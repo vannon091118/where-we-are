@@ -15,6 +15,7 @@ import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
 import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
 import { mountMigration, renderMigration, setMigrationVisible } from "./lib/migration-ui.js";
 import { nextGoal } from "./lib/status-bar.js";
+import { renderOverlay } from "./lib/pressure-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
@@ -120,9 +121,8 @@ function applyState(state, announce) {
   const dayChanged = game.lastDay !== 0 && state.day !== game.lastDay;
   game.lastDay = state.day;
 
-  /* Kein Spielende: nur eine Eroberung wäre eines, und die Regel gibt es noch
-     nicht. Der leere Vorrat ist ein Zustand, kein Abschluss. */
-  el("over").hidden = true;
+  /* Nur die Eroberung beendet das Spiel; alles andere bleibt Zustand. */
+  renderOverlay(state);
 
   const eating = citizens.filter((citizen) => citizen.action === 2).length;
   const startedEating = citizens.filter((citizen) => citizen.action === 2 && previous.get(citizen.id) !== 2).length;

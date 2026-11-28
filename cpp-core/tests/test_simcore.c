@@ -230,6 +230,7 @@ int main(void) {
     run_perf_tests();
     run_projectile_tests();
     run_migration_tests();
+    run_pressure_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);

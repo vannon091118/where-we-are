@@ -304,6 +304,34 @@ simcore_result_t simcore_plan_recruit(const simcore_world_t *world, uint32_t *ou
                                       int64_t *out_ration_milli);
 simcore_result_t simcore_recruit(simcore_world_t *world, uint32_t requested,
                                  uint32_t *out_arrived);
+
+/* Druck der Welt: Expansion und Zurückbleiben. Beides ist eine Lesart aus
+   Regionen, Bürgern und Tagen — kein zweiter Speicher, keine eigene Regel. */
+typedef struct {
+    int32_t expansion_level;   /* 0 ruhig, 1 spürbar, 2 hoch, 3 überdehnt */
+    int32_t stagnation_level;  /* 0 ruhig, 1 spürbar, 2 hoch, 3 kritisch */
+    int32_t claims;            /* eigene Regionen außer der Heimat */
+    int32_t open_neighbours;   /* erreichbare, noch fremde Nachbarn */
+    int32_t threat;            /* Garnison der Mächte rings um das Eigene */
+    int32_t defense;           /* Bürger plus zwei je eigener Region */
+    int32_t idle_days;         /* Tage ohne neue Region */
+    int64_t supply_milli;      /* Tagesration für die eigenen Regionen */
+} simcore_pressure_view_t;
+
+simcore_result_t simcore_get_pressure(const simcore_world_t *world, simcore_pressure_view_t *out_view);
+
+/* Spielstand aus Sicht der Siedlung. Eroberung ist das einzige Ende. */
+typedef enum {
+    SIMCORE_STATUS_PLAYING = 0,
+    SIMCORE_STATUS_CONQUERED = 1
+} simcore_status_t;
+
+typedef struct {
+    int32_t status;    /* simcore_status_t */
+    int32_t faction;   /* wer die Heimat hält, wenn erobert */
+} simcore_status_view_t;
+
+simcore_result_t simcore_get_status(const simcore_world_t *world, simcore_status_view_t *out_view);
 simcore_result_t simcore_get_citizen_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_citizen(const simcore_world_t *world, uint32_t index, simcore_citizen_view_t *out_view);
 simcore_result_t simcore_get_resource(const simcore_world_t *world, simcore_resource_t res, int64_t *out_amount);

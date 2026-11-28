@@ -48,8 +48,12 @@ export function terrainName(region) {
   return TERRAIN_NAME[region.terrain] || "Land";
 }
 
+export function controlNameOf(faction) {
+  return CONTROL_NAME[faction] || "unbekannt";
+}
+
 export function controlName(region) {
-  return CONTROL_NAME[region.faction] || "unbekannt";
+  return controlNameOf(region.faction);
 }
 
 function centerOf(region) {

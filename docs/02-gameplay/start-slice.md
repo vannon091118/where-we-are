@@ -37,6 +37,8 @@ Der Tod kommt am Tageswechsel und erst, wenn die Tagesration an **zwei** Tagen h
 
 Tote und Ankünfte stehen als zwei 32-Bit-Felder in einem **optionalen** Save-Block hinter dem Geschossblock. Fehlt der Block, ist er null; Welten ohne Tote und ohne Zuwanderung behalten Byte für Byte und im Hash ihren alten Stand. Der Kern zählt, die Seite zeigt (`provisions.deaths`, `provisions.arrivals` in der Lage), niemand rechnet nach.
 
-## Kein Spielende
+## Kein Spielende — außer der Eroberung
 
-Es gibt keinen Sieg und keine Niederlage. Der Status des Snapshots ist immer `playing`; der Tag zählt offen weiter, ohne Zieltag. Der einzige echte Game over wäre die Eroberung der Siedlung — diese Regel ist noch nicht gebaut und darum im Code als benannte Lücke geführt (`preview/server.py`, Kommentar am Status). Ein leerer Vorrat, Hunger und Tote ändern den Status nicht: Sie ändern die Lage, die Zahlen und das Bild.
+Es gibt keinen Sieg und keinen Zieltag; der Tag zählt offen weiter. Ein leerer Vorrat, Hunger, Schwäche, Tote und Stagnation ändern den Status nicht: Sie ändern die Lage, die Zahlen und das Bild. Das einzige Spielende ist die Eroberung der Heimat (siehe `security-and-conflict.md`); sie wird aus dem Besitz der Heimatregion abgeleitet und ist damit kein zweites Feld im Save.
+
+Der Status kommt aus dem Kern: `simcore_get_status` liefert `0` (spielt) oder `1` (erobert) und die Macht, die die Heimat hält. `state_json` gibt ihn als `status.state`/`status.faction` aus, `preview/server.py` reicht ihn als `status` und `conquest.by` durch, und `preview/lib/pressure-ui.js` zeigt daraus das Overlay „Die Siedlung ist erobert.".
