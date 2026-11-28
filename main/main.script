@@ -1,132 +1,59 @@
--- where-we-are Gate 0: Lua-Script für den Simulationskern-Adapter.
--- Ruft den C++-Core über die Native Extension auf.
--- Keine fachlichen Simulationsregeln werden hier dupliziert.
-
-local M = {}
-
--- SimCore Commands (C-kompatible Schnittstelle)
-local CMD_INIT_WORLD = 0
+-- Minimaler Defold-Host für den gemeinsamen nativen SimCore.
+-- dt begrenzt nur Catch-up; die fachliche Zeit läuft in festen 100-ms-Ticks.
+local FIXED_STEP = 0.1
+local MAX_CATCHUP = 3
+local WORLD_SEED = 20261128
 local CMD_ADD_RESOURCE = 1
-local CMD_CONSUME_RESOURCE = 2
-local CMD_TICK = 3
-local CMD_SET_SEED = 4
-
--- SimCore Resources
 local RES_WOOD = 0
-local RES_STONE = 1
-local RES_FOOD = 2
 
--- Extension-Name (muss mit manifest.mf übereinstimmen)
-local EXT_NAME = "simcore"
-
--- Interne Zustandsreferenz (opaque Handle vom C-Core)
-local world_handle = nil
-
--- Callback für Extension-Initialisierung
-function M.on_extension_initialized(handle)
-    world_handle = handle
-    print("SimCore Extension initialisiert, Handle: " .. tostring(handle))
+local function expect_ok(result, operation)
+    if result ~= 0 then error(operation .. " failed with SimCore status " .. tostring(result)) end
 end
 
--- Welt initialisieren
-function M.init_world(seed)
-    if world_handle == nil then
-        error("SimCore Extension nicht initialisiert")
-    end
-    local cmd = {}
-    cmd.cmd = CMD_INIT_WORLD
-    cmd.arg1 = seed
-    cmd.arg2 = 0
-    cmd.arg3 = 0
-    return simcore.dispatch(world_handle, cmd)
+function init(self)
+    local result, handle = simcore.create()
+    expect_ok(result, "simcore.create")
+    if handle == nil then error("simcore.create returned no world handle") end
+    self.world = handle
+    expect_ok(simcore.init_world(self.world, WORLD_SEED, 10), "simcore.init_world")
+    self.tick_accumulator = 0
+    self.report_accumulator = 0
+    msg.post(".", "acquire_input_focus")
+    print("SimCore host started; seed=" .. tostring(WORLD_SEED))
 end
 
--- Ressource hinzufügen
-function M.add_resource(resource_type, amount)
-    if world_handle == nil then
-        error("SimCore Extension nicht initialisiert")
+function update(self, dt)
+    local accepted_dt = math.min(dt, FIXED_STEP * MAX_CATCHUP)
+    self.tick_accumulator = math.min(self.tick_accumulator + accepted_dt, FIXED_STEP * MAX_CATCHUP)
+    local steps = 0
+    while self.tick_accumulator >= FIXED_STEP and steps < MAX_CATCHUP do
+        expect_ok(simcore.tick(self.world, 1), "simcore.tick")
+        self.tick_accumulator = self.tick_accumulator - FIXED_STEP
+        steps = steps + 1
     end
-    local cmd = {}
-    cmd.cmd = CMD_ADD_RESOURCE
-    cmd.arg1 = resource_type
-    cmd.arg2 = amount
-    cmd.arg3 = 0
-    return simcore.dispatch(world_handle, cmd)
-end
-
--- Ressource verbrauchen
-function M.consume_resource(resource_type, amount)
-    if world_handle == nil then
-        error("SimCore Extension nicht initialisiert")
-    end
-    local cmd = {}
-    cmd.cmd = CMD_CONSUME_RESOURCE
-    cmd.arg1 = resource_type
-    cmd.arg2 = amount
-    cmd.arg3 = 0
-    return simcore.dispatch(world_handle, cmd)
-end
-
--- Tick ausführen
-function M.tick(count)
-    if world_handle == nil then
-        error("SimCore Extension nicht initialisiert")
-    end
-    local cmd = {}
-    cmd.cmd = CMD_TICK
-    cmd.arg1 = count or 1
-    cmd.arg2 = 0
-    cmd.arg3 = 0
-    return simcore.dispatch(world_handle, cmd)
-end
-
--- Aktuellen Tick abfragen
-function M.get_tick()
-    if world_handle == nil then
-        error("SimCore Extension nicht initialisiert")
-    end
-    local tick = {}
-    tick.value = 0
-    local result = simcore.get_tick(world_handle, tick)
-    if result ~= 0 then
-        error("get_tick failed: " .. tostring(result))
-    end
-    return tick.value
-end
-
--- Ressourcenmenge abfragen
-function M.get_resource(resource_type)
-    if world_handle == nil then
-        error("SimCore Extension nicht initialisiert")
-    end
-    local amount = {}
-    amount.value = 0
-    local result = simcore.get_resource(world_handle, resource_type, amount)
-    if result ~= 0 then
-        error("get_resource failed: " .. tostring(result))
-    end
-    return amount.value
-end
-
--- Zustands-Hash abfragen (für Determinismus-Nachweis)
-function M.get_hash()
-    if world_handle == nil then
-        error("SimCore Extension nicht initialisiert")
-    end
-    local hash = simcore.get_hash(world_handle)
-    return hash
-end
-
--- Input-Handler: Touch und Maus erzeugen dieselben Commands
-function M.on_input(action_id, action)
-    if action_id == hash("touch") or action_id == hash("mouse_click") then
-        if action.pressed then
-            -- Touch/Maus-Klick -> Add Wood (fachlicher Command)
-            M.add_resource(RES_WOOD, 10)
-            M.tick(1)
-            print("Input: Tick=" .. M.get_tick() .. ", Wood=" .. M.get_resource(RES_WOOD))
-        end
+    self.report_accumulator = self.report_accumulator + math.min(dt, 1.0)
+    if self.report_accumulator >= 1.0 then
+        local status, tick = simcore.get_tick(self.world)
+        expect_ok(status, "simcore.get_tick")
+        local hash_status, state_hash = simcore.get_hash(self.world)
+        expect_ok(hash_status, "simcore.get_hash")
+        print("SimCore tick=" .. tostring(tick) .. " hash-prefix=" ..
+            string.format("%02x%02x%02x%02x", string.byte(state_hash,1), string.byte(state_hash,2),
+                string.byte(state_hash,3), string.byte(state_hash,4)))
+        self.report_accumulator = self.report_accumulator - 1.0
     end
 end
 
-return M
+function on_input(self, action_id, action)
+    if action_id == hash("touch") and action.pressed then
+        expect_ok(simcore.dispatch(self.world, CMD_ADD_RESOURCE, RES_WOOD, 10, 0), "add wood")
+        local status, amount = simcore.get_resource(self.world, RES_WOOD)
+        expect_ok(status, "simcore.get_resource")
+        print("Input accepted; wood=" .. tostring(amount))
+        return true
+    end
+end
+
+function final(self)
+    if self.world ~= nil then simcore.destroy(self.world); self.world = nil end
+end
