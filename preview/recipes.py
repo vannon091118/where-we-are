@@ -1,6 +1,6 @@
 """Rezepte für die Arbeit am Ort: Sammelstätte plus Werkzeug ergibt ein Ergebnis.
 
-Die Zahlen kommen aus `content/recipes.json`, die Kennungen vergibt die Reihenfolge.
+Die Zahlen kommen aus den thematischen Teilen unter `content/recipes/`, die `content/recipes.json` als Index nennt; die Kennungen vergibt die Reihenfolge.
 Der Kern prüft Ort, Werkzeug und Material; hier wird nur übersetzt.
 """
 from __future__ import annotations
@@ -12,7 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def load_items() -> list[dict]:
-    return json.loads((ROOT / "content" / "recipes.json").read_text(encoding="utf-8"))["items"]
+    """Rezepte aus dem geteilten Bestand: content/recipes.json nennt die Teile,
+    hier wird die Reihenfolge daraus. Die Position in der Liste ist die Kennung."""
+    index = json.loads((ROOT / "content" / "recipes.json").read_text(encoding="utf-8"))
+    items: list[dict] = []
+    for part in index["parts"]:
+        items.extend(json.loads((ROOT / part).read_text(encoding="utf-8"))["items"])
+    return items
 
 
 RECIPE_ITEMS = load_items()

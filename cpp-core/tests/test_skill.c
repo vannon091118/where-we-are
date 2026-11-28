@@ -94,11 +94,8 @@ void run_skill_tests(void) {
         && before.skill[SIMCORE_DOMAIN_FORAGING - 1] >= 1
         && before.skill[SIMCORE_DOMAIN_FORAGING - 1] <= 100);
 
-    /* Die Fähigkeit ist Können plus Poolbeitrag, gedeckelt wie im Dokument. */
-    int64_t from_pool = before.pools[SIMCORE_DOMAIN_FORAGING - 1] / 2000;
-    if (from_pool > 25) {
-        from_pool = 25;
-    }
+    /* Die Fähigkeit ist Können plus Poolbeitrag in der Größenordnung pool/25. */
+    int64_t from_pool = before.pools[SIMCORE_DOMAIN_FORAGING - 1] / 25;
     simcore_recipe_view_t forged = { 0 };
     CHECK("Fähigkeit ist Können plus Beitrag des Pools",
         world && define_shaft(world, RECIPE_FREE, 0, SIMCORE_DOMAIN_FORAGING)

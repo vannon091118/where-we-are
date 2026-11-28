@@ -1,0 +1,67 @@
+{
+  "scope": "recipes",
+  "part": "Handwerk und Bau",
+  "domains": [
+    "CRAFTING",
+    "BUILDING"
+  ],
+  "items": [
+    {
+      "id": "weave_cloth",
+      "display": "Tuch weben",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "fiber",
+          "count": 4
+        }
+      ],
+      "outputs": [
+        {
+          "id": "cloth",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {},
+      "practiceDomain": "CRAFTING"
+    },
+    {
+      "id": "build_forge",
+      "display": "Schmiede errichten",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 144,
+      "inputs": [],
+      "outputs": [],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {
+        "building": 10
+      },
+      "siteCostRef": "forge",
+      "effect": "site_forge",
+      "practiceDomain": "BUILDING"
+    },
+    {
+      "id": "prepare_field",
+      "display": "Feld vorbereiten",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 48,
+      "inputs": [],
+      "outputs": [],
+      "tool": "hoe",
+      "site": "clear_ground",
+      "minSkill": {
+        "farming": 10
+      },
+      "siteCostRef": "field",
+      "effect": "site_field",
+      "practiceDomain": "BUILDING"
+    }
+  ]
+}

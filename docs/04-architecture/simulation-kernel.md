@@ -37,7 +37,7 @@ Der Arbeitsplatz ist Teil des Personenrekords und überlebt Save und Load. Ein S
 
 ### Arbeit mit Werkzeug und Rezept
 
-Eine Person kann an einem Arbeitsplatz nach Rezept arbeiten: `craft <Person> <Rezept>` (`SIMCORE_CMD_ASSIGN_RECIPE`), mitten im Spiel erlaubt. Die Rezepte meldet der Host aus `content/recipes.json` an (`simcore_define_recipe`); sie sind Inhalt und stehen nicht im Save. Der Kern kennt nur Ort, Werkzeug, Material und Ergebnis.
+Eine Person kann an einem Arbeitsplatz nach Rezept arbeiten: `craft <Person> <Rezept>` (`SIMCORE_CMD_ASSIGN_RECIPE`), mitten im Spiel erlaubt. Die Rezepte meldet der Host aus `content/recipes.json` an (`simcore_define_recipe`); die Datei ist ein Index, der Bestand liegt thematisch geteilt in `content/recipes/*.json` und wird beim Laden in Indexreihenfolge zusammengeführt. Sie sind Inhalt und stehen nicht im Save. Der Kern kennt nur Ort, Werkzeug, Material und Ergebnis.
 
 Zugewiesen wird nur, wenn die Regel erfüllt ist: unbekanntes Rezept `-19`, keine Stätte dieses Typs `-20`, Werkzeug nicht im Lager `-21`, Material fehlt `-6`. Sonst übernimmt die Person das Rezept und, wenn ihr bisheriger Platz nicht passt, die erste Stätte des Rezepttyps. Rezept `0` nimmt das Rezept weg, der Arbeitsplatz bleibt.
 

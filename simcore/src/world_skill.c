@@ -8,12 +8,11 @@
 
 #include <string.h>
 
-/* content/practice.json: Kappe, Teilung des Pools und dessen Deckel. */
+/* content/practice.json: Kappe, Teilung des Pools und Zyklen je Punkt. */
 #define SKILL_CAP 100
-/* content/practice.json: so viele abgeschlossene Zyklen ergeben einen Punkt. */
 #define SKILL_CYCLES_PER_POINT 24
-#define ABILITY_POOL_DIVISOR 2000
-#define ABILITY_POOL_CAP 25
+/* Der Pool trägt in der Größenordnung pool/25 bei, das Können additiv. */
+#define ABILITY_POOL_DIVISOR 25
 
 int32_t world_domain_skill(const simcore_world_t *world, int32_t domain) {
     if (!world || domain <= 0 || domain > SIMCORE_DOMAIN_COUNT) {
@@ -22,17 +21,14 @@ int32_t world_domain_skill(const simcore_world_t *world, int32_t domain) {
     return world->skill[domain - 1];
 }
 
-/* Effektive Fähigkeit: Können trägt voll, der Pool bis zur Kappe. Wer viel
-   Wissen in einer Domäne gesammelt hat, arbeitet dort besser — auch ohne dass
-   jeder einzelne Takt gezählt wurde. */
+/* Effektive Fähigkeit: Können trägt additiv, der Pool in der Größenordnung
+   pool/25. Wer viel Wissen in einer Domäne gesammelt hat, arbeitet dort besser
+   — auch ohne dass jeder einzelne Takt gezählt wurde. */
 int32_t world_domain_ability(const simcore_world_t *world, int32_t domain) {
     if (!world || domain <= 0 || domain > SIMCORE_DOMAIN_COUNT) {
         return 0;
     }
     int64_t from_pool = world->practice[domain - 1] / ABILITY_POOL_DIVISOR;
-    if (from_pool > ABILITY_POOL_CAP) {
-        from_pool = ABILITY_POOL_CAP;
-    }
     return world->skill[domain - 1] + (int32_t)from_pool;
 }
 

@@ -1,0 +1,133 @@
+{
+  "scope": "recipes",
+  "part": "Abbau",
+  "domains": [
+    "EXTRACTION"
+  ],
+  "items": [
+    {
+      "id": "chop_log",
+      "display": "Baum fällen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "wood_log",
+          "count": 1
+        }
+      ],
+      "tool": "stone_axe",
+      "site": "tree",
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
+    },
+    {
+      "id": "charcoal",
+      "display": "Holzkohle",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "firepit",
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
+    },
+    {
+      "id": "mine_ore",
+      "display": "Erz hauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 36,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "iron_ore",
+          "count": 1
+        }
+      ],
+      "tool": "stone_pick",
+      "site": "ore_node",
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
+    },
+    {
+      "id": "mine_coal",
+      "display": "Kohle hauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 36,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "coal",
+          "count": 1
+        }
+      ],
+      "tool": "stone_pick",
+      "site": "coal_node",
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
+    },
+    {
+      "id": "timbered_shaft",
+      "display": "Schacht verzimmern",
+      "knownAtStart": false,
+      "discovery": "timbered_shaft",
+      "ticks": 96,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 6
+        }
+      ],
+      "outputs": [
+        {
+          "id": "iron_ore",
+          "count": 2
+        }
+      ],
+      "tool": "stone_pick",
+      "site": "ore_node",
+      "minSkill": {},
+      "effect": "shaft_timbered",
+      "practiceDomain": "EXTRACTION"
+    },
+    {
+      "id": "coal_sorting",
+      "display": "Kohle sortieren",
+      "knownAtStart": false,
+      "discovery": "coal_sorting",
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "coal",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {},
+      "practiceDomain": "EXTRACTION"
+    }
+  ]
+}

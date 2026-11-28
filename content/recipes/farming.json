@@ -1,0 +1,91 @@
+{
+  "scope": "recipes",
+  "part": "Ackerbau",
+  "domains": [
+    "FARMING"
+  ],
+  "items": [
+    {
+      "id": "irrigation_ditch",
+      "display": "Graben ziehen",
+      "knownAtStart": false,
+      "discovery": "irrigation",
+      "ticks": 80,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        },
+        {
+          "id": "stone",
+          "count": 6
+        }
+      ],
+      "outputs": [],
+      "tool": "hoe",
+      "site": "field",
+      "minSkill": {
+        "farming": 20
+      },
+      "effect": "field_irrigated",
+      "practiceDomain": "FARMING"
+    },
+    {
+      "id": "crop_rotation",
+      "display": "Fruchtfolge ansetzen",
+      "knownAtStart": false,
+      "discovery": "crop_rotation",
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "grain",
+          "count": 4
+        }
+      ],
+      "outputs": [],
+      "tool": "hoe",
+      "site": "field",
+      "minSkill": {
+        "farming": 30
+      },
+      "effect": "rotation_active",
+      "practiceDomain": "FARMING"
+    },
+    {
+      "id": "grain_harvest",
+      "display": "Wildgetreide ernten",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "grain",
+          "count": 4
+        }
+      ],
+      "tool": "hoe",
+      "site": "field",
+      "minSkill": {
+        "farming": 0
+      },
+      "practiceDomain": "FARMING"
+    },
+    {
+      "id": "plow_field",
+      "display": "Feld pflügen",
+      "knownAtStart": false,
+      "discovery": "plow",
+      "ticks": 36,
+      "inputs": [],
+      "outputs": [],
+      "tool": "plow",
+      "site": "field",
+      "minSkill": {
+        "farming": 30
+      },
+      "effect": "field_prepared",
+      "practiceDomain": "FARMING"
+    }
+  ]
+}
