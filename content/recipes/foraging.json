@@ -1,0 +1,99 @@
+{
+  "scope": "recipes",
+  "part": "Sammeln",
+  "domains": [
+    "FORAGING"
+  ],
+  "items": [
+    {
+      "id": "hand_gather_branch",
+      "display": "Äste sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 12,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "branch",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "tree",
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
+    },
+    {
+      "id": "hand_gather_stone",
+      "display": "Steine sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 12,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "stone",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "stone_scatter",
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
+    },
+    {
+      "id": "hand_gather_flint",
+      "display": "Feuerstein sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 12,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "flint",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "stone_scatter",
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
+    },
+    {
+      "id": "hand_gather_berry",
+      "display": "Beeren sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 6,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "berry",
+          "count": 2
+        }
+      ],
+      "tool": null,
+      "site": "bush",
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
+    },
+    {
+      "id": "hand_gather_fiber",
+      "display": "Fasern sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "fiber",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "bush",
+      "minSkill": {},
+      "practiceDomain": "FORAGING"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Kein Forschungsbaum, gemeinsamer Pool | umgesetzt: Pool je Domäne aus echten Arbeitstakten, kein persönlicher Punkt; Domäne kommt vom Rezept, ohne Rezept Handsammlung | `simcore/src/world_knowledge.c`, `cpp-core/tests/test_knowledge.c` | — |
 | Wissen erhöht die Wahrscheinlichkeit einer Erkenntnis | umgesetzt: Tageswurf `min(350, pool * 1000 / (pool + halfSaturation))` je Kandidat, eigener Strom aus Seed, Tag und Kennung; Material fehlt → Tag vertan | `world_knowledge.c`, `/api/edge` „Der Pool wird zur Erkenntnis, nicht verbraucht" | — |
-| Wissen ist nicht Fähigkeit | umgesetzt: Können 0–100 je Domäne, Fähigkeit `Können + min(25, Pool/2000)`, `CRAFTABLE`-Gate (`-29`), erkannte Rezepte liefern `Ertrag × (100 + Fähigkeit) / 100` | `world_skill.c`, `world_recipes.c`, `test_skill.c`, `/api/edge` „Die Erkenntnis schaltet die Herstellung frei" | Erfolgsschwelle `successSkill` am Experiment |
+| Wissen ist nicht Fähigkeit | umgesetzt: Können 0–100 je Domäne, Fähigkeit `Können + Pool/25`, `CRAFTABLE`-Gate (`-29`), erkannte Rezepte liefern `Ertrag × (100 + Fähigkeit) / 100` | `world_skill.c`, `world_recipes.c`, `test_skill.c`, `/api/edge` „Die Erkenntnis schaltet die Herstellung frei" | Erfolgsschwelle `successSkill` am Experiment |
 
 ## Wirtschaft und Gesellschaft
 
@@ -84,7 +84,7 @@ Zyklus mit Kern, Tests, Oberfläche und Beleg.
 
 1. **Können und Freischaltung** — in Zyklus 28 umgesetzt (Phase 4): Können
    0–100 je Domäne, `2 + Können/25` Einheiten je Takt, Fähigkeit
-   `Können + min(25, Pool/2000)`, `CRAFTABLE`-Gate `-29`, besserer Ertrag für
+   `Können + Pool/25`, `CRAFTABLE`-Gate `-29`, besserer Ertrag für
    erkannte Verfahren, Save-Version 10. Offen bleibt die Erfolgsschwelle
    `successSkill` am Experiment und persönliches Können je Person.
 2. **Vertrauen als Kante** (Phase 5). Ein Wert je Partei mit Ursache und Ablauf,

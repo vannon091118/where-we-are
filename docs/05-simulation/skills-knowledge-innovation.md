@@ -68,14 +68,14 @@ Umgesetzt ist die erste Hälfte: **Pool und Tageswurf**.
 - Der Tageswurf läuft in `world_step_knowledge` vor der Eroberung: einmal je Kandidat, `min(350, pool * 1000 / (pool + halfSaturation))` gegen einen eigenen Strom aus Seed, Tag und Kennung. Der Weltzähler bleibt unangetastet, Karawanen und Vorgeschichte verschieben sich nicht.
 - Material: `input`/`input_amount` werden im Erfolgsfall aus dem Lager abgezogen. Fehlt es, bleibt der Kandidat offen — der Tag ist vertan, der Pool unangetastet. `requires` blockiert Folgeschritte.
 - Save-Version 9: `SAVE_KNOWLEDGE_SIZE` 96 Byte im Basisblock (10 Pools × 8, 8 Erkennungsbytes, `discovery_events`, `last_discovery`). Die Goldhashes der gesättigten Welt sind deshalb einmalig neu gemessen.
-- Der Host meldet Rezepte mit `domain` an (`content/recipes.json` → `practiceDomain`) und die Kandidaten aus `content/discoveries.json` (`discovery <Id> <Domäne> <Schwelle> <Halbwert> <Bedarf> <Material> <Menge>`). Kennungen sind die Position in der Datei plus eins.
+- Der Host meldet Rezepte mit `domain` an (`content/recipes.json` → `practiceDomain`) und die Kandidaten aus `content/discoveries.json` (`discovery <Id> <Domäne> <Schwelle> <Halbwert> <Bedarf> <Material> <Menge>`). Kennungen sind die Position in der zusammengeführten Rezeptliste plus eins.
 
 ## Stand im Kern (Zyklus 28)
 
 Umgesetzt ist auch die zweite Hälfte: **Können und Freischaltung**.
 
 - **Können je Siedlung und Domäne** (`simcore/src/world_skill.c`): `skill[10]` als ganze Zahl 0–100, dazu `skill_work[10]` als Zähler zum nächsten Punkt. Ein Punkt je 24 abgeschlossener Arbeitszyklen in der Domäne der Tätigkeit; ohne Arbeitsplatz wächst nichts. Bewusst je Siedlung und nicht je Person: die Roadmap verlangt „Skill 40" für den Pflug, also eine Größe der Siedlung; persönliche Werte bleiben der späteren Kohorten-/Personenrunde vorbehalten.
-- **Zwei Beiträge, eine Fähigkeit:** `world_practice_tick` schreibt jetzt `2 + Können/25` Einheiten je Arbeitstakt in den Pool (vorher die feste 2). Die effektive Fähigkeit ist `world_domain_ability = skill + min(25, pool / 2000)`. Der Pool trägt also bis 25 Punkte, das Können voll.
+- **Zwei Beiträge, eine Fähigkeit:** `world_practice_tick` schreibt jetzt `2 + Können/25` Einheiten je Arbeitstakt in den Pool (vorher die feste 2). Die effektive Fähigkeit ist `world_domain_ability = skill + pool / 25` (`content/practice.json` → `ability`): das Können trägt additiv, der Pool in der Größenordnung pool/25, ohne Kappe.
 - **CRAFTABLE-Gate:** `simcore_recipe_t.requires_discovery`, Fehler `SIMCORE_ERR_RECIPE_LOCKED = -29`. Die Sperre steht in `assign_recipe` **vor** Ort, Werkzeug und Material und wird in `world_run_recipe` erneut geprüft. `simcore_get_recipe` liefert `unlocked`, `requires`, `skill`, `ability`; der Host meldet die Kandidatenkennung als Zahl an.
 - **Erkannte Verfahren fallen besser aus:** jeder Zyklus eines Rezepts mit erfüllter Voraussetzung liefert `Ertrag × (100 + Fähigkeit) / 100`. Rezepte ohne Voraussetzung bleiben bei ihrer Menge — deshalb ändern sich die bestehenden Erträge nicht.
 - **Save-Version 10:** 126 Byte Wissensblock (zusätzlich `skill` und `skill_work`). Version 9 lädt weiter und beginnt mit Können 0. Die Goldhashes der gesättigten Welt sind einmalig neu gemessen: Format **und** Regel ändern sich in der arbeitenden Welt.

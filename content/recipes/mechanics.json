@@ -1,0 +1,169 @@
+{
+  "scope": "recipes",
+  "part": "Mechanik",
+  "domains": [
+    "MECHANICS"
+  ],
+  "items": [
+    {
+      "id": "wheel",
+      "display": "Rad bauen",
+      "knownAtStart": false,
+      "discovery": "wheel",
+      "ticks": 48,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        },
+        {
+          "id": "iron_bar",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "wheel",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {
+        "smithing": 30
+      },
+      "practiceDomain": "MECHANICS"
+    },
+    {
+      "id": "gears",
+      "display": "Zahnräder schneiden",
+      "knownAtStart": false,
+      "discovery": "gears",
+      "ticks": 60,
+      "inputs": [
+        {
+          "id": "iron_bar",
+          "count": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "gears",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {
+        "smithing": 50
+      },
+      "practiceDomain": "MECHANICS"
+    },
+    {
+      "id": "engineering_shop",
+      "display": "Ingenieurswerkstatt einrichten",
+      "knownAtStart": false,
+      "discovery": "engineering_shop",
+      "ticks": 120,
+      "inputs": [
+        {
+          "id": "iron_bar",
+          "count": 4
+        },
+        {
+          "id": "wood_log",
+          "count": 8
+        }
+      ],
+      "outputs": [],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {
+        "smithing": 60
+      },
+      "effect": "site_engineering_shop",
+      "practiceDomain": "MECHANICS"
+    },
+    {
+      "id": "build_cart",
+      "display": "Transportkarren bauen",
+      "knownAtStart": false,
+      "discovery": "wheel",
+      "ticks": 72,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 4
+        }
+      ],
+      "outputs": [
+        {
+          "id": "cart",
+          "count": 1
+        }
+      ],
+      "tool": "wheel",
+      "site": "clear_ground",
+      "minSkill": {
+        "mechanics": 20
+      },
+      "practiceDomain": "MECHANICS"
+    },
+    {
+      "id": "build_watermill",
+      "display": "Wassermühle bauen",
+      "knownAtStart": false,
+      "discovery": "gears",
+      "ticks": 120,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 8
+        },
+        {
+          "id": "iron_bar",
+          "count": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "watermill",
+          "count": 1
+        }
+      ],
+      "tool": "gears",
+      "site": "clear_ground",
+      "minSkill": {
+        "mechanics": 40
+      },
+      "practiceDomain": "MECHANICS"
+    },
+    {
+      "id": "tinker_mechanism",
+      "display": "Einfachen Mechanismus ertüfteln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 36,
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "simple_mechanism",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {},
+      "practiceDomain": "MECHANICS"
+    }
+  ]
+}

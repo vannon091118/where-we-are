@@ -1,0 +1,187 @@
+{
+  "scope": "recipes",
+  "part": "Schmieden",
+  "domains": [
+    "SMITHING"
+  ],
+  "items": [
+    {
+      "id": "stone_axe",
+      "display": "Steinaxt bauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 18,
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 1
+        },
+        {
+          "id": "flint",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "stone_axe",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
+    },
+    {
+      "id": "stone_pick",
+      "display": "Spitzhacke bauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 2
+        },
+        {
+          "id": "flint",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "stone_pick",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
+    },
+    {
+      "id": "hoe",
+      "display": "Hacke bauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 16,
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "hoe",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
+    },
+    {
+      "id": "anvil",
+      "display": "Steinamboss setzen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 20,
+      "inputs": [
+        {
+          "id": "stone",
+          "count": 4
+        },
+        {
+          "id": "branch",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "anvil",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {},
+      "practiceDomain": "SMITHING"
+    },
+    {
+      "id": "iron_bar",
+      "display": "Eisen schmieden",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 36,
+      "inputs": [
+        {
+          "id": "iron_ore",
+          "count": 2
+        },
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "iron_bar",
+          "count": 1
+        }
+      ],
+      "tool": "anvil",
+      "site": "forge",
+      "minSkill": {
+        "smithing": 20
+      },
+      "practiceDomain": "SMITHING"
+    },
+    {
+      "id": "plow",
+      "display": "Pflug schmieden",
+      "knownAtStart": false,
+      "discovery": "plow",
+      "ticks": 60,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        },
+        {
+          "id": "iron_bar",
+          "count": 1
+        },
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "plow",
+          "count": 1
+        }
+      ],
+      "tool": "anvil",
+      "site": "forge",
+      "minSkill": {
+        "smithing": 40
+      },
+      "practiceDomain": "SMITHING"
+    }
+  ]
+}

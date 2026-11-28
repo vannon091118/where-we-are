@@ -49,8 +49,8 @@
   "skillPerCycle": 1,
   "skillCap": 100,
   "ability": {
-    "poolDivisor": 2000,
-    "poolCap": 25,
-    "note": "ability = skill + min(poolCap, pool/poolDivisor); nur erkannte Rezepte ziehen Nutzen daraus"
+    "poolDivisor": 25,
+    "formula": "ability = skill + pool / 25",
+    "note": "Der Pool traegt in der Groessenordnung pool/25 bei, das Koennen additiv; keine Kappe."
   }
 }

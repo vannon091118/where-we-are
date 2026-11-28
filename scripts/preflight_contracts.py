@@ -33,6 +33,34 @@ def self_test() -> None:
     assert any("ungültige Menge" in item for item in validate_stockpile({"berry": True}, {"berry"}))
 
 
+def load_recipe_items(contents: dict[str, str], blocking: list[str]) -> list[dict]:
+    """Rezeptbestand aus dem Index und seinen thematischen Teilen. Fehlt ein
+    Teil, ist das eine Blockade; kein Teil wird stillschweigend übersprungen."""
+    try:
+        index = json.loads(contents["content/recipes.json"])
+    except json.JSONDecodeError as exc:
+        blocking.append(f"content/recipes.json unlesbar: {exc}")
+        return []
+    items: list[dict] = []
+    for part in index.get("parts", []):
+        if part not in contents:
+            blocking.append(f"Rezeptteil fehlt: {part}")
+            continue
+        try:
+            items.extend(json.loads(contents[part])["items"])
+        except (json.JSONDecodeError, KeyError) as exc:
+            blocking.append(f"Rezeptteil unlesbar: {part}: {exc}")
+    seen: dict[str, str] = {}
+    for part in index.get("parts", []):
+        if part not in contents:
+            continue
+        for item in json.loads(contents[part])["items"]:
+            if item["id"] in seen:
+                blocking.append(f"Rezept doppelt: {item['id']} in {seen[item['id']]} und {part}")
+            seen[item["id"]] = part
+    return items
+
+
 def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents: dict[str, str], blocking: list[str]) -> None:
     required = [
         "content/kernel.json", "content/recipes.json", "content/resources.json",
@@ -56,7 +84,8 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
         if hits != [("docs/04-architecture/simulation-kernel.md", 1)]:
             blocking.append(f"Phasenreihenfolge nicht genau einmal im Kern: {hits}")
 
-        recipes = json.loads(contents["content/recipes.json"])
+        recipe_items = load_recipe_items(contents, blocking)
+        recipes = {"items": recipe_items}
         resources = {item["id"] for item in json.loads(contents["content/resources.json"])["items"]}
         discoveries = json.loads(contents["content/discoveries.json"])
         start = json.loads(contents["content/start-state.json"])
