@@ -15,3 +15,12 @@ __pycache__/
 Thumbs.db
 .cache/
 *.wasm
+
+# Lokale Arbeitsstände, Werkzeuge und temporäre Ablagen. Sie gehören nicht
+# in das Repository; die Basis bleibt content/, scripts/, simcore/ und host/.
+.claude/
+.cloud-attachments/
+.freebuff/
+.temp/
+.xyz/
+*.xyz
