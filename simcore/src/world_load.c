@@ -17,7 +17,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
        Version 8 Arbeitsplatz und Rezept, Version 7 nur den Arbeitsplatz,
        Version 6 keins von beiden. Alle laden; fehlende Felder bleiben 0. */
     uint32_t version = read_u32_le(buffer + 4);
-    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_WATCH
+    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_PEACE
+        && version != SAVE_VERSION_WITHOUT_WATCH
         && version != SAVE_VERSION_WITHOUT_SKILL
         && version != SAVE_VERSION_WITHOUT_RECIPE
         && version != SAVE_VERSION_WITHOUT_WORK) {
@@ -57,7 +58,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     size_t world_size = expected_size - 8;
     simcore_blocks_t blocks = { 0 };
     simcore_result_t blocks_ok = world_parse_blocks(
-        buffer, buffer_size, expected_size, world_size, &blocks);
+        buffer, buffer_size, expected_size, world_size, version, &blocks);
     if (blocks_ok != SIMCORE_OK) {
         return blocks_ok;
     }
@@ -303,6 +304,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
     world->archers = archers;
+    world->peace_wave = blocks.peace_wave;
+    world->tribute = blocks.tribute;
     /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist, wem die
        Regionen gehören. Der Besitz ist die Wahrheit — auch eine verlorene
        Heimat bleibt verloren. */

@@ -81,6 +81,8 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         world->rest_threshold = 0;
         world->citizen_count = 0;
         world->archers = 0;
+        world->peace_wave = 0;
+        world->tribute = 0;
         memset(world->citizens, 0, sizeof(world->citizens));
         world->seed = (uint64_t)command->arg1;
         world->rng_counter = 0;
@@ -265,6 +267,11 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         }
         return simcore_set_watch(world, (uint32_t)command->arg1);
     }
+
+    case SIMCORE_CMD_MAKE_PEACE:
+        /* Anschluss: der Zug kehrt gegen Tribut um. Der Befehl braucht keinen
+           Zeiger — er liest den Zug aus dem Zustand und bucht ins Lager. */
+        return simcore_make_peace(world);
 
     case SIMCORE_CMD_CLAIM_REGION:
         if (command->arg1 <= 0 || command->arg1 > SIMCORE_MAX_REGIONS) {

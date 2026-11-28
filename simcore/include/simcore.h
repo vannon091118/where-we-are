@@ -50,6 +50,9 @@ simcore_result_t simcore_get_pressure(const simcore_world_t *world, simcore_pres
    Wachen, und die stirbt oder hält. */
 simcore_result_t simcore_get_threat(const simcore_world_t *world, simcore_threat_view_t *out_view);
 simcore_result_t simcore_set_watch(simcore_world_t *world, uint32_t archers);
+/* Anschluss statt Kampf: der laufende Zug kehrt gegen Tribut um. Der Befehl
+   zahlt aus dem Lager und lehnt ab, wenn der Vorrat nicht reicht. */
+simcore_result_t simcore_make_peace(simcore_world_t *world);
 
 simcore_result_t simcore_get_status(const simcore_world_t *world, simcore_status_view_t *out_view);
 simcore_result_t simcore_get_citizen_count(const simcore_world_t *world, uint32_t *out_count);

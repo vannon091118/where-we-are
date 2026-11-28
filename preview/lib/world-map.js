@@ -271,7 +271,9 @@ function drawEvents(ctx) {
 
 /* Der Zug einer Fremdmacht: Token mit Banner, gestrichelter Weg zur Heimat und
    die Zahl, die er ohne Wache fordert. Der Ring trägt den Zustand. */
-const THREAT_COLOR = { 0: "#a58bd0", 1: "#e0844f", 2: "#c2453f", 3: "#7fc4a2" };
+const THREAT_COLOR = {
+  0: "#a58bd0", 1: "#e0844f", 2: "#c2453f", 3: "#7fc4a2", 4: "#6ea8d8",
+};
 
 function drawThreat(ctx) {
   const threat = game.state && game.state.threat;
@@ -294,23 +296,31 @@ function drawThreat(ctx) {
     ctx.stroke();
     ctx.restore();
   }
-  const size = 44;
-  const sprite = game.images.get("ereignis-ueberfall");
-  if (sprite) {
-    ctx.drawImage(sprite.frames[0].canvas, a.x - size / 2, a.y - size / 2, size, size);
-  }
+  /* Größe in Bildpunkten, nicht in Weltpunkten: der Token soll beim nächsten
+     Zoom größer werden, nicht zur Briefmarke schrumpfen. Die Zahl steht im
+     Kreis — sie ist die Aussage des Tokens, das Banner nur der Rand. */
+  const zoom = VIEW.zoom || 1;
+  const radius = 30 / zoom;
+  const color = THREAT_COLOR[state] || THREAT_COLOR[0];
   ctx.save();
-  ctx.strokeStyle = THREAT_COLOR[state] || THREAT_COLOR[0];
-  ctx.lineWidth = 3 / VIEW.zoom;
   ctx.beginPath();
-  ctx.arc(a.x, a.y, size / 2 + 5, 0, Math.PI * 2);
+  ctx.arc(a.x, a.y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(14,18,15,0.85)";
+  ctx.fill();
+  ctx.lineWidth = 4 / zoom;
+  ctx.strokeStyle = color;
   ctx.stroke();
-  if (state === 0 || state === 1) {
-    ctx.fillStyle = "#efe9dd";
-    ctx.font = `${Math.round(15 / VIEW.zoom)}px system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.fillText(String(threat.strength), a.x, a.y - size / 2 - 10 / VIEW.zoom);
-  }
+  ctx.beginPath();
+  ctx.arc(a.x, a.y, radius + 7 / zoom, 0, Math.PI * 2);
+  ctx.lineWidth = 2 / zoom;
+  ctx.strokeStyle = "rgba(240,224,190,0.45)";
+  ctx.stroke();
+  const label = state === 4 || state === 3 ? "✓" : String(threat.strength);
+  ctx.fillStyle = "#efe9dd";
+  ctx.font = `bold ${Math.round(20 / zoom)}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, a.x, a.y);
   ctx.restore();
 }
 

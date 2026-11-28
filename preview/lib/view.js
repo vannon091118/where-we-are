@@ -3,9 +3,12 @@
    Nur Darstellung: der Sim-Kern kennt weder Zoom noch Kamera. */
 import { game, el, TILE, VIEW } from "./state.js";
 
-/* Stufen von weit nach nah. 1 ist die Übersicht, 3 die größte Nahsicht.
-   0.2 zeigt die ganze Region samt Rand: Bauflächen und Wege auf einen Blick. */
-export const ZOOM_STEPS = [0.2, 0.3, 0.45, 0.6, 0.8, 1, 1.5, 2, 3];
+/* Stufen von weit nach nah. 1 ist die Übersicht, 4.5 die größte Nahsicht.
+   0.2 zeigt die ganze Region samt Rand: Bauflächen und Wege auf einen Blick.
+   Die oberste Stufe ist bewusst deutlich über 100 %: Bauflächen brauchen Platz,
+   und Kartenzeichen wie der Überfall-Token bleiben dort in Bildpunkten gleich
+   groß, statt zur Briefmarke zu schrumpfen. */
+export const ZOOM_STEPS = [0.2, 0.3, 0.45, 0.6, 0.8, 1, 1.5, 2, 3, 4.5];
 
 export function zoomIndex() {
   const index = ZOOM_STEPS.indexOf(VIEW.zoom);

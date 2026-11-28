@@ -56,7 +56,11 @@ typedef enum {
     SIMCORE_ERR_DISCOVERY_EXISTS = -27,
     SIMCORE_ERR_DISCOVERY_NOT_FOUND = -28,
     /* Das Rezept braucht eine Erkenntnis, die die Siedlung noch nicht hat. */
-    SIMCORE_ERR_RECIPE_LOCKED = -29
+    SIMCORE_ERR_RECIPE_LOCKED = -29,
+    /* Kein Zug unterwegs: es gibt nichts, was sich abkaufen ließe. */
+    SIMCORE_ERR_NO_RAID = -30,
+    /* Ohne Lager gibt es nichts, woraus der Tribut bezahlt werden könnte. */
+    SIMCORE_ERR_NO_STORE = -31
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -93,7 +97,11 @@ typedef enum {
        löst dafür so viele Bürger von ihrer Arbeit, wie neu dazukommen; wer
        nicht arbeitet, kann Wache halten. Die Zahl ist Weltzustand und
        überlebt das Laden. */
-    SIMCORE_CMD_SET_WATCH = 18
+    SIMCORE_CMD_SET_WATCH = 18,
+    /* Anschluss kaufen: der laufende Zug kehrt um und fordert an diesem Tag
+       keine Toten, dafür zahlt die Siedlung Tribut aus dem Lager. Der Frieden
+       gilt für diese eine Welle; die nächste zieht wieder los. */
+    SIMCORE_CMD_MAKE_PEACE = 19
 } simcore_command_t;
 typedef enum {
     SIMCORE_ROOM_HOUSE = 0,
@@ -162,6 +170,12 @@ typedef enum {
 #define SIMCORE_RAID_BASE_STRENGTH 4
 #define SIMCORE_RAID_GAIN 1
 #define SIMCORE_RAID_MAX_STRENGTH 9
+
+/* Tribut für einen Anschluss: der Preis steigt mit jeder Welle, damit ein
+   Aufschub nicht billiger wird als das Aufrüsten. Die Zahlen sind Mengen im
+   Lager, dieselbe Einheit wie die Steinkosten eines Anspruchs. */
+#define SIMCORE_TRIBUTE_BASE 30
+#define SIMCORE_TRIBUTE_PER_WAVE 10
 
 /* Vorgeschichte: so viele Jahre werden vor dem Spielstart simuliert. */
 #define SIMCORE_HISTORY_YEARS 60

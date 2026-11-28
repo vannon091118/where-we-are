@@ -14,21 +14,40 @@ simcore_result_t world_parse_blocks(
     size_t buffer_size,
     size_t fixed_size,
     size_t payload_size,
+    uint32_t version,
     simcore_blocks_t *out
 ) {
     memset(out, 0, sizeof(*out));
     size_t expected = fixed_size;
     size_t rest = (buffer_size > expected) ? buffer_size - expected : 0;
 
+    /* Der Wehrblock trägt seine Kennung und wird von hinten erkannt. Version 11
+       schrieb zwölf Byte (nur Wachen), ab Version 12 sind es zwanzig mit
+       Anschluss und Tribut. Beide werden gelesen. */
     size_t tail = 0;
     if (rest >= (size_t)RAID_BLOCK_SIZE) {
         const uint8_t *head = buffer + buffer_size - 8 - RAID_BLOCK_SIZE;
+        if (read_u32_le(head) == RAID_BLOCK_TAG) {
+            if (read_u32_le(head + 16) != 0) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+            out->archers = read_u32_le(head + 4);
+            out->peace_wave = read_u32_le(head + 8);
+            out->tribute = read_u32_le(head + 12);
+            tail = (size_t)RAID_BLOCK_SIZE;
+            rest -= tail;
+            expected += tail;
+        }
+    }
+    if (tail == 0 && version <= SAVE_VERSION_WITHOUT_PEACE
+        && rest >= (size_t)RAID_BLOCK_SIZE_V11) {
+        const uint8_t *head = buffer + buffer_size - 8 - RAID_BLOCK_SIZE_V11;
         if (read_u32_le(head) == RAID_BLOCK_TAG) {
             if (read_u32_le(head + 8) != 0) {
                 return SIMCORE_ERR_SAVE_CORRUPT;
             }
             out->archers = read_u32_le(head + 4);
-            tail = (size_t)RAID_BLOCK_SIZE;
+            tail = (size_t)RAID_BLOCK_SIZE_V11;
             rest -= tail;
             expected += tail;
         }

@@ -62,10 +62,15 @@ export function threatLine(threat) {
   if (Number(threat.state) === 1) {
     return `Überfall unterwegs: ${controlNameOf(threat.faction)} aus ${regionNameById(threat.from)} `
       + `steht in ${place}, Ankunft an Tag ${threat.arrivesDay}. `
-      + `${strength} Bürger ohne Wache, ${archers} Wachen halten ${strength - (Number(threat.losses) || 0)} ab.`;
+      + `${strength} Bürger ohne Wache, ${archers} Wachen halten ${strength - (Number(threat.losses) || 0)} ab. `
+      + `Anschluss kostet ${threat.price} Steine.`;
   }
   if (Number(threat.state) === 2) {
     return `Überfall angekommen: ${threat.losses} Bürger getötet, ${archers} Wachen haben gehalten.`;
+  }
+  if (Number(threat.state) === 4) {
+    return `Angeschlossen: ${threat.paid} Steine Tribut gezahlt, der Zug ist umgekehrt und `
+      + `fordert nichts. Der Frieden gilt eine Welle — die nächste zieht wieder los.`;
   }
   return `Überfall abgewehrt: ${archers} Wachen hielten ${strength} Angreifer auf.`;
 }

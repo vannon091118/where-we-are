@@ -22,10 +22,20 @@ Der erste externe Akteur ist eine Marschkolonne, kein Zufallsereignis: Ein Verba
 
 - **Auslöser.** Ein Zug zieht erst gegen eine Siedlung, die Land hält (`claims > 0`) — ohne Anspruch gibt es nichts zu nehmen. Der Token steht trotzdem sichtbar am Rand, damit der Spieler die Macht sieht, bevor sie losgeht.
 - **Ankunft.** Am Ankunftstag fordert der Zug Y Bürger: `Y = 4 + (Welle − 1)`, höchstens 9; eine Welle folgt alle 10 Tage. Die Toten gehen denselben Weg wie der Hungertod (`world_kill_citizens`): Person entfernt, `deaths` erhöht, im Save und im Hash. Der Tod bleibt stehen.
-- **Reaktion: Wachen.** `SET_WATCH n` bindet n Bürger als Wache; der Kern löst sie von ihrer Arbeit, denn wer Wache hält, arbeitet nicht. Jede Wache hält einen Angreifer ab: `Verluste = max(0, Y − Wachen)`. Volle Wache heißt kein Toter, halbe Wache halbe Verluste. Die Zahl ist Weltzustand und überlebt das Laden (Wehrblock ab Save-Version 11).
+- **Reaktion: Wachen.** `SET_WATCH n` bindet n Bürger als Wache; der Kern löst sie von ihrer Arbeit, denn wer Wache hält, arbeitet nicht. Jede Wache hält einen Angreifer ab: `Verluste = max(0, Y − Wachen)`. Volle Wache heißt kein Toter, halbe Wache halbe Verluste. Die Zahl ist Weltzustand und überlebt das Laden (Wehr- und Friedensblock ab Save-Version 12).
 - **Grenze.** Wachen sind Bürger: mehr als die Siedlung trägt, weist der Kern ab (`SIMCORE_ERR_CITIZEN_LIMIT`, -25).
 
-Bis Phase 5 bleibt die Auflösung eine Zahl am Ankunftstag. Das Schlachtfeld als temporärer Zustand, Bogen als Ausrüstung und Tribut statt Kampf sind die nächsten Stufen; sie ersetzen die Auflösung, nicht den Zug.
+## Anschluss statt Kampf: Tribut mit Preis
+
+Der Zug lässt sich abkaufen, solange er unterwegs ist. `SIMCORE_CMD_MAKE_PEACE` (Kommandozeile `peace`, Inhalt `ereignis-anschluss`) ist ein Handel, keine Sonderregel der Anzeige: der Kern prüft den Zug, den Vorrat und bucht den Tribut ins Lager.
+
+- **Bedingung.** Nur ein Zug im Zustand `marschiert` ist käuflich. Vor dem Aufbruch und nach der Ankunft antwortet der Kern mit `SIMCORE_ERR_NO_RAID` (-30). Ohne Lager gibt es nichts zu zahlen (`SIMCORE_ERR_NO_STORE`, -31).
+- **Preis.** `Tribut = 30 + 10 × (Welle − 1)` Steine, abgezogen aus dem Lager in Stättenreihenfolge. Reicht der Vorrat nicht, wird der Befehl mit `SIMCORE_ERR_INSUFFICIENT_RESOURCE` (-6) abgelehnt: kein Tribut, keine Schuld, der Zug bleibt unterwegs.
+- **Folge.** Der Zug kehrt um, der Zustand ist `angeschlossen`, an diesem Tag stirbt niemand durch den Überfall. Der gezahlte Tribut steht als Summe in `paid` und im Save.
+- **Dauer.** Der Frieden gilt **eine Welle**. Die nächste Welle bricht zum regulären Termin auf — mit höherer Stärke und höherem Preis. Aufschub ist kein Frieden, nur Zeit.
+- **Bilanz.** Tote (Überfall, Hunger) und Tribut laufen durch dieselbe persistente Buchhaltung; nach Speichern und Laden ist der Zustand samt Tribut und Toterbilanz identisch (Wehr- und Friedensblock ab Save-Version 12, 20 Byte).
+
+Bis Phase 5 bleibt die Auflösung eine Zahl am Ankunftstag. Das Schlachtfeld als temporärer Zustand und Bogen als Ausrüstung sind die nächsten Stufen; sie ersetzen die Auflösung, nicht den Zug.
 
 ## Eroberung: das einzige Spielende
 

@@ -38,6 +38,19 @@ static int set_watch(simcore_world_t *world, int archers) {
     return (int)simcore_dispatch(world, &command);
 }
 
+static int make_peace(simcore_world_t *world) {
+    simcore_command_t_payload command = { SIMCORE_CMD_MAKE_PEACE, 0, 0, 0, 0 };
+    return (int)simcore_dispatch(world, &command);
+}
+
+static int64_t store_stone(simcore_world_t *world) {
+    int64_t amount = 0;
+    if (simcore_get_site_resource(world, 1, SIMCORE_RES_STONE, &amount) != SIMCORE_OK) {
+        return -1;
+    }
+    return amount;
+}
+
 /* Siedlung mit Vorrat und Bürgern; auf Wunsch mit dem ersten Stück Land, denn
    erst dann gibt es etwas zu nehmen. */
 static simcore_world_t *raid_world(uint64_t seed, int with_claim) {
@@ -202,6 +215,98 @@ void run_raid_tests(void) {
     CHECK("Mehr Wachen als Bürger weist der Kern ab",
         bound && set_watch(bound, RAID_PEOPLE + 1) == SIMCORE_ERR_CITIZEN_LIMIT);
     simcore_destroy(bound);
+
+        /* Anschluss statt Kampf: der Zug kehrt gegen Tribut um. */
+    int peace_status = 0;
+    simcore_world_t *peace_world = raid_world(20261128, 1);
+    if (peace_world) {
+        simcore_command_t_payload command = { SIMCORE_CMD_MAKE_PEACE, 0, 0, 0, 0 };
+        peace_status = (int)simcore_dispatch(peace_world, &command);
+    }
+    CHECK("Anschluss braucht einen laufenden Zug",
+        peace_world && peace_status == SIMCORE_ERR_NO_RAID);
+
+    simcore_threat_view_t plan_peace = peace_world ? threat_of(peace_world) : (simcore_threat_view_t){ 0 };
+    int march_day = SIMCORE_RAID_FIRST_DAY + 1;
+    int to_march = peace_world && tick_to(peace_world, march_day * DAY_TICKS);
+    simcore_threat_view_t marching_peace = peace_world ? threat_of(peace_world) : (simcore_threat_view_t){ 0 };
+    int64_t stone_before = peace_world ? store_stone(peace_world) : -1;
+    int paid_status = peace_world && marching_peace.state == SIMCORE_THREAT_MARCH
+        ? make_peace(peace_world) : -99;
+    simcore_threat_view_t bought = peace_world ? threat_of(peace_world) : (simcore_threat_view_t){ 0 };
+    int64_t stone_after = peace_world ? store_stone(peace_world) : -1;
+    CHECK("Anschluss zahlt Tribut und dreht den Zug um",
+        to_march && paid_status == SIMCORE_OK
+        && bought.state == SIMCORE_THREAT_TRIBUTE && bought.active == 0
+        && bought.losses == 0 && bought.paid == plan_peace.price
+        && stone_before - stone_after == plan_peace.price);
+
+    /* Der Tag, an dem ohne Befehl Bürger stürben, ist mit Anschluss ein Tag
+       ohne Toten. */
+    int peace_to_arrival = peace_world
+        && tick_to(peace_world, (plan_peace.arrives_day - march_day) * DAY_TICKS);
+    simcore_threat_view_t peaceful = peace_world ? threat_of(peace_world) : (simcore_threat_view_t){ 0 };
+    CHECK("Mit Anschluss stirbt am Ankunftstag niemand",
+        peace_to_arrival && peaceful.state == SIMCORE_THREAT_TRIBUTE
+        && citizen_total(peace_world) == RAID_PEOPLE && deaths_of(peace_world) == 0);
+
+    /* Der Anschluss ist Weltzustand: er überlebt das Laden samt Tribut. */
+    int peace_reload = 0;
+    if (peace_world) {
+        size_t size = 0;
+        uint8_t *buffer = NULL;
+        if (simcore_save_size(peace_world, &size) == SIMCORE_OK
+            && (buffer = (uint8_t *)malloc(size)) != NULL
+            && simcore_save(peace_world, buffer, size) == SIMCORE_OK) {
+            simcore_world_t *loaded = new_world(20261128);
+            if (loaded && simcore_load(loaded, buffer, size) == SIMCORE_OK
+                && hashes_equal(peace_world, loaded)) {
+                simcore_threat_view_t back = threat_of(loaded);
+                peace_reload = back.paid == bought.paid
+                    && back.state == SIMCORE_THREAT_TRIBUTE;
+            }
+            simcore_destroy(loaded);
+        }
+        free(buffer);
+    }
+    CHECK("Anschluss und Tribut überleben das Laden", peace_reload);
+
+    /* Der Frieden gilt eine Welle: danach zieht der nächste Zug wieder los. */
+    int next_wave_day = SIMCORE_RAID_FIRST_DAY + SIMCORE_RAID_PERIOD_DAYS + 1;
+    int to_next = peace_world
+        && tick_to(peace_world, (next_wave_day - plan_peace.arrives_day) * DAY_TICKS);
+    simcore_threat_view_t second = peace_world ? threat_of(peace_world) : (simcore_threat_view_t){ 0 };
+    CHECK("Die nächste Welle zieht wieder los",
+        to_next && second.state == SIMCORE_THREAT_MARCH && second.wave == 2
+        && second.price == SIMCORE_TRIBUTE_BASE + SIMCORE_TRIBUTE_PER_WAVE);
+    simcore_destroy(peace_world);
+
+    /* Zu wenig Vorrat wird abgelehnt, nicht als Schuld gebucht. */
+    simcore_world_t *poor = raid_world(20261128, 1);
+    int poor_ok = poor && tick_to(poor, march_day * DAY_TICKS);
+    int64_t poor_stone = poor ? store_stone(poor) : 0;
+    if (poor && poor_stone > 5) {
+        simcore_command_t_payload drain = {
+            SIMCORE_CMD_CONSUME_LOT, 1, SIMCORE_RES_STONE, (int)(poor_stone - 5), 0
+        };
+        poor_ok = poor_ok && simcore_dispatch(poor, &drain) == SIMCORE_OK;
+    }
+    int64_t poor_left = poor ? store_stone(poor) : -1;
+    int poor_status = poor ? make_peace(poor) : -99;
+    simcore_threat_view_t poor_view = poor ? threat_of(poor) : (simcore_threat_view_t){ 0 };
+    CHECK("Ohne Vorrat wird der Anschluss abgelehnt",
+        poor_ok && poor_status == SIMCORE_ERR_INSUFFICIENT_RESOURCE
+        && store_stone(poor) == poor_left && poor_view.paid == 0
+        && poor_view.state == SIMCORE_THREAT_MARCH);
+    simcore_destroy(poor);
+
+    /* Nach der Ankunft gibt es nichts mehr zu kaufen. */
+    simcore_world_t *late = raid_world(20261128, 1);
+    simcore_threat_view_t late_plan = late ? threat_of(late) : (simcore_threat_view_t){ 0 };
+    int late_ok = late && tick_to(late, late_plan.arrives_day * DAY_TICKS);
+    CHECK("Nach der Ankunft wird kein Anschluss mehr verkauft",
+        late_ok && make_peace(late) == SIMCORE_ERR_NO_RAID);
+    simcore_destroy(late);
 
     /* Derselbe Lauf ergibt denselben Stand: der Zug ist keine Zufallsquelle. */
     simcore_world_t *left = raid_world(4242, 1);

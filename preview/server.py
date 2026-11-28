@@ -28,7 +28,7 @@ CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
 COMMAND_RE = re.compile(
-    r"^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+$"
+    r"^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$"
 )
 
 

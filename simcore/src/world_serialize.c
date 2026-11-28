@@ -13,7 +13,8 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
         citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_RECIPE;
     }
     size_t knowledge = 0;
-    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_WATCH) {
+    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_PEACE
+        || version == SAVE_VERSION_WITHOUT_WATCH) {
         knowledge = (size_t)SAVE_KNOWLEDGE_SIZE;
     } else if (version == SAVE_VERSION_WITHOUT_SKILL) {
         knowledge = (size_t)SAVE_KNOWLEDGE_SIZE_V9;
@@ -192,10 +193,14 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
     /* Wehrblock nur, wenn Wachen gesetzt sind: eine Welt ohne Wache behält
        Byte für Byte ihren Stand. Die Kennung macht den Block im Laden
        eindeutig, auch neben Geschossen und Bilanz. */
-    if (world->archers > 0) {
+    if (world->archers > 0 || world->peace_wave > 0 || world->tribute > 0) {
         write_u32_le(out + pos, RAID_BLOCK_TAG);
         pos += 4;
         write_u32_le(out + pos, world->archers);
+        pos += 4;
+        write_u32_le(out + pos, world->peace_wave);
+        pos += 4;
+        write_u32_le(out + pos, world->tribute);
         pos += 4;
         write_u32_le(out + pos, 0);
         pos += 4;
@@ -212,7 +217,7 @@ size_t serialized_size_world(const simcore_world_t *world) {
     if (world->deaths > 0 || world->arrivals > 0) {
         size += POPULATION_BLOCK_SIZE;
     }
-    if (world->archers > 0) {
+    if (world->archers > 0 || world->peace_wave > 0 || world->tribute > 0) {
         size += RAID_BLOCK_SIZE;
     }
     return size;

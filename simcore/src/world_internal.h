@@ -7,7 +7,9 @@
 /* Version 11 kennt den Wehrblock: die Zahl der Wachen. Der Block ist optional
    und steht hinter der Bevölkerungsbilanz; er fehlt, solange niemand Wache
    hält, damit Welten ohne Wache im Aufbau gleich bleiben. */
-#define SAVE_VERSION UINT32_C(11)
+#define SAVE_VERSION UINT32_C(12)
+/* Version 11 kennt die Wachen, aber noch keinen Anschluss; beide werden gelesen. */
+#define SAVE_VERSION_WITHOUT_PEACE UINT32_C(11)
 #define SAVE_VERSION_WITHOUT_WATCH UINT32_C(10)
 /* Version 6 kennt keinen Arbeitsplatz, Version 7 kein Rezept; beide werden gelesen. */
 #define SAVE_VERSION_WITHOUT_WORK UINT32_C(6)
@@ -64,7 +66,9 @@
 /* Wehrblock: Kennung, Zahl der Wachen, ein freies Wort (muss null sein).
    Die Kennung unterscheidet ihn von der Bevölkerungsbilanz, die kein Wort
    dafür hat. */
-#define RAID_BLOCK_SIZE 12u
+#define RAID_BLOCK_SIZE 20u
+/* Version 11 schrieb nur die Wachen (12 Byte). */
+#define RAID_BLOCK_SIZE_V11 12u
 #define RAID_BLOCK_TAG UINT32_C(0x44494152)
 
 /* Überfall: die Regelzahlen stehen öffentlich in simcore_types.h, weil Anzeige
@@ -189,6 +193,10 @@ struct simcore_world {
     /* Wachen: Bürger, die Wache halten statt zu arbeiten. Gesetzt über
        SET_WATCH, im Save als Wehrblock. */
     uint32_t      archers;
+    /* Anschluss: die Welle, für die Tribut gezahlt wurde (0 heißt keine), und
+       der bisher gezahlte Tribut. Beides ist Weltzustand und steht im Save. */
+    uint32_t      peace_wave;
+    uint32_t      tribute;
     /* Rezepte aus content/: vom Host angemeldet, nicht Teil des Saves. */
     uint32_t      recipe_count;
     simcore_recipe_t recipes[SIMCORE_MAX_RECIPES];
@@ -286,6 +294,9 @@ void world_bury_dead(simcore_world_t *world);
 void world_kill_citizens(simcore_world_t *world, uint32_t count);
 /* Überfall am Tagesende: der Zug erreicht die Heimat und fordert seine Toten. */
 void world_resolve_raid(simcore_world_t *world);
+/* Anschluss: Tribut aus dem Lager, der Zug kehrt um. Ohne laufenden Zug oder
+   ohne genug Vorrat wird der Befehl abgelehnt statt gebucht. */
+simcore_result_t simcore_make_peace(simcore_world_t *world);
 /* Wer die Heimat nimmt, wenn der Ring geschlossen ist. 0 heißt: niemand. */
 int32_t world_home_attacker(const simcore_world_t *world);
 /* Wissen: Arbeit mehrt den Pool der Domäne, der Tageswurf erkennt Verfahren. */
@@ -321,11 +332,13 @@ typedef struct {
     size_t population_offset;
     size_t projectile_size;
     uint32_t archers;
+    uint32_t peace_wave;
+    uint32_t tribute;
     int has_population;
     int has_projectiles;
 } simcore_blocks_t;
 simcore_result_t world_parse_blocks(const uint8_t *buffer, size_t buffer_size,
                                     size_t fixed_size, size_t payload_size,
-                                    simcore_blocks_t *out);
+                                    uint32_t version, simcore_blocks_t *out);
 
 #endif /* WORLD_INTERNAL_H */
