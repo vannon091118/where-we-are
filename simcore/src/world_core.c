@@ -1,0 +1,192 @@
+#include "world_internal.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+/* Canonical fixed-width little-endian serialization helpers. */
+void write_u32_le(uint8_t *out, uint32_t value) {
+    out[0] = (uint8_t)value;
+    out[1] = (uint8_t)(value >> 8);
+    out[2] = (uint8_t)(value >> 16);
+    out[3] = (uint8_t)(value >> 24);
+}
+
+uint32_t read_u32_le(const uint8_t *in) {
+    return (uint32_t)in[0]
+        | ((uint32_t)in[1] << 8)
+        | ((uint32_t)in[2] << 16)
+        | ((uint32_t)in[3] << 24);
+}
+
+void write_u64_le(uint8_t *out, uint64_t value) {
+    for (unsigned i = 0; i < 8; ++i) {
+        out[i] = (uint8_t)(value >> (i * 8));
+    }
+}
+
+uint64_t read_u64_le(const uint8_t *in) {
+    uint64_t value = 0;
+    for (unsigned i = 0; i < 8; ++i) {
+        value |= (uint64_t)in[i] << (i * 8);
+    }
+    return value;
+}
+
+void write_i64_le(uint8_t *out, int64_t value) {
+    write_u64_le(out, (uint64_t)value);
+}
+
+int64_t read_i64_le(const uint8_t *in) {
+    uint64_t bits = read_u64_le(in);
+    if (bits <= (uint64_t)INT64_MAX) {
+        return (int64_t)bits;
+    }
+    return -1 - (int64_t)(UINT64_MAX - bits);
+}
+
+void write_i32_le(uint8_t *out, int32_t value) {
+    write_u32_le(out, (uint32_t)value);
+}
+
+int32_t read_i32_le(const uint8_t *in) {
+    uint32_t bits = read_u32_le(in);
+    if (bits <= (uint32_t)INT32_MAX) {
+        return (int32_t)bits;
+    }
+    return -1 - (int32_t)(UINT32_MAX - bits);
+}
+
+simcore_result_t require_world(const simcore_world_t *world) {
+    if (!world) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    if (!world->initialized) {
+        return SIMCORE_ERR_NOT_INITIALIZED;
+    }
+    return SIMCORE_OK;
+}
+
+simcore_site_t *find_site(simcore_world_t *world, uint32_t site_id) {
+    for (uint32_t i = 0; i < world->site_count; ++i) {
+        if (world->sites[i].id == site_id) {
+            return &world->sites[i];
+        }
+    }
+    return NULL;
+}
+
+const simcore_site_t *find_site_const(const simcore_world_t *world, uint32_t site_id) {
+    for (uint32_t i = 0; i < world->site_count; ++i) {
+        if (world->sites[i].id == site_id) {
+            return &world->sites[i];
+        }
+    }
+    return NULL;
+}
+
+int valid_resource(int64_t resource_id) {
+    return resource_id >= 0 && resource_id < SIMCORE_RES_COUNT;
+}
+
+size_t serialized_size(uint32_t site_count) {
+    return (size_t)SAVE_BASE_SIZE + (size_t)site_count * (size_t)SITE_RECORD_SIZE;
+}
+
+size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
+    size_t pos = 0;
+
+    write_u32_le(out + pos, SAVE_MAGIC);
+    pos += 4;
+    write_u32_le(out + pos, SAVE_VERSION);
+    pos += 4;
+    write_u64_le(out + pos, world->seed);
+    pos += 8;
+    write_i64_le(out + pos, world->tick);
+    pos += 8;
+    write_u64_le(out + pos, world->rng_counter);
+    pos += 8;
+    write_u32_le(out + pos, world->site_count);
+    pos += 4;
+
+    for (uint32_t i = 0; i < world->site_count; ++i) {
+        const simcore_site_t *site = &world->sites[i];
+
+        write_u32_le(out + pos, site->id);
+        pos += 4;
+        write_u32_le(out + pos, site->type_id);
+        pos += 4;
+        write_i32_le(out + pos, site->x);
+        pos += 4;
+        write_i32_le(out + pos, site->y);
+        pos += 4;
+
+        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+            write_i64_le(out + pos, site->lots[resource]);
+            pos += 8;
+        }
+    }
+
+    return pos;
+}
+
+simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
+    uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE];
+    size_t size = serialize_world(world, bytes);
+    simcore_sha256(bytes, size, out_hash);
+    return SIMCORE_OK;
+}
+
+/* Lifecycle */
+simcore_result_t simcore_create(simcore_world_t **out_world) {
+    if (!out_world) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+
+    *out_world = NULL;
+    simcore_world_t *world = (simcore_world_t *)calloc(1, sizeof(*world));
+    if (!world) {
+        return SIMCORE_ERR_OUT_OF_MEMORY;
+    }
+
+    *out_world = world;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_destroy(simcore_world_t *world) {
+    free(world);
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *config) {
+    if (!world || !config) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    if (world->initialized) {
+        return SIMCORE_ERR_ALREADY_INITIALIZED;
+    }
+    if (config->tick_length <= 0) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+
+    world->seed = config->seed;
+    world->rng_counter = 0;
+    world->tick = 0;
+    world->site_count = 0;
+    memset(world->sites, 0, sizeof(world->sites));
+    world->initialized = 1;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_get_tick(const simcore_world_t *world, int64_t *out_tick) {
+    if (!out_tick) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+
+    *out_tick = world->tick;
+    return SIMCORE_OK;
+}
