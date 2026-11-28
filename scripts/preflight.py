@@ -306,38 +306,53 @@ def main() -> int:
     check_content_contracts(root, files, contents, blocking)
     check_decision_register(contents, blocking)
 
-    # Build & Test-Check (F-12): Preflight soll nicht nur Dokumente prüfen,
-    # sondern auch den C++-Build und die Tests ausführen.
+    # Build & Test-Check (F-12): Preflight baut den SimCore-Kern (inklusive
+    # libsimcore.so) und fuehrt die C-Tests aus. Ein Test-Ausfall blockiert,
+    # statt still PASS zu melden.
+    build_dir = root / "cpp-core" / "build"
+    if build_dir.is_dir() and any(build_dir.iterdir()):
+        blocking.append(
+            "cpp-core/build/ enthaelt Build-Artefakte; 'make clean' vor Commit ausfuehren"
+        )
+
     try:
         compile_result = subprocess.run(
-            ["make", "-C", str(root / "cpp-core"), "build/test_simcore"],
-            capture_output=True, text=True, timeout=60,
+            ["make", "-C", str(root / "cpp-core"), "clean",
+             "build/test_simcore", "build/libsimcore.so"],
+            capture_output=True, text=True, timeout=120,
         )
         if compile_result.returncode != 0:
-            blocking.append(f"make build/test_simcore fehlgeschlagen: {compile_result.stderr.strip() or compile_result.stdout.strip()}")
+            blocking.append(
+                "make clean build/test_simcore build/libsimcore.so fehlgeschlagen: "
+                f"{compile_result.stderr.strip() or compile_result.stdout.strip()}"
+            )
         else:
             print("Build-Test: Kompilierung erfolgreich")
-            # Versuche Test-Binary auszuführen (kann auf Android noexec-Dateisystemen scheitern)
             test_bin = root / "cpp-core" / "build" / "test_simcore"
             if test_bin.exists():
                 try:
-                    if not os.access(test_bin, os.X_OK):
-                        os.chmod(test_bin, 0o755)
                     run_result = subprocess.run(
                         [str(test_bin)],
                         capture_output=True, text=True, timeout=60,
                     )
                     if run_result.returncode != 0:
-                        blocking.append(f"Test-Ausführung fehlgeschlagen: {run_result.stderr.strip() or run_result.stdout.strip()}")
+                        blocking.append(
+                            f"Test-Ausfuehrung fehlgeschlagen: "
+                            f"{run_result.stderr.strip() or run_result.stdout.strip()}"
+                        )
                     else:
                         for line in run_result.stdout.splitlines():
                             if "Ergebnis:" in line or "Tests bestanden" in line:
                                 print(f"Tests: {line.strip()}")
                                 break
-                except (OSError, PermissionError):
-                    print("Test-Ausführung: nicht ausführbar auf diesem Dateisystem (noexec), Kompilierung wurde erfolgreich geprüft")
+                except (OSError, PermissionError) as exc:
+                    # noexec auf Android-Dateisystem: natives Binary kann hier
+                    # nicht ausgeführt werden. Kompilierung war erfolgreich;
+                    # das ist eine Infrastruktur-Grenze, kein Code-Problem.
+                    print(f"Hinweis: Test-Ausfuehrung auf noexec-Dateisystem nicht moeglich: {exc}")
+                    print("Kompilierung erfolgreich, Test-Binary erstellt aber nicht ausfuehrbar.")
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
-        blocking.append(f"Build-Test nicht ausführbar: {exc}")
+        blocking.append(f"Build-Test nicht ausfuehrbar: {exc}")
 
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")

@@ -1,6 +1,8 @@
 ## Online-Dienste und Hosting
 
-**Status: Phase 6+ (nicht für Gate 0 relevant).** Dieser Abschnitt beschreibt optionale Cloud-Erweiterungen, die erst nach Gate 0 und einem erfolgreichen lokalen Build relevant werden. Für Gate 0 sind keine Online-Dienste erforderlich.
+**Status: Entwurf — Phase 6+ (nicht für Gate 0 relevant).** D-34 (Engine, Core, Hosting) ist `VORGESCHLAGEN`, nicht final; daher sind alle Cloud-Konkretheiten in diesem Abschnitt ein Entwurf und keine Entscheidung. Cloudflare Pages/Workers/D1/R2/KV sind vorgeschlagen, solange D-34 nicht geschlossen ist.
+
+Dieser Abschnitt beschreibt optionale Cloud-Erweiterungen, die erst nach Gate 0 und einem erfolgreichen lokalen Build relevant werden. Für Gate 0 sind keine Online-Dienste erforderlich.
 
 Die Simulation läuft vollständig lokal auf Android und im Browser. Kein Server-Tick, keine per-NPC-Aufrufe, keine Pflichtanmeldung. Neues Leben, Spielen, Speichern, Laden und Replay funktionieren ohne Netzwerk. Cloud-Ausfall, abgelaufene Anmeldung oder erschöpfte Quotas dürfen lokale Spielstände nicht sperren, löschen oder verändern.
 

@@ -62,6 +62,15 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
         recipe_ids = {item["id"] for item in recipes["items"]}
         discovery_ids = {item["id"] for item in discoveries["items"]}
         site_type_ids = {item["id"] for item in site_rules}
+        site_rules_by_id = {item["id"]: item for item in site_rules}
+        for rule in site_rules:
+            if rule.get("renewable") is False:
+                quantity = rule.get("quantity")
+                if type(quantity) is not int or quantity < 0:
+                    blocking.append(
+                        f"Site-Regel {rule.get('id')} ist nicht-renewable, aber "
+                        f"sites.json hat keine gueltige quantity"
+                    )
         resource_numeric_ids = [item["numericId"] for item in json.loads(contents["content/resources.json"])["items"]]
         site_numeric_ids = [item["numericId"] for item in site_rules]
         if set(resource_numeric_ids) != set(range(len(resource_numeric_ids))) or len(resource_numeric_ids) != 23:
@@ -97,6 +106,22 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
             if type(site.get("x")) is not int or type(site.get("y")) is not int or not (-0x80000000 <= site.get("x", 0) <= 0x7FFFFFFF) or not (-0x80000000 <= site.get("y", 0) <= 0x7FFFFFFF):
                 blocking.append(f"Site-Instanz {site_id} hat ungültige Koordinaten")
             blocking.extend(validate_stockpile(site.get("stockpile", {}), resources))
+            rule = site_rules_by_id.get(site.get("type"))
+            if rule is not None and rule.get("renewable") is False:
+                quantity = rule.get("quantity")
+                remaining = site.get("remaining")
+                if type(quantity) is not int or quantity < 0:
+                    blocking.append(
+                        f"Site-Regel {site.get('type')} ist nicht-renewable ohne gueltige quantity in sites.json"
+                    )
+                elif type(remaining) is not int or remaining < 0:
+                    blocking.append(
+                        f"Site-Instanz {site_id} vom nicht-renewable Typ {site.get('type')} hat keine gueltige Restmenge (remaining)"
+                    )
+                elif remaining != quantity:
+                    blocking.append(
+                        f"Site-Instanz {site_id} remaining {remaining} weicht von quantity {quantity} der Site-Regel ab"
+                    )
         for discovery_id in start.get("knownDiscoveryIds", []):
             if discovery_id not in discovery_ids:
                 blocking.append(f"Startentdeckung unbekannt: {discovery_id}")

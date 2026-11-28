@@ -166,7 +166,17 @@
   "cohortCountFormula": "16 regions * 8 settlements per region * 3 life stages * 8 occupation bands = 3072",
   "androidPerformanceProfile": {
     "status": "UNVERIFIED",
-    "reason": "No reference Android device approved; parity requires a measured device profile."
+    "reason": "No reference Android device approved; parity requires a measured device profile.",
+    "measurementRequired": {
+      "tickBudgetMsMedian": {
+        "people48": 0.5,
+        "people500": 2,
+        "people10000": 4,
+        "people100000": 8
+      },
+      "soakHours": 72,
+      "referenceDevice": "pending"
+    }
   },
   "hashPolicy": {
     "perTick": "hash dirty canonical state sections only",

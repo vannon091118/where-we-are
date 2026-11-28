@@ -12,6 +12,8 @@ Ein visueller Agent muss den tatsächlich laufenden Build bedienen und Screensho
 
 ## Abhängigkeit von Gate-0
 
-Dieser Abschnitt wird erst nach bestandenem Gate-0 (siehe docs/07-engine/native-engine.md, Abnahmepunkt 7) reaktiviert. Bis dahin gilt: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege (vgl. AGENTS.md Regel 8).
+Dieser Abschnitt steht unter dem Gate-0-Vorbehalt (siehe docs/07-engine/native-engine.md, Abnahmepunkt 7) und wird erst nach bestandenem Gate-0 reaktiviert. Bis dahin gilt: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+
+Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Er ist erst nach Gate-0 verbindlich; davor existiert keine kanonische Render-Ansicht, weil es keinen echten Engine-Build gibt.
 
 Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Engine-Build (Android-Gerät und echter Browser). Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge.
