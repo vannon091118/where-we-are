@@ -26,26 +26,24 @@ static int DestroyHandle(lua_State* L) {
 }
 
 static int InitWorld(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 2);
+
     /* Opaque Handle lebt in Lua-verwaltetem Userdata. */
     simcore_world_t** world = CheckWorld(L);
     if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); return 1; }
     simcore_config_t cfg;
     cfg.seed = (uint64_t)luaL_checkinteger(L, 2);
-    cfg.tick_length = (int32_t)luaL_optinteger(L, 3, 10);
+    lua_Integer raw_tick_length = luaL_optinteger(L, 3, 10);
+    if (raw_tick_length <= 0 || raw_tick_length > INT32_MAX) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
+    cfg.tick_length = (int32_t)raw_tick_length;
     simcore_result_t r = simcore_init(*world, &cfg);
     lua_pushinteger(L, (int)r);
     return 1;
 }
 
 static int Dispatch(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 1);
-    simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
-    if (!world || !*world) {
-        lua_pushnil(L);
-        lua_pushstring(L, "invalid world handle");
-        return 2;
-    }
+
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); return 1; }
     lua_Integer raw_cmd = luaL_checkinteger(L, 2);
     if (raw_cmd < SIMCORE_CMD_INIT_WORLD || raw_cmd > SIMCORE_CMD_SET_SEED) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
     simcore_command_t_payload cmd;
@@ -59,13 +57,9 @@ static int Dispatch(lua_State* L) {
 }
 
 static int Tick(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 0);
-    simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
-    if (!world || !*world) {
-        lua_pushnil(L);
-        lua_pushstring(L, "invalid world handle");
-        return 2;
-    }
+
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); return 1; }
     lua_Integer raw_count = luaL_optinteger(L, 2, 1);
     if (raw_count < 1 || raw_count > INT32_MAX) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
     simcore_result_t r = simcore_tick(*world, (int32_t)raw_count);
@@ -74,13 +68,9 @@ static int Tick(lua_State* L) {
 }
 
 static int GetTick(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 2);
-    simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
-    if (!world || !*world) {
-        lua_pushnil(L);
-        lua_pushstring(L, "invalid world handle");
-        return 2;
-    }
+
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
     int64_t tick = 0;
     simcore_result_t r = simcore_get_tick(*world, &tick);
     lua_pushinteger(L, (int)r);
@@ -89,13 +79,9 @@ static int GetTick(lua_State* L) {
 }
 
 static int GetResource(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 1);
-    simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
-    if (!world || !*world) {
-        lua_pushnil(L);
-        lua_pushstring(L, "invalid world handle");
-        return 2;
-    }
+
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
     lua_Integer raw_res = luaL_checkinteger(L, 2);
     int64_t amount = 0;
     simcore_result_t r = SIMCORE_ERR_INVALID_ARG;
@@ -107,13 +93,9 @@ static int GetResource(lua_State* L) {
 }
 
 static int GetHash(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 1);
-    simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
-    if (!world || !*world) {
-        lua_pushnil(L);
-        lua_pushstring(L, "invalid world handle");
-        return 2;
-    }
+
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
     uint8_t hash[32];
     simcore_result_t r = simcore_get_hash(*world, hash);
     lua_pushinteger(L, (int)r);
