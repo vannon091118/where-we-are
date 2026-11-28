@@ -66,7 +66,8 @@ static void sha256_block(uint32_t state[8], const uint8_t block[64]) {
     state[4] += e; state[5] += f; state[6] += g; state[7] += h;
 }
 
-void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
+simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
+    if (!out_hash || (!data && len > 0)) return SIMCORE_ERR_INVALID_ARG;
     uint32_t state[8] = {
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
         0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
@@ -94,6 +95,7 @@ void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
     sha256_block(state, block);
     for (int i = 0; i < 8; i++)
         store_be32(out_hash + i * 4, state[i]);
+    return SIMCORE_OK;
 }
 
 /* -------------------------------------------------------------
