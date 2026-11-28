@@ -9,3 +9,9 @@ Sobald die Engine existiert, müssen Screenshots und Frames aus dem echten laufe
 Pixelidentität über unterschiedliche GPUs und Browser ist nicht der Simulationsbeweis. Der plattformübergreifende Nachweis ist derselbe Seed, dieselbe Command-Folge und derselbe kanonische Hash. Bildbelege prüfen Darstellung und Bedienbarkeit; Replay-Belege prüfen die Simulationswahrheit.
 
 Ein visueller Agent muss den tatsächlich laufenden Build bedienen und Screenshots/Frames aus dem Spiel erfassen. DOM-Tests, statische Vorschauen oder einzelne Design-Mockups ersetzen diesen Beleg nicht.
+
+## Abhängigkeit von Gate-0
+
+Dieser Abschnitt wird erst nach bestandenem Gate-0 (siehe docs/07-engine/native-engine.md, Abnahmepunkt 7) reaktiviert. Bis dahin gilt: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege (vgl. AGENTS.md Regel 8).
+
+Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Engine-Build (Android-Gerät und echter Browser). Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge.

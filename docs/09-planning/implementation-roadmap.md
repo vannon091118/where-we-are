@@ -4,7 +4,7 @@ Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Android und
 
 ## Phase 0 — Engine- und Core-Prototyp (Gate)
 
-Defold-Projekt mit minimaler Szene auf Android und HTML5. Ein engine-unabhängiger C++-Kern wird über eine dünne Native Extension eingebunden. Lua bindet Input, Snapshot und Darstellung an. Erst die minimalen Build- und Laufzeitpfade verifizieren; noch keine Simulation ausbauen.
+Defold-Projekt mit minimaler Szene auf Android und HTML5. Ein engine-unabhängiger C11-Kern mit C-ABI wird über eine dünne C++-Native Extension eingebunden. Lua bindet Input, Snapshot und Darstellung an. Erst die minimalen Build- und Laufzeitpfade verifizieren; noch keine Simulation ausbauen.
 
 **Ausgang:** beide Plattformen starten, denselben Core aufrufen, einen deterministischen Test-Command verarbeiten und denselben Hash liefern. Build-Privacy, WebAssembly-Extension und lokaler Save-Adapter dokumentiert. Wenn ein Gate scheitert, Stackentscheidung zurück zur Prüfung, nicht weitere Features darauf bauen.
 
@@ -13,6 +13,12 @@ Defold-Projekt mit minimaler Szene auf Android und HTML5. Ein engine-unabhängig
 Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Gemeinsamer Renderer mit Touch- und Mausnavigation.
 
 **Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte auf Android und Browser bedienbar.
+
+## MVP-Meilenstein (D-29)
+
+Ziel: Zehn Spieltage überleben, Spieler sammelt 42 Nahrung pro Tag, überlebt Tag 1–10. Nachweis headless plus Android plus HTML5 mit identischem Replay-Hash über gleichen Seed und gleiche Command-Folge. Basis: `content/start-state.json` (48 Personen, 36 Erwachsene, 12 Kinder) und `content/recipes.json` (knownAtStart).
+
+**Exit-Kriterien:** D-29 Wortlaut – zehn Spieltage, 42 Nahrung pro Tag, Tag 1–10 ohne Identitätsdrift.
 
 ## Phase 2 — Leute
 

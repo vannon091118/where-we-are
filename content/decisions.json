@@ -97,9 +97,9 @@
   },
   {
     "id": "D-17",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Schnittstelle",
-    "text": "Kohorten existieren ab dem ersten Simulationsskelett, nicht als späterer Umbau."
+    "text": "Kohorten existieren ab erstem Simulationsskelett, nicht als späterer Umbau. Ersetzt durch D-28."
   },
   {
     "id": "D-18",
@@ -202,5 +202,11 @@
     "status": "VORGESCHLAGEN",
     "topic": "Engine, Core, Hosting",
     "text": "Defold für Android/Browser, Desktop ergänzend; engine-unabhängiger C++-Simulationskern über kleine Native Extension; Lua nur Engine-/UI-/Input-Glue. Lokal/offline first. Cloudflare Pages als Web-Auslieferung, Workers und Datendienste nur bei Bedarf. Abnahme durch Android-/HTML5-POC, identisches Replay, Save roundtrip, Build-Privacy und reale Performanceprofile. Noch nicht final beschlossen."
+  },
+  {
+    "id": "D-35",
+    "status": "VORGESCHLAGEN",
+    "topic": "Kohorten MVP",
+    "text": "Kohorten erst ab Phase 2, MVP kommt ohne Kohorten aus. D-17 ersetzt durch D-35, nicht still umgedeutet."
   }
 ]
