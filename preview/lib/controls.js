@@ -1,6 +1,7 @@
 /* Werkzeugleiste unten: Arbeit-Panel, Bauen-Klappe, Tempo und Suchfeld.
    Die Uhr und der Kern bleiben in game.js; hier hängen nur die Griffe. */
 import { game, el } from "./state.js";
+import { setBuildVisible } from "./build-ui.js";
 
 export function setWorkOpen(open) {
   el("workPanel").hidden = !open;
@@ -31,9 +32,9 @@ export function mountControls({ advance, say }) {
   el("workClose").addEventListener("click", () => setWorkOpen(false));
   el("workSearch").addEventListener("input", (event) => filterWork(event.target.value));
   el("bau").addEventListener("click", () => {
-    const bar = el("bauBar");
-    bar.hidden = !bar.hidden;
-    el("bau").setAttribute("aria-pressed", String(!bar.hidden));
+    game.buildOpen = !game.buildOpen;
+    setBuildVisible(game.mode);
+    say(game.buildOpen ? "Bauliste offen: Raum wählen, dann ins Feld tippen." : "Bauliste zu.", "good");
   });
 
   el("speedNormal").addEventListener("click", () => setSpeed(3, "rasch", say));

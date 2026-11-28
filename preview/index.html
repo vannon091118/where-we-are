@@ -33,6 +33,32 @@
   .message.bad { color:var(--bad); }
   .message.warn { color:var(--warn); }
 
+  /* Rechts die Spalte für Lage und Auswahl; die Welt bleibt in der Mitte. */
+  .body { position:relative; display:grid; grid-template-columns:minmax(0,1fr) 284px; min-height:0; }
+  .rail { display:flex; flex-direction:column; gap:12px; padding:10px 12px; overflow:auto;
+    border-left:1px solid var(--line); background:var(--panel); }
+  .railBlock { display:grid; gap:6px; }
+  .railBlock h2 { margin:0; font:600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .railHead { display:flex; align-items:center; justify-content:space-between; }
+  .railHead button { padding:0 6px; border:none; background:none; color:var(--muted); font-size:15px; }
+  .list { margin:0; padding:0; list-style:none; display:grid; gap:6px; }
+  .event { width:100%; text-align:left; padding:8px 10px; font-size:12px; }
+  .event.warn { border-color:#8a6a35; color:var(--warn); }
+  .event.bad { border-color:#8a4b44; color:var(--bad); }
+  .event.good { border-color:#3f5b48; color:var(--ok); }
+  .event:disabled { opacity:1; cursor:default; }
+  .inspect { display:grid; gap:7px; }
+  .inspect .row { display:flex; justify-content:space-between; gap:10px; font-size:12px; }
+  .inspect .row span { color:var(--muted); }
+  .inspect .row b { font-weight:600; text-align:right; }
+  .inspect .row.warn b { color:var(--warn); }
+  .inspect .row.good b { color:var(--ok); }
+  .inspect .meter { display:grid; gap:3px; font-size:11px; color:var(--muted); }
+  .inspect .meter i { display:block; height:4px; border-radius:2px; background:#2b2822; overflow:hidden; }
+  .inspect .meter u { display:block; height:100%; background:var(--ok); }
+  #railCount { font-size:10px; padding:1px 5px; border-radius:6px; background:#3a2f1f; color:var(--warn); }
+
   .stage { position:relative; display:flex; align-items:center; justify-content:center;
     min-height:0; background:#0f0e0b; overflow:hidden; }
   canvas { display:block; max-width:100%; max-height:100%; image-rendering: pixelated; }
@@ -98,6 +124,13 @@
   .weltLegend span { display:inline-flex; gap:5px; align-items:center; }
   .weltLegend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
 
+  @media (min-width: 981px) { #rail { display:none; } }
+  @media (max-width: 980px) {
+    .body { grid-template-columns:minmax(0,1fr); }
+    .rail { position:absolute; top:0; right:0; bottom:0; width:min(302px, 86%); z-index:6;
+      transform:translateX(100%); transition:transform .16s ease; box-shadow:-12px 0 24px rgba(0,0,0,.45); }
+    body.rail-open .rail { transform:none; }
+  }
   @media (max-width: 1100px) { .goal { display:none; } }
   @media (max-width: 860px) {
     .top { grid-template-columns:repeat(4, auto); gap:10px 12px; padding:8px 12px; }
@@ -132,6 +165,7 @@
     <p class="message" id="message" role="status" aria-live="polite"></p>
   </header>
 
+  <div class="body">
   <main class="stage">
     <canvas id="world" width="960" height="540" aria-label="Die Region mit Siedlung, Staude, Feld, Wald und Feuerstelle"></canvas>
     <div class="hint" id="hint" hidden></div>
@@ -153,11 +187,27 @@
     </section>
   </main>
 
+  <aside class="rail" id="railPanel" aria-label="Lage und Auswahl">
+    <section class="railBlock">
+      <div class="railHead"><h2>Lage</h2></div>
+      <ul class="list" id="situation"></ul>
+    </section>
+    <section class="railBlock">
+      <div class="railHead">
+        <h2>Auswahl</h2>
+        <button id="inspectClose" aria-label="Auswahl schließen">×</button>
+      </div>
+      <div class="inspect" id="inspector"></div>
+    </section>
+  </aside>
+  </div>
+
   <footer class="bar">
     <div class="group">
       <button id="work" aria-pressed="false">Arbeit</button>
       <button id="bau" aria-pressed="false">Bauen</button>
       <button id="mode" aria-label="Weltkarte anzeigen" aria-pressed="false">Weltkarte</button>
+      <button id="rail" aria-label="Lage und Auswahl zeigen" aria-pressed="false">Lage <span id="railCount" hidden></span></button>
     </div>
     <div class="group">
       <button id="grid" aria-label="Bauraster anzeigen" aria-pressed="false">Raster</button>

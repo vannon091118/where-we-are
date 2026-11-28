@@ -15,6 +15,7 @@ import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
 import { mountShot, renderShot, setShotVisible, shotInfo } from "./lib/shot-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
+import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
 
 window.game = game;
 
@@ -115,6 +116,8 @@ function applyState(state, announce) {
   const hungry = citizens.filter((citizen) => citizen.hunger >= state.needs.eatAtHunger).length;
   el("hungryChip").textContent = hungry;
   el("hungryStat").className = `metric${hungry > 0 ? " alert" : ""}`;
+  renderSituation();
+  renderInspector();
 
   const dayChanged = game.lastDay !== 0 && state.day !== game.lastDay;
   game.lastDay = state.day;
@@ -277,8 +280,18 @@ el("world").addEventListener("click", async (event) => {
   /* Erst die Figur: sie steht über der Karte. Trifft niemand, gelten die alten
      Klickwege (Staude ernten). */
   if (await selectAt(viewX + game.camera.x, viewY + game.camera.y, { refresh, say })) return;
-  const entry = siteAt(viewX + game.camera.x, viewY + game.camera.y);
-  if (entry && entry.site.type === "bush") harvest();
+  const worldX = viewX + game.camera.x;
+  const worldY = viewY + game.camera.y;
+  const entry = siteAt(worldX, worldY);
+  if (entry) {
+    if (entry.site.type === "bush") harvest();
+    inspectSite(entry.site.id);
+    return;
+  }
+  /* Bleibt der Boden: Räume und freie Fläche in den Inspektor. */
+  const room = roomAt(game.state, Math.floor(worldX / TILE), Math.floor(worldY / TILE));
+  if (room) inspectRoom(room.id);
+  else clearInspect();
 });
 
 /* Ziehen verschiebt die Karte, damit die 200-%-Sicht brauchbar bleibt. */
@@ -377,7 +390,7 @@ function setMode(mode) {
   setBuildVisible(mode);
   setWorkVisible(mode);
   setShotVisible(mode);
-  if (mode === "map") setWorkOpen(false);
+  if (mode === "map") { setWorkOpen(false); clearInspect(); }
   renderSelection();
   el("hint").hidden = game.mode === "map";
 }
@@ -472,6 +485,7 @@ async function boot() {
   mountShot({ refresh, say });
   setShotVisible(game.mode);
   mountControls({ advance, say });
+  mountInspector({ say });
   await refresh();
   setZoom(1);
   centerCamera();
