@@ -289,7 +289,7 @@ static void test_sha256_known_vector(void) {
 
 
 static void test_core_hardening(void) {
-    printf("  TEST: core rejects uninitialized reads and negative resource commands ... ");
+    TEST("core rejects uninitialized reads and negative resource commands");
     simcore_world_t *w=NULL; simcore_create(&w);
     int64_t value=0;
     if(simcore_get_tick(w,&value)!=SIMCORE_ERR_NOT_INITIALIZED){tests_failed++;puts("FAIL");simcore_destroy(w);return;}
@@ -300,7 +300,7 @@ static void test_core_hardening(void) {
     tests_passed++;puts("PASS"); simcore_destroy(w);
 }
 static void test_tick_batch_equivalence(void) {
-    printf("  TEST: batched ticks equal repeated ticks ... ");
+    TEST("batched ticks equal repeated ticks");
     simcore_world_t *a=NULL,*b=NULL; simcore_create(&a);simcore_create(&b);
     simcore_config_t cfg={99,10};simcore_init(a,&cfg);simcore_init(b,&cfg);
     simcore_command_t_payload food={SIMCORE_CMD_ADD_RESOURCE,SIMCORE_RES_FOOD,100,0};
@@ -311,7 +311,7 @@ static void test_tick_batch_equivalence(void) {
     simcore_destroy(a);simcore_destroy(b);
 }
 static void test_canonical_save(void) {
-    printf("  TEST: save format is versioned little-endian and corruption is atomic ... ");
+    TEST("save format is versioned little-endian and corruption is atomic");
     simcore_world_t *a=NULL,*b=NULL;simcore_create(&a);simcore_create(&b);
     simcore_config_t cfg={77,10};simcore_init(a,&cfg);
     size_t size=0;simcore_save_size(a,&size);uint8_t *bytes=(uint8_t*)malloc(size);
@@ -324,7 +324,7 @@ static void test_canonical_save(void) {
     free(bytes);simcore_destroy(a);simcore_destroy(b);
 }
 static void test_fixed_point_saturation(void) {
-    printf("  TEST: fixed-point arithmetic saturates instead of overflowing ... ");
+    TEST("fixed-point arithmetic saturates instead of overflowing");
     if(simcore_fixed_from_int(INT64_MAX)!=INT64_MAX || simcore_fixed_mul(INT64_MAX,INT64_MAX)!=INT64_MAX || simcore_fixed_from_int(INT64_MIN)!=INT64_MIN || simcore_fixed_mul(INT64_MIN,INT64_MAX)!=INT64_MIN){tests_failed++;puts("FAIL");}
     else{tests_passed++;puts("PASS");}
 }
