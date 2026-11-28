@@ -2,7 +2,7 @@
 
 Die Wahrheit der Spielwelt ist der kanonische Simulationszustand. Ein Bild belegt, dass ein Renderer einen Snapshot gezeigt hat, nicht dass Wirtschaft, Identität oder Kausalität korrekt sind.
 
-Seit Gate 0 existiert ein echter Desktop-Host; seit M1 zeigt er einen Zustand aus dem Kern nach 144 Ticks, seit M2 einen bedienbaren 480×270-Ausschnitt im Letterbox-Fenster, seit M3 eine UI-Schale aus Status, Auswahl, Arbeit und Ereignissen. Ein Fensterbild belegt Fenster, Grafik und Darstellung, ein Replay-Hash belegt die Simulation. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das bleibt ein Strukturtest, kein visueller Beweis für den vollen Spielumfang.
+Seit Gate 0 existiert ein echter Desktop-Host; seit M1 zeigt er einen Zustand aus dem Kern nach 144 Ticks, seit M2 einen bedienbaren 480×270-Ausschnitt im Letterbox-Fenster, seit M3 eine historische UI-Schale aus Status, Auswahl, Arbeit und Ereignissen, seit M3.1 die commandfreie Grund-UI (Status, Welt, Inspektor, Werkzeugleiste) mit Pixel Operator und Umlauten, seit M3.2 die klickbare Auswahl/Lage mit Ursache am Objekt und den Sequenzen S1/S2. Ein Fensterbild belegt Fenster, Grafik und Darstellung, ein Replay-Hash belegt die Simulation. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das bleibt ein Strukturtest, kein visueller Beweis für den vollen Spielumfang.
 
 Screenshots und Frames müssen aus dem echten laufenden Host stammen. Für den Desktop ist das der Raylib-Host; Android und Browser kommen erst nach ihrem eigenen Gate hinzu. Keine separate Web-Mock-Oberfläche und keine DOM-Struktur als Ersatz für das Spiel. Touch-Layouts, abgeschnittene UI, Pixeldichte, Zoom, Lesbarkeit und Eingabeverhalten werden auf realen Mobilgeräten geprüft, sobald es einen mobilen Build gibt.
 
@@ -28,10 +28,39 @@ M3 zeigt drei echte Frames aus dem 480×270-Puffer, 2× in 1280×720 mit 160/90-
 
 Die Demo benutzt denselben Bildschirm-→Virtuell-Klickpfad wie die Maus; `run.json` hält Klickkoordinaten, 24 Tick-Klicks und die Layoutprüfungen für 960×540, 1280×720 und 1920×1080 fest. M3 belegt Status, Auswahl, Arbeit und Ereignisse sowie Hash-Parität (`528ecc79…` → `aa34c30e…` → `e7cf2fa4…`), keine Kamera, Karte, Touch oder vollständige Spiel-UI. Details: [M3-Beleg](raylib-m3-evidence.md).
 
-## Abhängigkeit von Gate 0, M1, M2 und M3
+## M3.1: Grund-UI in S0
 
-Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0); M1 ergänzt den ersten Simulationsframe, M2 den 480×270-Renderpfad und die erste Bedienung, M3 die UI-Schale aus Kernwerten. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+M3.1 zeigt drei Frames aus dem 480×270-Puffer in den Zielauflösungen
+960×540, 1280×720 und 1920×1080: [960×540](../09-planning/bilder/raylib-m3.1-s0-960x540.png),
+[1280×720](../09-planning/bilder/raylib-m3.1-s0-1280x720.png),
+[1920×1080](../09-planning/bilder/raylib-m3.1-s0-1920x1080.png). Sichtprüfung:
+Status, Welt mit neun Karten, Inspektor und Werkzeugleiste vollständig; keine
+überlappenden Panels oder Karten, alle Texte innerhalb ihrer Rechtecke,
+Umlaute (BÜRGER, STÄTTEN, GRUNDZUSTAND) lesbar. 1280×720 trägt die
+160/90-Letterbox, 960×540 und 1920×1080 sind randlos; die Pixel sind nicht
+geglättet. `ui.json` hält dieselben Rechtecke, Textbounds und Trefferflächen
+fest. M3.1 sendet keinen Command; es ist eine Darstellung des S0-Zustands,
+keine Bedienung. Details: [M3.1-Beleg](raylib-m3.1-evidence.md).
 
-Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host sind die M1-, M2- und M3-Ansichten vorhanden; der 480×270-Puffer ist mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
+## M3.2: Auswahl/Lage in S1 und S2
+
+M3.2 zeigt je Sequenz drei echte Auswahlansichten (Figur, Site, Raum) in
+drei Auflösungen. Beispiel: [S2 Site 1280×720](../09-planning/bilder/raylib-m3.2-s2-site-1280x720.png),
+[S1 Figur 960×540](../09-planning/bilder/raylib-m3.2-s1-figur-960x540.png),
+[S1 Raum 1920×1080](../09-planning/bilder/raylib-m3.2-s1-raum-1920x1080.png).
+Sichtprüfung aller 18 Bilder: gewählte Karte gold markiert, Inspektor mit
+Kernwerten (Person 1: Hunger 320/667, Site #4: Beeren 50,0/49,0, Raum 1:
+Weg 1×1), Ursache direkt am Objekt; 1280×720 trägt die 160/90-Letterbox,
+960×540 und 1920×1080 sind randlos; keine Textüberlappung, kein
+abgeschnittener Text, Pixel nicht geglättet. Die UI-Dumps halten Rects,
+Textbounds, Trefferflächen, Screen-/Virtuell-Punkt und Auswahl fest.
+M3.2 ist Auswahl/Lage, keine freie Kamera und keine Arbeits-/Baufläche.
+Details: [M3.2-Beleg](raylib-m3.2-evidence.md).
+
+## Abhängigkeit von Gate 0, M1, M2, M3, M3.1 und M3.2
+
+Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0); M1 ergänzt den ersten Simulationsframe, M2 den 480×270-Renderpfad und die erste Bedienung, M3 die historische UI-Schale, M3.1 die commandfreie Grund-UI aus Kernwerten, M3.2 die klickbare Auswahl/Lage mit S1/S2. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+
+Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host sind die M1-, M2-, M3- und M3.1-Ansichten vorhanden; der 480×270-Puffer ist mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
 
 Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Host. Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge; das Bild prüft Darstellung und Bedienbarkeit.

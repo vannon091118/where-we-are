@@ -26,6 +26,15 @@ Audio bleibt außen vor, bis ein Vertrag es benötigt. Hier wird keines nebenbei
 
 Der Preflight prüft jede Zeichnung: Maße, Zeilenbreite, Palettenzeichen, Frame-Dauer, Anker innerhalb der Fläche und mindestens einen Frame. Er prüft außerdem, dass jede Site-Regel aus `content/sites.json` eine Zeichnung hat und dass die drei Figurenanimationen vorhanden sind. Eine fehlende Zeichnung ist eine Blockade, kein stiller Platzhalter.
 
+## Schriften
+
+`assets/fonts/` enthält die CC0-Pixel-Operator-Dateien `PixelOperator8.ttf`
+(8 px) und `PixelOperator.ttf` (16 px) sowie `LICENSE.txt`. Der Host lädt sie
+mit dem expliziten Latin-1-Bereich U+0020–U+00FF, setzt
+`TEXTURE_FILTER_POINT` und zeichnet ohne Glättung. Die Binärdateien sind von
+der UTF-8-/JSON-Prüfung des Preflights ausgenommen; Herkunft und SHA stehen im
+[M3.1-Beleg](../08-validation/raylib-m3.1-evidence.md).
+
 ## Kartenkacheln
 
 `assets/atlas/welt/` enthält den Kartensatz: 26 gezeichnete 16 × 16-Kacheln für Gelände und Kanten der Weltkarte, dazu Symbole (Karawane, vier Ereignisse, Banner). Quelle ist `scripts/karte_tiles.py`; `scripts/build_world_atlas.py` schreibt die JSON-Dateien, trägt sie in `assets/atlas/catalog.json` ein und zeichnet auf Wunsch ein Kontaktblatt (`--sheet artifacts/karte-tiles.png`). Alte Kartenkacheln, die das Skript nicht mehr erzeugt, fallen aus dem Katalog und aus dem Verzeichnis, damit keine tote Zeichnung bleibt.

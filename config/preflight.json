@@ -21,7 +21,9 @@
       ".zip",
       ".jar",
       ".class",
-      ".pdf"
+      ".pdf",
+      ".ttf",
+      ".otf"
     ],
     "exclude_directories": [
       ".git",

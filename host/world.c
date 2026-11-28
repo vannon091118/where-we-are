@@ -103,3 +103,19 @@ static simcore_world_t *build(void) {
 simcore_world_t *host_build_world(void) {
     return build();
 }
+
+/* M3.2 zeigt einen gebauten Raum als echtes Kernobjekt. Der Weg kostet
+einen Ast und belegt ein freies Feld; die S0-Aufstellung bleibt unberuehrt. */
+simcore_world_t *host_build_world_m32(void) {
+    simcore_world_t *world = build();
+    if (!world) return NULL;
+    simcore_command_t_payload room = {
+        SIMCORE_CMD_BUILD_ROOM, 1, SIMCORE_ROOM_ROAD, 8, 0
+    };
+    if (simcore_dispatch(world, &room) != SIMCORE_OK) {
+        fprintf(stderr, "BLOCK: room\n");
+        simcore_destroy(world);
+        return NULL;
+    }
+    return world;
+}

@@ -1,9 +1,12 @@
-/* M3-Host: Fenster, Renderpuffer und Hauptloop. Die UI liest nur Kern-Views;
-   Eingabe, Demo und Zeichnen liegen in session.c, demo.c und ui.c. */
+/* M3.2-Host: Fenster, 480×270-Renderpuffer, Auswahl per Klick.
+   Die Simulation bleibt beim Startstand; nur die Auswahl ist Anzeigezustand. */
 #include "raylib.h"
 #include "simcore.h"
 #include "generated_content.h"
 #include "demo.h"
+#include "font.h"
+#include "m32.h"
+#include "selection.h"
 #include "session.h"
 #include "view.h"
 #include "world.h"
@@ -29,21 +32,12 @@ static bool ensure_dir(const char *path) {
     return HOST_MKDIR(path) == 0;
 }
 
-int main(int argc, char **argv) {
-    bool demo = argc > 1 && strcmp(argv[1], "--demo") == 0;
-    if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")
-        || !ensure_dir(HOST_OUT)) {
-        fprintf(stderr, "BLOCK: Ausgabeverzeichnis\n");
-        return 1;
-    }
-    simcore_world_t *world = host_build_world();
-    if (!world) return 1;
-
+static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
     SetConfigFlags(FLAG_VSYNC_HINT);
-    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3 Host");
-    if (!IsWindowReady()) {
-        fprintf(stderr, "BLOCK: Fenster\n");
-        simcore_destroy(world);
+    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3.2");
+    if (!IsWindowReady() || !host_font_init()) {
+        fprintf(stderr, "BLOCK: Fenster oder Pixel-Operator-Schrift\n");
+        if (IsWindowReady()) CloseWindow();
         return 1;
     }
     SetWindowMinSize(HOST_VIEW_W, HOST_VIEW_H);
@@ -51,65 +45,73 @@ int main(int argc, char **argv) {
     RenderTexture2D target = LoadRenderTexture(HOST_VIEW_W, HOST_VIEW_H);
     if (target.texture.id == 0) {
         fprintf(stderr, "BLOCK: 480x270-Renderpuffer\n");
+        host_font_unload();
         CloseWindow();
-        simcore_destroy(world);
         return 1;
     }
     SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);
 
-    if (demo) {
-        int rc = host_run_demo(world, target,
-                               host_layout_for(GetScreenWidth(), GetScreenHeight()));
-        UnloadRenderTexture(target);
-        CloseWindow();
-        simcore_destroy(world);
-        return rc;
-    }
-
-    int ticks_done = 0;
-    uint32_t selected = 0;
-    char start[65], current[65];
-    char notice[64] = "P waehlen, Arbeit klicken";
-    if (!host_hash_now(world, start)) {
-        UnloadRenderTexture(target);
-        CloseWindow();
-        simcore_destroy(world);
-        return 1;
-    }
-    snprintf(current, sizeof(current), "%s", start);
-    while (!WindowShouldClose()) {
-        host_layout_t layout = host_layout_for(GetScreenWidth(), GetScreenHeight());
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (host_handle_screen_click(world, &ticks_done, GetMousePosition(),
-                                         layout, notice, sizeof(notice))) {
-                host_hash_now(world, current);
+    int rc = 0;
+    if (sequence) {
+        rc = host_run_sequence(sequence, target);
+    } else if (demo) {
+        rc = host_run_demo(world, target);
+    } else {
+        char hash[65];
+        if (!host_hash_now(world, hash)) {
+            rc = 1;
+        } else {
+            host_selection_t selection = { HOST_SELECT_NONE, 0 };
+            host_click_trace_t click = { 0 };
+            bool has_click = false;
+            while (!WindowShouldClose()) {
+                host_layout_t layout = host_layout_for(GetScreenWidth(),
+                                                       GetScreenHeight());
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    host_click(world, layout, GetMousePosition(), &selection,
+                               &click);
+                    has_click = true;
+                }
+                host_render_frame(target, world, 0, &selection, hash, hash,
+                                  "M3.2 · Auswahl", layout,
+                                  has_click ? &click : NULL, "M3.2");
             }
         }
-        if (IsKeyPressed(KEY_SPACE)) {
-            if (host_advance_ticks(world, &ticks_done, 1)) {
-                snprintf(notice, sizeof(notice), "LEER +1 Tick");
-                host_hash_now(world, current);
-            }
-        }
-        if (IsKeyPressed(KEY_RIGHT)) {
-            if (host_advance_ticks(world, &ticks_done, HOST_M3_STEP)) {
-                snprintf(notice, sizeof(notice), "RECHTS +%d Ticks",
-                         HOST_M3_STEP);
-                host_hash_now(world, current);
-            }
-        }
-        for (uint32_t id = 1; id <= 5; ++id) {
-            if (IsKeyPressed(KEY_ONE + (int)id - 1)
-                && host_select_citizen(world, id)) {
-                snprintf(notice, sizeof(notice), "P%u gewaehlt", id);
-            }
-        }
-        selected = host_selected_citizen(world);
-        host_render_frame(target, world, ticks_done, selected, start, current,
-                          notice, layout);
     }
     UnloadRenderTexture(target);
+    host_font_unload();
     CloseWindow();
-    simcore_destroy(world);
-    return 0;
+    return rc;
+}
+
+int main(int argc, char **argv) {
+    bool demo = argc > 1 && strcmp(argv[1], "--demo") == 0;
+    const char *sequence = NULL;
+    if (argc > 2 && strcmp(argv[1], "--sequence") == 0) {
+        if (!host_sequence_requested(argv[2])) {
+            fprintf(stderr, "BLOCK: Sequenz S1 oder S2 erwartet\n");
+            return 1;
+        }
+        sequence = argv[2];
+    }
+    if (demo) {
+        fprintf(stderr,
+                "HINWEIS: Der M3.1-S0-Beleg ist archiviert. Nutze das "
+                "interaktive Fenster oder --sequence S1/S2.\n");
+        return 2;
+    }
+    if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")
+        || !ensure_dir(HOST_OUT)) {
+        fprintf(stderr, "BLOCK: Ausgabeverzeichnis\n");
+        return 1;
+    }
+
+    simcore_world_t *world = NULL;
+    if (!sequence) {
+        world = host_build_world_m32();
+        if (!world) return 1;
+    }
+    int rc = run_window(world, demo, sequence);
+    if (world) simcore_destroy(world);
+    return rc;
 }

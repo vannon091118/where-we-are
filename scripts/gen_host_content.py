@@ -286,6 +286,22 @@ m3_commands = setup + [
     "hash",
     "quit",
 ]
+m3_1_commands = [line for line in setup if not line.startswith("work ")] + [
+    "hash",
+    "quit",
+]
+# M3.2: S1 zeigt Tagesration und Auswahl, S2 einen vollen Arbeitszyklus am
+# Busch. Der Raum wird im Host aus dem Kern gebaut, nicht in der Sequenz.
+s1_commands = [
+    "# M3.2 S1: Tag 1, Tagesration, Mahlzeit",
+    f"tick {TICKS}",
+]
+s2_commands = [
+    "# M3.2 S2: Staude -> Tragen -> Lager, 100-Punkte-Zyklus",
+    f"tick {TICKS}",
+    f"work {citizens[0][0]} {bush['id']}",
+    "tick 50",
+]
 
 out_dir = ROOT / "host"
 out_dir.mkdir(exist_ok=True)
@@ -293,10 +309,16 @@ header_text = "\n".join(header) + "\n"
 command_text = "\n".join(commands) + "\n"
 m2_text = "\n".join(m2_commands) + "\n"
 m3_text = "\n".join(m3_commands) + "\n"
+m3_1_text = "\n".join(m3_1_commands) + "\n"
+s1_text = "\n".join(s1_commands) + "\n"
+s2_text = "\n".join(s2_commands) + "\n"
 (out_dir / "generated_content.h").write_text(header_text, encoding="utf-8")
 (out_dir / "m1_commands.txt").write_text(command_text, encoding="utf-8")
 (out_dir / "m2_commands.txt").write_text(m2_text, encoding="utf-8")
 (out_dir / "m3_commands.txt").write_text(m3_text, encoding="utf-8")
+(out_dir / "m3_1_commands.txt").write_text(m3_1_text, encoding="utf-8")
+(out_dir / "s1_commands.txt").write_text(s1_text, encoding="utf-8")
+(out_dir / "s2_commands.txt").write_text(s2_text, encoding="utf-8")
 
 print(f"Sites {len(site_rows)}, Rezepte {len(sc.RECIPES)}, "
       f"Entdeckungen {len(sc.DISCOVERIES)}, Bürger {len(citizens)}, "
@@ -305,3 +327,6 @@ print("Header", hashlib.sha256(header_text.encode()).hexdigest()[:16])
 print("M1-Sequenz", hashlib.sha256(command_text.encode()).hexdigest()[:16])
 print("M2-Sequenz", hashlib.sha256(m2_text.encode()).hexdigest()[:16])
 print("M3-Sequenz", hashlib.sha256(m3_text.encode()).hexdigest()[:16])
+print("M3.1-Sequenz", hashlib.sha256(m3_1_text.encode()).hexdigest()[:16])
+print("S1-Sequenz", hashlib.sha256(s1_text.encode()).hexdigest()[:16])
+print("S2-Sequenz", hashlib.sha256(s2_text.encode()).hexdigest()[:16])

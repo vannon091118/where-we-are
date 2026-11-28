@@ -3,7 +3,9 @@
 **Stand:** 28.11.2026. Dieser Beleg gilt für den Raylib-Desktop-Host auf
 `raylib-host-m3`. Er belegt die M3-UI-Schale aus Kern-Views, die
 Arbeitszuweisung über das C-ABI und die Ereignisliste nach zwei Spieltagen.
-Er belegt keine Android-/Browser-Abnahme und keine Kamera oder Karte.
+Er belegt keine Android-/Browser-Abnahme und keine Kamera oder Karte. Der
+Lauf ist historisch; seit M3.2 verweigert `--demo` das Überschreiben des
+archivierten M3.1-Stands, und `scripts/verify_sequence.py` prüft S1/S2.
 
 ## Was läuft
 
@@ -94,17 +96,19 @@ für Raylibs Default-Font transliteriert; der Kern behält UTF-8.
 ```bash
 export PATH="$PWD/tools/w64devkit/bin:$PATH"
 make -C host
-./host/build/where-we-are-host.exe --demo
+# historisch: ./host/build/where-we-are-host.exe --demo
+# (seit M3.2 verweigert, um den M3.1-Stand nicht zu überschreiben)
 python scripts/verify_m3.py
 ```
 
 `verify_m3.py` meldet `M3 PASS` für die drei echten CLI-/Host-Hashes, Tick 288,
 P2, Arbeitsplatz #4, ein Kernereignis, die drei Layoutprüfungen, die
-Klickfolge und alle drei 1280×720-PNGs.
+Klickfolge und alle drei 1280×720-PNGs. Die Bilder sind historisch und werden
+nicht neu erzeugt.
 
-Zusätzlich: Host-Build und `--demo` enden mit Exit 0, der Kern meldet
-**304 bestanden, 0 fehlgeschlagen**, und `preflight.py --strict` sowie
-`preflight.ps1 -Strict` melden PASS ohne WARN.
+Zusätzlich: Der damalige Host-Build und `--demo` endeten mit Exit 0, der Kern
+meldete **304 bestanden, 0 fehlgeschlagen**, und `preflight.py --strict` sowie
+`preflight.ps1 -Strict` meldeten PASS ohne WARN.
 
 ## Abgrenzung
 

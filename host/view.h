@@ -25,21 +25,15 @@ bool host_screen_to_virtual(Vector2 screen, host_layout_t layout, Vector2 *out);
 void host_present(RenderTexture2D target, host_layout_t layout);
 
 int64_t host_total_amount(const simcore_world_t *world, int32_t resource);
-void host_draw_scene(simcore_world_t *world, int ticks_done, uint32_t selected,
+struct host_selection;
+struct host_click_trace;
+void host_draw_scene(simcore_world_t *world, int ticks_done,
+                     const struct host_selection *selection,
                      const char *start_hash, const char *current_hash,
-                     const char *notice, host_layout_t layout);
+                     const char *notice, host_layout_t layout,
+                     const struct host_click_trace *click,
+                     const char *sequence);
 void host_draw_events(const simcore_world_t *world);
 bool host_export_png(const char *path);
-
-bool host_hit_step1(Vector2 virtual_point);
-bool host_hit_step12(Vector2 virtual_point);
-bool host_hit_citizen(Vector2 virtual_point, uint32_t *out_citizen);
-bool host_hit_work(Vector2 virtual_point, uint32_t *out_site);
-bool host_hit_clear_work(Vector2 virtual_point);
-Vector2 host_step1_center(void);
-Vector2 host_step12_center(void);
-Vector2 host_citizen_center(uint32_t citizen_id);
-Vector2 host_work_center(uint32_t site_id);
-Vector2 host_clear_center(void);
 
 #endif /* HOST_VIEW_H_INCLUDED */

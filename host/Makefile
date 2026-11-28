@@ -28,8 +28,8 @@ $(CONTENT): $(CONTENT_SRC)
 	$(PYTHON) ../scripts/gen_host_content.py
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
-$(HOST)$(EXE): sim_host.c session.c demo.c view.c ui.c ui_events.c view.h session.h demo.h world.c world.h $(CONTENT) $(RAYLIB) $(SIMCORE) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) sim_host.c session.c demo.c view.c ui.c ui_events.c world.c -o $@ $(LDFLAGS)
+$(HOST)$(EXE): sim_host.c session.c demo.c view.c ui.c ui_inspector.c ui_chrome.c font.c ui_dump.c state_dump.c hash.c selection.c m32.c m32_io.c view.h session.h demo.h font.h ui_shared.h ui_inspector.h ui_chrome.h ui_dump.h state_dump.h hash.h selection.h m32.h m32_io.h world.c world.h $(CONTENT) $(RAYLIB) $(SIMCORE) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) sim_host.c session.c demo.c view.c ui.c ui_inspector.c ui_chrome.c font.c ui_dump.c state_dump.c hash.c selection.c m32.c m32_io.c world.c -o $@ $(LDFLAGS)
 run: $(HOST)$(EXE)
 	cd .. && ./host/$(HOST)$(EXE)
 clean:

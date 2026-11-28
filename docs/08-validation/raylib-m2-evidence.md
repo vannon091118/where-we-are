@@ -3,10 +3,11 @@
 **Stand:** 28.11.2026. Dieser Beleg gilt für den Raylib-Desktop-Host auf
 `raylib-host-m2`. Er belegt Skalierung, Letterbox-Mausabbildung und eine echte
 Interaktion über das simcore-C-ABI; er belegt keine Android-/Browser-Abnahme.
-Historischer M2-Stand: Ab M3 schreibt der Generator zusätzlich
-`host/m3_commands.txt`, und `--demo` startet die M3-UI-Schale. Die M2-Bilder
-und `run.json` bleiben unverändert; `verify_m2.py` prüft sie mit der
-M2-Sequenz.
+Historischer M2-Stand: Ab M3 schrieb der Generator zusätzlich
+`host/m3_commands.txt`, und `--demo` startete die M3-UI-Schale. Seit M3.2
+verweigert `--demo` das Überschreiben des archivierten M3.1-/M2-Stands; die
+M2-Bilder und `run.json` bleiben unverändert. `verify_m2.py` prüft sie mit
+der M2-Sequenz.
 
 ## Was läuft
 
@@ -79,7 +80,8 @@ Default-Font transliteriert; der Kern behält UTF-8.
 ```bash
 export PATH="$PWD/tools/w64devkit/bin:$PATH"
 make -C host
-./host/build/where-we-are-host.exe --demo
+# historisch: ./host/build/where-we-are-host.exe --demo
+# (seit M3.2 verweigert, um den M3.1-Stand nicht zu überschreiben)
 python scripts/verify_m2.py
 ```
 

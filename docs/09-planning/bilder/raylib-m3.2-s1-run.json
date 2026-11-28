@@ -1,0 +1,23 @@
+{
+  "sequence": "S1",
+  "seed": 20261128,
+  "tick": 144,
+  "day": 1,
+  "hash": "85fca85fe3a8410771b0ea0eea0ef6eb40ce0fb79e1b8fddfeae60fb43658606",
+  "startHash": "6df07a3a9a66e6b456403d91434aaeb450d80f49d2ea78a0689243767e404424",
+  "sequenceFile": "host/s1_commands.txt",
+  "state": "docs/09-planning/bilder/raylib-m3.2-s1-state.json",
+  "commands": ["tick 144"],
+  "evidence": {"foodStart": 42000, "foodBeforeWork": 37625, "foodAfter": 37625, "bushBeforeWork": 50000, "bushAfter": 50000, "workerId": 0, "cyclesBeforeWork": 0, "cyclesAfter": 0, "workProgressAfter": 0, "workCyclePoints": 100, "rationMilli": 4375, "transferMilli": 0, "mealMilli": 0},
+  "shots": [
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-figur-960x540.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-figur-960x540-ui.json", "width": 960, "height": 540, "scale": 2, "offset": [0, 0], "viewport": "960x540", "pixelSha": "5e6f254591a914ef7145e13a857c58da2f480862b6f4fb2332d62cb38c814a15", "view": "figur", "object": {"kind": "person", "id": 1}, "selectionWidget": "world.person.1"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-figur-1280x720.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-figur-1280x720-ui.json", "width": 1280, "height": 720, "scale": 2, "offset": [160, 90], "viewport": "960x540", "pixelSha": "f8fc7741ae136004554bed83fb46eb4177efdb423f324620fa2f05af14c36cb0", "view": "figur", "object": {"kind": "person", "id": 1}, "selectionWidget": "world.person.1"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-figur-1920x1080.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-figur-1920x1080-ui.json", "width": 1920, "height": 1080, "scale": 4, "offset": [0, 0], "viewport": "1920x1080", "pixelSha": "86ba6ee626c453319084d2e235665b09cd4c0179763cb73b336a9f896cc22da6", "view": "figur", "object": {"kind": "person", "id": 1}, "selectionWidget": "world.person.1"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-site-960x540.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-site-960x540-ui.json", "width": 960, "height": 540, "scale": 2, "offset": [0, 0], "viewport": "960x540", "pixelSha": "d7302d251f5a5302d30229ce175a6c0e5083510b44aacbbd64ca2ea65f97e90d", "view": "site", "object": {"kind": "site", "id": 4}, "selectionWidget": "world.site.4"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-site-1280x720.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-site-1280x720-ui.json", "width": 1280, "height": 720, "scale": 2, "offset": [160, 90], "viewport": "960x540", "pixelSha": "ca97637f10252e1938f70214a722df28bd64c91b62089a7cbbd012ab9513f3ff", "view": "site", "object": {"kind": "site", "id": 4}, "selectionWidget": "world.site.4"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-site-1920x1080.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-site-1920x1080-ui.json", "width": 1920, "height": 1080, "scale": 4, "offset": [0, 0], "viewport": "1920x1080", "pixelSha": "1d1b049cfc985cc105131e08edb025e3ae1cd760b7876b9f24c3ab0da26610c5", "view": "site", "object": {"kind": "site", "id": 4}, "selectionWidget": "world.site.4"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-raum-960x540.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-raum-960x540-ui.json", "width": 960, "height": 540, "scale": 2, "offset": [0, 0], "viewport": "960x540", "pixelSha": "18d3c328a12f92312ea5c74477f9fa919e3601dd5a0da4b6eb1120549f535c06", "view": "raum", "object": {"kind": "room", "id": 1}, "selectionWidget": "world.room.1"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-raum-1280x720.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-raum-1280x720-ui.json", "width": 1280, "height": 720, "scale": 2, "offset": [160, 90], "viewport": "960x540", "pixelSha": "ee3323d2f2326786aac35a34e96c1bcd2c6b5c5a1e312883884bfc4d720cffb2", "view": "raum", "object": {"kind": "room", "id": 1}, "selectionWidget": "world.room.1"},
+    {"file": "docs/09-planning/bilder/raylib-m3.2-s1-raum-1920x1080.png", "ui": "docs/09-planning/bilder/raylib-m3.2-s1-raum-1920x1080-ui.json", "width": 1920, "height": 1080, "scale": 4, "offset": [0, 0], "viewport": "1920x1080", "pixelSha": "5c309a86f1bb45e989bd171b0df9dcd026be3f2b5c29797c68f035b71bcd4f05", "view": "raum", "object": {"kind": "room", "id": 1}, "selectionWidget": "world.room.1"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "sequence": "S0",
+  "seed": 20261128,
+  "tick": 0,
+  "day": 0,
+  "commands": [],
+  "hash": "528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67",
+  "renderTarget": "480x270",
+  "font": ["PixelOperator8.ttf:8", "PixelOperator.ttf:16"],
+  "build": {"raylib": "5.5", "graphics": "OpenGL 2.1", "environment": "Windows desktop, w64devkit"},
+  "state": "docs/09-planning/bilder/raylib-m3.1-s0-state.json",
+  "sequenceFile": "host/m3_1_commands.txt",
+  "shots": [
+    {"file": "docs/09-planning/bilder/raylib-m3.1-s0-960x540.png", "ui": "docs/09-planning/bilder/raylib-m3.1-s0-960x540-ui.json", "width": 960, "height": 540, "scale": 2, "offset": [0, 0], "viewport": "960x540", "pixelSha": "57780632c21fb88254a8d43c30637c384d9d7a8e7cf247225cc3f591658aedaa"},
+    {"file": "docs/09-planning/bilder/raylib-m3.1-s0-1280x720.png", "ui": "docs/09-planning/bilder/raylib-m3.1-s0-1280x720-ui.json", "width": 1280, "height": 720, "scale": 2, "offset": [160, 90], "viewport": "960x540", "pixelSha": "22cddbd15e1fb6083becb2c831bdc2b0a24482b875f0372279f2c9ef5328ff95"},
+    {"file": "docs/09-planning/bilder/raylib-m3.1-s0-1920x1080.png", "ui": "docs/09-planning/bilder/raylib-m3.1-s0-1920x1080-ui.json", "width": 1920, "height": 1080, "scale": 4, "offset": [0, 0], "viewport": "1920x1080", "pixelSha": "470eaf47fb9e0106b0eb7bf8b8bb0f5203d7ede75d698c139387c49ac6ef1b54"}
+  ]
+}
