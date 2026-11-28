@@ -6,7 +6,9 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 #define SIMCORE_MAX_SITES 32
-#define SIMCORE_MAX_CITIZENS 64
+/* Platz für den Prüfbestand von 150 Individuen, die 48 Startpersonen und
+   Reserve für Geburten. Die Siedlung und der Prüfbestand stehen nie zusammen. */
+#define SIMCORE_MAX_CITIZENS 192
 /* Weltkarte: feste Regionen in einem Raster. Die Zahl ist Teil des Vertrags. */
 #define SIMCORE_MAX_REGIONS 12
 #define SIMCORE_REGION_COLS 4

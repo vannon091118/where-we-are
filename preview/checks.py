@@ -38,6 +38,17 @@ def edge_cases(
         seed_script(seed) + ["tick 1", f"yield {bush_id} {food_resource} 1000 1000", "hash"]
     )
 
+    ten_days = replay(seed, [f"tick {ticks_per_day * 10}"])
+    start_ids = [item["id"] for item in base.get("citizens", [])]
+    ten_ids = [item["id"] for item in ten_days.get("citizens", [])]
+    stock_extra = [
+        f"citizen {index} {150 + (index * 7) % 400} {600 + (index * 11) % 300}"
+        for index in range(len(start_ids) + 1, 151)
+    ]
+    stock_answers, stock_problem = run_script(seed_script(seed) + stock_extra + ["savecheck", "state"])
+    stock_state = next((item for item in reversed(stock_answers) if "citizens" in item), {})
+    stock_save = next((item for item in stock_answers if "equal" in item), {})
+
     first_room = replay(seed, ["build 1 0 20 20"])
     twice = replay(seed, ["build 1 0 20 20", "build 2 0 21 21"])
     edge = replay(seed, ["build 1 1 94 58"])
@@ -123,6 +134,23 @@ def edge_cases(
             "label": "Ferner Anspruch wird abgelehnt",
             "ok": (replay(seed, ["claim 1"])["events"] or [{}])[0].get("status") in (-11, -12, -13),
             "detail": f"Status {(replay(seed, ['claim 1'])['events'] or [{}])[0].get('status')}",
+        },
+        {
+            "label": "Start hat 48 Personen",
+            "ok": len(start_ids) == 48 and start_ids == list(range(1, 49)),
+            "detail": f"{len(start_ids)} Personen, Kennungen 1 bis {max(start_ids) if start_ids else 0}",
+        },
+        {
+            "label": "Zehn Spieltage ändern keine Identität",
+            "ok": bool(start_ids) and ten_ids == start_ids and int(ten_days.get("day", 0)) >= 2,
+            "detail": f"{len(ten_ids)} Personen nach Tag {ten_days.get('day', 0)}, Kennungen unverändert",
+        },
+        {
+            "label": "Der 150er-Prüfbestand hält dieselben Regeln",
+            "ok": stock_problem is None
+            and len(stock_state.get("citizens", [])) == 150
+            and bool(stock_save.get("equal")),
+            "detail": f"{len(stock_state.get('citizens', []))} Personen, Save {stock_save.get('size', 0)} Bytes",
         },
         {
             "label": "Ein Raum wird gebaut und aus dem Lager bezahlt",

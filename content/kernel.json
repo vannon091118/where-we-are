@@ -8,7 +8,7 @@
     "restPerDay": 400,
     "eatAtHunger": 700,
     "restAtRest": 300,
-    "modeledCitizens": 8
+    "modeledCitizens": 48
   },
   "ticksPerHour": 6,
   "ticksPerDay": 144,

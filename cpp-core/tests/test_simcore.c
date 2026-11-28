@@ -222,6 +222,7 @@ int main(void) {
     run_needs_tests();
     run_world_tests();
     run_build_tests();
+    run_population_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);

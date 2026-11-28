@@ -27,6 +27,8 @@ Jeder Bürger trägt Hunger und Erholung als Zustand von 0 bis 1000. Beide wachs
 
 Was Bürger zwischen zwei Tageswechseln gegessen haben, zählt gegen die Tagesration; der Tageswechsel verrechnet nur den Rest der Siedlung. Damit ist der Tag nicht doppelt gebucht. Bürger entstehen nur in einem Weltzustand mit konfigurierten Bedürfnissen.
 
+Der Kern hält 192 Personen (`SIMCORE_MAX_CITIZENS`). Das ist die größere der beiden Mengen — der in [Start](../02-gameplay/start-slice.md) geforderte Prüfbestand von 150 — plus Reserve für Geburten; die 48 Startpersonen und der Prüfbestand stehen nie zugleich in einer Welt. Die Kapazität ist eine Konstante, kein Content-Wert; sie wächst nur mit einem Beleg. Der Prüfbestand läuft in `cpp-core/tests/test_population.c` mit denselben Regeln: zehn Tage, gleiche Kennungen, gleicher Hash nach Save und Load.
+
 ## Karte und Darstellung
 
 Die Karte liegt in `preview/lib/world-look.js` und rechnet nur aus dem Seed: Höhe, Feuchte, Flüsse, Ufer, Wege. Der Kern kennt keine Kacheln. Die Stätten aus dem Kern bekommen Plätze auf der Karte, die blockieren; Bürger laufen mit A* um sie herum. Gelände, Streuung und Stätten werden einmal gebacken, Figuren und Licht je Bild gezeichnet.

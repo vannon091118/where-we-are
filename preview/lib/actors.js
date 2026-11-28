@@ -34,7 +34,8 @@ export function targetCell(citizen, index) {
   const work = (berries && bush) || field || fire;
   const base = atFire ? (fire || store) : citizen.action === 0 ? work : store;
   if (!base) return { x: 1, y: 1 };
-  const spots = spotsAround(base, 12);
+  /* 48 Personen teilen sich die Posten: mehr Plätze, damit niemand aufeinander steht. */
+  const spots = spotsAround(base, 24);
   if (!spots.length) return { x: base.col, y: base.row + 2 };
   return spots[index % spots.length];
 }

@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## 48 Startpersonen und ein belegter Prüfbestand, 28.11.2026 (Zyklus 14)
+
+- Die Siedlung beginnt mit 48 Personen im Kern, nicht mit acht Platzhaltern: `content/kernel.json` führt `modeledCitizens: 48`, der Spielserver legt Id 1 bis 48 mit fester Verteilung an (Hunger `120 + (Id − 1) · 37 mod 560`, Erholung `900 − (Id − 1) · 29 mod 620`, die letzte Person startet müde mit 250). Keine Zufallszahl, damit Replay und Hash gleich bleiben.
+- `SIMCORE_MAX_CITIZENS` steigt von 64 auf 192: Platz für den geforderten Prüfbestand von 150, für die 48 Startpersonen und für Geburten. Die Kapazität bleibt eine Konstante des Kerns.
+- Neuer Test `cpp-core/tests/test_population.c` mit zehn Prüfungen: 48 Personen stehen und überleben zehn Tage ohne Identitätsdrift und ein Neuladen, 150 Personen halten dieselben Regeln, die Person über der Kapazität und eine doppelte Kennung werden abgewiesen, 48 Mahlzeiten zu 875 Milli sind genau eine Tagesration von 42000 und werden nicht doppelt gebucht, ohne Vorrat bleibt der Bestand bei null. Gesamtstand 111/0.
+- Randprüfungen im Spiel um drei erweitert: Start hat 48 Personen, zehn Spieltage ändern keine Identität, der 150er-Bestand hält dieselben Regeln — 22 von 22 bestanden.
+- Preflight prüft jetzt, dass `modeledCitizens` gleich Erwachsene plus Kinder aus `content/start-state.json` ist; die beiden Zahlen können nicht mehr auseinanderlaufen.
+- Doku: [Start](docs/02-gameplay/start-slice.md) nennt die Verteilung und die Kapazität, [Simulationskern](docs/04-architecture/simulation-kernel.md) die 192 Plätze, die [Roadmap](docs/09-planning/implementation-roadmap.md) den Stand von Phase 2 (offen: Arbeit am Ort, Auswahl-Command, Kohortenpfad).
+
+
 ## Räume, Bauleiste und gezeichneter Gebäudesatz, 28.11.2026 (Zyklus 13)
 
 - Neuer Bausatz `assets/atlas/gebaeude/raum-*`: 17 gezeichnete 16 × 16-Kacheln — Wandbänder für alle vier Kanten und Ecken, Dielen- und Steinboden, Tür, Bett, Amboss, Kisten, Zaun, Weg mit Saum, Gerüst, Auswahl- und Belegungsmarke. Quelle: `scripts/gebaeude_tiles.py`, gebaut von `scripts/build_bau_atlas.py` (Katalog, Kontaktblatt, keine toten Einträge).

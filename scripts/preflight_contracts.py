@@ -80,6 +80,12 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
             blocking.append("Ressourcen numericId muss lückenlos 0..22 sein (C-Kernkapazität)")
         if set(site_numeric_ids) != set(range(len(site_numeric_ids))) or len(site_numeric_ids) != 11:
             blocking.append("Site numericId muss lückenlos 0..10 sein (C-Kernkapazität)")
+        modeled = kernel["citizenNeeds"]["modeledCitizens"]
+        if modeled != start["adults"] + start["children"]:
+            blocking.append(
+                f"modeledCitizens ({modeled}) muss Erwachsene plus Kinder sein "
+                f"({start['adults']} + {start['children']})"
+            )
 
         for item in recipes["items"]:
             for slot in item["inputs"] + item["outputs"]:

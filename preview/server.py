@@ -90,11 +90,13 @@ def seed_script(seed: int) -> list[str]:
         for resource_id, amount in sorted(rule.get("dailyYield", {}).items()):
             cap = rule.get("stockCap", {}).get(resource_id, amount)
             lines.append(f"yield {site['id']} {RESOURCE_IDS[resource_id]} {amount} {cap}")
-    for index in range(int(NEEDS["modeledCitizens"])):
-        hunger = 150 + index * 70
-        rest = 950 - index * 40
-        if index == int(NEEDS["modeledCitizens"]) - 1:
-            rest = 250
+    # Feste Verteilung, keine Zufallszahl: dieselbe Id beginnt immer im selben
+    # Zustand, damit Hash und Replay über Läufe gleich bleiben. Die letzte Person
+    # startet müde, damit Ruhe im Bild zu sehen ist.
+    count = int(NEEDS["modeledCitizens"])
+    for index in range(count):
+        hunger = 120 + (index * 37) % 560
+        rest = 250 if index == count - 1 else 900 - (index * 29) % 620
         lines.append(f"citizen {index + 1} {hunger} {rest}")
     return lines
 

@@ -24,6 +24,8 @@ Ziel: Zehn Spieltage überleben; die Siedlung sichert 42 Nahrung pro Tag, der Sp
 
 48 Startpersonen, Bedürfnisse, Arbeit, Auswahl-Command. Testbestand 150 Individuen. Kohortenpfad mit synthetischem Zähler von tausend, der nicht in Personen umwandelt, nur weil der Test hinsieht.
 
+**Stand (Zyklus 14):** Bedürfnisse und die 48 Startpersonen stehen im Kern, der Prüfbestand von 150 läuft headless mit (`cpp-core/tests/test_population.c`), Kapazität 192. Offen sind Arbeit am Ort (zurzeit arbeitet eine Person ohne Arbeitsplatz und ohne Ertrag), der Auswahl-Command und der Kohortenpfad.
+
 **Ausgang:** zehn Spieltage ohne Identitätsdrift. Abriss nimmt Arbeit weg. Touch und Maus erzeugen identische Auswahl-Commands.
 
 ## Phase 3 — Werkbank
