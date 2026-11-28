@@ -57,6 +57,7 @@ static void world_compute_hash(const simcore_world_t *w, uint8_t out_hash[32]) {
 
 simcore_result_t simcore_create(simcore_world_t **out_world) {
     if (!out_world) return SIMCORE_ERR_INVALID_ARG;
+    *out_world = NULL;
     simcore_world_t *w = (simcore_world_t *)calloc(1, sizeof(simcore_world_t));
     if (!w) return SIMCORE_ERR_OUT_OF_MEMORY;
     *out_world = w;
@@ -196,9 +197,10 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
         memcpy(buffer + pos, &world->resources[i], 8); pos += 8;
     }
     memcpy(buffer + pos, &world->rng_counter, 8); pos += 8;
-    uint32_t checksum = 0;
-    for (size_t i = 0; i < pos; i++)
-        checksum += buffer[i];
+    uint8_t hash32[32];
+    uint32_t checksum;
+    simcore_sha256(buffer, pos, hash32);
+    memcpy(&checksum, hash32, 4);
     memcpy(buffer + pos, &checksum, 4); pos += 4;
     return SIMCORE_OK;
 }
@@ -216,9 +218,10 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (version != 1) return SIMCORE_ERR_SAVE_CORRUPT;
     uint32_t stored_checksum = 0;
     memcpy(&stored_checksum, buffer + needed - 4, 4);
-    uint32_t computed_checksum = 0;
-    for (size_t i = 0; i < needed - 4; i++)
-        computed_checksum += buffer[i];
+    uint8_t hash32[32];
+    uint32_t computed_checksum;
+    simcore_sha256(buffer, needed - 4, hash32);
+    memcpy(&computed_checksum, hash32, 4);
     if (stored_checksum != computed_checksum) return SIMCORE_ERR_SAVE_CORRUPT;
     memcpy(&world->seed, buffer + pos, 8); pos += 8;
     memcpy(&world->tick, buffer + pos, 8); pos += 8;

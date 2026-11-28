@@ -74,7 +74,7 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
 simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, size_t buffer_size);
 
 /* Determinismus-Hilfsfunktionen */
-void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]);
+simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]);
 simcore_fixed_t simcore_fixed_from_int(int64_t value);
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b);
 int64_t         simcore_fixed_to_int(simcore_fixed_t value);

@@ -32,7 +32,7 @@ $(TEST): $(TEST_SRC) $(OBJS) | $(BUILD_DIR)
 $(SHARED_LIB): $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -shared -fPIC $(OBJS) -o $@ $(LDFLAGS)
 
-test: $(TEST)
+test: $(TEST) $(SHARED_LIB)
 	@echo "=== Ausfuehre SimCore Tests ==="
 	@./$(TEST)
 

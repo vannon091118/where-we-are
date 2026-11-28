@@ -43,7 +43,7 @@ static int InitWorld(lua_State* L) {
     DM_LUA_STACK_CHECK(L, 2);
     simcore_world_t** world = check_world(L, 1);
     if (!world || !*world) {
-        lua_pushnil(L);
+        lua_pushinteger(L, (int)SIMCORE_ERR_INVALID_ARG);
         lua_pushstring(L, "invalid world handle");
         return 2;
     }
@@ -52,7 +52,8 @@ static int InitWorld(lua_State* L) {
     cfg.tick_length = (int32_t)luaL_optinteger(L, 3, 10);
     simcore_result_t r = simcore_init(*world, &cfg);
     lua_pushinteger(L, (int)r);
-    return 1;
+    lua_pushnil(L);
+    return 2;
 }
 
 static int Dispatch(lua_State* L) {
@@ -134,7 +135,7 @@ static int GetHash(lua_State* L) {
 }
 
 static int Create(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 2);
+    DM_LUA_STACK_CHECK(L, 3);
     /* Volluserdata mit Metatable (__gc) statt lightuserdata –
      * verhindert Use-After-Free nach Destroy durch automatische
      * Ressourcenfreigabe bei garbage collection. */
@@ -144,7 +145,10 @@ static int Create(lua_State* L) {
     simcore_result_t r = simcore_create(world);
     lua_pushinteger(L, (int)r);
     if (r != SIMCORE_OK) {
+        /* Im Fehlerfall: userdata vom Stack entfernen, nur integer + nil zurückgeben */
+        lua_pop(L, 1);
         lua_pushnil(L);
+        return 2;
     }
     return 2;
 }
@@ -174,7 +178,7 @@ static const luaL_reg ExtensionMethods[] = {
 static void LuaInit(lua_State* L) {
     int top = lua_gettop(L);
     init_world_metatable(L);
-    luaL_register(L, "simcore", ExtensionMethods);
+    luaL_newlib(L, ExtensionMethods);
     lua_pop(L, 1);
     assert(top == lua_gettop(L));
 }

@@ -65,9 +65,9 @@ static void sha256_block(uint32_t state[8], const uint8_t block[64]) {
     state[4] += e; state[5] += f; state[6] += g; state[7] += h;
 }
 
-void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
+simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
     /* out_hash NULL prüfen – zentral vor allen memcpy-Zielen */
-    if (out_hash == NULL) return;
+    if (out_hash == NULL) return SIMCORE_ERR_INVALID_ARG;
 
     /* NULL-Zeiger mit beliebiger Laenge: keinesfalls dereferenzieren */
     if (data == NULL) {
@@ -78,7 +78,7 @@ void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
             0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55
         };
         memcpy(out_hash, empty_hash, 32);
-        return;
+        return SIMCORE_OK;
     }
 
     /* leere Eingabe mit gueltigem Zeiger: bekannten Hash zurueckgeben */
@@ -90,7 +90,7 @@ void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
             0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55
         };
         memcpy(out_hash, empty_hash, 32);
-        return;
+        return SIMCORE_OK;
     }
 
     uint32_t state[8] = {
@@ -120,6 +120,7 @@ void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
     sha256_block(state, block);
     for (int i = 0; i < 8; i++)
         store_be32(out_hash + i * 4, state[i]);
+    return SIMCORE_OK;
 }
 
 /* -------------------------------------------------------------
@@ -133,11 +134,17 @@ simcore_fixed_t simcore_fixed_from_int(int64_t value) {
 }
 
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b) {
+    /* INT64_MIN kann nicht negiert werden (UB). Für diesen Edge-Case
+     * zurücksatteln auf 0 (deterministisches, sicheres Verhalten). */
+    if (a == INT64_MIN || b == INT64_MIN) return 0;
     int64_t sign = 1;
     int64_t aa = a < 0 ? -a : a;
     int64_t bb = b < 0 ? -b : b;
     if (a < 0) sign = -sign;
     if (b < 0) sign = -sign;
+    /* aa / FIXED_SCALE und (r * bb) / FIXED_SCALE halten Zwischenergebnisse klein;
+     * r < FIXED_SCALE, daher passt (r * bb) in int64 solange bb < INT64_MAX / FIXED_SCALE. */
+    if (bb > INT64_MAX / FIXED_SCALE) return sign < 0 ? INT64_MIN : INT64_MAX;
     int64_t q = aa / FIXED_SCALE;
     int64_t r = aa % FIXED_SCALE;
     int64_t res = q * bb + (r * bb) / FIXED_SCALE;
