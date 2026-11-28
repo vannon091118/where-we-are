@@ -41,10 +41,12 @@ static void emit_state(simcore_world_t *world) {
     }
     uint32_t hunger = 0;
     simcore_get_hunger_events(world, &hunger);
+    uint32_t selected = 0;
+    simcore_get_selected_citizen(world, &selected);
     int64_t totals[SIMCORE_RES_COUNT];
     memset(totals, 0, sizeof(totals));
-    printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32 ",\"sites\":[",
-           tick, day, hunger);
+    printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32 ",\"selected\":%" PRIu32 ",\"sites\":[",
+           tick, day, hunger, selected);
     for (int i = 0; i < tracked_count; ++i) {
         uint32_t type_id = 0;
         int32_t x = 0;
@@ -293,6 +295,13 @@ int main(void) {
             sscanf(line, "%23s %lld %lld", name, &person, &site);
             simcore_command_t_payload command = {
                 SIMCORE_CMD_ASSIGN_WORK, person, site, 0, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "select") == 0) {
+            long long person = 0;
+            sscanf(line, "%23s %lld", name, &person);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_SELECT, person, 0, 0, 0
             };
             emit_status(simcore_dispatch(world, &command));
         } else if (strcmp(name, "claim") == 0) {

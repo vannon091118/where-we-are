@@ -114,6 +114,9 @@ struct simcore_world {
     int32_t       eat_threshold;
     int32_t       rest_threshold;
     uint32_t      citizen_count;
+    /* Anzeigezustand: ausgewählte Person, 0 heißt keine. Bewusst nicht im Save
+       und nicht im Hash, damit ein Klick den Simulationsstand nicht verändert. */
+    uint32_t      selected_citizen;
     uint32_t      home_region;
     uint32_t      claim_count;
     simcore_site_t sites[SIMCORE_MAX_SITES];

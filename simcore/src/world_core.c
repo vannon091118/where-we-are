@@ -278,6 +278,7 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world->eat_threshold = config->eat_threshold;
     world->rest_threshold = config->rest_threshold;
     world->citizen_count = 0;
+    world->selected_citizen = 0;
     memset(world->citizens, 0, sizeof(world->citizens));
     world->ticks_per_day = config->ticks_per_day;
     world->food_per_day_milli = config->food_per_day_milli;

@@ -35,6 +35,12 @@ Jeder abgeschlossene Arbeitszyklus trägt eine Ladung von 1000 Milli der Ressour
 
 Der Arbeitsplatz ist Teil des Personenrekords und überlebt Save und Load. Ein Stand der Version 6 kennt das Feld nicht und lädt mit allen Personen ohne Arbeitsplatz.
 
+### Auswahl einer Person
+
+`select <Person>` (`SIMCORE_CMD_SELECT`) klappt genau eine Person für die Anzeige auf; `0` hebt auf, eine unbekannte Person ergibt `-17` und lässt die alte Auswahl stehen. Die Auswahl ist Anzeigezustand: sie steht nicht im Save, nicht im Hash und beeinflusst keinen Tick. Sonst würde ein Klick den Weltzustand verschieben und zwei Läufe wären nicht mehr vergleichbar. Nach dem Laden ist deshalb niemand ausgewählt.
+
+Touch und Maus schicken denselben Command. Die Seite trifft die Figur auf der Karte, schickt die Kennung und zeigt, was in der Zustandsausgabe steht: Person, Arbeitsplatz, Zyklen, Hunger, Erholung und Handlung. Ein zweiter Griff auf dieselbe Person hebt die Auswahl auf; leerer Boden bleibt den alten Klickwegen vorbehalten (Staude ernten, Bauen setzen).
+
 Der Kern hält 192 Personen (`SIMCORE_MAX_CITIZENS`). Das ist die größere der beiden Mengen — der in [Start](../02-gameplay/start-slice.md) geforderte Prüfbestand von 150 — plus Reserve für Geburten; die 48 Startpersonen und der Prüfbestand stehen nie zugleich in einer Welt. Die Kapazität ist eine Konstante, kein Content-Wert; sie wächst nur mit einem Beleg. Der Prüfbestand läuft in `cpp-core/tests/test_population.c` mit denselben Regeln: zehn Tage, gleiche Kennungen, gleicher Hash nach Save und Load.
 
 ## Karte und Darstellung
