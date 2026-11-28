@@ -1,53 +1,57 @@
 # Reihenfolge
 
-Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Android und Browser werden früh als echte Buildziele verifiziert; Plattformportierung ist kein End-of-project-Schritt.
+Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Android und Browser werden früh als echte Ziele verifiziert; Plattformportierung ist kein End-of-project-Schritt.
 
-## Phase 0 — Plattform-Skelett
+## Phase 0 — Engine- und Core-Prototyp (Gate)
 
-Gradle-Projekt mit gemeinsamem Core sowie libGDX-Launchern für Desktop (LWJGL3), Android und HTML5/GWT. Zuerst den kleinstmöglichen gemeinsamen Java-Core auf allen drei Zielen kompilieren und starten. GWT-Sprach-/API-Subset, JDK-/Gradle-Versionen und libGDX-Version werden durch diesen Prototyp festgeschrieben.
+Defold-Projekt mit minimaler Szene auf Android und HTML5. Ein engine-unabhängiger C++-Kern wird über eine dünne Native Extension eingebunden. Lua bindet Input, Snapshot und Darstellung an. Erst die minimalen Build- und Laufzeitpfade verifizieren; noch keine Simulation ausbauen.
 
-Tick, Pause, Geschwindigkeiten, RNG, Hash, Bus, Owner-Schnittstellen, Kohortenobjekt mit Zähler, SaveStore-Interface und Save der leeren Welt.
-
-Ausgang: Desktop, Android-Emulator/echtes Gerät und Browser starten denselben leeren Zustand. Zwei headless Läufe liefern denselben Hash. Ein auf einer Plattform erstellter leerer Save kann auf den anderen Plattformen geladen werden.
+**Ausgang:** beide Plattformen starten, denselben Core aufrufen, einen deterministischen Test-Command verarbeiten und denselben Hash liefern. Build-Privacy, WebAssembly-Extension und lokaler Save-Adapter dokumentiert. Wenn ein Gate scheitert, Stackentscheidung zurück zur Prüfung, nicht weitere Features darauf bauen.
 
 ## Phase 1 — Boden
 
 Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Gemeinsamer Renderer mit Touch- und Mausnavigation.
 
-Ausgang: die Axt liegt danach im Lagerzelt, die Inputs sind weg, der Hash ist stabil. Die Karte ist auf einem Android-Telefon und im Browser bedienbar.
+**Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte auf Android und Browser bedienbar.
 
 ## Phase 2 — Leute
 
-Die 48 Startpersonen, Bedürfnisse, Arbeit, Auswahl-Command. Testbestand 150 Individuen mit derselben Zählregel. Kohortenpfad mit einem synthetischen Zähler von tausend, der sich nicht in Personen verwandelt, nur weil der Test „hinschaut“.
+48 Startpersonen, Bedürfnisse, Arbeit, Auswahl-Command. Testbestand 150 Individuen. Kohortenpfad mit synthetischem Zähler von tausend, der nicht in Personen umwandelt, nur weil der Test hinsieht.
 
-Ausgang: zehn Spieltage ohne Identitätsdrift. Abriss einer Stätte nimmt die Arbeit weg. Touch und Maus erzeugen identische Auswahl-Commands.
+**Ausgang:** zehn Spieltage ohne Identitätsdrift. Abriss nimmt Arbeit weg. Touch und Maus erzeugen identische Auswahl-Commands.
 
 ## Phase 3 — Werkbank
 
-Transport, Schmiede, Eisen, Konten. Pflug-Rezept ist bekannt im Test nur, wenn die Erkenntnis gesetzt ist, und scheitert ohne Skill 40.
+Transport, Schmiede, Eisen, Konten. Pflug-Rezept ist nur bekannt, wenn Erkenntnis gesetzt ist, und scheitert ohne Skill 40.
 
-Ausgang: keine negative Menge, keine Münze ohne Lot, kein Verbrauch über Distanz.
+**Ausgang:** keine negative Menge, keine Münze ohne Lot, kein Verbrauch über Distanz.
 
 ## Phase 4 — Pool und Körper
 
-Praxis, Tageswurf, Fehlschlag, Trait-Schritt, Kind. Der Spielertext nennt die Erkenntnis und den Engpass.
+Praxis, Tageswurf, Fehlschlag, Trait-Schritt, Kind. Spielertext nennt Erkenntnis und Engpass.
 
-Ausgang: zwei Arbeiter addieren den Pool. Ein Bergmann verändert milli-Punkte Intellekt in der JSON-Schrittweite, nicht mehr.
+**Ausgang:** zwei Arbeiter addieren den Pool. Körperwerte halten die definierte Schrittweite.
 
 ## Phase 5 — Recht, Grenze, andere
 
-Gesetze, Fallliste, Wache, eine fremde Fraktion mit denselben Regeln, Krieg als Command und als spätere Events.
+Gesetze, Fallliste, Wache, fremde Fraktion mit denselben Regeln, Krieg als Command und spätere Events.
 
-Ausgang: `DeclareWar` allein bewegt keinen Verband. `WarDeclared` erst nach den Voraussetzungen.
+**Ausgang:** DeclareWar allein bewegt keinen Verband. WarDeclared erst nach Voraussetzungen.
 
-## Phase 6 — Lokale Saves und Cloud
+## Phase 6 — Lokale Saves
 
-Android-Dateispeicher, Browser-IndexedDB und Desktop-SaveStore. Plattformübergreifender Save-Roundtrip, Absturztests und Replay. Danach optionale Cloud-Transport-Schnittstelle mit Zweig-/Konfliktverhalten.
+Android-Dateispeicher, Browser-IndexedDB und Desktop-SaveStore. Plattformübergreifender Save-Roundtrip, Absturztests und Replay. Export/Import zuerst, danach optionale Cloud-Transport-Schnittstelle mit Zweig-/Konfliktverhalten.
 
-Ausgang: offline spielbar auf allen Zielen. Ein divergierter Spielstand wird nicht still überschrieben oder zusammengeführt.
+**Ausgang:** offline spielbar auf allen Zielen. Divergierter Spielstand wird nicht still überschrieben oder zusammengeführt.
 
-## Phase 7 — Last und Plattformabnahme
+## Phase 7 — Online-Erweiterung (nur bei konkretem Bedarf)
 
-Profile 48, 150, 500, 10000, 100000 auf Referenzdesktop und zusätzlich repräsentativen Android-Geräten sowie Browsern. Nicht nur Tickzeit: Speicher, Renderzeit, Ladezeit, Save-Größe und thermisches Verhalten auf Mobilgeräten messen.
+Cloudflare Pages für Webausgabe. Worker-API, D1/R2/KV und Auth erst nach konkretem Feature und Free-Tier-/Kostenprüfung. Kein Server-Tick, kein per-NPC-Cloud-Aufruf.
 
-Ausgang: getrennte Protokolle je Ziel. 100.000 ist ein Entwurfsziel und erst nach gemessener Abnahme eine bestätigte Fähigkeit.
+**Ausgang:** offline-first-Vertrag, sichere Save-Revisionen, Quota-/Ausfalltests und expliziter Konfliktfall.
+
+## Phase 8 — Last und Plattformabnahme
+
+Profile 48, 150, 500, 10000, 100000 auf Referenzdesktop, repräsentativen Android-Geräten und Browsern. Tick, Speicher, Renderzeit, Ladezeit, Save-Größe und thermisches Verhalten messen.
+
+**Ausgang:** getrennte Protokolle je Ziel. 100.000 ist erst nach Messung eine bestätigte Fähigkeit.
