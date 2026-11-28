@@ -1,65 +1,66 @@
 # Plattform-Engine
 
-Entschieden: eine gemeinsame Spiel- und Simulationscodebasis für Android, Browser und Desktop. Kein plattformspezifischer Simulationsfork.
+## Vorschlag, noch nicht abgenommen
 
-| Teil | Wahl |
+**Defold** als gemeinsames Engine-Projekt für Android, HTML5 und Desktop. Android und Browser sind gleichberechtigte Ziele; Desktop bleibt Entwicklungs- und Zusatzziel. Diese Wahl ersetzt den bisherigen Java/libGDX/GWT-Vorschlag, ist aber bis zum erfolgreichen Plattform-Prototyp noch nicht endgültig.
+
+| Bereich | Vorschlag |
 |---|---|
-| Sprache | Java, JDK 21 als Build- und Desktop-Laufzeit |
-| Gemeinsames Spiel-Framework | libGDX 1.14.x |
-| Desktop | libGDX LWJGL3-Backend |
-| Android | libGDX Android-Backend |
-| Browser | libGDX HTML5/GWT-Backend |
-| Grafik | libGDX 2D SpriteBatch; WebGL im Browser, OpenGL/GLES auf nativen Plattformen |
-| Build | Gradle Wrapper, Android- und HTML5-Tasks |
-| Tests | JUnit 5 für den headless Kern; plattformspezifische Integrationstests |
-| Quelle der Simulation | gemeinsames Java-Core-Modul ohne libGDX-Abhängigkeit |
+| Engine | Defold |
+| Simulation | engine-unabhängiger C++-Kern |
+| Defold-Skripte | Lua für Präsentation, Eingabe, UI, Lifecycle und Adapter |
+| Native Anbindung | kleine Native Extension / ABI zum Simulationskern |
+| Android | Defold Android-Build + C++-Extension |
+| Browser | Defold HTML5 + WebAssembly-Extension |
+| Desktop | Defold Desktop für Entwicklung und Zusatzveröffentlichung |
+| Rendering | Defold-Renderer; Simulation liefert renderbare Snapshots |
+| Build | Defold-Projekt/Bob; lokale oder private native Build-Infrastruktur, falls Source-Privacy wichtig ist |
+| Tests | C++-Headless-Tests, Golden Vectors, Replay-Tests, Plattform-Integrationstests |
 
-## Java-Kompatibilitätsgrenze
+## C++-Core-Grenze
 
-JDK 21 ist die Entwicklungs- und Desktop-Laufzeit, aber nicht die garantierte Sprach- oder API-Obergrenze aller Ziele. Der HTML5-Backend transpiliert Java mit GWT und unterstützt nur einen Teil der Java-Plattform. Gemeinsamer Simulationscode bleibt deshalb innerhalb des von der eingesetzten GWT-Version unterstützten Java-Sprach- und API-Subsets. Keine Java-21-exklusiven Sprachmerkmale oder nicht unterstützten JDK-APIs im gemeinsamen Kern.
+C++ ist nicht an Defolds internes SDK gekoppelt. Die Simulation soll als eigenständige Bibliothek gebaut werden und nur über einen kleinen, stabilen Schnittstellenvertrag in die Engine eingebunden sein.
 
-Die genaue GWT-/libGDX-Version und die tatsächlich unterstützte Sprachstufe werden im ersten Build-Prototyp festgeschrieben. Ein erfolgreicher Desktop-Build allein beweist keine Browser-Kompatibilität.
+Der Core besitzt:
+- Weltzustand, Tick und Simulationsphasen
+- Commands, Events und Regeln
+- deterministische RNG-Ströme und kanonischen Hash
+- Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt und Scheduler
+- Snapshot- und Replay-Verträge
 
-## Modulgrenzen
+Die Engine-Anbindung stellt keine zweite Simulation her. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Zustand nicht verändern.
 
-- `core`: Simulation, Commands, Events, deterministische Regeln, Snapshot-Modell und plattformneutrale Spielzustände. Keine Fenster-, Dateisystem-, Netzwerk- oder Grafik-API.
-- `assets`: gemeinsame Zeichnungen, Paletten, Karten- und UI-Ressourcen.
-- `lwjgl3`: Desktop-Launcher und Desktop-Adapter.
-- `android`: Android-Launcher, Lebenszyklus- und Speicheradapter.
-- `html`: Browser-Launcher, Browser-Lebenszyklus und IndexedDB-Adapter.
-- `tests`: headless Regel-, Replay-, Migrations- und Lasttests.
+**Keine zwingende Thread-Abhängigkeit.** Parallelisierung ist später eine Optimierung, keine Voraussetzung für Korrektheit. Ein deterministischer, single-threaded Kern muss zuerst auf beiden Zielplattformen laufen.
 
-Die genaue Modulstruktur darf dem libGDX-Projektgenerator folgen, solange die Core-Grenze erhalten bleibt.
+## Native-Extension-Risiko
 
-## Simulation und Darstellung
+Defold unterstützt native Erweiterungen für Android und Web, darunter WebAssembly-Targets. Die C++-API der Engine (dmSDK) ist jedoch nicht als vollständige, stabile C++-Spiel-API vorauszusetzen. Der Core bleibt daher Defold-unabhängig; die Extension enthält nur die Engine-Brücke und den ABI-Aufruf.
 
-Die Simulation läuft headless in Tests und unabhängig vom Renderziel. Der Renderer liest ausschließlich einen unveränderlichen Snapshot nach COMMIT. Er ruft keine Systemphase auf und verändert keinen Simulationszustand.
+Die Cloud-Build-Infrastruktur von Defold kann native Extension-Quellcode erhalten. Für private oder vertrauliche Entwicklung wird ein lokaler/private Builder bevorzugt. Die POC-Abnahme muss den tatsächlichen Buildweg dokumentieren.
 
-Der Simulationstakt ist fest und unabhängig von Bildrate, Display-Refresh, Tab-Sichtbarkeit und Geräte-Lebenszyklus. Ein langsamer Frame darf keine Spielzeit überspringen. Bei Hintergrundwechsel oder pausiertem Browser-Tab wird die Simulation angehalten oder kontrolliert nachgeführt; sie darf nicht mit einem riesigen Delta nachholen.
+## Plattform- und Determinismusvertrag
 
-Eingabe wird zu Commands mit Tick-Stempel des zuletzt abgeschlossenen Ticks plus eins, also wirksam im nächsten INTAKE. Touch, Maus und Tastatur erzeugen dieselben fachlichen Commands. Kamera und UI sind kein Simulationsinput.
+Simulationstakt, RNG und Hash dürfen nicht von Framerate, Display-Refresh, Tab-Sichtbarkeit, Kamera, GPU oder Wanduhr abhängen. Gleicher Seed + gleiche Command-Folge muss denselben kanonischen Zustand ergeben.
 
-## Plattformadapter
+- Touch, Maus und Tastatur erzeugen identische fachliche Commands.
+- C++-Entscheidungen nutzen definierte Integer-/Fixed-Point-Regeln, keine plattformabhängigen Floating-Point-Abzweigungen.
+- Hash und RNG werden anhand Golden Vectors auf Android und Browser verglichen.
+- Kein plattformabhängiger zufälliger Zustand.
+- Hintergrundwechsel pausiert standardmäßig kontrolliert. Kein unbounded Nachholen verpasster Ticks.
 
-Alle plattformspezifischen Fähigkeiten liegen hinter kleinen Interfaces: SaveStore, Clock, Lifecycle, Haptics und optional CloudTransport. Core kennt weder Android-Klassen noch GWT-/Browser-Klassen.
+## Speicher- und Plattformadapter
 
-Die HTML5-Variante ist ein echter Browser-Build aus JavaScript/WebGL, keine Java-Applet-Laufzeit. Der Browser-Build muss auf einem Webserver ausgeliefert werden; lokale Datei-URLs sind kein unterstützter Startweg.
+Plattformabhängige APIs bleiben außerhalb des C++-Simulationskerns. Adapter werden für SaveStore, Lifecycle, Input und optional CloudTransport benötigt. Android-Dateispeicher und Browser-IndexedDB sind die Zieladapter; ihre tatsächliche Implementierung und atomare Schreibgarantie müssen im POC verifiziert werden.
 
-## Browser-Grenzen
+## Abnahme vor Stack-Festlegung
 
-GWT ist kein vollständiges JVM-Abbild. Reflexion, Threads, Teile der JDK-APIs und einzelne Grafik-/Audiofunktionen sind eingeschränkt. Gemeinsamer Code verwendet keine Threads als Voraussetzung für Korrektheit. Plattformübergreifende Zahlen- und Hash-Ergebnisse werden mit Golden-Vector-Tests geprüft. SHA-256 und RNG dürfen nicht von einer nur auf einer Plattform verfügbaren API abhängen.
+1. Minimaler Defold-Build auf Android und HTML5.
+2. Dieselbe C++-Simulationsquelle wird für beide Ziele gebaut und über die Extension aufgerufen.
+3. Der Web-Build funktioniert ohne Threads als Voraussetzung.
+4. Ein Seed und Command-Log liefern denselben Hash auf Android und Browser.
+5. Lokal speichern, exportieren/importieren, laden und fortsetzen funktionieren offline.
+6. Touch und Browser-Maus steuern dieselbe Testszene.
+7. Debug-Snapshot und visuelle Belege stammen aus dem echten Engine-Build.
+8. Build, Größen, Laufzeit, Speicher und Fehlergrenzen sind protokolliert.
 
-Browser-Performance, Speicherverbrauch und 100.000-Einwohner-Profile sind Messziele, keine zugesicherten Eigenschaften. HTML5 wird mit realen Browsern und Mobilgeräten profiliert.
-
-## Zeit und Pause
-
-Geschwindigkeit 0 ist Pause. Sie hält den Tick an. Auf Android wird beim Wechsel in den Hintergrund standardmäßig pausiert. Im Browser wird bei verborgenem Tab standardmäßig pausiert. Ein späteres Offline-Fortschreiten darf nur als explizite Spielregel eingeführt werden, nicht als Folge der Wanduhr.
-
-## Abnahme
-
-Ein Plattformziel gilt erst als vorhanden, wenn:
-1. der gleiche Seed und dieselbe Command-Folge auf Desktop, Android und Browser denselben kanonischen Simulationshash ergeben;
-2. Speichern und Laden auf jeder Plattform denselben Zustand wiederherstellen;
-3. Eingabe und Pause auf Touch und Maus funktionieren;
-4. ein echter Release-Build auf dem Zielgerät bzw. in einem echten Browser gestartet wurde;
-5. die Skalierungsprofile separat gemessen und dokumentiert sind.
+Erst nach diesen Nachweisen wird D-34 geschlossen. Ein Editor-Start oder Desktop-Build allein ist kein Plattformbeweis.
