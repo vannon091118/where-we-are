@@ -4,64 +4,26 @@
     {
       "id": "house",
       "display": "Wohnraum",
-      "span": [
-        3,
-        3
-      ],
-      "placementCost": {
-        "branch": 4,
-        "stone": 3
-      },
       "numericId": 0
     },
     {
       "id": "field",
       "display": "Acker",
-      "span": [
-        4,
-        4
-      ],
-      "placementCost": {
-        "branch": 2
-      },
       "numericId": 1
     },
     {
       "id": "workshop",
       "display": "Werkstatt",
-      "span": [
-        4,
-        3
-      ],
-      "placementCost": {
-        "branch": 5,
-        "stone": 4
-      },
       "numericId": 2
     },
     {
       "id": "storage",
       "display": "Lager",
-      "span": [
-        3,
-        3
-      ],
-      "placementCost": {
-        "branch": 3,
-        "stone": 2
-      },
       "numericId": 3
     },
     {
       "id": "road",
       "display": "Weg",
-      "span": [
-        1,
-        1
-      ],
-      "placementCost": {
-        "branch": 1
-      },
       "numericId": 4
     }
   ]

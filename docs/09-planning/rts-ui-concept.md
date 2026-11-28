@@ -6,7 +6,7 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
 
 ## 1. Befund: was wirklich da ist
 
-- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 213
+- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 221
   Kernprüfungen, `simcore_cli` als Host. Bürger, Bedürfnisse, Arbeit an Stätten,
   Rezepte, Räume, Lager, Regionen, Geschosse — alles im Kern, nicht in der UI.
 - **Defold:** `game.project`, `main/main.collection`, `main/main.script` und die
@@ -53,6 +53,16 @@ im Telefonformat.
 - Ein leerer Wert wird als leer benannt („Rezept: keins", „Arbeitsplatz: ohne
   Arbeit"), nicht als `0` ausgegeben.
 - Abgelehnte Commands zeigen ihren Status; die Meldung ist Daten, kein Techniktext.
+- **Bauen liest den Kern, nicht eine zweite Regel.** `simcore_get_room_type` nennt
+  Maße und Preis je Typ, `simcore_plan_room` prüft eine Stelle als Trockenlauf
+  derselben Funktion, die `simcore_build_room` benutzt (`room_rule()` in
+  `simcore/src/world_rooms.c`). Die Seite fragt `POST /api/plan` beim Wählen und
+  nach jedem Bau; das Zeichenraster (`.` baubar, `o` belegt/außerhalb, `m`
+  Material fehlt, `s` kein Lager) malt die Punkte und liefert den Ablehnungsgrund.
+- **Gelände prüft die Seite allein, weil der Kern es nicht kennt.** Wasser, Fels
+  und Wald entstehen als Darstellung aus dem Seed (`preview/lib/world-look.js`);
+  `terrainProblem` in `preview/lib/rooms.js` sagt das im Kommentar. Sobald das
+  Gelände im Kern liegt, fällt diese Sonderprüfung weg.
 
 ## 4. Batch-Plan
 
@@ -60,7 +70,7 @@ im Telefonformat.
 | --- | --- | --- |
 | 0 | Grundfläche: Statusleiste, Welt, Werkzeugleiste, Bühne ohne Streckung | erledigt (Zyklus 21) |
 | 1 | Welt und Interaktion: Auswahl, Kontextinspektor, Lage/Ereignisse, Bauliste als Klappe | erledigt (Zyklus 22) |
-| 2 | Bauen: Platzierungsvorschau, Rasterregeln, Rauminspektor mit Belegung | offen |
+| 2 | Bauen: Platzierungsvorschau, Rasterregeln, Rauminspektor mit Belegung | erledigt (Zyklus 23) |
 | 3 | Bevölkerung und Arbeit: Zuweisung je Person, Ursachen bei ausbleibender Produktion | offen |
 | 4 | Wirtschaft: Lagerkapazität, Transporte, Engpässe als Kette | offen |
 | 5 | Fenster und Tastatur: andockbare Panels, Mehrfachauswahl, Kürzel | offen |
@@ -73,9 +83,18 @@ im Telefonformat.
   aber noch keine GUI-Szenen. Ohne Editor/`bob.jar` ist hier kein Build und
   damit kein nativer Screenshot möglich. Der Batch-Plan führt das als eigenen
   Batch, nicht als erledigt.
-- **Fehlende SimCore-Abfragen für Batch 2/3:** Arbeiter je Raum, Belegung und
-  laufende Produktion je Werkstatt stehen nicht im Snapshot. Sie brauchen neue
-  Read-Views im Kern, bevor die UI sie zeigen darf.
+- **Bauen ist da, Belegung je Raum noch nicht:** Seit Zyklus 23 liefern
+  `simcore_get_room_type` und `simcore_plan_room` Maße, Preis und Zellbelegung.
+  Was weiter fehlt, sind Arbeiter je Raum und laufende Produktion je Werkstatt —
+  eigene Read-Views, bevor der Rauminspektor sie zeigt (Batch 3).
+- **Gelände steht nur in der Darstellung.** Wasser, Fels und Wald sind aus dem
+  Seed gezeichnet, nicht Teil des Kernzustands. Deshalb prüft die Seite diese
+  Zellen selbst, während Belegung, Grenze und Material aus dem Kern kommen. Ein
+  eigener Batch muss das Gelände in den Kern holen; bis dahin ist die Trennung
+  hier benannt und nicht versteckt.
+- **Desktop-Breite ist offen.** Der Cloud-Browser dieser Umgebung misst rund 408
+  CSS-Pixel; ein Bild in Desktop-Breite entsteht hier nicht. Geprüft sind
+  Telefonbreite und Verhalten, nicht die breite Spalte.
 - **Kein Fenstermanager.** Die rechte Spalte ist bewusst eine Spalte, kein
   frei schwebendes Fenstersystem: erst wenn Batch 5 kommt, wird daraus ein Dock.
 - **Keine Zeitstufen im Kern.** `Schritt`, `Tag`, `Rasch`, `Eilig` ändern nur den

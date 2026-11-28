@@ -18,8 +18,9 @@ hat eine feste Spanne in Feldern, keine freie Größe.
 | Lager | `storage` (3) | 3 × 3 | 3 | 2 |
 | Weg | `road` (4) | 1 × 1 | 1 | – |
 
-Die Zahlen stehen in `content/rooms.json` und im Kern (`simcore/src/world_rooms.c`).
-Der Kern setzt sie durch; die Anzeige liest dieselben Werte über `/api/meta`.
+Die Zahlen stehen im Kern (`simcore/src/world_rooms.c`); `content/rooms.json`
+trägt nur Kennung und Anzeigename. Der Kern setzt sie durch, die Anzeige liest sie
+über `/api/meta` aus `simcore_get_room_type` — nicht aus einer eigenen Tabelle.
 Startbestand im Lager: 60 Zweige und 80 Bruchstein (`content/site-instances.json`),
 genug für einen ersten Komplex aus Haus, Werkstatt, Lager, Acker und Wegen.
 
@@ -60,6 +61,33 @@ nach einem Save/Load.
 Die Seite prüft vor dem Klick zusätzlich das Gelände (Wasser, Fels, Wald) — das
 kennt nur die Darstellung, nicht der Kern. Diese Vorprüfung erspart einen
 abgelehnten Befehl, sie ersetzt ihn nicht.
+
+## Trockenlauf statt geratener Regel
+
+`simcore_plan_room(world, type, col, row, &view)` prüft eine Stelle, ohne den
+Zustand anzufassen: dieselbe Funktion `room_rule()` entscheidet im Bau und im
+Trockenlauf. `simcore_get_room_type(type, &view)` liefert Maße und Preis eines
+Typs. Beide sind Read-Views ohne Seiteneffekt; ein Test vergleicht den Hash vor
+und nach dem Trockenlauf.
+
+Der Host gibt das Ergebnis als Zeichenraster aus:
+
+```
+rooms                     Maße und Preise je Typ
+plan <Typ> <Spalte> <Zeile>   ein Feld
+plans <Typ>               das ganze Raster, eine Zeile je Reihe
+```
+
+| Zeichen | Bedeutung |
+|---|---|
+| `.` | baubar |
+| `o` | belegt oder außerhalb der Region |
+| `m` | im Lager fehlt Material |
+| `s` | kein Lager vorhanden |
+| `?` | anderer Grund |
+
+Die Seite holt dasselbe Raster über `POST /api/plan` (`{seed, commands, type}`)
+und malt daraus die Punkte auf baubaren Feldern und den Ablehnungsgrund am Zeiger.
 
 ## Persistenz
 

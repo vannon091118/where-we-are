@@ -220,26 +220,71 @@ export function cellsOf(type, col, row, span) {
   return cells;
 }
 
-/* Vorprüfung für die Anzeige. Der Kern entscheidet endgültig: er kennt das
-   Gelände nicht, wohl aber Belegung, Grenzen und Vorrat. */
-export function placementProblem(world, rooms, type, col, row, span) {
+/* Gelände: Wasser, Fels und Wald entstehen als Darstellung aus dem Seed und
+   stehen (noch) nicht im Kern. Belegung, Grenzen, Kosten und Material kommen
+   aus `simcore_plan_room`; hier steht nur, was der Kern nicht kennt. */
+export function terrainProblem(world, col, row, span) {
   if (!world) return "Noch keine Welt.";
-  for (const [x, y] of cellsOf(type, col, row, span)) {
+  for (const [x, y] of cellsOf(0, col, row, span)) {
     if (x < 0 || y < 0 || x >= world.cols || y >= world.rows) return "Außerhalb der Region.";
     if (world.blocked[y][x]) return "Dort ist Wasser, Fels oder Wald.";
-    if (roomAt(rooms, x, y)) return "Dieses Feld ist schon belegt.";
   }
   return null;
+}
+
+/* Antwort des Kerns je Feld: '.' baubar, 'o' belegt oder außerhalb, 'm' Material
+   fehlt, 's' kein Lager. Die Zeichen kommen aus `emit_plans`. */
+export function planCell(build, col, row) {
+  const map = build && build.plan;
+  if (!map || !map.cells) return null;
+  if (col < 0 || row < 0 || col >= map.cols || row >= map.rows) return "o";
+  return map.cells[row * map.cols + col];
+}
+
+const PLAN_REASON = {
+  o: "Belegt oder außerhalb der Region — sagt der Kern.",
+  m: "Im Lager fehlt Material für diesen Raum — sagt der Kern.",
+  s: "Ohne Lager lässt sich nicht bauen — sagt der Kern.",
+  "?": "Der Kern lehnt diese Stelle ab.",
+};
+
+/* Ein Urteil für Maus, Finger und Tastatur. Gelände zuerst, dann der Kern. */
+export function placementProblem(build, world, col, row) {
+  const terrain = terrainProblem(world, col, row, build.span || [1, 1]);
+  if (terrain) return terrain;
+  const cell = planCell(build, col, row);
+  if (cell === null) return "Der Kern hat noch keinen Bauplan geschickt.";
+  return cell === "." ? null : PLAN_REASON[cell] || PLAN_REASON["?"];
 }
 
 export function drawBuildOverlay(ctx, cam) {
   const build = game.build;
   if (!build || !build.type || game.mode === "map") return;
-  const rooms = (game.state && game.state.rooms) || [];
   const span = build.span;
   const hover = build.hover;
+  /* Baubare Felder aus dem Kernplan: leise Marken, damit die Welt lesbar bleibt. */
+  const map = build.plan;
+  if (map && map.cells) {
+    const x0 = Math.max(0, Math.floor(cam.x / TILE) - 1);
+    const y0 = Math.max(0, Math.floor(cam.y / TILE) - 1);
+    const x1 = Math.min(map.cols, Math.ceil((cam.x + VIEW.w) / TILE) + 1);
+    const y1 = Math.min(map.rows, Math.ceil((cam.y + VIEW.h) / TILE) + 1);
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = "#ffeec2";
+    /* Punkt je baubarem Feld: ruhig, aber vom Gelände unterscheidbar. */
+    for (let row = y0; row < y1; row++) {
+      for (let col = x0; col < x1; col++) {
+        if (map.cells[row * map.cols + col] !== ".") continue;
+        const px = col * TILE - cam.x + TILE / 2;
+        const py = row * TILE - cam.y + TILE / 2;
+        ctx.fillRect(px - 4, py - 4, 8, 8);
+      }
+    }
+    ctx.restore();
+  }
   if (!hover) return;
-  const problem = placementProblem(game.world, rooms, build.type, hover.col, hover.row, span);
+  const problem = placementProblem(build, game.world, hover.col, hover.row);
   const x0 = hover.col * TILE - cam.x;
   const y0 = hover.row * TILE - cam.y;
   const w = span[0] * TILE;

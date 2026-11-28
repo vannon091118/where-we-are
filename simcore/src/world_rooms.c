@@ -4,7 +4,7 @@
 
 /* Räume der Siedlung: Rechtecke auf dem Bauraster einer Region.
    Die Maße und Kosten stehen hier, weil der Kern sie durchsetzt; die Anzeige
-   liest dieselben Zahlen aus content/rooms.json. */
+   liest sie über die Read-Views, nicht aus einer eigenen Tabelle. */
 
 static const int32_t ROOM_SPAN[SIMCORE_ROOM_TYPE_COUNT][2] = {
     { 3, 3 }, /* Haus */
@@ -19,6 +19,15 @@ static const int32_t ROOM_COST_STONE[SIMCORE_ROOM_TYPE_COUNT] = { 3, 0, 4, 2, 0 
 
 /* Vorratssite, aus der gebaut wird: das erste Lager der Siedlung. */
 static simcore_site_t *build_store(simcore_world_t *world) {
+    for (uint32_t i = 0; i < world->site_count; ++i) {
+        if (world->sites[i].type_id == SIMCORE_SITE_STORE_TENT) {
+            return &world->sites[i];
+        }
+    }
+    return NULL;
+}
+
+static const simcore_site_t *build_store_readonly(const simcore_world_t *world) {
     for (uint32_t i = 0; i < world->site_count; ++i) {
         if (world->sites[i].type_id == SIMCORE_SITE_STORE_TENT) {
             return &world->sites[i];
@@ -64,6 +73,67 @@ void world_rebuild_occupancy(simcore_world_t *world) {
     }
 }
 
+simcore_result_t simcore_get_room_type(int32_t type, simcore_room_type_view_t *out_view) {
+    if (!out_view || type < 0 || type >= SIMCORE_ROOM_TYPE_COUNT) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    out_view->type = type;
+    out_view->width = ROOM_SPAN[type][0];
+    out_view->height = ROOM_SPAN[type][1];
+    out_view->cost_branch = ROOM_COST_BRANCH[type];
+    out_view->cost_stone = ROOM_COST_STONE[type];
+    return SIMCORE_OK;
+}
+
+/* Die eine Bauprüfung: Grenzen, Belegung, Lager und Material. Bauen und
+   Trockenlauf rufen sie beide auf, damit sie nie auseinanderlaufen. */
+static simcore_result_t room_rule(const simcore_world_t *world, int32_t type,
+                                  int32_t col, int32_t row,
+                                  int32_t *out_w, int32_t *out_h,
+                                  int32_t *out_branch, int32_t *out_stone) {
+    if (type < 0 || type >= SIMCORE_ROOM_TYPE_COUNT) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    int32_t w = ROOM_SPAN[type][0];
+    int32_t h = ROOM_SPAN[type][1];
+    if (col < 0 || row < 0
+        || col + w > SIMCORE_REGION_FIELD_COLS
+        || row + h > SIMCORE_REGION_FIELD_ROWS) {
+        return SIMCORE_ERR_ROOM_BLOCKED;
+    }
+    if (!room_free(world, col, row, w, h)) {
+        return SIMCORE_ERR_ROOM_BLOCKED;
+    }
+    const simcore_site_t *store = build_store_readonly(world);
+    if (!store) {
+        return SIMCORE_ERR_SITE_NOT_FOUND;
+    }
+    int32_t branch = ROOM_COST_BRANCH[type];
+    int32_t stone = ROOM_COST_STONE[type];
+    if (store->lots[SIMCORE_RES_BRANCH] < branch
+        || store->lots[SIMCORE_RES_STONE] < stone) {
+        return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
+    }
+    if (out_w) *out_w = w;
+    if (out_h) *out_h = h;
+    if (out_branch) *out_branch = branch;
+    if (out_stone) *out_stone = stone;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_plan_room(const simcore_world_t *world, int32_t type,
+                                   int32_t col, int32_t row,
+                                   int32_t *out_branch, int32_t *out_stone) {
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    if (world->room_count >= SIMCORE_MAX_ROOMS) {
+        return SIMCORE_ERR_ROOM_LIMIT;
+    }
+    return room_rule(world, type, col, row, NULL, NULL, out_branch, out_stone);
+}
+
 simcore_result_t simcore_build_room(simcore_world_t *world, uint32_t room_id,
                                     int32_t type, int32_t col, int32_t row) {
     if (!world) {
@@ -85,26 +155,17 @@ simcore_result_t simcore_build_room(simcore_world_t *world, uint32_t room_id,
         }
     }
 
-    int32_t w = ROOM_SPAN[type][0];
-    int32_t h = ROOM_SPAN[type][1];
-    if (col < 0 || row < 0
-        || col + w > SIMCORE_REGION_FIELD_COLS
-        || row + h > SIMCORE_REGION_FIELD_ROWS) {
-        return SIMCORE_ERR_ROOM_BLOCKED;
+    int32_t w = 0;
+    int32_t h = 0;
+    int32_t branch = 0;
+    int32_t stone = 0;
+    simcore_result_t rule = room_rule(world, type, col, row, &w, &h, &branch, &stone);
+    if (rule != SIMCORE_OK) {
+        return rule;
     }
-    if (!room_free(world, col, row, w, h)) {
-        return SIMCORE_ERR_ROOM_BLOCKED;
-    }
-
     simcore_site_t *store = build_store(world);
     if (!store) {
         return SIMCORE_ERR_SITE_NOT_FOUND;
-    }
-    int32_t branch = ROOM_COST_BRANCH[type];
-    int32_t stone = ROOM_COST_STONE[type];
-    if (store->lots[SIMCORE_RES_BRANCH] < branch
-        || store->lots[SIMCORE_RES_STONE] < stone) {
-        return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
     }
     /* Beide Prüfungen vor der ersten Änderung: ein Fehlschlag ist atomar. */
     store->lots[SIMCORE_RES_BRANCH] -= branch;

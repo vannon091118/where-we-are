@@ -134,7 +134,45 @@ void run_build_tests(void) {
         bare && build_status(bare, 1, SIMCORE_ROOM_HOUSE, 12, 12) == SIMCORE_ERR_SITE_NOT_FOUND
         && simcore_get_room_count(bare, &count) == SIMCORE_OK && count == 0);
 
+    /* Trockenlauf: dieselbe Regel, ohne den Zustand anzufassen. */
+    simcore_world_t *planner = new_world(20261128);
+    int32_t branch = 0;
+    int32_t stone = 0;
+    simcore_room_type_view_t type_view = {0};
+    CHECK("a planning settlement is founded",
+        planner && add_site(planner, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_lot(planner, 1, SIMCORE_RES_BRANCH, 9) && add_lot(planner, 1, SIMCORE_RES_STONE, 9));
+    CHECK("room types carry their own size and price",
+        simcore_get_room_type(SIMCORE_ROOM_WORKSHOP, &type_view) == SIMCORE_OK
+        && type_view.width == 4 && type_view.height == 3
+        && type_view.cost_branch == 5 && type_view.cost_stone == 4
+        && simcore_get_room_type(SIMCORE_ROOM_TYPE_COUNT, &type_view) == SIMCORE_ERR_INVALID_ARG);
+    CHECK("a dry run names the price of a valid cell",
+        simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 20, 20, &branch, &stone) == SIMCORE_OK
+        && branch == 4 && stone == 3);
+    CHECK("a dry run changes neither rooms nor material",
+        build_status(planner, 1, SIMCORE_ROOM_HOUSE, 20, 20) == SIMCORE_OK
+        && lot(planner, 1, SIMCORE_RES_BRANCH) == 5
+        && lot(planner, 1, SIMCORE_RES_STONE) == 6);
+    CHECK("the dry run sees the room that was just built",
+        simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 21, 21, NULL, NULL)
+        == SIMCORE_ERR_ROOM_BLOCKED
+        && simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 40, 40, NULL, NULL) == SIMCORE_OK);
+    CHECK("a dry run past the border or with an unknown type is refused",
+        simcore_plan_room(planner, SIMCORE_ROOM_WORKSHOP, 94, 10, NULL, NULL)
+        == SIMCORE_ERR_ROOM_BLOCKED
+        && simcore_plan_room(planner, 99, 40, 40, NULL, NULL) == SIMCORE_ERR_INVALID_ARG);
+    /* Nach dem zweiten Haus ist das Holz weg: der Trockenlauf sagt es vorher. */
+    CHECK("a dry run after spending names the missing material",
+        build_status(planner, 2, SIMCORE_ROOM_HOUSE, 40, 40) == SIMCORE_OK
+        && simcore_plan_room(planner, SIMCORE_ROOM_WORKSHOP, 50, 50, NULL, NULL)
+        == SIMCORE_ERR_INSUFFICIENT_RESOURCE);
+    CHECK("without a store the dry run says so",
+        bare && simcore_plan_room(bare, SIMCORE_ROOM_HOUSE, 12, 12, NULL, NULL)
+        == SIMCORE_ERR_SITE_NOT_FOUND);
+
     simcore_destroy(world);
     simcore_destroy(poor);
     simcore_destroy(bare);
+    simcore_destroy(planner);
 }

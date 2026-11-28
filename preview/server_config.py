@@ -19,8 +19,8 @@ def load_json(rel: str) -> dict:
 SITES = load_json("content/site-instances.json")["instances"]
 RESOURCES = load_json("content/resources.json")["items"]
 SITE_RULES = load_json("content/sites.json")["siteRules"]
-ROOM_RULES = load_json("content/rooms.json")["roomRules"]
-ROOM_NAMES = {rule["numericId"]: rule["id"] for rule in ROOM_RULES}
+ROOM_DEFS = load_json("content/rooms.json")["roomRules"]
+ROOM_NAMES = {rule["numericId"]: rule["id"] for rule in ROOM_DEFS}
 KERNEL = load_json("content/kernel.json")
 START = load_json("content/start-state.json")
 
