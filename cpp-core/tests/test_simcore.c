@@ -193,14 +193,19 @@ int main(void) {
     free(save);
 
     uint8_t digest[32];
-    simcore_sha256((const uint8_t *)"", 0, digest);
+    CHECK("SHA-256 valid empty input", simcore_sha256((const uint8_t *)"", 0, digest) == SIMCORE_OK);
     static const uint8_t empty_hash[32] = {
         0xe3,0xb0,0xc4,0x42,0x98,0xfc,0x1c,0x14,0x9a,0xfb,0xf4,0xc8,0x99,0x6f,0xb9,0x24,
         0x27,0xae,0x41,0xe4,0x64,0x9b,0x93,0x4c,0xa4,0x95,0x99,0x1b,0x78,0x52,0xb8,0x55
     };
     CHECK("SHA-256 empty vector", memcmp(digest, empty_hash, sizeof(digest)) == 0);
-    simcore_sha256(NULL, 0, digest);
-    CHECK("SHA-256 null empty vector", memcmp(digest, empty_hash, sizeof(digest)) == 0);
+    CHECK("SHA-256 null empty vector",
+        simcore_sha256(NULL, 0, digest) == SIMCORE_OK
+        && memcmp(digest, empty_hash, sizeof(digest)) == 0);
+    CHECK("SHA-256 rejects NULL data with nonzero length",
+        simcore_sha256(NULL, 1, digest) == SIMCORE_ERR_INVALID_ARG);
+    CHECK("SHA-256 rejects NULL output",
+        simcore_sha256((const uint8_t *)"", 0, NULL) == SIMCORE_ERR_INVALID_ARG);
 
     CHECK("fixed point multiplication",
         simcore_fixed_to_int(simcore_fixed_mul(

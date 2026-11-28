@@ -65,7 +65,7 @@ lib.simcore_load.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8), ct
 lib.simcore_load.restype = ctypes.c_int
 
 lib.simcore_sha256.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t, ctypes.POINTER(ctypes.c_uint8)]
-lib.simcore_sha256.restype = None
+lib.simcore_sha256.restype = ctypes.c_int
 
 lib.simcore_fixed_from_int.argtypes = [ctypes.c_int64]
 lib.simcore_fixed_from_int.restype = ctypes.c_int64
@@ -361,10 +361,17 @@ def test_sha256():
     test("SHA-256: known vector for empty input")
     data = (ctypes.c_uint8 * 0)()
     hash_out = (ctypes.c_uint8 * 32)()
-    lib.simcore_sha256(data, 0, hash_out)
+    result = lib.simcore_sha256(data, 0, hash_out)
+    assert_eq(result, SIMCORE_OK, "valid SHA-256 input must succeed")
     h = bytes(hash_out)
     expected_hex = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     assert_eq(h.hex(), expected_hex, "SHA-256 of empty input must match known vector")
+    assert_eq(lib.simcore_sha256(None, 0, hash_out), SIMCORE_OK,
+              "NULL pointer with zero length must hash as empty input")
+    assert_eq(lib.simcore_sha256(None, 1, hash_out), SIMCORE_ERR_INVALID_ARG,
+              "NULL pointer with nonzero length must be rejected")
+    assert_eq(lib.simcore_sha256(data, 0, None), SIMCORE_ERR_INVALID_ARG,
+              "NULL output pointer must be rejected")
     pass_test()
 
 # --- Main ---
