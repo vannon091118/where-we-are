@@ -4,8 +4,8 @@
 
 - globaler Zufall und threadlokaler Zufall
 - Iteration über Hash-Container als Entscheidungsreihenfolge
-- parallele Streams und Fork-Join im Tick
-- Gleitkomma im kanonischen Zustand; nur int64, Festkomma
+- parallele Streams oder Fork-Join als Voraussetzung für Korrektheit im Tick
+- Gleitkomma im kanonischen Zustand; nur int64 und definierte Festkommawerte
 - Wanduhr, Framezeit und Kamerafrustum als Input
 - negative Bestände, doppelte Reservierung, Verbrauch ferner Güter
 - eine Person in einer Kohorte und zugleich als Individuum
@@ -13,13 +13,16 @@
 - Forschungspunkte, sichtbarer Technikbaum, Herstellung aus einer Erkenntnis allein
 - Geld, das eine Oberfläche erzeugt, ohne Buchung und ohne Münz-Lot
 - Schreiben außerhalb der eigenen Phase, außer der eigenen Scheibe in INTAKE
+- fachliche Simulationsregeln in Lua parallel zum C++-Owner
+- Netzwerk-/Cloudzugriff als Voraussetzung für lokalen Simulationsfortschritt
 
 ## Erlaubt
 
-- `StrictMath` nur in der Darstellung, nie im Hash
+- Gleitkomma und GPU-Interpolation in der Darstellung, nie im kanonischen Zustand oder Hash
 - Debug-Overlay mit Pools und Kohortenzählern, vom Spieler nicht als normale Oberfläche
 - mehr Individuen speichern, solange die Kappe in `content/kernel.json` hält
+- spätere parallele Berechnung nur, wenn Outputs unabhängig, deterministisch sortiert und durch Replay-/Golden-Vector-Tests belegt sind
 
-## Java, sobald Code existiert
+## Plattformvertrag
 
-Zielplattform aus D-01. Der kanonische Zustand benutzt keine JVM-spezifische Mathe-Bibliothek, damit das Verbot von Gleitkomma nicht von der JVM abhängt.
+D-34 schlägt Defold für Android und Browser sowie einen engine-unabhängigen C++-Simulationskern vor. Lua ist Engine-/Input-/UI-/Render-Glue. Der Vorschlag ist nicht bestätigt, bevor Gate 0 auf beiden Plattformen bestanden ist. `wasm-web` ist der nicht-threaded Basispfad; der Thread-Build darf nur eine optionale Optimierung sein.

@@ -1,0 +1,108 @@
+"""Fachliche Inhalts- und Entscheidungsprüfungen für den Preflight."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+BANNED = ("ENTSCIEDEN", "DORMANT", "Math.random", "OPEN-", "Neues Spiel", "10 Phasen", "zehn Phasen")
+ALLOWED_DECISION_STATUSES = {
+    "VORGESCHLAGEN", "IN_PRUEFUNG", "ENTSCHIEDEN", "PRAEZISIERT", "ABGELEHNT", "ERSETZT"
+}
+
+
+def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents: dict[str, str], blocking: list[str]) -> None:
+    required = [
+        "content/kernel.json", "content/recipes.json", "content/resources.json",
+        "content/discoveries.json", "content/start-state.json",
+        "assets/drawings/examples/human-worker-idle.json", "assets/palettes/base-palette.json",
+    ]
+    missing = [rel for rel in required if rel not in contents]
+    if missing:
+        blocking.extend(f"Pflichtdatei fehlt: {rel}" for rel in missing)
+        return
+
+    try:
+        kernel = json.loads(contents["content/kernel.json"])
+        sentence = kernel["phaseOrderSentence"]
+        hits = []
+        for rel, _ in files:
+            if rel.endswith(".md") and rel in contents:
+                count = contents[rel].count(sentence)
+                if count:
+                    hits.append((rel, count))
+        if hits != [("docs/04-architecture/simulation-kernel.md", 1)]:
+            blocking.append(f"Phasenreihenfolge nicht genau einmal im Kern: {hits}")
+
+        recipes = json.loads(contents["content/recipes.json"])
+        resources = {item["id"] for item in json.loads(contents["content/resources.json"])["items"]}
+        discoveries = json.loads(contents["content/discoveries.json"])
+        start = json.loads(contents["content/start-state.json"])
+        recipe_ids = {item["id"] for item in recipes["items"]}
+        discovery_ids = {item["id"] for item in discoveries["items"]}
+
+        for item in recipes["items"]:
+            for slot in item["inputs"] + item["outputs"]:
+                if slot["id"] not in resources:
+                    blocking.append(f"Rezept {item['id']} nennt unbekannte Ressource {slot['id']}")
+            if item["tool"] and item["tool"] not in resources:
+                blocking.append(f"Werkzeug fehlt: {item['tool']}")
+            if item["discovery"] and item["discovery"] not in discovery_ids:
+                blocking.append(f"Erkenntnis fehlt: {item['discovery']}")
+        for recipe_id in start["knownRecipeIds"]:
+            if recipe_id not in recipe_ids:
+                blocking.append(f"Startrezept unbekannt: {recipe_id}")
+        for item in discoveries["items"]:
+            if item["recipe"] not in recipe_ids:
+                blocking.append(f"Entdeckungsrezept fehlt: {item['id']} -> {item['recipe']}")
+            for requirement in item["requires"]:
+                if requirement not in discovery_ids:
+                    blocking.append(f"Voraussetzung fehlt: {requirement}")
+
+        drawing = json.loads(contents["assets/drawings/examples/human-worker-idle.json"])
+        palette = json.loads(contents["assets/palettes/base-palette.json"])
+        colors = set(palette["colors"]) | {palette["transparent"]}
+        for frame_index, frame in enumerate(drawing["frames"]):
+            rows = frame["pixels"]
+            if len(rows) != drawing["height"]:
+                blocking.append(f"Zeichnungshöhe in Frame {frame_index}")
+            for row_index, row in enumerate(rows):
+                if len(row) != drawing["width"]:
+                    blocking.append(f"Zeichnungsbreite in Frame {frame_index}, Zeile {row_index}")
+                if any(char not in colors for char in row):
+                    blocking.append(f"Zeichnungsfarbe in Frame {frame_index}, Zeile {row_index}")
+    except (KeyError, TypeError, json.JSONDecodeError) as exc:
+        blocking.append(f"Inhaltsvertrag nicht prüfbar: {exc}")
+
+
+def check_decision_register(contents: dict[str, str], blocking: list[str]) -> None:
+    register = contents.get("docs/09-planning/decision-register.md")
+    open_decisions = contents.get("docs/09-planning/open-decisions.md")
+    if register is None or open_decisions is None:
+        blocking.append("Entscheidungsregister oder offene Entscheidungen fehlen")
+        return
+    open_ids = set()
+    for line in open_decisions.splitlines():
+        if line.startswith("| D-"):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if cells:
+                open_ids.add(cells[0])
+    for line in register.splitlines():
+        if not line.startswith("| D-"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 2:
+            blocking.append(f"Registerzeile ungültig: {line}")
+            continue
+        decision_id, status = cells[0], cells[1]
+        if status not in ALLOWED_DECISION_STATUSES:
+            blocking.append(f"unbekannter Entscheidungsstatus {decision_id}: {status}")
+        if status in {"VORGESCHLAGEN", "IN_PRUEFUNG"} and decision_id not in open_ids:
+            blocking.append(f"offene Entscheidung fehlt in open-decisions.md: {decision_id}")
+    for decision_id in open_ids:
+        matching = [line for line in register.splitlines() if line.startswith(f"| {decision_id} |")]
+        if not matching:
+            blocking.append(f"Offene Entscheidung fehlt im Register: {decision_id}")
+        else:
+            cells = [cell.strip() for cell in matching[0].strip("|").split("|")]
+            if len(cells) >= 2 and cells[1] not in {"VORGESCHLAGEN", "IN_PRUEFUNG"}:
+                blocking.append(f"offene Entscheidung hat nicht offenen Status: {decision_id} ({cells[1]})")

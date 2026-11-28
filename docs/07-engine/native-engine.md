@@ -2,55 +2,69 @@
 
 ## Vorschlag, noch nicht abgenommen
 
-**Defold** als gemeinsames Engine-Projekt für Android, HTML5 und Desktop. Android und Browser sind gleichberechtigte Ziele; Desktop bleibt Entwicklungs- und Zusatzziel. Diese Wahl ersetzt den bisherigen Java/libGDX/GWT-Vorschlag, ist aber bis zum erfolgreichen Plattform-Prototyp noch nicht endgültig.
+**Defold** als gemeinsames Engine-Projekt für Android, HTML5 und Desktop. Android und Browser sind gleichberechtigte Ziele; Desktop bleibt Entwicklungs- und Zusatzplattform. Diese Wahl ersetzt den bisherigen Java/libGDX/GWT-Vorschlag, ist aber bis zum erfolgreichen Plattform-Prototyp noch nicht endgültig.
 
 | Bereich | Vorschlag |
 |---|---|
 | Engine | Defold |
 | Simulation | engine-unabhängiger C++-Kern |
 | Defold-Skripte | Lua für Präsentation, Eingabe, UI, Lifecycle und Adapter |
-| Native Anbindung | kleine Native Extension / ABI zum Simulationskern |
+| Native Anbindung | kleine Native Extension mit schmaler C-kompatibler API |
 | Android | Defold Android-Build + C++-Extension |
 | Browser | Defold HTML5 + WebAssembly-Extension |
 | Desktop | Defold Desktop für Entwicklung und Zusatzveröffentlichung |
 | Rendering | Defold-Renderer; Simulation liefert renderbare Snapshots |
-| Build | Defold-Projekt/Bob; lokale oder private native Build-Infrastruktur, falls Source-Privacy wichtig ist |
+| Build | Defold-Projekt/Bob; für private Native-Quellen lokaler oder selbst betriebener Builder |
 | Tests | C++-Headless-Tests, Golden Vectors, Replay-Tests, Plattform-Integrationstests |
 
-## C++-Core-Grenze
+## Grenze zwischen Simulation und Engine
 
-C++ ist nicht an Defolds internes SDK gekoppelt. Die Simulation soll als eigenständige Bibliothek gebaut werden und nur über einen kleinen, stabilen Schnittstellenvertrag in die Engine eingebunden sein.
+C++ ist nicht an Defolds Engine-SDK gekoppelt. Die Simulation wird als eigenständige Bibliothek gebaut und nur über einen kleinen Schnittstellenvertrag in die Engine eingebunden.
 
-Der Core besitzt:
-- Weltzustand, Tick und Simulationsphasen
-- Commands, Events und Regeln
-- deterministische RNG-Ströme und kanonischen Hash
-- Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt und Scheduler
-- Snapshot- und Replay-Verträge
+Der Core besitzt Weltzustand, Tick, Simulationsphasen, Commands, Events, deterministische RNG-Ströme, kanonischen Hash, Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt, Scheduler und Snapshot-/Replay-Verträge. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Simulationszustand nicht verändern.
 
-Die Engine-Anbindung stellt keine zweite Simulation her. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Zustand nicht verändern.
+Die Extension stellt eine kleine Lua-API bereit. Über die Grenze gehen einfache, versionierte Datenstrukturen und Bytebereiche oder opaque Handles. Keine STL-Container, `std::string`, Exceptions oder engine-eigenen Objekte als öffentliche ABI-Verträge. Fehler werden explizit als Status plus Fehlerdaten zurückgegeben. Dadurch bleibt der Simulationskern unabhängig testbar und austauschbar.
 
-**Keine zwingende Thread-Abhängigkeit.** Parallelisierung ist später eine Optimierung, keine Voraussetzung für Korrektheit. Ein deterministischer, single-threaded Kern muss zuerst auf beiden Zielplattformen laufen.
+## Native-Extension-Vertrag
 
-## Native-Extension-Risiko
+Defold unterstützt Native Extensions in C/C++ und dokumentiert Android- sowie WebAssembly-Zielarchitekturen. Die Extension ist die Engine-Brücke, nicht der Ort für die gesamte Simulation. Die Defold-Dokumentation empfiehlt eine einheitliche Lua-API und weist auf plattformabhängige Toolchains und mögliche ABI-Probleme bei Bibliotheken hin.
 
-Defold unterstützt native Erweiterungen für Android und Web, darunter WebAssembly-Targets. Die C++-API der Engine (dmSDK) ist jedoch nicht als vollständige, stabile C++-Spiel-API vorauszusetzen. Der Core bleibt daher Defold-unabhängig; die Extension enthält nur die Engine-Brücke und den ABI-Aufruf.
+- Eine Lua-API, eine gemeinsame Implementierung und klar definierte plattformspezifische Teile.
+- Konservative C++-Sprachmittel entsprechend der tatsächlichen Android- und Web-Toolchain.
+- Keine Exceptions über Extension-/Core-Grenzen.
+- Keine Thread-Abhängigkeit für Korrektheit. Erst einen deterministischen single-threaded Core beweisen.
+- Externe Bibliotheken nur nach Prüfung von Plattform-Support, Wartung, Größe, Abhängigkeiten und Lizenz.
 
-Die Cloud-Build-Infrastruktur von Defold kann native Extension-Quellcode erhalten. Für private oder vertrauliche Entwicklung wird ein lokaler/private Builder bevorzugt. Die POC-Abnahme muss den tatsächlichen Buildweg dokumentieren.
+## WebAssembly und Threads
+
+Defold dokumentiert zwei HTML5-Architekturen:
+
+- `wasm-web`: nicht-threaded WebAssembly. Das ist der verpflichtende Basispfad.
+- `wasm_pthread-web`: WebAssembly mit Threads. Dieser Pfad benötigt `SharedArrayBuffer` und eine cross-origin-isolierte Seite.
+
+Für den Thread-Pfad sind HTTPS (oder localhost) und kompatible Header nötig, typischerweise `Cross-Origin-Opener-Policy: same-origin` und `Cross-Origin-Embedder-Policy: require-corp`. Cross-origin geladene Ressourcen müssen die CORS-/CORP-Anforderungen erfüllen. Das kann externe Einbettungen, Widgets oder Werbeplattformen stören. Daher darf die Simulation nicht davon abhängen. Wenn beide Architekturvarianten ausgeliefert werden, kann der Loader bei geeigneter Umgebung den Thread-Build und andernfalls den nicht-threaded Build wählen. Für Phase 0 reicht `wasm-web`.
+
+## Build-Privacy
+
+Der Defold-Cloud-Builder ist kostenlos und nimmt native Extension-Quellen für die Erstellung des Engine-Builds entgegen; die Dokumentation beschreibt den Dienst als in Europa gehostet. Damit wird Quellcode an einen externen Build-Dienst übertragen. Für private oder vertrauliche Entwicklung wird ein lokaler oder selbst betriebener Builder bevorzugt. Der tatsächliche Buildweg ist Gate-0-Nachweis und kein stiller Standard.
+
+## Lizenz
+
+Die Defold License ist von Apache 2.0 abgeleitet. Die kommerzielle Nutzung eines mit Defold erstellten Spiels ist erlaubt; die Engine oder den Editor selbst als Game-Engine-Produkt zu kommerzialisieren ist nicht erlaubt. Lizenz- und Copyright-Hinweise müssen mit dem Spiel/der Verteilung mitgeführt werden. Die Lizenz muss in Credits, einem Lizenzdialog oder einer mitgelieferten Textdatei auffindbar sein. Drittanbieter-Assets und Erweiterungen behalten ihre eigenen Lizenzbedingungen.
 
 ## Plattform- und Determinismusvertrag
 
-Simulationstakt, RNG und Hash dürfen nicht von Framerate, Display-Refresh, Tab-Sichtbarkeit, Kamera, GPU oder Wanduhr abhängen. Gleicher Seed + gleiche Command-Folge muss denselben kanonischen Zustand ergeben.
+Simulationstakt, RNG und Hash dürfen nicht von Framerate, Display-Refresh, Tab-Sichtbarkeit, Kamera, GPU oder Wanduhr abhängen. Gleicher Seed plus gleiche Command-Folge muss denselben kanonischen Zustand ergeben.
 
 - Touch, Maus und Tastatur erzeugen identische fachliche Commands.
-- C++-Entscheidungen nutzen definierte Integer-/Fixed-Point-Regeln, keine plattformabhängigen Floating-Point-Abzweigungen.
-- Hash und RNG werden anhand Golden Vectors auf Android und Browser verglichen.
-- Kein plattformabhängiger zufälliger Zustand.
+- Kanonische Entscheidungen verwenden definierte Integer-/Fixed-Point-Regeln, keine plattformabhängigen Floating-Point-Abzweigungen.
+- RNG, Hash und kanonische Bytes werden anhand Golden Vectors auf Android und Browser verglichen.
+- Kein plattformabhängiger Zufallszustand.
 - Hintergrundwechsel pausiert standardmäßig kontrolliert. Kein unbounded Nachholen verpasster Ticks.
 
 ## Speicher- und Plattformadapter
 
-Plattformabhängige APIs bleiben außerhalb des C++-Simulationskerns. Adapter werden für SaveStore, Lifecycle, Input und optional CloudTransport benötigt. Android-Dateispeicher und Browser-IndexedDB sind die Zieladapter; ihre tatsächliche Implementierung und atomare Schreibgarantie müssen im POC verifiziert werden.
+Plattformabhängige APIs bleiben außerhalb des C++-Simulationskerns. Adapter werden für SaveStore, Lifecycle, Input und optional CloudTransport benötigt. Android-Dateispeicher und Browser-IndexedDB sind die Zieladapter; ihre tatsächliche Implementierung, Quota-Behandlung und atomare Schreibgarantie müssen im POC verifiziert werden.
 
 ## Abnahme vor Stack-Festlegung
 
@@ -61,6 +75,14 @@ Plattformabhängige APIs bleiben außerhalb des C++-Simulationskerns. Adapter we
 5. Lokal speichern, exportieren/importieren, laden und fortsetzen funktionieren offline.
 6. Touch und Browser-Maus steuern dieselbe Testszene.
 7. Debug-Snapshot und visuelle Belege stammen aus dem echten Engine-Build.
-8. Build, Größen, Laufzeit, Speicher und Fehlergrenzen sind protokolliert.
+8. Build, Größen, Laufzeit, Speicher, Quellcodefluss und Fehlergrenzen sind protokolliert.
 
 Erst nach diesen Nachweisen wird D-34 geschlossen. Ein Editor-Start oder Desktop-Build allein ist kein Plattformbeweis.
+
+## Offizielle Referenzen
+
+- [Defold Native Extensions](https://defold.com/manuals/extensions/)
+- [Defold SDK](https://defold.com/manuals/extensions-defold-sdk/)
+- [Defold Native Extension Best Practices](https://defold.com/manuals/extensions-best-practices/)
+- [Defold HTML5](https://defold.com/manuals/html5/)
+- [Defold License](https://defold.com/license/)

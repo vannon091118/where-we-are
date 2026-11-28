@@ -39,6 +39,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [determinism](06-data/determinism.md)
 - [native-engine](07-engine/native-engine.md)
 - [platform-architecture](07-engine/platform-architecture.md)
+- [online-services](07-engine/online-services.md)
 - [asset-pipeline](07-engine/asset-pipeline.md)
 - [agent-drawing-system](07-engine/agent-drawing-system.md)
 - [testing-strategy](08-validation/testing-strategy.md)
