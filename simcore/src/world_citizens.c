@@ -52,7 +52,7 @@ simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hun
 }
 
 /* Vorratssite, die die Mahlzeit zahlt: die erste Vorratssite in Id-Reihenfolge. */
-simcore_site_t *food_store(simcore_world_t *world) {
+simcore_site_t *settlement_store(simcore_world_t *world) {
     for (uint32_t i = 0; i < world->site_count; ++i) {
         if (world->sites[i].type_id == (uint32_t)SIMCORE_SITE_STORE_TENT) {
             return &world->sites[i];
@@ -106,7 +106,7 @@ static void deliver_work(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (resource < 0 || site->lots[resource] <= 0) {
         return;
     }
-    simcore_site_t *store = food_store(world);
+    simcore_site_t *store = settlement_store(world);
     if (!store || store == site) {
         return;
     }
@@ -183,7 +183,7 @@ simcore_result_t simcore_get_selected_citizen(const simcore_world_t *world, uint
 static void take_meal(simcore_world_t *world, simcore_citizen_t *citizen) {
     int32_t bites = 1 + citizen->hunger / 1000;
     int64_t cost = (int64_t)bites * world->citizen_ration_milli;
-    simcore_site_t *store = food_store(world);
+    simcore_site_t *store = settlement_store(world);
     int food = world->food_resource;
 
     if (store && valid_resource(food) && store->lots[food] >= cost) {

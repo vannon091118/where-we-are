@@ -41,6 +41,8 @@ Eine Person kann an einem Arbeitsplatz nach Rezept arbeiten: `craft <Person> <Re
 
 Zugewiesen wird nur, wenn die Regel erfüllt ist: unbekanntes Rezept `-19`, keine Stätte dieses Typs `-20`, Werkzeug nicht im Lager `-21`, Material fehlt `-6`. Sonst übernimmt die Person das Rezept und, wenn ihr bisheriger Platz nicht passt, die erste Stätte des Rezepttyps. Rezept `0` nimmt das Rezept weg, der Arbeitsplatz bleibt.
 
+Genau ein Lager: Mahlzeit, Arbeitsertrag und Rezept buchen in das eine Vorratszelt (`settlement_store`). Ein zweites Vorratszelt weist `create_site` mit `-23` ab, statt es still unerreichbar neben das erste zu stellen; der Stand bleibt dabei unberührt. Mehrere Lager sind Aufgabe der Transportphase, nicht dieses Kerns.
+
 Jeder abgeschlossene Arbeitszyklus läuft dann als Rezept: Werkzeug und Material kommen aus dem Lager, das Ergebnis geht ins Lager — statt der Rohstoffladung, nicht zusätzlich. Fehlt das Werkzeug später oder das Material, bucht der Zyklus nichts; es gibt keinen Rückfall auf den Rohstoff. Das Rezept ist Simulationszustand: es steht im Personenrekord, im Hash und im Save.
 
 ### Auswahl einer Person

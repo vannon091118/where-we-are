@@ -30,6 +30,7 @@ void run_population_tests(void);
 void run_work_tests(void);
 void run_select_tests(void);
 void run_recipe_tests(void);
+void run_store_tests(void);
 
 
 #define CHECK(name, expression) do { \

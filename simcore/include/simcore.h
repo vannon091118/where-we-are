@@ -45,7 +45,10 @@ typedef enum {
     /* Keine Stätte für das Rezept: falscher Ort oder gar keine passende Stätte. */
     SIMCORE_ERR_RECIPE_SITE = -20,
     SIMCORE_ERR_TOOL_MISSING = -21,
-    SIMCORE_ERR_RECIPE_LIMIT = -22
+    SIMCORE_ERR_RECIPE_LIMIT = -22,
+    /* Genau ein Lager: ein zweites Vorratszelt wird abgewiesen, statt still
+       unerreichbar neben dem ersten zu stehen. */
+    SIMCORE_ERR_STORE_EXISTS = -23
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;

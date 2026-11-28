@@ -226,6 +226,7 @@ int main(void) {
     run_work_tests();
     run_select_tests();
     run_recipe_tests();
+    run_store_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);
