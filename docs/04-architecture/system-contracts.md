@@ -2,22 +2,21 @@
 
 ## Schreiben
 
-In den Phasen TIME bis COMMIT schreibt nur der Owner dieser Phase. In INTAKE schreibt jeder Owner ausschließlich den eigenen Zustand, und nur in der Reihenfolge `intakeOwnerOrder` aus `content/kernel.json`. Input legt Spielercommands vorher auf den Stapel und schreibt keinen Weltzustand.
+In den Phasen TIME bis COMMIT schreibt nur der Owner dieser Phase. In INTAKE schreibt jeder Owner ausschließlich den eigenen Zustand, in der Reihenfolge aus content/kernel.json. Input legt Spielercommands auf den Stapel und schreibt keinen Weltzustand.
 
-Ein System, dessen Phase in diesem Tick schon vorbei ist, bekommt die Wirkung im nächsten INTAKE. Das ist genau ein Tick Latenz, nicht „irgendwann“.
+Ein System, dessen Phase vorbei ist, erhält Wirkung im nächsten INTAKE.
 
 ## Commands, Events, Queries
 
-Ein Command ist eine Bitte an den Owner. Ein Event ist eine Tatsache nach dem Schreiben. Eine Query liest einen Snapshot und ändert nichts. Namen nur aus dem Katalog.
+Ein Command ist eine Bitte an den Owner. Ein Event ist eine Tatsache nach dem Schreiben. Eine Query liest einen Snapshot und ändert nichts. Namen stammen ausschließlich aus event-command-catalog.md.
 
 ## Priorität
 
-Sortierschlüssel: Tick, Phase, Klasse, Sequenz, Command-Id. Klassen in aufsteigender Dringlichkeit von oben: PLAYER, INSTITUTION, INDIVIDUAL, BACKGROUND. Kleinere Position kommt zuerst.
+Sortierschlüssel: Tick, Phase, Klasse, Sequenz, Command-Id. Klassenreihenfolge: PLAYER, INSTITUTION, INDIVIDUAL, BACKGROUND.
 
-## Kostenklasse
+## Inhaltsverträge
 
-Jedes System deklariert pro Phase eine Kostenklasse: `CHEAP`, `NORMAL` oder `EXPENSIVE`. `CHEAP` darf über alle Kohorten laufen. `EXPENSIVE` nur über heiße Individuen. Die Klasse ist ein Scheduling-Etikett, kein Preis.
-
-## Single Writer
-
-Zwei Worker schreiben nicht denselben kanonischen Datensatz. Parallelität erzeugt Command-Puffer, die in der Owner-Phase sortiert angewendet werden.
+- Rezepte definieren Inputs, Outputs, Werkzeuge, Sites, Skills und practiceDomain.
+- Site-Kosten und Footprints sind ausschließlich in content/sites.json definiert. PlaceSite/BuildSite ohne diese Daten darf nicht erfolgreich sein.
+- Bedürfnisse und Verbrauchsraten stehen in content/needs.json.
+- Kohorten werden pro Settlement geschlüsselt. Aggregierte Produktion verwendet dieselben Rezepte und lokalen Lots wie individuelle Produktion.

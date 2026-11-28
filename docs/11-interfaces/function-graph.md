@@ -2,21 +2,18 @@
 
 ```mermaid
 flowchart LR
-  RES[Ressourcenlage] --> LOG[Logistik]
-  LOG --> PROD[Produktion]
+  WORLD[Worldgen und Sites] --> RES[Ressourcenlots]
+  NEEDS[Bedürfnisse] --> LAB[Arbeit]
+  POP[Population / Kohorten] --> LAB
+  LAB --> PROD[Produktion]
+  RES --> LOG[Logistik]
+  LOG --> PROD
   PROD --> LOG
-  PROD --> KNOW[Wissen]
+  PROD --> KNOW[Praxis / Wissen]
   KNOW --> PROD
+  SITES[Sites / Baukosten] --> PROD
   LOG --> ECO[Handel und Konten]
-  POP[Bevölkerung] --> JOB[Arbeit]
-  JOB --> PROD
-  JOB --> LOG
-  WORLD[Welt] --> RES
+  SOC[Society / Gruppen] --> LAB
 ```
 
-Regeln:
-
-- Logistics nach Production ist die Materialkante. Ohne sie ist der Graph falsch.
-- Production nach Logistics ist das neue Lot.
-- Knowledge gibt keine Güter aus. Es gibt nur frei, welches Rezept Production überhaupt annehmen darf.
-- Presentation hängt nicht in diesem Graphen. Sie liest Snapshots nach COMMIT.
+Logistics liefert Inputs an lokale Produktion; Production liefert Output-Lots zurück. Bedürfnisse erzeugen Nachfrage, keine Güter. Knowledge schaltet Rezepte frei und erhält Praxis aus tatsächlicher Tätigkeit. Sites und Werkzeuge sind harte Voraussetzungen. Individuelle und aggregierte Produktion nutzen denselben Graphen.

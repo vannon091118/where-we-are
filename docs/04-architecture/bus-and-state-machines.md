@@ -1,7 +1,7 @@
 # Bus und Maschinen
 
-Der Bus trägt Commands und Events mit den Pflichtfeldern aus dem Katalog. Er ist kein zweiter Speicher. Der Owner wendet die Maschine an, der Bus liefert nur.
+Der Bus transportiert Commands und Events, ist aber kein zweiter Speicher. Owner wenden Zustandsmaschinen an; Events bestätigen Übergänge.
 
-Dieselbe Maschine gilt für Arbeit, Transport, Produktion und Bau. Unterschiedlich sind die Daten: Inputs, Ort, Dauer. Wer für den Pflug eine Sonderlogik schreibt, die am Katalog vorbei geht, hat eine zweite Wirtschaft erfunden.
+Arbeit, Transport, Produktion und Bau besitzen getrennte Maschinen aus state-machine-catalog.md, teilen aber dieselbe Validierungsreihenfolge: Owner, Freischaltung, Site, lokale Inputs, Werkzeug, Skill, Kapazität, Kosten, atomarer Commit. Keine Domäne darf Prüfungen umgehen oder eine zweite Wirtschaft führen.
 
-Wiederholte Zustellung derselben Event-Id ist ein No-Op.
+Wiederholte Event-Ids sind No-Op. Commands sind über commandId idempotent; Output-Lots werden nur nach erfolgreichem Production-Commit an Logistics übergeben.
