@@ -85,7 +85,56 @@ inklusive Wiederholung belegt sind:
 
 Beleg: [raylib-m3.2-evidence.md](raylib-m3.2-evidence.md). S1 belegt Tag 1
 und die Tagesration, S2 den 100-Punkte-Arbeitszyklus mit Transfer und
-Mahlzeit. Arbeit/Bauen, Karte, Kamera, Save und Touch bleiben M3.3 ff.
+Mahlzeit. Karte, Kamera, Save und Touch bleiben M3.5 ff.
+
+## M3.3: Arbeit und Bauen mit S3
+
+M3.3 ist bestanden, wenn die Werkzeugleiste eine gewählte Person einer
+Arbeits-Site zuweist und den ausgewiesenen Bauplatz 7,0 als Weg baut,
+jeweils über echte Kern-Commands und mit byte-identischer Wiederholung:
+
+1. `make -C host all` baut gegen `libsimcore.a`; das interaktive Fenster
+   öffnet den M3.3-Zustand ohne Command.
+2. `./host/build/where-we-are-host.exe --sequence S3` spielt sechs sichtbare
+   Klicks und drei Shots über `host/s3_commands.txt` und schreibt
+   `raylib-m3.3-s3-run.json`, `-state.json`, drei PNGs und drei UI-Dumps.
+3. `python scripts/verify_m33.py` prüft Seed, Command-Datei, Start-/End-Hash,
+   Arbeitsplatz 2→4, Räume 1→2, Weg 7,0, Ast 59→58, Klickpfade,
+   Screen→Virtual, UI-Fokus/Disabled/Grund, Inspektor, Textgrenzen und
+   Pixel-SHA.
+4. `python scripts/verify_m33.py --repeat` fährt S3 erneut und verlangt
+   byte-identische Belege.
+5. Die drei PNGs (Arbeit, Bau, Raum) wurden visuell auf Werkzeugfokus,
+   Bauplatz, Raum 2, Letterbox und Abschneiden geprüft.
+6. `python scripts/verify_sequence.py --repeat` bleibt für S1/S2 grün; der
+   M3.2-Auswahlmodus wird nicht neu interpretiert.
+
+Beleg: [raylib-m3.3-evidence.md](raylib-m3.3-evidence.md). M3.3 endet bei
+Arbeit/Bauen und dem festen Bauplatz; Karte, Kamera und Raumtyp-Auswahl
+bleiben offen.
+
+## M3.4: Bedürfnisse/Wissen headless mit S5/S6
+
+M3.4 ist in diesem Lauf **headless** bestanden. Es gibt keinen Fenster- oder
+GPU-Test; die Prüfung läuft über den echten Kern und `simcore_cli`:
+
+1. `python scripts/verify_m34.py` baut die Startwelt aus `content/`, meldet
+   acht Rezepte inklusive Zusatzmaterial an und spielt S5/S6.
+2. S5 prüft Ruhe bei Person 5, eine Mahlzeitbuchung, `provisions.fed`,
+   fünf Mahlzeiten zu 875 Milli und das Lager 42.000 → 37.625.
+3. S6 prüft die physische Kette: Äste/Stein tragen, Feuerstein sammeln,
+   Spitzhacke/Amboss bauen, Holzkohle, Erz und Eisenbarren. Jeder Verbrauch
+   muss als Lagerabgang sichtbar sein; nach Tick 0 wird kein `add` gesendet.
+4. S6 prüft Wissenspool, Tageswurf, Erkenntnis id 4, Freischaltung von
+   Rezept 14 und dessen echten Verbrauch von sechs Holz. Der Ertrag ist
+   wegen der erkannten Fähigkeit **9.680** statt der Basis 2.000; die
+   Prüfung verlangt mindestens 2.000 zusätzlich und den Hash.
+5. `python scripts/verify_m34.py --repeat` verlangt byte-identische
+   JSON-Belege; S1–S3 werden dafür nicht neu gerendert.
+
+Beleg: [m34-headless-evidence.md](m34-headless-evidence.md). Die sichtbare
+M3.4-Oberfläche, PNGs in drei Auflösungen und die Kamera-/Kartengrenze sind
+nicht Teil dieses Laufs und bleiben offen.
 
 ## Android und Browser
 

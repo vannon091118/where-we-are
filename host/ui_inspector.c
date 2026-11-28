@@ -124,11 +124,45 @@ static void draw_inspector_room(const simcore_world_t *world, uint32_t id) {
           316, 176, 150, 8, C_GOLD);
 }
 
-void host_ui_draw_inspector(const simcore_world_t *world,
-                           const host_selection_t *selection) {
+static void draw_inspector_build(const simcore_world_t *world) {
+    simcore_room_type_view_t type = { 0 };
+    simcore_get_room_type(SIMCORE_ROOM_ROAD, &type);
+    int32_t branch = 0, stone = 0;
+    simcore_result_t status = simcore_plan_room(
+        world, SIMCORE_ROOM_ROAD, HOST_BUILD_SPOT_COL,
+        HOST_BUILD_SPOT_ROW, &branch, &stone);
+    const char *cause = "baubar";
+    if (status == SIMCORE_ERR_INSUFFICIENT_RESOURCE) cause = "Material fehlt";
+    else if (status == SIMCORE_ERR_ROOM_BLOCKED) cause = "Feld belegt";
+    else if (status != SIMCORE_OK) cause = "Bau abgelehnt";
+    label("inspector.name", "BAUPLATZ", 316, 54, 150, 16, C_TEXT);
+    label("inspector.role", TextFormat("Weg · Feld %d,%d",
+          HOST_BUILD_SPOT_COL, HOST_BUILD_SPOT_ROW),
+          316, 74, 150, 8, C_MUTED);
+    label("inspector.status.label", "STATUS", 316, 86, 150, 8, C_MUTED);
+    label("inspector.status", status == SIMCORE_OK ? "baubar" : "gesperrt",
+          316, 96, 150, 16, C_TEXT);
+    label("inspector.position", TextFormat("Lage: Feld %d,%d · %d×%d",
+          HOST_BUILD_SPOT_COL, HOST_BUILD_SPOT_ROW, type.width, type.height),
+          316, 116, 150, 8, C_TEXT);
+    label("inspector.cost", TextFormat("Kosten: %d Ast · %d Stein",
+          type.cost_branch, type.cost_stone), 316, 128, 150, 8, C_MUTED);
+    label("inspector.size", TextFormat("Fläche: %d×%d",
+          type.width, type.height), 316, 140, 150, 8, C_MUTED);
+    label("inspector.cause.label", "URSACHE", 316, 164, 150, 8, C_MUTED);
+    label("inspector.cause", cause, 316, 176, 150, 8, C_GOLD);
+}
+
+void host_ui_draw_inspector_mode(const simcore_world_t *world,
+                                const host_selection_t *selection,
+                                host_ui_mode_t mode,
+                                const host_action_state_t *actions) {
+    (void)actions;
     panel("inspector.panel", (Rectangle){ 312, 40, 160, 168 });
     label("inspector.title", "INSPEKTOR", 316, 44, 150, 8, C_MUTED);
-    if (selection->kind == HOST_SELECT_CITIZEN) {
+    if (mode == HOST_UI_M3_3 && selection->kind == HOST_SELECT_BUILD) {
+        draw_inspector_build(world);
+    } else if (selection->kind == HOST_SELECT_CITIZEN) {
         draw_inspector_person(world, selection->id);
     } else if (selection->kind == HOST_SELECT_SITE) {
         draw_inspector_site(world, selection->id);
@@ -139,4 +173,9 @@ void host_ui_draw_inspector(const simcore_world_t *world,
         label("inspector.none", "Klick auf Figur,", 316, 86, 150, 8, C_MUTED);
         label("inspector.none2", "Site oder Raum", 316, 98, 150, 8, C_MUTED);
     }
+}
+
+void host_ui_draw_inspector(const simcore_world_t *world,
+                           const host_selection_t *selection) {
+    host_ui_draw_inspector_mode(world, selection, HOST_UI_M3_2, NULL);
 }

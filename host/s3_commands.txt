@@ -1,0 +1,10 @@
+# M3.3 S3: Person 1 an Staude, Weg am Bauplatz 7,0
+select person 1
+tool work
+shot arbeit
+assign 4
+select build
+tool build
+shot bau
+build
+shot raum

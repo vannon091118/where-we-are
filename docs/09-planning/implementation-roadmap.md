@@ -64,9 +64,53 @@ Mahlzeit 875, Hash `88af5503…`. Je Sequenz neun PNGs/UI-Dumps in drei
 Auflösungen; 18 Bilder gesichtet, `scripts/verify_sequence.py --repeat`
 PASS. Details im [M3.2-Beleg](../08-validation/raylib-m3.2-evidence.md).
 
-## Phase 1 — Boden (M3.2 bestanden, Arbeit/Karte/Handsammlung offen)
+## M3.3 — Arbeit und Bauen (bestanden)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste sowie die Auswahl/Lage sind mit M3.2 belegt; Arbeit, Karte, Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+Die Werkzeugleiste öffnet zwei echte Command-Pfade. „Arbeit“ nimmt die
+gewählte Person und weist sie per Klick an einer Arbeits-Site zu
+(`SIMCORE_CMD_ASSIGN_WORK`). „Bauen“ baut den ausgewiesenen Bauplatz 7,0
+als Weg (`SIMCORE_CMD_BUILD_ROOM`, Raum 2, 1 Ast). Der Bauplatz ist ein
+sichtbares Weltobjekt mit Kern-Trockenlauf; nach dem Bau verschwindet er,
+und das Werkzeug wird gesperrt. Es gibt keine Karte, keine Kamera und keine
+freie Raumtyp-Auswahl — das bleibt M3.5+.
+
+**Ausgang (belegt):** M3.3 startet auf dem M3.2-Zustand `6df07a3a…`. S3
+setzt Person 1 von Baum #2 an Staude #4 (Arbeitsplatz 2 → 4) und baut Weg
+#2 auf Feld 7,0 (Räume 1 → 2, Ast 59 → 58, Stein 80). S3 endet Tick 0 mit
+Hash `c0f3e224…`; drei PNGs/UI-Dumps zeigen Werkzeugfokus, Bauplatz und
+Raum 2. `scripts/verify_m33.py --repeat` PASS; S1/S2 bleiben byte-identisch.
+Details im [M3.3-Beleg](../08-validation/raylib-m3.3-evidence.md).
+
+## M3.4 — Bedürfnisse und Wissen (headless belegt)
+
+S5 belegt die Kette Hunger → Essen → Ruhen am Kern: Ab Essensschwelle geht
+die Person zum Feuer, der Kern bucht die Mahlzeit aus dem Lager und zählt
+sie gegen die Tagesration; bei niedriger Erholung ruht sie. `provisions.fed`
+liest die bereits gebuchten Mahlzeiten, ohne einen zweiten Speicher
+anzulegen. Nach 100 Ticks sind fünf Mahlzeiten zu 875 Milli gebucht, das
+Lager fällt von 42.000 auf 37.625.
+
+S6 belegt die **physische** Kette Holz/Stein/Eisen. Die Siedlung trägt Äste
+und Stein von ihren Stätten, sammelt Feuerstein über ein Rezept, baut
+Spitzhacke und Amboss aus den vorhandenen Materialien, macht am Feuer
+Holzkohle, haut mit der Spitzhacke Erz und schmiedet am Amboss einen
+Eisenbarren. Jeder Schritt ist eine echte Rezeptbuchung mit Werkzeug und
+Material; nach Tick 0 gibt es keine `add`-Buchung. Wissen wächst nur aus
+diesen Arbeitstakten, der Tageswurf erkennt den Verzimmerten Schacht, und
+erst die Freischaltung erlaubt das Rezept. Es verbraucht sechs Holz und
+liefert nicht die Basis 2.000, sondern bei Fähigkeit 384 **9.680**
+Einheiten — die Erkennung wirkt auf den Ertrag.
+
+**Ausgang (belegt):** S5 Tick 100, `fed = 4.375`, Lager 37.625, Hash
+`04911823…`. S6 Tick 3.415, Barren 1.000, Extraktionspool 9.510,
+Erkenntnis id 4, Hash `424a6c62…`. `scripts/verify_m34.py --repeat` PASS,
+beide JSON-Belege byte-identisch. S5/S6 sind **headless**; M3.4 hat noch
+keine neuen PNGs oder drei Auflösungen. Details im
+[M3.4-Beleg](../08-validation/m34-headless-evidence.md).
+
+## Phase 1 — Boden (M3.2/M3.3 bestanden, Karte/Handsammlung offen)
+
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit und ein fester Bauplatz (M3.3) sind belegt; Karte, Zellen, freie Platzierung und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
 
 **Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. M3.2 liefert dafür bisher nur Auswahl/Lage, keine Karte.
 

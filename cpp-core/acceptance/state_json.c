@@ -59,6 +59,7 @@ void emit_state(simcore_world_t *world) {
            ",\"selected\":%" PRIu32 ",\"provisions\":{\"level\":%" PRId32
            ",\"missing\":%" PRId64 ",\"hungry\":%" PRIu32 ",\"critical\":%" PRIu32
            ",\"citizens\":%" PRIu32 ",\"deaths\":%" PRIu32 ",\"arrivals\":%" PRIu32
+           ",\"fed\":%" PRId64
            "},\"migration\":{\"possible\":%" PRIu32 ",\"ration\":%" PRId64
            "},\"pressure\":{\"expansion\":%" PRId32 ",\"stagnation\":%" PRId32
            ",\"claims\":%" PRId32 ",\"open\":%" PRId32 ",\"threat\":%" PRId32
@@ -70,7 +71,7 @@ void emit_state(simcore_world_t *world) {
            tick, day, hunger, SIMCORE_REGION_FIELD_COLS, SIMCORE_REGION_FIELD_ROWS,
            selected, provisions.level, provisions.missing_milli,
            provisions.hungry, provisions.critical, provisions.citizens,
-           provisions.deaths, provisions.arrivals, possible, ration,
+           provisions.deaths, provisions.arrivals, provisions.fed_milli, possible, ration,
            pressure.expansion_level, pressure.stagnation_level, pressure.claims,
            pressure.open_neighbours, pressure.threat, pressure.defense,
            pressure.idle_days, pressure.supply_milli, status.status, status.faction,

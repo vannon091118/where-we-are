@@ -41,6 +41,12 @@ typedef struct {
 } host_recipe_def_t;
 
 typedef struct {
+    uint32_t recipe;
+    int32_t resource;
+    int64_t amount;
+} host_recipe_input_def_t;
+
+typedef struct {
     uint32_t id;
     int32_t domain;
     int64_t threshold;
@@ -122,6 +128,26 @@ static const host_recipe_def_t HOST_RECIPES[] = {
     { 14, 3, 15, 1, 6000, 7, 2000, 3, 4 },
 };
 #define HOST_RECIPE_COUNT (sizeof(HOST_RECIPES) / sizeof(HOST_RECIPES[0]))
+
+static const host_recipe_def_t HOST_M34_RECIPES[] = {
+    { 15, 5, -1, 0, 1000, 15, 1000, 4, 0 },
+    { 16, 5, -1, 2, 4000, 17, 1000, 4, 0 },
+    { 17, 7, -1, 1, 2000, 8, 1000, 3, 0 },
+    { 18, 9, 17, 7, 2000, 9, 1000, 4, 0 },
+    { 19, 1, -1, -1, 0, 3, 1000, 1, 0 },
+};
+#define HOST_M34_RECIPE_COUNT (sizeof(HOST_M34_RECIPES) / sizeof(HOST_M34_RECIPES[0]))
+
+static const host_recipe_input_def_t HOST_M34_INPUTS[] = {
+    { 15, 2, 2000 },
+    { 15, 3, 1000 },
+    { 16, 0, 1000 },
+    { 18, 8, 1000 },
+};
+#define HOST_M34_INPUT_COUNT (sizeof(HOST_M34_INPUTS) / sizeof(HOST_M34_INPUTS[0]))
+#define HOST_M34_FORGE_SITE 10
+#define HOST_M34_FORGE_X 6
+#define HOST_M34_FORGE_Y 1
 
 static const host_discovery_def_t HOST_DISCOVERIES[] = {
     { 1, 2, 8000, 20000, 0, 0, 10000 },

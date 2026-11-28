@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "preview"))
 
 import server_config as sc  # noqa: E402
+import m34_content as m34  # noqa: E402
 
 SEED = 20261128
 TICKS = int(sc.TICKS_PER_DAY)
@@ -129,7 +130,9 @@ add("    int32_t domain;")
 add("    uint32_t requires;")
 add("} host_recipe_def_t;")
 add("")
-add("typedef struct {")
+add("typedef struct {\n    uint32_t recipe;\n    int32_t resource;\n"
+    "    int64_t amount;\n} host_recipe_input_def_t;")
+add("\ntypedef struct {")
 add("    uint32_t id;")
 add("    int32_t domain;")
 add("    int64_t threshold;")
@@ -191,6 +194,21 @@ for recipe in sc.RECIPES:
         recipe["domain"], recipe["requires"]))
 add("};")
 add("#define HOST_RECIPE_COUNT (sizeof(HOST_RECIPES) / sizeof(HOST_RECIPES[0]))")
+add("\nstatic const host_recipe_def_t HOST_M34_RECIPES[] = {")
+for recipe in m34.M34_RECIPES:
+    add("    { %d, %d, %d, %d, %d, %d, %d, %d, %d }," % (
+        recipe["id"], recipe["siteTypeId"], recipe["tool"],
+        recipe["primary"], recipe["primaryAmount"], recipe["output"],
+        recipe["outputAmount"], recipe["domain"], recipe["requires"]))
+add("};\n#define HOST_M34_RECIPE_COUNT (sizeof(HOST_M34_RECIPES) / sizeof(HOST_M34_RECIPES[0]))")
+add("\nstatic const host_recipe_input_def_t HOST_M34_INPUTS[] = {")
+for recipe in m34.M34_RECIPES:
+    for part in recipe["inputs"][1:]:
+        add(f"    {{ {recipe['id']}, {part['resource']}, {part['amount']} }},")
+add("};\n#define HOST_M34_INPUT_COUNT (sizeof(HOST_M34_INPUTS) / sizeof(HOST_M34_INPUTS[0]))\n"
+    f"#define HOST_M34_FORGE_SITE {m34.M34_FORGE_ID}\n"
+    f"#define HOST_M34_FORGE_X {m34.M34_FORGE_X}\n"
+    f"#define HOST_M34_FORGE_Y {m34.M34_FORGE_Y}")
 add("")
 add("static const host_discovery_def_t HOST_DISCOVERIES[] = {")
 for discovery in sc.DISCOVERIES:
@@ -302,6 +320,20 @@ s2_commands = [
     f"work {citizens[0][0]} {bush['id']}",
     "tick 50",
 ]
+# M3.3: dieselben Klickpfade wie das Fenster; der Runner loest die Ziele
+# ueber die gezeichneten Rects auf und schickt echte Kern-Commands.
+s3_commands = [
+    "# M3.3 S3: Person 1 an Staude, Weg am Bauplatz 7,0",
+    f"select person {citizens[0][0]}",
+    "tool work",
+    "shot arbeit",
+    f"assign {bush['id']}",
+    "select build",
+    "tool build",
+    "shot bau",
+    "build",
+    "shot raum",
+]
 
 out_dir = ROOT / "host"
 out_dir.mkdir(exist_ok=True)
@@ -312,6 +344,7 @@ m3_text = "\n".join(m3_commands) + "\n"
 m3_1_text = "\n".join(m3_1_commands) + "\n"
 s1_text = "\n".join(s1_commands) + "\n"
 s2_text = "\n".join(s2_commands) + "\n"
+s3_text = "\n".join(s3_commands) + "\n"
 (out_dir / "generated_content.h").write_text(header_text, encoding="utf-8")
 (out_dir / "m1_commands.txt").write_text(command_text, encoding="utf-8")
 (out_dir / "m2_commands.txt").write_text(m2_text, encoding="utf-8")
@@ -319,6 +352,7 @@ s2_text = "\n".join(s2_commands) + "\n"
 (out_dir / "m3_1_commands.txt").write_text(m3_1_text, encoding="utf-8")
 (out_dir / "s1_commands.txt").write_text(s1_text, encoding="utf-8")
 (out_dir / "s2_commands.txt").write_text(s2_text, encoding="utf-8")
+(out_dir / "s3_commands.txt").write_text(s3_text, encoding="utf-8")
 
 print(f"Sites {len(site_rows)}, Rezepte {len(sc.RECIPES)}, "
       f"Entdeckungen {len(sc.DISCOVERIES)}, Bürger {len(citizens)}, "
@@ -330,3 +364,4 @@ print("M3-Sequenz", hashlib.sha256(m3_text.encode()).hexdigest()[:16])
 print("M3.1-Sequenz", hashlib.sha256(m3_1_text.encode()).hexdigest()[:16])
 print("S1-Sequenz", hashlib.sha256(s1_text.encode()).hexdigest()[:16])
 print("S2-Sequenz", hashlib.sha256(s2_text.encode()).hexdigest()[:16])
+print("S3-Sequenz", hashlib.sha256(s3_text.encode()).hexdigest()[:16])

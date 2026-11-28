@@ -159,6 +159,13 @@ int main(void) {
                 (uint32_t)requires
             };
             emit_status(simcore_define_recipe(world, &recipe));
+        } else if (strcmp(name, "recipe_input") == 0) {
+            /* recipe_input <Rezept> <Rohstoff> <Menge> — Zusatzmaterial, das
+               der Kern zusammen mit dem Hauptmaterial prüft und bucht. */
+            long long recipe = 0, resource = -1, amount = 0;
+            sscanf(line, "%23s %lld %lld %lld", name, &recipe, &resource, &amount);
+            emit_status(simcore_add_recipe_input(world, (uint32_t)recipe,
+                                                 (int32_t)resource, amount));
         } else if (strcmp(name, "craft") == 0) {
             long long person = 0, recipe = 0;
             sscanf(line, "%23s %lld %lld", name, &person, &recipe);

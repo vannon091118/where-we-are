@@ -2,10 +2,12 @@
    Die Simulation bleibt beim Startstand; nur die Auswahl ist Anzeigezustand. */
 #include "raylib.h"
 #include "simcore.h"
+#include "actions.h"
 #include "generated_content.h"
 #include "demo.h"
 #include "font.h"
 #include "m32.h"
+#include "m33.h"
 #include "selection.h"
 #include "session.h"
 #include "view.h"
@@ -34,7 +36,7 @@ static bool ensure_dir(const char *path) {
 
 static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
     SetConfigFlags(FLAG_VSYNC_HINT);
-    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3.2");
+    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3.3");
     if (!IsWindowReady() || !host_font_init()) {
         fprintf(stderr, "BLOCK: Fenster oder Pixel-Operator-Schrift\n");
         if (IsWindowReady()) CloseWindow();
@@ -53,7 +55,9 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 
     int rc = 0;
     if (sequence) {
-        rc = host_run_sequence(sequence, target);
+        rc = host_m33_sequence_requested(sequence)
+            ? host_run_m33_sequence(target)
+            : host_run_sequence(sequence, target);
     } else if (demo) {
         rc = host_run_demo(world, target);
     } else {
@@ -61,20 +65,22 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
         if (!host_hash_now(world, hash)) {
             rc = 1;
         } else {
-            host_selection_t selection = { HOST_SELECT_NONE, 0 };
+            host_action_state_t actions;
+            host_action_init(&actions);
             host_click_trace_t click = { 0 };
             bool has_click = false;
             while (!WindowShouldClose()) {
                 host_layout_t layout = host_layout_for(GetScreenWidth(),
                                                        GetScreenHeight());
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    host_click(world, layout, GetMousePosition(), &selection,
-                               &click);
+                    host_action_click(world, layout, GetMousePosition(),
+                                      &actions, &click);
                     has_click = true;
                 }
-                host_render_frame(target, world, 0, &selection, hash, hash,
-                                  "M3.2 · Auswahl", layout,
-                                  has_click ? &click : NULL, "M3.2");
+                host_render_frame_mode(target, world, 0, &actions.selection,
+                                       hash, hash, actions.notice, layout,
+                                       has_click ? &click : NULL, "M3.3",
+                                       &actions, HOST_UI_M3_3);
             }
         }
     }
@@ -88,8 +94,9 @@ int main(int argc, char **argv) {
     bool demo = argc > 1 && strcmp(argv[1], "--demo") == 0;
     const char *sequence = NULL;
     if (argc > 2 && strcmp(argv[1], "--sequence") == 0) {
-        if (!host_sequence_requested(argv[2])) {
-            fprintf(stderr, "BLOCK: Sequenz S1 oder S2 erwartet\n");
+        if (!host_sequence_requested(argv[2])
+            && !host_m33_sequence_requested(argv[2])) {
+            fprintf(stderr, "BLOCK: Sequenz S1, S2 oder S3 erwartet\n");
             return 1;
         }
         sequence = argv[2];
@@ -97,7 +104,7 @@ int main(int argc, char **argv) {
     if (demo) {
         fprintf(stderr,
                 "HINWEIS: Der M3.1-S0-Beleg ist archiviert. Nutze das "
-                "interaktive Fenster oder --sequence S1/S2.\n");
+                "interaktive Fenster oder --sequence S1/S2/S3.\n");
         return 2;
     }
     if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")

@@ -25,6 +25,10 @@
 #define SAVE_KNOWLEDGE_SIZE_V9 96u
 #define SAVE_KNOWLEDGE_SIZE 126u
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
+/* Rezepte tragen neben dem Hauptmaterial bis zu drei weitere Verbrauchsgüter:
+   eine Spitzhacke braucht Ast, Stein und Feuerstein. Die Zusatzposten sind
+   Inhalt wie das Rezept selbst und stehen nicht im Save. */
+#define RECIPE_EXTRA_INPUTS 3u
 /* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7,
    mit Rezept 44 Byte ab Version 8. */
 #define CITIZEN_RECORD_SIZE_LEGACY 36u
@@ -200,6 +204,9 @@ struct simcore_world {
     /* Rezepte aus content/: vom Host angemeldet, nicht Teil des Saves. */
     uint32_t      recipe_count;
     simcore_recipe_t recipes[SIMCORE_MAX_RECIPES];
+    uint8_t       recipe_extra_count[SIMCORE_MAX_RECIPES];
+    int32_t       recipe_extra_input[SIMCORE_MAX_RECIPES][RECIPE_EXTRA_INPUTS];
+    int64_t       recipe_extra_amount[SIMCORE_MAX_RECIPES][RECIPE_EXTRA_INPUTS];
     /* Anzeigezustand: ausgewählte Person, 0 heißt keine. Bewusst nicht im Save
        und nicht im Hash, damit ein Klick den Simulationsstand nicht verändert. */
     uint32_t      selected_citizen;

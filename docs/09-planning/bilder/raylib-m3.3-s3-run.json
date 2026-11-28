@@ -1,0 +1,25 @@
+{
+  "sequence": "S3",
+  "seed": 20261128,
+  "tick": 0,
+  "day": 0,
+  "hash": "c0f3e224eeed5a6bf5e4cb37e4effcb1b24fcc2ba84a2d38809806e71fe08dae",
+  "startHash": "6df07a3a9a66e6b456403d91434aaeb450d80f49d2ea78a0689243767e404424",
+  "sequenceFile": "host/s3_commands.txt",
+  "state": "docs/09-planning/bilder/raylib-m3.3-s3-state.json",
+  "commands": ["select person 1", "tool work", "shot arbeit", "assign 4", "select build", "tool build", "shot bau", "build", "shot raum"],
+  "evidence": {"workBefore": 2, "workAfter": 4, "cyclesBefore": 0, "cyclesAfter": 0, "buildRoomsBefore": 1, "buildRoomsAfter": 2, "branchBefore": 59, "branchAfter": 58, "stoneBefore": 80, "stoneAfter": 80, "buildRoom": 2, "buildType": 4, "buildCol": 7, "buildRow": 0},
+  "actions": [
+    {"command": "select person 1", "widget": "world.person.1", "selected": {"kind": "person", "id": 1}, "tool": "none", "notice": "", "lastAction": "", "hit": true, "screen": [236.00, 434.00], "virtual": [38.00, 172.00], "hitbox": [12, 162, 52, 20]},
+    {"command": "tool work", "widget": "toolbar.1", "selected": {"kind": "person", "id": 1}, "tool": "work", "notice": "ARBEIT: Site anklicken · Person 1", "lastAction": "", "hit": true, "screen": [450.00, 532.00], "virtual": [145.00, 221.00], "hitbox": [102, 214, 86, 14]},
+    {"command": "assign 4", "widget": "world.site.4", "selected": {"kind": "person", "id": 1}, "tool": "none", "notice": "Person 1 -> Site #4", "lastAction": "assign-work", "hit": true, "screen": [274.00, 300.00], "virtual": [57.00, 105.00], "hitbox": [12, 88, 90, 34]},
+    {"command": "select build", "widget": "world.build.1", "selected": {"kind": "build", "id": 1}, "tool": "none", "notice": "Bauplatz 7,0 · Bauen waehlen", "lastAction": "", "hit": true, "screen": [464.00, 480.00], "virtual": [152.00, 195.00], "hitbox": [108, 185, 88, 20]},
+    {"command": "tool build", "widget": "toolbar.2", "selected": {"kind": "build", "id": 1}, "tool": "build", "notice": "BAUEN: Bauplatz 7,0 anklicken", "lastAction": "", "hit": true, "screen": [630.00, 532.00], "virtual": [235.00, 221.00], "hitbox": [192, 214, 86, 14]},
+    {"command": "build", "widget": "world.build.1", "selected": {"kind": "room", "id": 2}, "tool": "none", "notice": "Weg #2 gebaut · 1 Ast", "lastAction": "build-room", "hit": true, "screen": [464.00, 480.00], "virtual": [152.00, 195.00], "hitbox": [108, 185, 88, 20]}
+  ],
+  "shots": [
+    {"file": "docs/09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720.png", "ui": "docs/09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720-ui.json", "width": 1280, "height": 720, "scale": 2, "offset": [160, 90], "viewport": "960x540", "pixelSha": "88a70779a050212e848d82500508f2c164399f08ca743df0e5d9243a489eea48", "view": "arbeit", "selection": {"kind": "person", "id": 1}, "tool": "work", "notice": "ARBEIT: Site anklicken · Person 1", "click": {"widget": "toolbar.1", "hit": true, "screen": [450.00, 532.00], "virtual": [145.00, 221.00], "hitbox": [102, 214, 86, 14]}},
+    {"file": "docs/09-planning/bilder/raylib-m3.3-s3-bau-1280x720.png", "ui": "docs/09-planning/bilder/raylib-m3.3-s3-bau-1280x720-ui.json", "width": 1280, "height": 720, "scale": 2, "offset": [160, 90], "viewport": "960x540", "pixelSha": "37c2a263c212916cd6f867d9cd98ced7f2cba9771a8db759e3b5dbdcf2718d0d", "view": "bau", "selection": {"kind": "build", "id": 1}, "tool": "build", "notice": "BAUEN: Bauplatz 7,0 anklicken", "click": {"widget": "toolbar.2", "hit": true, "screen": [630.00, 532.00], "virtual": [235.00, 221.00], "hitbox": [192, 214, 86, 14]}},
+    {"file": "docs/09-planning/bilder/raylib-m3.3-s3-raum-1280x720.png", "ui": "docs/09-planning/bilder/raylib-m3.3-s3-raum-1280x720-ui.json", "width": 1280, "height": 720, "scale": 2, "offset": [160, 90], "viewport": "960x540", "pixelSha": "5c3bafb28bbe6c37fe36c907f739e33896f76718b91f7445e5a03c26f9a1a525", "view": "raum", "selection": {"kind": "room", "id": 2}, "tool": "none", "notice": "Weg #2 gebaut · 1 Ast", "click": {"widget": "world.build.1", "hit": true, "screen": [464.00, 480.00], "virtual": [152.00, 195.00], "hitbox": [108, 185, 88, 20]}}
+  ]
+}

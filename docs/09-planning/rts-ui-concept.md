@@ -13,16 +13,19 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
   Native Extension bleiben als Zwischenstand liegen. Ein nativer Build (bob/Editor,
   Android oder HTML5) ist in dieser Umgebung **nicht** nachweisbar; D-34/D-49
   sind durch D-71 ersetzt. Die native Oberfläche ist Ziel, nicht Beleg.
-- **Raylib-Host:** Seit M3.2 öffnet `host/build/where-we-are-host.exe` ein
-  Fenster mit 480×270-Renderpuffer und ganzzahliger Letterbox. Die Auswahl-UI
-  zeigt Status, Welt, Inspektor und Werkzeugleiste aus Kern-Views in Pixel
-  Operator 8/16 px; Figur, Site und Raum sind per Klick wählbar, und die
-  Ursache steht direkt am Objekt. S1/S2 sind mit allen 18 Zielbildern belegt.
-  Arbeit, Kamera und Karte folgen in M3.3 ff.
+- **Raylib-Host:** Seit M3.3 öffnet `host/build/where-we-are-host.exe` ein
+  Fenster mit 480×270-Renderpuffer und ganzzahliger Letterbox. Die UI zeigt
+  Status, Welt, Inspektor und Werkzeugleiste aus Kern-Views in Pixel Operator
+  8/16 px; Figur, Site und Raum sind per Klick wählbar, und die Ursache steht
+  direkt am Objekt. „Arbeit“ weist Person 1 an Site #4 zu, „Bauen“ baut den
+  ausgewiesenen Bauplatz 7,0 als Weg; beide Aktionen laufen über
+  `SIMCORE_CMD_ASSIGN_WORK` und `SIMCORE_CMD_BUILD_ROOM`. S1/S2 bleiben
+  byte-identisch, S3 ist mit drei Zielbildern belegt. Kamera und Karte folgen
+  in M3.5 ff.
 - **Laufende Oberfläche:** `preview/` (Canvas, HTML, ES-Module) über denselben
-  Kern. Das ist weiterhin die einzige vollständige Bedienoberfläche; der
-  Raylib-Host liefert belegte M1-/M2-/M3.1-/M3.2-Sequenzbilder und die
-  klickbare Auswahl/Lage.
+  Kern. Das ist weiterhin die vollständige Bedienoberfläche; der Raylib-Host
+  liefert belegte M1-/M2-/M3.1-/M3.2-/M3.3-Sequenzbilder, Auswahl/Lage sowie
+  Arbeit und einen festen Bauplatz.
 - **Bedienstruktur vor diesem Batch:** Welt in der Mitte, Arbeit als Panel,
   Werkzeugleiste unten. Es fehlten Kontextinspektor und Ereignisbereich; die
   Auswahl einer Person endete in einer Textzeile, Stätten und Räume waren gar

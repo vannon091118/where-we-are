@@ -149,6 +149,9 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     /* Rezepte meldet der Host nach der Initialisierung an; sie sind Inhalt. */
     world->recipe_count = 0;
     memset(world->recipes, 0, sizeof(world->recipes));
+    memset(world->recipe_extra_count, 0, sizeof(world->recipe_extra_count));
+    memset(world->recipe_extra_input, 0, sizeof(world->recipe_extra_input));
+    memset(world->recipe_extra_amount, 0, sizeof(world->recipe_extra_amount));
     world->selected_citizen = 0;
     memset(world->citizens, 0, sizeof(world->citizens));
     world->ticks_per_day = config->ticks_per_day;
@@ -198,6 +201,11 @@ simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_rec
     for (uint32_t i = 0; i < world->recipe_count; ++i) {
         if (world->recipes[i].id == recipe->id) {
             world->recipes[i] = *recipe;
+            world->recipe_extra_count[i] = 0;
+            memset(world->recipe_extra_input[i], 0,
+                   sizeof(world->recipe_extra_input[i]));
+            memset(world->recipe_extra_amount[i], 0,
+                   sizeof(world->recipe_extra_amount[i]));
             return SIMCORE_OK;
         }
     }
@@ -205,8 +213,51 @@ simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_rec
         return SIMCORE_ERR_RECIPE_LIMIT;
     }
     world->recipes[world->recipe_count] = *recipe;
+    world->recipe_extra_count[world->recipe_count] = 0;
+    memset(world->recipe_extra_input[world->recipe_count], 0,
+           sizeof(world->recipe_extra_input[world->recipe_count]));
+    memset(world->recipe_extra_amount[world->recipe_count], 0,
+           sizeof(world->recipe_extra_amount[world->recipe_count]));
     world->recipe_count += 1;
     return SIMCORE_OK;
+}
+
+/* Zusatzmaterial eines Rezepts: nur ein bekanntes Rezept, ein gültiger
+   Rohstoff und ein positiver Betrag. Doppelte Posten werden abgelehnt, damit
+   dieselbe Menge nicht zweimal aus dem Lager verschwindet. */
+simcore_result_t simcore_add_recipe_input(simcore_world_t *world, uint32_t recipe_id,
+                                          int32_t resource, int64_t amount) {
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    if (recipe_id == 0 || resource < 0 || resource >= SIMCORE_RES_COUNT
+        || amount <= 0) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    for (uint32_t i = 0; i < world->recipe_count; ++i) {
+        if (world->recipes[i].id != recipe_id) {
+            continue;
+        }
+        const simcore_recipe_t *recipe = &world->recipes[i];
+        if (recipe->input == resource) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        for (uint32_t extra = 0; extra < world->recipe_extra_count[i]; ++extra) {
+            if (world->recipe_extra_input[i][extra] == resource) {
+                return SIMCORE_ERR_INVALID_ARG;
+            }
+        }
+        if (world->recipe_extra_count[i] >= RECIPE_EXTRA_INPUTS) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        uint32_t slot = world->recipe_extra_count[i];
+        world->recipe_extra_input[i][slot] = resource;
+        world->recipe_extra_amount[i][slot] = amount;
+        world->recipe_extra_count[i] = (uint8_t)(slot + 1u);
+        return SIMCORE_OK;
+    }
+    return SIMCORE_ERR_RECIPE_NOT_FOUND;
 }
 
 simcore_result_t simcore_get_tick(const simcore_world_t *world, int64_t *out_tick) {

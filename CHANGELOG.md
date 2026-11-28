@@ -1,5 +1,22 @@
 # Änderungsprotokoll
 
+## M3.4: Bedürfnisse und physische Ressourcenkette, 28.11.2026
+
+- **S5 Bedürfnisse:** `provisions.fed` liest `citizens_fed_milli` als echte Mahlzeitbuchung; der Kern führt weiterhin `TO_FOOD → EATING → Arbeit/Ruhe`. S5 belegt nach 100 Ticks fünf Mahlzeiten (4.375 Milli), Lager 42.000 → 37.625, Ruhe bei Person 5, Hash `04911823…`; Start `221ebda2…`.
+- **S6 physische Kette:** Rezepte können jetzt bis zu drei Zusatzmaterialposten tragen (`simcore_add_recipe_input`, `recipe_input`). Der Kern prüft und bucht alle Posten gemeinsam; kein Ertrag ohne Werkzeug oder Material. Die M3.4-Welt meldet `stone_pick` (Ast/Stein/Feuerstein), `anvil` (Stein/Ast), `charcoal` (Holz) und `iron_bar` (Erz/Holzkohle/Amboss) aus `content/` an und ersetzt dafür nur in dieser Welt das nicht benötigte Kohle-Rezept durch `hand_gather_flint`. S6 trägt Äste/Stein von den Stätten, sammelt Feuerstein, baut Hacke/Amboss, macht Holzkohle, haut Erz und schmiedet einen Barren; nach Tick 0 gibt es keine `add`-Buchung. Endstand Tick 3.415: Barren 1.000, Extraktionspool 9.510, Erkenntnis id 4; das freigeschaltete Schacht-Rezept verbraucht sechs Holz und liefert bei Fähigkeit 384 **9.680** Erz (Basis 2.000), Hash `424a6c62…`.
+- **Headless statt GPU:** `scripts/verify_m34.py --repeat` spielt beide Sequenzen über `simcore_cli` und prüft Buchungen, Aktionen, Wissen, Freischaltung und Bytegleichheit. Es gibt in diesem Lauf bewusst keine neuen Raylib-PNGs und keine Fenstermessung; S1–S3 bleiben unangetastet. Die sichtbare M3.4-Anzeige und drei Auflösungen bleiben offen.
+- **Grenze:** M3.4 ist headless belegt, nicht visuell abgenommen. M3.5 (Karte/Kamera) bleibt der nächste Schnitt.
+
+## M3.3: Arbeit und Bauen mit S3, 28.11.2026
+
+- **Werkzeuge:** Die M3.2-Werkzeugleiste ist jetzt funktional. „Arbeit“ weist die gewählte Person per Klick an einer Arbeits-Site zu (`SIMCORE_CMD_ASSIGN_WORK`); „Bauen“ baut den ausgewiesenen Bauplatz 7,0 als Weg (`SIMCORE_CMD_BUILD_ROOM`, Raum 2, 1 Ast). `host/actions.c` hält Werkzeugzustand, Trefferpfad und Meldungen; `host/m33.c`/`host/m33_io.c` fahren S3 und schreiben die Belege.
+- **S3:** `host/s3_commands.txt` klickt Person 1, Werkzeug „Arbeit“, Site #4, Bauplatz, Werkzeug „Bauen“ und den Bauplatz. Ergebnis: Arbeitsplatz 2 → 4, Räume 1 → 2, Weg #2 auf Feld 7,0, Ast 59 → 58, Stein 80. Tick 0, Tag 0, Endhash `c0f3e224eeed5a6bf5e4cb37e4effcb1b24fcc2ba84a2d38809806e71fe08dae`; Start bleibt `6df07a3a…`.
+- **UI:** Bauplatz als eigenes Weltobjekt mit Kern-Trockenlauf und Inspektor; nach dem Bau verschwindet er, Raum 2 erscheint, „Bauen“ wird disabled. Fokus, Disabled/Grund, Statusphase und Toolbar-Meldung sind im UI-Dump belegt. `host/ui_build.c` und `host/ui_cards.c` teilen die Zeichenpfade; M3.2 bleibt byte-identisch.
+- **Belege:** `raylib-m3.3-s3-arbeit-1280x720.png`, `-bau-…`, `-raum-…`, je ein UI-Dump, `raylib-m3.3-s3-run.json` und `-state.json`; Pixel-SHAs `88a70779…`, `37c2a263…`, `5c3bafb2…`. Die drei Bilder wurden gesichtet: Werkzeugfokus, Bauplatz/Inspektor, Raum 2 und der echte Start-Hash im Footer ohne Überlappung oder Abschneiden.
+- **Verifier:** neu `scripts/verify_m33.py` prüft Seed, Command-Datei, sechs Klickaktionen, Start-/End-Hash, Arbeitsplatz, Räume, Weg 7,0, Ressourcen, UI-Auswahl/Fokus/Disabled, Screen→Virtual, Textgrenzen, Pixel-SHA und `--repeat` byte-identisch. Der Generator erzeugt zusätzlich `host/s3_commands.txt`.
+- **Geprüft:** Host-Build grün; `python scripts/verify_m33.py --repeat` PASS; `python scripts/verify_sequence.py --repeat` PASS für S1/S2 mit unveränderten 18 Bildern; M3.3-Doku in README, Roadmap, Testing, RTS-Konzept und neuem [M3.3-Beleg](docs/08-validation/raylib-m3.3-evidence.md).
+- **Grenze:** keine Kamera, Karte, freie Raumtyp-Auswahl, mehrere Bauplätze, Save/Load oder Touch; diese bleiben für M3.5 ff. offen. M3.4 (Bedürfnisse/Wissen) ist der nächste Schnitt.
+
 ## M3.2: Auswahl/Lage mit S1 und S2, 28.11.2026 (Zyklus 41)
 
 - **Auswahl/Lage:** Figuren, Stätten und ein gebauter Raum sind im 480×270-Host per Klick auswählbar. `host/selection.c` hält Trefferflächen und Auswahlmodell; die Trefferfläche ist exakt das gezeichnete Rect. Der Klick läuft durch `host_screen_to_virtual`, damit Letterbox und Skalierung in 960×540, 1280×720 und 1920×1080 gleich gelten. Person wählt über `SIMCORE_CMD_SELECT`; Site und Raum sind reine Anzeigeauswahl.

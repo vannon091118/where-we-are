@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 
-static simcore_world_t *build(void) {
+static simcore_world_t *build_mode(int include_all_recipes) {
     simcore_world_t *world = NULL;
     if (simcore_create(&world) != SIMCORE_OK) return NULL;
     simcore_config_t config = {
@@ -22,6 +22,7 @@ static simcore_world_t *build(void) {
     }
     for (size_t i = 0; i < HOST_RECIPE_COUNT; ++i) {
         const host_recipe_def_t *r = &HOST_RECIPES[i];
+        if (!include_all_recipes && r->id == 13) continue;
         simcore_recipe_t recipe = {
             r->id, r->site_type, r->tool, r->input, r->input_amount,
             r->output, r->output_amount, r->domain, r->requires
@@ -101,19 +102,58 @@ static simcore_world_t *build(void) {
 }
 
 simcore_world_t *host_build_world(void) {
-    return build();
+    return build_mode(1);
 }
 
 /* M3.2 zeigt einen gebauten Raum als echtes Kernobjekt. Der Weg kostet
 einen Ast und belegt ein freies Feld; die S0-Aufstellung bleibt unberuehrt. */
 simcore_world_t *host_build_world_m32(void) {
-    simcore_world_t *world = build();
+    simcore_world_t *world = build_mode(1);
     if (!world) return NULL;
     simcore_command_t_payload room = {
         SIMCORE_CMD_BUILD_ROOM, 1, SIMCORE_ROOM_ROAD, 8, 0
     };
     if (simcore_dispatch(world, &room) != SIMCORE_OK) {
         fprintf(stderr, "BLOCK: room\n");
+        simcore_destroy(world);
+        return NULL;
+    }
+    return world;
+}
+
+/* M3.4: dieselbe Siedlung, vier Herstellungs- und ein Sammelrezept mehr
+   sowie eine Schmiede als echte Stätte. Die Rezepte und ihre Materialposten
+   kommen aus content/; der Host bucht nichts selbst. */
+simcore_world_t *host_build_world_m34(void) {
+    simcore_world_t *world = build_mode(0);
+    if (!world) return NULL;
+    for (size_t i = 0; i < HOST_M34_RECIPE_COUNT; ++i) {
+        const host_recipe_def_t *r = &HOST_M34_RECIPES[i];
+        simcore_recipe_t recipe = {
+            r->id, r->site_type, r->tool, r->input, r->input_amount,
+            r->output, r->output_amount, r->domain, r->requires
+        };
+        if (simcore_define_recipe(world, &recipe) != SIMCORE_OK) {
+            fprintf(stderr, "BLOCK: M3.4-Rezept\n");
+            simcore_destroy(world);
+            return NULL;
+        }
+    }
+    for (size_t i = 0; i < HOST_M34_INPUT_COUNT; ++i) {
+        const host_recipe_input_def_t *input = &HOST_M34_INPUTS[i];
+        if (simcore_add_recipe_input(world, input->recipe, input->resource,
+                                     input->amount) != SIMCORE_OK) {
+            fprintf(stderr, "BLOCK: M3.4-Material\n");
+            simcore_destroy(world);
+            return NULL;
+        }
+    }
+    simcore_command_t_payload forge = {
+        SIMCORE_CMD_CREATE_SITE, HOST_M34_FORGE_SITE, SIMCORE_SITE_FORGE,
+        HOST_M34_FORGE_X, HOST_M34_FORGE_Y
+    };
+    if (simcore_dispatch(world, &forge) != SIMCORE_OK) {
+        fprintf(stderr, "BLOCK: M3.4-Schmiede\n");
         simcore_destroy(world);
         return NULL;
     }
