@@ -1,26 +1,49 @@
 #!/usr/bin/env python3
-"""Einzige Preflight-Implementierung. Schreibt einen Bericht und beendet mit 0 oder 1."""
+"""Einzige Preflight-Implementierung. Prüft den Baum und schreibt einen Bericht."""
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
-MARKER_RE = re.compile(r"(?i)(?<![0-9A-Za-z_])(TODO|FIXME|XXX|WIP|HACK)(?![0-9A-Za-z_])")
-CONFLICT_RE = re.compile(r"^<{7} ")
+from preflight_contracts import BANNED, check_content_contracts, check_decision_register, self_test as contracts_self_test
+
+CONFLICT_RE = re.compile(r"^<{7}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
-BANNED = ("ENTSCIEDEN", "DORMANT", "Math.random", "OPEN-", "Neues Spiel", "10 Phasen", "zehn Phasen")
+
+
+def marker_pattern(markers: list[str]) -> re.Pattern[str]:
+    alternatives = "|".join(re.escape(item) for item in markers if item)
+    if not alternatives:
+        return re.compile(r"(?!x)x")
+    return re.compile(rf"(?i)(?<!\w)(?:{alternatives})(?!\w)")
 
 
 def self_test() -> None:
-    assert MARKER_RE.search("Spitzhacke") is None
-    assert MARKER_RE.search("drei TODOs im Satz") is None
-    assert MARKER_RE.search("TODO: x") is not None
-    assert MARKER_RE.search("ein HACK im Code") is not None
-    assert MARKER_RE.search("Hacke bauen") is None
+    pattern = marker_pattern(["TODO", "FIXME", "XXX", "WIP", "HACK"])
+    assert pattern.search("Spitzhacke") is None
+    assert pattern.search("drei TODOs im Satz") is None
+    assert pattern.search("TODO: x") is not None
+    assert pattern.search("ein HACK im Code") is not None
+    assert pattern.search("Hacke bauen") is None
+    assert pattern.search("ÄTODO") is None
+    assert pattern.search("TODOüber") is None
+    assert markdown_files([("README.md", Path("README.md")), ("docs/guide.md", Path("docs/guide.md")), ("scripts/preflight.py", Path("scripts/preflight.py"))]) == ["README.md", "docs/guide.md"]
+    contracts_self_test()
+    assert nonblank_lines("a\n\n b \n") == 2
+    previous = "\n".join(f"line {i}" for i in range(500))
+    assert not hotzone_growth_blocked("src/a.py", 500, 500, True, {"src/a.py": " M"}, previous)
+    assert hotzone_growth_blocked("src/a.py", 501, 500, True, {"src/a.py": " M"}, previous)
+    assert not hotzone_growth_blocked("src/a.py", 480, 500, True, {"src/a.py": " M"}, previous)
+    assert not hotzone_growth_blocked("src/a.py", 501, 500, False, {}, None)
+    assert not hotzone_growth_blocked("src/new.py", 500, 500, True, {"src/new.py": "??"}, None)
+    assert hotzone_growth_blocked("src/new.py", 501, 500, True, {"src/new.py": "??"}, None)
 
 
 def repo_root() -> Path:
@@ -30,23 +53,25 @@ def repo_root() -> Path:
     raise SystemExit("BLOCK: config/preflight.json fehlt")
 
 
-def load_config(root: Path) -> dict:
-    path = root / "config" / "preflight.json"
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
 def normalize(path: str) -> str:
-    text = path.replace("\\", "/")
-    if text.startswith("./"):
-        text = text[2:]
-    return text
+    value = path.replace("\\", "/")
+    return value[2:] if value.startswith("./") else value
 
 
-def excluded(path: str, cfg: dict) -> bool:
-    ext = Path(path).suffix.lower()
-    if ext in cfg["loc"]["exclude_extensions"]:
+def load_config(root: Path) -> dict[str, Any]:
+    path = root / "config" / "preflight.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"BLOCK: Preflight-Konfiguration unlesbar: {exc}") from exc
+
+
+def excluded(path: str, cfg: dict[str, Any]) -> bool:
+    rel = normalize(path)
+    ext = Path(rel).suffix.lower()
+    if ext in {item.lower() for item in cfg["loc"]["exclude_extensions"]}:
         return True
-    parts = normalize(path).split("/")
+    parts = rel.split("/")
     return any(part in cfg["loc"]["exclude_directories"] for part in parts)
 
 
@@ -54,219 +79,258 @@ def nonblank_lines(text: str) -> int:
     return sum(1 for line in text.splitlines() if line.strip())
 
 
-def git_available(root: Path) -> bool:
-    return (root / ".git").exists()
+def markdown_files(files: list[tuple[str, Path]]) -> list[str]:
+    return [rel for rel, _ in files if Path(rel).suffix.lower() == ".md"]
 
 
-def git_status(root: Path) -> list[str]:
-    if not git_available(root):
+def collect_files(root: Path, cfg: dict[str, Any]) -> list[tuple[str, Path]]:
+    result: list[tuple[str, Path]] = []
+    excluded_dirs = set(cfg["loc"]["exclude_directories"])
+    for current, dirs, names in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        dirs[:] = [d for d in dirs if d not in excluded_dirs and not (current_path / d).is_symlink()]
+        for name in names:
+            path = current_path / name
+            rel = normalize(path.relative_to(root).as_posix())
+            if path.is_symlink():
+                continue
+            if not excluded(rel, cfg):
+                result.append((rel, path))
+    result.sort(key=lambda item: item[0])
+    return result
+
+
+def git_status(root: Path) -> tuple[bool, dict[str, str], str | None]:
+    try:
+        probe = subprocess.run(
+            ["git", "rev-parse", "--is-inside-work-tree"],
+            cwd=root, text=True, capture_output=True, check=True,
+        )
+        if probe.stdout.strip() != "true":
+            return False, {}, None
+        status = subprocess.run(
+            ["git", "status", "--short", "--untracked-files=all"],
+            cwd=root, text=True, capture_output=True, check=True,
+        )
+    except FileNotFoundError:
+        return False, {}, None
+    except subprocess.CalledProcessError as exc:
+        error = exc.stderr.strip()
+        if "not a git repository" in error.lower() or "not a git repository" in exc.stdout.lower():
+            return False, {}, None
+        return False, {}, error or "git status fehlgeschlagen"
+
+    changes: dict[str, str] = {}
+    for line in status.stdout.splitlines():
+        if len(line) < 4:
+            continue
+        state = line[:2]
+        path = line[3:]
+        if " -> " in path:
+            path = path.rsplit(" -> ", 1)[-1]
+        changes[normalize(path)] = state
+    return True, changes, None
+
+
+def head_text(root: Path, rel: str) -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "show", f"HEAD:{rel}"], cwd=root,
+            capture_output=True, check=True,
+        )
+        return result.stdout.decode("utf-8")
+    except (FileNotFoundError, subprocess.CalledProcessError, UnicodeDecodeError):
+        return None
+
+
+def hotzone_growth_blocked(
+    rel: str,
+    loc: int,
+    block_at: float,
+    has_git: bool,
+    changes: dict[str, str],
+    previous_text: str | None,
+) -> bool:
+    if loc <= block_at or not has_git or rel not in changes:
+        return False
+    return previous_text is None or loc > nonblank_lines(previous_text)
+
+
+def scratch_match(rel: str, cfg: dict[str, Any]) -> bool:
+    name = Path(rel).name
+    return any(
+        fnmatch.fnmatch(name, pattern) or fnmatch.fnmatch(rel, pattern)
+        for pattern in cfg.get("scratch_globs", [])
+    )
+
+
+def validate_syntax(rel: str, text: str, cfg: dict[str, Any]) -> list[str]:
+    validator = cfg["syntax_validators"].get(Path(rel).suffix.lower())
+    if not validator:
         return []
-    out = subprocess.check_output(["git", "status", "--short", "--untracked-files=all"], cwd=root, text=True)
-    return [line for line in out.splitlines() if line.strip()]
+    try:
+        if validator == "builtin:json":
+            json.loads(text)
+        elif validator == "builtin:py-compile":
+            compile(text, rel, "exec")
+        elif validator == "builtin:markdown-links":
+            if not rel.endswith(".md"):
+                return [f"Validator {validator} passt nicht zu {rel}"]
+        else:
+            return [f"unbekannter Syntaxvalidator für {rel}: {validator}"]
+    except json.JSONDecodeError as exc:
+        return [f"JSON {rel}: {exc}"]
+    except SyntaxError as exc:
+        return [f"Python-Syntax {rel}:{exc.lineno}: {exc.msg}"]
+    return []
 
 
-def iter_files(root: Path) -> list[Path]:
-    files = []
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        rel = normalize(str(path.relative_to(root)))
-        if excluded(rel, {"loc": json.loads((root / "config" / "preflight.json").read_text())["loc"]}):
-            continue
-        files.append(path)
-    return files
+def resolve_local_link(root: Path, source: Path, target: str) -> Path | None:
+    clean = target.split("#", 1)[0].split("?", 1)[0].strip()
+    if not clean or clean.startswith("#"):
+        return None
+    lower = clean.lower()
+    if lower.startswith(("http://", "https://", "mailto:", "data:")):
+        return None
+    candidate = (root / clean.lstrip("/")) if clean.startswith("/") else (source.parent / clean)
+    resolved = candidate.resolve()
+    try:
+        if os.path.commonpath([str(root.resolve()), str(resolved)]) != str(root.resolve()):
+            return Path("__outside_repo__")
+    except ValueError:
+        return Path("__outside_repo__")
+    return resolved
 
 
 def main() -> int:
     self_test()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--strict", action="store_true", help="Warnungen ebenfalls als Blockade behandeln")
     args = parser.parse_args()
     root = repo_root()
     cfg = load_config(root)
-    for key in ("language", "never_auto_commit", "hot_zone", "loc", "wip_markers", "syntax_validators", "report_path", "wip_exclude_files"):
+
+    required_keys = ("language", "never_auto_commit", "hot_zone", "loc", "wip_markers", "syntax_validators", "report_path", "wip_exclude_files", "index_file")
+    for key in required_keys:
         if key not in cfg:
             print(f"BLOCK: Konfigurationsschlüssel fehlt: {key}")
             return 1
     if cfg["never_auto_commit"] is not True:
         print("BLOCK: never_auto_commit muss wahr sein")
         return 1
-    if cfg["loc"]["count_blank_lines"] is not False:
-        print("BLOCK: leere Zeilen werden nicht gezählt, die Konfiguration sagt etwas anderes")
+    if cfg["loc"].get("count_blank_lines") is not False:
+        print("BLOCK: leere Zeilen müssen aus der Hotzone-Zählung ausgeschlossen sein")
         return 1
-    _ = cfg["loc"]["count_comment_only_lines"]
-    _ = cfg["hot_zone"]["policy"]
-    _ = cfg["language"]
+    if cfg["hot_zone"].get("policy") != "block_growth_past_threshold_allow_shrink":
+        print("BLOCK: unbekannte Hotzone-Politik")
+        return 1
 
-    blocking = []
-    warnings = []
-    if not git_available(root):
-        warnings.append("Bootstrap: kein Git-Repository, Dateisystem-Scan")
+    blocking: list[str] = []
+    warnings: list[str] = []
+    has_git, changes, git_error = git_status(root)
+    changes = {rel: state for rel, state in changes.items() if not excluded(rel, cfg)}
+    if git_error:
+        blocking.append(f"Git-Status nicht lesbar: {git_error}")
+    elif not has_git:
+        warnings.append("Bootstrap: kein Git-Repository, Dateisystem-Scan; Hotzone nur als Warnung")
 
-    excludes = {normalize(p) for p in cfg["wip_exclude_files"]}
+    excludes = {normalize(path) for path in cfg["wip_exclude_files"]}
+    markers = marker_pattern(cfg["wip_markers"])
     threshold = int(cfg["hot_zone"]["loc_threshold"])
     warn_at = threshold * float(cfg["hot_zone"]["warning_ratio"])
+    block_at = threshold * float(cfg["hot_zone"].get("block_ratio", 1.0))
 
-    files = []
-    for path in root.rglob("*"):
-        if path.is_file():
-            rel = normalize(str(path.relative_to(root)))
-            if not excluded(rel, cfg):
-                files.append((rel, path))
-    files.sort()
-
-    hot_lines = []
+    files = collect_files(root, cfg)
+    contents: dict[str, str] = {}
+    hot_warnings: list[str] = []
     for rel, path in files:
         try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            blocking.append(f"unlesbar: {rel}")
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            blocking.append(f"unlesbar: {rel}: {exc}")
             continue
-        loc = nonblank_lines(text)
-        hotzone_ext = path.suffix.lower() in {".md", ".py", ".ps1", ".java"}
-        if hotzone_ext and loc >= threshold:
-            hot_lines.append(f"{rel}: {loc} nichtleere Zeilen, über der Zone")
-            blocking.append(f"Hotzone: {rel} hat {loc}")
-        elif hotzone_ext and loc >= warn_at:
-            warnings.append(f"Hotzone-Warnung: {rel} hat {loc}")
-        if rel not in excludes and not excluded(rel, cfg):
-            for i, line in enumerate(text.splitlines(), 1):
-                if MARKER_RE.search(line):
-                    blocking.append(f"Marker {rel}:{i}")
+        contents[rel] = source
+
+        loc = nonblank_lines(source)
+        hotzone_file = path.suffix.lower() in {
+            ".md", ".py", ".ps1", ".java", ".c", ".cc", ".cpp", ".cxx",
+            ".h", ".hh", ".hpp", ".hxx", ".lua",
+        }
+        if hotzone_file and loc >= warn_at:
+            hot_warnings.append(f"{rel}: {loc} nichtleere Zeilen")
+        previous = head_text(root, rel) if hotzone_file and rel in changes else None
+        if hotzone_growth_blocked(rel, loc, block_at, has_git, changes, previous):
+            blocking.append(f"Hotzone-Wachstum: {rel} hat {loc} nichtleere Zeilen")
+
+        if scratch_match(rel, cfg):
+            blocking.append(f"Scratch-Datei: {rel}")
+
+        if rel not in excludes and markers.search(source):
+            for line_number, line in enumerate(source.splitlines(), 1):
+                if markers.search(line):
+                    blocking.append(f"Marker {rel}:{line_number}")
                 if CONFLICT_RE.match(line):
-                    blocking.append(f"Konfliktmarker {rel}:{i}")
-        if path.suffix.lower() == ".json":
-            try:
-                json.loads(text)
-            except json.JSONDecodeError as exc:
-                blocking.append(f"JSON {rel}: {exc}")
+                    blocking.append(f"Konfliktmarker {rel}:{line_number}")
+        elif rel not in excludes:
+            for line_number, line in enumerate(source.splitlines(), 1):
+                if CONFLICT_RE.match(line):
+                    blocking.append(f"Konfliktmarker {rel}:{line_number}")
 
-    # markdown links + index coverage
-    index_path = root / cfg["index_file"]
-    index_text = index_path.read_text(encoding="utf-8") if index_path.exists() else ""
-    md_files = [rel for rel, _ in files if rel.startswith("docs/") and rel.endswith(".md")]
+        blocking.extend(validate_syntax(rel, source, cfg))
+
+    index_rel = normalize(cfg["index_file"])
+    index_text = contents.get(index_rel, "")
+    md_files = markdown_files(files)
+    index_targets = {normalize(match.group(1).split("#", 1)[0]) for match in LINK_RE.finditer(index_text)}
     for rel in md_files:
-        if f"({rel[5:]})" not in index_text and f"({rel})" not in index_text and rel != "docs/INDEX.md":
-            # index entries are relative to docs/
-            name = rel[len("docs/"):]
-            if name not in index_text:
-                blocking.append(f"Index fehlt: {rel}")
-        text = (root / rel).read_text(encoding="utf-8")
-        for i, line in enumerate(text.splitlines(), 1):
-            if any(word in line for word in BANNED):
-                blocking.append(f"verbotenes Restwort {rel}:{i}")
-        for match in LINK_RE.finditer(text):
-            target = match.group(1).split("#", 1)[0].strip()
-            if not target or target.startswith("http") or target.startswith("mailto:"):
-                continue
-            resolved = (root / rel).parent / target
-            try:
-                resolved = resolved.resolve()
-            except OSError:
-                blocking.append(f"Link {rel} -> {target}")
-                continue
-            if not resolved.exists():
-                blocking.append(f"toter Link {rel} -> {target}")
-
-    order = None
-    kernel = json.loads((root / "content" / "kernel.json").read_text(encoding="utf-8"))
-    sentence = kernel["phaseOrderSentence"]
-    hits = []
-    for rel, path in files:
-        if path.suffix.lower() != ".md":
+        source = contents.get(rel)
+        if source is None:
             continue
-        text = path.read_text(encoding="utf-8")
-        count = text.count(sentence)
-        if count:
-            hits.append((rel, count))
-    if hits != [("docs/04-architecture/simulation-kernel.md", 1)]:
-        blocking.append(f"Phasenreihenfolge nicht genau einmal im Kern: {hits}")
+        if rel.startswith("docs/") and rel != index_rel:
+            relative_to_docs = rel[len("docs/"):]
+            if relative_to_docs not in index_targets and rel not in index_targets:
+                blocking.append(f"Index fehlt: {rel}")
+        for line_number, line in enumerate(source.splitlines(), 1):
+            if rel.startswith("docs/") and any(word in line for word in BANNED):
+                blocking.append(f"verbotenes Restwort {rel}:{line_number}")
+            for match in LINK_RE.finditer(line):
+                target = match.group(1)
+                resolved = resolve_local_link(root, root / rel, target)
+                if resolved is None:
+                    continue
+                if str(resolved) == "__outside_repo__":
+                    blocking.append(f"Link verlässt Repository: {rel} -> {target}")
+                elif not resolved.exists():
+                    blocking.append(f"toter Link {rel} -> {target}")
 
-    recipes = json.loads((root / "content" / "recipes.json").read_text(encoding="utf-8"))
-    resources = {item["id"] for item in json.loads((root / "content" / "resources.json").read_text(encoding="utf-8"))["items"]}
-    discoveries = json.loads((root / "content" / "discoveries.json").read_text(encoding="utf-8"))
-    start = json.loads((root / "content" / "start-state.json").read_text(encoding="utf-8"))
-    recipe_ids = {item["id"] for item in recipes["items"]}
-    for item in recipes["items"]:
-        for slot in item["inputs"] + item["outputs"]:
-            if slot["id"] not in resources:
-                blocking.append(f"Rezept {item['id']} nennt unbekannte Ressource {slot['id']}")
-        if item["tool"] and item["tool"] not in resources:
-            blocking.append(f"Werkzeug fehlt: {item['tool']}")
-        if item["discovery"] and item["discovery"] not in {d["id"] for d in discoveries["items"]}:
-            blocking.append(f"Erkenntnis fehlt: {item['discovery']}")
-    for did in start["knownRecipeIds"]:
-        if did not in recipe_ids:
-            blocking.append(f"Startrezept unbekannt: {did}")
-    disc_ids = {item["id"] for item in discoveries["items"]}
-    for item in discoveries["items"]:
-        if item["recipe"] not in recipe_ids:
-            blocking.append(f"Entdeckungsrezept fehlt: {item['id']} -> {item['recipe']}")
-        for req in item["requires"]:
-            if req not in disc_ids:
-                blocking.append(f"Voraussetzung fehlt: {req}")
+    check_content_contracts(root, files, contents, blocking)
+    check_decision_register(contents, blocking)
 
-    drawing = json.loads((root / "assets" / "drawings" / "examples" / "human-worker-idle.json").read_text(encoding="utf-8"))
-    palette = json.loads((root / "assets" / "palettes" / "base-palette.json").read_text(encoding="utf-8"))
-    colors = set(palette["colors"]) | {palette["transparent"]}
-    for frame in drawing["frames"]:
-        rows = frame["pixels"]
-        if len(rows) != drawing["height"]:
-            blocking.append("Zeichnung höhe")
-        for row in rows:
-            if len(row) != drawing["width"]:
-                blocking.append("Zeichnung breite")
-            if any(ch not in colors for ch in row):
-                blocking.append("Zeichnung farbe")
-
-    register = (root / "docs" / "09-planning" / "decision-register.md").read_text(encoding="utf-8")
-    if "VORGESCHLAGEN" in register or "OFFEN" in register:
-        # OFFEN as status would be bad; the word may appear in "nicht mehr". Check rows.
-        pass
-    for line in register.splitlines():
-        if line.startswith("| D-"):
-            cells = [c.strip() for c in line.strip("|").split("|")]
-            if len(cells) >= 2 and cells[1] not in {"ENTSCHIEDEN"}:
-                blocking.append(f"Registerstatus {cells[1]}")
-
-    if (root / "content" / "kernel.json").stat().st_size <= 0:
+    if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
 
-    # scratch
-    for rel, path in files:
-        name = path.name
-        if name.endswith(".tmp") or name.endswith(".bak") or name.endswith("~") or name.startswith("scratch-"):
-            warnings.append(f"Scratch {rel}")
-
+    warnings.extend(f"Hotzone-Warnung: {item}" for item in hot_warnings)
     status_name = "BLOCK" if blocking else ("WARN" if warnings else "PASS")
+    change_rows = [f"- `{state}` {path}" for path, state in sorted(changes.items())]
     report_lines = [
-        "# Preflight-Bericht",
-        "",
-        f"- Ergebnis: {status_name}",
-        f"- Sprache: {cfg['language']}",
-        f"- Zone: {threshold}",
-        f"- Politik: {cfg['hot_zone']['policy']}",
-        f"- Commit aus diesem Lauf: nein",
-        "",
-        "## Dateien",
-        f"- gezählt: {len(files)}",
-        "",
-        "## Marker-Prüfung",
-        "Keine Treffer." if not any(b.startswith("Marker") for b in blocking) else "Treffer stehen in der Blockliste.",
-        "",
-        "## Hinweise",
+        "# Preflight-Bericht", "", f"- Ergebnis: {status_name}",
+        f"- Sprache: {cfg['language']}", f"- Hotzone: {threshold} nichtleere Zeilen",
+        "- Commit aus diesem Lauf: nein", "",
+        "## Git-Änderungen", *(change_rows or ["- keine erkannten Änderungen"]), "",
+        "## Dateien", f"- geprüft: {len(files)}", "",
+        "## Hinweise", *([f"- {item}" for item in warnings] or ["- keine"]), "",
+        "## Blockaden", *([f"- {item}" for item in blocking] or ["- keine"]), "",
     ]
-    report_lines += [f"- {w}" for w in warnings] or ["- keine"]
-    report_lines += ["", "## Blockaden"]
-    report_lines += [f"- {b}" for b in blocking] or ["- keine"]
-    report = "\n".join(report_lines) + "\n"
+    report = "\n".join(report_lines)
     report_path = root / cfg["report_path"]
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(report, encoding="utf-8")
-    sys.stdout.write(report)
-    if blocking or (args.strict and warnings):
+    try:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(report, encoding="utf-8")
+    except OSError as exc:
+        print(f"BLOCK: Bericht kann nicht geschrieben werden: {exc}")
         return 1
-    return 0
+    sys.stdout.write(report)
+    return 1 if blocking or (args.strict and warnings) else 0
 
 
 if __name__ == "__main__":
