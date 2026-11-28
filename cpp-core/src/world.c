@@ -56,11 +56,7 @@ static void world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32
     simcore_sha256(bytes,pos,out_hash);
 }
 
-/* -------------------------------------------------------------
- * Deterministischer RNG: SHA-256(seed || counter) -> 64 Bit.
- * Kein globaler Zustand, kein std::random, keine Hash-Iteration.
- * D-29 konform.
- * ------------------------------------------------------------- */
+/* RNG-Zähler bleibt Teil des kanonischen Zustands; domain-separierte Streams folgen mit dem Kernel-Command-Modell. */
 
 /* -------------------------------------------------------------
  * Lebenszyklus
@@ -68,6 +64,7 @@ static void world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32
 
 simcore_result_t simcore_create(simcore_world_t **out_world) {
     if (!out_world) return SIMCORE_ERR_INVALID_ARG;
+    *out_world = NULL;
     simcore_world_t *w = (simcore_world_t *)calloc(1, sizeof(simcore_world_t));
     if (!w) return SIMCORE_ERR_OUT_OF_MEMORY;
     *out_world = w;

@@ -102,20 +102,54 @@ void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
 
 #define FIXED_SCALE INT64_C(1000000)
 
+static void multiply_u64_wide(uint64_t a, uint64_t b, uint64_t *high, uint64_t *low) {
+    uint64_t a0=(uint32_t)a, a1=a>>32;
+    uint64_t b0=(uint32_t)b, b1=b>>32;
+    uint64_t w0=a0*b0;
+    uint64_t t=a1*b0+(w0>>32);
+    uint64_t w1=t&UINT64_C(0xffffffff);
+    uint64_t w2=t>>32;
+    w1+=a0*b1;
+    *high=a1*b1+w2+(w1>>32);
+    *low=(w1<<32)|(w0&UINT64_C(0xffffffff));
+}
+
+static uint64_t divide_u128_u64(uint64_t high, uint64_t low, uint64_t divisor, int *overflow) {
+    uint64_t quotient=0, remainder=0;
+    *overflow=0;
+    for(int bit=127;bit>=0;--bit) {
+        uint64_t incoming=bit>=64 ? ((high>>(bit-64))&1u) : ((low>>bit)&1u);
+        remainder=(remainder<<1)|incoming;
+        if(remainder>=divisor) {
+            remainder-=divisor;
+            if(bit>=64) *overflow=1;
+            else quotient|=UINT64_C(1)<<bit;
+        }
+    }
+    return quotient;
+}
+
 simcore_fixed_t simcore_fixed_from_int(int64_t value) {
     if(value>INT64_MAX/FIXED_SCALE) return INT64_MAX;
     if(value<INT64_MIN/FIXED_SCALE) return INT64_MIN;
     return value*FIXED_SCALE;
 }
+
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b) {
-#if defined(__SIZEOF_INT128__)
-    __int128 product=(__int128)a*(__int128)b;
-    __int128 result=product/FIXED_SCALE;
-    if(result>INT64_MAX) return INT64_MAX;
-    if(result<INT64_MIN) return INT64_MIN;
-    return (int64_t)result;
-#else
-#error "SimCore requires compiler support for 128-bit intermediate fixed-point multiplication"
-#endif
+    int negative=(a<0)!=(b<0);
+    uint64_t ua=a<0 ? (uint64_t)(-(a+1))+1u : (uint64_t)a;
+    uint64_t ub=b<0 ? (uint64_t)(-(b+1))+1u : (uint64_t)b;
+    uint64_t high,low;
+    multiply_u64_wide(ua,ub,&high,&low);
+    int overflow=0;
+    uint64_t magnitude=divide_u128_u64(high,low,(uint64_t)FIXED_SCALE,&overflow);
+    if(overflow) return negative ? INT64_MIN : INT64_MAX;
+    if(negative) {
+        if(magnitude>=((uint64_t)INT64_MAX+1u)) return INT64_MIN;
+        return -(int64_t)magnitude;
+    }
+    if(magnitude>(uint64_t)INT64_MAX) return INT64_MAX;
+    return (int64_t)magnitude;
 }
+
 int64_t simcore_fixed_to_int(simcore_fixed_t value) { return value/FIXED_SCALE; }

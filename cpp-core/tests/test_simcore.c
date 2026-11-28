@@ -325,7 +325,7 @@ static void test_canonical_save(void) {
 }
 static void test_fixed_point_saturation(void) {
     printf("  TEST: fixed-point arithmetic saturates instead of overflowing ... ");
-    if(simcore_fixed_from_int(INT64_MAX)!=INT64_MAX || simcore_fixed_mul(INT64_MAX,INT64_MAX)!=INT64_MAX){tests_failed++;puts("FAIL");}
+    if(simcore_fixed_from_int(INT64_MAX)!=INT64_MAX || simcore_fixed_mul(INT64_MAX,INT64_MAX)!=INT64_MAX || simcore_fixed_from_int(INT64_MIN)!=INT64_MIN || simcore_fixed_mul(INT64_MIN,INT64_MAX)!=INT64_MIN){tests_failed++;puts("FAIL");}
     else{tests_passed++;puts("PASS");}
 }
 
