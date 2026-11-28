@@ -142,7 +142,12 @@ static int Create(lua_State* L) {
 }
 
 static int Destroy(lua_State* L) {
-    CheckWorld(L);
+    simcore_world_t** handle = CheckWorld(L);
+    if (!handle || !*handle) {
+        lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED);
+        lua_pushnil(L);
+        return 2;
+    }
     return DestroyHandle(L);
 }
 

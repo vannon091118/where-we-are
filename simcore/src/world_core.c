@@ -132,7 +132,8 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
     uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE];
     size_t size = serialize_world(world, bytes);
-    simcore_sha256(bytes, size, out_hash);
+    simcore_result_t r = simcore_sha256(bytes, size, out_hash);
+    if (r != SIMCORE_OK) return r;
     return SIMCORE_OK;
 }
 

@@ -1,10 +1,11 @@
 #include "simcore.h"
 
 #include <string.h>
+#include <limits.h>
 
 /* -------------------------------------------------------------
  * SHA-256 (FIPS 180-4) – selbstdurchgehende Implementierung.
- * Fuer D-29: SHA-256-basierte Zaehlerstaende, kein globaler Zufall.
+ * Fuer kanonische Zustands-Hashes und reproduzierbare Byte-Pruefungen.
  * ------------------------------------------------------------- */
 
 #define ROTR(x, n) (((x) >> (n)) | ((x) << (32 - (n))))
@@ -66,34 +67,7 @@ static void sha256_block(uint32_t state[8], const uint8_t block[64]) {
 }
 
 simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
-    /* out_hash NULL prüfen – zentral vor allen memcpy-Zielen */
-    if (out_hash == NULL) return SIMCORE_ERR_INVALID_ARG;
-
-    /* NULL-Zeiger mit beliebiger Laenge: keinesfalls dereferenzieren */
-    if (data == NULL) {
-        if (len > 0) return SIMCORE_ERR_INVALID_ARG;
-        static const uint8_t empty_hash[32] = {
-            0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
-            0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f, 0xb9, 0x24,
-            0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c,
-            0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55
-        };
-        memcpy(out_hash, empty_hash, 32);
-        return SIMCORE_OK;
-    }
-
-    /* leere Eingabe mit gueltigem Zeiger: bekannten Hash zurueckgeben */
-    if (len == 0) {
-        static const uint8_t empty_hash[32] = {
-            0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
-            0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f, 0xb9, 0x24,
-            0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c,
-            0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55
-        };
-        memcpy(out_hash, empty_hash, 32);
-        return SIMCORE_OK;
-    }
-
+    if (!out_hash || (!data && len > 0)) return SIMCORE_ERR_INVALID_ARG;
     uint32_t state[8] = {
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
         0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
@@ -106,7 +80,7 @@ simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_has
     /* Restliche Daten + Padding in den letzten Block(e). */
     uint8_t block[64];
     size_t rest = len - offset;
-    memcpy(block, data + offset, rest);
+    if (rest) memcpy(block, data + offset, rest);
     block[rest] = 0x80;
     if (rest + 1 + 8 > 64) {
         memset(block + rest + 1, 0, 64 - rest - 1);
@@ -128,30 +102,56 @@ simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_has
  * Fixed-Point Arithmetik (Skalierung 10^6).
  * ------------------------------------------------------------- */
 
-#define FIXED_SCALE 1000000LL
+#define FIXED_SCALE INT64_C(1000000)
+
+static void multiply_u64_wide(uint64_t a, uint64_t b, uint64_t *high, uint64_t *low) {
+    uint64_t a0=(uint32_t)a, a1=a>>32;
+    uint64_t b0=(uint32_t)b, b1=b>>32;
+    uint64_t w0=a0*b0;
+    uint64_t t=a1*b0+(w0>>32);
+    uint64_t w1=t&UINT64_C(0xffffffff);
+    uint64_t w2=t>>32;
+    w1+=a0*b1;
+    *high=a1*b1+w2+(w1>>32);
+    *low=(w1<<32)|(w0&UINT64_C(0xffffffff));
+}
+
+static uint64_t divide_u128_u64(uint64_t high, uint64_t low, uint64_t divisor, int *overflow) {
+    uint64_t quotient=0, remainder=0;
+    *overflow=0;
+    for(int bit=127;bit>=0;--bit) {
+        uint64_t incoming=bit>=64 ? ((high>>(bit-64))&1u) : ((low>>bit)&1u);
+        remainder=(remainder<<1)|incoming;
+        if(remainder>=divisor) {
+            remainder-=divisor;
+            if(bit>=64) *overflow=1;
+            else quotient|=UINT64_C(1)<<bit;
+        }
+    }
+    return quotient;
+}
 
 simcore_fixed_t simcore_fixed_from_int(int64_t value) {
-    /* Grenzpruefung: value * FIXED_SCALE darf nicht ueberlaufen */
-    if (value > INT64_MAX / FIXED_SCALE || value < INT64_MIN / FIXED_SCALE)
-        return 0;
-    return value * FIXED_SCALE;
+    if(value>INT64_MAX/FIXED_SCALE) return INT64_MAX;
+    if(value<INT64_MIN/FIXED_SCALE) return INT64_MIN;
+    return value*FIXED_SCALE;
 }
 
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b) {
-    /* INT64_MIN kann nicht negiert werden (UB). */
-    if (a == INT64_MIN || b == INT64_MIN) return 0;
-    int64_t sign = 1;
-    int64_t aa = a < 0 ? -a : a;
-    int64_t bb = b < 0 ? -b : b;
-    if (a < 0) sign = -sign;
-    if (b < 0) sign = -sign;
-    /* (aa * bb) / FIXED_SCALE mit __int128 als sicherer Zwischentyp. */
-    __int128 res128 = ((__int128)aa * bb) / FIXED_SCALE;
-    if (res128 > INT64_MAX) return INT64_MAX;
-    if (res128 < INT64_MIN) return INT64_MIN;
-    return sign < 0 ? -(int64_t)res128 : (int64_t)res128;
+    int negative=(a<0)!=(b<0);
+    uint64_t ua=a<0 ? (uint64_t)(-(a+1))+1u : (uint64_t)a;
+    uint64_t ub=b<0 ? (uint64_t)(-(b+1))+1u : (uint64_t)b;
+    uint64_t high,low;
+    multiply_u64_wide(ua,ub,&high,&low);
+    int overflow=0;
+    uint64_t magnitude=divide_u128_u64(high,low,(uint64_t)FIXED_SCALE,&overflow);
+    if(overflow) return negative ? INT64_MIN : INT64_MAX;
+    if(negative) {
+        if(magnitude>=((uint64_t)INT64_MAX+1u)) return INT64_MIN;
+        return -(int64_t)magnitude;
+    }
+    if(magnitude>(uint64_t)INT64_MAX) return INT64_MAX;
+    return (int64_t)magnitude;
 }
 
-int64_t simcore_fixed_to_int(simcore_fixed_t value) {
-    return value / FIXED_SCALE;
-}
+int64_t simcore_fixed_to_int(simcore_fixed_t value) { return value/FIXED_SCALE; }
