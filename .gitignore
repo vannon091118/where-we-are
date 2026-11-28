@@ -1,0 +1,10 @@
+/artifacts/
+/target/
+/dist/
+/out/
+*.log
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db

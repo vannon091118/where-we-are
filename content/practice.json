@@ -1,0 +1,25 @@
+{
+  "scope": "settlement",
+  "unitsPerWorkTick": "2 + skill/25",
+  "personalCap": null,
+  "domains": [
+    "FARMING",
+    "EXTRACTION",
+    "SMITHING",
+    "MECHANICS",
+    "BUILDING",
+    "HAULING",
+    "CARE",
+    "ADMINISTRATION"
+  ],
+  "domainForBand": {
+    "FOOD": "FARMING",
+    "EXTRACT": "EXTRACTION",
+    "CRAFT": "SMITHING",
+    "HAUL": "HAULING",
+    "CARE": "CARE",
+    "GUARD": "ADMINISTRATION",
+    "ADMIN": "ADMINISTRATION",
+    "NONE": null
+  }
+}

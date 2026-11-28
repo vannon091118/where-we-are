@@ -1,0 +1,63 @@
+{
+  "menuStringId": "ui.main.new_game",
+  "adults": 36,
+  "children": 12,
+  "households": 18,
+  "treasuryMark": 200,
+  "householdMark": 10,
+  "stockpile": {
+    "branch": 20,
+    "stone": 40,
+    "flint": 10,
+    "berry": 30,
+    "fiber": 20
+  },
+  "sites": [
+    "store_tent",
+    "firepit",
+    "tree",
+    "stone_scatter",
+    "bush"
+  ],
+  "adultBands": {
+    "FOOD": 16,
+    "EXTRACT": 4,
+    "CRAFT": 4,
+    "HAUL": 6,
+    "CARE": 4,
+    "GUARD": 2
+  },
+  "namedSlots": [
+    {
+      "slot": "smith",
+      "band": "CRAFT",
+      "smithing": 25,
+      "strength": 55000,
+      "intellect": 48000
+    },
+    {
+      "slot": "farmer_lead",
+      "band": "FOOD",
+      "farming": 30,
+      "strength": 52000,
+      "intellect": 50000
+    }
+  ],
+  "knownRecipeIds": [
+    "hand_gather_branch",
+    "hand_gather_stone",
+    "hand_gather_flint",
+    "hand_gather_berry",
+    "hand_gather_fiber",
+    "stone_axe",
+    "stone_pick",
+    "hoe",
+    "anvil",
+    "chop_log",
+    "charcoal",
+    "mine_ore",
+    "iron_bar",
+    "mine_coal"
+  ],
+  "knownDiscoveryIds": []
+}

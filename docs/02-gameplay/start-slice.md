@@ -1,0 +1,11 @@
+# Start
+
+Quelle: `content/start-state.json` und `content/kernel.json`.
+
+Ein neues Leben beginnt mit 36 Erwachsenen und 12 Kindern in 18 Haushalten, einer Siedlung, in der Region des Spielers. Alle 48 sind `INDIVIDUAL`. Die übrige Welt nach der Vorgeschichte ist `AGGREGATED` und zählt diese 48 nicht noch einmal.
+
+Lager, Rollen und der Schmied mit Schmiedekunst 25 stehen in der JSON-Datei. Die Kasse der Siedlung und die Haushaltkassen sind Münzen an einem Ort, nicht eine Zahl ohne Lot.
+
+Bekannte Rezepte sind die mit `knownAtStart`. Entdeckungen: keine. Der Pflug fehlt absichtlich.
+
+Die ersten zehn Spieltage dieser 48 Personen sind das vertikale Scheibe-Kriterium, zusammen mit einem headless Bestand von 150 Individuen, der dieselben Invarianten hält. Die 150 sind eine Prüfung, nicht eine zweite Startgröße.

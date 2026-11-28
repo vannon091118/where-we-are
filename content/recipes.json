@@ -1,0 +1,494 @@
+{
+  "items": [
+    {
+      "id": "hand_gather_branch",
+      "display": "Äste sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 12,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "branch",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "tree",
+      "minSkill": {}
+    },
+    {
+      "id": "hand_gather_stone",
+      "display": "Steine sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 12,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "stone",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "stone_scatter",
+      "minSkill": {}
+    },
+    {
+      "id": "hand_gather_flint",
+      "display": "Feuerstein sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 12,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "flint",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "stone_scatter",
+      "minSkill": {}
+    },
+    {
+      "id": "hand_gather_berry",
+      "display": "Beeren sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 6,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "berry",
+          "count": 2
+        }
+      ],
+      "tool": null,
+      "site": "bush",
+      "minSkill": {}
+    },
+    {
+      "id": "hand_gather_fiber",
+      "display": "Fasern sammeln",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 8,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "fiber",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "bush",
+      "minSkill": {}
+    },
+    {
+      "id": "stone_axe",
+      "display": "Steinaxt bauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 18,
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 1
+        },
+        {
+          "id": "flint",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "stone_axe",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {}
+    },
+    {
+      "id": "stone_pick",
+      "display": "Spitzhacke bauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 2
+        },
+        {
+          "id": "flint",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "stone_pick",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {}
+    },
+    {
+      "id": "hoe",
+      "display": "Hacke bauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 16,
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "hoe",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {}
+    },
+    {
+      "id": "anvil",
+      "display": "Steinamboss setzen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 20,
+      "inputs": [
+        {
+          "id": "stone",
+          "count": 4
+        },
+        {
+          "id": "branch",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "anvil",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {}
+    },
+    {
+      "id": "chop_log",
+      "display": "Baum fällen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "wood_log",
+          "count": 1
+        }
+      ],
+      "tool": "stone_axe",
+      "site": "tree",
+      "minSkill": {}
+    },
+    {
+      "id": "charcoal",
+      "display": "Holzkohle",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "firepit",
+      "minSkill": {}
+    },
+    {
+      "id": "mine_ore",
+      "display": "Erz hauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 36,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "iron_ore",
+          "count": 1
+        }
+      ],
+      "tool": "stone_pick",
+      "site": "ore_node",
+      "minSkill": {}
+    },
+    {
+      "id": "iron_bar",
+      "display": "Eisen schmieden",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 36,
+      "inputs": [
+        {
+          "id": "iron_ore",
+          "count": 2
+        },
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "iron_bar",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {
+        "smithing": 20
+      }
+    },
+    {
+      "id": "plow",
+      "display": "Pflug schmieden",
+      "knownAtStart": false,
+      "discovery": "plow",
+      "ticks": 60,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        },
+        {
+          "id": "iron_bar",
+          "count": 1
+        },
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "plow",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {
+        "smithing": 40
+      }
+    },
+    {
+      "id": "mine_coal",
+      "display": "Kohle hauen",
+      "knownAtStart": true,
+      "discovery": null,
+      "ticks": 36,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "coal",
+          "count": 1
+        }
+      ],
+      "tool": "stone_pick",
+      "site": "coal_node",
+      "minSkill": {}
+    },
+    {
+      "id": "irrigation_ditch",
+      "display": "Graben ziehen",
+      "knownAtStart": false,
+      "discovery": "irrigation",
+      "ticks": 80,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        },
+        {
+          "id": "stone",
+          "count": 6
+        }
+      ],
+      "outputs": [],
+      "tool": "hoe",
+      "site": "field",
+      "minSkill": {
+        "farming": 20
+      },
+      "effect": "field_irrigated"
+    },
+    {
+      "id": "crop_rotation",
+      "display": "Fruchtfolge ansetzen",
+      "knownAtStart": false,
+      "discovery": "crop_rotation",
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "grain",
+          "count": 4
+        }
+      ],
+      "outputs": [],
+      "tool": "hoe",
+      "site": "field",
+      "minSkill": {
+        "farming": 30
+      },
+      "effect": "rotation_active"
+    },
+    {
+      "id": "timbered_shaft",
+      "display": "Schacht verzimmern",
+      "knownAtStart": false,
+      "discovery": "timbered_shaft",
+      "ticks": 96,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 6
+        }
+      ],
+      "outputs": [],
+      "tool": null,
+      "site": "ore_node",
+      "minSkill": {},
+      "effect": "shaft_timbered"
+    },
+    {
+      "id": "coal_sorting",
+      "display": "Kohle sortieren",
+      "knownAtStart": false,
+      "discovery": "coal_sorting",
+      "ticks": 24,
+      "inputs": [
+        {
+          "id": "coal",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "charcoal",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {}
+    },
+    {
+      "id": "wheel",
+      "display": "Rad bauen",
+      "knownAtStart": false,
+      "discovery": "wheel",
+      "ticks": 48,
+      "inputs": [
+        {
+          "id": "wood_log",
+          "count": 2
+        },
+        {
+          "id": "iron_bar",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "wheel",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {
+        "smithing": 30
+      }
+    },
+    {
+      "id": "gears",
+      "display": "Zahnräder schneiden",
+      "knownAtStart": false,
+      "discovery": "gears",
+      "ticks": 60,
+      "inputs": [
+        {
+          "id": "iron_bar",
+          "count": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "gears",
+          "count": 1
+        }
+      ],
+      "tool": null,
+      "site": "forge",
+      "minSkill": {
+        "smithing": 50
+      }
+    },
+    {
+      "id": "engineering_shop",
+      "display": "Ingenieurswerkstatt einrichten",
+      "knownAtStart": false,
+      "discovery": "engineering_shop",
+      "ticks": 120,
+      "inputs": [
+        {
+          "id": "iron_bar",
+          "count": 4
+        },
+        {
+          "id": "wood_log",
+          "count": 8
+        }
+      ],
+      "outputs": [],
+      "tool": null,
+      "site": "clear_ground",
+      "minSkill": {
+        "smithing": 60
+      },
+      "effect": "site_engineering_shop"
+    }
+  ]
+}

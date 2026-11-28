@@ -1,0 +1,155 @@
+{
+  "roll": "once per settlement per candidate when tick % ticksPerDay == 0, phase KNOWLEDGE",
+  "probabilityMilli": "min(dailyCapMilli, pool * 1000 / (pool + halfSaturation))",
+  "dailyCapMilli": 350,
+  "culturePoolSpreadsOnly": true,
+  "items": [
+    {
+      "id": "plow",
+      "display": "Pflug",
+      "domain": "FARMING",
+      "requires": [],
+      "eligibilityPool": 8000,
+      "halfSaturation": 20000,
+      "experimentTicks": 144,
+      "successSkill": 30,
+      "successMilli": 750,
+      "failMilli": 400,
+      "experimentInputs": {
+        "branch": 10,
+        "stone": 5
+      },
+      "recipe": "plow"
+    },
+    {
+      "id": "irrigation",
+      "display": "Bewässerung",
+      "domain": "FARMING",
+      "requires": [
+        "plow"
+      ],
+      "eligibilityPool": 40000,
+      "halfSaturation": 80000,
+      "experimentTicks": 288,
+      "successSkill": 40,
+      "successMilli": 700,
+      "failMilli": 350,
+      "experimentInputs": {
+        "wood_log": 4,
+        "stone": 8
+      },
+      "recipe": "irrigation_ditch"
+    },
+    {
+      "id": "crop_rotation",
+      "display": "Fruchtfolge",
+      "domain": "FARMING",
+      "requires": [
+        "irrigation"
+      ],
+      "eligibilityPool": 60000,
+      "halfSaturation": 120000,
+      "experimentTicks": 288,
+      "successSkill": 40,
+      "successMilli": 700,
+      "failMilli": 350,
+      "experimentInputs": {
+        "grain": 20
+      },
+      "recipe": "crop_rotation"
+    },
+    {
+      "id": "timbered_shaft",
+      "display": "Verzimmerter Schacht",
+      "domain": "EXTRACTION",
+      "requires": [],
+      "eligibilityPool": 8000,
+      "halfSaturation": 20000,
+      "experimentTicks": 144,
+      "successSkill": 30,
+      "successMilli": 750,
+      "failMilli": 400,
+      "experimentInputs": {
+        "wood_log": 6
+      },
+      "recipe": "timbered_shaft"
+    },
+    {
+      "id": "coal_sorting",
+      "display": "Kohlesortierung",
+      "domain": "EXTRACTION",
+      "requires": [
+        "timbered_shaft"
+      ],
+      "eligibilityPool": 30000,
+      "halfSaturation": 60000,
+      "experimentTicks": 144,
+      "successSkill": 30,
+      "successMilli": 700,
+      "failMilli": 350,
+      "experimentInputs": {
+        "stone": 4
+      },
+      "recipe": "coal_sorting"
+    },
+    {
+      "id": "wheel",
+      "display": "Rad",
+      "domain": "MECHANICS",
+      "requires": [
+        "plow"
+      ],
+      "needsRole": "MECHANIC",
+      "eligibilityPool": 24000,
+      "halfSaturation": 48000,
+      "experimentTicks": 288,
+      "successSkill": 40,
+      "successMilli": 700,
+      "failMilli": 300,
+      "experimentInputs": {
+        "wood_log": 4,
+        "iron_bar": 1
+      },
+      "recipe": "wheel"
+    },
+    {
+      "id": "gears",
+      "display": "Zahnräder",
+      "domain": "MECHANICS",
+      "requires": [
+        "wheel"
+      ],
+      "needsRole": "MECHANIC",
+      "eligibilityPool": 48000,
+      "halfSaturation": 90000,
+      "experimentTicks": 288,
+      "successSkill": 50,
+      "successMilli": 650,
+      "failMilli": 300,
+      "experimentInputs": {
+        "iron_bar": 2
+      },
+      "recipe": "gears"
+    },
+    {
+      "id": "engineering_shop",
+      "display": "Ingenieurswerkstatt",
+      "domain": "MECHANICS",
+      "requires": [
+        "gears"
+      ],
+      "needsRole": "ENGINEER",
+      "eligibilityPool": 80000,
+      "halfSaturation": 160000,
+      "experimentTicks": 432,
+      "successSkill": 60,
+      "successMilli": 600,
+      "failMilli": 250,
+      "experimentInputs": {
+        "iron_bar": 4,
+        "wood_log": 8
+      },
+      "recipe": "engineering_shop"
+    }
+  ]
+}

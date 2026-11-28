@@ -1,0 +1,95 @@
+{
+  "placeholders": {
+    "speed": "int, one of 0, 1, 3, 10",
+    "name": "string, person display name",
+    "discovery": "string, discovery display",
+    "amount": "int",
+    "resource": "string, resource display",
+    "demand": "string",
+    "threat": "string",
+    "missing": "string"
+  },
+  "items": [
+    {
+      "id": "ui.main.new_game",
+      "context": "Hauptmenü",
+      "text": "Neues Leben",
+      "placeholders": []
+    },
+    {
+      "id": "ui.main.load_game",
+      "context": "Hauptmenü",
+      "text": "Laden",
+      "placeholders": []
+    },
+    {
+      "id": "ui.main.options",
+      "context": "Hauptmenü",
+      "text": "Optionen",
+      "placeholders": []
+    },
+    {
+      "id": "ui.sim.pause",
+      "context": "Simulation",
+      "text": "Pause",
+      "placeholders": []
+    },
+    {
+      "id": "ui.sim.speed",
+      "context": "Simulation",
+      "text": "Geschwindigkeit: {speed}×",
+      "placeholders": [
+        "speed"
+      ]
+    },
+    {
+      "id": "ui.population.selected",
+      "context": "Bevölkerung",
+      "text": "Ausgewählt: {name}",
+      "placeholders": [
+        "name"
+      ]
+    },
+    {
+      "id": "ui.knowledge.discovery",
+      "context": "Wissen",
+      "text": "Neue Erkenntnis: {discovery}",
+      "placeholders": [
+        "discovery"
+      ]
+    },
+    {
+      "id": "ui.knowledge.blocked",
+      "context": "Wissen",
+      "text": "Herstellung blockiert: {missing}",
+      "placeholders": [
+        "missing"
+      ]
+    },
+    {
+      "id": "ui.logistics.delivery",
+      "context": "Logistik",
+      "text": "Lieferung eingetroffen: {amount} {resource}",
+      "placeholders": [
+        "amount",
+        "resource"
+      ]
+    },
+    {
+      "id": "ui.social.petition",
+      "context": "Gesellschaft",
+      "text": "Eine Gruppe fordert: {demand}",
+      "placeholders": [
+        "demand"
+      ]
+    },
+    {
+      "id": "ui.security.threat",
+      "context": "Sicherheit",
+      "text": "Bedrohung erkannt: {threat}",
+      "placeholders": [
+        "threat"
+      ]
+    }
+  ]
+}

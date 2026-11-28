@@ -1,0 +1,53 @@
+{
+  "storage": "int64 milli-points, 50000 = 50.000",
+  "startMean": 50000,
+  "clamp": [
+    15000,
+    90000
+  ],
+  "stepWorkTicks": 144,
+  "parentWeightMilli": 650,
+  "meanWeightMilli": 350,
+  "driftMilliPerStep": {
+    "FOOD": {
+      "strength": 50,
+      "intellect": 10
+    },
+    "EXTRACT": {
+      "strength": 70,
+      "intellect": -20
+    },
+    "CRAFT": {
+      "strength": 20,
+      "intellect": 20
+    },
+    "MECHANIC": {
+      "strength": 30,
+      "intellect": 40
+    },
+    "ENGINEER": {
+      "strength": 15,
+      "intellect": 50
+    }
+  },
+  "roles": {
+    "MECHANIC": {
+      "minStrength": 45000,
+      "minIntellect": 45000,
+      "minCraftSkill": 30,
+      "cohortBand": "CRAFT"
+    },
+    "ENGINEER": {
+      "minStrength": 45000,
+      "minIntellect": 55000,
+      "minMechanicSkill": 60,
+      "requiresDiscovery": "gears",
+      "cohortBand": "CRAFT"
+    }
+  },
+  "skillGain": {
+    "ticksPerPointUntil60": 48,
+    "ticksPerPointAfter60": 96,
+    "cap": 100
+  }
+}

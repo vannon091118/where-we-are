@@ -1,0 +1,12 @@
+# Definition of Done
+
+Eine Änderung an der Grundlage ist fertig, wenn:
+
+1. ein Owner genannt ist
+2. Commands, Events und Queries nur im Katalog stehen
+3. Zahlen nur in `content/` geändert wurden und die Prosa sie nicht anders behauptet
+4. Preflight zweimal gelaufen ist und der zweite Lauf nicht schlechter ist als der erste
+5. kein zweiter Modus, keine zweite Phasenliste und keine zweite Währung entstanden ist
+6. der Index die neue Datei führt
+
+Eine Änderung an späterem Code ist zusätzlich fertig, wenn ein headless Test denselben Zustandshash zweimal erzeugt und ein Save inmitten einer Lieferung die Lieferung behält. Diesen Test gibt es in Pre-0.1 noch nicht. Ihn zu behaupten ist ein Fehler.

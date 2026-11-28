@@ -1,0 +1,49 @@
+# Event- und Command-Katalog
+
+Pflichtfelder jeder Nachricht: `id`, `tick`, `phase`, `sender`, `kind` (`COMMAND`, `EVENT` oder `QUERY`), `targetOwner` bei Commands, `entityIds`, `causedBy`, `schemaVersion`.
+
+Queries haben dieselben Felder außer `targetOwner` und schreiben nicht.
+
+| Name | Art | Owner | Wirkung |
+|---|---|---|---|
+| `SelectPerson` | COMMAND | Population | klappt diese Id auf, wenn aggregiert |
+| `SelectCohortMember` | COMMAND | Population | kleinste Id im Schlüssel, klappt sie auf |
+| `SetWorkPriority` | COMMAND | Labor | Priorität einer Bandbreite |
+| `PlaceSite` | COMMAND | World | Stätte setzen, wenn die Zellen frei sind |
+| `RequestTransport` | COMMAND | Logistics | Transport anlegen |
+| `RequestProduction` | COMMAND | Production | Auftrag, sofern das Rezept darf |
+| `PayWage` | COMMAND | Economy | Buchung und Münzbewegung |
+| `DeclareWar` | COMMAND | Security | bitte um Krieg, noch kein Krieg |
+| `ProposeExperiment` | COMMAND | Knowledge | Experiment prüfen |
+| `EnactStatute` | COMMAND | Law | Gesetz aktivieren |
+| `PersonBorn` | EVENT | Population | Id vergeben |
+| `PersonDied` | EVENT | Population | zählt nicht mehr |
+| `PersonIndividualized` | EVENT | Population | Modus gewechselt, Zähler minus eins |
+| `PersonAggregated` | EVENT | Population | Zähler plus eins |
+| `WorkOrderCreated` | EVENT | Labor | Auftrag existiert |
+| `InventoryReserved` | EVENT | Logistics | Lot reserviert |
+| `TransportDelivered` | EVENT | Logistics | Lot am Ziel verfügbar |
+| `TransportFailed` | EVENT | Logistics | siehe Lot-Zustand im Payload |
+| `LotLost` | EVENT | Logistics | terminal |
+| `LotPlundered` | EVENT | Logistics | neues Lot beim Nehmer |
+| `LotDamaged` | EVENT | Logistics | Qualität runter |
+| `ProductionCompleted` | EVENT | Production | Output-Lot erzeugt |
+| `ProductionBlocked` | EVENT | Production | Grund im Payload |
+| `PracticeAdded` | EVENT | Knowledge | Pool um den Betrag erhöht |
+| `ExperimentFailed` | EVENT | Knowledge | Zustand FAILED |
+| `DiscoveryRecorded` | EVENT | Knowledge | Erkenntnis da, kein Gegenstand |
+| `WagePaid` | EVENT | Economy | Konten ausgeglichen |
+| `WarDeclared` | EVENT | Security | Krieg ist Tatsache |
+| `BattleStarted` | EVENT | Security | Front existiert |
+| `ThreatDetected` | EVENT | Security | Bedrohung mit Ort |
+| `PetitionSubmitted` | EVENT | Society | Forderung |
+| `TrustChanged` | EVENT | Relations | Kante neu |
+| `GetLocalLots` | QUERY | Logistics | Lots an einem Ort |
+| `GetAccountBalance` | QUERY | Economy | Summe, die zu den Lots passen muss |
+| `GetDiscoveryState` | QUERY | Knowledge | Stand einer Erkenntnis |
+| `GetCohortCount` | QUERY | Population | Zähler, keine Ids |
+| `GetPerson` | QUERY | Population | voll, nur wenn individuell, sonst kompakt |
+
+`InstitutionEstablished` gibt es nicht als namenloses Ereignis. Eine Institution ist eine Stätte plus Personal und entsteht über `PlaceSite` und Arbeitsaufträge.
+
+Beobachtung ohne Command kommt im Katalog nicht vor. Absicht.

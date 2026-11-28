@@ -1,0 +1,65 @@
+{
+  "language": "de",
+  "never_auto_commit": true,
+  "hot_zone": {
+    "loc_threshold": 500,
+    "warning_ratio": 0.7,
+    "block_ratio": 1.0,
+    "allow_shrink": true,
+    "policy": "block_growth_past_threshold_allow_shrink"
+  },
+  "loc": {
+    "count_blank_lines": false,
+    "count_comment_only_lines": true,
+    "exclude_extensions": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".webp",
+      ".ico",
+      ".zip",
+      ".jar",
+      ".class",
+      ".pdf"
+    ],
+    "exclude_directories": [
+      ".git",
+      "target",
+      "dist",
+      "out",
+      "__pycache__",
+      "artifacts",
+      "node_modules"
+    ]
+  },
+  "wip_markers": [
+    "TODO",
+    "FIXME",
+    "XXX",
+    "WIP",
+    "HACK"
+  ],
+  "scratch_globs": [
+    "*.tmp",
+    "*.bak",
+    "*~",
+    "scratch-*"
+  ],
+  "syntax_validators": {
+    ".json": "builtin:json",
+    ".md": "builtin:markdown-links",
+    ".py": "builtin:py-compile"
+  },
+  "report_path": "artifacts/preflight-report.md",
+  "wip_exclude_files": [
+    "AGENTS.md",
+    "docs/00-governance/preflight-contract.md",
+    "docs/00-governance/engineering-guardrails.md",
+    "scripts/preflight.py",
+    "scripts/preflight.ps1",
+    "config/preflight.json"
+  ],
+  "phase_order_file": "docs/04-architecture/simulation-kernel.md",
+  "index_file": "docs/INDEX.md"
+}

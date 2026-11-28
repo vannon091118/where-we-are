@@ -1,0 +1,23 @@
+# Systemverträge
+
+## Schreiben
+
+In den Phasen TIME bis COMMIT schreibt nur der Owner dieser Phase. In INTAKE schreibt jeder Owner ausschließlich den eigenen Zustand, und nur in der Reihenfolge `intakeOwnerOrder` aus `content/kernel.json`. Input legt Spielercommands vorher auf den Stapel und schreibt keinen Weltzustand.
+
+Ein System, dessen Phase in diesem Tick schon vorbei ist, bekommt die Wirkung im nächsten INTAKE. Das ist genau ein Tick Latenz, nicht „irgendwann“.
+
+## Commands, Events, Queries
+
+Ein Command ist eine Bitte an den Owner. Ein Event ist eine Tatsache nach dem Schreiben. Eine Query liest einen Snapshot und ändert nichts. Namen nur aus dem Katalog.
+
+## Priorität
+
+Sortierschlüssel: Tick, Phase, Klasse, Sequenz, Command-Id. Klassen in aufsteigender Dringlichkeit von oben: PLAYER, INSTITUTION, INDIVIDUAL, BACKGROUND. Kleinere Position kommt zuerst.
+
+## Kostenklasse
+
+Jedes System deklariert pro Phase eine Kostenklasse: `CHEAP`, `NORMAL` oder `EXPENSIVE`. `CHEAP` darf über alle Kohorten laufen. `EXPENSIVE` nur über heiße Individuen. Die Klasse ist ein Scheduling-Etikett, kein Preis.
+
+## Single Writer
+
+Zwei Worker schreiben nicht denselben kanonischen Datensatz. Parallelität erzeugt Command-Puffer, die in der Owner-Phase sortiert angewendet werden.

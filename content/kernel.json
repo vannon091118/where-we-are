@@ -1,0 +1,167 @@
+{
+  "tickMinutes": 10,
+  "ticksPerHour": 6,
+  "ticksPerDay": 144,
+  "daysPerYear": 365,
+  "ticksPerYear": 52560,
+  "renderTargetFps": 60,
+  "simTicksPerSecondAt1x": 10,
+  "speeds": [
+    0,
+    1,
+    3,
+    10
+  ],
+  "sleepHours": 8,
+  "sleepTicks": 48,
+  "snapshotEveryTicks": 1440,
+  "snapshotKeep": 3,
+  "eventSegmentMaxEvents": 10000,
+  "individualCapPerSettlement": 500,
+  "individualCapWorld": 2000,
+  "cellMeters": 1,
+  "settlementMapCells": 512,
+  "regionCap": 16,
+  "regionsAtStart": 8,
+  "settlementsPerRegionCap": 8,
+  "populationDesignCap": 100000,
+  "preludeYears": 40,
+  "preludeWallBudgetMs": 2000,
+  "soakHours": 72,
+  "soakTicks": 432,
+  "referenceHardware": {
+    "cpu": "8 physical cores, x86-64, 3.5 GHz class",
+    "processRamMb": 4096,
+    "machineRamGb": 32,
+    "gpuUsedForSim": false
+  },
+  "tickBudgetMsMedian": {
+    "people48": 0.5,
+    "people500": 2.0,
+    "people10000": 4.0,
+    "people100000": 8.0
+  },
+  "cohortKey": [
+    "regionId",
+    "lifeStage",
+    "occupationBand"
+  ],
+  "lifeStages": [
+    "CHILD",
+    "ADULT",
+    "ELDER"
+  ],
+  "occupationBands": [
+    "NONE",
+    "FOOD",
+    "EXTRACT",
+    "CRAFT",
+    "HAUL",
+    "CARE",
+    "GUARD",
+    "ADMIN"
+  ],
+  "maxCohorts": 384,
+  "worldLayers": [
+    "World",
+    "Region",
+    "Settlement",
+    "Site",
+    "Cell"
+  ],
+  "priorityClasses": [
+    "PLAYER",
+    "INSTITUTION",
+    "INDIVIDUAL",
+    "BACKGROUND"
+  ],
+  "intakeOwnerOrder": [
+    "Population",
+    "World",
+    "Labor",
+    "Logistics",
+    "Production",
+    "Economy",
+    "Society",
+    "Law",
+    "Relations",
+    "Security",
+    "Knowledge",
+    "Persistence"
+  ],
+  "phases": [
+    {
+      "index": 0,
+      "id": "INTAKE",
+      "owner": "Kernel",
+      "singleWriter": false
+    },
+    {
+      "index": 1,
+      "id": "TIME",
+      "owner": "World",
+      "singleWriter": true
+    },
+    {
+      "index": 2,
+      "id": "WORLD",
+      "owner": "World",
+      "singleWriter": true
+    },
+    {
+      "index": 3,
+      "id": "NEEDS",
+      "owner": "Population",
+      "singleWriter": true
+    },
+    {
+      "index": 4,
+      "id": "SOCIETY",
+      "owner": "Society",
+      "singleWriter": true
+    },
+    {
+      "index": 5,
+      "id": "LABOR",
+      "owner": "Labor",
+      "singleWriter": true
+    },
+    {
+      "index": 6,
+      "id": "LOGISTICS",
+      "owner": "Logistics",
+      "singleWriter": true
+    },
+    {
+      "index": 7,
+      "id": "PRODUCTION",
+      "owner": "Production",
+      "singleWriter": true
+    },
+    {
+      "index": 8,
+      "id": "ECONOMY",
+      "owner": "Economy",
+      "singleWriter": true
+    },
+    {
+      "index": 9,
+      "id": "SECURITY",
+      "owner": "Security",
+      "singleWriter": true
+    },
+    {
+      "index": 10,
+      "id": "KNOWLEDGE",
+      "owner": "Knowledge",
+      "singleWriter": true
+    },
+    {
+      "index": 11,
+      "id": "COMMIT",
+      "owner": "Persistence",
+      "singleWriter": true
+    }
+  ],
+  "phaseOrderSentence": "INTAKE, TIME, WORLD, NEEDS, SOCIETY, LABOR, LOGISTICS, PRODUCTION, ECONOMY, SECURITY, KNOWLEDGE, COMMIT"
+}
