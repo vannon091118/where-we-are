@@ -153,6 +153,13 @@
       "kgMilli": 80000,
       "literMilli": 120000,
       "perishTicks": 0
+    },
+    {
+      "id": "simple_mechanism",
+      "display": "Einfacher Mechanismus",
+      "kgMilli": 800,
+      "literMilli": 500,
+      "perishTicks": 0
     }
   ]
 }

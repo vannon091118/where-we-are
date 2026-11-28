@@ -657,22 +657,30 @@
       "practiceDomain": "BUILDING"
     },
     {
-      "id": "maintain_tools",
-      "display": "Werkzeuge warten und verbessern",
+      "id": "tinker_mechanism",
+      "display": "Einfachen Mechanismus ertüfteln",
       "knownAtStart": true,
       "discovery": null,
-      "ticks": 24,
+      "ticks": 36,
       "inputs": [
         {
           "id": "branch",
           "count": 1
+        },
+        {
+          "id": "stone",
+          "count": 1
         }
       ],
-      "outputs": [],
-      "tool": "stone_axe",
+      "outputs": [
+        {
+          "id": "simple_mechanism",
+          "count": 1
+        }
+      ],
+      "tool": null,
       "site": "clear_ground",
       "minSkill": {},
-      "effect": "tool_maintenance",
       "practiceDomain": "MECHANICS"
     }
   ]

@@ -43,7 +43,7 @@
     "gears": "MECHANICS",
     "build_cart": "MECHANICS",
     "build_watermill": "MECHANICS",
-    "maintain_tools": "MECHANICS",
-    "weave_cloth": "CRAFTING"
+    "weave_cloth": "CRAFTING",
+    "tinker_mechanism": "MECHANICS"
   }
 }
