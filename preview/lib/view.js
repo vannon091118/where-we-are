@@ -4,8 +4,8 @@
 import { game, el, TILE, VIEW } from "./state.js";
 
 /* Stufen von weit nach nah. 1 ist die Übersicht, 3 die größte Nahsicht.
-   0.35 zeigt fast die ganze Region: Bauflächen auf einen Blick. */
-export const ZOOM_STEPS = [0.35, 0.5, 0.75, 1, 1.5, 2, 3];
+   0.2 zeigt die ganze Region samt Rand: Bauflächen und Wege auf einen Blick. */
+export const ZOOM_STEPS = [0.2, 0.3, 0.45, 0.6, 0.8, 1, 1.5, 2, 3];
 
 export function zoomIndex() {
   const index = ZOOM_STEPS.indexOf(VIEW.zoom);

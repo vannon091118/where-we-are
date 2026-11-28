@@ -283,6 +283,54 @@ def belegt() -> list[list[str]]:
     return g
 
 
+# ---------- Dach: der Baukörper im weiten Blick ----------
+# Im weiten Blick deckt ein Dach den Grundriss; erst nah sieht man die Räume.
+# Dieselbe Materialsprache: Licht oben, Schatten unten, Struktur in der Fläche.
+
+def dach() -> list[list[str]]:
+    """Strohdach: Schindelreihen mit Lichtkante und versetzten Stößen."""
+    g = grid()
+    box(g, 0, 0, 15, 15, "b")
+    for row in range(4):
+        y0 = row * 4
+        hline(g, y0, 0, 15, "c")
+        hline(g, y0 + 1, 0, 15, "i")
+        for x in range(row % 2, 16, 3):
+            put(g, x, y0 + 2, "a")
+            put(g, (x + 1) % 16, y0 + 3, "j")
+    dots(g, [(2, 2), (9, 6), (5, 10), (13, 14)], "a")
+    return g
+
+
+def dach_first() -> list[list[str]]:
+    """First: helle Kammlinie in der Mitte, Schatten darunter, Schindeln außen."""
+    g = dach()
+    hline(g, 5, 0, 15, "c")
+    hline(g, 6, 0, 15, "c")
+    hline(g, 7, 0, 15, "j")
+    hline(g, 8, 0, 15, "a")
+    hline(g, 9, 0, 15, "i")
+    dots(g, [(3, 5), (8, 5), (12, 6), (1, 6), (14, 5)], "s")
+    return g
+
+
+def dach_traufe() -> list[list[str]]:
+    """Traufe: unterste Reihe mit dunkler Kante und Strohspitzen."""
+    g = grid()
+    box(g, 0, 0, 15, 8, "b")
+    for y0 in (0, 4):
+        hline(g, y0, 0, 15, "c")
+        hline(g, y0 + 1, 0, 15, "i")
+    hline(g, 8, 0, 15, "a")
+    hline(g, 9, 0, 15, "1")
+    hline(g, 10, 0, 15, "3")
+    hline(g, 11, 0, 15, "1")
+    for x in range(0, 16, 2):
+        put(g, x, 10, "a")
+        put(g, (x + 1) % 16, 12, "a")
+    return g
+
+
 TILES = [
     ("raum-wand-n", "Wand, Nordkante", wand_n),
     ("raum-wand-s", "Wand, Südkante", wand_s),
@@ -301,6 +349,9 @@ TILES = [
     ("raum-geruest", "Bauplatz-Gerüst", geruest),
     ("raum-auswahl", "Auswahlmarke", auswahl),
     ("raum-belegt", "Belegungsmarke", belegt),
+    ("raum-dach", "Dach, Schindeln", dach),
+    ("raum-dach-first", "Dach, First", dach_first),
+    ("raum-dach-traufe", "Dach, Traufe", dach_traufe),
 ]
 
 

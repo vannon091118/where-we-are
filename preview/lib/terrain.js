@@ -4,10 +4,10 @@ import { game, TILE, SITE_DRAWING, SPAN, SOLID, LAYOUT } from "./state.js";
 import { paint, frameOf } from "./scene.js";
 import { generateLook, CELL } from "./world-look.js";
 import { hash } from "./pixel-kit.js";
-import { drawRooms } from "./rooms.js";
+import { drawRooms, drawRoofs, roofedRooms } from "./rooms.js";
 
-export const WORLD_COLS = 96;
-export const WORLD_ROWS = 60;
+export const WORLD_COLS = 128;   /* SIMCORE_REGION_FIELD_COLS */
+export const WORLD_ROWS = 80;    /* SIMCORE_REGION_FIELD_ROWS */
 
 /* ---------- Welt aus Kernstand plus Seed ---------- */
 export function buildWorld(state) {
@@ -134,4 +134,39 @@ export function bakeWorld() {
     }
   }
   game.bake = canvas;
+  bakeRoofs();
+}
+
+/* Dachschicht getrennt backen: sie erscheint nur im weiten Blick. Die Fläche
+   deckt nur die Siedlung, nicht die ganze Region — ein zweites Vollbild wäre
+   teuer und brächte nichts. */
+export function bakeRoofs() {
+  const roofed = roofedRooms((game.state && game.state.rooms) || []);
+  if (!roofed.length) {
+    game.roofBake = null;
+    return;
+  }
+  let minCol = Infinity;
+  let minRow = Infinity;
+  let maxCol = -Infinity;
+  let maxRow = -Infinity;
+  for (const room of roofed) {
+    minCol = Math.min(minCol, room.col);
+    minRow = Math.min(minRow, room.row);
+    maxCol = Math.max(maxCol, room.col + room.w);
+    maxRow = Math.max(maxRow, room.row + room.h);
+  }
+  /* Ein Feld Rand für den Schatten an der Süd- und Ostseite. */
+  minCol -= 1;
+  minRow -= 1;
+  maxCol += 1;
+  maxRow += 1;
+  const canvas = document.createElement("canvas");
+  canvas.width = (maxCol - minCol) * TILE;
+  canvas.height = (maxRow - minRow) * TILE;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(-minCol * TILE, -minRow * TILE);
+  drawRoofs(ctx, roofed);
+  game.roofBake = { canvas, x: minCol * TILE, y: minRow * TILE };
 }

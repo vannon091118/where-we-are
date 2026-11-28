@@ -159,7 +159,7 @@ void run_build_tests(void) {
         == SIMCORE_ERR_ROOM_BLOCKED
         && simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 40, 40, NULL, NULL) == SIMCORE_OK);
     CHECK("a dry run past the border or with an unknown type is refused",
-        simcore_plan_room(planner, SIMCORE_ROOM_WORKSHOP, 94, 10, NULL, NULL)
+        simcore_plan_room(planner, SIMCORE_ROOM_WORKSHOP, SIMCORE_REGION_FIELD_COLS - 2, 10, NULL, NULL)
         == SIMCORE_ERR_ROOM_BLOCKED
         && simcore_plan_room(planner, 99, 40, 40, NULL, NULL) == SIMCORE_ERR_INVALID_ARG);
     /* Nach dem zweiten Haus ist das Holz weg: der Trockenlauf sagt es vorher. */

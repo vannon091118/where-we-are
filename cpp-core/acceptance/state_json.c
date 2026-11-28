@@ -55,6 +55,7 @@ void emit_state(simcore_world_t *world) {
     simcore_knowledge_view_t knowledge = { 0 };
     simcore_get_knowledge(world, &knowledge);
     printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32
+           ",\"region\":{\"cols\":%d,\"rows\":%d}"
            ",\"selected\":%" PRIu32 ",\"provisions\":{\"level\":%" PRId32
            ",\"missing\":%" PRId64 ",\"hungry\":%" PRIu32 ",\"critical\":%" PRIu32
            ",\"citizens\":%" PRIu32 ",\"deaths\":%" PRIu32 ",\"arrivals\":%" PRIu32
@@ -65,7 +66,8 @@ void emit_state(simcore_world_t *world) {
            "},\"status\":{\"state\":%" PRId32 ",\"faction\":%" PRId32
            "},\"knowledge\":{\"known\":%" PRIu32 ",\"events\":%" PRIu32
            ",\"last\":%" PRIu32 ",\"pools\":[",
-           tick, day, hunger, selected, provisions.level, provisions.missing_milli,
+           tick, day, hunger, SIMCORE_REGION_FIELD_COLS, SIMCORE_REGION_FIELD_ROWS,
+           selected, provisions.level, provisions.missing_milli,
            provisions.hungry, provisions.critical, provisions.citizens,
            provisions.deaths, provisions.arrivals, possible, ration,
            pressure.expansion_level, pressure.stagnation_level, pressure.claims,

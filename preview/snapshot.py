@@ -94,6 +94,7 @@ def replay(seed: int, commands: list[str]) -> dict:
         })
 
     day = int(raw_state.get("day", 0))
+    region = raw_state.get("region") or {}
     hunger = int(raw_state.get("hunger", 0))
     store = next((site for site in sites if site["id"] == STORE_ID), {"lots": {}})
     bush = next((site for site in sites if site["id"] == BUSH_ID), {"lots": {}})
@@ -117,6 +118,9 @@ def replay(seed: int, commands: list[str]) -> dict:
         "tick": int(raw_state.get("tick", 0)),
         "day": day + 1,
         "hunger": hunger,
+        # Regionsgrenzen aus dem Kern (SIMCORE_REGION_FIELD_COLS/ROWS): die
+        # Prüfungen bauen am Rand, ohne die Zahl ein zweites Mal zu führen.
+        "region": region,
         # Vorratslage und Zuwanderung kommen aus dem Kern, nicht aus der Seite.
         "provisions": provisions,
         "migration": migration,

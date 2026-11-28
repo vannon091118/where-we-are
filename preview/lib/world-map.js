@@ -210,6 +210,30 @@ function drawBorders(ctx) {
   }
 }
 
+/* Ausbreitung: jede beanspruchte Region hängt als Linie an der Heimat. Die
+   Karte zeigt damit nicht nur Besitz, sondern den Weg, auf dem er entstand. */
+function drawExpansionRoutes(ctx) {
+  const list = regions();
+  const world = game.state && game.state.world;
+  const home = list.find((region) => region.id === (world && world.home));
+  if (!home) return;
+  const owned = list.filter((region) => region.faction === 1 && region.id !== home.id);
+  if (!owned.length) return;
+  const from = centerOf(home);
+  ctx.save();
+  ctx.strokeStyle = "rgba(232,163,60,0.6)";
+  ctx.lineWidth = 2.5 / VIEW.zoom;
+  ctx.setLineDash([10 / VIEW.zoom, 7 / VIEW.zoom]);
+  for (const region of owned) {
+    const to = centerOf(region);
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawHomeMarker(ctx, region) {
   const sprite = game.images.get("banner-eigen");
   const x = region.col * REGION_W + REGION_W / 2;
@@ -330,6 +354,7 @@ export function drawWorldMap(ctx) {
     ctx.imageSmoothingEnabled = false;
   }
   drawBorders(ctx);
+  drawExpansionRoutes(ctx);
   for (const region of regions()) {
     drawSites(ctx, region);
   }

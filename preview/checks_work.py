@@ -68,7 +68,10 @@ def work_cases(seed, base, *, replay, run_script, seed_script, ticks_per_day,
 
     first_room = replay(seed, ["build 1 0 20 20"])
     twice = replay(seed, ["build 1 0 20 20", "build 2 0 21 21"])
-    edge = replay(seed, ["build 1 1 94 58"])
+    # Der Rand steht in `content/sites.json`? Nein: er kommt aus dem Kern.
+    edge_col = int(base["region"]["cols"]) - 2
+    edge_row = int(base["region"]["rows"]) - 2
+    edge = replay(seed, [f"build 1 1 {edge_col} {edge_row}"])
     budget = int(base["store"].get("branch") or 0)
     # Vorrat aufbrauchen, dann bauen: das Material entscheidet, nicht das Gelände.
     spent = replay(seed, [f"consume {store_id} {branch_resource} {budget}", "build 1 0 20 20"])
@@ -137,7 +140,7 @@ def work_cases(seed, base, *, replay, run_script, seed_script, ticks_per_day,
             "label": "Der Bau endet am Regionsrand",
             "ok": (edge["events"] or [{}])[0].get("status") == -15
             and not edge.get("rooms"),
-            "detail": f"Acker bei Spalte 94: Status {(edge['events'] or [{}])[0].get('status')}",
+            "detail": f"Acker bei Spalte {edge_col}: Status {(edge['events'] or [{}])[0].get('status')}",
         },
         {
             "label": "Ohne Material wächst kein Raum",

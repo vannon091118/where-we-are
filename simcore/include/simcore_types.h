@@ -15,8 +15,8 @@ extern "C" {
 #define SIMCORE_REGION_ROWS 3
 /* Bauraster einer Region: ebenso Teil des Vertrags wie die Kartenmaße. */
 #define SIMCORE_MAX_ROOMS 48
-#define SIMCORE_REGION_FIELD_COLS 96
-#define SIMCORE_REGION_FIELD_ROWS 60
+#define SIMCORE_REGION_FIELD_COLS 128
+#define SIMCORE_REGION_FIELD_ROWS 80
 
 typedef enum {
     SIMCORE_OK = 0,

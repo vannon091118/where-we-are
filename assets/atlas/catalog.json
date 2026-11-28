@@ -100,6 +100,9 @@
     {"display": "Wand, Südkante", "file": "gebaeude/raum-wand-s.json", "group": "gebaeude", "id": "raum-wand-s", "place": "nw", "siteId": null, "span": [1, 1]},
     {"display": "Wand, Westkante", "file": "gebaeude/raum-wand-w.json", "group": "gebaeude", "id": "raum-wand-w", "place": "nw", "siteId": null, "span": [1, 1]},
     {"display": "Wand, Ostkante", "file": "gebaeude/raum-wand-e.json", "group": "gebaeude", "id": "raum-wand-e", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Steinboden", "file": "gebaeude/raum-boden-stein.json", "group": "gebaeude", "id": "raum-boden-stein", "place": "nw", "siteId": null, "span": [1, 1]}
+    {"display": "Steinboden", "file": "gebaeude/raum-boden-stein.json", "group": "gebaeude", "id": "raum-boden-stein", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Dach, Schindeln", "file": "gebaeude/raum-dach.json", "group": "gebaeude", "id": "raum-dach", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Dach, First", "file": "gebaeude/raum-dach-first.json", "group": "gebaeude", "id": "raum-dach-first", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Dach, Traufe", "file": "gebaeude/raum-dach-traufe.json", "group": "gebaeude", "id": "raum-dach-traufe", "place": "nw", "siteId": null, "span": [1, 1]}
   ]
 }
