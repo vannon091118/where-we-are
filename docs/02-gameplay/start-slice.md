@@ -10,7 +10,7 @@ Lager, Rollen und der Schmied mit Schmiedekunst 25 stehen in der JSON-Datei. Die
 
 Bekannte Rezepte sind die mit `knownAtStart`. Erkannt ist am Anfang **nichts**: alle acht Kandidaten aus `content/discoveries.json` sind angemeldet, aber keiner ist bekannt. Der Pflug fehlt absichtlich — er will erst erarbeitet werden (siehe „Wissen" unten).
 
-Zehn Spieltage bleiben die Prüfstrecke für die vertikale Scheibe — zusammen mit einem headless Bestand von 150 Individuen, der dieselben Invarianten hält. Die 150 sind eine Prüfung, nicht eine zweite Startgröße. Ein Zieltag ist damit nicht verbunden: Das Spiel ist eine Sandbox, es gibt keinen Sieg nach zehn Tagen (siehe „Kein Spielende").
+Zwei Spieltage bleiben die Prüfstrecke für die vertikale Scheibe — zusammen mit einem headless Bestand von 150 Individuen, der dieselben Invarianten hält. Die 150 sind eine Prüfung, nicht eine zweite Startgröße. Ein Zieltag ist damit nicht verbunden: Das Spiel ist eine Sandbox, es gibt keinen Sieg nach zwei Tagen (siehe „Kein Spielende").
 
 Seit Zyklus 14 stehen alle Startpersonen als Personen im Kern, nicht als Platzhalter. `content/kernel.json` führt sie als `modeledCitizens`, der Spielserver legt sie mit einer festen Verteilung an: Hunger `120 + (Id − 1) · 37 mod 560`, Erholung `900 − (Id − 1) · 29 mod 620`, die letzte Person startet mit 250 müde. Diese Werte sind kein Wurf; dieselbe Kennung beginnt immer im selben Zustand, deshalb bleiben Hash und Replay über Läufe gleich. Der Kern hält 192 Personen: genug für den Prüfbestand von 150, für die fünf der Siedlung und für Zuwanderung. Preflight prüft, dass `modeledCitizens` gleich Erwachsene plus Kinder bleibt.
 
@@ -43,12 +43,12 @@ Wissen ist ein **gemeinsamer Pool je Domäne**, kein Forschungsbaum und keine pe
 
 Am Tageswechsel würfelt der Kern je Kandidat aus `content/discoveries.json` einmal: `min(350, pool * 1000 / (pool + halfSaturation))` in Tausendsteln, gegen einen eigenen Zahlenstrom aus Seed, Tag und Kennung. Der Wurf verbraucht den Pool nie und verschiebt weder Karawanen noch Vorgeschichte. Fehlt das Material für das Experiment im Lager, bleibt der Kandidat offen und der Tag ist vertan; eine offene Voraussetzung (`requires`) blockiert den Folgeschritt.
 
-Die Seite zeigt in der Lage „Wissen Abbau: 3,6 von 8,0 bis Verzimmter Schacht", nach dem Wurf „Herstellung frei: Schacht verzimmern — Erkenntnis Verzimmerter Schacht (Können Abbau 6, Fähigkeit 14)". Der Wissensstand steht im Save (Version 10, 126 Byte im Basisblock) und überlebt Laden und Hash, das Können ebenso.
+Die Seite zeigt in der Lage „Wissen Abbau: 3,6 von 8,0 bis Verzimmter Schacht", nach dem Wurf „Herstellung frei: Schacht verzimmern — Erkenntnis Verzimmerter Schacht (Können Abbau 6, Fähigkeit 14)". Der Wissensstand steht im Save (Version 12; der Wissensblock belegt 126 Byte im Basisblock) und überlebt Laden und Hash, das Können ebenso.
 
 Wissen ist Fähigkeit geworden, aber nicht automatisch: **Können** wächst nur durch Arbeit an einem Ort (ein Punkt je 24 Zyklen, bis 100), die Fähigkeit ist `Können + Pool/25` (Können additiv, Pool in pool/25-Ordnung), und nur ein **erkanntes** Verfahren zieht daraus Nutzen (`Ertrag × (100 + Fähigkeit) / 100`). Rezepte ohne erkannte Voraussetzung sind gesperrt (`-29`) — Werkzeug und Material bleiben zusätzlich Pflicht.
 
-## Kein Spielende — außer der Eroberung
+## Kein Spielende — außer alle Bewohner sterben
 
-Es gibt keinen Sieg und keinen Zieltag; der Tag zählt offen weiter. Ein leerer Vorrat, Hunger, Schwäche, Tote und Stagnation ändern den Status nicht: Sie ändern die Lage, die Zahlen und das Bild. Das einzige Spielende ist die Eroberung der Heimat (siehe `security-and-conflict.md`); sie wird aus dem Besitz der Heimatregion abgeleitet und ist damit kein zweites Feld im Save.
+Es gibt keinen Sieg und keinen Zieltag; der Tag zählt offen weiter. Ein leerer Vorrat, Hunger, Schwäche, einzelne Tote und Stagnation ändern den Status nicht: Sie ändern die Lage, die Zahlen und das Bild. Eroberung der Heimat ist Besatzung, kein Ende (siehe `security-and-conflict.md`). Das einzige Spielende ist eine Siedlung ohne Bewohner: Dann meldet der Kern `game_over = 1`.
 
-Der Status kommt aus dem Kern: `simcore_get_status` liefert `0` (spielt) oder `1` (erobert) und die Macht, die die Heimat hält. `state_json` gibt ihn als `status.state`/`status.faction` aus, `preview/server.py` reicht ihn als `status` und `conquest.by` durch, und `preview/lib/pressure-ui.js` zeigt daraus das Overlay „Die Siedlung ist erobert.".
+Der Status kommt aus dem Kern: `simcore_get_status` liefert `status` `0` (spielt) oder `1` (besetzt), die Macht, die die Heimat hält, und `game_over` nur bei null Bewohnern. `state_json` gibt ihn als `status.state`, `status.faction` und `status.gameOver` aus; `preview/snapshot.py` reicht `gameOver` durch, und `preview/lib/pressure-ui.js` zeigt das Overlay nur bei `gameOver`, nicht bei Besatzung.

@@ -64,7 +64,8 @@ void emit_state(simcore_world_t *world) {
            ",\"claims\":%" PRId32 ",\"open\":%" PRId32 ",\"threat\":%" PRId32
            ",\"defense\":%" PRId32 ",\"idle\":%" PRId32 ",\"supply\":%" PRId64
            "},\"status\":{\"state\":%" PRId32 ",\"faction\":%" PRId32
-           "},\"knowledge\":{\"known\":%" PRIu32 ",\"events\":%" PRIu32
+           ",\"gameOver\":%" PRId32 "},\"knowledge\":{\"known\":%" PRIu32
+           ",\"events\":%" PRIu32
            ",\"last\":%" PRIu32 ",\"pools\":[",
            tick, day, hunger, SIMCORE_REGION_FIELD_COLS, SIMCORE_REGION_FIELD_ROWS,
            selected, provisions.level, provisions.missing_milli,
@@ -73,7 +74,7 @@ void emit_state(simcore_world_t *world) {
            pressure.expansion_level, pressure.stagnation_level, pressure.claims,
            pressure.open_neighbours, pressure.threat, pressure.defense,
            pressure.idle_days, pressure.supply_milli, status.status, status.faction,
-           knowledge.known, knowledge.events, knowledge.last);
+           status.game_over, knowledge.known, knowledge.events, knowledge.last);
     for (int32_t domain = 0; domain < SIMCORE_DOMAIN_COUNT; ++domain) {
         printf("%s%" PRId64, domain ? "," : "", knowledge.pools[domain]);
     }

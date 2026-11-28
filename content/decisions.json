@@ -3,7 +3,7 @@
     "id": "D-01",
     "status": "ERSETZT",
     "topic": "Stack",
-    "text": "Java/LWJGL/OpenGL/Maven is not the active stack. Platform choice is tracked by D-33 and D-34."
+    "text": "Frueher nativer Desktop-Java/LWJGL/OpenGL/Maven-Vorschlag; ersetzt durch D-33, dessen Plattformwahl mit D-71 entschieden ist."
   },
   {
     "id": "D-02",
@@ -139,9 +139,9 @@
   },
   {
     "id": "D-24",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Start",
-    "text": "48 Personen, eine Siedlung, konkrete Lagerzahlen in start-state.json."
+    "text": "Historisch: 48 Personen, eine Siedlung, konkrete Lagerzahlen. Aktuell: 5 Personen in content/start-state.json; D-29 praezisiert die Pruefstrecke."
   },
   {
     "id": "D-25",
@@ -171,37 +171,37 @@
     "id": "D-29",
     "status": "PRAEZISIERT",
     "topic": "MVP-Meilenstein",
-    "text": "Zehn Spieltage, 42 Nahrung pro Tag, Tag 1 bis 10 ohne Identitätsdrift. Akteur ist die Siedlung: sie sichert die Nahrung, der Spieler führt indirekt über Prioritäten und Orte und sammelt nicht selbst."
+    "text": "Zwei Spieltage, 4.375 milli-Nahrung pro Tag (42,0 Einheiten), Tag 1 bis 2 ohne Identitaetsdrift. Akteur ist die Siedlung: sie sichert die Nahrung, der Spieler fuehrt indirekt ueber Prioritaeten und Orte und sammelt nicht selbst."
   },
   {
     "id": "D-30",
     "status": "ENTSCHIEDEN",
     "topic": "Maßstab",
-    "text": "Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung."
+    "text": "Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. Duplikat von D-25; bleibt als historischer Eintrag."
   },
   {
     "id": "D-31",
     "status": "ENTSCHIEDEN",
     "topic": "Oberfläche",
-    "text": "Spieler sieht Freischaltungen und Engpässe. Baum und Pools nur im Debug."
+    "text": "Spieler sieht Freischaltungen und Engpässe. Baum und Pools nur im Debug. Duplikat von D-26; bleibt als historischer Eintrag."
   },
   {
     "id": "D-32",
     "status": "ENTSCHIEDEN",
     "topic": "Recht",
-    "text": "Spieler erlässt Gesetze. Besetztes Gericht wendet sie an. Vorher ist der Spieler das Gericht."
+    "text": "Spieler erlässt Gesetze. Besetztes Gericht wendet sie an. Vorher ist der Spieler das Gericht. Duplikat von D-21; bleibt als historischer Eintrag."
   },
   {
     "id": "D-33",
     "status": "ERSETZT",
     "topic": "Plattform und Hybrid-Speicher",
-    "text": "Der bisherige Java/libGDX/GWT-Vorschlag wird durch D-34 neu bewertet."
+    "text": "Der bisherige Java/libGDX/GWT-Vorschlag ist mit D-71 zugunsten des Raylib-Desktop-Hosts entschieden."
   },
   {
     "id": "D-34",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Engine, Core, Hosting",
-    "text": "Defold für Android/Browser, Desktop ergänzend; engine-unabhängiger Simulationskern in C11 mit C-ABI, C++ nur als schmale Native-Extension-Brücke; Lua nur Engine-/UI-/Input-Glue. Lokal/offline first. Cloudflare Pages als Web-Auslieferung, Workers und Datendienste nur bei Bedarf. Die Simulation erhält keine Engine-Abhängigkeit: Defold darf die Welt darstellen und Eingaben liefern, aber nicht die maßgebliche Wahrheit über Bevölkerung, Wirtschaft, Wissen oder Zeit besitzen. Abnahme durch Android-/HTML5-POC, identisches Replay, Save roundtrip, Build-Privacy und reale Performanceprofile."
+    "text": "Ersetzt durch D-71. Historisch: Defold für Android/Browser, Desktop ergänzend; engine-unabhängiger Simulationskern in C11 mit C-ABI, C++ nur als schmale Native-Extension-Brücke; Lua nur Engine-/UI-/Input-Glue. Lokal/offline first. Cloudflare Pages als Web-Auslieferung, Workers und Datendienste nur bei Bedarf. Die Simulation erhält keine Engine-Abhängigkeit: Defold darf die Welt darstellen und Eingaben liefern, aber nicht die maßgebliche Wahrheit über Bevölkerung, Wirtschaft, Wissen oder Zeit besitzen. Abnahme durch Android-/HTML5-POC, identisches Replay, Save roundtrip, Build-Privacy und reale Performanceprofile."
   },
   {
     "id": "D-35",
@@ -289,9 +289,9 @@
   },
   {
     "id": "D-49",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Technische Architektur",
-    "text": "Defold für Rendering, Eingabe, UI, Assets und Plattformintegration. Gemeinsamer nativer C11-Kern mit C-ABI; C++ nur als Native-Extension-Brücke. WebAssembly für Browser, Native Integration für Android, Desktop als zusätzliches Ziel. Hybrid-Speicherung: lokal auf der Plattform, optionale Cloud-Synchronisierung. Konflikte werden erkannt und behandelt, niemals blind zusammengeführt. Feste Ticks, reproduzierbare RNG, stabile Reihenfolge und kanonische Speicherung."
+    "text": "Ersetzt durch D-71. Historisch: Defold für Rendering, Eingabe, UI, Assets und Plattformintegration. Gemeinsamer nativer C11-Kern mit C-ABI; C++ nur als Native-Extension-Brücke. WebAssembly für Browser, Native Integration für Android, Desktop als zusätzliches Ziel. Hybrid-Speicherung: lokal auf der Plattform, optionale Cloud-Synchronisierung. Konflikte werden erkannt und behandelt, niemals blind zusammengeführt. Feste Ticks, reproduzierbare RNG, stabile Reihenfolge und kanonische Speicherung."
   },
   {
     "id": "D-50",
@@ -412,5 +412,17 @@
     "status": "ENTSCHIEDEN",
     "topic": "Darstellung",
     "text": "Die Welt ist eine Kachelkarte aus `assets/atlas` (Zelle 16 px, 32×20 Zellen, Gruppen Gelände, Karte, Stätten, Gebäude). Gelände, Ufer, Straßen und Streuung entstehen deterministisch aus dem Seed; Streuung ist Zierde und keine zweite Ressource (D-07). Die Stätten des Kerns stehen als Atlaszeichnungen auf der Karte, die Karte selbst trägt keinen Zustand. Bürger laufen auf Zellen mit A*-Wegsuche um blockierte Stätten; ihre Handlung kommt weiter aus dem Kern (D-69). Was sich nicht mit dem Stand ändert, wird einmal in eine Hintergrundfläche gebacken; je Bild werden nur Figuren, Feuerlicht und Nacht gezeichnet."
+  },
+  {
+    "id": "D-71",
+    "status": "ENTSCHIEDEN",
+    "topic": "Host und Plattform",
+    "text": "Raylib 5.5 ist der Desktop-Host für Gate 0 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt; der Host liest Views und schickt Commands, besitzt aber keine Simulationswahrheit. Fenster, Eingabe, UI und Darstellung liegen im Host. Raylib ist statisch mit OpenGL 2.1 gepinnt (Tag, Commit, Tarball-SHA). Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand liegen und werden nicht gelöscht; Android und Browser sind spätere, eigene Gates. D-34 und D-49 sind ersetzt."
+  },
+  {
+    "id": "D-73",
+    "status": "ENTSCHIEDEN",
+    "topic": "Spielende",
+    "text": "Die Sandbox endet nur, wenn kein Bewohner mehr lebt. Eroberung der Heimat ist Besatzung, kein Spielende; die Siedlung laeuft mit den verbliebenen Bewohnern weiter. Hunger, einzelne Tote und verlorene Regionen beenden nichts. Der Kern meldet das Ende als game_over."
   }
 ]

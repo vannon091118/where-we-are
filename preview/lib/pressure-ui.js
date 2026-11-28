@@ -1,6 +1,7 @@
-/* Druck der Welt und das einzige Spielende.
+/* Druck der Welt und das eine Spielende.
 
    Beides ist Lesart des Snapshots: `pressure` und `status` kommen aus dem Kern.
+   Eroberung ist Besatzung, kein Ende; das Ende ist `gameOver` (keine Bewohner).
    Die Seite rechnet nichts nach und führt keinen zweiten Zähler. */
 import { game, el } from "./state.js";
 import { controlNameOf, regionNameById } from "./world-map.js";
@@ -33,19 +34,18 @@ export function pressureLine(pressure) {
   return { tone: worst >= 2 ? "bad" : worst >= 1 ? "warn" : "good", text: parts.join(" · ") };
 }
 
-/* Eroberung ist das einzige Spielende. Der Kern hält die Heimat; die Seite
-   zeigt, wer sie hält. */
+/* Das einzige Spielende ist die leere Siedlung. Besatzung wird nicht als
+   Blocker gezeigt: Die Sandbox läuft mit den verbliebenen Bewohnern weiter. */
 export function renderOverlay(state) {
   const over = el("over");
   if (!over) return;
-  if (!state || state.status !== "conquered") {
+  if (!state || !state.gameOver) {
     over.hidden = true;
     return;
   }
-  const by = (state.conquest && state.conquest.by) || 0;
   over.hidden = false;
-  over.innerHTML = `<b>Die Siedlung ist erobert.</b>`
-    + `<span>${controlNameOf(by)} hält die Heimat. Neustart beginnt denselben Anfang.</span>`;
+  over.innerHTML = `<b>Alle Bewohner sind gestorben.</b>`
+    + `<span>Die Sandbox ist zu Ende. Neustart beginnt denselben Anfang.</span>`;
 }
 
 /* Der Überfall als Satz. Der Kern liefert Position, Tag und Verluste; hier

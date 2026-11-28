@@ -64,8 +64,9 @@ def pressure_cases(seed, base, *, replay, ticks_per_day, store_id, food_resource
             "detail": f"Status {quiet.get('status')} nach 60 Tagen ohne Anspruch",
         },
         {
-            "label": "Eroberung ist das einzige Spielende",
+            "label": "Besatzung ist kein Spielende",
             "ok": siege.get("status") == "conquered"
+            and siege.get("gameOver") is False
             and 2 <= int((siege.get("conquest") or {}).get("by", 0) or 0) <= 4,
             "detail": f"Status {siege.get('status')}, Macht {(siege.get('conquest') or {}).get('by')}",
         },

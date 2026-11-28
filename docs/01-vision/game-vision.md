@@ -83,7 +83,7 @@ verfälschen.
 
 ## Plattform und technische Leitidee
 
-Android und Browser sind gleichwertige Plattformen, Desktop ist ergänzend.
+Desktop ist der erste belegte Host (D-71); Android und Browser folgen als eigene Gates.
 Offline-first, lokale Spielstände, keine Pflichtanmeldung. Die Welt wird lokal
 simuliert; Online-Dienste sind optional und dürfen niemals Voraussetzung für die
 Simulation sein. Deterministische Simulation, nachvollziehbare Ursachen und
@@ -113,7 +113,7 @@ was man sieht, ist an den Zustand gekoppelt, den der Kern führt.
 | Siedlungsgelände | fertig: Boden, Wasser, Wald, Fels, Acker und Wege der Region sind gezeichnete Stätten-Kacheln aus `assets/drawings/world/` |
 | Gebäudekacheln | fertig: 28 Kacheln für Wand, Boden, Tür, Einrichtung, Zaun, Weg, Gerüst und Marken sowie drei Dachmaterialsätze mit First und Traufe, dazu Schornstein und Ladeluke. Wohnung, Werkstatt und Lager haben je eigene Dachform (Sattel/Pult); unter 75 % deckt das Dach, darüber tritt der Innenraum hervor. Räume lassen sich auf dem Raster setzen, kosten Material und überleben ein Neuladen ([building-and-rooms](../02-gameplay/building-and-rooms.md)) |
 | Siedlung und Bevölkerung | fünf Startpersonen, Zuwanderung nach Vorrat und Plätzen, Hunger, Erholung, Tod als Zustand ([population-and-identity](../02-gameplay/population-and-identity.md)) |
-| Druck und Konflikt | Expansions- und Stagnationsdruck, aufrüstende Mächte, Eroberung als einziges Spielende ([security-and-conflict](../02-gameplay/security-and-conflict.md)) |
+| Druck und Konflikt | Expansions- und Stagnationsdruck, aufrüstende Mächte, Eroberung als Besatzung, kein Spielende. Die Sandbox endet nur, wenn alle Bewohner gestorben sind ([security-and-conflict](../02-gameplay/security-and-conflict.md)) |
 
 Was von der Vision schon trägt und was fehlt, steht mit Beleg je Punkt in
 [vision-gap-analysis](vision-gap-analysis.md). Die Reihenfolge der Umsetzung

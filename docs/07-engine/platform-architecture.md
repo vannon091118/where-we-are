@@ -2,56 +2,57 @@
 
 ## Ziel und Status
 
-Android und Browser sind gleichberechtigt. Desktop bleibt Entwicklungs- und Zusatzplattform. Der Stack ist mit **D-34 entschieden**: Defold + engine-unabhängiger Kern in C11 mit C-ABI + kleine C++-Native-Extension. Die Abnahme ist offen: Gate 0 muss mit echten Builds und Replay-Belegen bestanden werden.
+Desktop ist der erste belegte Host. **D-71** legt Raylib 5.5 als Desktop-Host fest: Der C11-Kern wird direkt über sein C-ABI gelinkt, der Host besitzt Fenster, Eingabe, UI und Darstellung. Gate 0 ist für den Desktop mit Fenster, PNG und `run.json` belegt.
+
+Android und Browser sind spätere, eigene Gates. Sie sind weder gebaut noch abgenommen. Defold bleibt als Zwischenstand liegen; D-34 und D-49 sind ersetzt.
 
 ## Architektur
 
-```
-Android / Browser / Desktop
-          Defold
-      Lua: Input / UI / Render glue
-                 |
-          Native Extension API
-                 |
-       shared C11 Simulation Core
-   Tick / World / NPCs / RNG / Rules
-                 |
-       canonical snapshots / commands
-                 |
-       platform-specific SaveStore
+```text
+Desktop (Windows, später Linux)
+        Raylib-Host
+  Fenster / Input / UI / Darstellung
+              |
+         simcore C-ABI
+              |
+      C11-Simulationskern
+  Tick / Welt / Commands / RNG / Hash
+              |
+      Saves / Replays / Views
 
-Optional, nicht im Simulationspfad:
-Cloudflare Pages -> Workers API -> D1 / R2 / KV
+Später, getrennt:
+Android / Browser -> eigenes Gate, eigener Beleg
+Defold / Lua / C++-Extension -> Zwischenstand, nicht aktueller Host
 ```
 
-Der Simulationskern importiert keine Defold-, Android-, Browser-, UI-, Grafik-, Netzwerk- oder Dateisystem-API. Er wird unabhängig getestet und erzeugt Snapshots für die Darstellung.
+Der Kern importiert keine Raylib-, Windows-, UI-, Grafik-, Netzwerk- oder Dateisystem-API. Er wird headless getestet und liefert Views, die der Host liest. Der Host schreibt keine Simulationswahrheit.
 
 ## Verantwortlichkeiten
 
-- **C11-Core:** Weltzustand, Simulation, Phasen, Commands, Events, RNG, Hash, Scheduler, Snapshot und plattformneutrale Save-/Replay-Daten.
-- **Lua/Defold:** Engine-Lifecycle, Input, Darstellung, UI, Animation, Audio und Adapter. Keine konkurrierenden fachlichen Regeln.
-- **Plattformadapter:** lokale SaveStore, Export/Import, Lifecycle, Input und optional CloudTransport.
+- **C11-Kern:** Weltzustand, Simulation, Phasen, Commands, Events, RNG, Hash, Scheduler, Snapshot und plattformneutrale Save-/Replay-Daten.
+- **Raylib-Host:** Fenster, Eingabe, UI, Darstellung, Animation, Audio und Lebenszyklus. Keine fachlichen Regeln.
+- **Plattformadapter:** lokale SaveStore, Export/Import, Lifecycle und Input. Der Desktop-Adapter ist der erste.
 - **Cloud:** Account-/Sync-/Community-API nur bei Bedarf. Cloud ist niemals Tick-Owner oder Simulationsautorität.
 
 ## Determinismus
 
 - Framerate und Wanduhr sind keine Simulationsinputs.
-- Touch und Maus werden in dieselben Commands übersetzt.
-- Integer-/Fixed-Point-Vertrag für deterministische Entscheidungen.
+- Tastatur und Maus werden in dieselben Commands übersetzt; Touch kommt erst mit einem mobilen Gate hinzu.
+- Integer-/Festkomma-Vertrag für deterministische Entscheidungen.
 - Golden-Vector-Tests für RNG, Hash und kanonische Bytes.
-- Cross-platform Replay muss denselben Hash auf Android und Browser ergeben.
-- Der C11-Kern benötigt zuerst keine Threads. Optionales Multithreading darf nur eine gemessene Implementierungsoptimierung sein und keine andere Simulationsreihenfolge einführen.
+- Ein späteres Android-/Browser-Gate muss denselben Hash liefern; der Desktop-Beleg wird nicht auf sie übertragen.
+- Der C11-Kern benötigt keine Threads. Optionales Multithreading darf nur eine gemessene Implementierungsoptimierung sein und keine andere Simulationsreihenfolge einführen.
 
-## Browser und Threading
+## Darstellung und Auflösungen
 
-Der Basispfad ist Defolds `wasm-web` (nicht-threaded). `wasm_pthread-web` ist optional und darf nicht Voraussetzung für den Browser-Build sein. Dieser Thread-Pfad benötigt `SharedArrayBuffer` und Cross-Origin-Isolation über HTTPS und passende COOP-/COEP-Header. Fremde Ressourcen müssen die CORS-/CORP-Regeln erfüllen; externe Einbettungen können dadurch blockiert werden. Wenn beide Varianten ausgeliefert werden, muss die nicht-threaded Variante als Fallback enthalten sein.
+Der Host zeichnet später in einen 480×270-Puffer und skaliert ganzzahlig: 960×540 mit 2×, 1280×720 mit 2× und Letterbox, 1920×1080 mit 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. Der aktuelle Testframe nutzt noch keine Spielassets.
 
-HTML5 wird als statische Webausgabe bereitgestellt. Browser-Speicher zielt auf IndexedDB; Implementierung, Quota-Fehler, Export/Import und Wiederherstellung sind im frühen POC zu testen. Keine lokale Datei-URL als unterstützter Release-Start.
+## Offline und Lebenszyklus
 
-## Offline- und Lebenszyklus
-
-New Life, Spielen, Speichern, Laden und Replay funktionieren ohne Konto oder Netz. Android Background und Browser-hidden-tab pausieren standardmäßig kontrolliert. Kein stilles Nachholen von Wanduhrzeit. Cloud-Fehler dürfen lokale Weltzustände nicht zurückrollen.
+New Life, Spielen, Speichern, Laden und Replay funktionieren ohne Konto oder Netz. Ein Fensterwechsel pausiert kontrolliert; es gibt kein stilles Nachholen von Wanduhrzeit. Cloud-Fehler dürfen lokale Weltzustände nicht zurückrollen.
 
 ## Abnahme
 
-Die Stack-Wahl wird erst nach realen Builds auf Android und Browser, identischem Replay-Hash, Save-Roundtrip und Touch-/Maus-Test festgelegt. Performance- und Speicherprofile werden pro Ziel protokolliert. 100.000 Einwohner sind ein Entwurfsziel, keine bestätigte Fähigkeit.
+Desktop-Gate 0: Build aus dem Pin, Fenster, PNG, `run.json`, Kern 304/0, Sichtprüfung. Das ist belegt.
+
+Android/Browser: eigener Build, echtes Gerät bzw. echter Browser, identisches Replay, Save-Roundtrip und Touch-/Maus-Test. Dafür gibt es heute keinen Beleg. Performance- und Speicherprofile werden pro Ziel protokolliert; 100.000 Einwohner bleiben ein Entwurfsziel.

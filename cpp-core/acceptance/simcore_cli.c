@@ -234,10 +234,11 @@ int main(void) {
             simcore_get_status(world, &status);
             printf("{\"status\":%d,\"expansion\":%d,\"stagnation\":%d,\"claims\":%d,"
                    "\"open\":%d,\"threat\":%d,\"defense\":%d,\"idle\":%d,"
-                   "\"supply\":%" PRId64 ",\"conquered\":%d,\"faction\":%d}\n",
+                   "\"supply\":%" PRId64 ",\"conquered\":%d,\"faction\":%d,"
+                   "\"gameOver\":%d}\n",
                    (int)ready, view.expansion_level, view.stagnation_level, view.claims,
                    view.open_neighbours, view.threat, view.defense, view.idle_days,
-                   view.supply_milli, status.status, status.faction);
+                   view.supply_milli, status.status, status.faction, status.game_over);
         } else if (strcmp(name, "discovery") == 0) {
             /* discovery <Id> <Domäne> <Schwelle> <Halbwert> <Bedarf> <Material> <Menge> */
             long long id = 0, domain = 0, threshold = 0, half = 0;

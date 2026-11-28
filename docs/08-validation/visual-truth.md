@@ -2,9 +2,9 @@
 
 Die Wahrheit der Spielwelt ist der kanonische Simulationszustand. Ein Bild belegt, dass ein Renderer einen Snapshot gezeigt hat, nicht dass Wirtschaft, Identität oder Kausalität korrekt sind.
 
-Solange kein Engine-Build existiert, gibt es keinen Screenshot-Beleg aus dem Spiel. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das ist ausdrücklich kein visueller Beweis für einen spielbaren Build.
+Seit Gate 0 existiert ein echter Desktop-Host. Sein Fensterbild belegt Fenster, Grafik und Kern-Link; es belegt keinen Tick und keine Spielbarkeit. Die vorhandenen JSON-Zeichnungen werden strukturell auf Maße, Palette und Pixelzeichen geprüft; das bleibt ein Strukturtest, kein visueller Beweis für einen spielbaren Build.
 
-Sobald die Engine existiert, müssen Screenshots und Frames aus dem echten laufenden Build stammen: Android-Gerät und echter Browser, Desktop ergänzend. Keine separate Web-Mock-Oberfläche und keine DOM-Struktur als Ersatz für das Spiel. Touch-Layouts, abgeschnittene UI, Pixeldichte, Zoom, Lesbarkeit und Eingabeverhalten werden auf realen Mobilgeräten geprüft.
+Screenshots und Frames müssen aus dem echten laufenden Host stammen. Für den Desktop ist das der Raylib-Host; Android und Browser kommen erst nach ihrem eigenen Gate hinzu. Keine separate Web-Mock-Oberfläche und keine DOM-Struktur als Ersatz für das Spiel. Touch-Layouts, abgeschnittene UI, Pixeldichte, Zoom, Lesbarkeit und Eingabeverhalten werden auf realen Mobilgeräten geprüft, sobald es einen mobilen Build gibt.
 
 Pixelidentität über unterschiedliche GPUs und Browser ist nicht der Simulationsbeweis. Der plattformübergreifende Nachweis ist derselbe Seed, dieselbe Command-Folge und derselbe kanonische Hash. Bildbelege prüfen Darstellung und Bedienbarkeit; Replay-Belege prüfen die Simulationswahrheit.
 
@@ -12,8 +12,8 @@ Ein visueller Agent muss den tatsächlich laufenden Build bedienen und Screensho
 
 ## Abhängigkeit von Gate-0
 
-Dieser Abschnitt steht unter dem Gate-0-Vorbehalt (siehe docs/07-engine/native-engine.md, Abnahmepunkt 7) und wird erst nach bestandenem Gate-0 reaktiviert. Bis dahin gilt: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0). Die visuelle Prüfung ist damit für den Host freigegeben; sie bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
 
-Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Er ist erst nach Gate-0 verbindlich; davor existiert keine kanonische Render-Ansicht, weil es keinen echten Engine-Build gibt.
+Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host wird er ab M1/M2 verbindlich; Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
 
-Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Engine-Build (Android-Gerät und echter Browser). Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge.
+Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Host. Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge; das Bild prüft Darstellung und Bedienbarkeit.

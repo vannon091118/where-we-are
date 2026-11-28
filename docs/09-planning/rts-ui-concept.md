@@ -6,16 +6,18 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
 
 ## 1. Befund: was wirklich da ist
 
-- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 221
+- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 304
   Kernprüfungen, `simcore_cli` als Host. Bürger, Bedürfnisse, Arbeit an Stätten,
   Rezepte, Räume, Lager, Regionen, Geschosse — alles im Kern, nicht in der UI.
 - **Defold:** `game.project`, `main/main.collection`, `main/main.script` und die
-  Native Extension sind vorhanden. Ein nativer Build (bob/Editor, Android oder
-  HTML5) ist in dieser Umgebung **nicht** nachweisbar; es gibt hier keinen
-  Defold-Editor. Die native Oberfläche ist Ziel, nicht Beleg.
+  Native Extension bleiben als Zwischenstand liegen. Ein nativer Build (bob/Editor,
+  Android oder HTML5) ist in dieser Umgebung **nicht** nachweisbar; D-34/D-49
+  sind durch D-71 ersetzt. Die native Oberfläche ist Ziel, nicht Beleg.
+- **Raylib-Host:** Seit Gate 0 öffnet `host/build/where-we-are-host.exe` ein
+  Fenster mit Testframe und PNG. Eine Spiel-UI hat er noch nicht.
 - **Laufende Oberfläche:** `preview/` (Canvas, HTML, ES-Module) über denselben
-  Kern. Das ist die einzige Umgebung, in der heute ein Bild entsteht — und damit
-  die einzige, in der visuelle Änderungen belegt werden können.
+  Kern. Das ist die einzige bedienbare Oberfläche; der Raylib-Host liefert
+  bisher nur ein Testframe-Bild.
 - **Bedienstruktur vor diesem Batch:** Welt in der Mitte, Arbeit als Panel,
   Werkzeugleiste unten. Es fehlten Kontextinspektor und Ereignisbereich; die
   Auswahl einer Person endete in einer Textzeile, Stätten und Räume waren gar
@@ -125,7 +127,7 @@ ausgeblendet, die Aussage steht deshalb in Panel und Lage.
 
 ![Vorrat leer, Stufe „Sterben", kein Spielende: Tag 2, Lager 0,0, Lage nennt den Tod am Tageswechsel](bilder/batch3-3-hunger-kein-ende.png)
 
-## 8. Belege zu Druck und Eroberung
+## 8. Belege zu Druck und Besatzung
 
 Vier Bilder aus der laufenden `preview/` gegen den echten Kern (Seed 20261128),
 aufgenommen in Desktop-Breite (1280 × 800). Jede Zahl kommt aus dem Snapshot;
@@ -137,4 +139,4 @@ die Lage nennt beide Drücke in einer Zeile.
 
 ![Vorrat leer, fünf Tote, Tag 5 — kein Spielende: Status bleibt „playing", das Overlay bleibt aus](bilder/batch4-3-vorrat-leer.png)
 
-![Eroberung als einziges Spielende: „Die Siedlung ist erobert.", Hafen hält die Heimat](bilder/batch4-4-eroberung.png)
+![Historischer Beleg vor D-73: Besatzung als Overlay. Seit D-73 ist Besatzung kein Spielende; das Overlay erscheint nur noch bei null Bewohnern.](bilder/batch4-4-eroberung.png)

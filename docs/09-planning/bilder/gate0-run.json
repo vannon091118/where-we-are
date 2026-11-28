@@ -1,0 +1,10 @@
+{
+  "slice": "M0.4",
+  "raylib": "5.5",
+  "graphics": "OpenGL 2.1",
+  "width": 1280,
+  "height": 720,
+  "window": "Where We Are - Gate 0",
+  "core": "linked",
+  "screenshot": "artifacts/evidence/M0/window.png"
+}

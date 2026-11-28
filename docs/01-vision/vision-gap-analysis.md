@@ -1,7 +1,7 @@
 # Abgleich: Vision und Stand
 
 Diese Datei stellt jede Aussage der [Spielvision](game-vision.md) gegen den
-Stand von `main` (Zyklus 27). Sie erfindet keine Features und
+Stand von `main` (Zyklus 36). Sie erfindet keine Features und
 schönt nichts: „umgesetzt" heißt, der Kern führt den Zustand und ein Test belegt
 ihn; „teilweise" heißt, ein Teil der Kette steht; „offen" heißt, es gibt keine
 Regel im Kern.
@@ -29,7 +29,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 | Ressourcen verfügbar, transportiert, verarbeitet | teilweise: Lots je Stätte, `transfer` mit Kapazität, Rezepte verbrauchen am Ort; **kein** Träger, keine Transportdauer, kein Weg als Kostenfaktor | `world_commands.c`, `world_recipes.c`, `docs/02-gameplay/economy-logistics-contract.md` | Transportdauer je Träger und Weg |
 | Gebäude, Werkzeug, Rohstoff, Arbeitskraft verbunden | teilweise: Räume kosten Material und belegen Zellen, Rezepte brauchen Werkzeug im Lager; **keine** Produktion in Werkstatt oder Feuerstelle | `world_rooms.c`, `test_build.c`, `test_recipe.c` | Werkstatt und Feuerstelle als Produktionsort |
 | Schmied scheitert ohne Eisen, Werkzeug, Wissen | umgesetzt: Werkzeug (`-21`), Material (`-6`) und Erkenntnis (`SIMCORE_ERR_RECIPE_LOCKED`, `-29`) sind Bedingungen; die Sperre steht vor allen anderen Prüfungen | `world_recipes.c`, `world_skill.c`, `/api/edge` „Ohne Erkenntnis ist das Rezept gesperrt" | — |
-| Fähigkeiten durch Erfahrung | umgesetzt: je 24 abgeschlossener Arbeitszyklen ein Könnenspunkt in der Domäne (Kappe 100), `skill` und `skill_work` im Save (Version 10) | `world_skill.c`, `cpp-core/tests/test_skill.c` | — |
+| Fähigkeiten durch Erfahrung | umgesetzt: je 24 abgeschlossener Arbeitszyklen ein Könnenspunkt in der Domäne (Kappe 100), `skill` und `skill_work` im Save (Version 12) | `world_skill.c`, `cpp-core/tests/test_skill.c` | — |
 
 ## Wissen und Technologie
 
@@ -73,26 +73,21 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Android und Browser gleichwertig | teilweise: Defold-Projekt und Browser-Vorschau stehen, ein Android-Build ist in dieser Umgebung **nicht geprüft** (kein `bob.jar`) | `game.project`, `main/`, `preview/` | Gate 0 mit echten Builds |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 belegt (Fenster, PNG, 304/0). Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/09-planning/bilder/gate0-window.png`, `preview/` | M1 Host-Simulation; Android/Browser als eigene Gates |
 | Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
-## Nächste Scheiben, zur Wahl
+## Nächste Scheiben
 
 Drei Scheiben passen zur Vision und zur Roadmap; jede ist klein genug für einen
-Zyklus mit Kern, Tests, Oberfläche und Beleg.
+Zyklus mit Kern, Test und Beleg.
 
-1. **Können und Freischaltung** — in Zyklus 28 umgesetzt (Phase 4): Können
-   0–100 je Domäne, `2 + Können/25` Einheiten je Takt, Fähigkeit
-   `Können + Pool/25`, `CRAFTABLE`-Gate `-29`, besserer Ertrag für
-   erkannte Verfahren, Save-Version 10. Offen bleibt die Erfolgsschwelle
-   `successSkill` am Experiment und persönliches Können je Person.
-2. **Vertrauen als Kante** (Phase 5). Ein Wert je Partei mit Ursache und Ablauf,
-   aus Handlungen gespeist; Konflikte lesen ihn, statt nur Garnison zu zählen.
-   Braucht eine Partei-Liste, die es heute nur als Region und Fraktion gibt.
-3. **Kohortenpfad** (Phase 2). Hintergrundbevölkerung als Kohorte mit denselben
-   Regeln, ohne dass Beobachtung Personen erzeugt; Voraussetzung für jede
-   Aussage über große Bevölkerungen.
+1. **Host-Simulationsstart (M1).** Welt aus `content/`, fester Tick, View und
+   erster Frame aus dem Kern. Beleg: `run.json` mit Tick, Hash und Fensterbild.
+2. **480×270-Pipeline (M2).** Renderpuffer, ganzzahlige Skalierung, drei
+   Auflösungen und Letterbox. Beleg: Bilder in allen drei Größen.
+3. **UI-Schale (M3).** Status, Auswahl, Arbeit und Ereignisse aus dem Kern;
+   keine Regel in der Oberfläche. Beleg: bedienbare Sequenz mit Bild.
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein
 Test es schließt.
