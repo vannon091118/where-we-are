@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## M3: UI-Schale mit Status, Auswahl, Arbeit und Ereignissen, 28.11.2026 (Zyklus 39)
+
+- **UI-Schale:** Statusleiste mit Tag/Tick, Bürgern, Vorratslage und Lager; Auswahlbereich mit fünf Personen und Kernwerten (Aktion, Hunger, Erholung, Arbeitsplatz, Zyklen, Rezept); Arbeitsbereich mit allen Stätten aus `content/`; Ereignisbereich mit den jüngsten Kernereignissen. `host/ui.c` und `host/ui_events.c` zeichnen nur Views, `host/view.c` bleibt der 480×270-Renderpfad; `host/session.c` führt Eingabe/Commands, `host/demo.c` schreibt die Belege. Keine Simulationsregel und keine erfundenen Zahlen im Host.
+- **Interaktion:** Klick auf P2 wählt über `SIMCORE_CMD_SELECT`; Klick auf eine Stätte setzt `SIMCORE_CMD_ASSIGN_WORK`; `OHNE ARBEIT` hebt sie auf. Ob eine Stätte Arbeit annimmt, entscheidet der Kern; Ablehnungen erscheinen als Kernmeldung. Der Bildschirm-→Virtuell-Pfad und die Letterbox-Behandlung aus M2 bleiben unverändert.
+- **Deterministischer Beleg:** P2 auswählen, Arbeitsplatz #4 setzen, 24× `+12` = 288 Ticks/Tag 2. Host und `simcore_cli` mit `host/m3_commands.txt` liefern Start `528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67`, nach Arbeit `aa34c30e762e7a86a71a13f0f30a6147678b253757ab14368190128178402f19` und Ende `e7cf2fa4d3cb3eb45710e8f4d80965af4c0d073b8be97b063abe778685675b3a`. Der Kern meldet danach ein Ereignis (`Zuflucht`, Region 1, Tick 288).
+- **Layout:** `run.json` prüft die Mausabbildung für 960×540 (2×, kein Offset), 1280×720 (2×, 160/90) und 1920×1080 (4×, kein Offset) mit identischem virtuellen Rückweg. Die Fenstergröße wird weiterhin je Frame neu übersetzt.
+- **Belege:** `raylib-m3-shell.png`, `raylib-m3-interaction.png`, `raylib-m3-events.png`, `raylib-m3-run.json` und [M3-Beleg](docs/08-validation/raylib-m3-evidence.md). `scripts/verify_m3.py` prüft drei echte CLI-Hashes, Tick/Tag, Auswahl, Arbeitsplatz, Ereignis, Layoutprüfungen und alle drei PNGs.
+- **Geprüft:** Host-Build und `--demo` Exit 0; `scripts/verify_m3.py` PASS für drei echte Hash-Vergleiche, Tick 288/Tag 2, P2/#4, ein Kernereignis, drei Layoutprüfungen und alle drei PNGs; Kern **304/0**; `preflight.py --strict` und `preflight.ps1 -Strict` PASS ohne WARN. M1/M2-Belege und Preview-Prüflauf wurden nicht wiederholt; Android/Browser bleiben ohne Build.
+- **Grenze:** keine Kamera, keine Karte, kein Touch, kein Save-Roundtrip.
+
 ## M2: 480×270-Renderpuffer und erste Bedienung, 28.11.2026 (Zyklus 38)
 
 - **Renderpfad:** `host/sim_host.c` zeichnet in eine 480×270-`RenderTexture2D`; `host/view.c` präsentiert sie mit Nearest-Neighbor und ganzzahliger Skalierung zentriert im Fenster. Bei 1280×720 ist das 2× mit einem 960×540-Viewport und 160/90-Letterbox. Die Fenstergröße wird je Frame neu in Skalierung und Offset übersetzt; Klicks außerhalb des Viewports werden ignoriert.

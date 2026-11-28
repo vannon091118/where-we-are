@@ -23,9 +23,15 @@ Der Host zeichnet in eine 480×270-Textur und präsentiert sie mit Nearest-Neigh
 
 **Ausgang (belegt):** Klickfolge `+12` → `P2` → `+12`, 24 Ticks, P2 ausgewählt; Host- und CLI-Hashes identisch (`528ecc79…` → `7c21bb56…` → `007ad46e…`). Bilder: [skaliert](../09-planning/bilder/raylib-m2-scaled.png), [Interaktion](../09-planning/bilder/raylib-m2-interaction.png); Details im [M2-Beleg](../08-validation/raylib-m2-evidence.md).
 
-## Phase 1 — Boden (M2 bestanden, M3 offen)
+## M3 — UI-Schale (bestanden)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die UI-Schale mit Status, Auswahl, Arbeit und Ereignissen aus dem Kern folgt in M3; Touch folgt mit einem mobilen Gate.
+Status, Auswahl, Arbeit und Ereignisse kommen aus Kern-Views; die Oberfläche trifft keine fachliche Entscheidung. Die Statusleiste zeigt Tag/Tick, Bürger, Vorratslage und Lager, die Auswahl zeigt die Kernwerte einer Person, der Arbeitsbereich setzt `SIMCORE_CMD_ASSIGN_WORK`, und der Ereignisbereich liest `simcore_get_event`. Der 480×270-Renderpuffer, die ganzzahlige Letterbox und der Klickpfad aus M2 bleiben unverändert.
+
+**Ausgang (belegt):** P2 auswählen, Arbeit #4 setzen, 288 Ticks/Tag 2; ein Kernereignis (`Zuflucht`, Region 1). Host- und CLI-Hashes identisch (`528ecc79…` → `aa34c30e…` → `e7cf2fa4…`). Mausabbildung für 960×540, 1280×720 und 1920×1080 geprüft. Bilder: [Schale](../09-planning/bilder/raylib-m3-shell.png), [Interaktion](../09-planning/bilder/raylib-m3-interaction.png), [Ereignisse](../09-planning/bilder/raylib-m3-events.png); Details im [M3-Beleg](../08-validation/raylib-m3-evidence.md).
+
+## Phase 1 — Boden (M3 bestanden, Karte/Handsammlung offen)
+
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die UI-Schale mit Status, Auswahl, Arbeit und Ereignissen aus dem Kern ist mit M3 belegt; Karte, Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
 
 **Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate.
 

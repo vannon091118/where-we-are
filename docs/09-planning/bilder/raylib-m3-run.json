@@ -1,0 +1,42 @@
+{
+  "sequence": "M3",
+  "seed": 20261128,
+  "ticks": 288,
+  "startTick": 0,
+  "endTick": 288,
+  "startDay": 0,
+  "endDay": 2,
+  "citizens": 5,
+  "siteCount": 9,
+  "selected": 2,
+  "workplace": 4,
+  "eventCount": 1,
+  "eventKind": 3,
+  "eventRegion": 1,
+  "eventTick": 288,
+  "gameOver": 0,
+  "startHash": "528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67",
+  "midHash": "aa34c30e762e7a86a71a13f0f30a6147678b253757ab14368190128178402f19",
+  "endHash": "e7cf2fa4d3cb3eb45710e8f4d80965af4c0d073b8be97b063abe778685675b3a",
+  "sequenceFile": "host/m3_commands.txt",
+  "screenshotShell": "docs/09-planning/bilder/raylib-m3-shell.png",
+  "screenshotInteraction": "docs/09-planning/bilder/raylib-m3-interaction.png",
+  "screenshotEvents": "docs/09-planning/bilder/raylib-m3-events.png",
+  "renderTarget": "480x270",
+  "window": "1280x720",
+  "scale": 2,
+  "offsetX": 160,
+  "offsetY": 90,
+  "viewport": "960x540",
+  "tickClicks": 24,
+  "layoutChecks": [
+    {"window": "960x540", "scale": 2, "offset": [0, 0], "virtual": [47.0, 117.5], "mapped": [47.00, 117.50]},
+    {"window": "1280x720", "scale": 2, "offset": [160, 90], "virtual": [47.0, 117.5], "mapped": [47.00, 117.50]},
+    {"window": "1920x1080", "scale": 4, "offset": [0, 0], "virtual": [47.0, 117.5], "mapped": [47.00, 117.50]}
+  ],
+  "clicks": [
+    {"target": "P2", "virtual": [360.0, 94.5], "screen": [881.0, 280.0]},
+    {"target": "#4", "virtual": [47.0, 117.5], "screen": [255.0, 326.0]}
+  ],
+  "ui": "Status/Auswahl/Arbeit/Ereignisse aus simcore_*"
+}

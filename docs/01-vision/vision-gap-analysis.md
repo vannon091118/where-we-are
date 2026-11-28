@@ -1,7 +1,7 @@
 # Abgleich: Vision und Stand
 
 Diese Datei stellt jede Aussage der [Spielvision](game-vision.md) gegen den
-Stand von `main` (Zyklus 36). Sie erfindet keine Features und
+Stand von `main` (Zyklus 39). Sie erfindet keine Features und
 schönt nichts: „umgesetzt" heißt, der Kern führt den Zustand und ein Test belegt
 ihn; „teilweise" heißt, ein Teil der Kette steht; „offen" heißt, es gibt keine
 Regel im Kern.
@@ -73,7 +73,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0, M1 und M2 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Host-/CLI-Hashes, 304/0). Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/08-validation/raylib-m2-evidence.md`, `preview/` | M3 UI-Schale; Android/Browser als eigene Gates |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0, M1, M2 und M3 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, UI-Schale aus Status/Arbeit/Ereignissen, Host-/CLI-Hashes, 304/0). Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/08-validation/raylib-m3-evidence.md`, `preview/` | M4-Slice (Karte/Zellen/Handsammlung); Android/Browser als eigene Gates |
 | Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
@@ -82,8 +82,9 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 Die nächste Scheibe passt zur Vision und zur Roadmap; sie ist klein genug für
 einen Zyklus mit Kern, Test und Beleg.
 
-1. **M3 — UI-Schale.** Status, Auswahl, Arbeit und Ereignisse aus dem Kern;
-   keine Regel in der Oberfläche. Beleg: bedienbare Sequenz mit Bild.
+1. **M4 — nächster Roadmap-Slice.** Karte, Zellen, Stätten und Handsammlung
+   aus Phase 1; keine Regel in der Oberfläche. Beleg: bedienbare Karte mit
+   Bild und Hash.
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein
 Test es schließt.
