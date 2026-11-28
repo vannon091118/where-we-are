@@ -29,6 +29,8 @@ Ziel: Zehn Spieltage überleben; die Siedlung sichert 42 Nahrung pro Tag, der Sp
 
 **Stand (Zyklus 17):** Bedürfnisse und die 48 Startpersonen stehen im Kern, der Prüfbestand von 150 läuft headless mit (`cpp-core/tests/test_population.c`), Kapazität 192. Arbeit am Ort ist da (`cpp-core/tests/test_work.c`), der Auswahl-Command ebenfalls (`cpp-core/tests/test_select.c`). Aus Phase 3 steht die Arbeit mit Werkzeug und Rezept: eine Sammelstätte plus Werkzeug erzeugt das Rezept-Ergebnis statt der Rohstoffladung, ohne Werkzeug passiert nichts (`cpp-core/tests/test_recipe.c`). Offen bleiben Herstellung an Feuerstelle und Schmiede (Rezepte ohne Sammelstätte), Transport, Eisen und Konten sowie der Kohortenpfad.
 
+**Stand (Zyklus 28):** Das Könnensfeld steht (`simcore/src/world_skill.c`, `cpp-core/tests/test_skill.c`): 0–100 je Siedlung und Domäne, ein Punkt je 24 Arbeitszyklen, `2 + Können/25` Einheiten je Arbeitstakt, Fähigkeit `Können + min(25, Pool/2000)`. Das `CRAFTABLE`-Gate ist scharf (`SIMCORE_ERR_RECIPE_LOCKED = -29`, `requires_discovery`), erkannte Rezepte liefern `Ertrag × (100 + Fähigkeit) / 100`, Save-Version 10 hält Können und Zähler. „Skill 40" für den Pflug ist damit eine erarbeitbare Größe; eine Schwelle am Rezept (`minSkill`) ist noch nicht angemeldet.
+
 **Ausgang:** zehn Spieltage ohne Identitätsdrift. Abriss nimmt Arbeit weg. Touch und Maus erzeugen identische Auswahl-Commands.
 
 ## Phase 3 — Werkbank

@@ -27,10 +27,43 @@ function nextCandidate(knowledge, candidates) {
   return best;
 }
 
+/* Ein Rezept, das genau die zuletzt erkannte Voraussetzung braucht: die
+   Erkenntnis hat die Herstellung freigeschaltet. */
+function freedRecipe(state, meta) {
+  const last = Number(state.knowledge.last || 0);
+  if (!last) return null;
+  const recipes = (meta && meta.recipes) || [];
+  const recipe = recipes.find((item) => item.requires === last);
+  if (!recipe) return null;
+  const info = ((state && state.recipes) || []).find((item) => item.id === recipe.id);
+  return { recipe, info };
+}
+
+/* Können und Fähigkeit je Domäne: der Pool trägt, die Übung trägt mehr. */
+function skillText(knowledge, meta, domain) {
+  const skill = (knowledge.skill || [])[domain - 1];
+  const domains = (meta && meta.domains) || {};
+  const display = domains[domain - 1] || `Domäne ${domain}`;
+  if (skill === undefined || skill === null) return "";
+  return `Können ${display} ${skill}`;
+}
+
 export function knowledgeLine(state, meta) {
   const knowledge = state && state.knowledge;
   const candidates = (meta && meta.discoveries) || [];
   if (!knowledge || !candidates.length) return null;
+
+  /* Zuerst die Freischaltung: sie ist die Folge der Erkenntnis und steht ohne
+     Erklärung da. */
+  const freed = freedRecipe(state, meta);
+  if (freed) {
+    const words = skillText(knowledge, meta, freed.recipe.domain);
+    return {
+      tone: "good",
+      text: `Herstellung frei: ${freed.recipe.display} — Erkenntnis ${freed.recipe.requiresDisplay}`
+        + ` (${words}${freed.info ? `, Fähigkeit ${freed.info.ability}` : ""})`,
+    };
+  }
 
   const latest = candidates.find((entry) => entry.id === Number(knowledge.last));
   if (latest) {
@@ -41,8 +74,10 @@ export function knowledgeLine(state, meta) {
   }
   const next = nextCandidate(knowledge, candidates);
   if (!next) return null;
+  const words = skillText(knowledge, meta, next.entry.domain);
   return {
     tone: next.share >= 0.75 ? "good" : "warn",
-    text: `Wissen ${next.entry.domainDisplay}: ${size(next.pool)} von ${size(next.entry.threshold)} bis ${next.entry.display}`,
+    text: `Wissen ${next.entry.domainDisplay}: ${size(next.pool)} von ${size(next.entry.threshold)} bis ${next.entry.display}`
+      + (words ? ` (${words})` : ""),
   };
 }

@@ -12,6 +12,15 @@ void write_u32_le(uint8_t *out, uint32_t value) {
     out[3] = (uint8_t)(value >> 24);
 }
 
+void write_u16_le(uint8_t *out, uint16_t value) {
+    out[0] = (uint8_t)(value & 0xffu);
+    out[1] = (uint8_t)((value >> 8) & 0xffu);
+}
+
+uint16_t read_u16_le(const uint8_t *in) {
+    return (uint16_t)((uint16_t)in[0] | ((uint16_t)in[1] << 8));
+}
+
 uint32_t read_u32_le(const uint8_t *in) {
     return (uint32_t)in[0]
         | ((uint32_t)in[1] << 8)

@@ -4,16 +4,20 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-#define SAVE_VERSION UINT32_C(9)
+#define SAVE_VERSION UINT32_C(10)
 /* Version 6 kennt keinen Arbeitsplatz, Version 7 kein Rezept; beide werden gelesen. */
 #define SAVE_VERSION_WITHOUT_WORK UINT32_C(6)
 #define SAVE_VERSION_WITHOUT_RECIPE UINT32_C(7)
+/* Version 9 kennt Wissen, aber noch kein Können. */
+#define SAVE_VERSION_WITHOUT_SKILL UINT32_C(9)
 /* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, Zahl der Räume,
    ein Besitzer je Region. */
 #define SAVE_BASE_SIZE (92u + 12u)
 #define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
-/* Wissensblock ab Version 9: zehn Pools, acht Erkenntnisfelder, zwei Zähler. */
-#define SAVE_KNOWLEDGE_SIZE 96u
+/* Wissensblock ab Version 9: zehn Pools, acht Erkenntnisfelder, zwei Zähler.
+   Ab Version 10 kommt das Können der Siedlung je Domäne dazu (zehn Bytes). */
+#define SAVE_KNOWLEDGE_SIZE_V9 96u
+#define SAVE_KNOWLEDGE_SIZE 126u
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
 /* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7,
    mit Rezept 44 Byte ab Version 8. */
@@ -188,6 +192,10 @@ struct simcore_world {
     /* Wissen: Pool je Domäne und die erkannten Verfahren. Der Pool kennt keine
        Obergrenze; er wächst nur aus Arbeit und wird nie verbraucht. */
     int64_t practice[SIMCORE_DOMAIN_COUNT];
+    /* Können je Domäne: wächst mit geleisteten Zyklen, Kappe 100. Der Zähler
+       daneben hält fest, wie weit der nächste Punkt entfernt ist. */
+    uint8_t skill[SIMCORE_DOMAIN_COUNT];
+    uint16_t skill_work[SIMCORE_DOMAIN_COUNT];
     uint8_t discovery_known[SIMCORE_MAX_DISCOVERIES];
     uint32_t known_discoveries;
     uint32_t discovery_events;
@@ -214,6 +222,8 @@ struct simcore_world {
 };
 
 /* Serialization helpers */
+void write_u16_le(uint8_t *out, uint16_t value);
+uint16_t read_u16_le(const uint8_t *in);
 void write_u32_le(uint8_t *out, uint32_t value);
 uint32_t read_u32_le(const uint8_t *in);
 void write_u64_le(uint8_t *out, uint64_t value);
@@ -265,6 +275,13 @@ void world_practice_tick(simcore_world_t *world, const simcore_citizen_t *citize
 int32_t world_recipe_domain(const simcore_world_t *world, uint32_t recipe_id);
 int world_discovery_known(const simcore_world_t *world, uint32_t id);
 void world_step_knowledge(simcore_world_t *world);
+/* Können: wächst aus Arbeit, trägt zusammen mit dem Pool die Fähigkeit. */
+void world_skill_grow(simcore_world_t *world, int32_t domain);
+int32_t world_domain_skill(const simcore_world_t *world, int32_t domain);
+int32_t world_domain_ability(const simcore_world_t *world, int32_t domain);
+int world_recipe_unlocked(const simcore_world_t *world, const simcore_recipe_t *recipe);
+/* Domäne einer Tätigkeit: Rezept oder Handsammlung. */
+int32_t world_practice_domain(const simcore_world_t *world, const simcore_citizen_t *citizen);
 
 /* Geschosse: Abschuss, Flug je Tick, Bilanz. Alles ganzzahlig. */
 simcore_result_t world_fire_projectile(simcore_world_t *world, uint32_t from_site,

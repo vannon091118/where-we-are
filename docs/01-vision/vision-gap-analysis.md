@@ -15,7 +15,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Welt existiert vor dem Spieler | umgesetzt: 60 Jahre Vorgeschichte, zwölf Regionen, drei Mächte, Besitz, Karawanen | `simcore/src/world_history.c`, `world_regions.c`, `cpp-core/tests/test_world.c` | Mächte handeln (Bündnis, Krieg) statt nur Garnison zu wachsen |
 | Kleine Siedlung, überschaubare Bevölkerung | umgesetzt: fünf Startpersonen, Kappe 192, Zuwanderung | `content/start-state.json`, `simcore/src/world_migration.c`, `cpp-core/tests/test_migration.c` | Haushalte und Beziehungen als Personen-Daten |
-| Individuelle Eigenschaften, Fähigkeiten, Bedürfnisse, Beziehungen, Lebensgeschichten | teilweise: Kennung, Namen, Hunger, Erholung, Arbeitsplatz, Erfahrungstakte (`work_cycles`); **kein** Können, **keine** Beziehungskante, **kein** Alter | `simcore/src/world_needs.c`, `world_citizens.c`, `docs/05-simulation/skills-knowledge-innovation.md` | Können 0–100 und eine Beziehungskante je Paar |
+| Individuelle Eigenschaften, Fähigkeiten, Bedürfnisse, Beziehungen, Lebensgeschichten | teilweise: Kennung, Namen, Hunger, Erholung, Arbeitsplatz, Erfahrungstakte (`work_cycles`); Können gibt es als Feld der **Siedlung**, nicht der Person; **keine** Beziehungskante, **kein** Alter | `simcore/src/world_needs.c`, `world_citizens.c`, `world_skill.c`, `docs/05-simulation/skills-knowledge-innovation.md` | persönliches Können und eine Beziehungskante je Paar |
 | Wachsen, altern, sterben, migrieren | teilweise: Zuwanderung und Tod am Hunger; Altern und Geburt nur als Daten (`content/traits.json`), nicht als Tagesregel | `world_migration.c`, `world_day.c` | Altern und Geburt als Tagesregel mit denselben Körperwerten |
 | Hybride Skalierung, Kohorten | offen: Kohortenschlüssel und Kappenzahl stehen in `content/kernel.json`, es gibt keinen Kohortenpfad | `content/kernel.json` (`cohortKey`, `maxCohorts`), D-35 | Kohortenausführung (Phase 2) |
 | Welt außerhalb der Beobachtung | umgesetzt: der Kern rechnet unabhängig von Kamera und Auswahl; Regionen, Besitz und Karawanen laufen weiter | `world_regions.c`, `world_history.c`, `test_world.c` | — |
@@ -25,11 +25,11 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 | Aussage | Stand | Beleg | Nächster Schritt |
 |---|---|---|---|
 | Arbeit ist Tätigkeit, kein Button | umgesetzt: Zuweisung an Stätte oder Rezept, Takt je Person, Ertrag am Ort | `world_recipes.c`, `cpp-core/tests/test_work.c`, `test_recipe.c` | — |
-| Berufe und Fähigkeiten | offen: Arbeitsbänder (`FOOD`, `EXTRACT`, `CRAFT`, `HAUL`, `CARE`, `GUARD`, `ADMIN`) stehen nur als Daten (`adultBands`, `domainForBand`); im Kern ist Arbeit eine Zuweisung an Stätte oder Rezept, kein Beruf mit Können | `content/start-state.json`, `content/practice.json`, `world_recipes.c` | Können als Feld, Beruf aus Können abgeleitet |
+| Berufe und Fähigkeiten | teilweise: Arbeitsbänder (`FOOD`, `EXTRACT`, …) stehen als Daten; im Kern ist Arbeit eine Zuweisung an Stätte oder Rezept. Können je Domäne ist da (`skill[10]`), ein Beruf wird daraus noch nicht abgeleitet | `content/start-state.json`, `content/practice.json`, `world_skill.c` | Beruf aus Können ableiten (Bänder × Domänen) |
 | Ressourcen verfügbar, transportiert, verarbeitet | teilweise: Lots je Stätte, `transfer` mit Kapazität, Rezepte verbrauchen am Ort; **kein** Träger, keine Transportdauer, kein Weg als Kostenfaktor | `world_commands.c`, `world_recipes.c`, `docs/02-gameplay/economy-logistics-contract.md` | Transportdauer je Träger und Weg |
 | Gebäude, Werkzeug, Rohstoff, Arbeitskraft verbunden | teilweise: Räume kosten Material und belegen Zellen, Rezepte brauchen Werkzeug im Lager; **keine** Produktion in Werkstatt oder Feuerstelle | `world_rooms.c`, `test_build.c`, `test_recipe.c` | Werkstatt und Feuerstelle als Produktionsort |
-| Schmied scheitert ohne Eisen, Werkzeug, Wissen | teilweise: Werkzeug und Material werden geprüft (`SIMCORE_ERR_TOOL_MISSING`, `-6`); **Wissen fehlt als Bedingung**, weil es keinen Pool gibt | `world_recipes.c` | Wissenspool mit `CRAFTABLE`-Gate (Phase 4) |
-| Fähigkeiten durch Erfahrung | teilweise: `work_cycles` zählt Tätigkeit, aber es gibt keinen Könnenswert, der daraus wächst | `world_internal.h` (`work_cycles`) | Pool und Können (Phase 4) |
+| Schmied scheitert ohne Eisen, Werkzeug, Wissen | umgesetzt: Werkzeug (`-21`), Material (`-6`) und Erkenntnis (`SIMCORE_ERR_RECIPE_LOCKED`, `-29`) sind Bedingungen; die Sperre steht vor allen anderen Prüfungen | `world_recipes.c`, `world_skill.c`, `/api/edge` „Ohne Erkenntnis ist das Rezept gesperrt" | — |
+| Fähigkeiten durch Erfahrung | umgesetzt: je 24 abgeschlossener Arbeitszyklen ein Könnenspunkt in der Domäne (Kappe 100), `skill` und `skill_work` im Save (Version 10) | `world_skill.c`, `cpp-core/tests/test_skill.c` | — |
 
 ## Wissen und Technologie
 
@@ -37,7 +37,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Kein Forschungsbaum, gemeinsamer Pool | umgesetzt: Pool je Domäne aus echten Arbeitstakten, kein persönlicher Punkt; Domäne kommt vom Rezept, ohne Rezept Handsammlung | `simcore/src/world_knowledge.c`, `cpp-core/tests/test_knowledge.c` | — |
 | Wissen erhöht die Wahrscheinlichkeit einer Erkenntnis | umgesetzt: Tageswurf `min(350, pool * 1000 / (pool + halfSaturation))` je Kandidat, eigener Strom aus Seed, Tag und Kennung; Material fehlt → Tag vertan | `world_knowledge.c`, `/api/edge` „Der Pool wird zur Erkenntnis, nicht verbraucht" | — |
-| Wissen ist nicht Fähigkeit | teilweise: die Erkenntnis ist Besitz der Siedlung, überlebt Laden (Save v9) und schaltet **noch keine** Herstellung frei; Werkzeug und Material bleiben Pflicht | `world_knowledge.c`, `docs/05-simulation/skills-knowledge-innovation.md` | Könnensfeld 0–100, Erfolgsschwelle am Experiment, `CRAFTABLE`-Gate |
+| Wissen ist nicht Fähigkeit | umgesetzt: Können 0–100 je Domäne, Fähigkeit `Können + min(25, Pool/2000)`, `CRAFTABLE`-Gate (`-29`), erkannte Rezepte liefern `Ertrag × (100 + Fähigkeit) / 100` | `world_skill.c`, `world_recipes.c`, `test_skill.c`, `/api/edge` „Die Erkenntnis schaltet die Herstellung frei" | Erfolgsschwelle `successSkill` am Experiment |
 
 ## Wirtschaft und Gesellschaft
 
@@ -82,11 +82,11 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 Drei Scheiben passen zur Vision und zur Roadmap; jede ist klein genug für einen
 Zyklus mit Kern, Tests, Oberfläche und Beleg.
 
-1. **Können und Freischaltung** (Phase 4, Fortsetzung von Zyklus 27). Der Pool
-   steht; jetzt fehlt die zweite Hälfte von „Wissen ist nicht Fähigkeit": ein
-   Könnensfeld 0–100 je Person, `pool + skill/25` je Arbeitstakt, eine
-   Erfolgsschwelle am Experiment und ein `CRAFTABLE`-Gate, das eine Erkenntnis
-   erst zur Herstellung macht. Werkzeug und Material bleiben Pflicht.
+1. **Können und Freischaltung** — in Zyklus 28 umgesetzt (Phase 4): Können
+   0–100 je Domäne, `2 + Können/25` Einheiten je Takt, Fähigkeit
+   `Können + min(25, Pool/2000)`, `CRAFTABLE`-Gate `-29`, besserer Ertrag für
+   erkannte Verfahren, Save-Version 10. Offen bleibt die Erfolgsschwelle
+   `successSkill` am Experiment und persönliches Können je Person.
 2. **Vertrauen als Kante** (Phase 5). Ein Wert je Partei mit Ursache und Ablauf,
    aus Handlungen gespeist; Konflikte lesen ihn, statt nur Garnison zu zählen.
    Braucht eine Partei-Liste, die es heute nur als Region und Fraktion gibt.

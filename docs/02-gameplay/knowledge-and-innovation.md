@@ -14,4 +14,8 @@ Mechanik: [skills-knowledge-innovation.md](../05-simulation/skills-knowledge-inn
 
 Die Siedlung merkt sich Praxis je Domäne. Jeder Arbeitstakt zählt; am Tageswechsel entscheidet ein Wurf, ob aus dem Pool eine Erkenntnis wird. Die Lage führt den nächsten Kandidaten mit Fortschritt („Wissen Abbau: 3,6 von 8,0 bis Verzimmter Schacht") und meldet danach „Neue Erkenntnis: …". Den Pool im Einzelnen zeigt nur Debug — im Spiel zählt die Arbeit, nicht die Zahl.
 
-Ein Experiment kostet Material aus dem Lager. Fehlt es, bleibt der Kandidat stehen und der Tag ist vertan; der Pool bleibt. Eine Erkenntnis schaltet heute noch keine Herstellung frei — Wissen ist nicht Fähigkeit, aber die Freischaltung folgt erst mit dem Könnensfeld.
+Ein Experiment kostet Material aus dem Lager. Fehlt es, bleibt der Kandidat stehen und der Tag ist vertan; der Pool bleibt.
+
+Eine Erkenntnis schaltet eine Herstellung frei, und die Lage sagt es ohne Umschweife: „Herstellung frei: Schacht verzimmern — Erkenntnis Verzimmerter Schacht (Können Abbau 6, Fähigkeit 14)". Vorher steht der Rezeptknopf als „Schacht verzimmern · gesperrt" und nennt im Titel die fehlende Erkenntnis; ein Versuch davor wird mit „Dieses Verfahren ist noch nicht erkannt." abgewiesen.
+
+Das **Können** wächst dort, wo gearbeitet wird: je 24 abgeschlossener Arbeitszyklen ein Punkt in der Domäne, bis 100. Es steht im Save und überlebt das Laden. Zusammen mit dem Pool ergibt es die Fähigkeit (`Können + Pool/2000`, Poolbeitrag bis 25). Erkannte Verfahren fallen dadurch spürbar besser aus: jeder Zyklus liefert `Ertrag × (100 + Fähigkeit) / 100`. Was nicht erkannt ist, bleibt bei seiner Menge.

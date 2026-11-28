@@ -16,14 +16,17 @@
 #define TICKS 20000
 #define NEED_TICKS 100
 
-/* Einmalig neu gemessen in Zyklus 27: Save-Version 9 hängt den Wissensblock
-   (Pools, Erkenntnisse, zwei Zähler) an jede Welt, damit Wissen über Laden
-   erhalten bleibt. Der Tickpfad selbst ist unverändert; die gesättigte Welt
-   meldet keine Rezepte an, die Pools bleiben null. */
+/* Einmalig neu gemessen in Zyklus 28: Save-Version 10 hängt Können und den
+   Zähler zum nächsten Punkt an den Wissensblock, damit beides Laden überlebt.
+   Damit ändert sich auch der Stand selbst: in der arbeitenden Welt hebt das
+   erarbeitete Können die Einheiten je Arbeitstakt (2 + Können/25), die Pools
+   wachsen also schneller als zuvor. Die ruhende Welt meldet niemanden zur
+   Arbeit an; dort ändert sich nur das Format, nicht die Regel. Beide Werte sind
+   gegen denselben Lauf (20000 Ticks, Seed 2026, gesättigte Welt) gemessen. */
 static const char *GOLDEN_WORK =
-    "978bce60398841c7f6058d434e8bd10190c1d810d953c30fdadc3af9363d9b82";
+    "554e4c5e452590b34e4d7cc3a28829dc3d0745a6adb500368f3e30bdf31fa0b0";
 static const char *GOLDEN_IDLE =
-    "56ff34c46261c529e5ca647b2b8101e46ec733cb5b05c8d2404ebc4ece48ffb0";
+    "2f58435b565240b1fe6bc0c18acc137a66746b09d4c071834479b319d48cf529";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";

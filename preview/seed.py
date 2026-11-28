@@ -14,11 +14,11 @@ def seed_script(seed: int) -> list[str]:
     # Rezepte vor den Stätten: der Kern prüft beim Zuweisen, ob der Ort passt.
     for recipe in RECIPES:
         lines.append(
-            "recipe {id} {site} {tool} {input} {input_amount} {output} {output_amount} {domain}".format(
+            "recipe {id} {site} {tool} {input} {input_amount} {output} {output_amount} {domain} {requires}".format(
                 id=recipe["id"], site=recipe["siteTypeId"], tool=recipe["tool"],
                 input=recipe["input"], input_amount=recipe["inputAmount"],
                 output=recipe["output"], output_amount=recipe["outputAmount"],
-                domain=recipe.get("domain", 0),
+                domain=recipe.get("domain", 0), requires=recipe.get("requires", 0),
             )
         )
     # Wissenskandidaten vor den Stätten: der Kern prüft am Tageswechsel nur, was

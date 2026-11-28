@@ -9,9 +9,10 @@
 
 #include <string.h>
 
-/* content/practice.json: 2 Einheiten je Arbeitstakt, plus Können/25. Das
-   Können fehlt noch im Kern; die Grundrate steht deshalb allein. */
+/* content/practice.json: 2 Einheiten je Arbeitstakt, plus Können/25. Wer eine
+   Domäne beherrscht, lernt dort schneller — die Arbeit selbst bleibt die Quelle. */
 #define PRACTICE_UNITS_PER_TICK 2
+#define PRACTICE_SKILL_DIVISOR 25
 /* content/discoveries.json: Tageskappe in Tausendsteln. */
 #define KNOWLEDGE_DAILY_CAP_MILLI 350
 
@@ -65,21 +66,29 @@ int32_t world_recipe_domain(const simcore_world_t *world, uint32_t recipe_id) {
     return 0;
 }
 
+/* Domäne einer Tätigkeit: das Rezept nennt sie, sonst gilt Handsammlung
+   (FORAGING), wie in practice.json. */
+int32_t world_practice_domain(const simcore_world_t *world, const simcore_citizen_t *citizen) {
+    if (!world || !citizen || citizen->workplace == 0) {
+        return 0;
+    }
+    return citizen->recipe != 0
+        ? world_recipe_domain(world, citizen->recipe)
+        : SIMCORE_DOMAIN_FORAGING;
+}
+
 /* Ein Arbeitstakt ist die kleinste Einheit Wissen: nur wer arbeitet, mehrt den
-   Pool. Ohne Rezept gilt Handsammlung (FORAGING), wie in practice.json. */
+   Pool. Das Können der Domäne erhöht die Einheiten, nicht die Quelle. */
 void world_practice_tick(simcore_world_t *world, const simcore_citizen_t *citizen) {
     if (!world || !citizen) {
         return;
     }
-    /* Nur Arbeit an einem Ort ist Tätigkeit; wer ohne Arbeitsplatz dasteht,
-       mehrt kein Wissen. */
-    if (citizen->workplace == 0) {
+    int32_t domain = world_practice_domain(world, citizen);
+    if (domain == 0) {
         return;
     }
-    int32_t domain = citizen->recipe != 0
-        ? world_recipe_domain(world, citizen->recipe)
-        : SIMCORE_DOMAIN_FORAGING;
-    world_practice_add(world, domain, PRACTICE_UNITS_PER_TICK);
+    int64_t units = PRACTICE_UNITS_PER_TICK + world_domain_skill(world, domain) / PRACTICE_SKILL_DIVISOR;
+    world_practice_add(world, domain, units);
 }
 
 /* Eigener Strom: Seed, Tag und Kennung, gemischt und auf Tausendstel
@@ -187,6 +196,7 @@ simcore_result_t simcore_get_knowledge(const simcore_world_t *world,
     memset(out_view, 0, sizeof(*out_view));
     for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
         out_view->pools[i] = world->practice[i];
+        out_view->skill[i] = world->skill[i];
     }
     out_view->candidates = world->discovery_count;
     out_view->known = world->known_discoveries;

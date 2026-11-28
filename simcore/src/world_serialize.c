@@ -12,7 +12,12 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
     } else if (version == SAVE_VERSION_WITHOUT_RECIPE) {
         citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_RECIPE;
     }
-    size_t knowledge = (version == SAVE_VERSION) ? (size_t)SAVE_KNOWLEDGE_SIZE : 0;
+    size_t knowledge = 0;
+    if (version == SAVE_VERSION) {
+        knowledge = (size_t)SAVE_KNOWLEDGE_SIZE;
+    } else if (version == SAVE_VERSION_WITHOUT_SKILL) {
+        knowledge = (size_t)SAVE_KNOWLEDGE_SIZE_V9;
+    }
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
         + (size_t)citizen_count * citizen_record
@@ -157,6 +162,16 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
     pos += 4;
     write_u32_le(out + pos, world->last_discovery);
     pos += 4;
+    /* Ab Version 10: das Können der Siedlung je Domäne. Es ist erarbeitet, nicht
+       abgeleitet — deshalb steht es im Save und überlebt das Laden. */
+    for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
+        out[pos] = world->skill[i];
+        pos += 1;
+    }
+    for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
+        write_u16_le(out + pos, world->skill_work[i]);
+        pos += 2;
+    }
 
     /* Geschosse nur, wenn je geschossen wurde: eine Welt ohne Schuss behält
        Byte für Byte ihren alten Stand und damit ihren alten Hash. */
