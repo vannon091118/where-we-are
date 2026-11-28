@@ -49,22 +49,12 @@ simcore_result_t add_lot(
     int64_t resource_id,
     int64_t amount
 ) {
-    if (!valid_resource(resource_id) || amount <= 0) {
-        return SIMCORE_ERR_INVALID_ARG;
-    }
-
-    simcore_site_t *site = find_site(world, site_id);
-    if (!site) {
-        return SIMCORE_ERR_SITE_NOT_FOUND;
-    }
-
-    int resource = (int)resource_id;
-    if (site->lots[resource] > INT64_MAX - amount) {
-        return SIMCORE_ERR_OVERFLOW;
-    }
-
-    site->lots[resource] += amount;
-    return SIMCORE_OK;
+    /* Phase 0: Güter-aus-dem-Nichts verboten (Regel 7, Replay-Vertrag). */
+    (void)world;
+    (void)site_id;
+    (void)resource_id;
+    (void)amount;
+    return SIMCORE_ERR_INVALID_ARG;
 }
 
 simcore_result_t consume_lot(
@@ -73,22 +63,12 @@ simcore_result_t consume_lot(
     int64_t resource_id,
     int64_t amount
 ) {
-    if (!valid_resource(resource_id) || amount <= 0) {
-        return SIMCORE_ERR_INVALID_ARG;
-    }
-
-    simcore_site_t *site = find_site(world, site_id);
-    if (!site) {
-        return SIMCORE_ERR_SITE_NOT_FOUND;
-    }
-
-    int resource = (int)resource_id;
-    if (site->lots[resource] < amount) {
-        return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
-    }
-
-    site->lots[resource] -= amount;
-    return SIMCORE_OK;
+    /* Phase 0: Güter-aus-dem-Nichts verboten (Regel 7, Replay-Vertrag). */
+    (void)world;
+    (void)site_id;
+    (void)resource_id;
+    (void)amount;
+    return SIMCORE_ERR_INVALID_ARG;
 }
 
 simcore_result_t transfer_lot(
@@ -98,27 +78,13 @@ simcore_result_t transfer_lot(
     int64_t resource_id,
     int64_t amount
 ) {
-    if (!valid_resource(resource_id) || amount <= 0 || source_id == destination_id) {
-        return SIMCORE_ERR_INVALID_ARG;
-    }
-
-    simcore_site_t *source = find_site(world, source_id);
-    simcore_site_t *destination = find_site(world, destination_id);
-    if (!source || !destination) {
-        return SIMCORE_ERR_SITE_NOT_FOUND;
-    }
-
-    int resource = (int)resource_id;
-    if (source->lots[resource] < amount) {
-        return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
-    }
-    if (destination->lots[resource] > INT64_MAX - amount) {
-        return SIMCORE_ERR_OVERFLOW;
-    }
-
-    source->lots[resource] -= amount;
-    destination->lots[resource] += amount;
-    return SIMCORE_OK;
+    /* Phase 0: Güter-aus-dem-Nichts verboten (Regel 7, Replay-Vertrag). */
+    (void)world;
+    (void)source_id;
+    (void)destination_id;
+    (void)resource_id;
+    (void)amount;
+    return SIMCORE_ERR_INVALID_ARG;
 }
 
 simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_t_payload *command) {
