@@ -54,6 +54,7 @@ typedef struct {
     uint32_t requires;
     int32_t input;
     int64_t input_amount;
+    const char *display;
 } host_discovery_def_t;
 
 typedef struct {
@@ -150,14 +151,14 @@ static const host_recipe_input_def_t HOST_M34_INPUTS[] = {
 #define HOST_M34_FORGE_Y 1
 
 static const host_discovery_def_t HOST_DISCOVERIES[] = {
-    { 1, 2, 8000, 20000, 0, 0, 10000 },
-    { 2, 2, 40000, 80000, 1, 1, 4000 },
-    { 3, 2, 60000, 120000, 2, 6, 20000 },
-    { 4, 3, 8000, 20000, 0, 1, 6000 },
-    { 5, 3, 30000, 60000, 4, 2, 4000 },
-    { 6, 5, 24000, 48000, 1, 1, 4000 },
-    { 7, 5, 48000, 90000, 6, 9, 2000 },
-    { 8, 5, 80000, 160000, 7, 9, 4000 },
+    { 1, 2, 8000, 20000, 0, 0, 10000, "Pflug" },
+    { 2, 2, 40000, 80000, 1, 1, 4000, "Bewässerung" },
+    { 3, 2, 60000, 120000, 2, 6, 20000, "Fruchtfolge" },
+    { 4, 3, 8000, 20000, 0, 1, 6000, "Verzimmerter Schacht" },
+    { 5, 3, 30000, 60000, 4, 2, 4000, "Kohlesortierung" },
+    { 6, 5, 24000, 48000, 1, 1, 4000, "Rad" },
+    { 7, 5, 48000, 90000, 6, 9, 2000, "Zahnräder" },
+    { 8, 5, 80000, 160000, 7, 9, 4000, "Ingenieurswerkstatt" },
 };
 #define HOST_DISCOVERY_COUNT (sizeof(HOST_DISCOVERIES) / sizeof(HOST_DISCOVERIES[0]))
 

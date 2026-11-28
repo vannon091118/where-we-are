@@ -54,6 +54,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [raylib-m3.2-evidence](08-validation/raylib-m3.2-evidence.md)
 - [raylib-m3.3-evidence](08-validation/raylib-m3.3-evidence.md)
 - [m34-headless-evidence](08-validation/m34-headless-evidence.md)
+- [m34-visible-evidence](08-validation/m34-visible-evidence.md)
 - [visual-truth](08-validation/visual-truth.md)
 - [render-snapshot](08-validation/render-snapshot.md)
 - [decision-register](09-planning/decision-register.md)

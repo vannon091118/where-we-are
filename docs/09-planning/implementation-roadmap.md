@@ -82,7 +82,7 @@ zeigen Werkzeugfokus, Bauplatz und Raum 2. `scripts/verify_m33.py --repeat`
 PASS; S1/S2 und die 1280×720-M3.3-Belege bleiben byte-identisch.
 Details im [M3.3-Beleg](../08-validation/raylib-m3.3-evidence.md).
 
-## M3.4 — Bedürfnisse und Wissen (headless belegt)
+## M3.4 — Bedürfnisse und Wissen (headless und sichtbar belegt)
 
 S5 belegt die Kette Hunger → Essen → Ruhen am Kern: Ab Essensschwelle geht
 die Person zum Feuer, der Kern bucht die Mahlzeit aus dem Lager und zählt
@@ -105,9 +105,16 @@ Einheiten — die Erkennung wirkt auf den Ertrag.
 **Ausgang (belegt):** S5 Tick 100, `fed = 4.375`, Lager 37.625, Hash
 `04911823…`. S6 Tick 3.415, Barren 1.000, Extraktionspool 9.510,
 Erkenntnis id 4, Hash `424a6c62…`. `scripts/verify_m34.py --repeat` PASS,
-beide JSON-Belege byte-identisch. S5/S6 sind **headless**; M3.4 hat noch
-keine neuen PNGs oder drei Auflösungen. Details im
-[M3.4-Beleg](../08-validation/m34-headless-evidence.md).
+beide JSON-Belege byte-identisch.
+
+Die sichtbare Fläche ist über **S4** belegt: echte Arbeit am Busch, an Baum
+und Stein, die Rezepte 19/15/10/12, 4.490 Ticks und die Auswahl der
+Personen über die M3.4-Zeilen. Bei Tick 4.490 zeigt sie den erarbeiteten
+Extraktionspool, die Erkenntnis **Verzimmerter Schacht** und das freie
+Rezept 14. Neun PNGs/UI-Dumps in 960×540, 1280×720 und 1920×1080 sowie
+`scripts/verify_m34_visible.py --repeat` sind PASS. M3.3 bleibt byte-
+identisch. Details im [M3.4-Beleg sichtbar](../08-validation/m34-visible-evidence.md)
+und [headless](../08-validation/m34-headless-evidence.md).
 
 ## Phase 1 — Boden (M3.2/M3.3 bestanden, Karte/Handsammlung offen)
 
