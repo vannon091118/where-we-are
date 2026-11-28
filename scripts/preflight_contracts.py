@@ -64,10 +64,10 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
         site_type_ids = {item["id"] for item in site_rules}
         resource_numeric_ids = [item["numericId"] for item in json.loads(contents["content/resources.json"])["items"]]
         site_numeric_ids = [item["numericId"] for item in site_rules]
-        if len(resource_numeric_ids) != len(set(resource_numeric_ids)):
-            blocking.append("Ressourcen numericId ist nicht eindeutig")
-        if len(site_numeric_ids) != len(set(site_numeric_ids)):
-            blocking.append("Site numericId ist nicht eindeutig")
+        if set(resource_numeric_ids) != set(range(len(resource_numeric_ids))) or len(resource_numeric_ids) != 23:
+            blocking.append("Ressourcen numericId muss lückenlos 0..22 sein (C-Kernkapazität)")
+        if set(site_numeric_ids) != set(range(len(site_numeric_ids))) or len(site_numeric_ids) != 11:
+            blocking.append("Site numericId muss lückenlos 0..10 sein (C-Kernkapazität)")
 
         for item in recipes["items"]:
             for slot in item["inputs"] + item["outputs"]:
@@ -84,15 +84,17 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
                 blocking.append(f"Startrezept unbekannt: {recipe_id}")
         if start.get("siteInstancesFile") != "/content/site-instances.json":
             blocking.append("Startzustand muss auf /content/site-instances.json zeigen")
+        if len(site_instances) > 32:
+            blocking.append("Zu viele Site-Instanzen: C-Kern unterstützt maximal 32")
         seen_site_ids = set()
         for site in site_instances:
             site_id = site.get("id")
-            if type(site_id) is not int or site_id <= 0 or site_id in seen_site_ids:
+            if type(site_id) is not int or site_id <= 0 or site_id > 0xFFFFFFFF or site_id in seen_site_ids:
                 blocking.append(f"Site-Instanz hat ungültige oder doppelte ID: {site_id}")
             seen_site_ids.add(site_id)
             if site.get("type") not in site_type_ids:
                 blocking.append(f"Site-Instanz {site_id} hat unbekannten Typ: {site.get('type')}")
-            if type(site.get("x")) is not int or type(site.get("y")) is not int:
+            if type(site.get("x")) is not int or type(site.get("y")) is not int or not (-0x80000000 <= site.get("x", 0) <= 0x7FFFFFFF) or not (-0x80000000 <= site.get("y", 0) <= 0x7FFFFFFF):
                 blocking.append(f"Site-Instanz {site_id} hat ungültige Koordinaten")
             blocking.extend(validate_stockpile(site.get("stockpile", {}), resources))
         for discovery_id in start.get("knownDiscoveryIds", []):

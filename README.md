@@ -19,7 +19,7 @@ Die Welt beginnt nicht mit dem Spieler: 48 Leute, Holz am Boden, eine Axt, die a
 
 - `simcore/` ist als Defold-Native-Extension strukturiert. `ext.manifest` deklariert `SimCore`; dieselben C-Dateien werden vom Host-Test-Makefile und der Extension verwendet.
 - `main/main.script` initialisiert den nativen Kern, führt feste 100-ms-Ticks mit maximal drei Catch-up-Schritten aus und leitet Touch-Eingaben an denselben Command-Einstieg.
-- Der Kern ist noch ein technischer Smoke-Test mit drei aggregierten Ressourcenwerten. Es gibt noch keine Lots, Sites, Rezepte, Personen oder Produktionssimulation.
+- Der Kern ist noch ein technischer Smoke-Test: 23 stabile Ressourcen-IDs, bis zu 32 konkrete Site-Instanzen, site-lokale Mengen und atomare Transfers. Individuelle Lot-IDs, Rezepte, Personen und Produktionssimulation fehlen noch.
 - Der Host speichert Ressourcenmengen site-lokal; die globale Summe ist nur ein Read-Model. Ein Transfer-Command verschiebt Mengen atomar zwischen Sites.
 - Der Host-Testlauf prüft site-lokale Bestände, Transfer-Erhaltung, deterministische Saves/Hashes, Überläufe und Festkomma-Arithmetik.
 - Ein tatsächlicher Defold-Build für Android oder HTML5 wurde noch nicht nachgewiesen. Die Zielplattformen sind weiterhin unbestätigt.

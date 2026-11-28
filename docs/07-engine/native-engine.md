@@ -21,7 +21,7 @@
 
 Der Simulationskern ist nicht an Defolds Engine-SDK gekoppelt. Der aktuelle Host-Kern ist C11 und wird als eigenständige Quelle mit C-ABI gebaut. Die endgültige Sprachwahl bleibt offen, solange D-34 nicht geschlossen ist. Die C++-Native-Extension ist ausschließlich die Engine-Brücke.
 
-Der Ziel-Core soll Weltzustand, Tick, Simulationsphasen, Commands, Events, deterministische RNG-Ströme, kanonischen Hash, Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt, Scheduler und Snapshot-/Replay-Verträge besitzen. Der aktuelle C11-Smoke-Test deckt davon nur Tick, drei Ressourcenwerte, Hash und Save ab. Lua darf keine fachlichen Regeln duplizieren. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Simulationszustand nicht verändern.
+Der Ziel-Core soll Weltzustand, Tick, Simulationsphasen, Commands, Events, deterministische RNG-Ströme, kanonischen Hash, Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt, Scheduler und Snapshot-/Replay-Verträge besitzen. Der aktuelle C11-Smoke-Test deckt davon Tick, 23 Ressourcen-IDs, bis zu 32 Site-Instanzen, site-lokale Mengen, atomare Transfers, Hash und Save ab. Individuelle Lot-IDs, Qualität, Verderb, Transportdauer, Träger-NPC und Rezeptausführung fehlen. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Simulationszustand nicht verändern.
 
 Die Extension stellt eine kleine Lua-API bereit. Über die Grenze gehen einfache, versionierte Datenstrukturen und Bytebereiche oder opaque Handles. Keine STL-Container, `std::string`, Exceptions oder engine-eigenen Objekte als öffentliche ABI-Verträge. Fehler werden explizit als Status plus Fehlerdaten zurückgegeben. Dadurch bleibt der Simulationskern unabhängig testbar und austauschbar.
 
@@ -31,7 +31,7 @@ Die Extension liegt unter `simcore/` mit `ext.manifest`, `include/simcore.h` und
 
 `main/main.script` ist ein echtes Defold-Script mit `init`, `update`, `on_input` und `final`. Die Bootstrap-Collection instanziiert das GameObject. `game.project` bindet die Collection und `/builtins/input/all.input_bindingc` ein. Der Host führt 100-ms-Ticks aus und begrenzt Catch-up auf drei Schritte. Das ist nur ein Engine-Host-Smoke-Test, keine Gameplay-Simulation.
 
-Die Lua-API gibt für `create()` Status plus userdata-Handle zurück; Query-Funktionen geben Status plus Wert zurück. Der Handle lebt im Lua-verwalteten Userdata und wird explizit oder durch `__gc` freigegeben.
+Die Lua-API gibt für `create()` Status plus userdata-Handle zurück; Query-Funktionen geben Status plus Wert zurück. Der Host lädt Ressourcen- und Site-IDs aus den Content-JSON-Dateien. ext.properties nimmt /content als Custom Resources auf. Der Handle lebt im Lua-verwalteten Userdata und wird explizit oder durch `__gc` freigegeben.
 
 **Buildstatus:** Der C11-Host-Test wurde lokal ausgeführt. Ein Defold-Build mit echtem SDK/Build-Server für Android und HTML5 ist noch nicht gelaufen. Die Extension-Integration ist daher strukturell vorbereitet, aber nicht als plattformgebaut bestätigt.
 

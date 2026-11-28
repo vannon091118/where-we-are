@@ -9,7 +9,7 @@
 
 /* -------------------------------------------------------------
  * SimCore Native Extension für Defold.
- * Schlanke C-kompatible Brücke zwischen Lua und dem C++-Simulationskern.
+ * Schlanke C-kompatible Brücke zwischen Lua und dem C11-Simulationskern.
  * Keine STL-Container, keine Exceptions, keine C++-Objekte als ABI.
  * ------------------------------------------------------------- */
 
