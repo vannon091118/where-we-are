@@ -90,3 +90,16 @@ Praxis wird aus `practiceDomain` des tatsächlich ausgeführten Rezepts gebucht.
 | `watermill` | Wassermühle | 80 | 120 | — |
 
 Masse und Volumen sind die JSON-Werte in Promille-Einheiten mal tausend. Die Tabelle wird aus denselben Daten erzeugt; eine handische Abweichung ist ein Fehler.
+
+
+## Lokale Bestände im Host-Prototyp
+
+Der native Host führt Mengen pro konkreter Site-Instanz. content/site-instances.json platziert den Startbestand im store_tent; Baum, Steinlagerstätte, Busch, Erz, Kohle, freie Fläche, Feuerstelle und Feld sind getrennte Instanzen mit stabilen IDs und Koordinaten.
+
+- ADD_LOT legt eine Menge an genau einer Site ab.
+- TRANSFER_LOT verschiebt eine Menge atomar zwischen zwei Sites.
+- CONSUME_LOT verbraucht eine Menge nur am angegebenen Ort.
+- get_resource summiert alle Sites ausschließlich als abgeleitete Lesesicht. Es gibt keinen globalen Add-/Consume-Endpunkt.
+- Sites werden bei Save und Hash nach stabiler Instanz-ID serialisiert.
+
+Das ist noch kein vollständiges Logistics-System: Die aktuelle Implementierung speichert Mengen-Buckets statt individueller Lot-IDs, Qualität, Verderb, Eigentum oder Transitstatus. Transportdauer, Träger-NPC und Kapazitätsgrenzen fehlen ebenfalls. Der Touch-Smoke-Test verschiebt testweise einen Ast vom Zelt zur freien Fläche; er simuliert noch keinen NPC-Transport.

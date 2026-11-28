@@ -20,7 +20,8 @@ Die Welt beginnt nicht mit dem Spieler: 48 Leute, Holz am Boden, eine Axt, die a
 - `simcore/` ist als Defold-Native-Extension strukturiert. `ext.manifest` deklariert `SimCore`; dieselben C-Dateien werden vom Host-Test-Makefile und der Extension verwendet.
 - `main/main.script` initialisiert den nativen Kern, führt feste 100-ms-Ticks mit maximal drei Catch-up-Schritten aus und leitet Touch-Eingaben an denselben Command-Einstieg.
 - Der Kern ist noch ein technischer Smoke-Test mit drei aggregierten Ressourcenwerten. Es gibt noch keine Lots, Sites, Rezepte, Personen oder Produktionssimulation.
-- Der Host-Testlauf prüft deterministische Saves/Hashes, Ressourcenvalidierung, Überläufe und Festkomma-Arithmetik.
+- Der Host speichert Ressourcenmengen site-lokal; die globale Summe ist nur ein Read-Model. Ein Transfer-Command verschiebt Mengen atomar zwischen Sites.
+- Der Host-Testlauf prüft site-lokale Bestände, Transfer-Erhaltung, deterministische Saves/Hashes, Überläufe und Festkomma-Arithmetik.
 - Ein tatsächlicher Defold-Build für Android oder HTML5 wurde noch nicht nachgewiesen. Die Zielplattformen sind weiterhin unbestätigt.
 
 Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/libGDX/GWT ist der vorherige Vorschlag und wird durch D-34 ersetzt, sobald die POC-Abnahme bestanden und die Entscheidung geschlossen wurde. Siehe [Engine](docs/07-engine/native-engine.md), [Plattformarchitektur](docs/07-engine/platform-architecture.md), [Online-Dienste](docs/07-engine/online-services.md) und [Entscheidungsregister](docs/09-planning/decision-register.md).

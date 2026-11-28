@@ -5,161 +5,184 @@
       "display": "Ast",
       "kgMilli": 1000,
       "literMilli": 2000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 0
     },
     {
       "id": "wood_log",
       "display": "Rohholz",
       "kgMilli": 8000,
       "literMilli": 12000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 1
     },
     {
       "id": "stone",
       "display": "Bruchstein",
       "kgMilli": 4000,
       "literMilli": 2000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 2
     },
     {
       "id": "flint",
       "display": "Feuerstein",
       "kgMilli": 300,
       "literMilli": 200,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 3
     },
     {
       "id": "berry",
       "display": "Beeren",
       "kgMilli": 50,
       "literMilli": 80,
-      "perishTicks": 288
+      "perishTicks": 288,
+      "numericId": 4
     },
     {
       "id": "fiber",
       "display": "Fasern",
       "kgMilli": 100,
       "literMilli": 400,
-      "perishTicks": 4320
+      "perishTicks": 4320,
+      "numericId": 5
     },
     {
       "id": "grain",
       "display": "Getreide",
       "kgMilli": 200,
       "literMilli": 300,
-      "perishTicks": 8640
+      "perishTicks": 8640,
+      "numericId": 6
     },
     {
       "id": "iron_ore",
       "display": "Eisenerz",
       "kgMilli": 5000,
       "literMilli": 2000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 7
     },
     {
       "id": "charcoal",
       "display": "Holzkohle",
       "kgMilli": 1000,
       "literMilli": 3000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 8
     },
     {
       "id": "iron_bar",
       "display": "Eisenbarren",
       "kgMilli": 2000,
       "literMilli": 400,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 9
     },
     {
       "id": "coal",
       "display": "Kohle",
       "kgMilli": 3000,
       "literMilli": 2500,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 10
     },
     {
       "id": "wheel",
       "display": "Rad",
       "kgMilli": 7000,
       "literMilli": 15000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 11
     },
     {
       "id": "gears",
       "display": "Zahnräder",
       "kgMilli": 2500,
       "literMilli": 1500,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 12
     },
     {
       "id": "coin",
       "display": "Mark",
       "kgMilli": 10,
       "literMilli": 5,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 13
     },
     {
       "id": "stone_axe",
       "display": "Steinaxt",
       "kgMilli": 1500,
       "literMilli": 2000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 14
     },
     {
       "id": "stone_pick",
       "display": "Spitzhacke",
       "kgMilli": 1800,
       "literMilli": 2000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 15
     },
     {
       "id": "hoe",
       "display": "Hacke",
       "kgMilli": 1200,
       "literMilli": 1500,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 16
     },
     {
       "id": "anvil",
       "display": "Steinamboss",
       "kgMilli": 20000,
       "literMilli": 8000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 17
     },
     {
       "id": "plow",
       "display": "Pflug",
       "kgMilli": 12000,
       "literMilli": 20000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 18
     },
     {
       "id": "cloth",
       "display": "Tuch",
       "kgMilli": 500,
       "literMilli": 1000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 19
     },
     {
       "id": "cart",
       "display": "Transportkarren",
       "kgMilli": 30000,
       "literMilli": 60000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 20
     },
     {
       "id": "watermill",
       "display": "Wassermühle",
       "kgMilli": 80000,
       "literMilli": 120000,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 21
     },
     {
       "id": "simple_mechanism",
       "display": "Einfacher Mechanismus",
       "kgMilli": 800,
       "literMilli": 500,
-      "perishTicks": 0
+      "perishTicks": 0,
+      "numericId": 22
     }
   ]
 }
