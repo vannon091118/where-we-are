@@ -60,7 +60,7 @@ Getreide entsteht über das Startrezept `grain_harvest` auf dem vorhandenen Feld
 
 Site-Typen, Footprints und Baukosten stehen in `content/sites.json`; Bedürfnisse und Raten in `content/needs.json`; Transportkapazitäten in `content/transport.json`. Erz- und Kohlevorkommen sind natürliche Worldgen-Sites und im Start-Slice vorhanden. Forge wird aus 20 Stein und 8 Rohholz gebaut; die Site-Definition ist die einzige Kostenquelle. Das Bau-Rezept referenziert die Site-Kosten und darf sie nicht erneut abbuchen.
 
-Praxis wird aus `practiceDomain` des tatsächlich ausgeführten Rezepts gebucht. Berufsband ist nur Fallback für Tätigkeiten ohne Rezept. Beerenpflücken ist FORAGING, nicht FARMING. `maintain_tools` ist die frühe MECHANICS-Tätigkeit, aus der Mechaniker-Skill wachsen kann.
+Praxis wird aus `practiceDomain` des tatsächlich ausgeführten Rezepts gebucht. Berufsband ist nur Fallback für Tätigkeiten ohne Rezept. Beerenpflücken ist FORAGING, nicht FARMING. `tinker_mechanism` ist die frühe MECHANICS-Tätigkeit, aus der Mechaniker-Skill wachsen kann.
 
 ## Ressourcen
 
