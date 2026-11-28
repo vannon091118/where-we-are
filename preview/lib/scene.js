@@ -70,6 +70,10 @@ export function frameActors() {
     cam.y = Math.max(0, Math.min(game.world.rows * TILE - VIEW.h, foot - VIEW.h));
   }
 
+  /* In der weiten Sicht bleibt der Blick, wo der Spieler ihn hinschiebt:
+     Bauflächen planen braucht Ruhe, nicht eine Kamera, die Figuren folgt. */
+  if (VIEW.zoom <= 0.45) return;
+
   const hero = list.find((actor) => actor.carrying) || null;
   const middle = hero
     ? hero.x
@@ -169,6 +173,10 @@ export function draw() {
     ctx.drawImage(game.bake, Math.round(cam.x), Math.round(cam.y), VIEW.w, VIEW.h, 0, 0, VIEW.w, VIEW.h);
   }
   ctx.imageSmoothingEnabled = false;
+  /* Weit heraus deckt das Dach den Grundriss; nah tritt der Innenraum hervor. */
+  if (game.roofBake && VIEW.zoom < 0.75) {
+    ctx.drawImage(game.roofBake.canvas, game.roofBake.x - cam.x, game.roofBake.y - cam.y);
+  }
   if (game.grid) drawBuildGrid(ctx, cam);
   /* Gerüst, Rasterkante und Belegungsmarke der gewählten Bauart. */
   drawBuildOverlay(ctx, cam);

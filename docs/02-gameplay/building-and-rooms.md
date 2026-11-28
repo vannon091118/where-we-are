@@ -7,7 +7,7 @@ steht im Kern und im Befehlsstrom.
 
 ## Raster und Maße
 
-Die Region ist `96 × 60` Felder groß (`SIMCORE_REGION_FIELD_COLS/ROWS`). Ein Raum
+Die Region ist `128 × 80` Felder groß (`SIMCORE_REGION_FIELD_COLS/ROWS`); die Grenzen meldet der Kern im Zustand (`region.cols/rows`). Ein Raum
 hat eine feste Spanne in Feldern, keine freie Größe.
 
 | Raum | Kennung | Felder | Zweig | Bruchstein |

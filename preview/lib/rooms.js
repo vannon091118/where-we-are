@@ -24,7 +24,13 @@ export const ART = {
   occupied: "raum-belegt",
   soil: "karte-acker-1",
   soilAlt: "karte-acker-2",
+  roof: "raum-dach",
+  roofRidge: "raum-dach-first",
+  roofEave: "raum-dach-traufe",
 };
+
+/* Räume mit Dach: im weiten Blick ein Baukörper, nah ein Grundriss. */
+const ROOFED = new Set(["house", "workshop", "storage"]);
 
 const PROP = {
   house: [ART.bed],
@@ -171,6 +177,40 @@ function drawRoom(ctx, room, compound, roads) {
     if (!spot) return;
     paintCell(ctx, id, (room.col + spot[0]) * TILE, (room.row + spot[1]) * TILE);
   });
+}
+
+/* Dächer: sie decken den Grundriss, solange der Blick weit ist. Die Siedlung
+   wirkt dadurch als gebauter Ort statt als Sammlung offener Böden — erst nah
+   tritt die Innenseite hervor. First in der Mitte, Traufe unten, Schatten nach
+   Süden und Osten, damit der Baukörper steht. */
+export function roofedRooms(rooms) {
+  return (rooms || []).filter((room) => ROOFED.has(room.type));
+}
+
+export function drawRoofs(ctx, rooms) {
+  const roofed = roofedRooms(rooms);
+  if (!roofed.length) return;
+  for (const room of roofed) {
+    const ridge = room.h >= 3 ? room.row + Math.floor(room.h / 2) : room.row;
+    const eave = room.row + room.h - 1;
+    for (let y = 0; y < room.h; y++) {
+      for (let x = 0; x < room.w; x++) {
+        const gy = room.row + y;
+        const px = (room.col + x) * TILE;
+        const py = gy * TILE;
+        const id = gy === eave ? ART.roofEave : gy === ridge ? ART.roofRidge : ART.roof;
+        paintCell(ctx, id, px, py);
+      }
+    }
+  }
+  /* Schatten liegt unter allen Dächern, nicht zwischen ihnen. */
+  ctx.save();
+  ctx.fillStyle = "rgba(12,10,8,0.32)";
+  for (const room of roofed) {
+    ctx.fillRect(room.col * TILE + 8, (room.row + room.h) * TILE - 3, room.w * TILE - 8, 7);
+    ctx.fillRect((room.col + room.w) * TILE - 3, room.row * TILE + 8, 7, room.h * TILE - 8);
+  }
+  ctx.restore();
 }
 
 /* Hoheitsrand: die Siedlung liegt in der Farbe der Macht, der die Region

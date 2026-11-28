@@ -19,13 +19,15 @@ Gleiche Schlüssel, teils andere Farben: `7` ist im Atlas Moosgrün, bei den Fig
 
 ## Sicht
 
-Die Region ist 96 auf 60 Felder groß (3072 auf 1920 Weltpunkte). Die Leinwand ist 960 auf 540 Bildpunkte.
+Die Region ist 128 auf 80 Felder groß (4096 auf 2560 Weltpunkte). Die Leinwand ist 960 auf 540 Bildpunkte. Die Baufläche ist bewusst groß: Strategie entsteht aus Platz, nicht aus Enge.
 
 | Stufe | Ausschnitt | Zweck |
 |---|---|---|
-| 35 % | 2743 × 1543 Weltpunkte | fast die ganze Region: Bauflächen auf einen Blick |
-| 50 % | 1920 × 1080 | Übersicht über Land und Wasser |
-| 75 % | 1280 × 720 | Siedlung und Umland |
+| 20 % | 4800 × 2700 Weltpunkte | die ganze Region samt Rand: Bauflächen und Wege auf einen Blick |
+| 30 % | 3200 × 1800 | Regionsteile, Flussläufe, freie Flächen |
+| 45 % | 2133 × 1200 | Übersicht über Land, Wasser und Siedlung |
+| 60 % | 1600 × 900 | Siedlung und Umland, Dächer als Baukörper |
+| 80 % | 1200 × 675 | Höfe, Wege und Nachbarschaft |
 | 100 % | 960 × 540 | arbeiten und lesen (Vorgabe) |
 | 150 % | 640 × 360 | Gebäude und Wege prüfen |
 | 200 % | 480 × 270 | Figuren, Kacheln, Material |
@@ -35,7 +37,7 @@ Gewechselt wird mit Mausrad, `+`/`−` oder den Knöpfen; `G` schaltet das Baura
 
 Skalierung: weiter als 100 % wird weich gezeichnet, damit beim Schieben nichts flimmert; ab 100 % wird ohne Filter vergrößert, damit Kacheln Pixel bleiben und die Schrift nicht verwaschen wird. Beschriftungen der Weltkarte werden mit `1 / Sicht` gesetzt und bleiben dadurch auf jeder Stufe gleich groß.
 
-Die Kamera folgt den Bürgern, hält aber Lager, Feuer und Staude im Bild, weil sie bedienbar sind. Bei 35 % steht die Region nicht mehr mittig gequetscht: der Ausschnitt ist größer als die halbe Region, außen liegt offenes Land.
+Die Kamera folgt den Bürgern, hält aber Lager, Feuer und Staude im Bild, weil sie bedienbar sind. Ab 45 % und weiter heraus bleibt der Blick stehen, wo der Spieler ihn hinschiebt: Bauflächen planen braucht Ruhe. Bei 20 % liegt die ganze Region im Bild, außen liegt offenes Land.
 
 ## Bauweise
 
@@ -55,6 +57,16 @@ Der Bausatz liegt in `assets/atlas/gebaeude/`: 17 gezeichnete 16 × 16-Kacheln, 
 | Weg | `raum-weg`, `raum-weg-saum` | fester Belag, Saum nur nach außen |
 | Zwischenzustand | `raum-geruest` | Vorschau vor dem Klick, halbtransparent |
 | Marken | `raum-auswahl`, `raum-belegt` | Auswahlfeld und belegtes Feld |
+
+### Dächer
+
+Im weiten Blick (unter 75 %) deckt ein Dach den Grundriss: Schindeln in der Fläche, ein heller First in der Mitte des Raums, eine dunkle Traufe an der Südseite und ein Schatten nach Süden und Osten. Die Siedlung wirkt dadurch als gebauter Ort, nicht als Sammlung offener Böden. Ab 75 % verschwindet das Dach und der Innenraum mit Möbeln tritt hervor. Die Dachschicht wird getrennt gebacken (`preview/lib/terrain.js` → `bakeRoofs`) und nur über die Siedlung gelegt, nicht über die ganze Region.
+
+| Teil | Zeichnungen | Regel |
+|---|---|---|
+| Dach | `raum-dach` | Schindelreihen mit Lichtkante oben, versetzten Stößen |
+| First | `raum-dach-first` | helle Kammlinie in der mittleren Reihe des Raums |
+| Traufe | `raum-dach-traufe` | unterste Reihe mit dunkler Kante und Strohspitzen |
 
 Wände gehören dem **Komplex**, nicht dem einzelnen Raum: sie liegen nur auf den Außenkanten. Zwei Räume teilen sich deshalb eine Wandlinie, ohne dass eine Fuge, eine doppelte Wand oder ein Versatz entsteht. Wege zeichnen ihren Saum nur dort, wo sie auf Gelände treffen, damit eine Wegfläche durchläuft.
 

@@ -1,0 +1,34 @@
+{
+  "id": "raum-dach-first",
+  "display": "Dach, First",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "cccccccccccccccc",
+        "iiiiiiiiiiiiiiii",
+        "abaabbabbabbabba",
+        "jjbbjbbjbbjbbjbb",
+        "cccccccccccccccc",
+        "cccsccccscccccsc",
+        "csccccccccccsccc",
+        "jjjjjjjjjjjjjjjj",
+        "aaaaaaaaaaaaaaaa",
+        "iiiiiiiiiiiiiiii",
+        "abbabaabbabbabba",
+        "jjbbjbbjbbjbbjbb",
+        "cccccccccccccccc",
+        "iiiiiiiiiiiiiiii",
+        "babbabbabbabbabb",
+        "bbjbbjbbjbbjbbjb"
+      ]
+    }
+  ]
+}

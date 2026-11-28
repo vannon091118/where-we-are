@@ -14,6 +14,8 @@ Verbindlich für unsere Zahlen sind `content/` und die Verträge in `docs/`.
 - Wirtschaft und Arbeitskräfte: <https://game.lb-product.com/en/games/songs-of-syx/guides/songs-of-syx_economy-guide>
 - Wohnformen und Privatsphäre: <https://medium.com/@gamejulsocial/songs-of-syx-building-tips-room-plans-7b98f7cde416>
 - Raumdateien des Spiels (Mod-Dokumentation): <https://github.com/4rg0n/songs-of-syx-mod-example/blob/master/doc/config/room.md>
+- Sicht und Baufläche, Spielerwunsch nach weiterem Zoom: <https://steamcommunity.com/app/1162750/discussions/2/594027571354641567/>
+- Devlog zur nutzbaren weitesten Sicht und zum Raumbau: <https://songsofsyx.itch.io/songs-of-syx/devlog/170956/refinement-mod-support>
 - Diskussion zu Raumintegrität und Umbau:
   <https://steamcommunity.com/app/1162750/discussions/0/4145068260011021224>
 
@@ -90,6 +92,12 @@ und bei Feldern ein `INDOORS`-Kennzeichen (nur mit Wänden gültig).
   Steuernsenkung kostet Loyalität.
 - Die Karte lebt sichtbar: Handelskarren, Wetter, Wachstum.
 
+## Sicht und Baufläche
+
+SoS-Spieler nennen den wichtigsten Grafikmangel selbst: die weiteste **detaillierte** Sicht passt kaum auf einen Tempel, zwei große Felder oder eine Werkstattkette — man kann die eigene Stadt beim Herauszoomen nicht mehr als Ganzes sehen. Die weiteste Stufe ist in SoS inzwischen eine vollwertige Baumansicht. Genau daraus folgt unsere Regel: die kleinste Stufe (20 %) zeigt die **ganze** Region, und ab 45 % bleibt die Kamera stehen, wo der Spieler plant.
+
+Dächer sind in SoS Teil der Struktur (`walls and roof`, `ceiling`): ein Raum ist eine Hülle, kein offener Boden. Im weiten Blick liest man die Stadt deshalb als Baukörper. Wir übernehmen die Lesart, nicht die Bauregel: bei uns deckt das Dach nur die Darstellung, Wände, Tür und Einrichtung bleiben Sache des Kerns.
+
 ## Was wir übernehmen
 
 | SoS | where-we-are |
@@ -98,7 +106,8 @@ und bei Feldern ein `INDOORS`-Kennzeichen (nur mit Wänden gültig).
 | Zugangsfelder | jedes Arbeitsmöbel nennt die Felder, auf denen gearbeitet wird |
 | Vier Raumregeln | Prüfung im Kern, Meldung in der Ansicht |
 | Effizienz je Raum | ein Wert je Raum, sichtbar im Panel, nicht neu erfunden |
-| Baufläche im weiten Blick | Zoomstufen bis zur ganzen Region, Bauraster als Umschalter |
+| Baufläche im weiten Blick | neun Sichtstufen bis 20 %: die ganze Region, Bauraster als Umschalter |
+| Dächer als Baukörper | im weiten Blick gedeckt (First, Traufe, Schatten), nah der Innenraum |
 | Regionen mit Grenzen | persistente Weltkarte, ein Datensatz je Region |
 | Karren und Wetter sichtbar | Ereignisse der Weltkarte laufen als Bewegung über die Karte |
 

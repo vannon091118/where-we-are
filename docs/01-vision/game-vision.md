@@ -108,10 +108,10 @@ was man sieht, ist an den Zustand gekoppelt, den der Kern führt.
 
 | Schritt | Stand |
 |---|---|
-| Weltgenerierung | fertig: Seed erzeugt Gelände, Wasser, Wald, Stätten; zwölf Regionen mit vorgespielter Geschichte (60 Jahre, drei Mächte, Ankunft in freiem Land), gespeichert als Version 5 |
-| Kartenkacheln | fertig: 26 gezeichnete Kacheln für Welt- und Regionskarte, Kanten für Küste, Wald, Fels, Sand und Sumpf, sieben Sichtstufen von 35 % bis 300 % |
+| Weltgenerierung | fertig: Seed erzeugt Gelände, Wasser, Wald, Stätten auf 128 × 80 Feldern; zwölf Regionen mit vorgespielter Geschichte (60 Jahre, drei Mächte, Ankunft in freiem Land), gespeichert als Version 5 |
+| Kartenkacheln | fertig: 26 gezeichnete Kacheln für Welt- und Regionskarte, Kanten für Küste, Wald, Fels, Sand und Sumpf, neun Sichtstufen von 20 % bis 300 %, die weite Sicht zeigt die ganze Region |
 | Siedlungsgelände | fertig: Boden, Wasser, Wald, Fels, Acker und Wege der Region sind gezeichnete Stätten-Kacheln aus `assets/drawings/world/` |
-| Gebäudekacheln | fertig: 17 Kacheln für Wand, Boden, Tür, Einrichtung, Zaun, Weg, Gerüst und Marken; Räume lassen sich auf dem Raster setzen, kosten Material und überleben ein Neuladen ([building-and-rooms](../02-gameplay/building-and-rooms.md)) |
+| Gebäudekacheln | fertig: 20 Kacheln für Wand, Boden, Tür, Einrichtung, Zaun, Weg, Gerüst, Marken sowie Dach, First und Traufe; Räume lassen sich auf dem Raster setzen, kosten Material und überleben ein Neuladen ([building-and-rooms](../02-gameplay/building-and-rooms.md)) |
 | Siedlung und Bevölkerung | fünf Startpersonen, Zuwanderung nach Vorrat und Plätzen, Hunger, Erholung, Tod als Zustand ([population-and-identity](../02-gameplay/population-and-identity.md)) |
 | Druck und Konflikt | Expansions- und Stagnationsdruck, aufrüstende Mächte, Eroberung als einziges Spielende ([security-and-conflict](../02-gameplay/security-and-conflict.md)) |
 
