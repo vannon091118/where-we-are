@@ -126,7 +126,20 @@ typedef struct {
     int64_t output_amount;
     /* Domäne, in die Arbeit an diesem Rezept Wissen schreibt; 0 heißt keine. */
     int32_t domain;
+    /* Erkenntnis, die das Rezept freischaltet; 0 heißt ohne Voraussetzung. */
+    uint32_t requires_discovery;
 } simcore_recipe_t;
+
+/* Können und Freischaltung als Lesart: die Seite fragt je Rezept, ob es frei
+   ist und wie gut die Siedlung es beherrscht. */
+typedef struct {
+    uint32_t id;
+    int32_t domain;
+    int32_t skill;         /* Können der Siedlung in der Domäne, 0..100 */
+    int32_t ability;       /* Können plus Beitrag des Pools */
+    int32_t unlocked;      /* 1, wenn die Voraussetzung erkannt ist */
+    uint32_t requires;     /* Erkenntnis, die freischaltet; 0 keine */
+} simcore_recipe_view_t;
 #define SIMCORE_DOMAIN_COUNT 10
 #define SIMCORE_MAX_DISCOVERIES 8
 typedef enum {
@@ -155,6 +168,8 @@ typedef struct {
 
 typedef struct {
     int64_t pools[SIMCORE_DOMAIN_COUNT];
+    /* Können der Siedlung je Domäne: 0..100, wächst nur aus Arbeit. */
+    int32_t skill[SIMCORE_DOMAIN_COUNT];
     uint32_t candidates;
     uint32_t known;
     uint32_t events;

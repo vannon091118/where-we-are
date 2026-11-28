@@ -26,7 +26,7 @@ static int craft(simcore_world_t *world, int citizen_id, int recipe_id) {
 static int define_chop(simcore_world_t *world) {
     simcore_recipe_t recipe = {
         RECIPE_CHOP, SIMCORE_SITE_TREE, -1, SIMCORE_RES_BRANCH, 10000,
-        SIMCORE_RES_WOOD_LOG, 1000, SIMCORE_DOMAIN_EXTRACTION
+        SIMCORE_RES_WOOD_LOG, 1000, SIMCORE_DOMAIN_EXTRACTION, 0
     };
     return simcore_define_recipe(world, &recipe) == SIMCORE_OK;
 }

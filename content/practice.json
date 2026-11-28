@@ -45,5 +45,12 @@
     "build_watermill": "MECHANICS",
     "weave_cloth": "CRAFTING",
     "tinker_mechanism": "MECHANICS"
+  },
+  "skillPerCycle": 1,
+  "skillCap": 100,
+  "ability": {
+    "poolDivisor": 2000,
+    "poolCap": 25,
+    "note": "ability = skill + min(poolCap, pool/poolDivisor); nur erkannte Rezepte ziehen Nutzen daraus"
   }
 }

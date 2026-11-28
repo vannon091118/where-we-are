@@ -19,7 +19,8 @@ RECIPE_ITEMS = load_items()
 
 
 def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
-                resource_ids: dict, resource_display: dict, domains: dict) -> dict | None:
+                resource_ids: dict, resource_display: dict, domains: dict,
+                discovery_ids: dict, discovery_display: dict) -> dict | None:
     """Ein Rezept, das an einer Sammelstätte mit Werkzeug läuft. Nur diese Familie
     gehört zur Arbeit am Ort; alles andere ist Herstellung an einem anderen Ort."""
     outputs = item.get("outputs") or []
@@ -45,17 +46,24 @@ def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
         "outputDisplay": resource_display[outputs[0]["id"]],
         "ticks": int(item["ticks"]),
         "domain": domains.get(item.get("practiceDomain") or "", 0),
+        # CRAFTABLE-Gate: die Erkenntnis, ohne die das Rezept gesperrt bleibt.
+        "requires": discovery_ids.get(item.get("discovery") or "", 0),
+        "requiresDisplay": discovery_display.get(item.get("discovery") or "", ""),
     }
 
 
 def build_recipes(work_types: dict, site_type_ids: dict, resource_ids: dict,
-                  resource_display: dict, domains: dict | None = None) -> list[dict]:
+                  resource_display: dict, domains: dict | None = None,
+                  discovery_ids: dict | None = None,
+                  discovery_display: dict | None = None) -> list[dict]:
     domains = domains or {}
+    discovery_ids = discovery_ids or {}
+    discovery_display = discovery_display or {}
     """Nur die Familie mit Sammelstätte, Werkzeug und genau einem Ergebnis."""
     return [
         recipe for recipe in (
             work_recipe(item, index + 1, work_types, site_type_ids, resource_ids,
-                        resource_display, domains)
+                        resource_display, domains, discovery_ids, discovery_display)
             for index, item in enumerate(load_items())
         ) if recipe
     ]

@@ -20,7 +20,7 @@ static int define(simcore_world_t *world, uint32_t id, int site_type, int tool,
                   int input, int64_t input_amount, int output, int64_t output_amount) {
     simcore_recipe_t recipe = {
         id, site_type, tool, input, input_amount, output, output_amount,
-        (int32_t)SIMCORE_DOMAIN_EXTRACTION
+        (int32_t)SIMCORE_DOMAIN_EXTRACTION, 0
     };
     return simcore_define_recipe(world, &recipe);
 }

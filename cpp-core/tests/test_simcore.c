@@ -127,11 +127,12 @@ int main(void) {
         && hashes_equal(left, right));
 
     size_t save_size = 0;
-    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 1392u);
+    /* Version 10 hängt Können und Zähler an den Wissensblock: 1392 + 30. */
+    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 1422u);
     uint8_t *save = (uint8_t *)malloc(save_size);
-    CHECK("save writes SCOR v9",
+    CHECK("save writes SCOR v10",
         save && simcore_save(world, save, save_size) == SIMCORE_OK
-        && memcmp(save, "SCOR", 4) == 0 && save[4] == 9);
+        && memcmp(save, "SCOR", 4) == 0 && save[4] == 10);
 
     simcore_world_t *loaded = new_world(0);
     CHECK("load preserves state",
@@ -232,6 +233,7 @@ int main(void) {
     run_migration_tests();
     run_pressure_tests();
     run_knowledge_tests();
+    run_skill_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);

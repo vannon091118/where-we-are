@@ -75,7 +75,31 @@ void emit_state(simcore_world_t *world) {
     for (int32_t domain = 0; domain < SIMCORE_DOMAIN_COUNT; ++domain) {
         printf("%s%" PRId64, domain ? "," : "", knowledge.pools[domain]);
     }
-    printf("]},\"sites\":[");
+    /* Können getrennt vom Pool: der Pool ist Wissen, das Können ist Übung. */
+    printf("],\"skill\":[");
+    for (int32_t domain = 0; domain < SIMCORE_DOMAIN_COUNT; ++domain) {
+        printf("%s%" PRId32, domain ? "," : "", knowledge.skill[domain]);
+    }
+    /* Rezepte als Lesart: frei oder gesperrt, mit Können und Fähigkeit. Die
+       Seite muss dafür nichts nachrechnen und nichts raten. */
+    printf("]},\"recipes\":[");
+    uint32_t recipes = 0;
+    simcore_get_recipe_count(world, &recipes);
+    for (uint32_t i = 0; i < recipes; ++i) {
+        uint32_t id = 0;
+        if (simcore_get_recipe_id(world, i, &id) != SIMCORE_OK) {
+            continue;
+        }
+        simcore_recipe_view_t view = { 0 };
+        if (simcore_get_recipe(world, id, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"id\":%u,\"domain\":%d,\"skill\":%d,\"ability\":%d,"
+               "\"unlocked\":%d,\"requires\":%u}",
+               i ? "," : "", view.id, view.domain, view.skill, view.ability,
+               view.unlocked, view.requires);
+    }
+    printf("],\"sites\":[");
     for (int i = 0; i < tracked_count; ++i) {
         uint32_t type_id = 0;
         int32_t x = 0;

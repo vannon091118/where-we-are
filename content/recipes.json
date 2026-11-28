@@ -7,12 +7,7 @@
       "discovery": null,
       "ticks": 12,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "branch",
-          "count": 1
-        }
-      ],
+      "outputs": [{"id": "branch", "count": 1}],
       "tool": null,
       "site": "tree",
       "minSkill": {},
@@ -25,12 +20,7 @@
       "discovery": null,
       "ticks": 12,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "stone",
-          "count": 1
-        }
-      ],
+      "outputs": [{"id": "stone", "count": 1}],
       "tool": null,
       "site": "stone_scatter",
       "minSkill": {},
@@ -43,12 +33,7 @@
       "discovery": null,
       "ticks": 12,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "flint",
-          "count": 1
-        }
-      ],
+      "outputs": [{"id": "flint", "count": 1}],
       "tool": null,
       "site": "stone_scatter",
       "minSkill": {},
@@ -61,12 +46,7 @@
       "discovery": null,
       "ticks": 6,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "berry",
-          "count": 2
-        }
-      ],
+      "outputs": [{"id": "berry", "count": 2}],
       "tool": null,
       "site": "bush",
       "minSkill": {},
@@ -79,12 +59,7 @@
       "discovery": null,
       "ticks": 8,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "fiber",
-          "count": 1
-        }
-      ],
+      "outputs": [{"id": "fiber", "count": 1}],
       "tool": null,
       "site": "bush",
       "minSkill": {},
@@ -96,26 +71,8 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 18,
-      "inputs": [
-        {
-          "id": "branch",
-          "count": 1
-        },
-        {
-          "id": "stone",
-          "count": 1
-        },
-        {
-          "id": "flint",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "stone_axe",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "branch", "count": 1}, {"id": "stone", "count": 1}, {"id": "flint", "count": 1}],
+      "outputs": [{"id": "stone_axe", "count": 1}],
       "tool": null,
       "site": "clear_ground",
       "minSkill": {},
@@ -127,26 +84,8 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 24,
-      "inputs": [
-        {
-          "id": "branch",
-          "count": 1
-        },
-        {
-          "id": "stone",
-          "count": 2
-        },
-        {
-          "id": "flint",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "stone_pick",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "branch", "count": 1}, {"id": "stone", "count": 2}, {"id": "flint", "count": 1}],
+      "outputs": [{"id": "stone_pick", "count": 1}],
       "tool": null,
       "site": "clear_ground",
       "minSkill": {},
@@ -158,22 +97,8 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 16,
-      "inputs": [
-        {
-          "id": "branch",
-          "count": 1
-        },
-        {
-          "id": "stone",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "hoe",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "branch", "count": 1}, {"id": "stone", "count": 1}],
+      "outputs": [{"id": "hoe", "count": 1}],
       "tool": null,
       "site": "clear_ground",
       "minSkill": {},
@@ -185,22 +110,8 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 20,
-      "inputs": [
-        {
-          "id": "stone",
-          "count": 4
-        },
-        {
-          "id": "branch",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "anvil",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "stone", "count": 4}, {"id": "branch", "count": 1}],
+      "outputs": [{"id": "anvil", "count": 1}],
       "tool": null,
       "site": "clear_ground",
       "minSkill": {},
@@ -213,12 +124,7 @@
       "discovery": null,
       "ticks": 24,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "wood_log",
-          "count": 1
-        }
-      ],
+      "outputs": [{"id": "wood_log", "count": 1}],
       "tool": "stone_axe",
       "site": "tree",
       "minSkill": {},
@@ -230,18 +136,8 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 24,
-      "inputs": [
-        {
-          "id": "wood_log",
-          "count": 2
-        }
-      ],
-      "outputs": [
-        {
-          "id": "charcoal",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "wood_log", "count": 2}],
+      "outputs": [{"id": "charcoal", "count": 1}],
       "tool": null,
       "site": "firepit",
       "minSkill": {},
@@ -254,12 +150,7 @@
       "discovery": null,
       "ticks": 36,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "iron_ore",
-          "count": 1
-        }
-      ],
+      "outputs": [{"id": "iron_ore", "count": 1}],
       "tool": "stone_pick",
       "site": "ore_node",
       "minSkill": {},
@@ -271,27 +162,11 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 36,
-      "inputs": [
-        {
-          "id": "iron_ore",
-          "count": 2
-        },
-        {
-          "id": "charcoal",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "iron_bar",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "iron_ore", "count": 2}, {"id": "charcoal", "count": 1}],
+      "outputs": [{"id": "iron_bar", "count": 1}],
       "tool": "anvil",
       "site": "forge",
-      "minSkill": {
-        "smithing": 20
-      },
+      "minSkill": {"smithing": 20},
       "practiceDomain": "SMITHING"
     },
     {
@@ -300,31 +175,11 @@
       "knownAtStart": false,
       "discovery": "plow",
       "ticks": 60,
-      "inputs": [
-        {
-          "id": "wood_log",
-          "count": 2
-        },
-        {
-          "id": "iron_bar",
-          "count": 1
-        },
-        {
-          "id": "charcoal",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "plow",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "wood_log", "count": 2}, {"id": "iron_bar", "count": 1}, {"id": "charcoal", "count": 1}],
+      "outputs": [{"id": "plow", "count": 1}],
       "tool": "anvil",
       "site": "forge",
-      "minSkill": {
-        "smithing": 40
-      },
+      "minSkill": {"smithing": 40},
       "practiceDomain": "SMITHING"
     },
     {
@@ -334,12 +189,7 @@
       "discovery": null,
       "ticks": 36,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "coal",
-          "count": 1
-        }
-      ],
+      "outputs": [{"id": "coal", "count": 1}],
       "tool": "stone_pick",
       "site": "coal_node",
       "minSkill": {},
@@ -351,22 +201,11 @@
       "knownAtStart": false,
       "discovery": "irrigation",
       "ticks": 80,
-      "inputs": [
-        {
-          "id": "wood_log",
-          "count": 2
-        },
-        {
-          "id": "stone",
-          "count": 6
-        }
-      ],
+      "inputs": [{"id": "wood_log", "count": 2}, {"id": "stone", "count": 6}],
       "outputs": [],
       "tool": "hoe",
       "site": "field",
-      "minSkill": {
-        "farming": 20
-      },
+      "minSkill": {"farming": 20},
       "effect": "field_irrigated",
       "practiceDomain": "FARMING"
     },
@@ -376,18 +215,11 @@
       "knownAtStart": false,
       "discovery": "crop_rotation",
       "ticks": 24,
-      "inputs": [
-        {
-          "id": "grain",
-          "count": 4
-        }
-      ],
+      "inputs": [{"id": "grain", "count": 4}],
       "outputs": [],
       "tool": "hoe",
       "site": "field",
-      "minSkill": {
-        "farming": 30
-      },
+      "minSkill": {"farming": 30},
       "effect": "rotation_active",
       "practiceDomain": "FARMING"
     },
@@ -397,14 +229,9 @@
       "knownAtStart": false,
       "discovery": "timbered_shaft",
       "ticks": 96,
-      "inputs": [
-        {
-          "id": "wood_log",
-          "count": 6
-        }
-      ],
-      "outputs": [],
-      "tool": null,
+      "inputs": [{"id": "wood_log", "count": 6}],
+      "outputs": [{"id": "iron_ore", "count": 2}],
+      "tool": "stone_pick",
       "site": "ore_node",
       "minSkill": {},
       "effect": "shaft_timbered",
@@ -416,18 +243,8 @@
       "knownAtStart": false,
       "discovery": "coal_sorting",
       "ticks": 24,
-      "inputs": [
-        {
-          "id": "coal",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "charcoal",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "coal", "count": 1}],
+      "outputs": [{"id": "charcoal", "count": 1}],
       "tool": null,
       "site": "forge",
       "minSkill": {},
@@ -439,27 +256,11 @@
       "knownAtStart": false,
       "discovery": "wheel",
       "ticks": 48,
-      "inputs": [
-        {
-          "id": "wood_log",
-          "count": 2
-        },
-        {
-          "id": "iron_bar",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "wheel",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "wood_log", "count": 2}, {"id": "iron_bar", "count": 1}],
+      "outputs": [{"id": "wheel", "count": 1}],
       "tool": null,
       "site": "forge",
-      "minSkill": {
-        "smithing": 30
-      },
+      "minSkill": {"smithing": 30},
       "practiceDomain": "MECHANICS"
     },
     {
@@ -468,23 +269,11 @@
       "knownAtStart": false,
       "discovery": "gears",
       "ticks": 60,
-      "inputs": [
-        {
-          "id": "iron_bar",
-          "count": 2
-        }
-      ],
-      "outputs": [
-        {
-          "id": "gears",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "iron_bar", "count": 2}],
+      "outputs": [{"id": "gears", "count": 1}],
       "tool": null,
       "site": "forge",
-      "minSkill": {
-        "smithing": 50
-      },
+      "minSkill": {"smithing": 50},
       "practiceDomain": "MECHANICS"
     },
     {
@@ -493,22 +282,11 @@
       "knownAtStart": false,
       "discovery": "engineering_shop",
       "ticks": 120,
-      "inputs": [
-        {
-          "id": "iron_bar",
-          "count": 4
-        },
-        {
-          "id": "wood_log",
-          "count": 8
-        }
-      ],
+      "inputs": [{"id": "iron_bar", "count": 4}, {"id": "wood_log", "count": 8}],
       "outputs": [],
       "tool": null,
       "site": "clear_ground",
-      "minSkill": {
-        "smithing": 60
-      },
+      "minSkill": {"smithing": 60},
       "effect": "site_engineering_shop",
       "practiceDomain": "MECHANICS"
     },
@@ -519,17 +297,10 @@
       "discovery": null,
       "ticks": 24,
       "inputs": [],
-      "outputs": [
-        {
-          "id": "grain",
-          "count": 4
-        }
-      ],
+      "outputs": [{"id": "grain", "count": 4}],
       "tool": "hoe",
       "site": "field",
-      "minSkill": {
-        "farming": 0
-      },
+      "minSkill": {"farming": 0},
       "practiceDomain": "FARMING"
     },
     {
@@ -538,18 +309,8 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 24,
-      "inputs": [
-        {
-          "id": "fiber",
-          "count": 4
-        }
-      ],
-      "outputs": [
-        {
-          "id": "cloth",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "fiber", "count": 4}],
+      "outputs": [{"id": "cloth", "count": 1}],
       "tool": null,
       "site": "clear_ground",
       "minSkill": {},
@@ -565,9 +326,7 @@
       "outputs": [],
       "tool": null,
       "site": "clear_ground",
-      "minSkill": {
-        "building": 10
-      },
+      "minSkill": {"building": 10},
       "siteCostRef": "forge",
       "effect": "site_forge",
       "practiceDomain": "BUILDING"
@@ -582,9 +341,7 @@
       "outputs": [],
       "tool": "plow",
       "site": "field",
-      "minSkill": {
-        "farming": 30
-      },
+      "minSkill": {"farming": 30},
       "effect": "field_prepared",
       "practiceDomain": "FARMING"
     },
@@ -594,23 +351,11 @@
       "knownAtStart": false,
       "discovery": "wheel",
       "ticks": 72,
-      "inputs": [
-        {
-          "id": "wood_log",
-          "count": 4
-        }
-      ],
-      "outputs": [
-        {
-          "id": "cart",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "wood_log", "count": 4}],
+      "outputs": [{"id": "cart", "count": 1}],
       "tool": "wheel",
       "site": "clear_ground",
-      "minSkill": {
-        "mechanics": 20
-      },
+      "minSkill": {"mechanics": 20},
       "practiceDomain": "MECHANICS"
     },
     {
@@ -619,27 +364,11 @@
       "knownAtStart": false,
       "discovery": "gears",
       "ticks": 120,
-      "inputs": [
-        {
-          "id": "wood_log",
-          "count": 8
-        },
-        {
-          "id": "iron_bar",
-          "count": 2
-        }
-      ],
-      "outputs": [
-        {
-          "id": "watermill",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "wood_log", "count": 8}, {"id": "iron_bar", "count": 2}],
+      "outputs": [{"id": "watermill", "count": 1}],
       "tool": "gears",
       "site": "clear_ground",
-      "minSkill": {
-        "mechanics": 40
-      },
+      "minSkill": {"mechanics": 40},
       "practiceDomain": "MECHANICS"
     },
     {
@@ -652,9 +381,7 @@
       "outputs": [],
       "tool": "hoe",
       "site": "clear_ground",
-      "minSkill": {
-        "farming": 10
-      },
+      "minSkill": {"farming": 10},
       "siteCostRef": "field",
       "effect": "site_field",
       "practiceDomain": "BUILDING"
@@ -665,22 +392,8 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 36,
-      "inputs": [
-        {
-          "id": "branch",
-          "count": 1
-        },
-        {
-          "id": "stone",
-          "count": 1
-        }
-      ],
-      "outputs": [
-        {
-          "id": "simple_mechanism",
-          "count": 1
-        }
-      ],
+      "inputs": [{"id": "branch", "count": 1}, {"id": "stone", "count": 1}],
+      "outputs": [{"id": "simple_mechanism", "count": 1}],
       "tool": null,
       "site": "clear_ground",
       "minSkill": {},

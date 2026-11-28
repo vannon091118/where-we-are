@@ -13,11 +13,12 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (buffer_size < SAVE_BASE_SIZE + 8 || read_u32_le(buffer) != SAVE_MAGIC) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
-    /* Version 9 kennt den Wissensblock, Version 8 Arbeitsplatz und Rezept,
-       Version 7 nur den Arbeitsplatz, Version 6 keins von beiden. Alle laden;
-       fehlende Felder bleiben 0. */
+    /* Version 10 kennt zusätzlich das Können, Version 9 den Wissensblock,
+       Version 8 Arbeitsplatz und Rezept, Version 7 nur den Arbeitsplatz,
+       Version 6 keins von beiden. Alle laden; fehlende Felder bleiben 0. */
     uint32_t version = read_u32_le(buffer + 4);
-    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_RECIPE
+    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_SKILL
+        && version != SAVE_VERSION_WITHOUT_RECIPE
         && version != SAVE_VERSION_WITHOUT_WORK) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
@@ -182,7 +183,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             citizens[i].workplace = read_u32_le(buffer + pos);
             pos += 4;
         }
-        if (version == SAVE_VERSION) {
+        if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_SKILL) {
             /* Das Rezept bleibt als Kennung stehen, auch wenn der Host es nicht
                kennt; es wirkt dann nicht. So bleibt der Hash über Save und Load. */
             citizens[i].recipe = read_u32_le(buffer + pos);
@@ -254,7 +255,11 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     memset(discovery_known, 0, sizeof(discovery_known));
     uint32_t discovery_events = 0;
     uint32_t last_discovery = 0;
-    if (version == SAVE_VERSION) {
+    uint8_t skill[SIMCORE_DOMAIN_COUNT];
+    memset(skill, 0, sizeof(skill));
+    uint16_t skill_work[SIMCORE_DOMAIN_COUNT];
+    memset(skill_work, 0, sizeof(skill_work));
+    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_SKILL) {
         /* Wissen: Pools, erkannte Verfahren, zwei Zähler. Negative Pools und
            fremde Erkenntnisfelder sind ein kaputter Stand, kein Spielstand. */
         for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
@@ -275,6 +280,23 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         pos += 4;
         last_discovery = read_u32_le(buffer + pos);
         pos += 4;
+        /* Version 9 kennt kein Können: dort beginnt die Siedlung bei null. */
+        if (version == SAVE_VERSION) {
+            for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
+                skill[i] = buffer[pos];
+                pos += 1;
+                if (skill[i] > 100) {
+                    return SIMCORE_ERR_SAVE_CORRUPT;
+                }
+            }
+            for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
+                skill_work[i] = read_u16_le(buffer + pos);
+                pos += 2;
+                if (skill_work[i] > 60000u) {
+                    return SIMCORE_ERR_SAVE_CORRUPT;
+                }
+            }
+        }
     }
 
     world->seed = seed;
@@ -317,6 +339,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
        Save, nicht aus dem Seed. Welche Kennung welcher Kandidat ist, meldet der
        Host nach dem Laden erneut an. */
     memcpy(world->practice, practice, sizeof(practice));
+    memcpy(world->skill, skill, sizeof(skill));
+    memcpy(world->skill_work, skill_work, sizeof(skill_work));
     memcpy(world->discovery_known, discovery_known, sizeof(discovery_known));
     world->discovery_events = discovery_events;
     world->last_discovery = last_discovery;

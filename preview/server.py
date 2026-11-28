@@ -18,7 +18,7 @@ from atlas import load_atlas
 from recipes import build_recipes
 from seed import seed_script
 from server_config import (
-    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, DISCOVERIES, DOMAIN_DISPLAY, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
+    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, DISCOVERIES, DOMAIN_DISPLAY, DOMAIN_NAMES, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
 )
 from checks import edge_cases
 from snapshot import ensure_binary, food, replay, run_script
@@ -117,7 +117,8 @@ class Handler(BaseHTTPRequestHandler):
                 "workSites": WORK_SITES,
                 "recipes": RECIPES,
                 "discoveries": DISCOVERIES,
-                "domains": DOMAIN_DISPLAY,
+                # In Kennungsreihenfolge: Index 0 ist Domäne 1.
+                "domains": [DOMAIN_DISPLAY[name] for name in DOMAIN_NAMES],
             })
             return
         self.send_json(404, {"error": "Hier ist nichts."})
@@ -145,6 +146,8 @@ class Handler(BaseHTTPRequestHandler):
                 discoveries=DISCOVERIES,
                 fire_id=FIRE_ID,
                 recipe_id=RECIPE_BY_CONTENT["chop_log"]["id"],
+                locked_recipe_id=RECIPE_BY_CONTENT["timbered_shaft"]["id"],
+                locked_display=RECIPE_BY_CONTENT["timbered_shaft"]["display"],
                 axe_resource=RESOURCE_IDS["stone_axe"],
                 store_type=SITE_IDS["store_tent"],
                 tree_type=SITE_IDS["tree"],

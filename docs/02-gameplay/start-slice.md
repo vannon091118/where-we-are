@@ -43,9 +43,9 @@ Wissen ist ein **gemeinsamer Pool je Domäne**, kein Forschungsbaum und keine pe
 
 Am Tageswechsel würfelt der Kern je Kandidat aus `content/discoveries.json` einmal: `min(350, pool * 1000 / (pool + halfSaturation))` in Tausendsteln, gegen einen eigenen Zahlenstrom aus Seed, Tag und Kennung. Der Wurf verbraucht den Pool nie und verschiebt weder Karawanen noch Vorgeschichte. Fehlt das Material für das Experiment im Lager, bleibt der Kandidat offen und der Tag ist vertan; eine offene Voraussetzung (`requires`) blockiert den Folgeschritt.
 
-Die Seite zeigt in der Lage „Wissen Abbau: 3,6 von 8,0 bis Verzimmter Schacht" und nach dem Wurf „Neue Erkenntnis: Verzimmter Schacht — Abbau hat sie hervorgebracht". Der Wissensstand steht im Save (Version 9, 96 Byte im Basisblock) und überlebt Laden und Hash.
+Die Seite zeigt in der Lage „Wissen Abbau: 3,6 von 8,0 bis Verzimmter Schacht", nach dem Wurf „Herstellung frei: Schacht verzimmern — Erkenntnis Verzimmerter Schacht (Können Abbau 6, Fähigkeit 14)". Der Wissensstand steht im Save (Version 10, 126 Byte im Basisblock) und überlebt Laden und Hash, das Können ebenso.
 
-Wissen ist **noch nicht** Fähigkeit: eine Erkenntnis schaltet heute keine Herstellung frei. Werkzeug und Material bleiben wie bisher Pflicht, das Freischalten kommt mit dem Könnensfeld.
+Wissen ist Fähigkeit geworden, aber nicht automatisch: **Können** wächst nur durch Arbeit an einem Ort (ein Punkt je 24 Zyklen, bis 100), die Fähigkeit ist `Können + Pool/2000` (Poolbeitrag bis 25), und nur ein **erkanntes** Verfahren zieht daraus Nutzen (`Ertrag × (100 + Fähigkeit) / 100`). Rezepte ohne erkannte Voraussetzung sind gesperrt (`-29`) — Werkzeug und Material bleiben zusätzlich Pflicht.
 
 ## Kein Spielende — außer der Eroberung
 

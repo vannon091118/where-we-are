@@ -54,7 +54,9 @@ typedef enum {
     SIMCORE_ERR_DISCOVERY_LIMIT = -26,
     /* Dieselbe Kennung wurde schon angemeldet. */
     SIMCORE_ERR_DISCOVERY_EXISTS = -27,
-    SIMCORE_ERR_DISCOVERY_NOT_FOUND = -28
+    SIMCORE_ERR_DISCOVERY_NOT_FOUND = -28,
+    /* Das Rezept braucht eine Erkenntnis, die die Siedlung noch nicht hat. */
+    SIMCORE_ERR_RECIPE_LOCKED = -29
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;

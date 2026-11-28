@@ -29,6 +29,8 @@ def edge_cases(
     fire_id: int,
     recipe_id: int,
     axe_resource: int,
+    locked_recipe_id: int,
+    locked_display: str,
     store_type: int,
     tree_type: int,
 ) -> list[dict]:
@@ -217,4 +219,5 @@ def edge_cases(
         seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
         recipe_id=recipe_id, food_resource=food_resource, food_per_day=food_per_day,
         start_ids=start_ids, discoveries=discoveries,
+        locked_recipe_id=locked_recipe_id, locked_display=locked_display,
     )

@@ -70,4 +70,14 @@ Umgesetzt ist die erste Hälfte: **Pool und Tageswurf**.
 - Save-Version 9: `SAVE_KNOWLEDGE_SIZE` 96 Byte im Basisblock (10 Pools × 8, 8 Erkennungsbytes, `discovery_events`, `last_discovery`). Die Goldhashes der gesättigten Welt sind deshalb einmalig neu gemessen.
 - Der Host meldet Rezepte mit `domain` an (`content/recipes.json` → `practiceDomain`) und die Kandidaten aus `content/discoveries.json` (`discovery <Id> <Domäne> <Schwelle> <Halbwert> <Bedarf> <Material> <Menge>`). Kennungen sind die Position in der Datei plus eins.
 
-Noch offen: das Könnensfeld (0–100) und damit `pool + skill/25` je Takt, die Pipeline-Stände `EXPERIMENTING`/`FAILED` mit eigener Experimentdauer, `SPREADING` über die Kultur, `RETAINED` an Könner und Aufzeichnung, und das `CRAFTABLE`-Gate, das eine Erkenntnis erst zur Herstellung macht. Solange das fehlt, ist Wissen Besitz der Siedlung, aber keine Fähigkeit.
+## Stand im Kern (Zyklus 28)
+
+Umgesetzt ist auch die zweite Hälfte: **Können und Freischaltung**.
+
+- **Können je Siedlung und Domäne** (`simcore/src/world_skill.c`): `skill[10]` als ganze Zahl 0–100, dazu `skill_work[10]` als Zähler zum nächsten Punkt. Ein Punkt je 24 abgeschlossener Arbeitszyklen in der Domäne der Tätigkeit; ohne Arbeitsplatz wächst nichts. Bewusst je Siedlung und nicht je Person: die Roadmap verlangt „Skill 40" für den Pflug, also eine Größe der Siedlung; persönliche Werte bleiben der späteren Kohorten-/Personenrunde vorbehalten.
+- **Zwei Beiträge, eine Fähigkeit:** `world_practice_tick` schreibt jetzt `2 + Können/25` Einheiten je Arbeitstakt in den Pool (vorher die feste 2). Die effektive Fähigkeit ist `world_domain_ability = skill + min(25, pool / 2000)`. Der Pool trägt also bis 25 Punkte, das Können voll.
+- **CRAFTABLE-Gate:** `simcore_recipe_t.requires_discovery`, Fehler `SIMCORE_ERR_RECIPE_LOCKED = -29`. Die Sperre steht in `assign_recipe` **vor** Ort, Werkzeug und Material und wird in `world_run_recipe` erneut geprüft. `simcore_get_recipe` liefert `unlocked`, `requires`, `skill`, `ability`; der Host meldet die Kandidatenkennung als Zahl an.
+- **Erkannte Verfahren fallen besser aus:** jeder Zyklus eines Rezepts mit erfüllter Voraussetzung liefert `Ertrag × (100 + Fähigkeit) / 100`. Rezepte ohne Voraussetzung bleiben bei ihrer Menge — deshalb ändern sich die bestehenden Erträge nicht.
+- **Save-Version 10:** 126 Byte Wissensblock (zusätzlich `skill` und `skill_work`). Version 9 lädt weiter und beginnt mit Können 0. Die Goldhashes der gesättigten Welt sind einmalig neu gemessen: Format **und** Regel ändern sich in der arbeitenden Welt.
+
+Noch offen: die Pipeline-Stände `EXPERIMENTING`/`FAILED` mit eigener Experimentdauer (heute entscheidet der Tageswurf in einem Schritt), `SPREADING` über die Kultur, `RETAINED` an Könner und Aufzeichnung, die Erfolgsschwelle `successSkill` am Experiment und persönliches Können je Person.

@@ -146,15 +146,17 @@ int main(void) {
             };
             emit_status(simcore_dispatch(world, &command));
         } else if (strcmp(name, "recipe") == 0) {
-            /* recipe <Id> <Stättentyp> <Werkzeug> <Material> <Menge> <Ergebnis> <Ertrag> */
+            /* recipe <Id> <Stättentyp> <Werkzeug> <Material> <Menge> <Ergebnis>
+               <Ertrag> <Domäne> <Erkenntnis> — die Erkenntnis 0 heißt ohne. */
             long long id = 0, site_type = 0, tool = -1, input = -1, input_amount = 0;
-            long long output = 0, output_amount = 0, domain = 0;
-            sscanf(line, "%23s %lld %lld %lld %lld %lld %lld %lld %lld",
+            long long output = 0, output_amount = 0, domain = 0, requires = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld %lld %lld %lld %lld %lld",
                    name, &id, &site_type, &tool, &input, &input_amount, &output,
-                   &output_amount, &domain);
+                   &output_amount, &domain, &requires);
             simcore_recipe_t recipe = {
                 (uint32_t)id, (int32_t)site_type, (int32_t)tool, (int32_t)input,
-                input_amount, (int32_t)output, output_amount, (int32_t)domain
+                input_amount, (int32_t)output, output_amount, (int32_t)domain,
+                (uint32_t)requires
             };
             emit_status(simcore_define_recipe(world, &recipe));
         } else if (strcmp(name, "craft") == 0) {

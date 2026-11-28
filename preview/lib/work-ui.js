@@ -16,7 +16,13 @@ const REFUSAL = {
   [-19]: "Dieses Rezept kennt das Spiel nicht.",
   [-20]: "Für dieses Rezept fehlt die passende Stätte.",
   [-21]: "Ohne Werkzeug im Lager geht das nicht.",
+  [-29]: "Dieses Verfahren ist noch nicht erkannt.",
 };
+
+/* Was der Kern über ein Rezept sagt: frei oder gesperrt, mit Können. */
+function recipeState(recipeId) {
+  return ((game.state && game.state.recipes) || []).find((item) => item.id === recipeId) || null;
+}
 
 function freeCitizen() {
   return (game.state && (game.state.citizens || []).find((citizen) => !citizen.workplace)) || null;
@@ -61,15 +67,27 @@ export function renderWork() {
       const recipe = (game.meta.recipes || []).find((item) => item.id === Number(button.dataset.recipe));
       if (!recipe) continue;
       const count = recipeWorkers(recipe.id);
-      button.textContent = count ? `${recipe.display} · ${count}` : recipe.display;
-      button.disabled = !free;
-      button.title = `${recipe.siteDisplay} · ${recipe.toolDisplay} → ${recipe.outputDisplay}`;
+      const info = recipeState(recipe.id);
+      /* Gesperrt heißt: die Erkenntnis fehlt. Der Knopf sagt das selbst. */
+      const locked = Boolean(info && info.unlocked === 0);
+      button.textContent = locked
+        ? `${recipe.display} · gesperrt`
+        : (count ? `${recipe.display} · ${count}` : recipe.display);
+      button.disabled = locked || !free;
+      button.title = locked
+        ? `Erst die Erkenntnis ${recipe.requiresDisplay || "des Verfahrens"} macht das herstellbar`
+        : `${recipe.siteDisplay} · ${recipe.toolDisplay} → ${recipe.outputDisplay}`
+          + (info ? ` · Fähigkeit ${info.ability}` : "");
     }
     const note = recipeBar.querySelector(".note");
     if (note) {
       const made = (game.meta.recipes || [])
         .filter((recipe) => recipeWorkers(recipe.id) > 0)
-        .map((recipe) => `${recipe.outputDisplay}: ${ae((game.state.store || {})[recipe.outputKey] || 0)} im Lager`);
+        .map((recipe) => {
+          const info = recipeState(recipe.id);
+          const ability = info ? `, Fähigkeit ${info.ability}` : "";
+          return `${recipe.outputDisplay}: ${ae((game.state.store || {})[recipe.outputKey] || 0)} im Lager (${recipe.display}${ability})`;
+        });
       note.textContent = [
         "Arbeit mit Werkzeug:",
         ...(made.length ? made : ["noch kein Rezept zugewiesen"]),
@@ -115,7 +133,11 @@ async function craftRecipe(recipe, { refresh, say }) {
     game.commands.pop();
     await refresh();
     const reason = REFUSAL[answer && answer.status] || "Das Rezept wurde abgelehnt.";
-    say(answer && answer.status === -21 ? `Ohne ${recipe.toolDisplay} im Lager geht das nicht.` : reason, "bad");
+    if (answer && answer.status === -29) {
+      say(`Erst die Erkenntnis ${recipe.requiresDisplay || "des Verfahrens"} schaltet ${recipe.display} frei.`, "warn");
+    } else {
+      say(answer && answer.status === -21 ? `Ohne ${recipe.toolDisplay} im Lager geht das nicht.` : reason, "bad");
+    }
     return false;
   }
   say(`Person ${person.id} arbeitet nach Rezept: ${recipe.display}.`, "good");

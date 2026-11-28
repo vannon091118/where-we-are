@@ -32,6 +32,10 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (!recipe) {
         return;
     }
+    /* Gesperrtes Rezept: kein Ertrag, auch wenn die Zuweisung einmal galt. */
+    if (!world_recipe_unlocked(world, recipe)) {
+        return;
+    }
     const simcore_site_t *site = find_site_const(world, citizen->workplace);
     if (!site || site->type_id != (uint32_t)recipe->site_type) {
         return;
@@ -47,13 +51,22 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
         && store->lots[recipe->input] < recipe->input_amount) {
         return;
     }
-    if (store->lots[recipe->output] > INT64_MAX - recipe->output_amount) {
+    /* Erkannte Verfahren gelingen besser: Können und Pool heben den Ertrag.
+       Ohne Erkenntnis bleibt der Ertrag, wie er im Rezept steht. */
+    int64_t amount = recipe->output_amount;
+    if (recipe->requires_discovery != 0) {
+        int64_t ability = world_domain_ability(world, recipe->domain);
+        if (ability > 0 && amount <= INT64_MAX / (100 + ability) * 100) {
+            amount = amount * (100 + ability) / 100;
+        }
+    }
+    if (store->lots[recipe->output] > INT64_MAX - amount) {
         return;
     }
     if (recipe->input >= 0 && recipe->input_amount > 0) {
         store->lots[recipe->input] -= recipe->input_amount;
     }
-    store->lots[recipe->output] += recipe->output_amount;
+    store->lots[recipe->output] += amount;
 }
 
 /* Rezept zuweisen: Ort, Werkzeug und Material werden hier geprüft, damit der
@@ -78,6 +91,11 @@ static simcore_result_t assign_recipe(simcore_world_t *world, uint32_t citizen_i
     const simcore_recipe_t *recipe = find_recipe(world, recipe_id);
     if (!recipe) {
         return SIMCORE_ERR_RECIPE_NOT_FOUND;
+    }
+    /* CRAFTABLE-Gate: ohne die erkannte Voraussetzung ist das Rezept nicht
+       herstellbar — die Sperre steht vor jeder anderen Prüfung. */
+    if (!world_recipe_unlocked(world, recipe)) {
+        return SIMCORE_ERR_RECIPE_LOCKED;
     }
     /* Der bisherige Arbeitsplatz bleibt, wenn er zum Rezept passt. */
     simcore_site_t *site = find_site(world, citizen->workplace);

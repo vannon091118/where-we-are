@@ -124,8 +124,10 @@ def replay(seed: int, commands: list[str]) -> dict:
         "conquest": {"by": int(conquest.get("faction", 0))},
         # Wissen: Pools und zuletzt erkanntes Verfahren, direkt aus dem Kern.
         "knowledge": raw_state.get("knowledge") or {
-            "known": 0, "events": 0, "last": 0, "pools": [0] * 10,
+            "known": 0, "events": 0, "last": 0, "pools": [0] * 10, "skill": [0] * 10,
         },
+        # Rezepte als Lesart des Kerns: frei oder gesperrt, mit Können und Fähigkeit.
+        "recipes": raw_state.get("recipes", []),
         # Auswahl für die Anzeige: Kennung aus dem Kern, 0 heißt keine.
         "selected": int(raw_state.get("selected", 0)),
         "status": status,

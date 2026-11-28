@@ -97,6 +97,13 @@ simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citiz
 simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_recipe_t *recipe);
 simcore_result_t simcore_assign_recipe(simcore_world_t *world, uint32_t citizen_id,
                                        uint32_t recipe_id);
+/* Können und Freischaltung je Rezept: ob es frei ist und wie gut es gelingt. */
+simcore_result_t simcore_get_recipe(const simcore_world_t *world, uint32_t recipe_id,
+                                    simcore_recipe_view_t *out_view);
+/* Alle angemeldeten Rezepte in Anmeldereihenfolge: Kennung und Anzahl. */
+simcore_result_t simcore_get_recipe_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_recipe_id(const simcore_world_t *world, uint32_t index,
+                                       uint32_t *out_id);
 
 /* Wissen und Erkenntnis: ein gemeinsamer Pool je Domäne, kein Forschungsbaum
    und keine persönlichen Punkte. Der Host meldet die Kandidaten aus

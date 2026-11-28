@@ -240,6 +240,8 @@ static void step_citizen(simcore_world_t *world, simcore_citizen_t *citizen) {
         if (citizen->work_progress >= CITIZEN_WORK_CYCLE) {
             citizen->work_progress = 0;
             citizen->work_cycles += 1;
+            /* Geleistete Arbeit mehrt das Können der Domäne, in der sie fiel. */
+            world_skill_grow(world, world_practice_domain(world, citizen));
             if (citizen->recipe != 0) {
                 world_run_recipe(world, citizen);
             } else {

@@ -98,6 +98,8 @@ RECIPES = build_recipes(
     resource_ids=RESOURCE_IDS,
     resource_display=RESOURCE_DISPLAY,
     domains=DOMAIN_IDS,
+    discovery_ids={item["contentId"]: item["id"] for item in DISCOVERIES},
+    discovery_display={item["contentId"]: item["display"] for item in DISCOVERIES},
 )
 RECIPE_BY_CONTENT = {recipe["contentId"]: recipe for recipe in RECIPES}
 FIRE_ID = next(item["id"] for item in SITES if item["type"] == "firepit")
