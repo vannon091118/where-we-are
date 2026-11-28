@@ -37,16 +37,22 @@ bool host_m33_read_commands(const char *path, char commands[][64],
     return true;
 }
 
-bool host_m33_capture_shot(shot_t *shot, const char *view,
-                           RenderTexture2D target, simcore_world_t *world,
-                           const run_t *run, host_action_state_t *state,
+bool host_m33_capture_shot(shot_t *shot, const char *view, int width,
+                           int height, RenderTexture2D target,
+                           simcore_world_t *world, const run_t *run,
+                           host_action_state_t *state,
                            const host_click_trace_t *trace) {
+    host_layout_t layout = host_layout_for(width, height);
+    shot->width = width;
+    shot->height = height;
+    shot->scale = layout.scale;
+    shot->offset_x = layout.x;
+    shot->offset_y = layout.y;
     snprintf(shot->view, sizeof(shot->view), "%s", view);
     snprintf(shot->png, sizeof(shot->png),
-             HOST_OUT "/raylib-m3.3-s3-%s-1280x720.png", view);
+             HOST_OUT "/raylib-m3.3-s3-%s-%dx%d.png", view, width, height);
     snprintf(shot->ui, sizeof(shot->ui),
-             HOST_OUT "/raylib-m3.3-s3-%s-1280x720-ui.json", view);
-    host_layout_t layout = host_layout_for(1280, 720);
+             HOST_OUT "/raylib-m3.3-s3-%s-%dx%d-ui.json", view, width, height);
     char current[65];
     if (!host_hash_now(world, current)) return false;
     int64_t tick = 0;
@@ -128,9 +134,11 @@ bool host_m33_write_run(const run_t *run, const char *start_hash,
         host_m32_json_text(f, s->png);
         fputs(", \"ui\": ", f);
         host_m32_json_text(f, s->ui);
-        fprintf(f, ", \"width\": 1280, \"height\": 720, \"scale\": 2, "
-                "\"offset\": [160, 90], \"viewport\": \"960x540\", "
-                "\"pixelSha\": \"%s\", \"view\": ", s->pixel_sha);
+        fprintf(f, ", \"width\": %d, \"height\": %d, \"scale\": %d, "
+                "\"offset\": [%d, %d], \"viewport\": \"%dx%d\", "
+                "\"pixelSha\": \"%s\", \"view\": ",
+                s->width, s->height, s->scale, s->offset_x, s->offset_y,
+                480 * s->scale, 270 * s->scale, s->pixel_sha);
         host_m32_json_text(f, s->view);
         fputs(", \"selection\": {\"kind\": ", f);
         host_m32_json_text(f, host_select_kind_key(s->selection.kind));

@@ -2,7 +2,7 @@
 
 ## Status
 
-**D-71 ist entschieden.** Raylib 5.5 ist der Desktop-Host für Gate 0, M1, M2, M3 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt. Gate 0 ist mit Fenster, Testframe, PNG und `run.json` belegt. M1 baut die Welt aus `content/`, fährt 144 Ticks und zeigt Start- und Endzustand aus Kern-Views. M2 rendert in 480×270, skaliert ganzzahlig mit Letterbox und macht Ticks sowie Bürgerauswahl bedienbar. M3 zeigt die historische Auswahl-/Arbeits-Schale; die Arbeitszuweisung läuft über `SIMCORE_CMD_ASSIGN_WORK`. M3.1 zeigt die commandfreie Grund-UI aus Status, Welt, Inspektor und Werkzeugleiste mit Pixel Operator 8/16 px und Umlauten. M3.2 macht Figur, Site und Raum klickbar, liest den Inspektor aus Kern-Views und zeigt die Ursache am Objekt; S1/S2 sind belegt. M3.3 aktiviert „Arbeit“ und „Bauen“ über echte Commands; S3 ist belegt. Bilder: [Gate 0](../09-planning/bilder/gate0-window.png), [M1-Start](../09-planning/bilder/raylib-m1-start.png), [M1-Ende](../09-planning/bilder/raylib-m1-end.png), [M2-Skalierung](../09-planning/bilder/raylib-m2-scaled.png), [M2-Interaktion](../09-planning/bilder/raylib-m2-interaction.png), [M3-Schale](../09-planning/bilder/raylib-m3-shell.png), [M3-Ereignisse](../09-planning/bilder/raylib-m3-events.png), [M3.1 1280×720](../09-planning/bilder/raylib-m3.1-s0-1280x720.png), [M3.2 S2 Site 1280×720](../09-planning/bilder/raylib-m3.2-s2-site-1280x720.png), [M3.3 Arbeit 1280×720](../09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720.png).
+**D-71 ist entschieden.** Raylib 5.5 ist der Desktop-Host für Gate 0, M1, M2, M3 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt. Gate 0 ist mit Fenster, Testframe, PNG und `run.json` belegt. M1 baut die Welt aus `content/`, fährt 144 Ticks und zeigt Start- und Endzustand aus Kern-Views. M2 rendert in 480×270, skaliert ganzzahlig mit Letterbox und macht Ticks sowie Bürgerauswahl bedienbar. M3 zeigt die historische Auswahl-/Arbeits-Schale; die Arbeitszuweisung läuft über `SIMCORE_CMD_ASSIGN_WORK`. M3.1 zeigt die commandfreie Grund-UI aus Status, Welt, Inspektor und Werkzeugleiste mit Pixel Operator 8/16 px und Umlauten. M3.2 macht Figur, Site und Raum klickbar, liest den Inspektor aus Kern-Views und zeigt die Ursache am Objekt; S1/S2 sind belegt. M3.3 aktiviert „Arbeit“ und „Bauen“ über echte Commands; S3 ist in drei Auflösungen belegt. Bilder: [Gate 0](../09-planning/bilder/gate0-window.png), [M1-Start](../09-planning/bilder/raylib-m1-start.png), [M1-Ende](../09-planning/bilder/raylib-m1-end.png), [M2-Skalierung](../09-planning/bilder/raylib-m2-scaled.png), [M2-Interaktion](../09-planning/bilder/raylib-m2-interaction.png), [M3-Schale](../09-planning/bilder/raylib-m3-shell.png), [M3-Ereignisse](../09-planning/bilder/raylib-m3-events.png), [M3.1 1280×720](../09-planning/bilder/raylib-m3.1-s0-1280x720.png), [M3.2 S2 Site 1280×720](../09-planning/bilder/raylib-m3.2-s2-site-1280x720.png), [M3.3 Arbeit 960×540](../09-planning/bilder/raylib-m3.3-s3-arbeit-960x540.png), [M3.3 Arbeit 1280×720](../09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720.png), [M3.3 Arbeit 1920×1080](../09-planning/bilder/raylib-m3.3-s3-arbeit-1920x1080.png).
 
 Android und Browser sind **nicht** gebaut und nicht abgenommen. Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand im Repository; sie sind weder gelöscht noch der aktuelle Host. D-34 und D-49 sind durch D-71 ersetzt.
 
@@ -40,8 +40,9 @@ python scripts/verify_m33.py --repeat
 
 Ohne Argument öffnet der Host den interaktiven M3.3-Zustand; Figur, Site,
 Raum und Bauplatz sind per Klick wählbar. `--sequence S1`/`S2` schreiben die
-M3.2-Belege, `--sequence S3` den M3.3-Beleg. Der M3.1-`--demo`-Lauf ist ein
-archivierter historischer Beleg und wird nicht neu erzeugt.
+M3.2-Belege, `--sequence S3` die neun M3.3-Belege in drei Auflösungen. Der
+M3.1-`--demo`-Lauf ist ein archivierter historischer Beleg und wird nicht
+neu erzeugt.
 
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `libsimcore.a` und `libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
 
@@ -61,7 +62,7 @@ Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der H
 | M3.1-Laufzeitdaten | [raylib-m3.1-s0-run.json](../09-planning/bilder/raylib-m3.1-s0-run.json), [state.json](../09-planning/bilder/raylib-m3.1-s0-state.json) | Kernhash, leere Commands, 5/9/23/12 Views, Pixel-SHA |
 | M3.2-PNGs/UI | `docs/09-planning/bilder/raylib-m3.2-s1-*` und `raylib-m3.2-s2-*` | Figur/Site/Raum in 960×540, 1280×720, 1920×1080; 18 PNGs plus UI-Dumps |
 | M3.2-Laufzeitdaten | [s1-run.json](../09-planning/bilder/raylib-m3.2-s1-run.json), [s1-state.json](../09-planning/bilder/raylib-m3.2-s1-state.json), [s2-run.json](../09-planning/bilder/raylib-m3.2-s2-run.json), [s2-state.json](../09-planning/bilder/raylib-m3.2-s2-state.json) | S1/S2, Start-/End-Hashes, Tagesration, Transfer, Mahlzeit, Auswahl, Pixel-SHA |
-| M3.3-PNGs/UI | `docs/09-planning/bilder/raylib-m3.3-s3-arbeit-1280x720.png`, `-bau-1280x720.png`, `-raum-1280x720.png` plus `-ui.json` | Arbeit, Bauplatz, Raum 2; Werkzeugfokus, Disabled/Grund, Pixel-SHA |
+| M3.3-PNGs/UI | `docs/09-planning/bilder/raylib-m3.3-s3-{arbeit,bau,raum}-{960x540,1280x720,1920x1080}.png` plus `-ui.json` | Arbeit, Bauplatz, Raum 2 in drei Auflösungen; Werkzeugfokus, Disabled/Grund, Pixel-SHA |
 | M3.3-Laufzeitdaten | [run.json](../09-planning/bilder/raylib-m3.3-s3-run.json), [state.json](../09-planning/bilder/raylib-m3.3-s3-state.json) | S3, Start-/End-Hash, sechs Klickpfade, Arbeitsplatz 2→4, Räume 1→2, Ast 59→58 |
 | Testlauf | `cpp-core/build/test_simcore.exe` | historisch 304 bestanden, 0 fehlgeschlagen; in M3.3 nicht wiederholt |
 | M3.4 headless | [m34-s5-headless.json](../09-planning/bilder/m34-s5-headless.json), [m34-s6-headless.json](../09-planning/bilder/m34-s6-headless.json) | Bedürfnisse/Wissen und physische Kette Holz/Stein/Eisen; keine M3.4-PNGs |
@@ -102,6 +103,6 @@ M3.1 gilt als bestanden, wenn die Grund-UI ausschließlich aus Kern-Views zeichn
 
 M3.2 gilt als bestanden, wenn Figur, Site und Raum per Klick durch dieselbe Letterbox-Abbildung auswählbar sind, der Inspektor die Kern-Views zeigt, die Ursache direkt am Objekt liegt, S1 und S2 Seed/Allowlist/Diffs erfüllen, alle 18 Zielbilder und UI-Dumps geometrisch sauber sind und `scripts/verify_sequence.py --repeat` byte-identische Belege liefert. Details: [M3.2-Beleg](../08-validation/raylib-m3.2-evidence.md).
 
-M3.3 gilt als bestanden, wenn „Arbeit“ die gewählte Person über `SIMCORE_CMD_ASSIGN_WORK` an eine Arbeits-Site bindet, „Bauen“ den Bauplatz 7,0 über `SIMCORE_CMD_BUILD_ROOM` als Weg baut, S3 Start-/End-Hash und Ressourcen korrekt hält, die drei Zielbilder und UI-Dumps sauber sind und `scripts/verify_m33.py --repeat` byte-identische Belege liefert. Details: [M3.3-Beleg](../08-validation/raylib-m3.3-evidence.md).
+M3.3 gilt als bestanden, wenn „Arbeit“ die gewählte Person über `SIMCORE_CMD_ASSIGN_WORK` an eine Arbeits-Site bindet, „Bauen“ den Bauplatz 7,0 über `SIMCORE_CMD_BUILD_ROOM` als Weg baut, S3 Start-/End-Hash und Ressourcen korrekt hält, die neun Zielbilder und UI-Dumps in 960×540, 1280×720 und 1920×1080 sauber sind und `scripts/verify_m33.py --repeat` byte-identische Belege liefert. Details: [M3.3-Beleg](../08-validation/raylib-m3.3-evidence.md).
 
 Für Android und Browser gilt weiterhin: kein Build, kein Beleg, keine Behauptung.

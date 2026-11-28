@@ -77,8 +77,9 @@ freie Raumtyp-Auswahl — das bleibt M3.5+.
 **Ausgang (belegt):** M3.3 startet auf dem M3.2-Zustand `6df07a3a…`. S3
 setzt Person 1 von Baum #2 an Staude #4 (Arbeitsplatz 2 → 4) und baut Weg
 #2 auf Feld 7,0 (Räume 1 → 2, Ast 59 → 58, Stein 80). S3 endet Tick 0 mit
-Hash `c0f3e224…`; drei PNGs/UI-Dumps zeigen Werkzeugfokus, Bauplatz und
-Raum 2. `scripts/verify_m33.py --repeat` PASS; S1/S2 bleiben byte-identisch.
+Hash `c0f3e224…`; neun PNGs/UI-Dumps in 960×540, 1280×720 und 1920×1080
+zeigen Werkzeugfokus, Bauplatz und Raum 2. `scripts/verify_m33.py --repeat`
+PASS; S1/S2 und die 1280×720-M3.3-Belege bleiben byte-identisch.
 Details im [M3.3-Beleg](../08-validation/raylib-m3.3-evidence.md).
 
 ## M3.4 — Bedürfnisse und Wissen (headless belegt)

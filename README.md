@@ -31,7 +31,7 @@ Gate 0 beweist Fenster, Grafik und Kern-Link. M1 zeigt den ersten Spielstand aus
 - M3 schreibt `raylib-m3-shell.png`, `raylib-m3-interaction.png`, `raylib-m3-events.png` und `raylib-m3-run.json`: P2 auswählen, Arbeit #4 setzen, 24× `+12` = 288 Ticks/Tag 2; ein Kernereignis (`Zuflucht`, Region 1), drei gleiche Host-/CLI-Hashes `528ecc79…` → `aa34c30e…` → `e7cf2fa4…`.
 - M3.1 bleibt als archivierter S0-Beleg erhalten: 75 UI-Widgets, Kernhash `528ecc79…`, keine Commands.
 - M3.2 schreibt je Sequenz `raylib-m3.2-s1-run.json`, `-s1-state.json`, drei Ansichten × drei Auflösungen (9 PNGs, 9 UI-Dumps); S1 endet Tick 144/Tag 1 mit Tagesration 4.375 und Hash `85fca85f…`, S2 endet Tick 194/Tag 1 mit einem 100-Punkte-Arbeitszyklus, Transfer 1.000 und Mahlzeit 875 sowie Hash `88af5503…`. Start-Hash der M3.2-Welt: `6df07a3a…`.
-- M3.3 öffnet den M3.2-Zustand und aktiviert die Werkzeuge „Arbeit“ und „Bauen“. Person 1 wird per Klick von Baum #2 an Staude #4 gesetzt (Arbeitsplatz 2→4); der ausgewiesene Bauplatz 7,0 wird als Weg #2 gebaut (Räume 1→2, Ast 59→58). S3 endet Tick 0 mit Hash `c0f3e224…`; drei PNGs/UI-Dumps belegen Werkzeugfokus, Bauplatz und Raum 2.
+- M3.3 öffnet den M3.2-Zustand und aktiviert die Werkzeuge „Arbeit“ und „Bauen“. Person 1 wird per Klick von Baum #2 an Staude #4 gesetzt (Arbeitsplatz 2→4); der ausgewiesene Bauplatz 7,0 wird als Weg #2 gebaut (Räume 1→2, Ast 59→58). S3 endet Tick 0 mit Hash `c0f3e224…`; neun PNGs/UI-Dumps (je Ansicht 960×540, 1280×720 und 1920×1080) belegen Werkzeugfokus, Bauplatz und Raum 2; die 1280×720-Belege bleiben byte-identisch.
 - Details: [M1-Beleg](docs/08-validation/raylib-m1-evidence.md), [M2-Beleg](docs/08-validation/raylib-m2-evidence.md), [M3-Beleg](docs/08-validation/raylib-m3-evidence.md), [M3.1-Beleg](docs/08-validation/raylib-m3.1-evidence.md), [M3.2-Beleg](docs/08-validation/raylib-m3.2-evidence.md), [M3.3-Beleg](docs/08-validation/raylib-m3.3-evidence.md).
 - Der Kern meldet historisch **304 bestanden, 0 fehlgeschlagen**; der M3.2-Lauf baute den Host gegen denselben Kern, wiederholte den Kern-Testlauf aber nicht.
 - M3.3 ist Arbeit/Bauen: Die Werkzeugleiste setzt Person 1 an eine Arbeitssite und baut den ausgewiesenen Weg; alle Zahlen kommen aus dem Kern.
@@ -59,7 +59,7 @@ python scripts/verify_m33.py --repeat
 python scripts/verify_m34.py --repeat
 ```
 
-`./host/build/where-we-are-host.exe` öffnet den interaktiven M3.3-Zustand; Klick auf Figur, Site, Raum oder Bauplatz füllt den Inspektor. „Arbeit“ weist die gewählte Person einer Site zu, „Bauen“ baut den Weg am Bauplatz 7,0. `--sequence S1`/`S2` schreiben die M3.2-Belege, `--sequence S3` den M3.3-Beleg. Der archivierte M3.1-`--demo` wird für neue Belege nicht mehr verwendet.
+`./host/build/where-we-are-host.exe` öffnet den interaktiven M3.3-Zustand; Klick auf Figur, Site, Raum oder Bauplatz füllt den Inspektor. „Arbeit“ weist die gewählte Person einer Site zu, „Bauen“ baut den Weg am Bauplatz 7,0. `--sequence S1`/`S2` schreiben die M3.2-Belege, `--sequence S3` die neun M3.3-Belege in drei Auflösungen. Der archivierte M3.1-`--demo` wird für neue Belege nicht mehr verwendet.
 
 Auf Windows liegt die Toolchain in `tools/w64devkit` (nicht versioniert); vor dem Bauen `export PATH="$PWD/tools/w64devkit/bin:$PATH"`. Raylib wird einmalig mit `PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=STATIC GRAPHICS=GRAPHICS_API_OPENGL_21` gebaut; der Pin steht in `scripts/raylib-pin.json`.
 
@@ -67,6 +67,6 @@ Auf Windows liegt die Toolchain in `tools/w64devkit` (nicht versioniert); vor de
 
 ## Was noch nicht existiert
 
-Es gibt noch keine vollständige Spiel-UI im Raylib-Host: keine Kamera, keine Karte, keinen SaveStore-Adapter, keinen Android- oder Browser-Build und keine Plattformabnahme. M3.3 bietet Auswahl/Lage sowie Arbeit und einen festen Bauplatz im 480×270-Letterbox-Fenster; die Welt ist noch keine frei bedienbare Karte, und eine Raumtyp-Auswahl gibt es nicht. Die Zehn-Tage-Scheibe läuft weiterhin über `preview/server.py` und den echten Kern; das ist eine Spielscheibe über dem C-Kern, kein Engine-Build. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds.
+Es gibt noch keine vollständige Spiel-UI im Raylib-Host: keine Kamera, keine Karte, keinen SaveStore-Adapter, keinen Android- oder Browser-Build und keine Plattformabnahme. M3.3 bietet Auswahl/Lage sowie Arbeit und einen festen Bauplatz im 480×270-Puffer und belegt S3 in 960×540, 1280×720 und 1920×1080; die Welt ist noch keine frei bedienbare Karte, und eine Raumtyp-Auswahl gibt es nicht. Die Zehn-Tage-Scheibe läuft weiterhin über `preview/server.py` und den echten Kern; das ist eine Spielscheibe über dem C-Kern, kein Engine-Build. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds.
 
 Der nächste Schnitt ist M3.5 (Karte/Kamera) gemäß der Aufgabenmatrix; M3.4 endet bewusst bei den headless belegten Bedürfnissen/Wissen und den Sequenzen S5/S6. Die sichtbare M3.4-Oberfläche und die drei Auflösungen bleiben als eigener visueller Gate offen.

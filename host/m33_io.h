@@ -42,6 +42,11 @@ typedef struct {
     char png[180];
     char ui[180];
     char pixel_sha[65];
+    int width;
+    int height;
+    int scale;
+    int offset_x;
+    int offset_y;
     char tool[16];
     char notice[96];
     host_selection_t selection;
@@ -66,9 +71,10 @@ typedef struct {
 
 bool host_m33_read_commands(const char *path, char commands[][64],
                             int *out_count);
-bool host_m33_capture_shot(shot_t *shot, const char *view,
-                           RenderTexture2D target, simcore_world_t *world,
-                           const run_t *run, host_action_state_t *state,
+bool host_m33_capture_shot(shot_t *shot, const char *view, int width,
+                           int height, RenderTexture2D target,
+                           simcore_world_t *world, const run_t *run,
+                           host_action_state_t *state,
                            const host_click_trace_t *trace);
 bool host_m33_write_run(const run_t *run, const char *start_hash,
                         const char *current_hash, int64_t tick, int64_t day,
