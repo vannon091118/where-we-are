@@ -12,7 +12,7 @@ simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_siz
         return ready;
     }
 
-    *out_size = serialized_size(world->site_count) + 8;
+    *out_size = serialized_size(world->site_count);
     return SIMCORE_OK;
 }
 
