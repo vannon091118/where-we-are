@@ -128,7 +128,7 @@
   {
     "id": "D-22",
     "status": "ENTSCHIEDEN",
-    "topic": "Speicher",
+    "topic": "Speicherformat",
     "text": "Versionierter Binärsnapshot plus Command-Log. Keine relationale Sim-Datenbank."
   },
   {
