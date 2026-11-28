@@ -309,34 +309,33 @@ def main() -> int:
     # Build & Test-Check (F-12): Preflight soll nicht nur Dokumente prüfen,
     # sondern auch den C++-Build und die Tests ausführen.
     try:
-        build_result = subprocess.run(
-            ["make", "-C", str(root / "cpp-core"), "test"],
+        compile_result = subprocess.run(
+            ["make", "-C", str(root / "cpp-core"), "build/test_simcore"],
             capture_output=True, text=True, timeout=60,
         )
-        if build_result.returncode != 0:
-            # Android-Dateisystem kann noexec sein; chmod +x versuchen und erneut testen
-            test_bin = root / "cpp-core" / "build" / "test_simcore"
-            if test_bin.exists() and not os.access(test_bin, os.X_OK):
-                os.chmod(test_bin, 0o755)
-                build_result = subprocess.run(
-                    [str(test_bin)],
-                    capture_output=True, text=True, timeout=60,
-                )
-                if build_result.returncode != 0:
-                    blocking.append(f"make test fehlgeschlagen: {build_result.stderr.strip() or build_result.stdout.strip()}")
-                else:
-                    for line in build_result.stdout.splitlines():
-                        if "Ergebnis:" in line or "Tests bestanden" in line:
-                            warnings.append(f"Build-Test: {line.strip()}")
-                            break
-            else:
-                blocking.append(f"make test fehlgeschlagen: {build_result.stderr.strip() or build_result.stdout.strip()}")
+        if compile_result.returncode != 0:
+            blocking.append(f"make build/test_simcore fehlgeschlagen: {compile_result.stderr.strip() or compile_result.stdout.strip()}")
         else:
-            # Extrahiere Testergebnis-Zeile für Bericht
-            for line in build_result.stdout.splitlines():
-                if "Ergebnis:" in line or "Tests bestanden" in line:
-                    warnings.append(f"Build-Test: {line.strip()}")
-                    break
+            warnings.append("Build-Test: Kompilierung erfolgreich")
+            # Versuche Test-Binary auszuführen (kann auf Android noexec-Dateisystemen scheitern)
+            test_bin = root / "cpp-core" / "build" / "test_simcore"
+            if test_bin.exists():
+                try:
+                    if not os.access(test_bin, os.X_OK):
+                        os.chmod(test_bin, 0o755)
+                    run_result = subprocess.run(
+                        [str(test_bin)],
+                        capture_output=True, text=True, timeout=60,
+                    )
+                    if run_result.returncode != 0:
+                        blocking.append(f"Test-Ausführung fehlgeschlagen: {run_result.stderr.strip() or run_result.stdout.strip()}")
+                    else:
+                        for line in run_result.stdout.splitlines():
+                            if "Ergebnis:" in line or "Tests bestanden" in line:
+                                warnings.append(f"Tests: {line.strip()}")
+                                break
+                except (OSError, PermissionError):
+                    warnings.append("Test-Ausführung: nicht ausführbar auf diesem Dateisystem (noexec), Kompilierung wurde erfolgreich geprüft")
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         blocking.append(f"Build-Test nicht ausführbar: {exc}")
 
