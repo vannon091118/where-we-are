@@ -1,0 +1,31 @@
+{
+  "sequence": "M2",
+  "seed": 20261128,
+  "ticks": 24,
+  "startTick": 0,
+  "endTick": 24,
+  "startDay": 0,
+  "endDay": 0,
+  "citizens": 5,
+  "siteCount": 9,
+  "selected": 2,
+  "gameOver": 0,
+  "startHash": "528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67",
+  "midHash": "7c21bb56f46eb9bda08573ecd137997b1333e26679bcda2b0ecb0c5af1470abe",
+  "endHash": "007ad46e29e8322d6c5d320a87a8f4ab0919ef1a014b5263ef17d3d35a17b2f7",
+  "sequenceFile": "host/m2_commands.txt",
+  "screenshotScaled": "docs/09-planning/bilder/raylib-m2-scaled.png",
+  "screenshotInteraction": "docs/09-planning/bilder/raylib-m2-interaction.png",
+  "renderTarget": "480x270",
+  "window": "1280x720",
+  "scale": 2,
+  "offsetX": 160,
+  "offsetY": 90,
+  "viewport": "960x540",
+  "clicks": [
+    {"target": "+12 Ticks", "virtual": [111.0, 233.0], "screen": [383.0, 557.0]},
+    {"target": "P2", "virtual": [400.0, 125.0], "screen": [961.0, 341.0]},
+    {"target": "+12 Ticks", "virtual": [111.0, 233.0], "screen": [383.0, 557.0]}
+  ],
+  "ui": "480x270 virtual; point scaling; letterbox ignored for mouse"
+}

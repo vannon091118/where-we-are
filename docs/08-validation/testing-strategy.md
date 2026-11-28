@@ -25,6 +25,17 @@ M1 ist bestanden, wenn eine feste Sequenz aus `content/` im Host und in `simcore
 
 Beleg: [raylib-m1-evidence.md](raylib-m1-evidence.md). Der Host ist noch nicht bedienbar; M1 prüft die Sequenz, nicht Eingabe oder Kamera.
 
+## M2: 480×270 und erste Bedienung
+
+M2 ist bestanden, wenn der Host aus dem 480×270-Renderpuffer in ein ganzzahlig skaliertes Letterbox-Fenster zeichnet, eine echte Klickfolge Zustand über das C-ABI ändert und dieselbe Tickzahl denselben Hash wie `simcore_cli` ergibt:
+
+1. `make -C host` baut gegen den aktuellen `libsimcore.a`; `./host/build/where-we-are-host.exe --demo` endet mit Exit 0 und schreibt `raylib-m2-scaled.png`, `raylib-m2-interaction.png` und `raylib-m2-run.json`.
+2. `python scripts/verify_m2.py` führt `host/m2_commands.txt` einmal mit `simcore_cli` aus und vergleicht Start-, 12-Tick- und 24-Tick-Hash.
+3. `run.json` nennt 480×270-Renderziel, 1280×720-Fenster, Scale 2, Offsets 160/90, Viewport 960×540, drei Klickkoordinaten und die Auswahl P2.
+4. Beide PNGs sind 1280×720, nicht identisch und wurden visuell auf Letterbox, Überlappung und Abschneiden geprüft.
+
+Beleg: [raylib-m2-evidence.md](raylib-m2-evidence.md). M1 und der Preview-Prüflauf werden in diesem Slice nicht wiederholt. Der Host ist bedienbar, aber noch keine vollständige Spiel-UI.
+
 ## Android und Browser
 
 Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build mit echtem SDK/Build-Server ist nicht nachgewiesen. Wenn diese Ziele wieder aufgenommen werden, brauchen sie ein eigenes Gate:
@@ -39,7 +50,7 @@ Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build
 
 Der Desktop-Beleg wird nicht auf Android oder Browser übertragen. Fehlende Plattformbelege bleiben BLOCK/NO-GO.
 
-## Simulation nach Gate 0 und M1
+## Simulation nach Gate 0, M1 und M2
 
 1. Hash zweimal ohne Commands: identisch.
 2. Dieselbe Command-Folge zweimal: identisch, einschließlich `SelectCohortMember`.

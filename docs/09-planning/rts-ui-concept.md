@@ -13,12 +13,12 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
   Native Extension bleiben als Zwischenstand liegen. Ein nativer Build (bob/Editor,
   Android oder HTML5) ist in dieser Umgebung **nicht** nachweisbar; D-34/D-49
   sind durch D-71 ersetzt. Die native Oberfläche ist Ziel, nicht Beleg.
-- **Raylib-Host:** Seit M1 öffnet `host/build/where-we-are-host.exe` ein
-  Fenster und zeigt Start/Ende einer festen 144-Tick-Sequenz aus dem Kern. Eine
-  bedienbare Spiel-UI hat er noch nicht; sie folgt mit M2/M3.
+- **Raylib-Host:** Seit M2 öffnet `host/build/where-we-are-host.exe` ein
+  Fenster mit 480×270-Renderpuffer und ganzzahliger Letterbox. Ticks und
+  Bürgerauswahl sind bedienbar; eine vollständige Spiel-UI folgt mit M3.
 - **Laufende Oberfläche:** `preview/` (Canvas, HTML, ES-Module) über denselben
-  Kern. Das ist die einzige bedienbare Oberfläche; der Raylib-Host liefert
-  bisher nur belegte Sequenzbilder.
+  Kern. Das ist weiterhin die einzige vollständige Bedienoberfläche; der
+  Raylib-Host liefert belegte M1-/M2-Sequenzbilder.
 - **Bedienstruktur vor diesem Batch:** Welt in der Mitte, Arbeit als Panel,
   Werkzeugleiste unten. Es fehlten Kontextinspektor und Ereignisbereich; die
   Auswahl einer Person endete in einer Textzeile, Stätten und Räume waren gar

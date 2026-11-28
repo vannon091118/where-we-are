@@ -4,7 +4,7 @@
 
 Dieses Dokument definiert die kanonische Render-Ansicht: was der Renderer aus dem Simulationszustand darstellen darf. Sie ist Teil der visuellen Wahrheit (docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit") und steht unter demselben Belegvorbehalt wie docs/08-validation/visual-truth.md.
 
-Gate 0 und M1 sind für den Desktop-Host bestanden. M1 zeigt einen echten Start- und Endzustand aus dem Kern (Tick 0 und Tick 144), noch ohne Bedienung und ohne 480×270-Puffer. Die kanonische Render-Ansicht mit 480×270 und ganzzahliger Skalierung wird mit M2 verbindlich. Android und Browser haben weiterhin keine kanonische Ansicht.
+Gate 0, M1 und M2 sind für den Desktop-Host bestanden. M2 zeichnet in einen 480×270-Renderpuffer und präsentiert ihn mit Nearest-Neighbor und ganzzahliger Skalierung zentriert im Fenster; bei 1280×720 ist das 2× mit 160/90-Letterbox. Die M2-Ansicht ist erstmals bedienbar (Ticks, Bürgerauswahl), aber noch keine vollständige Spiel-UI. Android und Browser haben weiterhin keine kanonische Ansicht.
 
 ## Quelle der Wahrheit
 
@@ -21,7 +21,7 @@ Eine Render-Ansicht besteht aus:
 
 ## Gate-0-Abnahme
 
-Für den Desktop gelten Screenshots und Frames aus dem echten Raylib-Host als visueller Beleg; Gate 0 liegt in `docs/09-planning/bilder/gate0-window.png`, M1 in `raylib-m1-start.png` und `raylib-m1-end.png`. Für Android und Browser gilt das erst nach ihrem eigenen Gate. Der kanonische Simulationsnachweis bleibt der Replay-Hash über gleichen Seed und gleiche Command-Folge, nicht das Bild.
+Für den Desktop gelten Screenshots und Frames aus dem echten Raylib-Host als visueller Beleg; Gate 0 liegt in `docs/09-planning/bilder/gate0-window.png`, M1 in `raylib-m1-start.png`/`raylib-m1-end.png`, M2 in `raylib-m2-scaled.png`/`raylib-m2-interaction.png`. Für Android und Browser gilt das erst nach ihrem eigenen Gate. Der kanonische Simulationsnachweis bleibt der Replay-Hash über gleichen Seed und gleiche Command-Folge, nicht das Bild.
 
 ## Nicht Teil dieses Dokuments
 

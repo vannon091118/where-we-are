@@ -48,6 +48,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [agent-drawing-system](07-engine/agent-drawing-system.md)
 - [testing-strategy](08-validation/testing-strategy.md)
 - [raylib-m1-evidence](08-validation/raylib-m1-evidence.md)
+- [raylib-m2-evidence](08-validation/raylib-m2-evidence.md)
 - [visual-truth](08-validation/visual-truth.md)
 - [render-snapshot](08-validation/render-snapshot.md)
 - [decision-register](09-planning/decision-register.md)
