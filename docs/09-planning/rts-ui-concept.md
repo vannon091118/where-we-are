@@ -77,7 +77,18 @@ im Telefonformat.
 | 6 | Grafik und Qualität: Geländeübergänge, Silhouetten, Kontrast, Regressionen | offen |
 | 7 | Native Defold-Oberfläche auf denselben Snapshots | blockiert: kein Defold-Build in dieser Umgebung |
 
-## 5. Offene Punkte, klar benannt
+## 5. Belege zu Batch 2
+
+Die drei Bilder stammen aus der laufenden `preview/` gegen den echten Kern
+(Seed 20261128, Tag 1). Sie liegen im Baum, nicht in einem Arbeitsordner:
+
+![Platzierungsmodus mit markierten Feldern und Kosten aus dem Kern](bilder/batch2-1-platzierung.png)
+
+![Angenommene Platzierung: Raum im Snapshot, Inspektor zeigt Art, Größe und Feld](bilder/batch2-2-angenommen.png)
+
+![Abgelehnte Platzierung: Grund „Belegt oder außerhalb der Region — sagt der Kern."](bilder/batch2-3-abgelehnt.png)
+
+## 6. Offene Punkte, klar benannt
 
 - **Native Defold-GUI fehlt.** `main/main.script` führt Ticks und Touch aus, hat
   aber noch keine GUI-Szenen. Ohne Editor/`bob.jar` ist hier kein Build und
