@@ -33,7 +33,7 @@ def self_test() -> None:
 def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents: dict[str, str], blocking: list[str]) -> None:
     required = [
         "content/kernel.json", "content/recipes.json", "content/resources.json",
-        "content/discoveries.json", "content/start-state.json",
+        "content/discoveries.json", "content/start-state.json", "content/sites.json", "content/site-instances.json",
         "assets/drawings/examples/human-worker-idle.json", "assets/palettes/base-palette.json",
     ]
     missing = [rel for rel in required if rel not in contents]
@@ -57,8 +57,17 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
         resources = {item["id"] for item in json.loads(contents["content/resources.json"])["items"]}
         discoveries = json.loads(contents["content/discoveries.json"])
         start = json.loads(contents["content/start-state.json"])
+        site_rules = json.loads(contents["content/sites.json"])["siteRules"]
+        site_instances = json.loads(contents["content/site-instances.json"])["instances"]
         recipe_ids = {item["id"] for item in recipes["items"]}
         discovery_ids = {item["id"] for item in discoveries["items"]}
+        site_type_ids = {item["id"] for item in site_rules}
+        resource_numeric_ids = [item["numericId"] for item in json.loads(contents["content/resources.json"])["items"]]
+        site_numeric_ids = [item["numericId"] for item in site_rules]
+        if set(resource_numeric_ids) != set(range(len(resource_numeric_ids))) or len(resource_numeric_ids) != 23:
+            blocking.append("Ressourcen numericId muss lückenlos 0..22 sein (C-Kernkapazität)")
+        if set(site_numeric_ids) != set(range(len(site_numeric_ids))) or len(site_numeric_ids) != 11:
+            blocking.append("Site numericId muss lückenlos 0..10 sein (C-Kernkapazität)")
 
         for item in recipes["items"]:
             for slot in item["inputs"] + item["outputs"]:
@@ -66,12 +75,28 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
                     blocking.append(f"Rezept {item['id']} nennt unbekannte Ressource {slot['id']}")
             if item["tool"] and item["tool"] not in resources:
                 blocking.append(f"Werkzeug fehlt: {item['tool']}")
+            if item.get("site") and item["site"] not in site_type_ids:
+                blocking.append(f"Rezept {item['id']} nennt unbekannten Site-Typ {item['site']}")
             if item["discovery"] and item["discovery"] not in discovery_ids:
                 blocking.append(f"Erkenntnis fehlt: {item['discovery']}")
         for recipe_id in start["knownRecipeIds"]:
             if recipe_id not in recipe_ids:
                 blocking.append(f"Startrezept unbekannt: {recipe_id}")
-        blocking.extend(validate_stockpile(start.get("stockpile", {}), resources))
+        if start.get("siteInstancesFile") != "/content/site-instances.json":
+            blocking.append("Startzustand muss auf /content/site-instances.json zeigen")
+        if len(site_instances) > 32:
+            blocking.append("Zu viele Site-Instanzen: C-Kern unterstützt maximal 32")
+        seen_site_ids = set()
+        for site in site_instances:
+            site_id = site.get("id")
+            if type(site_id) is not int or site_id <= 0 or site_id > 0xFFFFFFFF or site_id in seen_site_ids:
+                blocking.append(f"Site-Instanz hat ungültige oder doppelte ID: {site_id}")
+            seen_site_ids.add(site_id)
+            if site.get("type") not in site_type_ids:
+                blocking.append(f"Site-Instanz {site_id} hat unbekannten Typ: {site.get('type')}")
+            if type(site.get("x")) is not int or type(site.get("y")) is not int or not (-0x80000000 <= site.get("x", 0) <= 0x7FFFFFFF) or not (-0x80000000 <= site.get("y", 0) <= 0x7FFFFFFF):
+                blocking.append(f"Site-Instanz {site_id} hat ungültige Koordinaten")
+            blocking.extend(validate_stockpile(site.get("stockpile", {}), resources))
         for discovery_id in start.get("knownDiscoveryIds", []):
             if discovery_id not in discovery_ids:
                 blocking.append(f"Startentdeckung unbekannt: {discovery_id}")

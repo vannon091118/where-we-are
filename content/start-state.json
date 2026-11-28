@@ -5,19 +5,16 @@
   "households": 18,
   "treasuryMark": 200,
   "householdMark": 10,
-  "stockpile": {
-    "branch": 20,
-    "stone": 40,
-    "flint": 10,
-    "berry": 30,
-    "fiber": 20
-  },
   "sites": [
     "store_tent",
     "firepit",
     "tree",
     "stone_scatter",
-    "bush"
+    "bush",
+    "clear_ground",
+    "field",
+    "ore_node",
+    "coal_node"
   ],
   "adultBands": {
     "FOOD": 16,
@@ -57,7 +54,13 @@
     "charcoal",
     "mine_ore",
     "iron_bar",
-    "mine_coal"
+    "mine_coal",
+    "grain_harvest",
+    "weave_cloth",
+    "build_forge",
+    "prepare_field",
+    "tinker_mechanism"
   ],
-  "knownDiscoveryIds": []
+  "knownDiscoveryIds": [],
+  "siteInstancesFile": "/content/site-instances.json"
 }

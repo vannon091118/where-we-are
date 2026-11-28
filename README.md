@@ -1,21 +1,28 @@
 # where we are
 
-Pre-0.1. Kein spielbarer Build. Die technische Grundlage wird vor dem ersten Engine-Projekt anhand eines kleinen Plattform-Prototyps überprüft.
-
-Zielplattformen sind **Android und Browser gleichberechtigt**. Desktop bleibt Entwicklungs- und Zusatzplattform. Die Simulation soll lokal und offline laufen; Online-Dienste sind optional.
+Pre-0.1. Noch kein spielbarer Build. Android und Browser sind gleichberechtigte Zielplattformen; Desktop bleibt Entwicklungs- und Zusatzplattform. Die Simulation soll lokal und offline laufen, Online-Dienste sind optional.
 
 Die Welt beginnt nicht mit dem Spieler: 48 Leute, Holz am Boden, eine Axt, die aus vorhandenen Gütern hergestellt werden kann, und ein Pflug, der erst entsteht, wenn Wissen, Schmied, Material und Arbeit vorhanden sind.
 
-## Aktueller Architekturvorschlag
+## Architekturvorschlag
 
 - **Engine:** Defold für Android, HTML5 und Desktop.
-- **Simulation:** gemeinsamer, engine-unabhängiger C++-Kern; deterministische Regeln, Commands, Events, RNG, Weltzustand und Snapshots.
-- **Engine-Anbindung:** kleine Native-Extension-Schnittstelle für den C++-Kern; Lua bleibt für Defold-Eingabe, Darstellung, UI und Lifecycle-Glue.
+- **Simulationskern:** engine-unabhängig, deterministische Regeln, Commands, Events, RNG, Weltzustand und Snapshots. Die aktuelle Host-Implementierung ist C11 mit C-ABI; die C++-Native-Extension ist nur die Engine-Brücke. D-34 bleibt offen, bis der Plattform-POC bestanden ist.
+- **Engine-Anbindung:** Defold Native Extension; Lua bleibt für Eingabe, Darstellung, UI und Lifecycle-Glue.
 - **Weltmaßstab:** Individuen und Kohorten werden hybrid verarbeitet. Beobachtung darf keine Personen erschaffen.
 - **Wissen:** globaler Siedlungspool ohne persönliche Obergrenze; Wissen allein erzeugt keine Produktionsfähigkeit.
 - **Persistenz:** lokale Spielstände zuerst, plattformneutral und offline nutzbar. Cloud-Sync optional.
 - **Web-Auslieferung:** Cloudflare Pages als bevorzugter kostenloser Startpunkt. Workers nur für tatsächlich benötigte API-Aufgaben.
 - **Cloud ist nicht die Simulation:** keine Tick- oder NPC-Aufrufe zum Server.
+
+## Aktueller Gate-0-Stand
+
+- `simcore/` ist als Defold-Native-Extension strukturiert. `ext.manifest` deklariert `SimCore`; dieselben C-Dateien werden vom Host-Test-Makefile und der Extension verwendet.
+- `main/main.script` initialisiert den nativen Kern, führt feste 100-ms-Ticks mit maximal drei Catch-up-Schritten aus und leitet Touch-Eingaben an denselben Command-Einstieg.
+- Der Kern ist noch ein technischer Smoke-Test: 23 stabile Ressourcen-IDs, bis zu 32 konkrete Site-Instanzen, site-lokale Mengen und atomare Transfers. Individuelle Lot-IDs, Rezepte, Personen und Produktionssimulation fehlen noch.
+- Der Host speichert Ressourcenmengen site-lokal; die globale Summe ist nur ein Read-Model. Ein Transfer-Command verschiebt Mengen atomar zwischen Sites.
+- Der Host-Testlauf prüft site-lokale Bestände, Transfer-Erhaltung, deterministische Saves/Hashes, Überläufe und Festkomma-Arithmetik.
+- Ein tatsächlicher Defold-Build für Android oder HTML5 wurde noch nicht nachgewiesen. Die Zielplattformen sind weiterhin unbestätigt.
 
 Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/libGDX/GWT ist der vorherige Vorschlag und wird durch D-34 ersetzt, sobald die POC-Abnahme bestanden und die Entscheidung geschlossen wurde. Siehe [Engine](docs/07-engine/native-engine.md), [Plattformarchitektur](docs/07-engine/platform-architecture.md), [Online-Dienste](docs/07-engine/online-services.md) und [Entscheidungsregister](docs/09-planning/decision-register.md).
 
@@ -23,7 +30,7 @@ Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/l
 
 - eine Phasenliste und ein Owner je Zustand
 - Identität unabhängig von Kamera oder Darstellung
-- Kohorten, statt 100.000 leere Personenschubladen
+- Kohorten statt 100.000 leerer Personenschubladen
 - Wissen als Siedlungspool; Herstellung als physischer Vorgang
 - deterministische Zufallsströme und reproduzierbare Replays
 - ein gemeinsamer Simulationskern für Android, Browser und Desktop
@@ -36,4 +43,4 @@ Die Stack-Entscheidung ist **VORGESCHLAGEN**, nicht technisch bestätigt. Java/l
 
 ## Was noch nicht existiert
 
-Es gibt keinen Engine-Build, keine Simulation und keine Plattform-Launcher. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. Defold, C++ Native Extension, Save-Adapter und Cloudflare-Deployment müssen zuerst in einem kleinen Proof of Concept verifiziert werden.
+Es gibt keinen bestätigten Engine-Build, keine spielbare Welt-, Bevölkerungs- oder Produktionssimulation, keine SaveStore-Adapter und keine Plattform-Launcher. Android- und Browser-Unterstützung sind Ziele, keine gemessenen Builds oder bestätigten Performancewerte. Der nächste vertikale Schritt ist die lokale physische Produktionskette vom Ast bis zum ersten Eisenbarren.

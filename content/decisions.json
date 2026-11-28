@@ -1,9 +1,9 @@
 [
   {
     "id": "D-01",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Stack",
-    "text": "Java 21, LWJGL 3, OpenGL 3.3 Core, Maven, JUnit 5. Kein Gradle, kein Kotlin."
+    "text": "Java/LWJGL/OpenGL/Maven is not the active stack. Platform choice is tracked by D-33 and D-34."
   },
   {
     "id": "D-02",
@@ -33,7 +33,7 @@
     "id": "D-06",
     "status": "ENTSCHIEDEN",
     "topic": "Kohorten",
-    "text": "Schlüssel nur regionId, lifeStage, occupationBand. Obergrenze 384. Keine versteckte Personenliste."
+    "text": "Schlüssel nur settlementId, lifeStage, occupationBand. Obergrenze 3072. Keine versteckte Personenliste."
   },
   {
     "id": "D-07",
@@ -128,7 +128,7 @@
   {
     "id": "D-22",
     "status": "ENTSCHIEDEN",
-    "topic": "Speicher",
+    "topic": "Speicherformat",
     "text": "Versionierter Binärsnapshot plus Command-Log. Keine relationale Sim-Datenbank."
   },
   {
@@ -190,5 +190,17 @@
     "status": "ENTSCHIEDEN",
     "topic": "Auswahl",
     "text": "SelectPerson und SelectCohortMember sind Commands. Nur sie individualisieren auf Spielerwunsch."
+  },
+  {
+    "id": "D-33",
+    "status": "ERSETZT",
+    "topic": "Plattform und Hybrid-Speicher",
+    "text": "Der bisherige Java/libGDX/GWT-Vorschlag wird durch D-34 neu bewertet."
+  },
+  {
+    "id": "D-34",
+    "status": "VORGESCHLAGEN",
+    "topic": "Engine, Core, Hosting",
+    "text": "Defold für Android/Browser, Desktop ergänzend; engine-unabhängiger C++-Simulationskern über kleine Native Extension; Lua nur Engine-/UI-/Input-Glue. Lokal/offline first. Cloudflare Pages als Web-Auslieferung, Workers und Datendienste nur bei Bedarf. Abnahme durch Android-/HTML5-POC, identisches Replay, Save roundtrip, Build-Privacy und reale Performanceprofile. Noch nicht final beschlossen."
   }
 ]

@@ -21,3 +21,15 @@ Jedes System deklariert pro Phase eine Kostenklasse: `CHEAP`, `NORMAL` oder `EXP
 ## Single Writer
 
 Zwei Worker schreiben nicht denselben kanonischen Datensatz. Parallelität erzeugt Command-Puffer, die in der Owner-Phase sortiert angewendet werden.
+
+## Inhaltsverträge
+
+- Rezepte definieren Inputs, Outputs, Werkzeuge, Sites, Skills und practiceDomain.
+- Site-Kosten und Footprints sind ausschließlich in content/sites.json definiert. PlaceSite/BuildSite ohne diese Daten darf nicht erfolgreich sein.
+- Bedürfnisse und Verbrauchsraten stehen in content/needs.json.
+- Kohorten werden pro Settlement geschlüsselt. Aggregierte Produktion verwendet dieselben Rezepte und lokalen Lots wie individuelle Produktion.
+
+
+## Gate-0-Host-Abweichung
+
+Der aktuelle native Host wendet CreateSite, AddLot, TransferLot und ConsumeLot synchron an. Er ist ein Testadapter für site-lokale Mengen und atomare Transfers. Er emittiert noch keine kanonischen Events und verwendet noch keine INTAKE-Queue oder commandId-Idempotenz. Diese Abweichung ist ausdrücklich temporär; Gameplay-Commands müssen vor Produktions- und NPC-Integration in die Owner-Phasenpipeline überführt werden.

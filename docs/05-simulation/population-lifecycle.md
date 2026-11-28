@@ -14,11 +14,18 @@ Jede lebende Person hat einen kurzen Satz: Id, Geburtstick, Todestick oder leer,
 
 ## Kohorte
 
-Schlüssel: Region, Lebensabschnitt (`CHILD`, `ADULT`, `ELDER`), Berufsband (`NONE`, `FOOD`, `EXTRACT`, `CRAFT`, `HAUL`, `CARE`, `GUARD`, `ADMIN`).
+Schlüssel: Settlement, Lebensabschnitt (`CHILD`, `ADULT`, `ELDER`), Berufsband (`NONE`, `FOOD`, `EXTRACT`, `CRAFT`, `HAUL`, `CARE`, `GUARD`, `ADMIN`).
 
-Obergrenze ist Regionen-Kappe mal drei mal acht, ausgerechnet im Kernel-JSON. Wohlstand, Gesundheit und Kultur sind Histogramme innerhalb der Kohorte, keine weiteren Schlüssel. Mechaniker und Ingenieure sind Unterrollen von `CRAFT`, kein eigenes Band. Sonst explodiert die Schubladenzahl und die Aggregation spart nichts.
+Obergrenze ist Siedlungskappe × drei Lebensabschnitte × acht Berufsgruppen; bei 16 Regionen und 8 Siedlungen pro Region sind das 3072 Kohorten. Wohlstand, Gesundheit und Kultur sind Histogramme innerhalb der Kohorte, keine weiteren Schlüssel. Mechaniker und Ingenieure sind Unterrollen von `CRAFT`, kein eigenes Band. Sonst explodiert die Schubladenzahl und die Aggregation spart nichts.
 
 Eine Kohorte wählt keine Person aus einer geheimen Liste. Sie hat keine.
+
+
+## Aggregierte Ausführung derselben Physik
+
+Kohorten sind keine zweite Wirtschaft. Sie führen dieselben Recipe- und Site-Verträge in deterministischen ganzzahligen Batches aus. Arbeitskapazität und Skill-Verteilungen bestimmen ausführbare Arbeitseinheiten. Site-Zustand, lokale Lots, Werkzeugverfügbarkeit, Rezeptfreischaltung und Bauzustand gelten identisch zur individuellen Produktion. Inputs werden lokal reserviert und verbraucht; Outputs entstehen nach denselben Erhaltungsregeln und gehen an Logistics. Praxis wird nach tatsächlicher Tätigkeit und Domain gebucht, nicht nach Berufsband. Der Aggregatresolver erfindet keine PersonId und wählt keine Person aus einer versteckten Liste.
+
+Kompakte Identitätsrecords bleiben persistierte Records und werden im Speicherbudget mitgerechnet; sie sind keine versteckte Vollsimulation. COMMIT hasht nur dirty canonical sections; vollständige Reconciliation erfolgt bei Snapshot, Save und Replay-Ende.
 
 ## Aufklappen
 

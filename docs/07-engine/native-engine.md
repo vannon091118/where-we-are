@@ -7,23 +7,33 @@
 | Bereich | Vorschlag |
 |---|---|
 | Engine | Defold |
-| Simulation | engine-unabhängiger C++-Kern |
+| Simulation | engine-unabhängiger Kern; aktueller Host-Kern in C11 mit C-ABI, endgültige Sprachwahl bleibt Teil von D-34 |
 | Defold-Skripte | Lua für Präsentation, Eingabe, UI, Lifecycle und Adapter |
-| Native Anbindung | kleine Native Extension mit schmaler C-kompatibler API |
+| Native Anbindung | C++-Native-Extension mit schmaler C-kompatibler API |
 | Android | Defold Android-Build + C++-Extension |
 | Browser | Defold HTML5 + WebAssembly-Extension |
 | Desktop | Defold Desktop für Entwicklung und Zusatzveröffentlichung |
 | Rendering | Defold-Renderer; Simulation liefert renderbare Snapshots |
 | Build | Defold-Projekt/Bob; für private Native-Quellen lokaler oder selbst betriebener Builder |
-| Tests | C++-Headless-Tests, Golden Vectors, Replay-Tests, Plattform-Integrationstests |
+| Tests | C11-Headless-Tests, Golden Vectors, Replay-Tests, Plattform-Integrationstests |
 
 ## Grenze zwischen Simulation und Engine
 
-C++ ist nicht an Defolds Engine-SDK gekoppelt. Die Simulation wird als eigenständige Bibliothek gebaut und nur über einen kleinen Schnittstellenvertrag in die Engine eingebunden.
+Der Simulationskern ist nicht an Defolds Engine-SDK gekoppelt. Der aktuelle Host-Kern ist C11 und wird als eigenständige Quelle mit C-ABI gebaut. Die endgültige Sprachwahl bleibt offen, solange D-34 nicht geschlossen ist. Die C++-Native-Extension ist ausschließlich die Engine-Brücke.
 
-Der Core besitzt Weltzustand, Tick, Simulationsphasen, Commands, Events, deterministische RNG-Ströme, kanonischen Hash, Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt, Scheduler und Snapshot-/Replay-Verträge. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Simulationszustand nicht verändern.
+Der Ziel-Core soll Weltzustand, Tick, Simulationsphasen, Commands, Events, deterministische RNG-Ströme, kanonischen Hash, Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt, Scheduler und Snapshot-/Replay-Verträge besitzen. Der aktuelle C11-Smoke-Test deckt davon Tick, 23 Ressourcen-IDs, bis zu 32 Site-Instanzen, site-lokale Mengen, atomare Transfers, Hash und Save ab. Individuelle Lot-IDs, Qualität, Verderb, Transportdauer, Träger-NPC und Rezeptausführung fehlen. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Simulationszustand nicht verändern.
 
 Die Extension stellt eine kleine Lua-API bereit. Über die Grenze gehen einfache, versionierte Datenstrukturen und Bytebereiche oder opaque Handles. Keine STL-Container, `std::string`, Exceptions oder engine-eigenen Objekte als öffentliche ABI-Verträge. Fehler werden explizit als Status plus Fehlerdaten zurückgegeben. Dadurch bleibt der Simulationskern unabhängig testbar und austauschbar.
+
+## Aktuelle Gate-0-Integration
+
+Die Extension liegt unter `simcore/` mit `ext.manifest`, `include/simcore.h` und den gemeinsamen C-Quellen unter `src/`. Defolds Extension-Builder sammelt Quellen aus diesem Verzeichnis; das Host-Makefile kompiliert dieselben C-Dateien. Die alte projektspezifische `manifest.mf`-Datei wurde entfernt, weil Defold `ext.manifest` erwartet.
+
+`main/main.script` ist ein echtes Defold-Script mit `init`, `update`, `on_input` und `final`. Die Bootstrap-Collection instanziiert das GameObject. `game.project` bindet die Collection und `/builtins/input/all.input_bindingc` ein. Der Host führt 100-ms-Ticks aus und begrenzt Catch-up auf drei Schritte. Das ist nur ein Engine-Host-Smoke-Test, keine Gameplay-Simulation.
+
+Die Lua-API gibt für `create()` Status plus userdata-Handle zurück; Query-Funktionen geben Status plus Wert zurück. Der Host lädt Ressourcen- und Site-IDs aus den Content-JSON-Dateien. ext.properties nimmt /content als Custom Resources auf. Der Handle lebt im Lua-verwalteten Userdata und wird explizit oder durch `__gc` freigegeben.
+
+**Buildstatus:** Der C11-Host-Test wurde lokal ausgeführt. Ein Defold-Build mit echtem SDK/Build-Server für Android und HTML5 ist noch nicht gelaufen. Die Extension-Integration ist daher strukturell vorbereitet, aber nicht als plattformgebaut bestätigt.
 
 ## Native-Extension-Vertrag
 
@@ -69,7 +79,7 @@ Plattformabhängige APIs bleiben außerhalb des C++-Simulationskerns. Adapter we
 ## Abnahme vor Stack-Festlegung
 
 1. Minimaler Defold-Build auf Android und HTML5.
-2. Dieselbe C++-Simulationsquelle wird für beide Ziele gebaut und über die Extension aufgerufen.
+2. Dieselbe engine-unabhängige Simulationsquelle wird für beide Ziele gebaut und über die Extension aufgerufen.
 3. Der Web-Build funktioniert ohne Threads als Voraussetzung.
 4. Ein Seed und Command-Log liefern denselben Hash auf Android und Browser.
 5. Lokal speichern, exportieren/importieren, laden und fortsetzen funktionieren offline.

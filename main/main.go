@@ -1,22 +1,6 @@
-{
-  "package": "main",
-  "name": "main",
-  "type": "gameobject",
-  "components": [
-    {
-      "component": "main/main.script",
-      "properties": {
-        "id": "simcore_controller"
-      }
-    },
-    {
-      "component": "builtin://sprite#cursor",
-      "properties": {
-        "id": "cursor",
-        "image": "builtin://atlas",
-        "animation": "idle",
-        "position": [480, 320, 0]
-      }
-    }
-  ]
+components {
+  id: "simcore_controller"
+  component: "/main/main.script"
+  position { x: 0.0 y: 0.0 z: 0.0 }
+  rotation { x: 0.0 y: 0.0 z: 0.0 w: 1.0 }
 }
