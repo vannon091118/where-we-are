@@ -9,7 +9,7 @@ Statusvokabular: VORGESCHLAGEN, IN_PRUEFUNG, ENTSCHIEDEN, PRAEZISIERT, ABGELEHNT
 | D-03 | ENTSCHIEDEN | Kamera | Kamera, FPS und Wanduhr sind kein Simulationsinput und nicht Teil des Zustandshash. |
 | D-04 | ENTSCHIEDEN | PersonId | Vergabe bei Geburt oder Gründung aus Weltseed. Individualisierung vergibt nie neue Id. |
 | D-05 | ENTSCHIEDEN | Modi | Nur INDIVIDUAL und AGGREGATED. Kein dritter Modus. Eine Person zählt genau einmal. |
-| D-06 | ENTSCHIEDEN | Kohorten | Schlüssel nur regionId, lifeStage, occupationBand. Obergrenze 384. Keine versteckte Personenliste. |
+| D-06 | ENTSCHIEDEN | Kohorten | Schlüssel nur settlementId, lifeStage, occupationBand. Obergrenze 3072. Keine versteckte Personenliste. |
 | D-07 | ENTSCHIEDEN | Tick | 1 Tick = 10 Spielminuten. 144 Ticks = 1 Tag. Renderziel 60 FPS, davon entkoppelt. |
 | D-08 | ENTSCHIEDEN | Geld | Konto plus Münz-Lot, doppelte Buchführung, Owner Economy, Schreiben nur in ECONOMY oder eigener INTAKE-Scheibe. |
 | D-09 | ENTSCHIEDEN | Bootstrap | Handsammlung und Steinaxt sind Startrezepte. Pflug ist Erkenntnis und braucht Schmiede. |
