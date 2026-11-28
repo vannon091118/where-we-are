@@ -26,7 +26,7 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
         return ready;
     }
 
-    size_t required_size = serialized_size(world->site_count) + 8;
+    size_t required_size = serialized_size(world->site_count);
     if (buffer_size < required_size) {
         return SIMCORE_ERR_INVALID_ARG;
     }
