@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "siteRules": [
+    {
+      "id": "tree",
+      "kind": "NATURAL",
+      "initiallyPresent": true,
+      "placementCost": null
+    },
+    {
+      "id": "stone_scatter",
+      "kind": "NATURAL",
+      "initiallyPresent": true,
+      "placementCost": null
+    },
+    {
+      "id": "bush",
+      "kind": "NATURAL",
+      "initiallyPresent": true,
+      "placementCost": null
+    },
+    {
+      "id": "ore_node",
+      "kind": "NATURAL",
+      "initiallyPresent": true,
+      "placementCost": null,
+      "renewable": false
+    },
+    {
+      "id": "coal_node",
+      "kind": "NATURAL",
+      "initiallyPresent": true,
+      "placementCost": null,
+      "renewable": false
+    },
+    {
+      "id": "clear_ground",
+      "kind": "TERRAIN",
+      "initiallyPresent": true,
+      "placementCost": null
+    },
+    {
+      "id": "field",
+      "kind": "IMPROVEMENT",
+      "initiallyPresent": true,
+      "placementCost": {
+        "branch": 2
+      },
+      "constructionRecipeId": "prepare_field",
+      "footprintCells": 4
+    },
+    {
+      "id": "firepit",
+      "kind": "STRUCTURE",
+      "initiallyPresent": true,
+      "placementCost": {
+        "stone": 4,
+        "branch": 2
+      }
+    },
+    {
+      "id": "store_tent",
+      "kind": "STRUCTURE",
+      "initiallyPresent": true,
+      "placementCost": {
+        "branch": 8,
+        "fiber": 4
+      }
+    },
+    {
+      "id": "forge",
+      "kind": "STRUCTURE",
+      "initiallyPresent": false,
+      "placementCost": {
+        "stone": 20,
+        "wood_log": 8
+      },
+      "constructionRecipeId": "build_forge",
+      "requiresSite": "clear_ground",
+      "footprintCells": 9
+    },
+    {
+      "id": "engineering_shop",
+      "kind": "STRUCTURE",
+      "initiallyPresent": false,
+      "placementCost": {
+        "iron_bar": 4,
+        "wood_log": 8
+      },
+      "constructionRecipeId": "engineering_shop",
+      "requiresSite": "clear_ground",
+      "footprintCells": 12
+    }
+  ]
+}
