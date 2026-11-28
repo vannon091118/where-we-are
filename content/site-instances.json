@@ -11,7 +11,8 @@
         "stone": 80,
         "flint": 10,
         "berry": 42000,
-        "fiber": 20
+        "fiber": 20,
+        "stone_axe": 1
       }
     },
     {

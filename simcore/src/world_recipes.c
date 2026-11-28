@@ -1,0 +1,109 @@
+#include "world_internal.h"
+
+#include <stdint.h>
+
+/* Rezepte: welches Werkzeug an welcher Sammelstätte was hergibt. Der Kern
+   kennt nur Zahlen; die Kennungen meldet der Host aus content/recipes.json an. */
+
+static const simcore_recipe_t *find_recipe(const simcore_world_t *world, uint32_t id) {
+    for (uint32_t i = 0; i < world->recipe_count; ++i) {
+        if (world->recipes[i].id == id) {
+            return &world->recipes[i];
+        }
+    }
+    return NULL;
+}
+
+/* Erste Stätte eines Typs in Id-Reihenfolge: die Wahl ist damit festgelegt. */
+static simcore_site_t *first_site_of_type(simcore_world_t *world, uint32_t type_id) {
+    for (uint32_t i = 0; i < world->site_count; ++i) {
+        if (world->sites[i].type_id == type_id) {
+            return &world->sites[i];
+        }
+    }
+    return NULL;
+}
+
+/* Rezeptzyklus: Werkzeug und Material aus dem Lager, Ergebnis ins Lager. Fehlt
+   etwas, bleibt der Zyklus ohne Buchung — es gibt keinen Rückfall auf die
+   Rohstoffladung, sonst wäre das Rezept nur eine Verzierung. */
+void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
+    const simcore_recipe_t *recipe = find_recipe(world, citizen->recipe);
+    if (!recipe) {
+        return;
+    }
+    const simcore_site_t *site = find_site_const(world, citizen->workplace);
+    if (!site || site->type_id != (uint32_t)recipe->site_type) {
+        return;
+    }
+    simcore_site_t *store = food_store(world);
+    if (!store || store == site) {
+        return;
+    }
+    if (recipe->tool >= 0 && store->lots[recipe->tool] <= 0) {
+        return;
+    }
+    if (recipe->input >= 0 && recipe->input_amount > 0
+        && store->lots[recipe->input] < recipe->input_amount) {
+        return;
+    }
+    if (store->lots[recipe->output] > INT64_MAX - recipe->output_amount) {
+        return;
+    }
+    if (recipe->input >= 0 && recipe->input_amount > 0) {
+        store->lots[recipe->input] -= recipe->input_amount;
+    }
+    store->lots[recipe->output] += recipe->output_amount;
+}
+
+/* Rezept zuweisen: Ort, Werkzeug und Material werden hier geprüft, damit der
+   Spieler sofort eine Antwort bekommt und kein Zustand halb gesetzt wird. */
+static simcore_result_t assign_recipe(simcore_world_t *world, uint32_t citizen_id,
+                                      uint32_t recipe_id) {
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    if (citizen_id == 0) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    simcore_citizen_t *citizen = find_citizen(world, citizen_id);
+    if (!citizen) {
+        return SIMCORE_ERR_CITIZEN_NOT_FOUND;
+    }
+    if (recipe_id == 0) {
+        citizen->recipe = 0;
+        return SIMCORE_OK;
+    }
+    const simcore_recipe_t *recipe = find_recipe(world, recipe_id);
+    if (!recipe) {
+        return SIMCORE_ERR_RECIPE_NOT_FOUND;
+    }
+    /* Der bisherige Arbeitsplatz bleibt, wenn er zum Rezept passt. */
+    simcore_site_t *site = find_site(world, citizen->workplace);
+    if (!site || site->type_id != (uint32_t)recipe->site_type) {
+        site = first_site_of_type(world, (uint32_t)recipe->site_type);
+    }
+    if (!site) {
+        return SIMCORE_ERR_RECIPE_SITE;
+    }
+    simcore_site_t *store = food_store(world);
+    if (!store) {
+        return SIMCORE_ERR_RECIPE_SITE;
+    }
+    if (recipe->tool >= 0 && store->lots[recipe->tool] <= 0) {
+        return SIMCORE_ERR_TOOL_MISSING;
+    }
+    if (recipe->input >= 0 && recipe->input_amount > 0
+        && store->lots[recipe->input] < recipe->input_amount) {
+        return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
+    }
+    citizen->workplace = site->id;
+    citizen->recipe = recipe_id;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_assign_recipe(simcore_world_t *world, uint32_t citizen_id,
+                                       uint32_t recipe_id) {
+    return assign_recipe(world, citizen_id, recipe_id);
+}

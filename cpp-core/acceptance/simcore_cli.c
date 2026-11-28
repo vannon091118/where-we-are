@@ -92,9 +92,9 @@ static void emit_state(simcore_world_t *world) {
         }
         printf("%s{\"id\":%" PRIu32 ",\"hunger\":%" PRId32 ",\"rest\":%" PRId32
                ",\"action\":%" PRId32 ",\"ticksLeft\":%" PRId32
-               ",\"workplace\":%" PRIu32 ",\"cycles\":%" PRIu32 "}",
+               ",\"workplace\":%" PRIu32 ",\"cycles\":%" PRIu32 ",\"recipe\":%" PRIu32 "}",
                i ? "," : "", view.id, view.hunger, view.rest, view.action, view.ticks_left,
-               view.workplace, view.work_cycles);
+               view.workplace, view.work_cycles, view.work_recipe);
     }
     printf("],\"world\":{");
 
@@ -295,6 +295,24 @@ int main(void) {
             sscanf(line, "%23s %lld %lld", name, &person, &site);
             simcore_command_t_payload command = {
                 SIMCORE_CMD_ASSIGN_WORK, person, site, 0, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "recipe") == 0) {
+            /* recipe <Id> <Stättentyp> <Werkzeug> <Material> <Menge> <Ergebnis> <Ertrag> */
+            long long id = 0, site_type = 0, tool = -1, input = -1, input_amount = 0;
+            long long output = 0, output_amount = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld %lld %lld %lld",
+                   name, &id, &site_type, &tool, &input, &input_amount, &output, &output_amount);
+            simcore_recipe_t recipe = {
+                (uint32_t)id, (int32_t)site_type, (int32_t)tool, (int32_t)input,
+                input_amount, (int32_t)output, output_amount
+            };
+            emit_status(simcore_define_recipe(world, &recipe));
+        } else if (strcmp(name, "craft") == 0) {
+            long long person = 0, recipe = 0;
+            sscanf(line, "%23s %lld %lld", name, &person, &recipe);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_ASSIGN_RECIPE, person, recipe, 0, 0
             };
             emit_status(simcore_dispatch(world, &command));
         } else if (strcmp(name, "select") == 0) {

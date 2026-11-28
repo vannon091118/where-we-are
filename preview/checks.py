@@ -21,6 +21,8 @@ def edge_cases(
     stone_resource: int,
     tree_id: int,
     fire_id: int,
+    recipe_id: int,
+    axe_resource: int,
 ) -> list[dict]:
     """Prüfungen am Rand: jede Zahl kommt aus dem Kern, keine wird hier gerechnet."""
     base = replay(seed, [])
@@ -50,6 +52,20 @@ def edge_cases(
     stock_answers, stock_problem = run_script(seed_script(seed) + stock_extra + ["savecheck", "state"])
     stock_state = next((item for item in reversed(stock_answers) if "citizens" in item), {})
     stock_save = next((item for item in stock_answers if "equal" in item), {})
+
+    # Arbeit mit Werkzeug: Stätte plus Werkzeug ergibt das Ergebnis, ohne Werkzeug
+    # gar nichts, und ohne Rezept bleibt es bei der Rohstoffladung.
+    made = replay(seed, [f"tick {ticks_per_day}", f"craft 1 {recipe_id}", "tick 100"])
+    raw = replay(seed, [f"tick {ticks_per_day}", f"work 1 {tree_id}", "tick 100"])
+    # Ohne Werkzeug: die Axt liegt am Wald, die Zuweisung muss abgewiesen werden
+    # und darf den Stand nicht anfassen — verglichen mit dem Stand nach dem Umbuchen.
+    without_tool = replay(seed, [f"transfer {store_id} {tree_id} {axe_resource} 1"])
+    no_tool = replay(seed, [f"transfer {store_id} {tree_id} {axe_resource} 1", f"craft 1 {recipe_id}"])
+    unknown_recipe = replay(seed, [f"craft 1 999"])
+    recipe_answers, recipe_problem = run_script(
+        seed_script(seed) + [f"craft 1 {recipe_id}", "savecheck"]
+    )
+    recipe_save = next((item for item in recipe_answers if "equal" in item), {})
 
     # Auswahl: derselbe Command für Touch und Maus, aber kein Simulationszustand.
     picked = replay(seed, ["select 3"])
@@ -274,6 +290,40 @@ def edge_cases(
             "ok": bool(picked.get("hash")) and picked.get("hash") == base.get("hash")
             and cleared.get("hash") == base.get("hash"),
             "detail": "Hash mit und ohne Auswahl gleich",
+        },
+        {
+            "label": "Arbeit mit Werkzeug erzeugt das Rezept-Ergebnis statt der Rohstoffladung",
+            "ok": (made.get("events") or [{}, {}])[1].get("status") == 0
+            and lot(made, store_id, "wood_log") == 1000
+            and lot(made, store_id, "branch") == lot(base, store_id, "branch")
+            and lot(made, tree_id, "branch") == lot(boundary, tree_id, "branch"),
+            "detail": f"Rohholz {lot(made, store_id, 'wood_log')}, Zweig im Lager {lot(made, store_id, 'branch')}, Wald {lot(made, tree_id, 'branch')}",
+        },
+        {
+            "label": "Ohne Rezept bleibt die Rohstoffladung aus der Stätte",
+            "ok": lot(raw, store_id, "branch") == lot(boundary, store_id, "branch") + 1000
+            and lot(raw, tree_id, "branch") == lot(boundary, tree_id, "branch") - 1000
+            and lot(raw, store_id, "wood_log") == 0,
+            "detail": f"Zweig im Lager {lot(raw, store_id, 'branch')}, Wald {lot(raw, tree_id, 'branch')}",
+        },
+        {
+            "label": "Ohne Werkzeug wird kein Rezept zugewiesen",
+            "ok": (no_tool.get("events") or [{}, {}])[-1].get("status") == -21
+            and no_tool.get("hash") == without_tool.get("hash")
+            and lot(no_tool, store_id, "wood_log") == 0,
+            "detail": f"Status {(no_tool.get('events') or [{}, {}])[-1].get('status')}, Lager unverändert",
+        },
+        {
+            "label": "Ein unbekanntes Rezept wird abgewiesen",
+            "ok": (unknown_recipe.get("events") or [{}])[0].get("status") == -19
+            and unknown_recipe.get("hash") == base.get("hash"),
+            "detail": f"Status {(unknown_recipe.get('events') or [{}])[0].get('status')}",
+        },
+        {
+            "label": "Das Rezept ist Simulationszustand: der Hash ändert sich",
+            "ok": bool(made.get("hash")) and made.get("hash") != base.get("hash")
+            and bool(recipe_problem) is False and bool(recipe_save.get("equal")),
+            "detail": f"Hash mit Rezept ungleich Start, Save/Load gleich ({recipe_save.get('size', 0)} Bytes)",
         },
         {
             "label": "Der Server rechnet nichts selbst",

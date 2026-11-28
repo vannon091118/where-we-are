@@ -308,6 +308,14 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         }
         return simcore_select_citizen(world, (uint32_t)command->arg1);
 
+    case SIMCORE_CMD_ASSIGN_RECIPE:
+        /* Nur während des Spiels sinnvoll, aber nicht auf das Seeding beschränkt. */
+        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX
+            || command->arg2 < 0 || command->arg2 > UINT32_MAX) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return simcore_assign_recipe(world, (uint32_t)command->arg1, (uint32_t)command->arg2);
+
     case SIMCORE_CMD_CLAIM_REGION:
         if (command->arg1 <= 0 || command->arg1 > SIMCORE_MAX_REGIONS) {
             return SIMCORE_ERR_INVALID_ARG;

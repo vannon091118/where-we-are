@@ -4,17 +4,20 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-#define SAVE_VERSION UINT32_C(7)
-/* Version 6 kennt keinen Arbeitsplatz; sie wird weiter gelesen. */
+#define SAVE_VERSION UINT32_C(8)
+/* Version 6 kennt keinen Arbeitsplatz, Version 7 kein Rezept; beide werden gelesen. */
 #define SAVE_VERSION_WITHOUT_WORK UINT32_C(6)
+#define SAVE_VERSION_WITHOUT_RECIPE UINT32_C(7)
 /* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, Zahl der Räume,
    ein Besitzer je Region. */
 #define SAVE_BASE_SIZE (92u + 12u)
 #define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
-/* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7. */
+/* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7,
+   mit Rezept 44 Byte ab Version 8. */
 #define CITIZEN_RECORD_SIZE_LEGACY 36u
-#define CITIZEN_RECORD_SIZE 40u
+#define CITIZEN_RECORD_SIZE_WITHOUT_RECIPE 40u
+#define CITIZEN_RECORD_SIZE 44u
 #define ROOM_RECORD_SIZE 24u
 
 /* Tagesregel der Bürger: Reisedauer, Ess- und Ruhezeit in Ticks. */
@@ -93,6 +96,8 @@ typedef struct {
     uint32_t accum_rest;
     /* Sammelstätte, an der die Person arbeitet; 0 heißt ohne Arbeitsplatz. */
     uint32_t workplace;
+    /* Rezept an diesem Arbeitsplatz; 0 heißt Rohstoffladung. */
+    uint32_t recipe;
 } simcore_citizen_t;
 
 struct simcore_world {
@@ -114,6 +119,9 @@ struct simcore_world {
     int32_t       eat_threshold;
     int32_t       rest_threshold;
     uint32_t      citizen_count;
+    /* Rezepte aus content/: vom Host angemeldet, nicht Teil des Saves. */
+    uint32_t      recipe_count;
+    simcore_recipe_t recipes[SIMCORE_MAX_RECIPES];
     /* Anzeigezustand: ausgewählte Person, 0 heißt keine. Bewusst nicht im Save
        und nicht im Hash, damit ein Klick den Simulationsstand nicht verändert. */
     uint32_t      selected_citizen;
@@ -164,6 +172,10 @@ simcore_result_t set_site_yield(simcore_world_t *world, uint32_t site_id, int64_
 void world_step_day(simcore_world_t *world);
 simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hunger, int32_t rest);
 simcore_result_t assign_workplace(simcore_world_t *world, uint32_t citizen_id, uint32_t site_id);
+simcore_citizen_t *find_citizen(simcore_world_t *world, uint32_t id);
+simcore_site_t *food_store(simcore_world_t *world);
+/* Rezeptzyklus: Werkzeug und Material aus dem Lager, Ergebnis ins Lager. */
+void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen);
 /* Bedürfnisse je Tick: Anstieg, Handlungswahl, Mahlzeit aus dem Lager, Ruhe. */
 void world_step_citizens(simcore_world_t *world);
 

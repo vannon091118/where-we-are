@@ -29,6 +29,7 @@ void run_build_tests(void);
 void run_population_tests(void);
 void run_work_tests(void);
 void run_select_tests(void);
+void run_recipe_tests(void);
 
 
 #define CHECK(name, expression) do { \
@@ -42,7 +43,8 @@ void run_select_tests(void);
     } \
 } while (0)
 
-static simcore_world_t *new_world(uint64_t seed) {
+/* inline: nicht jede Testdatei baut eine Welt mit Tagesration. */
+static inline simcore_world_t *new_world(uint64_t seed) {
     simcore_world_t *world = NULL;
     simcore_config_t config = {
         seed, 10, 144, 42000, SIMCORE_RES_BERRY, 875, 1000, 400, 700, 300

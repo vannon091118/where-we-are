@@ -9,9 +9,13 @@ const ae = (milli) => (milli / 1000).toLocaleString("de-DE", {
 
 const REFUSAL = {
   [-1]: "Diese Zuweisung passt nicht.",
+  [-6]: "Es fehlt Material im Lager.",
   [-8]: "Diesen Ort gibt es nicht.",
   [-17]: "Diese Person gibt es nicht.",
   [-18]: "Dort wird nichts gewonnen; das ist kein Arbeitsplatz.",
+  [-19]: "Dieses Rezept kennt das Spiel nicht.",
+  [-20]: "Für dieses Rezept fehlt die passende Stätte.",
+  [-21]: "Ohne Werkzeug im Lager geht das nicht.",
 };
 
 function freeCitizen() {
@@ -20,6 +24,10 @@ function freeCitizen() {
 
 function workersAt(siteId) {
   return ((game.state && game.state.citizens) || []).filter((citizen) => citizen.workplace === siteId).length;
+}
+
+function recipeWorkers(recipeId) {
+  return ((game.state && game.state.citizens) || []).filter((citizen) => citizen.recipe === recipeId).length;
 }
 
 export function renderWork() {
@@ -46,6 +54,28 @@ export function renderWork() {
       ...loads,
     ].join(" · ");
   }
+  /* Rezepte: Stätte plus Werkzeug ergibt das Ergebnis statt der Rohstoffladung. */
+  const recipeBar = el("recipeBar");
+  if (recipeBar) {
+    for (const button of recipeBar.querySelectorAll("button[data-recipe]")) {
+      const recipe = (game.meta.recipes || []).find((item) => item.id === Number(button.dataset.recipe));
+      if (!recipe) continue;
+      const count = recipeWorkers(recipe.id);
+      button.textContent = count ? `${recipe.display} · ${count}` : recipe.display;
+      button.disabled = !free;
+      button.title = `${recipe.siteDisplay} · ${recipe.toolDisplay} → ${recipe.outputDisplay}`;
+    }
+    const note = recipeBar.querySelector(".note");
+    if (note) {
+      const made = (game.meta.recipes || [])
+        .filter((recipe) => recipeWorkers(recipe.id) > 0)
+        .map((recipe) => `${recipe.outputDisplay}: ${ae((game.state.store || {})[recipe.outputKey] || 0)} im Lager`);
+      note.textContent = [
+        "Arbeit mit Werkzeug:",
+        ...(made.length ? made : ["noch kein Rezept zugewiesen"]),
+      ].join(" ");
+    }
+  }
 }
 
 async function assign(siteId, { refresh, say }) {
@@ -70,6 +100,28 @@ async function assign(siteId, { refresh, say }) {
   return true;
 }
 
+async function craftRecipe(recipe, { refresh, say }) {
+  if (!game.state || game.state.status !== "playing") return false;
+  const person = freeCitizen();
+  if (!person) {
+    say("Alle Personen haben eine Arbeit.", "warn");
+    return false;
+  }
+  while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+  game.commands.push(`craft ${person.id} ${recipe.id}`);
+  const ok = await refresh();
+  const answer = ((game.state && game.state.events) || []).slice(-1)[0];
+  if (!ok || !answer || answer.status !== 0) {
+    game.commands.pop();
+    await refresh();
+    const reason = REFUSAL[answer && answer.status] || "Das Rezept wurde abgelehnt.";
+    say(answer && answer.status === -21 ? `Ohne ${recipe.toolDisplay} im Lager geht das nicht.` : reason, "bad");
+    return false;
+  }
+  say(`Person ${person.id} arbeitet nach Rezept: ${recipe.display}.`, "good");
+  return true;
+}
+
 export function mountWork({ refresh, say }) {
   const bar = el("arbeitBar");
   if (!bar) return;
@@ -87,10 +139,28 @@ export function mountWork({ refresh, say }) {
     button.addEventListener("click", () => assign(site.id, { refresh, say }));
     bar.appendChild(button);
   }
+
+  const recipeBar = el("recipeBar");
+  if (recipeBar) {
+    recipeBar.textContent = "";
+    const note = document.createElement("span");
+    note.className = "note";
+    recipeBar.appendChild(note);
+    for (const recipe of (game.meta && game.meta.recipes) || []) {
+      const button = document.createElement("button");
+      button.dataset.recipe = recipe.id;
+      button.textContent = recipe.display;
+      button.setAttribute("aria-label", `${recipe.display}: Person nach Rezept arbeiten lassen`);
+      button.addEventListener("click", () => craftRecipe(recipe, { refresh, say }));
+      recipeBar.appendChild(button);
+    }
+  }
   renderWork();
 }
 
 export function setWorkVisible(mode) {
   const bar = el("arbeitBar");
   if (bar) bar.hidden = mode === "map";
+  const recipes = el("recipeBar");
+  if (recipes) recipes.hidden = mode === "map";
 }

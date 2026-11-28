@@ -1,5 +1,17 @@
 # Änderungsprotokoll
 
+## Arbeit mit Werkzeug und Rezept, 28.11.2026 (Zyklus 17)
+
+- Neuer Command `craft <Person> <Rezept>` (`SIMCORE_CMD_ASSIGN_RECIPE`). Eine Person arbeitet an ihrer Sammelstätte nach Rezept: Werkzeug und Material kommen aus dem Lager, das Ergebnis geht ins Lager — statt der Rohstoffladung, nicht zusätzlich. Ohne Werkzeug, mit unbekanntem Rezept oder ohne passende Stätte wird die Zuweisung abgewiesen (`-21`, `-19`, `-20`), Materialmangel meldet `-6`; der Weltzustand bleibt dabei unverändert.
+- Rezepte sind Inhalt, nicht Weltzustand: der Host meldet sie aus `content/recipes.json` an (`simcore_define_recipe`, höchstens acht). Der Kern kennt nur Ort, Werkzeug, Material und Ergebnis. Zugewiesen sind `chop_log` (Wald, Steinaxt → Rohholz), `mine_ore` (Erz, Spitzhacke → Eisenerz) und `mine_coal` (Kohle, Spitzhacke → Kohle).
+- Fehlt das Werkzeug später, bucht der Zyklus nichts; es gibt keinen Rückfall auf den Rohstoff. Das Rezept steht im Personenrekord, im Hash und im Save — Save-Version 8 (44 Byte je Person). Version 7 und 6 laden weiter mit Rezept 0; der Loader akzeptiert die Version 7 jetzt tatsächlich, das war ein Fehler aus dem letzten Zyklus.
+- Die Siedlung startet mit einer Steinaxt im Lager (`content/site-instances.json`), damit die Arbeit mit Werkzeug ohne Vorbedingung spielbar ist, die der Kern noch nicht herstellen kann.
+- Neuer Test `cpp-core/tests/test_recipe.c` mit 16 Prüfungen: Anmelden, Werkzeug- und Materialprüfung, unbekanntes Rezept, fehlende Stätte, Ergebnis statt Rohstoffladung, Rohstoffladung ohne Rezept, Werkzeug nach der Zuweisung entfernt, Hash als Simulationszustand, zwei gleiche Läufe, Save/Load, Version 7, Rezeptgrenze. Gesamtstand 150/0.
+- Seite: zweite Leiste „Arbeit mit Werkzeug" mit einer Taste je Rezept („Baum fällen", „Erz hauen", „Kohle hauen"), Zähler der zugewiesenen Personen und der Stand im Lager; die Auswahlzeile nennt das Rezept. Randprüfungen im Spiel auf 37 erweitert.
+- Doku: Simulationskern (Rezeptregel), Persistenz (Version 8), Determinismus, Command-Katalog (`AssignRecipe`), Roadmap-Stand Phase 3.
+- Aufteilung für die Hotzone: die Rezeptregel des Kerns steht in `simcore/src/world_recipes.c`, die Rezeptinhalte des Servers in `preview/recipes.py`; `world_citizens.c` und `preview/server.py` bleiben unter der Warngrenze.
+
+
 ## Eine Person auswählen, ohne die Welt zu verschieben, 28.11.2026 (Zyklus 16)
 
 - Neuer Command `select <Person>` (`SIMCORE_CMD_SELECT`): eine Person für die Anzeige aufklappen, `0` hebt auf, eine unbekannte Person ergibt `-17` und lässt die alte Auswahl stehen. Klick und Tippen laufen durch denselben Command-Pfad.

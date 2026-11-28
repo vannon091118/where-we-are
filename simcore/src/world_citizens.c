@@ -5,7 +5,7 @@
 /* Bürger: Bedürfnisse steigen mit der Zeit, die Handlung folgt aus dem Zustand.
    Alles ganzzahlig und in fester Reihenfolge, damit der Hash stabil bleibt. */
 
-static simcore_citizen_t *find_citizen(simcore_world_t *world, uint32_t id) {
+simcore_citizen_t *find_citizen(simcore_world_t *world, uint32_t id) {
     for (uint32_t i = 0; i < world->citizen_count; ++i) {
         if (world->citizens[i].id == id) {
             return &world->citizens[i];
@@ -52,7 +52,7 @@ simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hun
 }
 
 /* Vorratssite, die die Mahlzeit zahlt: die erste Vorratssite in Id-Reihenfolge. */
-static simcore_site_t *food_store(simcore_world_t *world) {
+simcore_site_t *food_store(simcore_world_t *world) {
     for (uint32_t i = 0; i < world->site_count; ++i) {
         if (world->sites[i].type_id == (uint32_t)SIMCORE_SITE_STORE_TENT) {
             return &world->sites[i];
@@ -226,7 +226,11 @@ static void step_citizen(simcore_world_t *world, simcore_citizen_t *citizen) {
         if (citizen->work_progress >= CITIZEN_WORK_CYCLE) {
             citizen->work_progress = 0;
             citizen->work_cycles += 1;
-            deliver_work(world, citizen);
+            if (citizen->recipe != 0) {
+                world_run_recipe(world, citizen);
+            } else {
+                deliver_work(world, citizen);
+            }
         }
         if (citizen->ticks_left > 0) {
             citizen->ticks_left -= 1;
@@ -327,5 +331,6 @@ simcore_result_t simcore_get_citizen(
     out_view->work_progress = citizen->work_progress;
     out_view->work_cycles = citizen->work_cycles;
     out_view->workplace = citizen->workplace;
+    out_view->work_recipe = citizen->recipe;
     return SIMCORE_OK;
 }
