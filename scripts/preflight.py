@@ -22,7 +22,7 @@ def marker_pattern(markers: list[str]) -> re.Pattern[str]:
     alternatives = "|".join(re.escape(item) for item in markers if item)
     if not alternatives:
         return re.compile(r"(?!x)x")
-    return re.compile(rf"(?i)(?<![0-9A-Za-z_])(?:{alternatives})(?![0-9A-Za-z_])")
+    return re.compile(rf"(?i)(?<!\\w)(?:{alternatives})(?!\\w)")
 
 
 def self_test() -> None:
@@ -32,6 +32,8 @@ def self_test() -> None:
     assert pattern.search("TODO: x") is not None
     assert pattern.search("ein HACK im Code") is not None
     assert pattern.search("Hacke bauen") is None
+    assert pattern.search("ÄTODO") is None
+    assert pattern.search("TODOüber") is None
     assert nonblank_lines("a\n\n b \n") == 2
     previous = "\n".join(f"line {i}" for i in range(500))
     assert hotzone_growth_blocked("src/a.py", 501, 500, True, {"src/a.py": " M"}, previous)

@@ -51,6 +51,14 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
         for recipe_id in start["knownRecipeIds"]:
             if recipe_id not in recipe_ids:
                 blocking.append(f"Startrezept unbekannt: {recipe_id}")
+        for resource_id, amount in start.get("stockpile", {}).items():
+            if resource_id not in resources:
+                blocking.append(f"Startbestand unbekannte Ressource: {resource_id}")
+            if not isinstance(amount, int) or amount < 0:
+                blocking.append(f"Startbestand ungültige Menge: {resource_id}={amount}")
+        for discovery_id in start.get("knownDiscoveryIds", []):
+            if discovery_id not in discovery_ids:
+                blocking.append(f"Startentdeckung unbekannt: {discovery_id}")
         for item in discoveries["items"]:
             if item["recipe"] not in recipe_ids:
                 blocking.append(f"Entdeckungsrezept fehlt: {item['id']} -> {item['recipe']}")
