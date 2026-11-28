@@ -34,20 +34,29 @@
     "MECHANIC": {
       "minStrength": 45000,
       "minIntellect": 45000,
-      "minCraftSkill": 30,
-      "cohortBand": "CRAFT"
+      "minSkill": {
+        "smithing": 30,
+        "mechanics": 10
+      },
+      "cohortBand": "CRAFT",
+      "evaluation": "derived after each skill/trait step; not assigned from occupation band"
     },
     "ENGINEER": {
       "minStrength": 45000,
       "minIntellect": 55000,
-      "minMechanicSkill": 60,
+      "minSkill": {
+        "mechanics": 60
+      },
       "requiresDiscovery": "gears",
-      "cohortBand": "CRAFT"
+      "cohortBand": "CRAFT",
+      "evaluation": "derived after each skill/trait step"
     }
   },
   "skillGain": {
     "ticksPerPointUntil60": 48,
     "ticksPerPointAfter60": 96,
-    "cap": 100
+    "cap": 100,
+    "activityDriven": true,
+    "bandIsNotSkillSource": true
   }
 }

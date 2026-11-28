@@ -9,8 +9,7 @@
   "speeds": [
     0,
     1,
-    3,
-    10
+    3
   ],
   "sleepHours": 8,
   "sleepTicks": 48,
@@ -37,12 +36,12 @@
   },
   "tickBudgetMsMedian": {
     "people48": 0.5,
-    "people500": 2.0,
-    "people10000": 4.0,
-    "people100000": 8.0
+    "people500": 2,
+    "people10000": 4,
+    "people100000": 8
   },
   "cohortKey": [
-    "regionId",
+    "settlementId",
     "lifeStage",
     "occupationBand"
   ],
@@ -61,7 +60,7 @@
     "GUARD",
     "ADMIN"
   ],
-  "maxCohorts": 384,
+  "maxCohorts": 3072,
   "worldLayers": [
     "World",
     "Region",
@@ -163,5 +162,17 @@
       "singleWriter": true
     }
   ],
-  "phaseOrderSentence": "INTAKE, TIME, WORLD, NEEDS, SOCIETY, LABOR, LOGISTICS, PRODUCTION, ECONOMY, SECURITY, KNOWLEDGE, COMMIT"
+  "phaseOrderSentence": "INTAKE, TIME, WORLD, NEEDS, SOCIETY, LABOR, LOGISTICS, PRODUCTION, ECONOMY, SECURITY, KNOWLEDGE, COMMIT",
+  "cohortCountFormula": "16 regions * 8 settlements per region * 3 life stages * 8 occupation bands = 3072",
+  "androidPerformanceProfile": {
+    "status": "UNVERIFIED",
+    "reason": "No reference Android device approved; parity requires a measured device profile."
+  },
+  "hashPolicy": {
+    "perTick": "hash dirty canonical state sections only",
+    "snapshotEveryTicks": 1440,
+    "root": "SHA-256 over sorted section-id and section-hash pairs",
+    "serialization": "explicit fixed-width little-endian fields; never hash native struct memory"
+  },
+  "maxSpeedNote": "10x removed pending measured budgets; at 100 ticks/s and 8ms/tick it consumes 800ms CPU per second at the 100k target."
 }

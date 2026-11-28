@@ -132,6 +132,27 @@
       "kgMilli": 12000,
       "literMilli": 20000,
       "perishTicks": 0
+    },
+    {
+      "id": "cloth",
+      "display": "Tuch",
+      "kgMilli": 500,
+      "literMilli": 1000,
+      "perishTicks": 0
+    },
+    {
+      "id": "cart",
+      "display": "Transportkarren",
+      "kgMilli": 30000,
+      "literMilli": 60000,
+      "perishTicks": 0
+    },
+    {
+      "id": "watermill",
+      "display": "Wassermühle",
+      "kgMilli": 80000,
+      "literMilli": 120000,
+      "perishTicks": 0
     }
   ]
 }
