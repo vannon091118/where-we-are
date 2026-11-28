@@ -2,6 +2,7 @@
 /dist/
 /out/
 /build/
+/cpp-core/build/
 __pycache__/
 *.log
 /*.log

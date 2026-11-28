@@ -21,6 +21,8 @@ typedef enum {
     SIMCORE_ERR_NOT_INITIALIZED = -3,
     SIMCORE_ERR_ALREADY_INITIALIZED = -4,
     SIMCORE_ERR_SAVE_CORRUPT = -5,
+    SIMCORE_ERR_INSUFFICIENT_RESOURCE = -6,
+    SIMCORE_ERR_OVERFLOW = -7,
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;

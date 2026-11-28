@@ -33,3 +33,10 @@ Mauszeiger, Fenster, FPS, Thread-Zeitplan, Locale, Zeitzone der Maschine. Die Sp
 ## Gate 0
 
 Golden Vectors müssen auf x86-64, Android ARM64 und WASM32 identisch sein: RNG, Rejection Sampling, Division, Serialisierungsbytes, Section-Hashes, Root-Hash und Replay mit mindestens 100.000 Commands. Abweichung ist BLOCK.
+
+
+## Implementierter Host-Kernvertrag
+
+Der aktuelle Host-Kern serialisiert Saves und Zustands-Hashes mit festen Feldbreiten und Little-Endian-Bytes. Save-Dateien tragen Magic `SCOR` und Formatversion 1. Negative Ressourcenänderungen, Ressourcenunterlauf, Ressourcenüberlauf, Ticküberlauf und uninitialisierte Queries werden abgewiesen. Ein fehlgeschlagenes Laden validiert vollständig vor dem Zustandswechsel. Gebündelte Ticks und dieselbe Anzahl einzelner Ticks müssen denselben Zustand ergeben. Festkomma-Multiplikation nutzt einen portablen unsigned 128-Bit-Zwischenwert aus 32-Bit-Teilprodukten und bitweiser Division. Sie benötigt kein compiler-spezifisches `__int128` und sättigt bei Überlauf.
+
+Die Lua-Extension hält den Welt-Pointer in Lua-verwaltetem Userdata mit `__gc`; sie gibt keine Adresse einer lokalen Stack-Variablen mehr zurück. Android-/WASM-Extension-Builds bleiben bis zum echten Defold-SDK-Build unbestätigt.
