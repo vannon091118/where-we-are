@@ -43,6 +43,10 @@
   .weltLegend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
   .weltLegend span { display:inline-flex; gap:5px; align-items:center; }
   .weltLegend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .bau { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .bau[hidden] { display:none; }
+  .bau button { font-size:13px; }
+  .bau button[aria-pressed="true"] { border-color:var(--warn); color:var(--warn); }
   .over { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
     justify-content:center; gap:6px; text-align:center; background:rgba(12,11,9,.82); }
   .over[hidden] { display:none; }
@@ -67,6 +71,8 @@
     <div class="over" id="over" hidden></div>
   </div>
 
+  <div class="bau" id="bauBar" hidden aria-label="Räume bauen"></div>
+
   <div class="bar">
     <div class="message" id="message" role="status" aria-live="polite"></div>
     <div class="clock">
@@ -87,7 +93,7 @@
     </div>
     <button id="claim" hidden>Beanspruchen</button>
   </div>
-  <p class="checkline">Rad oder −/+ ändert die Sicht, G schaltet das Bauraster, M öffnet die Weltkarte.</p>
+  <p class="checkline">Raum wählen, auf das Raster klicken; Esc legt die Bauart ab. Rad oder −/+ ändert die Sicht, G schaltet das Bauraster, M öffnet die Weltkarte.</p>
   <p class="checkline" id="checkline"></p>
   <p class="sr" id="sr"></p>
 </main>

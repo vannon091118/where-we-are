@@ -7,8 +7,8 @@
       "x": 0,
       "y": 0,
       "stockpile": {
-        "branch": 20,
-        "stone": 40,
+        "branch": 60,
+        "stone": 80,
         "flint": 10,
         "berry": 42000,
         "fiber": 20

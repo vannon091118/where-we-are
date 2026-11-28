@@ -8,7 +8,8 @@ BUILD_DIR := build
 SRCS := $(wildcard $(SRC_DIR)/*.c)
 OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 TEST := $(BUILD_DIR)/test_simcore
-TEST_SRC := $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c
+TEST_SRC := $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
+	$(TEST_DIR)/test_build.c
 LIB := $(BUILD_DIR)/libsimcore.so
 CLI := $(BUILD_DIR)/simcore_cli
 CLI_SRC := acceptance/simcore_cli.c

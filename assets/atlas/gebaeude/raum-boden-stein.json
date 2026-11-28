@@ -1,0 +1,34 @@
+{
+  "id": "raum-boden-stein",
+  "display": "Steinboden",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "fffffff6ffffffff",
+        "ffqffff6ffffffff",
+        "fffffff6fqffffff",
+        "ffffffg6fffffqff",
+        "fffffff6fffgffff",
+        "6666666f66666666",
+        "f6ffffffff6fffff",
+        "f6ffffffff6fffff",
+        "f6ffqfffff6fqfff",
+        "f6ffffffff6fffff",
+        "ff66666666ff6666",
+        "fffgf6fffffff6ff",
+        "fffff6fffffff6gf",
+        "ffqff6ffqffff6ff",
+        "fffff6fffgfff6ff",
+        "fffff6fffffff6ff"
+      ]
+    }
+  ]
+}

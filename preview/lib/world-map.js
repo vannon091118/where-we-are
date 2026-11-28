@@ -1,15 +1,15 @@
 /* Weltkarte: Regionen, Grenzen, Kontrolle, Karawanen und Ereignisse.
    Liest nur, was der Kern liefert (`game.state.world`). Gezeichnet wird auf
    derselben Leinwand wie die Region, mit derselben Sicht und Kamera. */
-import { game, el, TILE, VIEW } from "./state.js";
+import { game, el, TILE, VIEW, CONTROL_COLOR } from "./state.js";
 import { bakeMapTerrain, MAP_REGION_W as REGION_W, MAP_REGION_H as REGION_H } from "./world-terrain.js";
+import { drawRooms } from "./rooms.js";
 
 export { REGION_W, REGION_H };
 const TERRAIN_NAME = ["Ebene", "Wald", "Hügel", "Gebirge", "Küste", "Moor"];
 const CLIMATE_NAME = ["warm", "gemäßigt", "kalt"];
 /* Drei Mächte aus der Vorgeschichte, die eigene Siedlung und freies Land.
    Die Farben sind die einzige Legende, die die Karte braucht. */
-const CONTROL_COLOR = { 1: "#e8a33c", 2: "#c2453f", 3: "#7fc4a2", 4: "#a58bd0" };
 const CONTROL_NAME = {
   0: "freies Land", 1: "eigene Siedlung", 2: "Krone", 3: "Hafen", 4: "Mark",
 };
@@ -98,22 +98,68 @@ export function centerOnHome() {
   frameMap();
 }
 
-/* Siedlungen eines Volkes: je mehr, desto dichter steht der Weiler. */
-function drawSites(ctx, region) {
-  if (!region.sites || region.faction === 0) return;
-  const color = CONTROL_COLOR[region.faction] || "#efe6d2";
-  const x0 = region.col * REGION_W + REGION_W - 94;
-  const y0 = region.row * REGION_H + 14;
-  for (let i = 0; i < region.sites; i++) {
-    const x = x0 + (i % 4) * 22;
-    const y = y0 + Math.floor(i / 4) * 20;
-    ctx.fillStyle = "rgba(12,16,12,0.55)";
-    ctx.fillRect(x + 1, y + 1, 14, 12);
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, 14, 12);
-    ctx.fillStyle = "rgba(16,20,16,0.55)";
-    ctx.fillRect(x + 6, y + 5, 4, 7);
+/* Siedlung einer Region: für die eigene Region der gebaute Grundriss, für die
+   Mächte ein aus ihrer Regionskennung abgeleiteter Weiler aus denselben Kacheln.
+   Darüber liegt der Schleier der Kontrollfarbe — die Textur bleibt sichtbar. */
+function compoundOf(region) {
+  const baseCol = region.col * 12 + 1;
+  const baseRow = region.row * 9 + 1;
+  const rooms = [
+    { id: 1, type: "house", col: baseCol, row: baseRow, w: 3, h: 3 },
+    { id: 2, type: "house", col: baseCol + 3, row: baseRow, w: 3, h: 3 },
+    { id: 3, type: "workshop", col: baseCol + 6, row: baseRow, w: 4, h: 3 },
+  ];
+  if (region.sites > 1) {
+    rooms.push({ id: 4, type: "storage", col: baseCol, row: baseRow + 3, w: 3, h: 3 });
+    rooms.push({ id: 5, type: "field", col: baseCol + 4, row: baseRow + 3, w: 4, h: 4 });
+    rooms.push({ id: 6, type: "road", col: baseCol + 3, row: baseRow + 1, w: 1, h: 1 });
+    rooms.push({ id: 7, type: "road", col: baseCol + 3, row: baseRow + 2, w: 1, h: 1 });
   }
+  return rooms;
+}
+
+function drawSites(ctx, region) {
+  if (region.faction === 0) return;
+  const own = region.faction === 1;
+  const rooms = own ? ((game.state && game.state.rooms) || []) : compoundOf(region);
+  if (!rooms.length) return;
+
+  let minCol = Infinity;
+  let minRow = Infinity;
+  let maxCol = -Infinity;
+  let maxRow = -Infinity;
+  for (const room of rooms) {
+    minCol = Math.min(minCol, room.col);
+    minRow = Math.min(minRow, room.row);
+    maxCol = Math.max(maxCol, room.col + room.w);
+    maxRow = Math.max(maxRow, room.row + room.h);
+  }
+  const width = (maxCol - minCol) * TILE;
+  const height = (maxRow - minRow) * TILE;
+  /* Auf der Karte ist die Siedlung ein Fleck, kein Grundriss in Originalgröße. */
+  const scale = Math.min(150 / width, 112 / height, 0.9);
+  const cx = region.col * REGION_W + REGION_W / 2;
+  const cy = region.row * REGION_H + REGION_H / 2;
+
+  ctx.save();
+  ctx.translate(cx - (width * scale) / 2, cy - (height * scale) / 2);
+  ctx.scale(scale, scale);
+  ctx.translate(-minCol * TILE, -minRow * TILE);
+  drawRooms(ctx, rooms);
+  ctx.restore();
+
+  const color = CONTROL_COLOR[region.faction] || "#b8ae92";
+  const boxW = width * scale + 10;
+  const boxH = height * scale + 10;
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = color;
+  ctx.fillRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3 / VIEW.zoom;
+  ctx.strokeRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+  ctx.restore();
 }
 
 /* Grenzen: dünne Linie zwischen allen Regionen, dicke Kontrollkante nur dort,

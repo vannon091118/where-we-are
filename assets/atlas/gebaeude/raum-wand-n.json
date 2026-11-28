@@ -1,0 +1,34 @@
+{
+  "id": "raum-wand-n",
+  "display": "Wand, Nordkante",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "1111111111111111",
+        "hhhhhhhhhhhhhhhh",
+        "qqqqqqqqqqqqqqqq",
+        "ghgfgghgfgggfghg",
+        "gggfggggfghgfggg",
+        "gggggggggggggggg",
+        "6666666666666666",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    }
+  ]
+}

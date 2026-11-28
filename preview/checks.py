@@ -17,6 +17,8 @@ def edge_cases(
     bush_id: int,
     store_id: int,
     food_resource: int,
+    branch_resource: int,
+    stone_resource: int,
 ) -> list[dict]:
     """Prüfungen am Rand: jede Zahl kommt aus dem Kern, keine wird hier gerechnet."""
     base = replay(seed, [])
@@ -35,6 +37,17 @@ def edge_cases(
     gated_answers, gated_problem = run_script(
         seed_script(seed) + ["tick 1", f"yield {bush_id} {food_resource} 1000 1000", "hash"]
     )
+
+    first_room = replay(seed, ["build 1 0 20 20"])
+    twice = replay(seed, ["build 1 0 20 20", "build 2 0 21 21"])
+    edge = replay(seed, ["build 1 1 94 58"])
+    budget = int(base["store"].get("branch") or 0)
+    # Vorrat aufbrauchen, dann bauen: das Material entscheidet, nicht das Gelände.
+    spent = replay(seed, [f"consume {store_id} {branch_resource} {budget}", "build 1 0 20 20"])
+    build_save, build_problem = run_script(
+        seed_script(seed) + ["build 1 0 20 20", "build 2 2 24 20", "savecheck"]
+    )
+    build_save = next((item for item in build_save if "equal" in item), {})
 
     return [
         {
@@ -110,6 +123,38 @@ def edge_cases(
             "label": "Ferner Anspruch wird abgelehnt",
             "ok": (replay(seed, ["claim 1"])["events"] or [{}])[0].get("status") in (-11, -12, -13),
             "detail": f"Status {(replay(seed, ['claim 1'])['events'] or [{}])[0].get('status')}",
+        },
+        {
+            "label": "Ein Raum wird gebaut und aus dem Lager bezahlt",
+            "ok": bool(first_room.get("rooms"))
+            and len(first_room["rooms"]) == 1
+            and first_room["rooms"][0]["type"] == "house"
+            and (first_room["events"] or [{}])[0].get("status") == 0
+            and (first_room["store"].get("branch") or 0) == (base["store"].get("branch") or 0) - 4,
+            "detail": f"Zweig {first_room['store'].get('branch')} nach einem Wohnraum",
+        },
+        {
+            "label": "Ein belegtes Feld nimmt keinen zweiten Raum",
+            "ok": (twice["events"] or [{}, {}])[1].get("status") == -15
+            and len(twice.get("rooms", [])) == 1,
+            "detail": "zwei Räume auf demselben Feld: Status -15, ein Raum bleibt",
+        },
+        {
+            "label": "Der Bau endet am Regionsrand",
+            "ok": (edge["events"] or [{}])[0].get("status") == -15
+            and not edge.get("rooms"),
+            "detail": f"Acker bei Spalte 94: Status {(edge['events'] or [{}])[0].get('status')}",
+        },
+        {
+            "label": "Ohne Material wächst kein Raum",
+            "ok": (spent["events"] or [{}, {}])[-1].get("status") == -6
+            and not spent.get("rooms"),
+            "detail": f"ohne Zweige im Lager: Status {(spent['events'] or [{}])[-1].get('status')}, kein Raum",
+        },
+        {
+            "label": "Gebaute Räume überleben Save und Load",
+            "ok": bool(build_save.get("equal")) and bool(save.get("size")),
+            "detail": f"{build_save.get('size', 0)} Bytes mit Bauwerk",
         },
         {
             "label": "Der Server rechnet nichts selbst",

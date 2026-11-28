@@ -69,6 +69,17 @@ static void emit_state(simcore_world_t *world) {
     for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
         printf("%s%" PRId64, resource ? "," : "", totals[resource]);
     }
+    printf("],\"rooms\":[");
+    uint32_t rooms = 0;
+    simcore_get_room_count(world, &rooms);
+    for (uint32_t i = 0; i < rooms; ++i) {
+        simcore_room_view_t view = { 0 };
+        if (simcore_get_room(world, i, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"id\":%u,\"type\":%d,\"col\":%d,\"row\":%d,\"w\":%d,\"h\":%d}",
+               i ? "," : "", view.id, view.type, view.col, view.row, view.width, view.height);
+    }
     printf("],\"citizens\":[");
     uint32_t citizens = 0;
     simcore_get_citizen_count(world, &citizens);
@@ -280,6 +291,13 @@ int main(void) {
             sscanf(line, "%23s %lld", name, &region);
             simcore_command_t_payload command = {
                 SIMCORE_CMD_CLAIM_REGION, region, 0, 0, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
+        } else if (strcmp(name, "build") == 0) {
+            long long room = 0, type = 0, col = 0, row = 0;
+            sscanf(line, "%23s %lld %lld %lld %lld", name, &room, &type, &col, &row);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_BUILD_ROOM, room, type, col, row
             };
             emit_status(simcore_dispatch(world, &command));
         } else if (strcmp(name, "hash") == 0) {

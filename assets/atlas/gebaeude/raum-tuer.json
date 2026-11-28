@@ -1,0 +1,34 @@
+{
+  "id": "raum-tuer",
+  "display": "Tür in der Wand",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "qqqqffffffffqqqq",
+        "ggggfpbii3pfgfgg",
+        "gghgfpbii3pfgfgg",
+        "ggggfpbim3pfgfgh",
+        "ggggfpbii3pfgfgg",
+        "6666fpbii3pf6666",
+        "1111fpccccpf1111"
+      ]
+    }
+  ]
+}

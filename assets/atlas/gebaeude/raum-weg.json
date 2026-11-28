@@ -1,0 +1,34 @@
+{
+  "id": "raum-weg",
+  "display": "Weg",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "abbbabbbbabbbabb",
+        "bbabbbbbbbbabbbb",
+        "bbbcbbabbbbbbbbb",
+        "babbbbbbbbcbbbab",
+        "bbbbbbgbabbbbbbc",
+        "bbbbbabbbbbbabbb",
+        "abbbbcbbbbbbbbbb",
+        "bbbabbbbbbabbcbb",
+        "bbgbbbabbbbbbbba",
+        "bbabbbbcbbbbbbbb",
+        "bbbbbbbbbabbbabb",
+        "bcbbabbbbbbbbbbb",
+        "bbbbbbbabbbagbbb",
+        "babbbbbbbgbbbbbb",
+        "bbbbbabbbbbcbbab",
+        "bbbbbbbbbbbbbbbb"
+      ]
+    }
+  ]
+}

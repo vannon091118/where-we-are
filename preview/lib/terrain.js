@@ -4,6 +4,7 @@ import { game, TILE, SITE_DRAWING, SPAN, SOLID, LAYOUT } from "./state.js";
 import { paint, frameOf } from "./scene.js";
 import { generateLook, CELL } from "./world-look.js";
 import { hash } from "./pixel-kit.js";
+import { drawRooms } from "./rooms.js";
 
 export const WORLD_COLS = 96;
 export const WORLD_ROWS = 60;
@@ -115,6 +116,9 @@ export function bakeWorld() {
   scatterGround(ctx, world);
   const props = world.look.props.slice().sort((a, b) => a.row - b.row || a.col - b.col);
   for (const prop of props) paint(ctx, prop.id, prop.col * TILE, prop.row * TILE, 0);
+
+  /* Räume liegen über Gelände und Störsteinen: ein Haus deckt, was darunter war. */
+  drawRooms(ctx, (game.state && game.state.rooms) || []);
 
   for (const entry of world.sites.slice().sort((a, b) => a.row - b.row || a.col - b.col)) {
     const id = entry.site.type === "bush"

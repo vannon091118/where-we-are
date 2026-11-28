@@ -1,0 +1,109 @@
+# Bauen und Räume
+
+Räume sind Rechtecke auf dem Bauraster der Region. Der Kern belegt Felder, prüft
+Grenzen und bezahlt aus dem Lager; die Seite wählt die Bauart, rastet auf das
+Raster ein und zeichnet die Kacheln. Es gibt keine zweite Wahrheit: was steht,
+steht im Kern und im Befehlsstrom.
+
+## Raster und Maße
+
+Die Region ist `96 × 60` Felder groß (`SIMCORE_REGION_FIELD_COLS/ROWS`). Ein Raum
+hat eine feste Spanne in Feldern, keine freie Größe.
+
+| Raum | Kennung | Felder | Zweig | Bruchstein |
+|---|---|---|---|---|
+| Wohnraum | `house` (0) | 3 × 3 | 4 | 3 |
+| Acker | `field` (1) | 4 × 4 | 2 | – |
+| Werkstatt | `workshop` (2) | 4 × 3 | 5 | 4 |
+| Lager | `storage` (3) | 3 × 3 | 3 | 2 |
+| Weg | `road` (4) | 1 × 1 | 1 | – |
+
+Die Zahlen stehen in `content/rooms.json` und im Kern (`simcore/src/world_rooms.c`).
+Der Kern setzt sie durch; die Anzeige liest dieselben Werte über `/api/meta`.
+Startbestand im Lager: 60 Zweige und 80 Bruchstein (`content/site-instances.json`),
+genug für einen ersten Komplex aus Haus, Werkstatt, Lager, Acker und Wegen.
+
+## Befehl
+
+```
+build <roomId> <type> <col> <row>
+```
+
+- `roomId` ist eindeutig und aufsteigend; die Seite nimmt die höchste vergebene
+  Kennung plus eins.
+- `col`/`row` ist die linke obere Ecke des Rechtecks.
+- Bezahlt wird aus der ersten Vorratssite (`store_tent`). Fehlt sie, scheitert
+  der Bau mit `-8`.
+
+## Antworten des Kerns
+
+| Status | Bedeutung |
+|---|---|
+| `0` | Raum steht, Kosten sind gebucht, Felder sind belegt |
+| `-1` | Raumart, Kennung oder Koordinate ungültig |
+| `-6` | Im Lager fehlt Material |
+| `-8` | Kein Lager vorhanden |
+| `-14` | Diese Raumkennung ist schon vergeben |
+| `-15` | Feld belegt oder außerhalb der Region |
+| `-16` | 48 Räume sind das Maß (`SIMCORE_MAX_ROOMS`) |
+
+Ein abgelehnter Bau ändert nichts: die Prüfungen laufen vor der ersten Buchung,
+und die Seite nimmt den Befehl aus dem Speicherstrom zurück.
+
+## Belegung
+
+Die Belegung ist ein Feldgitter im Kern (`occupied[row][col]`). Sie wird **aus den
+Räumen abgeleitet** und nicht gespeichert: nach dem Laden entsteht sie neu aus den
+geladenen Rechtecken. Zwei Räume können sich deshalb nie überlappen, auch nicht
+nach einem Save/Load.
+
+Die Seite prüft vor dem Klick zusätzlich das Gelände (Wasser, Fels, Wald) — das
+kennt nur die Darstellung, nicht der Kern. Diese Vorprüfung erspart einen
+abgelehnten Befehl, sie ersetzt ihn nicht.
+
+## Persistenz
+
+Save-Version 6 enthält die Räume als Block: `room_count` im Grundblock, danach je
+Raum 24 Byte (`id`, `type`, `col`, `row`, `w`, `h`). Der Speicherstrom des Spiels
+ist die Befehlsliste im Browser (`zehn-tage-commands`); ein Neuladen spielt sie
+gegen denselben Seed und ergibt denselben Grundriss. Beides ist geprüft: im Kern
+durch `simcore_save`/`simcore_load`, in der Seite durch einen Neulade-Beleg.
+
+## Ablauf beim Bauen
+
+1. Bauart in der Leiste wählen (`Wohnraum`, `Acker`, `Werkstatt`, `Lager`, `Weg`).
+2. Zeiger über das Raster: das Feld rastet ein, das Gerüst erscheint als Vorschau,
+   die Kante ist orange (möglich) oder rot (abgelehnt), das Feld unter dem Zeiger
+   trägt die Auswahlmarke.
+3. Klick setzt den Raum. Die Seite schickt `build`, der Kern antwortet.
+4. Die Meldung nennt Raum und verbautes Material oder den Grund der Ablehnung.
+5. `Esc` legt die Bauart ab.
+
+Der Zustand „Bauplatz" ist die Vorschau: der Kern baut sofort, das Gerüst zeigt
+den Zwischenzustand vor dem Klick. Ein belegtes Feld trägt auf Wunsch die
+Belegungsmarke, damit sichtbar ist, warum dort nichts entsteht.
+
+## Darstellung
+
+Ein Raum wird aus 16 × 16-Kacheln zusammengesetzt (`preview/lib/rooms.js`):
+
+- Boden über die ganze Fläche: Dielen im Wohnraum und Lager, Steinplatten in der
+  Werkstatt, Furchen im Acker.
+- Wände als Bänder auf den **Außenkanten des ganzen Komplexes**, damit zwei Räume
+  ohne Fuge aneinanderschließen. Die Südwand trägt die Tür, Ecken einen Pfeiler.
+- Acker: Zaun auf dem Rand, Furchen innen.
+- Weg: fester Erdebelag; der Saum wird nur dort gezeichnet, wo der Weg auf
+  Gelände trifft, damit eine Wegfläche durchläuft.
+- Einrichtung: Bett, Amboss, Kisten — ein Feld je Teil, innen.
+- Hoheitsrand in der Kontrollfarbe der Macht, der die Region gehört, um die
+  gebaute Siedlung. Nur ein Rand, die Kacheln bleiben sichtbar.
+
+Kacheln und Regeln: [Bildsprache](../01-vision/visual-style-contract.md), Katalog:
+[Asset-Pipeline](../07-engine/asset-pipeline.md).
+
+## Prüfungen
+
+- `cpp-core/tests/test_build.c`: Kosten, Belegung, Grenzen, doppelte Kennung,
+  unbekannte Art, fehlendes Material, fehlendes Lager, Save/Load.
+- `preview/checks.py`: gebauter Raum wird bezahlt, belegtes Feld nimmt keinen
+  zweiten Raum, Regionsrand, fehlendes Material, Räume überleben Save/Load.

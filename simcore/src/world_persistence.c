@@ -13,7 +13,7 @@ simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_siz
         return ready;
     }
 
-    *out_size = serialized_size(world->site_count, world->citizen_count);
+    *out_size = serialized_size(world->site_count, world->citizen_count, world->room_count);
     return SIMCORE_OK;
 }
 
@@ -27,7 +27,8 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
         return ready;
     }
 
-    size_t required_size = serialized_size(world->site_count, world->citizen_count);
+    size_t required_size = serialized_size(world->site_count, world->citizen_count,
+                                           world->room_count);
     if (buffer_size < required_size) {
         return SIMCORE_ERR_INVALID_ARG;
     }
@@ -56,13 +57,6 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     uint32_t site_count = read_u32_le(buffer + 32);
     uint32_t citizen_count = read_u32_le(buffer + 36);
 
-    size_t expected_size = serialized_size(site_count, citizen_count);
-    if (site_count > SIMCORE_MAX_SITES || citizen_count > SIMCORE_MAX_CITIZENS
-        || buffer_size != expected_size
-        || tick < 0) {
-        return SIMCORE_ERR_SAVE_CORRUPT;
-    }
-
     int32_t ticks_per_day = read_i32_le(buffer + 40);
     int64_t food_per_day_milli = read_i64_le(buffer + 44);
     int32_t food_resource = read_i32_le(buffer + 52);
@@ -75,6 +69,16 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     int64_t citizens_fed_milli = read_i64_le(buffer + 84);
     uint32_t home_region = read_u32_le(buffer + 92);
     uint32_t claim_count = read_u32_le(buffer + 96);
+    uint32_t room_count = read_u32_le(buffer + 100);
+
+    size_t expected_size = serialized_size(site_count, citizen_count, room_count);
+    if (site_count > SIMCORE_MAX_SITES || citizen_count > SIMCORE_MAX_CITIZENS
+        || room_count > SIMCORE_MAX_ROOMS
+        || buffer_size != expected_size
+        || tick < 0) {
+        return SIMCORE_ERR_SAVE_CORRUPT;
+    }
+
     if (citizens_fed_milli < 0 || home_region >= SIMCORE_MAX_REGIONS
         || claim_count > SIMCORE_MAX_REGIONS) {
         return SIMCORE_ERR_SAVE_CORRUPT;
@@ -172,6 +176,32 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         }
     }
 
+    simcore_room_t rooms[SIMCORE_MAX_ROOMS];
+    memset(rooms, 0, sizeof(rooms));
+    for (uint32_t i = 0; i < room_count; ++i) {
+        rooms[i].id = read_u32_le(buffer + pos);
+        pos += 4;
+        rooms[i].type = (int32_t)read_u32_le(buffer + pos);
+        pos += 4;
+        rooms[i].col = read_i32_le(buffer + pos);
+        pos += 4;
+        rooms[i].row = read_i32_le(buffer + pos);
+        pos += 4;
+        rooms[i].w = read_i32_le(buffer + pos);
+        pos += 4;
+        rooms[i].h = read_i32_le(buffer + pos);
+        pos += 4;
+        if (rooms[i].id == 0
+            || rooms[i].type < 0 || rooms[i].type >= SIMCORE_ROOM_TYPE_COUNT
+            || rooms[i].col < 0 || rooms[i].row < 0
+            || rooms[i].w <= 0 || rooms[i].h <= 0
+            || rooms[i].col + rooms[i].w > SIMCORE_REGION_FIELD_COLS
+            || rooms[i].row + rooms[i].h > SIMCORE_REGION_FIELD_ROWS
+            || (i > 0 && rooms[i - 1].id >= rooms[i].id)) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+    }
+
     uint32_t factions[SIMCORE_MAX_REGIONS];
     for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
         factions[i] = read_u32_le(buffer + pos);
@@ -200,6 +230,11 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     world->rest_threshold = rest_threshold;
     world->citizens_fed_milli = citizens_fed_milli;
     memcpy(world->sites, sites, (size_t)site_count * sizeof(simcore_site_t));
+    world->room_count = room_count;
+    memset(world->rooms, 0, sizeof(world->rooms));
+    memcpy(world->rooms, rooms, (size_t)room_count * sizeof(simcore_room_t));
+    /* Die Belegung ist abgeleitet: sie entsteht aus den geladenen Räumen. */
+    world_rebuild_occupancy(world);
     memcpy(world->citizens, citizens, (size_t)citizen_count * sizeof(simcore_citizen_t));
     /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist nur, welche
        Regionen die Siedlung beansprucht hat. */

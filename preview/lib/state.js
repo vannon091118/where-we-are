@@ -18,6 +18,10 @@ export const LAYOUT = {
   stone_scatter: [-2, 0], ore_node: [6, 6], coal_node: [9, 2], clear_ground: [3, 5],
 };
 
+/* Kontrollfarben der Mächte. Dieselbe Tabelle für Karte und Region, damit ein
+   Besitzwechsel überall dieselbe Farbe hat. */
+export const CONTROL_COLOR = { 1: "#e8a33c", 2: "#c2453f", 3: "#7fc4a2", 4: "#a58bd0" };
+
 export const el = (id) => document.getElementById(id);
 
 export const game = {
@@ -25,5 +29,7 @@ export const game = {
   images: new Map(), world: null, bake: null, camera: { x: 0, y: 0 },
   actors: new Map(), holdUntil: 0, lastDay: 0, spriteAt: {}, grid: false,
   mode: "region", selectedRegion: null, mapDrag: null,
+  /* Bauen: gewählte Raumart, Rasterfeld unter dem Zeiger, Gerüst bis zum Klick. */
+  build: { type: null, span: null, hover: null },
 };
 window.game = game;

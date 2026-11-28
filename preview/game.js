@@ -9,6 +9,8 @@ import { syncActors, stepActors } from "./lib/actors.js";
 import { setZoom, zoomBy, clampCamera, announce as announceView } from "./lib/view.js";
 import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
   describeRegion, mapBounds, regions, historyLine } from "./lib/world-map.js";
+import { roomSignature } from "./lib/rooms.js";
+import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
 
 window.game = game;
 
@@ -25,7 +27,7 @@ function loadCommands() {
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
     return list.filter((item) => typeof item === "string"
-      && /^(tick|transfer|consume|add|create|yield|claim)\s+[-0-9\s]+$/.test(item));
+      && /^(tick|transfer|consume|add|create|yield|claim|build)\s+[-0-9\s]+$/.test(item));
   } catch (error) {
     return [];
   }
@@ -71,7 +73,7 @@ function applyState(state, announce) {
   const firstWorld = !game.world;
   game.state = state;
   const bushHasBerries = (state.bush[game.meta.foodResource] || 0) > 0;
-  const worldKey = `${state.sites.length}:${bushHasBerries}`;
+  const worldKey = `${state.sites.length}:${bushHasBerries}:${roomSignature(state.rooms || [])}`;
   if (firstWorld) {
     game.world = buildWorld(state);
     game.worldKey = worldKey;
@@ -240,6 +242,14 @@ el("world").addEventListener("click", (event) => {
     }
     return;
   }
+  if (game.build.type) {
+    game.build.hover = {
+      col: Math.floor((viewX + game.camera.x) / TILE),
+      row: Math.floor((viewY + game.camera.y) / TILE),
+    };
+    placeBuild({ refresh, say });
+    return;
+  }
   const entry = siteAt(viewX + game.camera.x, viewY + game.camera.y);
   if (entry && entry.site.type === "bush") harvest();
 });
@@ -337,6 +347,7 @@ function setMode(mode) {
     say("Zurück in der Region.", "good");
   }
   updateWorldPanel();
+  setBuildVisible(mode);
   el("hint").hidden = game.mode === "map";
 }
 
@@ -423,6 +434,8 @@ async function boot() {
   for (const drawing of assets.drawings) game.images.set(drawing.id, decode(drawing, assets.palette));
   for (const drawing of atlas.drawings) game.images.set(drawing.id, decode(drawing, atlas.palette));
   for (const drawing of figureSet()) game.images.set(drawing.id, decode(drawing, assets.palette));
+  mountBuild({ refresh, say });
+  setBuildVisible(game.mode);
   await refresh();
   setZoom(1);
   centerCamera();
@@ -437,6 +450,12 @@ game.siteAt = siteAt;
 game.setZoom = setZoom;   /* Prüfhaken für die Sicht */
 game.setMode = setMode;   /* Prüfhaken für die Weltkarte */
 game.claim = claim;
+game.placeBuild = () => placeBuild({ refresh, say });   /* Prüfhaken für das Bauen */
+game.roomInfo = () => ({
+  type: game.build.type ? game.build.type.id : null,
+  hover: game.build.hover,
+  rooms: (game.state && game.state.rooms) || [],
+});
 game.mapInfo = () => ({ mode: game.mode, bounds: mapBounds(), regions: regions().length });
 
 let last = performance.now();

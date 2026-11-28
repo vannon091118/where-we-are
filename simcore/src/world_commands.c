@@ -167,6 +167,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         world->tick = 0;
         world->site_count = 0;
         memset(world->sites, 0, sizeof(world->sites));
+        world_clear_rooms(world);
         world_generate_regions(world);
         world->initialized = 1;
         return SIMCORE_OK;
@@ -276,6 +277,21 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             command->arg4
         );
     }
+
+    case SIMCORE_CMD_BUILD_ROOM:
+        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX
+            || command->arg2 < 0 || command->arg2 >= SIMCORE_ROOM_TYPE_COUNT
+            || command->arg3 < 0 || command->arg3 > SIMCORE_REGION_FIELD_COLS
+            || command->arg4 < 0 || command->arg4 > SIMCORE_REGION_FIELD_ROWS) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return simcore_build_room(
+            world,
+            (uint32_t)command->arg1,
+            (int32_t)command->arg2,
+            (int32_t)command->arg3,
+            (int32_t)command->arg4
+        );
 
     case SIMCORE_CMD_CLAIM_REGION:
         if (command->arg1 <= 0 || command->arg1 > SIMCORE_MAX_REGIONS) {

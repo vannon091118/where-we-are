@@ -1,0 +1,34 @@
+{
+  "id": "raum-wand-s",
+  "display": "Wand, Südkante",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "qqqqqqqqqqqqqqqq",
+        "ggggfggggfgggfgg",
+        "gghgfggggfgggfgg",
+        "ggggfgghgfgggfgh",
+        "ggggfggggfghgfgg",
+        "6666666666666666",
+        "1111111111111111"
+      ]
+    }
+  ]
+}

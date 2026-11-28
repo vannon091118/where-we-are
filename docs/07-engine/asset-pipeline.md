@@ -31,3 +31,9 @@ Der Preflight prüft jede Zeichnung: Maße, Zeilenbreite, Palettenzeichen, Frame
 `assets/atlas/welt/` enthält den Kartensatz: 26 gezeichnete 16 × 16-Kacheln für Gelände und Kanten der Weltkarte, dazu Symbole (Karawane, vier Ereignisse, Banner). Quelle ist `scripts/karte_tiles.py`; `scripts/build_world_atlas.py` schreibt die JSON-Dateien, trägt sie in `assets/atlas/catalog.json` ein und zeichnet auf Wunsch ein Kontaktblatt (`--sheet artifacts/karte-tiles.png`). Alte Kartenkacheln, die das Skript nicht mehr erzeugt, fallen aus dem Katalog und aus dem Verzeichnis, damit keine tote Zeichnung bleibt.
 
 Jede Kachel nennt nur Palettenindizes, hat einen Anker in der Mitte und genau eine Frame-Dauer. Kacheln sind so gezeichnet, dass Grundton und Struktur aneinanderpassen; die Kantenzeichnungen sind teilweise durchscheinend und werden zur Laufzeit gedreht, nicht gespiegelt.
+
+## Gebäudekacheln
+
+`assets/atlas/gebaeude/raum-*.json` ist der Bausatz der Siedlung: 17 gezeichnete 16 × 16-Kacheln für Wände als Kantenbänder, Dielen- und Steinboden, Tür, Einrichtung, Zaun, Weg mit Saum, Gerüst und zwei Marken. Quelle ist `scripts/gebaeude_tiles.py`; `scripts/build_bau_atlas.py` schreibt die Dateien, trägt sie in `assets/atlas/catalog.json` ein (Gruppe `gebaeude`) und zeichnet ein Kontaktblatt mit Schachbrett, damit durchscheinende Teile sichtbar sind (`--sheet artifacts/gebaeude-tiles.png`). Zeichnungen, die das Skript nicht mehr erzeugt, fallen aus Katalog und Verzeichnis; der Satz hat keine toten Einträge.
+
+Die Kacheln werden nicht als fertige Gebäude gebacken, sondern zur Laufzeit zusammengesetzt (`preview/lib/rooms.js`): Boden je Feld, Wände nur auf den Außenkanten des Komplexes, Tür in der Südwand, Einrichtung innen. So bleibt jede Wand automatisch fugenlos, egal wie Räume aneinanderstoßen.

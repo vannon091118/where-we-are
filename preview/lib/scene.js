@@ -4,6 +4,7 @@ import { game, el, TILE, VIEW } from "./state.js";
 import { CELL } from "./world-look.js";
 import { figureId } from "./figures.js";
 import { drawWorldMap } from "./world-map.js";
+import { drawBuildOverlay } from "./rooms.js";
 
 /* ---------- Atlas zu Bildern ---------- */
 export function decode(drawing, palette) {
@@ -169,6 +170,8 @@ export function draw() {
   }
   ctx.imageSmoothingEnabled = false;
   if (game.grid) drawBuildGrid(ctx, cam);
+  /* Gerüst, Rasterkante und Belegungsmarke der gewählten Bauart. */
+  drawBuildOverlay(ctx, cam);
 
   const now = performance.now();
   if (state) {

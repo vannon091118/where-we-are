@@ -4,12 +4,14 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-#define SAVE_VERSION UINT32_C(5)
-/* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, ein Besitzer je Region. */
-#define SAVE_BASE_SIZE (92u + 8u)
+#define SAVE_VERSION UINT32_C(6)
+/* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, Zahl der Räume,
+   ein Besitzer je Region. */
+#define SAVE_BASE_SIZE (92u + 12u)
 #define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
 #define CITIZEN_RECORD_SIZE 36u
+#define ROOM_RECORD_SIZE 24u
 
 /* Tagesregel der Bürger: Reisedauer, Ess- und Ruhezeit in Ticks. */
 #define CITIZEN_TRAVEL_TICKS 6
@@ -63,6 +65,16 @@ typedef struct {
 #define CLAIM_STONE_BASE 10u
 #define CLAIM_STONE_PER_GARRISON 2u
 
+/* Ein Raum der Siedlung: Rechteck auf dem Bauraster einer Region. */
+typedef struct {
+    uint32_t id;
+    int32_t type;
+    int32_t col;
+    int32_t row;
+    int32_t w;
+    int32_t h;
+} simcore_room_t;
+
 typedef struct {
     uint32_t id;
     int32_t hunger;
@@ -98,6 +110,10 @@ struct simcore_world {
     uint32_t      claim_count;
     simcore_site_t sites[SIMCORE_MAX_SITES];
     simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
+    uint32_t room_count;
+    /* Belegung je Feld: abgeleitet aus den Räumen, nie eigenständig gesetzt. */
+    uint8_t occupied[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
+    simcore_room_t rooms[SIMCORE_MAX_ROOMS];
     simcore_region_t regions[SIMCORE_MAX_REGIONS];
     simcore_history_t history[SIMCORE_HISTORY_SLOTS];
     uint32_t history_count;
@@ -118,7 +134,9 @@ simcore_result_t require_world(const simcore_world_t *world);
 simcore_site_t *find_site(simcore_world_t *world, uint32_t site_id);
 const simcore_site_t *find_site_const(const simcore_world_t *world, uint32_t site_id);
 int valid_resource(int64_t resource_id);
-size_t serialized_size(uint32_t site_count, uint32_t citizen_count);
+size_t serialized_size(uint32_t site_count, uint32_t citizen_count, uint32_t room_count);
+void world_clear_rooms(simcore_world_t *world);
+void world_rebuild_occupancy(simcore_world_t *world);
 size_t serialize_world(const simcore_world_t *world, uint8_t *out);
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]);
 

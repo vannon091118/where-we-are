@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
-COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim)\s+[-0-9\s]+$")
+COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim|build)\s+[-0-9\s]+$")
 
 
 def load_json(rel: str) -> dict:
@@ -31,6 +31,8 @@ def load_json(rel: str) -> dict:
 SITES = load_json("content/site-instances.json")["instances"]
 RESOURCES = load_json("content/resources.json")["items"]
 SITE_RULES = load_json("content/sites.json")["siteRules"]
+ROOM_RULES = load_json("content/rooms.json")["roomRules"]
+ROOM_NAMES = {rule["numericId"]: rule["id"] for rule in ROOM_RULES}
 KERNEL = load_json("content/kernel.json")
 START = load_json("content/start-state.json")
 
@@ -147,6 +149,17 @@ def replay(seed: int, commands: list[str]) -> dict:
                      for index, name in enumerate(RESOURCE_NAMES)},
         })
 
+    rooms = []
+    for room in raw_state.get("rooms", []):
+        rooms.append({
+            "id": room["id"],
+            "type": ROOM_NAMES.get(room["type"], str(room["type"])),
+            "col": room["col"],
+            "row": room["row"],
+            "w": room["w"],
+            "h": room["h"],
+        })
+
     day = int(raw_state.get("day", 0))
     hunger = int(raw_state.get("hunger", 0))
     store = next((site for site in sites if site["id"] == STORE_ID), {"lots": {}})
@@ -169,6 +182,7 @@ def replay(seed: int, commands: list[str]) -> dict:
         "store": store["lots"],
         "bush": bush["lots"],
         "sites": sites,
+        "rooms": rooms,
         "citizens": raw_state.get("citizens", []),
         "world": raw_state.get("world", {}),
         "needs": {
@@ -255,6 +269,9 @@ class Handler(BaseHTTPRequestHandler):
                 "foodId": FOOD_RESOURCE,
                 "display": RESOURCE_DISPLAY,
                 "needs": NEEDS,
+                "rooms": ROOM_RULES,
+                "branchId": RESOURCE_IDS["branch"],
+                "stoneId": RESOURCE_IDS["stone"],
             })
             return
         self.send_json(404, {"error": "Hier ist nichts."})
@@ -276,6 +293,7 @@ class Handler(BaseHTTPRequestHandler):
                 seed, replay=replay, food=food, run_script=run_script,
                 seed_script=seed_script, ticks_per_day=TICKS_PER_DAY,
                 bush_id=BUSH_ID, store_id=STORE_ID, food_resource=FOOD_RESOURCE,
+                branch_resource=RESOURCE_IDS["branch"], stone_resource=RESOURCE_IDS["stone"],
             )})
             return
         if self.path == "/api/game":

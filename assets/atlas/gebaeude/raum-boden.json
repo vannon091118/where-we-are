@@ -1,0 +1,34 @@
+{
+  "id": "raum-boden",
+  "display": "Dielenboden",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "aaaaaiaaaaaaiaaa",
+        "ajaai3aaaaaiaaaa",
+        "bbbib3bbbbibbbjb",
+        "33i333333i333333",
+        "aiaaaaaaiaa3aaai",
+        "iaaaaaaiaaa3aaia",
+        "bbbbbbibbbb3bibb",
+        "33333i333333i333",
+        "aaa3iaaaaaaiaaaa",
+        "aaaiaaaaaaiajaaa",
+        "bbi3bbbbbibbbbbb",
+        "3i333333i333333i",
+        "iaaaaaaia3aaaaia",
+        "aaaajaiaa3aaaiaa",
+        "bbbbbibbb3bbibbb",
+        "3333i333333i3333"
+      ]
+    }
+  ]
+}

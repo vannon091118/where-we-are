@@ -21,6 +21,6 @@ Grafik ist in drei Schritten unterwegs: Weltgenerierung, Kartenkacheln, Gebäude
 | Weltgenerierung | fertig: Seed erzeugt Gelände, Wasser, Wald, Stätten; zwölf Regionen mit vorgespielter Geschichte (60 Jahre, drei Mächte, Ankunft in freiem Land), gespeichert als Version 5 |
 | Kartenkacheln | fertig: 26 gezeichnete Kacheln für Welt- und Regionskarte, Kanten für Küste, Wald, Fels, Sand und Sumpf, sieben Sichtstufen von 35 % bis 300 % |
 | Siedlungsgelände | fertig: Boden, Wasser, Wald, Fels, Acker und Wege der Region sind gezeichnete Stätten-Kacheln aus `assets/drawings/world/` |
-| Gebäudekacheln | offen: Räume aus Boden, Wand, Dach, Eingang und Einrichtung; Regeln in [referenz-songs-of-syx](referenz-songs-of-syx.md), Bildsprache im Abschnitt „Bauweise" |
+| Gebäudekacheln | fertig: 17 Kacheln für Wand, Boden, Tür, Einrichtung, Zaun, Weg, Gerüst und Marken; Räume lassen sich auf dem Raster setzen, kosten Material und überleben ein Neuladen ([building-and-rooms](../02-gameplay/building-and-rooms.md)) |
 
-Die Welt ist keine statische Karte: Geschichte, Regionsbesitz, Bevölkerung und Karawanen laufen im Kern und werden als Karte, Band und Wimpel gezeigt. Was noch fehlt, ist die gebaute Siedlung selbst — bis dahin zeigt das Bauraster, wo gebaut werden kann.
+Die Welt ist keine statische Karte: Geschichte, Regionsbesitz, Bevölkerung und Karawanen laufen im Kern und werden als Karte, Band und Wimpel gezeigt. Gebaut wird in Räumen: Wohnraum, Acker, Werkstatt, Lager und Weg stehen als gezeichnete Kacheln in der Region, ein Hoheitsrand zeigt, wem die Siedlung gehört. Offen sind Dachformen für mehr Tiefe, Räume mit eigener Funktion (Wohnen, Produktion, Lagerkapazität) und die Verbindung von Räumen zu einem Betrieb.

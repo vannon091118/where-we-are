@@ -83,6 +83,23 @@
     {"display": "Karte: Waldrand", "file": "welt/karte-waldrand.json", "group": "welt", "id": "karte-waldrand", "place": "nw", "siteId": null, "span": [1, 1]},
     {"display": "Karte: Felskante", "file": "welt/karte-steinrand.json", "group": "welt", "id": "karte-steinrand", "place": "nw", "siteId": null, "span": [1, 1]},
     {"display": "Karte: Sandkante", "file": "welt/karte-sandrand.json", "group": "welt", "id": "karte-sandrand", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Sumpfkante", "file": "welt/karte-sumpfrand.json", "group": "welt", "id": "karte-sumpfrand", "place": "nw", "siteId": null, "span": [1, 1]}
+    {"display": "Karte: Sumpfkante", "file": "welt/karte-sumpfrand.json", "group": "welt", "id": "karte-sumpfrand", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Wandecke", "file": "gebaeude/raum-wand-ecke.json", "group": "gebaeude", "id": "raum-wand-ecke", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Dielenboden", "file": "gebaeude/raum-boden.json", "group": "gebaeude", "id": "raum-boden", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Tür in der Wand", "file": "gebaeude/raum-tuer.json", "group": "gebaeude", "id": "raum-tuer", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Bett", "file": "gebaeude/raum-bett.json", "group": "gebaeude", "id": "raum-bett", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Amboss", "file": "gebaeude/raum-amboss.json", "group": "gebaeude", "id": "raum-amboss", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Kisten", "file": "gebaeude/raum-kiste.json", "group": "gebaeude", "id": "raum-kiste", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Zaun", "file": "gebaeude/raum-zaun.json", "group": "gebaeude", "id": "raum-zaun", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Weg", "file": "gebaeude/raum-weg.json", "group": "gebaeude", "id": "raum-weg", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Wegsaum", "file": "gebaeude/raum-weg-saum.json", "group": "gebaeude", "id": "raum-weg-saum", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Bauplatz-Gerüst", "file": "gebaeude/raum-geruest.json", "group": "gebaeude", "id": "raum-geruest", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Auswahlmarke", "file": "gebaeude/raum-auswahl.json", "group": "gebaeude", "id": "raum-auswahl", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Belegungsmarke", "file": "gebaeude/raum-belegt.json", "group": "gebaeude", "id": "raum-belegt", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Wand, Nordkante", "file": "gebaeude/raum-wand-n.json", "group": "gebaeude", "id": "raum-wand-n", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Wand, Südkante", "file": "gebaeude/raum-wand-s.json", "group": "gebaeude", "id": "raum-wand-s", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Wand, Westkante", "file": "gebaeude/raum-wand-w.json", "group": "gebaeude", "id": "raum-wand-w", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Wand, Ostkante", "file": "gebaeude/raum-wand-e.json", "group": "gebaeude", "id": "raum-wand-e", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display": "Steinboden", "file": "gebaeude/raum-boden-stein.json", "group": "gebaeude", "id": "raum-boden-stein", "place": "nw", "siteId": null, "span": [1, 1]}
   ]
 }

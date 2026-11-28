@@ -1,5 +1,18 @@
 # Änderungsprotokoll
 
+## Räume, Bauleiste und gezeichneter Gebäudesatz, 28.11.2026 (Zyklus 13)
+
+- Neuer Bausatz `assets/atlas/gebaeude/raum-*`: 17 gezeichnete 16 × 16-Kacheln — Wandbänder für alle vier Kanten und Ecken, Dielen- und Steinboden, Tür, Bett, Amboss, Kisten, Zaun, Weg mit Saum, Gerüst, Auswahl- und Belegungsmarke. Quelle: `scripts/gebaeude_tiles.py`, gebaut von `scripts/build_bau_atlas.py` (Katalog, Kontaktblatt, keine toten Einträge).
+- Der Kern kennt Räume: `SIMCORE_CMD_BUILD_ROOM` (`build <id> <type> <col> <row>`) prüft Grenzen, Belegung, Kennung und Material, bucht Zweige und Bruchstein aus dem Lager und hält den Grundriss. Belegung ist ein Feldgitter, abgeleitet aus den Räumen. Neue Fehlercodes `-14` (Kennung vergeben), `-15` (belegt oder außerhalb), `-16` (Raumgrenze). Save-Version 6 speichert die Räume.
+- Region wächst auf 96 × 60 Felder als Bauraster; `content/rooms.json` beschreibt Wohnraum (3 × 3), Acker (4 × 4), Werkstatt (4 × 3), Lager (3 × 3) und Weg (1 × 1) mit Kosten. Startbestand im Lager: 60 Zweige, 80 Bruchstein.
+- Bauleiste im Spiel: Bauart wählen, Zeiger rastet auf das Raster, Gerüst als Vorschau, orange Kante für möglich, rot für abgelehnt, Auswahlmarke auf dem Feld; Klick setzt den Raum, Meldung nennt verbautes Material, `Esc` legt die Bauart ab. Ein abgelehnter Befehl wird aus dem Speicherstrom zurückgenommen.
+- `preview/lib/rooms.js` setzt Räume aus Kacheln zusammen: Boden je Feld, Wände nur auf den Außenkanten des Komplexes (fugenlos, auch bei aneinanderstoßenden Räumen), Tür in der Südwand, Einrichtung innen, Acker mit Zaun, Weg mit Saum nur nach außen, Hoheitsrand in der Kontrollfarbe um die Siedlung.
+- Weltkarte zeigt Siedlungen als Komplex aus denselben Kacheln: die eigene Region den gebauten Grundriss, die Mächte einen aus ihrer Region abgeleiteten Weiler, jeweils mit Schleier und Rahmen in der Kontrollfarbe.
+- Sumpf-Kacheln sind in Betrieb: zwei Regionen des Seeds sind Moor (1, 12) und werden mit `karte-sumpf-*` gezeichnet.
+- Tests: `cpp-core/tests/test_build.c` mit 14 Prüfungen (Kosten, Belegung, Grenzen, doppelte Kennung, unbekannte Art, Material, Lager, Save/Load); `test_simcore` 101/0; Randprüfungen im Spiel 19/19.
+- Belege: `artifacts/bau-komplex-weit.png`, `artifacts/bau-komplex-nah.png`, `artifacts/bau-vorschau.png`, `artifacts/bau-nach-neuladen.png`, `artifacts/weltkarte-siedlungen.png`, `artifacts/weltkarte-fremdmacht.png`, `artifacts/weltkarte-moor.png`, `artifacts/gebaeude-tiles.png`.
+- Doku: [building-and-rooms](docs/02-gameplay/building-and-rooms.md) neu, Bildsprache um den Abschnitt „Räume" erweitert, Asset-Pipeline um den Gebäudesatz, Command-Katalog um `BuildRoom`, Stand der Mission nachgezogen.
+
 ## Gezeichneter Kartensatz und weiterer Zoom, 28.11.2026 (Zyklus 12)
 
 - Neuer Kartensatz `assets/atlas/welt/`: 26 gezeichnete 16 × 16-Kacheln — Gras, Acker, Wald, Hügel, Berge, Sand, Wasser mit Ufer und Sumpf, je in mehreren Fassungen, dazu sechs durchscheinende Kanten (Ufer, Wasser, Wald, Fels, Sand, Sumpf). Quelle: `scripts/karte_tiles.py`, gebaut von `scripts/build_world_atlas.py`. Die sechs flachen Farbkacheln sind gelöscht.

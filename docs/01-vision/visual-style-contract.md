@@ -39,7 +39,28 @@ Die Kamera folgt den Bürgern, hält aber Lager, Feuer und Staude im Bild, weil 
 
 ## Bauweise
 
-Gebäude sind Räume, keine Möbelhaufen: Boden, Wände, Eingang, Einrichtung. Die Regeln, die einen Raum gültig machen, stehen mit ihren Quellen in [referenz-songs-of-syx](referenz-songs-of-syx.md). Zeichnerisch gilt: Wände und Dächer müssen von oben als solche lesbar sein — Dach mit First und Schattierung, Wand mit anderer Plankenrichtung, Eingang dunkel und gerahmt.
+Gebäude sind Räume, keine Möbelhaufen: Boden, Wände, Eingang, Einrichtung. Die Regeln, die einen Raum gültig machen, stehen mit ihren Quellen in [referenz-songs-of-syx](referenz-songs-of-syx.md). Zeichnerisch gilt: Wände und Dächer müssen von oben als solche lesbar sein — Wand mit anderer Plankenrichtung, Eingang dunkel und gerahmt.
+
+### Räume
+
+Der Bausatz liegt in `assets/atlas/gebaeude/`: 17 gezeichnete 16 × 16-Kacheln, dieselbe Materialsprache wie das Gelände (Lichtkante oben links, Schatten unten rechts, Struktur in der Fläche), nur Indizes der Atlas-Palette.
+
+| Teil | Zeichnungen | Regel |
+|---|---|---|
+| Wand | `raum-wand-n`, `-s`, `-w`, `-e`, `raum-wand-ecke` | 7 px breites Band auf der Feldkante: außen dunkle Silhouette, dann Lichtkante, Mauerwerk, innen Schatten |
+| Boden | `raum-boden` (Diele), `raum-boden-stein` (Platten) | Wohnen und Lager Diele, Werkstatt Stein |
+| Tür | `raum-tuer` | in der Südwand, Rahmen aus Stein, Flügel aus Holz |
+| Einrichtung | `raum-bett`, `raum-amboss`, `raum-kiste` | durchscheinend über dem Boden, ein Feld je Teil |
+| Acker | `raum-zaun` plus `karte-acker-1..2` | Zaun auf dem Rand, Furchen innen |
+| Weg | `raum-weg`, `raum-weg-saum` | fester Belag, Saum nur nach außen |
+| Zwischenzustand | `raum-geruest` | Vorschau vor dem Klick, halbtransparent |
+| Marken | `raum-auswahl`, `raum-belegt` | Auswahlfeld und belegtes Feld |
+
+Wände gehören dem **Komplex**, nicht dem einzelnen Raum: sie liegen nur auf den Außenkanten. Zwei Räume teilen sich deshalb eine Wandlinie, ohne dass eine Fuge, eine doppelte Wand oder ein Versatz entsteht. Wege zeichnen ihren Saum nur dort, wo sie auf Gelände treffen, damit eine Wegfläche durchläuft.
+
+Die Siedlung trägt einen Hoheitsrand in der Kontrollfarbe der Macht, der die Region gehört — ein Rand um die Baufläche, kein Schleier über den Kacheln. Auf der Weltkarte liegt zusätzlich ein Schleier derselben Farbe über dem Siedlungsfleck jeder Region.
+
+Ablauf und Zahlen: [Bauen und Räume](../02-gameplay/building-and-rooms.md).
 
 ## Weltkarte
 

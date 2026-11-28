@@ -11,6 +11,10 @@ extern "C" {
 #define SIMCORE_MAX_REGIONS 12
 #define SIMCORE_REGION_COLS 4
 #define SIMCORE_REGION_ROWS 3
+/* Bauraster einer Region: ebenso Teil des Vertrags wie die Kartenmaße. */
+#define SIMCORE_MAX_ROOMS 48
+#define SIMCORE_REGION_FIELD_COLS 96
+#define SIMCORE_REGION_FIELD_ROWS 60
 
 typedef enum {
     SIMCORE_OK = 0,
@@ -26,7 +30,10 @@ typedef enum {
     SIMCORE_ERR_SITE_LIMIT = -10,
     SIMCORE_ERR_REGION_OWNED = -11,
     SIMCORE_ERR_REGION_FAR = -12,
-    SIMCORE_ERR_REGION_TOO_STRONG = -13
+    SIMCORE_ERR_REGION_TOO_STRONG = -13,
+    SIMCORE_ERR_ROOM_EXISTS = -14,
+    SIMCORE_ERR_ROOM_BLOCKED = -15,
+    SIMCORE_ERR_ROOM_LIMIT = -16
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -42,8 +49,20 @@ typedef enum {
     SIMCORE_CMD_CONSUME_LOT = 8,
     SIMCORE_CMD_SET_SITE_YIELD = 9,
     SIMCORE_CMD_CREATE_CITIZEN = 10,
-    SIMCORE_CMD_CLAIM_REGION = 11
+    SIMCORE_CMD_CLAIM_REGION = 11,
+    SIMCORE_CMD_BUILD_ROOM = 12
 } simcore_command_t;
+
+/* Raumarten der Siedlung. Maße und Kosten setzt der Kern durch; die Anzeige
+   liest dieselben Zahlen aus content/rooms.json. */
+typedef enum {
+    SIMCORE_ROOM_HOUSE = 0,
+    SIMCORE_ROOM_FIELD = 1,
+    SIMCORE_ROOM_WORKSHOP = 2,
+    SIMCORE_ROOM_STORAGE = 3,
+    SIMCORE_ROOM_ROAD = 4,
+    SIMCORE_ROOM_TYPE_COUNT = 5
+} simcore_room_type_t;
 
 typedef enum {
     SIMCORE_RES_BRANCH = 0,
@@ -256,6 +275,23 @@ simcore_result_t simcore_claim_region(simcore_world_t *world, uint32_t region_id
 simcore_result_t simcore_get_history_year(const simcore_world_t *world, int32_t *out_year);
 simcore_result_t simcore_get_history_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_history(const simcore_world_t *world, uint32_t index, simcore_history_view_t *out_view);
+/* Siedlung: Räume auf dem Bauraster. Belegt wird je Feld, nicht je Raum. */
+typedef struct {
+    uint32_t id;
+    int32_t type;
+    int32_t col;
+    int32_t row;
+    int32_t width;
+    int32_t height;
+} simcore_room_view_t;
+
+simcore_result_t simcore_build_room(simcore_world_t *world, uint32_t room_id,
+                                    int32_t type, int32_t col, int32_t row);
+simcore_result_t simcore_get_room_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_room(const simcore_world_t *world, uint32_t index,
+                                  simcore_room_view_t *out_view);
+/* Prüfhaken: ist das Feld belegt? OK heißt belegt, ROOM_BLOCKED heißt frei. */
+simcore_result_t simcore_room_occupied(const simcore_world_t *world, int32_t col, int32_t row);
 simcore_fixed_t simcore_fixed_from_int(int64_t value);
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b);
 int64_t simcore_fixed_to_int(simcore_fixed_t value);
