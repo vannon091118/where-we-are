@@ -31,6 +31,7 @@
       "__pycache__",
       "artifacts",
       "node_modules",
+      "tools",
       "build"
     ]
   },

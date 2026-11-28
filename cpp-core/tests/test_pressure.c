@@ -2,8 +2,8 @@
 
    Geprüft wird über die öffentliche API: beide Drücke steigen in Stufen und
    fallen wieder, wenn die Siedlung aufholt; Nachbarn rüsten auf, solange sie
-   steht; nur die Eroberung der Heimat beendet das Spiel, und zwar erst nach
-   einer Expansion. Vorrat leer und Tod aller Bewohner bleiben Zustände. */
+   steht. Die Eroberung der Heimat ist Besatzung, kein Ende. Das einzige Ende
+   ist die leere Siedlung; game_over folgt der Zahl der Bewohner. */
 #include "test_harness.h"
 
 #define DAY 144
@@ -70,7 +70,8 @@ void run_pressure_tests(void) {
         && start.defense == 5 && start.supply_milli == 0
         && start.stagnation_level == 0);
     CHECK("Ein frischer Stand spielt",
-        fresh && status_of(fresh).status == SIMCORE_STATUS_PLAYING);
+        fresh && status_of(fresh).status == SIMCORE_STATUS_PLAYING
+        && status_of(fresh).game_over == 0);
 
     /* Stagnation eskaliert mit den Tagen ohne neue Region. */
     simcore_world_t *idle = settlement(20261128, 5, STONES, BREAD);
@@ -123,24 +124,25 @@ void run_pressure_tests(void) {
         && status_of(quiet).status == SIMCORE_STATUS_PLAYING
         && pressure_of(quiet).expansion_level == 0);
 
-    /* Vorrat leer und Tod aller Bewohner bleiben Zustände. */
+    /* Vorrat leer und einzelne Tote bleiben Zustände. */
     simcore_world_t *starving = settlement(20261128, 5, STONES, 0);
-    CHECK("Vorrat leer und Tod sind kein Spielende",
+    CHECK("Vorrat leer und einzelne Tote sind kein Spielende",
         starving && tick_to(starving, DAY * 6)
         && pressure_of(starving).claims == 0
         && status_of(starving).status == SIMCORE_STATUS_PLAYING);
 
-    /* Auch mit Anspruch: wer alle verliert, ist leer, nicht erobert. */
+    /* Auch mit Anspruch: wer alle verliert, ist leer und game_over. */
     /* Genug für den Anspruch am ersten Tag, danach nichts mehr. */
     simcore_world_t *empty = settlement(20261128, 5, STONES, 42000);
     simcore_provisions_view_t graves = { 0 };
     int emptied = empty && claim_one(empty) && tick_to(empty, DAY * 400)
         && simcore_get_provisions(empty, &graves) == SIMCORE_OK;
-    CHECK("Tod aller Bewohner ist kein Spielende",
+    CHECK("Tod aller Bewohner ist das Spielende",
         emptied && pressure_of(empty).claims == 1 && graves.citizens == 0
-        && graves.deaths >= 5 && status_of(empty).status == SIMCORE_STATUS_PLAYING);
+        && graves.deaths >= 5 && status_of(empty).status == SIMCORE_STATUS_PLAYING
+        && status_of(empty).game_over == 1);
 
-    /* Mit Expansion kann der Ring geschlossen werden: das einzige Ende. */
+    /* Mit Expansion kann der Ring geschlossen werden: Besatzung, kein Ende. */
     simcore_world_t *conquered = settlement(20261128, 5, STONES, BREAD);
     int expanded = conquered && claim_one(conquered);
     CHECK("Eroberung braucht eine Expansion",

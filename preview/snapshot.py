@@ -107,10 +107,11 @@ def replay(seed: int, commands: list[str]) -> dict:
         "expansion": 0, "stagnation": 0, "claims": 0, "open": 0,
         "threat": 0, "defense": 1, "idle": 0, "supply": 0,
     }
-    conquest = raw_state.get("status") or {"state": 0, "faction": 0}
-    # Sandbox: kein Sieg, keine Niederlage. Vorrat, Hunger und Tod bleiben
-    # Zustände. Einziges Ende ist die Eroberung — und die entscheidet der Kern
-    # über den Besitz der Heimat.
+    conquest = raw_state.get("status") or {"state": 0, "faction": 0, "gameOver": 0}
+    # Sandbox: kein Sieg, keine Niederlage. Vorrat, Hunger und einzelne Tote
+    # bleiben Zustände. Eroberung ist Besatzung, kein Spielende. Das einzige
+    # Ende ist eine Siedlung ohne Bewohner; der Kern meldet es als gameOver.
+    game_over = bool(int(conquest.get("gameOver", 0)))
     status = "conquered" if int(conquest.get("state", 0)) == 1 else "playing"
 
     return {
@@ -135,6 +136,7 @@ def replay(seed: int, commands: list[str]) -> dict:
         # Auswahl für die Anzeige: Kennung aus dem Kern, 0 heißt keine.
         "selected": int(raw_state.get("selected", 0)),
         "status": status,
+        "gameOver": game_over,
         "hash": hash_value,
         "store": store["lots"],
         "bush": bush["lots"],

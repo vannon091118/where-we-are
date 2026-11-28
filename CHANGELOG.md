@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## Sandbox-Regel und Raylib-Gate 0, 28.11.2026 (Zyklus 36)
+
+- **Sandbox ist die Wahrheit (D-73):** Die Siedlung endet nur, wenn kein Bewohner mehr lebt. `simcore_get_status` führt weiter `status` (0 spielt, 1 besetzt) und meldet zusätzlich `game_over` nur bei `citizen_count == 0`. Eroberung der Heimat ist Besatzung, kein Spielende; Hunger, einzelne Tote und verlorene Regionen beenden nichts.
+- **Anzeige folgt der Regel:** `state_json` gibt `status.gameOver` aus, `preview/snapshot.py` reicht es durch, `preview/lib/pressure-ui.js` zeigt das Overlay nur noch bei null Bewohnern. Die Prüfung „Besatzung ist kein Spielende“ fragt `gameOver is False`; der Kern-Test prüft `game_over == 1` nach dem Tod aller Bewohner.
+- **Raylib-Gate 0:** `host/main.c` öffnet 1280×720, zeichnet einen Testframe, linkt `libsimcore.a` direkt und schreibt `artifacts/evidence/M0/window.png` (1280×720) plus `run.json` (Raylib 5.5, OpenGL 2.1, `core: linked`). Bild kopiert nach `docs/09-planning/bilder/gate0-window.png`.
+- **Build:** w64devkit 2.11.0 portabel, `EXE`-Suffix im Makefile, Preflight baut Test, CLI, `.so` und `.a` und findet `test_simcore.exe`; `tools/` ist aus Scan und Git. `EVALUATION_HOST_ALTERNATIVES.md` liegt unter `artifacts/`.
+- **Raylib-Pin:** 5.5, Commit `c1ab645ca298a2801097931d1079b10ff7eb9df8`, Tarball-SHA `aea98ecf5bc5c5e0b789a76de0083a21a70457050ea4cc2aec7566935f5e258e`; Abruf `scripts/fetch_raylib.py`, Doku `docs/07-engine/third-party.md`.
+- **Entscheidungen und Doku:** D-71 Raylib-Desktop-Host, D-73 Sandbox-Ende; D-34/D-49 `ERSETZT`; D-30/31/32 als Duplikate markiert; D-65 bleibt Lücke; D-24 auf 5 Personen und D-29 auf zwei Tage/4.375 milli geeicht; native-engine, platform-architecture, README, INDEX, Roadmap, Testing, Visual Truth und RTS-Konzept nachgezogen.
+- **Geprüft:** Kern-Testlauf **304/0**, Host-Fenster und PNG erneut aus dem aktuellen Kern, Preflight **PASS** ohne WARN (zweimal). Der Preview-Prüflauf wurde in diesem Slice nicht neu ausgeführt. Kein Commit, kein Push, kein Deploy.
+
 ## Licht aus Nordwesten und Bodenstruktur im Nahzoom, 28.11.2026 (Zyklus 35)
 
 - **Schatten für alles, was steht (neu `preview/lib/light.js`):** Figuren, Bäume, Stauden, Zelt und Feuerstelle werfen eine Silhouette nach Südosten. Der Schatten ist die Zeichnung selbst, schwarz und halbtransparent — kein zweites Asset, keine eigene Palette. Die Silhouette wird einmal je Bild gebaut und in einer `WeakMap` gemerkt; gezeichnet wird nur ein `drawImage`. Ein erster Versuch mit `ctx.filter` je Bild fror die Seite ein (Filterkosten pro Bild und Frame), der Zwischenschritt ist verworfen.

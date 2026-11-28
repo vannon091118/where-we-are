@@ -3,6 +3,8 @@
 /out/
 /build/
 /cpp-core/build/
+/host/build/
+/tools/
 __pycache__/
 *.log
 /*.log

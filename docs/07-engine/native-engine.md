@@ -1,98 +1,71 @@
-# Plattform-Engine
+# Host und Engine
 
-## Vorschlag, noch nicht abgenommen
+## Status
 
-**Defold** als gemeinsames Engine-Projekt für Android, HTML5 und Desktop. Android und Browser sind gleichberechtigte Ziele; Desktop bleibt Entwicklungs- und Zusatzplattform. Diese Wahl ersetzt den bisherigen Java/libGDX/GWT-Vorschlag, ist aber bis zum erfolgreichen Plattform-Prototyp noch nicht endgültig.
+**D-71 ist entschieden.** Raylib 5.5 ist der Desktop-Host für Gate 0 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt. Gate 0 ist für den Desktop belegt: Der Host öffnet ein Fenster mit 1280×720, zeichnet einen Testframe, schreibt ein PNG und eine `run.json`. Bild: [gate0-window.png](../09-planning/bilder/gate0-window.png).
 
-| Bereich | Vorschlag |
-|---|---|
-| Engine | Defold |
-| Simulation | engine-unabhängiger Kern in C11 mit C-ABI gemäß D-34; C++ nur als Native-Extension-Brücke |
-| Defold-Skripte | Lua für Präsentation, Eingabe, UI, Lifecycle und Adapter |
-| Native Anbindung | C++-Native-Extension mit schmaler C-kompatibler API |
-| Android | Defold Android-Build + C++-Extension |
-| Browser | Defold HTML5 + WebAssembly-Extension |
-| Desktop | Defold Desktop für Entwicklung und Zusatzveröffentlichung |
-| Rendering | Defold-Renderer; Simulation liefert renderbare Snapshots |
-| Build | Defold-Projekt/Bob; für private Native-Quellen lokaler oder selbst betriebener Builder |
-| Tests | C11-Headless-Tests, Golden Vectors, Replay-Tests, Plattform-Integrationstests |
+Android und Browser sind **nicht** gebaut und nicht abgenommen. Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand im Repository; sie sind weder gelöscht noch der aktuelle Host. D-34 und D-49 sind durch D-71 ersetzt.
 
-## Grenze zwischen Simulation und Engine
+## Warum Raylib
 
-Der Simulationskern ist nicht an Defolds Engine-SDK gekoppelt. Der aktuelle Host-Kern ist C11 und wird als eigenständige Quelle mit C-ABI gebaut. D-34 legt den Host-Kern auf C11 mit C-ABI fest. Die C++-Native-Extension ist ausschließlich die Engine-Brücke.
+- Der Host spricht denselben C11-Kern wie Tests, CLI und spätere Clients. Keine Brücke, keine zweite Regelquelle.
+- Raylib ist klein, statisch linkbar und für 2D-Kacheln ausreichend. Kein Engine-SDK im Kern.
+- Der Desktop-Pfad lässt sich lokal und ohne Cloud-Builder vollständig prüfen. Genau das war Gate 0.
+- Der Host bleibt austauschbar: Der Kern kennt weder Fenster noch Raylib.
 
-Der Ziel-Core soll Weltzustand, Tick, Simulationsphasen, Commands, Events, deterministische RNG-Ströme, kanonischen Hash, Bevölkerung, Kohorten, Produktion, Ressourcen, Wissen, Konflikt, Scheduler und Snapshot-/Replay-Verträge besitzen. Der aktuelle C11-Smoke-Test deckt davon Tick, 23 Ressourcen-IDs, bis zu 32 Site-Instanzen, site-lokale Mengen, atomare Transfers, Hash und Save ab. Individuelle Lot-IDs, Qualität, Verderb, Transportdauer, Träger-NPC und Rezeptausführung fehlen. Lua darf keine fachlichen Regeln duplizieren. Der Renderer liest Snapshots und darf den Simulationszustand nicht verändern.
+## Grenze zwischen Simulation und Host
 
-Die Extension stellt eine kleine Lua-API bereit. Über die Grenze gehen einfache, versionierte Datenstrukturen und Bytebereiche oder opaque Handles. Keine STL-Container, `std::string`, Exceptions oder engine-eigenen Objekte als öffentliche ABI-Verträge. Fehler werden explizit als Status plus Fehlerdaten zurückgegeben. Dadurch bleibt der Simulationskern unabhängig testbar und austauschbar.
+Der Kern besitzt Weltzustand, Tick, Commands, Events, RNG, Hash, Bevölkerung, Arbeit, Wissen, Gebäude und Persistenz. Der Host besitzt Fenster, Eingabe, UI, Darstellung und Lebenszyklus. Er liest Views und schickt Commands; er schreibt keinen Simulationszustand und würfelt nicht.
 
-## Aktuelle Gate-0-Integration
+Der Host darf Auswahl, Kamera, Zoom und Layout als Anzeigezustand halten. Diese Werte gehen nicht in den kanonischen Hash. Sobald der Host eine fachliche Entscheidung trifft, ist das ein Fehler, kein Feature.
 
-Die Extension liegt unter `simcore/` mit `ext.manifest`, `include/simcore.h` und den gemeinsamen C-Quellen unter `src/`. Defolds Extension-Builder sammelt Quellen aus diesem Verzeichnis; das Host-Makefile kompiliert dieselben C-Dateien. Die alte projektspezifische `manifest.mf`-Datei wurde entfernt, weil Defold `ext.manifest` erwartet.
+## Build und Pin
 
-`main/main.script` ist ein echtes Defold-Script mit `init`, `update`, `on_input` und `final`. Die Bootstrap-Collection instanziiert das GameObject. `game.project` bindet die Collection und `/builtins/input/all.input_bindingc` ein. Der Host führt 100-ms-Ticks aus und begrenzt Catch-up auf drei Schritte. Das ist nur ein Engine-Host-Smoke-Test, keine Gameplay-Simulation.
+Raylib 5.5 ist über Tag, Commit und Tarball-SHA gepinnt: `scripts/raylib-pin.json`, Abruf über `scripts/fetch_raylib.py`. Die Quelle liegt unter `build/vendor/` und ist Build-Material, nicht Git-Inhalt.
 
-Die Lua-API gibt für `create()` Status plus userdata-Handle zurück; Query-Funktionen geben Status plus Wert zurück. Der Host lädt Ressourcen- und Site-IDs aus den Content-JSON-Dateien. ext.properties nimmt /content als Custom Resources auf. Der Handle lebt im Lua-verwalteten Userdata und wird explizit oder durch `__gc` freigegeben.
+```bash
+python scripts/fetch_raylib.py
+make -C build/vendor/raylib-5.5/src PLATFORM=PLATFORM_DESKTOP \
+  RAYLIB_LIBTYPE=STATIC GRAPHICS=GRAPHICS_API_OPENGL_21
+make -C cpp-core build/libsimcore.a
+make -C host
+./host/build/where-we-are-host.exe
+```
 
-**Buildstatus:** Der C11-Host-Test wurde lokal ausgeführt. Ein Defold-Build mit echtem SDK/Build-Server für Android und HTML5 ist noch nicht gelaufen. Die Extension-Integration ist daher strukturell vorbereitet, aber nicht als plattformgebaut bestätigt.
+Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `libsimcore.a` und `libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
 
-## Native-Extension-Vertrag
+## Gate-0-Beleg
 
-Defold unterstützt Native Extensions in C/C++ und dokumentiert Android- sowie WebAssembly-Zielarchitekturen. Die Extension ist die Engine-Brücke, nicht der Ort für die gesamte Simulation. Die Defold-Dokumentation empfiehlt eine einheitliche Lua-API und weist auf plattformabhängige Toolchains und mögliche ABI-Probleme bei Bibliotheken hin.
+| Beleg | Pfad | Inhalt |
+|---|---|---|
+| Fensterbild | `docs/09-planning/bilder/gate0-window.png` | 1280×720, Testframe, Kern gelinkt |
+| Laufzeitdaten | [gate0-run.json](../09-planning/bilder/gate0-run.json) | Raylib 5.5, OpenGL 2.1, 1280×720, Kern `linked` |
+| Testlauf | `cpp-core/build/test_simcore.exe` | 304 bestanden, 0 fehlgeschlagen |
+| Quellstand | `host/main.c`, `host/Makefile` | Fenster, Frame, Export, Kern-Link |
 
-- Eine Lua-API, eine gemeinsame Implementierung und klar definierte plattformspezifische Teile.
-- Konservative C++-Sprachmittel entsprechend der tatsächlichen Android- und Web-Toolchain.
-- Keine Exceptions über Extension-/Core-Grenzen.
-- Keine Thread-Abhängigkeit für Korrektheit. Erst einen deterministischen single-threaded Core beweisen.
-- Externe Bibliotheken nur nach Prüfung von Plattform-Support, Wartung, Größe, Abhängigkeiten und Lizenz.
+Das PNG entsteht mit `ExportImage(LoadImageFromScreen(), ...)`, nicht mit `TakeScreenshot`: Raylib verwirft bei `TakeScreenshot` Verzeichnisanteile und schrieb das Bild sonst ins Wurzelverzeichnis. Der Beleg liegt deshalb am vorgeschriebenen Pfad.
 
-## WebAssembly und Threads
+## Darstellung
 
-Defold dokumentiert zwei HTML5-Architekturen:
+Der Host zeichnet noch keinen Spielstand, sondern einen Testframe. Die spätere Kette ist: Kern-View → 480×270-Renderpuffer → ganzzahlige Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe.
 
-- `wasm-web`: nicht-threaded WebAssembly. Das ist der verpflichtende Basispfad.
-- `wasm_pthread-web`: WebAssembly mit Threads. Dieser Pfad benötigt `SharedArrayBuffer` und eine cross-origin-isolierte Seite.
+## Defold als Zwischenstand
 
-Für den Thread-Pfad sind HTTPS (oder localhost) und kompatible Header nötig, typischerweise `Cross-Origin-Opener-Policy: same-origin` und `Cross-Origin-Embedder-Policy: require-corp`. Cross-origin geladene Ressourcen müssen die CORS-/CORP-Anforderungen erfüllen. Das kann externe Einbettungen, Widgets oder Werbeplattformen stören. Daher darf die Simulation nicht davon abhängen. Wenn beide Architekturvarianten ausgeliefert werden, kann der Loader bei geeigneter Umgebung den Thread-Build und andernfalls den nicht-threaded Build wählen. Für Phase 0 reicht `wasm-web`.
+Die Defold-Dateien (`game.project`, `main/`, `simcore/ext.manifest`) bleiben liegen. Sie sind ein früher Strukturversuch und werden nicht als aktueller Build ausgegeben. Ein Defold-Build für Android oder HTML5 ist in dieser Umgebung nicht nachgewiesen. Wenn Android oder Browser später wieder ein Ziel werden, brauchen sie ein eigenes Gate mit echtem Gerät, echtem Browser und identischem Replay-Hash; sie erben keinen Desktop-Beleg.
 
-## Build-Privacy
+## Lizenz und Risiken
 
-Der Defold-Cloud-Builder ist kostenlos und nimmt native Extension-Quellen für die Erstellung des Engine-Builds entgegen; die Dokumentation beschreibt den Dienst als in Europa gehostet. Damit wird Quellcode an einen externen Build-Dienst übertragen. Für private oder vertrauliche Entwicklung wird ein lokaler oder selbst betriebener Builder bevorzugt. Der tatsächliche Buildweg ist Gate-0-Nachweis und kein stiller Standard.
+Raylib steht unter der zlib-Lizenz; Hinweise und der gepinnte SHA stehen in [third-party.md](third-party.md). Der Tarball wird vor dem Entpacken geprüft. Ein abweichender SHA ist ein Buildfehler. Die statische Bindung bedeutet: Eine Raylib-Schwachstelle wird erst durch ein neues Pin sichtbar; deshalb wird der Pin bei jedem Engine-Slice geprüft, nicht still aktualisiert.
 
-## Lizenz
+## Abnahme
 
-Die Defold License ist von Apache 2.0 abgeleitet. Die kommerzielle Nutzung eines mit Defold erstellten Spiels ist erlaubt; die Engine oder den Editor selbst als Game-Engine-Produkt zu kommerzialisieren ist nicht erlaubt. Lizenz- und Copyright-Hinweise müssen mit dem Spiel/der Verteilung mitgeführt werden. Die Lizenz muss in Credits, einem Lizenzdialog oder einer mitgelieferten Textdatei auffindbar sein. Drittanbieter-Assets und Erweiterungen behalten ihre eigenen Lizenzbedingungen.
+Gate 0 Desktop gilt als bestanden, wenn:
 
-## Plattform- und Determinismusvertrag
+1. der Host aus dem gepinnten Raylib und dem aktuellen Kern baut,
+2. das Fenster 1280×720 öffnet und einen Frame zeichnet,
+3. ein PNG mit 1280×720 am vereinbarten Pfad liegt,
+4. die `run.json` Raylib-Version, Grafikschnittstelle und Kern-Link nennt,
+5. der Kern-Testlauf 304/0 meldet,
+6. die Sichtprüfung des Bildes erfolgt ist.
 
-Simulationstakt, RNG und Hash dürfen nicht von Framerate, Display-Refresh, Tab-Sichtbarkeit, Kamera, GPU oder Wanduhr abhängen. Gleicher Seed plus gleiche Command-Folge muss denselben kanonischen Zustand ergeben.
-
-- Touch, Maus und Tastatur erzeugen identische fachliche Commands.
-- Kanonische Entscheidungen verwenden definierte Integer-/Fixed-Point-Regeln, keine plattformabhängigen Floating-Point-Abzweigungen.
-- RNG, Hash und kanonische Bytes werden anhand Golden Vectors auf Android und Browser verglichen.
-- Kein plattformabhängiger Zufallszustand.
-- Hintergrundwechsel pausiert standardmäßig kontrolliert. Kein unbounded Nachholen verpasster Ticks.
-
-## Speicher- und Plattformadapter
-
-Plattformabhängige APIs bleiben außerhalb des C11-Simulationskerns. Adapter werden für SaveStore, Lifecycle, Input und optional CloudTransport benötigt. Android-Dateispeicher und Browser-IndexedDB sind die Zieladapter; ihre tatsächliche Implementierung, Quota-Behandlung und atomare Schreibgarantie müssen im POC verifiziert werden.
-
-## Abnahme vor Stack-Festlegung
-
-1. Minimaler Defold-Build auf Android und HTML5.
-2. Dieselbe engine-unabhängige Simulationsquelle wird für beide Ziele gebaut und über die Extension aufgerufen.
-3. Der Web-Build funktioniert ohne Threads als Voraussetzung.
-4. Ein Seed und Command-Log liefern denselben Hash auf Android und Browser.
-5. Lokal speichern, exportieren/importieren, laden und fortsetzen funktionieren offline.
-6. Touch und Browser-Maus steuern dieselbe Testszene.
-7. Debug-Snapshot und visuelle Belege stammen aus dem echten Engine-Build.
-8. Build, Größen, Laufzeit, Speicher, Quellcodefluss und Fehlergrenzen sind protokolliert.
-
-Erst nach diesen Nachweisen gilt der Stack als abgenommen. Ein Editor-Start oder Desktop-Build allein ist kein Plattformbeweis.
-
-## Offizielle Referenzen
-
-- [Defold Native Extensions](https://defold.com/manuals/extensions/)
-- [Defold SDK](https://defold.com/manuals/extensions-defold-sdk/)
-- [Defold Native Extension Best Practices](https://defold.com/manuals/extensions-best-practices/)
-- [Defold HTML5](https://defold.com/manuals/html5/)
-- [Defold License](https://defold.com/license/)
+Für Android und Browser gilt weiterhin: kein Build, kein Beleg, keine Behauptung.

@@ -4,7 +4,7 @@
 
 Dieses Dokument definiert die kanonische Render-Ansicht: was der Renderer aus dem Simulationszustand darstellen darf. Sie ist Teil der visuellen Wahrheit (docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit") und steht unter dem gleichen Gate-0-Vorbehalt wie docs/08-validation/visual-truth.md.
 
-Vor Gate-0 existiert keine kanonische Render-Ansicht, weil es keinen echten Engine-Build gibt. Bis dahin sind alle Darstellungen Platzhalter ohne Beweischarakter.
+Gate 0 ist für den Desktop-Host bestanden. Der Host zeigt bisher nur einen Testframe; eine kanonische Render-Ansicht des Spiels entsteht mit dem Host-Simulationsstart (M1) und dem 480×270-Puffer (M2). Android und Browser haben weiterhin keine kanonische Ansicht.
 
 ## Quelle der Wahrheit
 
@@ -21,7 +21,7 @@ Eine Render-Ansicht besteht aus:
 
 ## Gate-0-Abnahme
 
-Erst nach bestandenem Gate-0 (docs/07-engine/native-engine.md, Abnahmepunkt 7) gelten Screenshots und Frames aus dem echten Engine-Build (Android und echter Browser) als visueller Beleg. Der kanonische Simulationsnachweis bleibt der Replay-Hash über gleichen Seed und gleiche Command-Folge, nicht das Bild.
+Für den Desktop gelten Screenshots und Frames aus dem echten Raylib-Host als visueller Beleg; das Gate-0-Bild liegt in `docs/09-planning/bilder/gate0-window.png`. Für Android und Browser gilt das erst nach ihrem eigenen Gate. Der kanonische Simulationsnachweis bleibt der Replay-Hash über gleichen Seed und gleiche Command-Folge, nicht das Bild.
 
 ## Nicht Teil dieses Dokuments
 

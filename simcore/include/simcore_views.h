@@ -119,15 +119,17 @@ typedef struct {
     int32_t period_days; /* Abstand der Wellen: der nächste Zug kommt so viel später */
 } simcore_threat_view_t;
 
-/* Spielstand aus Sicht der Siedlung. Eroberung ist das einzige Ende. */
+/* Spielstand aus Sicht der Siedlung. Eroberung ist ein Zustand, kein Ende;
+   die Sandbox endet nur, wenn kein Bewohner mehr lebt. */
 typedef enum {
     SIMCORE_STATUS_PLAYING = 0,
     SIMCORE_STATUS_CONQUERED = 1
 } simcore_status_t;
 
 typedef struct {
-    int32_t status;    /* simcore_status_t */
-    int32_t faction;   /* wer die Heimat hält, wenn erobert */
+    int32_t status;    /* simcore_status_t: Besatzung, kein Spielende */
+    int32_t faction;   /* wer die Heimat hält, wenn besetzt */
+    int32_t game_over; /* 1 nur, wenn kein Bewohner mehr lebt */
 } simcore_status_view_t;
 /* Siedlung: Räume auf dem Bauraster. Belegt wird je Feld, nicht je Raum. */
 typedef struct {

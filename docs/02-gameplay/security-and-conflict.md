@@ -38,10 +38,12 @@ Der Zug lässt sich abkaufen, solange er unterwegs ist. `SIMCORE_CMD_MAKE_PEACE`
 
 Bis Phase 5 bleibt die Auflösung eine Zahl am Ankunftstag. Das Schlachtfeld als temporärer Zustand und Bogen als Ausrüstung sind die nächsten Stufen; sie ersetzen die Auflösung, nicht den Zug.
 
-## Eroberung: das einzige Spielende
+## Eroberung: Besatzung, kein Spielende
 
-Der Ring um die Heimat schließt sich, wenn die Siedlung ihn nicht mehr hält: mindestens eine eigene Region, mindestens ein Bewohner, Heimat noch in eigener Hand und `threat ≥ 3 × defense`. Dann geht die Heimatregion an die stärkste angrenzende Macht (bei Gleichstand entscheidet die feste Nachbarreihenfolge), und `simcore_get_status` meldet `1`.
+Der Ring um die Heimat schließt sich, wenn die Siedlung ihn nicht mehr hält: mindestens eine eigene Region, mindestens ein Bewohner, Heimat noch in eigener Hand und `threat ≥ 3 × defense`. Dann geht die Heimatregion an die stärkste angrenzende Macht (bei Gleichstand entscheidet die feste Nachbarreihenfolge), und `simcore_get_status` meldet `status 1` (Besatzung) mit `game_over 0`.
 
-Das Spielende wird aus dem Regionszustand gelesen, nicht gespeichert: `world_regions` merkt sich, wem die Heimat gehört, und `world_persistence` stellt beim Laden **alle** Besitzverhältnisse wieder her — auch eine verlorene Heimat. Eine leere Siedlung ist niemandem zu nehmen: Ohne Bewohner greift keine Eroberung, der Tod bleibt damit ein Zustand.
+Die Sandbox läuft weiter. Die verbliebenen Bewohner arbeiten, essen und ruhen; die Besatzung ist ein Zustand der Heimatregion, kein Blocker. Ein Befreiungsweg ist noch nicht implementiert und wird nicht behauptet. Das Spielende wird aus dem Regionszustand gelesen, nicht gespeichert: `world_regions` merkt sich, wem die Heimat gehört, und `world_persistence` stellt beim Laden **alle** Besitzverhältnisse wieder her — auch eine verlorene Heimat.
+
+Das einzige Spielende ist die leere Siedlung: `world->citizen_count == 0` setzt `game_over = 1`. Eine leere Siedlung ist niemandem zu nehmen; ohne Bewohner greift keine Eroberung. Hunger und Überfall können die Bevölkerung auf null bringen, aber kein einzelner Tod und keine verlorene Region beenden den Lauf.
 
 Der Weg dorthin ist erreichbar, nicht wahrscheinlich: Wer eine Region hält und den wachsenden Garnisonen nichts entgegensetzt, verliert die Heimat nach Tagen, nicht nach Stunden. Ohne eigene Region greift niemand an, gleich wie lange die Siedlung steht.

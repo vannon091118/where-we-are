@@ -25,4 +25,4 @@
 
 ## Plattformvertrag
 
-D-34 legt Defold für Android und Browser sowie einen engine-unabhängigen Kern in C11 mit C-ABI fest. Lua ist Engine-/Input-/UI-/Render-Glue, C++ nur die Native-Extension-Brücke. Die Abnahme ist offen, bis Gate 0 auf beiden Plattformen bestanden ist. `wasm-web` ist der nicht-threaded Basispfad; der Thread-Build darf nur eine optionale Optimierung sein.
+D-71 legt Raylib 5.5 als Desktop-Host fest. Der Host linkt den engine-unabhängigen C11-Kern direkt über sein C-ABI; Fenster, Eingabe, UI und Darstellung bleiben Host-Sache. Gate 0 ist für den Desktop belegt. Android und Browser sind spätere Gates ohne Build und ohne Abnahme; Defold bleibt als Zwischenstand liegen. D-34 und D-49 sind ersetzt. Der Host darf Auswahl, Kamera und Layout als Anzeigezustand halten, aber keine fachliche Regel ausführen.

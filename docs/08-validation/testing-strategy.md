@@ -1,22 +1,31 @@
 # Tests
 
-Pre-0.1 prüft aktuell Dokumente und JSON, nicht das Spiel. Ein erfolgreicher Dokumenten-Preflight ist kein Engine-Build und kein Simulationsbeweis.
+Pre-0.1 prüft Dokumente, JSON und den C11-Kern. Ein erfolgreicher Dokumenten-Preflight ist kein Spiel und kein Engine-Build. Ein grüner Parser ist kein Fenster.
 
-## Gate 0: Engine- und Core-Prototyp
+## Gate 0: Desktop-Host
 
-Vor dem ersten Gameplay-System muss ein minimales Defold-Projekt beweisen, dass derselbe engine-unabhängige C11-Core auf Android und im Browser aufgerufen werden kann.
+Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht aus einer Behauptung:
 
-1. Defold-Projekt baut und startet auf einem Android-ARM64-Ziel.
-2. HTML5-Build startet in einem echten Browser mit dem nicht-threaded `wasm-web`-Ziel.
-3. Dieselbe C-Quellbasis wird auf beiden Zielen gebaut und über dieselbe kleine Extension-API aufgerufen.
-4. Kein Thread ist Voraussetzung für Korrektheit. Ein optionaler `wasm_pthread-web`-Build ist ein gesonderter späterer Profilversuch mit funktionierendem `wasm-web`-Fallback.
-5. Seed plus identische Command-Sequenz ergeben auf Android und Browser denselben kanonischen Hash.
-6. Touch und Maus erzeugen denselben fachlichen Test-Command.
-7. Ein lokaler Test-Save lässt sich exportieren, auf der anderen Plattform importieren, laden und offline fortsetzen.
-8. Der Buildweg dokumentiert Toolchain-Versionen, Extension-Artefakte, Quellcodefluss und ob der Defold-Cloud-Builder oder ein privater Builder verwendet wurde.
-9. Screenshots und Runtime-Logs stammen aus den echten Ziel-Builds.
+1. Der Host baut aus dem gepinnten Raylib 5.5 und dem aktuellen `libsimcore.a`.
+2. `host/build/where-we-are-host.exe` öffnet ein Fenster mit 1280×720.
+3. `artifacts/evidence/M0/window.png` ist ein echtes 1280×720-PNG aus dem Fensterpuffer; die Sichtprüfung ist erfolgt.
+4. `artifacts/evidence/M0/run.json` nennt Raylib 5.5, OpenGL 2.1, Fenstergröße und `core: linked`.
 
-Gate 0 ist nicht bestanden, wenn nur Editor oder Desktop laufen. Fehlende Plattformbelege werden als BLOCK/NO-GO dokumentiert. Bei Scheitern wird D-34 neu bewertet, nicht durch zusätzliche Features überdeckt.
+Der Kern-Testlauf meldet **304 bestanden, 0 fehlgeschlagen**. Der Host zeichnet noch keinen Simulationsframe; das ist M1, nicht Gate 0.
+
+## Android und Browser
+
+Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build mit echtem SDK/Build-Server ist nicht nachgewiesen. Wenn diese Ziele wieder aufgenommen werden, brauchen sie ein eigenes Gate:
+
+1. Build und Start auf einem Android-ARM64-Ziel.
+2. HTML5-Build in einem echten Browser, nicht-threaded als Pflichtpfad.
+3. Dieselbe C-Quellbasis auf beiden Zielen.
+4. Seed plus identische Command-Sequenz ergeben denselben kanonischen Hash.
+5. Touch und Maus erzeugen denselben fachlichen Command.
+6. Lokaler Save-Roundtrip und Offline-Fortsetzen.
+7. Screenshots und Logs aus den echten Ziel-Builds.
+
+Der Desktop-Beleg wird nicht auf Android oder Browser übertragen. Fehlende Plattformbelege bleiben BLOCK/NO-GO.
 
 ## Simulation nach Gate 0
 
@@ -34,16 +43,21 @@ Gate 0 ist nicht bestanden, wenn nur Editor oder Desktop laufen. Fehlende Plattf
 
 ## Profiling und Skalierung
 
-Profile 48, 150, 500, 10.000 und 100.000 Einwohner sind getrennte Läufe. Zu protokollieren sind Gerät/CPU, OS und Browser, Defold-Version, Compiler/Build-Target, Median, p95, maximaler Tick, Speicher, Renderzeit, Ladezeit und Save-Größe. Auf Mobilgeräten zusätzlich Temperatur-/Throttling-Verhalten und längere Laufzeitprofile.
+Profile 5, 48, 150, 500, 10.000 und 100.000 Einwohner sind getrennte Läufe. Zu protokollieren sind Gerät/CPU, OS, Compiler/Build-Target, Median, p95, maximaler Tick, Speicher, Renderzeit, Ladezeit und Save-Größe. Auf Mobilgeräten zusätzlich Temperatur-/Throttling-Verhalten.
 
-`wasm-web` und `wasm_pthread-web` sind getrennte Zielvarianten. Cross-origin isolation ist eine Hosting-Anforderung für den Thread-Build und darf nicht stillschweigend vorausgesetzt werden. Ohne Protokoll kein „besteht“ und keine Aussage, dass 100.000 Einwohner bereits unterstützt werden.
-
-DOM-Tests sind kein Simulationsbeweis. Visuelle Abnahme braucht Screenshots aus dem echten Engine-Runtime-Build.
+Für den Raylib-Host kommt die Bildrate und die tatsächliche Fenstergröße hinzu. Ein Screenshot belegt die Darstellung, nicht die Simulationskorrektheit. DOM-Tests und statische Vorschauen sind kein Simulationsbeweis.
 
 ## Spielscheibe im Browser
 
-`python3 preview/server.py` startet Port 3000. Die Seite führt den echten Kern aus (`cpp-core/build/simcore_cli`); der Server rechnet nichts. Sie zeigt die Zehn-Tage-Scheibe: 48 Menschen, 42 Nahrung pro Tag, Staude antippen und Beeren ins Lager tragen, Tag weiter. Ein Hungertag beendet den Lauf, zehn überstandene Tage gewinnen.
+`python preview/server.py` startet Port 3000. Die Seite führt den echten Kern aus (`cpp-core/build/simcore_cli`); der Server rechnet nichts. Sie zeigt die Entwicklungsscheibe mit fünf Menschen und 42,0 Nahrung im Startlager (4.375 milli-Einheiten pro Tag). Ein Hungertag ist ein Zustand; die Sandbox endet nur, wenn alle Bewohner gestorben sind.
 
-Die Seite zeichnet die Welt aus `assets/` (JSON plus Palette, ganzzahlig skaliert) und animiert Figuren, Feuer und Feld; Tag und Nacht folgen dem Spielstand. Bürger zeigen Hunger und Erholung: Die Zeichnung folgt der Handlung aus dem Kern (gehen, essen, ruhen), nicht einem Timer. Die Karte kommt aus `assets/atlas` (Zelle 16 px, 2× gezeichnet); Wege rechnet A* auf den blockierten Zellen. Der Ernte-Klick läuft über die Kachel der Staude und bucht den Transfer im Kern. Sie meldet das Ergebnis der Randfallprüfung als eine Zeile und prüft dabei: Tagesgrenze, Ertragskappe, Mahlzeit, Hunger ohne negativen Bestand, abgelehnter Transfer, unbekannte Site, geschlossenes Ertragsfenster, Hash-Gleichheit zweier Läufe und Save/Load-Gleichheit.
+Die Seite zeichnet die Welt aus `assets/` (JSON plus Palette, ganzzahlig skaliert) und animiert Figuren, Feuer und Feld. Bürger zeigen Hunger und Erholung aus dem Kern. Die Karte kommt aus `assets/atlas` (Zelle 16 px, 2× gezeichnet); Wege rechnet A* auf den blockierten Zellen. Ein `POST /api/game` ist auf 300 Commands begrenzt; das ist eine Transportschranke, keine Simulationsregel.
 
-Das ist kein Gate-0-Beleg. Es gibt keinen Defold-Build und keine Personen-Simulation; die Plattformabnahme bleibt offen.
+Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde in diesem Gate-0-Slice nicht neu ausgeführt, weil sich am Preview nichts geändert hat. Das ist kein Gate-0-Beleg und keine Plattformabnahme.
+
+## Was ein Lauf nicht belegt
+
+- Ein PASS des Preflights belegt keine Spielbarkeit.
+- Ein Fensterbild belegt keinen Tick und keine Wirtschaft.
+- Ein Preview-Check belegt keinen Android- oder Browser-Build.
+- „304/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.

@@ -322,7 +322,8 @@ def main() -> int:
     try:
         compile_result = subprocess.run(
             ["make", "-C", str(root / "cpp-core"), "clean",
-             "build/test_simcore", "build/libsimcore.so"],
+             "build/test_simcore", "build/libsimcore.so", "build/libsimcore.a",
+             "build/simcore_cli"],
             capture_output=True, text=True, timeout=120,
         )
         if compile_result.returncode != 0:
@@ -333,7 +334,13 @@ def main() -> int:
         else:
             print("Build-Test: Kompilierung erfolgreich")
             test_bin = root / "cpp-core" / "build" / "test_simcore"
-            if test_bin.exists():
+            if not test_bin.exists():
+                test_bin = root / "cpp-core" / "build" / "test_simcore.exe"
+            if not test_bin.exists():
+                blocking.append(
+                    "Testbinary fehlt: weder build/test_simcore noch build/test_simcore.exe"
+                )
+            else:
                 try:
                     run_result = subprocess.run(
                         [str(test_bin)],

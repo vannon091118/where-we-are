@@ -22,3 +22,10 @@
 | Cloud-Free-Tier-Limit oder CPU-Grenze wird erreicht | API klein halten, Quotas/Fail-Closed-Entscheidungen bewusst, lokale Spielbarkeit bleibt |
 | Mobilgerät wird heiß oder pausiert im Hintergrund | feste Tickbudgets, kontrollierte Pause, reale Geräteprofile |
 | 100.000 Einwohner funktionieren nur Desktop | Lastmessung je Zielgerät; keine Performancebehauptung ohne Protokoll |
+| Raylib-Pin wird still verändert | SHA im Fetch-Skript prüfen; abweichender Tarball bricht den Build |
+| Raylib/OpenGL 2.1 fehlt auf einem Zielrechner | Fenster-Start prüfen; Fehler sichtbar melden, keinen stillen Fallback behaupten |
+| Statische Raylib-Bindung verdeckt CVEs | Pin bei jedem Engine-Slice prüfen; Aktualisierung nur als eigener Beleg |
+| Host dupliziert Simulationsregeln | Host liest Views und schickt Commands; Review und Tests prüfen, dass keine Regel im Host liegt |
+| `host/` wächst über die Hotzone | bei 500 nichtleeren Zeilen teilen: Fenster, Darstellung, Eingabe |
+
+Die Defold-Zeilen oben sind historisch: D-34 und D-49 sind durch D-71 ersetzt, die Dateien bleiben als Zwischenstand liegen.

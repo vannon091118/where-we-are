@@ -51,7 +51,7 @@ Jeder abgeschlossene Arbeitszyklus läuft dann als Rezept: Werkzeug und Material
 
 Touch und Maus schicken denselben Command. Die Seite trifft die Figur auf der Karte, schickt die Kennung und zeigt, was in der Zustandsausgabe steht: Person, Arbeitsplatz, Zyklen, Hunger, Erholung und Handlung. Ein zweiter Griff auf dieselbe Person hebt die Auswahl auf; leerer Boden bleibt den alten Klickwegen vorbehalten (Staude ernten, Bauen setzen).
 
-Der Kern hält 192 Personen (`SIMCORE_MAX_CITIZENS`). Das ist die größere der beiden Mengen — der in [Start](../02-gameplay/start-slice.md) geforderte Prüfbestand von 150 — plus Reserve für Geburten; die 48 Startpersonen und der Prüfbestand stehen nie zugleich in einer Welt. Die Kapazität ist eine Konstante, kein Content-Wert; sie wächst nur mit einem Beleg. Der Prüfbestand läuft in `cpp-core/tests/test_population.c` mit denselben Regeln: zehn Tage, gleiche Kennungen, gleicher Hash nach Save und Load.
+Der Kern hält 192 Personen (`SIMCORE_MAX_CITIZENS`). Das ist die größere der beiden Mengen — der in [Start](../02-gameplay/start-slice.md) geforderte Prüfbestand von 150 — plus Reserve für Geburten; die fünf Startpersonen und der Prüfbestand stehen nie zugleich in einer Welt. Die Kapazität ist eine Konstante, kein Content-Wert; sie wächst nur mit einem Beleg. Der Prüfbestand läuft in `cpp-core/tests/test_population.c` mit denselben Regeln: zwei Tage, gleiche Kennungen, gleicher Hash nach Save und Load.
 
 ## Karte und Darstellung
 
@@ -97,7 +97,7 @@ Ein Pfeil ist Weltzustand, nicht Anzeige. `SIMCORE_CMD_FIRE` (im Spiel `fire <Sc
 
 Gerechnet wird ausschließlich in Festkomma-Kacheln (`simcore_fixed_t`, 1e6 je Kachel): waagerecht gleichmäßig mit `PROJECTILE_SPEED`, senkrecht mit der Schwerkraft `PROJECTILE_GRAVITY` je Tick. Die Steiggeschwindigkeit wird beim Abschuss aus der Ballistik gelöst (`h0 + n*v - g*n*(n-1)/2 = Zielhöhe`), die Entfernung über eine ganzzahlige Wurzel. Mehr als `PROJECTILE_LIFT_MAX` hebt der Bogen nicht; dann fliegt der Pfeil zu flach und kommt vor dem Ziel herunter. Die Reichweite ist damit keine zweite Regel, sondern folgt aus Tempo, Schwerkraft und Bogenkraft.
 
-Ein Schuss ändert den Hash. Welten ohne Schuss bleiben unverändert: der Geschossblock (Zahl der Geschosse, Bilanz, zuletzt getroffene Stätte, je Geschoss 40 Byte) steht optional hinter dem Weltblock und fehlt, solange nie geschossen wurde. Save-Version bleibt 8; ein Save ohne Block lädt wie bisher, ein Save mit Block wird größen­geprüft und danach geladen. Abgeleitet ist nichts davon — Position und Flug gehören zum Zustand, sonst wäre ein Schuss nicht reproduzierbar.
+Ein Schuss ändert den Hash. Welten ohne Schuss bleiben unverändert: der Geschossblock (Zahl der Geschosse, Bilanz, zuletzt getroffene Stätte, je Geschoss 40 Byte) steht optional hinter dem Weltblock und fehlt, solange nie geschossen wurde. Save-Version ist 12; der Geschossblock bleibt optional. Ein Save ohne Block lädt wie bisher, ein Save mit Block wird größen­geprüft und danach geladen. Abgeleitet ist nichts davon — Position und Flug gehören zum Zustand, sonst wäre ein Schuss nicht reproduzierbar.
 
 Höchstens `SIMCORE_MAX_PROJECTILES` (acht) Geschosse gleichzeitig; das nächste wird mit `SIMCORE_ERR_PROJECTILE_LIMIT` abgewiesen, ohne den Zustand anzufassen. Die Anzeige liest Position und Höhe über `simcore_get_projectile` und zeichnet daraus die Bahn.
 

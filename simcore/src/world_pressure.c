@@ -7,9 +7,10 @@
 
    Beides ist eine Lesart des vorhandenen Zustands: eigene Regionen, Garnisonen
    ringsum, Bürger und Tage. Es gibt keinen zweiten Zähler und keinen neuen
-   Save-Block. Die Drücke beenden nichts; sie eskalieren wie der Vorrat. Nur
-   die Eroberung der Heimat ist ein Ende, und sie ist eine Tatsache im
-   Regionszustand: hält eine Macht die Heimat, ist die Siedlung erobert. */
+   Save-Block. Die Drücke beenden nichts; sie eskalieren wie der Vorrat. Auch
+   die Eroberung der Heimat beendet nichts: hält eine Macht die Heimat, ist die
+   Siedlung besetzt, und das Leben geht weiter. Das einzige Ende ist eine leere
+   Siedlung ohne Bewohner. */
 
 static int32_t region_owner(const simcore_world_t *world, uint32_t index) {
     return world->regions[index].faction;
@@ -159,5 +160,8 @@ simcore_result_t simcore_get_status(const simcore_world_t *world,
     out_view->status = (out_view->faction == SIMCORE_FACTION_PLAYER)
         ? SIMCORE_STATUS_PLAYING
         : SIMCORE_STATUS_CONQUERED;
+    /* Besatzung ist kein Spielende. Erst wenn niemand mehr lebt, ist die
+       Sandbox zu Ende. */
+    out_view->game_over = (world->citizen_count == 0) ? 1 : 0;
     return SIMCORE_OK;
 }

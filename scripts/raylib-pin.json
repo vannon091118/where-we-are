@@ -1,0 +1,9 @@
+{
+  "name": "raylib",
+  "version": "5.5",
+  "tag": "5.5",
+  "commit": "c1ab645ca298a2801097931d1079b10ff7eb9df8",
+  "url": "https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz",
+  "sha256": "aea98ecf5bc5c5e0b789a76de0083a21a70457050ea4cc2aec7566935f5e258e",
+  "directory": "build/vendor/raylib-5.5"
+}

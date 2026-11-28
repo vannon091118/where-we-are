@@ -4,7 +4,7 @@
 
 Versionierter, plattformneutraler Snapshot in kanonischer Byteordnung plus Command-Log seit dem Snapshot.
 
-Aktuell ist **Save-Version 8**. Sie führt je Person den Arbeitsplatz und das Rezept (Personenrekord 44 statt 40 Byte). Version 7 (40 Byte, mit Arbeitsplatz) und Version 6 (36 Byte, ohne Arbeitsplatz) werden weiter gelesen: der Loader erkennt sie an der Formatversion, liest entsprechend kürzere Personenrekorde und setzt die fehlenden Felder auf 0. Eine unbekannte Version und ein unbekannter Arbeitsplatz (Kennung ohne Stätte) gelten als beschädigt; geprüft wird vollständig vor dem Zustandswechsel. Gepinnt ist das alte Format in `cpp-core/tests/test_work.c`, das einen v6-Stand aus einem v7-Stand baut und lädt. Das Format ist unabhängig von Engine, Implementierungssprache, Lua, Android, Browser und Desktop. Kein rein relationales Lager für den Tick, kein Event-Sourcing jeder Fußbewegung.
+Aktuell ist **Save-Version 12**. Sie führt je Person den Arbeitsplatz und das Rezept (Personenrekord 44 Byte seit Version 8), den Wissensblock (126 Byte seit Version 10) und optionale Blöcke für Geschosse, Bevölkerungsbilanz und Wehr/Frieden. Version 11 (Wehrblock 12 Byte), Version 10 (ohne Wehrblock), Version 9 (Wissen ohne Können), Version 8 (Personenrekord 44, Rezept), Version 7 (40 Byte, mit Arbeitsplatz) und Version 6 (36 Byte, ohne Arbeitsplatz) werden weiter gelesen: der Loader erkennt sie an der Formatversion, liest entsprechend kürzere Rekorde und setzt fehlende Felder auf 0. Eine unbekannte Version und ein unbekannter Arbeitsplatz (Kennung ohne Stätte) gelten als beschädigt; geprüft wird vollständig vor dem Zustandswechsel. Gepinnt ist das alte Format in `cpp-core/tests/test_work.c`, das einen v6-Stand aus einem v7-Stand baut und lädt. Das Format ist unabhängig von Host, Implementierungssprache, Lua, Android, Browser und Desktop. Kein rein relationales Lager für den Tick, kein Event-Sourcing jeder Fußbewegung.
 
 Das Format darf keine plattformspezifischen Pfade, Objektserialisierung, native Pointer oder UI-Zustände enthalten. Alle Plattformen müssen dasselbe Format lesen und schreiben.
 
@@ -12,11 +12,11 @@ Das Format darf keine plattformspezifischen Pfade, Objektserialisierung, native 
 
 Lokale Spielstände sind die primäre und jederzeit verfügbare Speicherform. Der Core kennt nur den SaveStore-Vertrag.
 
-- Android: app-interner Speicher; transaktionales/temporäres Schreiben, Validierung und Ersatz.
-- Desktop: lokales Datenverzeichnis mit demselben Transaktionsablauf.
-- Browser: IndexedDB, nicht nur flüchtiger Arbeitsspeicher oder localStorage. Snapshot und Command-Log werden konsistent gespeichert.
+- Desktop: lokales Datenverzeichnis mit transaktionalem Schreiben; der erste Adapter (D-71).
+- Android: app-interner Speicher; transaktionales/temporäres Schreiben, Validierung und Ersatz. Erst mit dem Android-Gate.
+- Browser: IndexedDB, nicht nur flüchtiger Arbeitsspeicher oder localStorage. Snapshot und Command-Log werden konsistent gespeichert. Erst mit dem Browser-Gate.
 
-Die atomare Schreibgarantie und Defold-Adapter sind noch nicht implementiert und müssen praktisch getestet werden. Ein Speichervorgang muss bei Abbruch den vorherigen gültigen Stand oder den neuen vollständigen Stand hinterlassen, niemals einen halb geschriebenen Save.
+Die atomare Schreibgarantie ist noch nicht implementiert und muss praktisch getestet werden. Ein Speichervorgang muss bei Abbruch den vorherigen gültigen Stand oder den neuen vollständigen Stand hinterlassen, niemals einen halb geschriebenen Save. Defold ist nicht mehr der aktuelle Host; ein Defold-Adapter ist Zwischenstand und kein Beleg.
 
 ## Cloud-Synchronisierung
 
@@ -35,8 +35,8 @@ Seed, Snapshot, Command-Folge und RNG-Indizes werden gespeichert. Kamera und UI 
 ## Tests
 
 - Save/Load ohne Commands erhält Hash.
-- Android-Save laden im Browser und umgekehrt erhält Hash.
-- Desktop-Save laden auf Android und umgekehrt.
+- Desktop-Save laden und fortsetzen erhält Hash.
+- Android-Save im Browser und umgekehrt: Zieltest, erst nach den Plattformgates.
 - Save mitten in Zustandswechseln behält offene Vorgänge.
 - Zweiter Save verdoppelt keine Person und keine Münze.
 - beschädigtes Segment wird erkannt.

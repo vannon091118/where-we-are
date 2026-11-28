@@ -3,35 +3,35 @@
 Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Was die
 [Spielvision](../01-vision/game-vision.md) verlangt und wo der Stand je Aussage
 liegt, steht im [Abgleich](../01-vision/vision-gap-analysis.md); die Reihenfolge
-bleibt hier. Android und Browser werden früh als echte Ziele verifiziert; Plattformportierung ist kein End-of-project-Schritt.
+bleibt hier. Desktop-Gate 0 ist belegt; Android und Browser werden als eigene Gates verifiziert, nicht als End-of-project-Schritt.
 
-## Phase 0 — Engine- und Core-Prototyp (Gate)
+## Phase 0 — Desktop-Host (Gate, bestanden)
 
-Defold-Projekt mit minimaler Szene auf Android und HTML5. Ein engine-unabhängiger C11-Kern mit C-ABI wird über eine dünne C++-Native Extension eingebunden. Lua bindet Input, Snapshot und Darstellung an. Erst die minimalen Build- und Laufzeitpfade verifizieren; noch keine Simulation ausbauen.
+Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg; der Host zeichnet noch keinen Spielstand. Defold bleibt als Zwischenstand liegen. Android und Browser sind eigene spätere Gates.
 
-**Ausgang:** beide Plattformen starten, denselben Core aufrufen, einen deterministischen Test-Command verarbeiten und denselben Hash liefern. Build-Privacy, WebAssembly-Extension und lokaler Save-Adapter dokumentiert. Wenn ein Gate scheitert, Stackentscheidung zurück zur Prüfung, nicht weitere Features darauf bauen.
+**Ausgang (belegt):** Fenster 1280×720, Raylib 5.5, OpenGL 2.1, Kern gelinkt, PNG 1280×720, Kern 304/0. Android/Browser: kein Build, keine Abnahme.
 
 ## Phase 1 — Boden
 
 Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Gemeinsamer Renderer mit Touch- und Mausnavigation.
 
-**Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte auf Android und Browser bedienbar.
+**Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate.
 
 ## MVP-Meilenstein (D-29)
 
-Ziel: Zehn Spieltage überleben; die Siedlung sichert 42 Nahrung pro Tag, der Spieler führt indirekt und sammelt nicht selbst. Nachweis headless plus Android plus HTML5 mit identischem Replay-Hash über gleichen Seed und gleiche Command-Folge. Basis: `content/start-state.json` (48 Personen, 36 Erwachsene, 12 Kinder) und `content/recipes.json` (knownAtStart).
+Ziel: Zwei Spieltage überleben; die Siedlung sichert 4.375 milli-Nahrung pro Tag (42,0 Einheiten), der Spieler führt indirekt und sammelt nicht selbst. Nachweis headless plus Desktop-Host; Android und Browser erst nach ihrem Gate. Basis: `content/start-state.json` (5 Personen) und `content/recipes.json` (knownAtStart).
 
-**Exit-Kriterien:** D-29 (`PRAEZISIERT`) – zehn Spieltage, 42 Nahrung pro Tag, Tag 1–10 ohne Identitätsdrift, Akteur ist die Siedlung.
+**Exit-Kriterien:** D-29 (`PRAEZISIERT`) – zwei Spieltage, 4.375 milli-Nahrung pro Tag, Tag 1–2 ohne Identitätsdrift, Akteur ist die Siedlung.
 
 ## Phase 2 — Leute
 
-48 Startpersonen, Bedürfnisse, Arbeit, Auswahl-Command. Testbestand 150 Individuen. Kohortenpfad mit synthetischem Zähler von tausend, der nicht in Personen umwandelt, nur weil der Test hinsieht.
+5 Startpersonen, Bedürfnisse, Arbeit, Auswahl-Command. Testbestand 150 Individuen. Kohortenpfad mit synthetischem Zähler von tausend, der nicht in Personen umwandelt, nur weil der Test hinsieht.
 
-**Stand (Zyklus 17):** Bedürfnisse und die 48 Startpersonen stehen im Kern, der Prüfbestand von 150 läuft headless mit (`cpp-core/tests/test_population.c`), Kapazität 192. Arbeit am Ort ist da (`cpp-core/tests/test_work.c`), der Auswahl-Command ebenfalls (`cpp-core/tests/test_select.c`). Aus Phase 3 steht die Arbeit mit Werkzeug und Rezept: eine Sammelstätte plus Werkzeug erzeugt das Rezept-Ergebnis statt der Rohstoffladung, ohne Werkzeug passiert nichts (`cpp-core/tests/test_recipe.c`). Offen bleiben Herstellung an Feuerstelle und Schmiede (Rezepte ohne Sammelstätte), Transport, Eisen und Konten sowie der Kohortenpfad.
+**Stand (Zyklus 17):** Bedürfnisse und die fünf Startpersonen stehen im Kern, der Prüfbestand von 150 läuft headless mit (`cpp-core/tests/test_population.c`), Kapazität 192. Arbeit am Ort ist da (`cpp-core/tests/test_work.c`), der Auswahl-Command ebenfalls (`cpp-core/tests/test_select.c`). Aus Phase 3 steht die Arbeit mit Werkzeug und Rezept: eine Sammelstätte plus Werkzeug erzeugt das Rezept-Ergebnis statt der Rohstoffladung, ohne Werkzeug passiert nichts (`cpp-core/tests/test_recipe.c`). Offen bleiben Herstellung an Feuerstelle und Schmiede (Rezepte ohne Sammelstätte), Transport, Eisen und Konten sowie der Kohortenpfad.
 
 **Stand (Zyklus 29):** Das Könnensfeld steht (`simcore/src/world_skill.c`, `cpp-core/tests/test_skill.c`): 0–100 je Siedlung und Domäne, ein Punkt je 24 Arbeitszyklen, `2 + Können/25` Einheiten je Arbeitstakt, Fähigkeit `Können + Pool/25` (Können additiv, Pool in pool/25-Ordnung, ohne Kappe — `content/practice.json` → `ability`). Das `CRAFTABLE`-Gate ist scharf (`SIMCORE_ERR_RECIPE_LOCKED = -29`, `requires_discovery`), erkannte Rezepte liefern `Ertrag × (100 + Fähigkeit) / 100`, Save-Version 10 hält Können und Zähler. „Skill 40" für den Pflug ist damit eine erarbeitbare Größe; eine Schwelle am Rezept (`minSkill`) ist noch nicht angemeldet.
 
-**Ausgang:** zehn Spieltage ohne Identitätsdrift. Abriss nimmt Arbeit weg. Touch und Maus erzeugen identische Auswahl-Commands.
+**Ausgang:** zwei Spieltage ohne Identitätsdrift. Abriss nimmt Arbeit weg. Maus und Tastatur erzeugen identische Auswahl-Commands.
 
 ## Phase 3 — Werkbank
 
@@ -53,7 +53,7 @@ Gesetze, Fallliste, Wache, fremde Fraktion mit denselben Regeln, Krieg als Comma
 
 ## Phase 6 — Lokale Saves
 
-Android-Dateispeicher, Browser-IndexedDB und Desktop-SaveStore. Plattformübergreifender Save-Roundtrip, Absturztests und Replay. Export/Import zuerst, danach optionale Cloud-Transport-Schnittstelle mit Zweig-/Konfliktverhalten.
+Desktop-SaveStore zuerst; Android-Dateispeicher und Browser-IndexedDB folgen mit ihren Gates. Save-Roundtrip, Absturztests und Replay. Export/Import zuerst, danach optionale Cloud-Transport-Schnittstelle mit Zweig-/Konfliktverhalten.
 
 **Ausgang:** offline spielbar auf allen Zielen. Divergierter Spielstand wird nicht still überschrieben oder zusammengeführt.
 
@@ -65,6 +65,6 @@ Cloudflare Pages für Webausgabe. Worker-API, D1/R2/KV und Auth erst nach konkre
 
 ## Phase 8 — Last und Plattformabnahme
 
-Profile 48, 150, 500, 10000, 100000 auf Referenzdesktop, repräsentativen Android-Geräten und Browsern. Tick, Speicher, Renderzeit, Ladezeit, Save-Größe und thermisches Verhalten messen.
+Profile 5, 150, 500, 10000, 100000 auf Referenzdesktop; Android und Browser später mit eigenen Geräteprofilen. Tick, Speicher, Renderzeit, Ladezeit, Save-Größe und thermisches Verhalten messen.
 
 **Ausgang:** getrennte Protokolle je Ziel. 100.000 ist erst nach Messung eine bestätigte Fähigkeit.
