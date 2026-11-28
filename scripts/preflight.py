@@ -314,7 +314,23 @@ def main() -> int:
             capture_output=True, text=True, timeout=60,
         )
         if build_result.returncode != 0:
-            blocking.append(f"make test fehlgeschlagen: {build_result.stderr.strip() or build_result.stdout.strip()}")
+            # Android-Dateisystem kann noexec sein; chmod +x versuchen und erneut testen
+            test_bin = root / "cpp-core" / "build" / "test_simcore"
+            if test_bin.exists() and not os.access(test_bin, os.X_OK):
+                os.chmod(test_bin, 0o755)
+                build_result = subprocess.run(
+                    [str(test_bin)],
+                    capture_output=True, text=True, timeout=60,
+                )
+                if build_result.returncode != 0:
+                    blocking.append(f"make test fehlgeschlagen: {build_result.stderr.strip() or build_result.stdout.strip()}")
+                else:
+                    for line in build_result.stdout.splitlines():
+                        if "Ergebnis:" in line or "Tests bestanden" in line:
+                            warnings.append(f"Build-Test: {line.strip()}")
+                            break
+            else:
+                blocking.append(f"make test fehlgeschlagen: {build_result.stderr.strip() or build_result.stdout.strip()}")
         else:
             # Extrahiere Testergebnis-Zeile für Bericht
             for line in build_result.stdout.splitlines():
