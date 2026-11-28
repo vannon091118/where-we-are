@@ -2,7 +2,7 @@
 
 ## Status
 
-**D-71 ist entschieden.** Raylib 5.5 ist der Desktop-Host für Gate 0, M1, M2, M3 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt. Gate 0 ist mit Fenster, Testframe, PNG und `run.json` belegt. M1 baut die Welt aus `content/`, fährt 144 Ticks und zeigt Start- und Endzustand aus Kern-Views. M2 rendert in 480×270, skaliert ganzzahlig mit Letterbox und macht Ticks sowie Bürgerauswahl bedienbar. M3 zeigt die UI-Schale aus Status, Auswahl, Arbeit und Ereignissen; die Arbeitszuweisung läuft über `SIMCORE_CMD_ASSIGN_WORK`. Bilder: [Gate 0](../09-planning/bilder/gate0-window.png), [M1-Start](../09-planning/bilder/raylib-m1-start.png), [M1-Ende](../09-planning/bilder/raylib-m1-end.png), [M2-Skalierung](../09-planning/bilder/raylib-m2-scaled.png), [M2-Interaktion](../09-planning/bilder/raylib-m2-interaction.png), [M3-Schale](../09-planning/bilder/raylib-m3-shell.png), [M3-Ereignisse](../09-planning/bilder/raylib-m3-events.png).
+**D-71 ist entschieden.** Raylib 5.5 ist der Desktop-Host für Gate 0, M1, M2, M3 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt. Gate 0 ist mit Fenster, Testframe, PNG und `run.json` belegt. M1 baut die Welt aus `content/`, fährt 144 Ticks und zeigt Start- und Endzustand aus Kern-Views. M2 rendert in 480×270, skaliert ganzzahlig mit Letterbox und macht Ticks sowie Bürgerauswahl bedienbar. M3 zeigt die historische Auswahl-/Arbeits-Schale; die Arbeitszuweisung läuft über `SIMCORE_CMD_ASSIGN_WORK`. M3.1 zeigt die commandfreie Grund-UI aus Status, Welt, Inspektor und Werkzeugleiste mit Pixel Operator 8/16 px und Umlauten. M3.2 macht Figur, Site und Raum klickbar, liest den Inspektor aus Kern-Views und zeigt die Ursache am Objekt; S1/S2 sind belegt. Bilder: [Gate 0](../09-planning/bilder/gate0-window.png), [M1-Start](../09-planning/bilder/raylib-m1-start.png), [M1-Ende](../09-planning/bilder/raylib-m1-end.png), [M2-Skalierung](../09-planning/bilder/raylib-m2-scaled.png), [M2-Interaktion](../09-planning/bilder/raylib-m2-interaction.png), [M3-Schale](../09-planning/bilder/raylib-m3-shell.png), [M3-Ereignisse](../09-planning/bilder/raylib-m3-events.png), [M3.1 1280×720](../09-planning/bilder/raylib-m3.1-s0-1280x720.png), [M3.2 S2 Site 1280×720](../09-planning/bilder/raylib-m3.2-s2-site-1280x720.png).
 
 Android und Browser sind **nicht** gebaut und nicht abgenommen. Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand im Repository; sie sind weder gelöscht noch der aktuelle Host. D-34 und D-49 sind durch D-71 ersetzt.
 
@@ -29,15 +29,21 @@ make -C build/vendor/raylib-5.5/src PLATFORM=PLATFORM_DESKTOP \
   RAYLIB_LIBTYPE=STATIC GRAPHICS=GRAPHICS_API_OPENGL_21
 make -C cpp-core build/libsimcore.a
 make -C host
-./host/build/where-we-are-host.exe --demo
+./host/build/where-we-are-host.exe
+./host/build/where-we-are-host.exe --sequence S1
+./host/build/where-we-are-host.exe --sequence S2
 python scripts/verify_m3.py
+python scripts/verify_sequence.py --repeat
 ```
 
-Ohne `--demo` öffnet der Host den interaktiven Lauf: Maus auf `+1 Tick`, `+12 Ticks`, eine Bürgerzeile, eine Stätte oder `OHNE ARBEIT`; Tastatur `LEER`, `RECHTS`, `1`–`5`.
+Ohne Argument öffnet der Host den interaktiven M3.2-Zustand; Figur, Site
+und Raum sind per Klick wählbar. `--sequence S1` und `--sequence S2`
+schreiben die M3.2-Belege. Der M3.1-`--demo`-Lauf ist ein archivierter
+historischer Beleg und wird nicht neu erzeugt.
 
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `libsimcore.a` und `libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
 
-## Gate-0-, M1-, M2- und M3-Beleg
+## Gate-0-, M1-, M2-, M3-, M3.1- und M3.2-Beleg
 
 | Beleg | Pfad | Inhalt |
 |---|---|---|
@@ -49,14 +55,18 @@ Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der H
 | M2-Laufzeitdaten | [raylib-m2-run.json](../09-planning/bilder/raylib-m2-run.json) | Scale, Offsets, Viewport, Klickkoordinaten, drei Hashes |
 | M3-Schale/Interaktion/Ereignisse | `docs/09-planning/bilder/raylib-m3-shell.png`, `raylib-m3-interaction.png`, `raylib-m3-events.png` | Status, Auswahl, Arbeit #4, Kernereignis bei Tick 288 |
 | M3-Laufzeitdaten | [raylib-m3-run.json](../09-planning/bilder/raylib-m3-run.json) | Drei Hashes, P2/#4, Ereignis, Layoutprüfungen, 24 Tick-Klicks |
-| Testlauf | `cpp-core/build/test_simcore.exe` | 304 bestanden, 0 fehlgeschlagen |
-| Quellstand | `host/sim_host.c`, `host/session.c`, `host/demo.c`, `host/world.c`, `host/view.c`, `host/ui.c`, `host/ui_events.c`, `host/generated_content.h`, `host/Makefile` | C-ABI-Welt, Renderpuffer, UI-Schale, Interaktion, Demo, Content-Generator |
+| M3.1-PNGs/UI | `docs/09-planning/bilder/raylib-m3.1-s0-960x540.png`, `-1280x720.png`, `-1920x1080.png` plus `-ui.json` | S0/Tick 0, 480×270-Puffer, Pixel Operator 8/16, 75 Widgets |
+| M3.1-Laufzeitdaten | [raylib-m3.1-s0-run.json](../09-planning/bilder/raylib-m3.1-s0-run.json), [state.json](../09-planning/bilder/raylib-m3.1-s0-state.json) | Kernhash, leere Commands, 5/9/23/12 Views, Pixel-SHA |
+| M3.2-PNGs/UI | `docs/09-planning/bilder/raylib-m3.2-s1-*` und `raylib-m3.2-s2-*` | Figur/Site/Raum in 960×540, 1280×720, 1920×1080; 18 PNGs plus UI-Dumps |
+| M3.2-Laufzeitdaten | [s1-run.json](../09-planning/bilder/raylib-m3.2-s1-run.json), [s1-state.json](../09-planning/bilder/raylib-m3.2-s1-state.json), [s2-run.json](../09-planning/bilder/raylib-m3.2-s2-run.json), [s2-state.json](../09-planning/bilder/raylib-m3.2-s2-state.json) | S1/S2, Start-/End-Hashes, Tagesration, Transfer, Mahlzeit, Auswahl, Pixel-SHA |
+| Testlauf | `cpp-core/build/test_simcore.exe` | historisch 304 bestanden, 0 fehlgeschlagen; in M3.2 nicht wiederholt |
+| Quellstand | `host/sim_host.c`, `host/session.c`, `host/m32.c`, `host/m32_io.c`, `host/world.c`, `host/view.c`, `host/ui.c`, `host/ui_inspector.c`, `host/ui_chrome.c`, `host/selection.c`, `host/font.c`, `host/ui_dump.c`, `host/state_dump.c`, `host/hash.c`, `host/generated_content.h`, `host/Makefile` | C-ABI-Welt, Renderpuffer, Auswahl/Lage, S1/S2, Font, UI-/State-Dump, Belege |
 
-Die PNGs entstehen mit `ExportImage(LoadImageFromScreen(), ...)`, nicht mit `TakeScreenshot`: Raylib verwirft bei `TakeScreenshot` Verzeichnisanteile und schrieb das Bild sonst ins Wurzelverzeichnis. Der Beleg liegt deshalb am vorgeschriebenen Pfad. `scripts/gen_host_content.py` erzeugt Header und M1-/M2-/M3-Sequenzen aus derselben `content/`-Quelle; `scripts/verify_m3.py` vergleicht die echten Host- und CLI-Hashes.
+Die M1-/M2-/M3-PNGs entstanden mit `ExportImage(LoadImageFromScreen(), ...)`; Raylib verwirft bei `TakeScreenshot` Verzeichnisanteile und schrieb das Bild sonst ins Wurzelverzeichnis. M3.1 und M3.2 rendern den 480×270-Puffer und setzen ihn für die Belege exakt auf 960×540, 1280×720 oder 1920×1080 (Nearest-Neighbor, Letterbox) — unabhängig von der aktuellen Fensterfläche. `scripts/gen_host_content.py` erzeugt Header und M1-/M2-/M3-/M3.1-/S1-/S2-Sequenzen aus derselben `content/`-Quelle; `scripts/verify_sequence.py` prüft S1/S2 mit State, Auswahl, Ursache, UI, PNGs und Wiederholung.
 
 ## Darstellung
 
-Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn per Kern-View → ganzzahliger Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. M3 ergänzt die UI-Schale für Status, Auswahl, Arbeit und Ereignisse; Kamera, Karte und Touch bleiben offen.
+Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn per Kern-View → ganzzahliger Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. M3.1 ergänzt die commandfreie Grund-UI mit Pixel Operator; M3.2 macht Figur, Site und Raum klickbar und zeigt die Ursache am Objekt. Arbeit, Kamera, Karte und Touch bleiben offen.
 
 ## Defold als Zwischenstand
 
@@ -82,5 +92,9 @@ M1 gilt als bestanden, wenn der Content-Generator Header und Sequenz aus `conten
 M2 gilt als bestanden, wenn der Host aus einem 480×270-Renderpuffer ganzzahlig skaliert, Klicks durch die Letterbox korrekt auf virtuelle Flächen abbildet, eine Klickfolge Ticks/Auswahl über das C-ABI ändert und `scripts/verify_m2.py` für 0/12/24 Ticks dieselben Host-/CLI-Hashes sowie die PNGs bestätigt. Details: [M2-Beleg](../08-validation/raylib-m2-evidence.md).
 
 M3 gilt als bestanden, wenn Status, Auswahl, Arbeit und Ereignisse aus `simcore_*`-Views stammen, die Arbeitszuweisung über `SIMCORE_CMD_ASSIGN_WORK` läuft, die Layoutprüfungen für 960×540, 1280×720 und 1920×1080 den virtuellen Punkt zurückführen und `scripts/verify_m3.py` für die M3-Sequenz dieselben drei Host-/CLI-Hashes, 288 Ticks, P2/#4, ein Kernereignis und die drei PNGs bestätigt. Details: [M3-Beleg](../08-validation/raylib-m3-evidence.md).
+
+M3.1 gilt als bestanden, wenn die Grund-UI ausschließlich aus Kern-Views zeichnet, S0 keinen Command sendet, alle Texte in ihren Rechtecken liegen, die drei Zielauflösungen und UI-Dumps stimmen und der damalige S0-Verifier PASS meldet. Der S0-Beleg bleibt archiviert. Details: [M3.1-Beleg](../08-validation/raylib-m3.1-evidence.md).
+
+M3.2 gilt als bestanden, wenn Figur, Site und Raum per Klick durch dieselbe Letterbox-Abbildung auswählbar sind, der Inspektor die Kern-Views zeigt, die Ursache direkt am Objekt liegt, S1 und S2 Seed/Allowlist/Diffs erfüllen, alle 18 Zielbilder und UI-Dumps geometrisch sauber sind und `scripts/verify_sequence.py --repeat` byte-identische Belege liefert. Details: [M3.2-Beleg](../08-validation/raylib-m3.2-evidence.md).
 
 Für Android und Browser gilt weiterhin: kein Build, kein Beleg, keine Behauptung.

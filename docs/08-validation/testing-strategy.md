@@ -29,7 +29,7 @@ Beleg: [raylib-m1-evidence.md](raylib-m1-evidence.md). Der Host ist noch nicht b
 
 M2 ist bestanden, wenn der Host aus dem 480×270-Renderpuffer in ein ganzzahlig skaliertes Letterbox-Fenster zeichnet, eine echte Klickfolge Zustand über das C-ABI ändert und dieselbe Tickzahl denselben Hash wie `simcore_cli` ergibt:
 
-1. `make -C host` baut gegen den aktuellen `libsimcore.a`; `./host/build/where-we-are-host.exe --demo` endet mit Exit 0 und schreibt `raylib-m2-scaled.png`, `raylib-m2-interaction.png` und `raylib-m2-run.json`.
+1. Der Lauf ist historisch; `--demo` verweigert seit M3.2 das Überschreiben des archivierten M3.1-Stands. Die Dateien `raylib-m2-scaled.png`, `raylib-m2-interaction.png` und `raylib-m2-run.json` bleiben unverändert im Baum.
 2. `python scripts/verify_m2.py` führt `host/m2_commands.txt` einmal mit `simcore_cli` aus und vergleicht Start-, 12-Tick- und 24-Tick-Hash.
 3. `run.json` nennt 480×270-Renderziel, 1280×720-Fenster, Scale 2, Offsets 160/90, Viewport 960×540, drei Klickkoordinaten und die Auswahl P2.
 4. Beide PNGs sind 1280×720, nicht identisch und wurden visuell auf Letterbox, Überlappung und Abschneiden geprüft.
@@ -40,12 +40,52 @@ Beleg: [raylib-m2-evidence.md](raylib-m2-evidence.md). M1 und der Preview-Prüfl
 
 M3 ist bestanden, wenn Status, Auswahl, Arbeit und Ereignisse ausschließlich aus Kern-Views stammen, die Arbeitszuweisung über `SIMCORE_CMD_ASSIGN_WORK` läuft und dieselbe Klickfolge dieselben Hashes wie `simcore_cli` ergibt:
 
-1. `make -C host` baut gegen den aktuellen `libsimcore.a`; `./host/build/where-we-are-host.exe --demo` endet mit Exit 0 und schreibt `raylib-m3-shell.png`, `raylib-m3-interaction.png`, `raylib-m3-events.png` und `raylib-m3-run.json`.
+1. Der Lauf ist historisch; `--demo` verweigert seit M3.2 das Überschreiben des archivierten M3.1-Stands. Die Dateien `raylib-m3-shell.png`, `raylib-m3-interaction.png`, `raylib-m3-events.png` und `raylib-m3-run.json` bleiben unverändert im Baum.
 2. `python scripts/verify_m3.py` führt `host/m3_commands.txt` einmal mit `simcore_cli` aus und vergleicht Start-, Arbeits- und End-Hash.
 3. `run.json` nennt 288 Ticks/Tag 2, P2, Arbeitsplatz #4, ein Kernereignis und die drei Layoutprüfungen für 960×540, 1280×720 und 1920×1080.
 4. Die drei PNGs sind 1280×720, paarweise verschieden und wurden visuell auf Letterbox, Überlappung und Abschneiden geprüft.
 
 Beleg: [raylib-m3-evidence.md](raylib-m3-evidence.md). M1/M2 und der Preview-Prüflauf werden in diesem Slice nicht wiederholt. M3 ist eine UI-Schale, keine vollständige Spiel-UI.
+
+## M3.1: Commandfreie Grund-UI in S0
+
+M3.1 ist bestanden, wenn die Grund-UI ausschließlich aus Kern-Views gezeichnet
+wird, S0 keinen Command sendet und alle drei Zielauflösungen sowie der
+UI-Dump geometrisch sauber sind:
+
+1. Der historische Lauf liegt als drei PNGs, drei UI-Dumps, `run.json` und `state.json` vor; er wird in M3.2 nicht neu erzeugt.
+2. Der damalige Verifier prüfte Kernhash, Tick 0, leere Commands, 5/9/23/12 State-Views, alle drei PNG-Größen, Pixel-SHA über dekodierte RGBA und die Wiederholung. Der aktuelle `scripts/verify_sequence.py` prüft S1/S2.
+3. Der UI-Dump hat 75 Widgets; alle Texte `fits: true`, alle Rects im Clip `[0,0,480,270]`, Panels/Karten/Werkzeuge ohne Überlappung, Werkzeug-Hitboxen gleich ihren Rects, genau ein Fokus (`toolbar.4`) und vier Disabled-Gründe.
+4. Die drei PNGs sind exakt 960×540, 1280×720 und 1920×1080; Letterbox 0/0, 160/90, 0/0; Skala 2, 2, 4. Sie wurden visuell geprüft; Umlaute sind sichtbar.
+
+Beleg: [raylib-m3.1-evidence.md](raylib-m3.1-evidence.md). M3.1 ist eine
+commandfreie Grund-UI; der aktuelle Verifier prüft seit M3.2 die Sequenzen
+S1/S2. Der S0-Lauf bleibt als archivierter Beleg erhalten und wird nicht
+neu erzeugt.
+
+## M3.2: Auswahl/Lage mit S1 und S2
+
+M3.2 ist bestanden, wenn Figur, Site und Raum per Klick auswählbar sind,
+der Inspektor aus Kern-Views gespeist wird und S1/S2 als echte Sequenzen
+inklusive Wiederholung belegt sind:
+
+1. `make -C host all` baut gegen `libsimcore.a`; das interaktive Fenster
+   öffnet den M3.2-Zustand ohne Command.
+2. `./host/build/where-we-are-host.exe --sequence S1` und `--sequence S2`
+   schreiben je `run.json`, `state.json`, neun PNGs und neun UI-Dumps.
+3. `python scripts/verify_sequence.py` prüft Seed, Command-Allowlist,
+   Tick-Summe, erwartete Diffs, Start-/End-Hashes, State↔Inspektor,
+   Trefferflächen, Screen→Virtual, Textgrenzen, Pixel-SHA und alle 18
+   Zielbilder.
+4. `python scripts/verify_sequence.py --repeat` fährt beide Sequenzen erneut
+   und verlangt byte-identische Belege.
+5. Die 18 PNGs sind exakt 960×540, 1280×720 oder 1920×1080; alle wurden
+   visuell auf Auswahl, Inspektor, Ursache am Objekt, Letterbox und
+   Abschneiden geprüft.
+
+Beleg: [raylib-m3.2-evidence.md](raylib-m3.2-evidence.md). S1 belegt Tag 1
+und die Tagesration, S2 den 100-Punkte-Arbeitszyklus mit Transfer und
+Mahlzeit. Arbeit/Bauen, Karte, Kamera, Save und Touch bleiben M3.3 ff.
 
 ## Android und Browser
 

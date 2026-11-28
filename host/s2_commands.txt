@@ -1,0 +1,4 @@
+# M3.2 S2: Staude -> Tragen -> Lager, 100-Punkte-Zyklus
+tick 144
+work 1 4
+tick 50

@@ -1,5 +1,27 @@
 # Änderungsprotokoll
 
+## M3.2: Auswahl/Lage mit S1 und S2, 28.11.2026 (Zyklus 41)
+
+- **Auswahl/Lage:** Figuren, Stätten und ein gebauter Raum sind im 480×270-Host per Klick auswählbar. `host/selection.c` hält Trefferflächen und Auswahlmodell; die Trefferfläche ist exakt das gezeichnete Rect. Der Klick läuft durch `host_screen_to_virtual`, damit Letterbox und Skalierung in 960×540, 1280×720 und 1920×1080 gleich gelten. Person wählt über `SIMCORE_CMD_SELECT`; Site und Raum sind reine Anzeigeauswahl.
+- **Inspektor:** Person, Site und Raum lesen ihre Felder aus den Kern-Views: Name/Rolle, Hunger, Aufgabe, Arbeitsplatz, Site-Vorrat, Rezept/Fortschritt, Zyklen, Raumstatus, Lage und Kosten. Die Ursache steht zusätzlich direkt am gewählten Weltobjekt (`world.<typ>.<id>.cause`) und wird im Inspektor ausführlicher wiederholt. Fokus liegt auf der Auswahl; alle fünf Werkzeuge sind disabled und nennen ihren Grund.
+- **M3.2-Welt:** Ein echter Weg-Raum (#1, Feld 8,0, 1×1, 1 Ast/0 Stein) entsteht über `SIMCORE_CMD_BUILD_ROOM`; der Start-Hash ist `6df07a3a9a66e6b456403d91434aaeb450d80f49d2ea78a0689243767e404424`. Der M3.1-S0-Beleg bleibt archiviert.
+- **S1:** `host/s1_commands.txt` führt `tick 144`. Tagesration 5 × 875 = 4.375 Milli; Lager 42.000 → 37.625, Staude 50.000; Tick 144/Tag 1, Hash `85fca85fe3a8410771b0ea0eea0ef6eb40ce0fb79e1b8fddfeae60fb43658606`. Die Siedlungsration ist die Mahlzeitbuchung des Tages.
+- **S2:** `host/s2_commands.txt` führt `tick 144`, `work 1 4`, `tick 50`. Ein 100-Punkte-Arbeitszyklus (`CITIZEN_WORK_CYCLE`) wird abgeschlossen: Zyklen 2 → 3, Staude 50.000 → 49.000 (Transfer 1.000), Mahlzeit 875, Lager 37.750; Tick 194/Tag 1, Hash `88af5503e9d2a9c2bdb54caeefba3bb92472a2a7e280949fcb37d849513fcab5`.
+- **Belege:** Je Sequenz `raylib-m3.2-s1-run.json`, `-state.json`, neun PNGs und neun UI-Dumps für Figur/Site/Raum in 960×540, 1280×720 und 1920×1080. Pixel-SHA über dekodiertes RGBA; alle 18 Bilder gesichtet, 89–90 Widgets je Dump, keine Textüberlappung oder Abschneidung.
+- **Verifier:** `scripts/verify_sequence.py` prüft jetzt S1 und S2 mit Seed, Command-Allowlist, erwarteten Diffs, Kernwerten, State↔Inspektor, Trefferflächen, Screen→Virtual, Textgrenzen, Pixel-SHA und `--repeat` byte-identisch. Der Generator erzeugt zusätzlich `host/s1_commands.txt` und `host/s2_commands.txt`.
+- **Geprüft:** Host-Build grün; `python scripts/verify_sequence.py --repeat` PASS mit unveränderten 18 Pixel-SHAs; Sichtprüfung ohne Überlappung/Abschneiden. Die Hotzone wurde für den Strict-Preflight geteilt (`ui_inspector.c`, `ui_chrome.c`, `m32_io.c`, `m32_geometry.py`, `m32_ui_checks.py`); Python- und PowerShell-Preflight melden PASS ohne WARN. M3.1 S0, M1/M2/M3 und der Kern-Testlauf wurden nicht wiederholt; Android/Browser bleiben ohne Build.
+- **Grenze:** keine Kamera, Karte, Bau-/Arbeitswerkzeuge, Save/Load oder Touch; M3.3 ff. bleiben offen.
+
+## M3.1: Commandfreie Grund-UI mit Pixel Operator, 28.11.2026 (Zyklus 40)
+
+- **Grund-UI:** Statusleiste, Welt mit 3×3-Stättenkarten, Inspektor und Werkzeugleiste füllen den 480×270-Puffer ohne Überlappung oder Abschneiden. Deutsche Texte, Fokus auf „Hilfe“, vier disabled Werkzeuge mit Grund; S0 sendet keinen Command. `host/ui.c` zeichnet nur Kern-Views, `host/session.c` rendert/hasht, `host/demo.c` schreibt die Belege.
+- **Pixel Operator:** `host/font.c` lädt `PixelOperator8.ttf` (8 px) und `PixelOperator.ttf` (16 px) über U+0020–U+00FF (224 Glyphen), `TEXTURE_FILTER_POINT`; `ÄÖÜäöüß`, `·` und `×` sind damit sichtbar. CC0-Quellen und Lizenz liegen in `assets/fonts/`; `.ttf/.otf` sind von der Preflight-Binärprüfung ausgenommen.
+- **Belege:** `raylib-m3.1-s0-960x540.png`, `-1280x720.png`, `-1920x1080.png`, je ein `-ui.json`, `raylib-m3.1-s0-run.json` und `raylib-m3.1-s0-state.json`. 75 UI-Widgets, alle Texte `fits: true`, Panels/Karten/Werkzeuge ohne Überlappung; die drei PNGs wurden visuell geprüft. Pixel-SHA über dekodierte RGBA mit Standard-SHA-256: `57780632…`, `22cddbd1…`, `470eaf47…`.
+- **Determinismus:** S0/Tick 0, Seed 20261128, Kernhash `528ecc79…`; `commands: []`, keine Wanduhr im Hash. `host/m3_1_commands.txt` enthält nur Aufbau, `hash` und `quit`.
+- **Verifier:** neu `scripts/verify_sequence.py` prüft Seed, Hash, Tick/Tag, Command-Allowlist, State-Views, UI-Geometrie/Textbounds/Hitboxen, drei Auflösungen, Pixel-SHA und `--repeat`; der Generator erzeugt zusätzlich `host/m3_1_commands.txt`.
+- **Geprüft:** Host-Build und `--demo` Exit 0; `scripts/verify_sequence.py --repeat` PASS; alle drei PNGs exakt 960×540/1280×720/1920×1080; Sichtprüfung ohne Überlappung/Abschneiden. M1/M2/M3-Belege und der Preview-Prüflauf wurden nicht wiederholt; Android/Browser bleiben ohne Build.
+- **Grenze:** keine Auswahl, Arbeit, Karte, Kamera, Save oder Bedienung; das ist M3.2 ff.
+
 ## M3: UI-Schale mit Status, Auswahl, Arbeit und Ereignissen, 28.11.2026 (Zyklus 39)
 
 - **UI-Schale:** Statusleiste mit Tag/Tick, Bürgern, Vorratslage und Lager; Auswahlbereich mit fünf Personen und Kernwerten (Aktion, Hunger, Erholung, Arbeitsplatz, Zyklen, Rezept); Arbeitsbereich mit allen Stätten aus `content/`; Ereignisbereich mit den jüngsten Kernereignissen. `host/ui.c` und `host/ui_events.c` zeichnen nur Views, `host/view.c` bleibt der 480×270-Renderpfad; `host/session.c` führt Eingabe/Commands, `host/demo.c` schreibt die Belege. Keine Simulationsregel und keine erfundenen Zahlen im Host.

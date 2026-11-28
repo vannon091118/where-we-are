@@ -3,9 +3,7 @@
 
 #include "raylib.h"
 #include "simcore.h"
-#include "view.h"
 
-int host_run_demo(simcore_world_t *world, RenderTexture2D target,
-                  host_layout_t layout);
+int host_run_demo(simcore_world_t *world, RenderTexture2D target);
 
 #endif /* HOST_DEMO_H */

@@ -1,9 +1,6 @@
-/* Gemeinsamer Eingabe-, Hash- und Zeichenpfad fuer Hauptloop und Demo. */
-#include "raylib.h"
-#include "simcore.h"
-#include "generated_content.h"
+/* Hash, Renderpfad und PNG-Ausgabe. Keine fachliche Regel. */
 #include "session.h"
-#include "view.h"
+#include "hash.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -40,128 +37,84 @@ uint32_t host_selected_citizen(const simcore_world_t *world) {
     return selected;
 }
 
-static simcore_result_t assign_work(simcore_world_t *world, uint32_t citizen,
-                                    uint32_t site) {
-    simcore_command_t_payload work = {
-        SIMCORE_CMD_ASSIGN_WORK, citizen, site, 0, 0
-    };
-    return simcore_dispatch(world, &work);
-}
-
-static const char *result_text(simcore_result_t result) {
-    switch (result) {
-    case SIMCORE_ERR_NO_WORKPLACE: return "kein Arbeitsplatz";
-    case SIMCORE_ERR_CITIZEN_NOT_FOUND: return "Person fehlt";
-    case SIMCORE_ERR_SITE_NOT_FOUND: return "Staette fehlt";
-    case SIMCORE_ERR_INVALID_ARG: return "ungueltig";
-    default: return "Fehler";
-    }
-}
-
-static bool handle_virtual_click(simcore_world_t *world, int *ticks_done,
-                                 Vector2 point, char *notice,
-                                 size_t notice_cap) {
-    if (host_hit_step1(point)) {
-        bool ok = host_advance_ticks(world, ticks_done, 1);
-        snprintf(notice, notice_cap, ok ? "+1 Tick" : "Kern: Tick fehlgeschlagen");
-        return ok;
-    }
-    if (host_hit_step12(point)) {
-        bool ok = host_advance_ticks(world, ticks_done, HOST_M3_STEP);
-        if (ok) {
-            snprintf(notice, notice_cap, "+%d Ticks", HOST_M3_STEP);
-        } else {
-            snprintf(notice, notice_cap, "Kern: Tick fehlgeschlagen");
-        }
-        return ok;
-    }
-    if (host_hit_clear_work(point)) {
-        uint32_t citizen = host_selected_citizen(world);
-        if (citizen == 0) {
-            snprintf(notice, notice_cap, "erst P waehlen");
-            return false;
-        }
-        simcore_result_t result = assign_work(world, citizen, 0);
-        if (result == SIMCORE_OK) {
-            snprintf(notice, notice_cap, "P%u ohne Arbeit", citizen);
-            return true;
-        }
-        snprintf(notice, notice_cap, "Kern: %s", result_text(result));
-        return false;
-    }
-    uint32_t site = 0;
-    if (host_hit_work(point, &site)) {
-        uint32_t citizen = host_selected_citizen(world);
-        if (citizen == 0) {
-            snprintf(notice, notice_cap, "erst P waehlen");
-            return false;
-        }
-        simcore_result_t result = assign_work(world, citizen, site);
-        if (result == SIMCORE_OK) {
-            snprintf(notice, notice_cap, "P%u -> #%u", citizen, site);
-            return true;
-        }
-        snprintf(notice, notice_cap, "Kern: %s", result_text(result));
-        return false;
-    }
-    uint32_t citizen = 0;
-    if (host_hit_citizen(point, &citizen)) {
-        if (host_select_citizen(world, citizen)) {
-            snprintf(notice, notice_cap, "P%u gewaehlt", citizen);
-            return true;
-        }
-        snprintf(notice, notice_cap, "P%u nicht gefunden", citizen);
-    }
-    return false;
-}
-
-bool host_handle_screen_click(simcore_world_t *world, int *ticks_done,
-                              Vector2 screen, host_layout_t layout,
-                              char *notice, size_t notice_cap) {
-    Vector2 point = { 0 };
-    if (!host_screen_to_virtual(screen, layout, &point)) return false;
-    return handle_virtual_click(world, ticks_done, point, notice, notice_cap);
-}
-
-bool host_click_virtual(simcore_world_t *world, int *ticks_done,
-                        host_layout_t layout, Vector2 point,
-                        host_click_record_t *record, char *notice,
-                        size_t notice_cap) {
-    Vector2 screen = {
-        (float)layout.x + point.x * (float)layout.scale
-            + (float)layout.scale / 2.0f,
-        (float)layout.y + point.y * (float)layout.scale
-            + (float)layout.scale / 2.0f
-    };
-    if (record) {
-        record->virtual_x = point.x;
-        record->virtual_y = point.y;
-        record->screen_x = screen.x;
-        record->screen_y = screen.y;
-    }
-    return host_handle_screen_click(world, ticks_done, screen, layout,
-                                    notice, notice_cap);
-}
-
 void host_render_frame(RenderTexture2D target, simcore_world_t *world,
-                       int ticks_done, uint32_t selected, const char *start,
-                       const char *current, const char *notice,
-                       host_layout_t layout) {
+                       int ticks_done, const host_selection_t *selection,
+                       const char *start, const char *current,
+                       const char *notice, host_layout_t layout,
+                       const host_click_trace_t *click,
+                       const char *sequence) {
     BeginTextureMode(target);
-    host_draw_scene(world, ticks_done, selected, start, current, notice, layout);
+    host_draw_scene(world, ticks_done, selection, start, current, notice,
+                    layout, click, sequence);
     EndTextureMode();
     BeginDrawing();
     host_present(target, layout);
     EndDrawing();
 }
 
-bool host_capture(RenderTexture2D target, simcore_world_t *world,
-                  int ticks_done, uint32_t selected, const char *start,
-                  const char *current, const char *notice,
-                  host_layout_t layout, const char *path) {
-    for (int frame = 0; frame < 3; ++frame) {
-        host_render_frame(target, world, ticks_done, selected, start, current,
-                          notice, layout);
+static Image scale_to_layout(Image source, host_layout_t layout) {
+    Image out = { 0 };
+    out.width = layout.screen_w;
+    out.height = layout.screen_h;
+    out.mipmaps = 1;
+    out.format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8;
+    size_t bytes = (size_t)out.width * (size_t)out.height * 4u;
+    out.data = MemAlloc((unsigned int)bytes);
+    unsigned char *dst = (unsigned char *)out.data;
+    for (size_t i = 0; i < bytes; i += 4) {
+        dst[i] = 8; dst[i + 1] = 10; dst[i + 2] = 14; dst[i + 3] = 255;
     }
-    return host_export_png(path);
+    const unsigned char *src = (const unsigned char *)source.data;
+    for (int y = 0; y < layout.height; ++y) {
+        for (int x = 0; x < layout.width; ++x) {
+            int sx = x / layout.scale;
+            int sy = y / layout.scale;
+            if (sx < 0 || sy < 0 || sx >= source.width || sy >= source.height) continue;
+            size_t di = ((size_t)(layout.y + y) * (size_t)out.width
+                         + (size_t)(layout.x + x)) * 4u;
+            size_t si = ((size_t)sy * (size_t)source.width + (size_t)sx) * 4u;
+            dst[di] = src[si]; dst[di + 1] = src[si + 1];
+            dst[di + 2] = src[si + 2]; dst[di + 3] = src[si + 3];
+        }
+    }
+    int bx = layout.x - 1, by = layout.y - 1;
+    int bw = layout.width + 2, bh = layout.height + 2;
+    for (int x = bx; x < bx + bw; ++x) {
+        for (int y = by; y < by + bh; ++y) {
+            if (x < 0 || y < 0 || x >= out.width || y >= out.height) continue;
+            if (x != bx && x != bx + bw - 1 && y != by && y != by + bh - 1) continue;
+            size_t di = ((size_t)y * (size_t)out.width + (size_t)x) * 4u;
+            dst[di] = 58; dst[di + 1] = 72; dst[di + 2] = 86; dst[di + 3] = 255;
+        }
+    }
+    return out;
+}
+
+bool host_capture(RenderTexture2D target, simcore_world_t *world,
+                  int ticks_done, const host_selection_t *selection,
+                  const char *start, const char *current, const char *notice,
+                  host_layout_t layout, const host_click_trace_t *click,
+                  const char *sequence, const char *path,
+                  char pixel_sha[65]) {
+    for (int frame = 0; frame < 3; ++frame) {
+        BeginTextureMode(target);
+        host_draw_scene(world, ticks_done, selection, start, current, notice,
+                        layout, click, sequence);
+        EndTextureMode();
+    }
+    Image source = LoadImageFromTexture(target.texture);
+    if (!source.data) return false;
+    ImageFlipVertical(&source);
+    ImageFormat(&source, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+    Image image = scale_to_layout(source, layout);
+    UnloadImage(source);
+    if (pixel_sha) {
+        uint8_t raw[32];
+        size_t bytes = (size_t)image.width * (size_t)image.height * 4u;
+        host_sha256((const uint8_t *)image.data, bytes, raw);
+        hash_hex(raw, pixel_sha);
+    }
+    bool ok = ExportImage(image, path);
+    UnloadImage(image);
+    return ok;
 }

@@ -4,5 +4,6 @@
 #include "simcore.h"
 
 simcore_world_t *host_build_world(void);
+simcore_world_t *host_build_world_m32(void);
 
 #endif /* HOST_WORLD_H */

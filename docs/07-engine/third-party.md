@@ -11,6 +11,13 @@
 - **Keine Laufzeit-DLL:** Der Host linkt `libraylib.a`; es gibt keine Raylib-DLL neben der EXE.
 - **Sicherheit:** Der Pin wird bei jedem Engine-Slice geprüft. Eine Aktualisierung ist ein eigener Beleg, kein stiller Nebeneffekt.
 
+## Pixel Operator (CC0)
+
+- **Dateien:** `assets/fonts/PixelOperator8.ttf` (8 px), `assets/fonts/PixelOperator.ttf` (16 px), `assets/fonts/LICENSE.txt`.
+- **Quelle:** Pixel Operator von Jayvee Enaguas (HarvettFox96), CC0 1.0; die Dateien stammen aus dem veröffentlichten Pixel-Operator-Paket. Ablage und Lizenz liegen im Projekt.
+- **SHA-256:** `PixelOperator8.ttf` `5cccb9ef6cf18977b6e5721d49a1a6e78dd6a6f1c4f69537470f7dc1dc829ffc`; `PixelOperator.ttf` `8d805274eaf227855147153182a96a86ff395ddbc7d2d378095af8831b764a3e`; `LICENSE.txt` `a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499`.
+- **Nutzung:** Der Host lädt U+0020–U+00FF (224 Codepunkte) mit `TEXTURE_FILTER_POINT`; Umlaute und `·`/`×` sind echte Glyphen. Die Binärdateien sind von der Preflight-UTF-8-Prüfung ausgenommen, nicht von der Lizenzpflicht.
+
 ## w64devkit 2.11.0
 
 Die Windows-Toolchain (GCC 16.2.0, Make 4.4.1, windres, ar) liegt portabel unter `tools/w64devkit`. Sie ist **nicht** versioniert, wird nicht mit dem Spiel ausgeliefert und ist nur Build-Werkzeug. Der Pfad wird pro Shell über `PATH` gesetzt.
@@ -28,4 +35,4 @@ Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand im Repository
 1. Raylib-Lizenztext und Copyright in der Verteilung.
 2. Keine Build-Werkzeuge, Quellarchive oder Debug-Symbole im Paket.
 3. Pin und SHA im Bericht nennen.
-4. Keine fremden Assets ohne eigene Lizenzzeile.
+4. Keine fremden Assets ohne eigene Lizenzzeile; Pixel Operator liegt unter CC0 mit `LICENSE.txt` bei.

@@ -29,11 +29,46 @@ Status, Auswahl, Arbeit und Ereignisse kommen aus Kern-Views; die Oberfläche tr
 
 **Ausgang (belegt):** P2 auswählen, Arbeit #4 setzen, 288 Ticks/Tag 2; ein Kernereignis (`Zuflucht`, Region 1). Host- und CLI-Hashes identisch (`528ecc79…` → `aa34c30e…` → `e7cf2fa4…`). Mausabbildung für 960×540, 1280×720 und 1920×1080 geprüft. Bilder: [Schale](../09-planning/bilder/raylib-m3-shell.png), [Interaktion](../09-planning/bilder/raylib-m3-interaction.png), [Ereignisse](../09-planning/bilder/raylib-m3-events.png); Details im [M3-Beleg](../08-validation/raylib-m3-evidence.md).
 
-## Phase 1 — Boden (M3 bestanden, Karte/Handsammlung offen)
+## M3.1 — Grund-UI in S0 (bestanden)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die UI-Schale mit Status, Auswahl, Arbeit und Ereignissen aus dem Kern ist mit M3 belegt; Karte, Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+Die neue Detailmatrix beginnt mit einer commandfreien Grund-UI: Statusleiste,
+Welt, Inspektor und Werkzeugleiste aus Kern-Views, Pixel Operator 8/16 px,
+Umlaute, Fokus/Disabled/Grund und deutsche Texte. S0 bleibt bei Tick 0; es gibt
+keinen Command, keine Auswahl und keine Arbeit. Der 480×270-Puffer, die
+ganzzahlige Skalierung und die Letterbox aus M2 bleiben der Renderpfad.
 
-**Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate.
+**Ausgang (belegt):** 75 UI-Widgets in drei Auflösungen (960×540, 1280×720,
+1920×1080), alle Texte passen, keine Panel-/Karten-/Werkzeugüberlappung; 5
+Bürger, 9 Stätten, 23 Ressourcen, 12 Regionen; Kernhash `528ecc79…`, keine
+Commands. Pixel-SHA `57780632…`, `22cddbd1…`, `470eaf47…`; der damalige
+S0-Verifier meldete PASS, der aktuelle Verifier prüft S1/S2. Bilder:
+[960×540](../09-planning/bilder/raylib-m3.1-s0-960x540.png),
+[1280×720](../09-planning/bilder/raylib-m3.1-s0-1280x720.png),
+[1920×1080](../09-planning/bilder/raylib-m3.1-s0-1920x1080.png); Details im
+[M3.1-Beleg](../08-validation/raylib-m3.1-evidence.md).
+
+## M3.2 — Auswahl/Lage mit S1/S2 (bestanden)
+
+Figur, Site und Raum sind in der 480×270-Welt per Klick auswählbar; die
+Trefferfläche ist das gezeichnete Rect, der Klick läuft durch die
+Letterbox-Abbildung. Der Inspektor liest Person, Stätte und Raum aus den
+Kern-Views; die Ursache steht zusätzlich direkt am Weltobjekt. Ein echter
+Weg-Raum entsteht über `SIMCORE_CMD_BUILD_ROOM`. S1 und S2 laufen als
+echte Command-Sequenzen mit Seed, Allowlist, erwarteten Diffs und
+Wiederholung.
+
+**Ausgang (belegt):** M3.2-Start `6df07a3a…`; S1 Tick 144/Tag 1,
+Tagesration 4.375, Lager 37.625, Staude 50.000, Hash `85fca85f…`; S2
+Tick 194/Tag 1, 100-Punkte-Arbeitszyklus 2 → 3, Transfer 1.000,
+Mahlzeit 875, Hash `88af5503…`. Je Sequenz neun PNGs/UI-Dumps in drei
+Auflösungen; 18 Bilder gesichtet, `scripts/verify_sequence.py --repeat`
+PASS. Details im [M3.2-Beleg](../08-validation/raylib-m3.2-evidence.md).
+
+## Phase 1 — Boden (M3.2 bestanden, Arbeit/Karte/Handsammlung offen)
+
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste sowie die Auswahl/Lage sind mit M3.2 belegt; Arbeit, Karte, Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+
+**Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. M3.2 liefert dafür bisher nur Auswahl/Lage, keine Karte.
 
 ## MVP-Meilenstein (D-29)
 
