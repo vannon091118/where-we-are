@@ -1,0 +1,34 @@
+{
+  "id": "water-deep-b",
+  "display": "Tiefes Wasser, Wellen versetzt",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "ududdddddddudedd",
+        "dudddudddddddddd",
+        "dddddudududddedd",
+        "ddudddddddddduud",
+        "dddddddddddddedd",
+        "dddddddddddddddd",
+        "dddddddddudddddd",
+        "dudddddddddudddu",
+        "dddudddddduddddd",
+        "dddddddddduddddd",
+        "deduudddddddddud",
+        "dddudddddddudddd",
+        "dudddddddduududd",
+        "dddddddddddddudd",
+        "duddddddddddddud",
+        "dddddddddeuddudd"
+      ]
+    }
+  ]
+}

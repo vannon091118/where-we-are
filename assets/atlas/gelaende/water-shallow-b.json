@@ -1,0 +1,34 @@
+{
+  "id": "water-shallow-b",
+  "display": "Flaches Wasser, Wellen versetzt",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "eeeeeeeeeeeeuede",
+        "eeeeeeeeeeedeeue",
+        "euueeeedueeeeeee",
+        "eueeueeeeeeeeeee",
+        "eeeeeeeeeeeeeeee",
+        "eeeeeeeeeeeeeeee",
+        "edeeeeeeueeeeeee",
+        "eeeedeeeeeeeeeee",
+        "edeeueeeeeeeeeee",
+        "eeeeeeeeeueeeeee",
+        "deeeeeeeeeeeeeee",
+        "eeeeeeeeueeeeeeu",
+        "eeueeeueeeeeeuue",
+        "ueeeeeeeeeeeeeue",
+        "eeeeeeeeeeeeeeue",
+        "ueeedeeeeeeeeuee"
+      ]
+    }
+  ]
+}

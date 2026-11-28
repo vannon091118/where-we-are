@@ -1,0 +1,34 @@
+{
+  "id": "dach-schindel-first",
+  "display": "Dach, Schindel, First",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "jjjjjjjjjjjjjjjj",
+        "iiiiiiiiiiiiiiii",
+        "ibbbibbbibbbibbb",
+        "ibbbibbbibbbibbb",
+        "jjjjjjjjjjjjjjjj",
+        "jjjjjjjjjjjjjjjj",
+        "jjjjjjjjjjjjjjjj",
+        "jjjjjjjjjjjjjjjj",
+        "jjjjjjjjjjjjjjjj",
+        "3333333333333333",
+        "1111111111111111",
+        "ibbbibbbibbbibbb",
+        "jjjjjjjjjjjjjjjj",
+        "iiiiiiiiiiiiiiii",
+        "bibbbibbbibbbibb",
+        "bibbbibbbibbbibb"
+      ]
+    }
+  ]
+}

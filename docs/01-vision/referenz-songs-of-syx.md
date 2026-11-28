@@ -18,6 +18,15 @@ Verbindlich für unsere Zahlen sind `content/` und die Verträge in `docs/`.
 - Devlog zur nutzbaren weitesten Sicht und zum Raumbau: <https://songsofsyx.itch.io/songs-of-syx/devlog/170956/refinement-mod-support>
 - Diskussion zu Raumintegrität und Umbau:
   <https://steamcommunity.com/app/1162750/discussions/0/4145068260011021224>
+- Ziegeldächer als eigener Materialsatz (Mod „Bricks & Paving"):
+  <https://mod.io/g/songsofsyx/m/bricks-paving>
+- Dächer über Räumen, zwei Schichten: <https://steamcommunity.com/app/1162750/discussions/0/6297799348955934025>
+- Kartengenerierung aus dem Weltkartenausschnitt, Landmarken:
+  <https://songsofsyx.itch.io/songs-of-syx/devlog/102137/technology-awe-and-localization>
+- Kachelwiederholung vermeiden durch Wahl je Feld (Texturen):
+  <https://iquilezles.org/articles/texturerepetition>
+- Gelände aus einem großen Blatt sampeln statt aus einer Kachel:
+  <https://github.com/Myseri/TileGenerator>
 
 ## Bauen in Räumen
 
@@ -98,6 +107,14 @@ SoS-Spieler nennen den wichtigsten Grafikmangel selbst: die weiteste **detaillie
 
 Dächer sind in SoS Teil der Struktur (`walls and roof`, `ceiling`): ein Raum ist eine Hülle, kein offener Boden. Im weiten Blick liest man die Stadt deshalb als Baukörper. Wir übernehmen die Lesart, nicht die Bauregel: bei uns deckt das Dach nur die Darstellung, Wände, Tür und Einrichtung bleiben Sache des Kerns.
 
+## Dächer, Materialien und Geländevarianten
+
+SoS trennt Struktur (`walls and roof`) vom Material: Stein, Holz und „Fine" haben je eigene Wand- und Dachzeichnungen, Mods ergänzen weitere Materialsätze — etwa Ziegeldächer auf Lehmbasis („Bricks & Paving"). Spieler berichten zugleich, dass sich Dächer nicht über bestehende Räume bauen lassen: Dach und Raum sind zwei Schichten. Für uns folgt daraus ein Material- und Formensatz **je Raumart** (Stroh, Ziegel, Schindel), und die Dachschicht bleibt reine Darstellung über dem Grundriss, die jederzeit weichen kann.
+
+Gegen Kachelwiederholung ist der belegte Weg nicht „mehr Kacheln", sondern **Auswahl je Feld**: pro Position eine von mehreren Varianten, deterministisch aus dem Seed. Inigo Quilez beschreibt genau das für Texturen — jedem Wiederholungsfeld einen pseudozufälligen Versatz geben —, und der TileGenerator sampelt Gelände aus einem großen Blatt statt aus einer Kachel. Wir wählen je Feld eine Variante und legen zwei weiche Fleckschichten darüber; Rechtecke über dem Raster ergäben auf weiter Sicht wieder ein Muster.
+
+Die SoS-Kartengenerierung arbeitet mit einem 3 × 3-Ausschnitt der Weltkarte als Vorlage und zielt auf wiedererkennbare Landmarken (Devlog „Technology, Awe, and Localization"). Das bestätigt unsere Regel, dass Region und Weltkarte dieselbe Welt zeigen und die Karte aus Seed und Befehlsstrom reproduzierbar bleibt.
+
 ## Was wir übernehmen
 
 | SoS | where-we-are |
@@ -107,7 +124,9 @@ Dächer sind in SoS Teil der Struktur (`walls and roof`, `ceiling`): ein Raum is
 | Vier Raumregeln | Prüfung im Kern, Meldung in der Ansicht |
 | Effizienz je Raum | ein Wert je Raum, sichtbar im Panel, nicht neu erfunden |
 | Baufläche im weiten Blick | neun Sichtstufen bis 20 %: die ganze Region, Bauraster als Umschalter |
-| Dächer als Baukörper | im weiten Blick gedeckt (First, Traufe, Schatten), nah der Innenraum |
+| Dächer als Baukörper | im weiten Blick gedeckt, nah der Innenraum |
+| Material je Raum | Wohnung Stroh, Werkstatt Ziegel mit Schornstein, Lager Schindel mit Ladeluke — je eigene Form |
+| Geländevarianten | mehrere Zeichnungen je Fläche, Wahl je Feld aus dem Seed statt Zufall zur Laufzeit |
 | Regionen mit Grenzen | persistente Weltkarte, ein Datensatz je Region |
 | Karren und Wetter sichtbar | Ereignisse der Weltkarte laufen als Bewegung über die Karte |
 

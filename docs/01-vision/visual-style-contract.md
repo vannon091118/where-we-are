@@ -60,19 +60,54 @@ Der Bausatz liegt in `assets/atlas/gebaeude/`: 17 gezeichnete 16 × 16-Kacheln, 
 
 ### Dächer
 
-Im weiten Blick (unter 75 %) deckt ein Dach den Grundriss: Schindeln in der Fläche, ein heller First in der Mitte des Raums, eine dunkle Traufe an der Südseite und ein Schatten nach Süden und Osten. Die Siedlung wirkt dadurch als gebauter Ort, nicht als Sammlung offener Böden. Ab 75 % verschwindet das Dach und der Innenraum mit Möbeln tritt hervor. Die Dachschicht wird getrennt gebacken (`preview/lib/terrain.js` → `bakeRoofs`) und nur über die Siedlung gelegt, nicht über die ganze Region.
+Im weiten Blick (unter 75 %) deckt ein Dach den Grundriss; ab 75 % verschwindet es und der Innenraum mit Möbeln tritt hervor. Die Dachschicht wird getrennt gebacken (`preview/lib/terrain.js` → `bakeRoofs`) und nur über die Siedlung gelegt.
 
-| Teil | Zeichnungen | Regel |
-|---|---|---|
-| Dach | `raum-dach` | Schindelreihen mit Lichtkante oben, versetzten Stößen |
-| First | `raum-dach-first` | helle Kammlinie in der mittleren Reihe des Raums |
-| Traufe | `raum-dach-traufe` | unterste Reihe mit dunkler Kante und Strohspitzen |
+Jede Raumart hat **Material und Form**:
+
+| Raum | Material | Form | Aufbau |
+|---|---|---|---|
+| Wohnung | Stroh (`dach-stroh*`) | Satteldach | First in der Mitte, Traufe an beiden Längsseiten, Giebelkante an den Enden |
+| Werkstatt | Ziegel (`dach-ziegel*`) | Satteldach | wie Wohnung, zusätzlich Schornstein auf dem First (`dach-schornstein`) |
+| Lager | Schindel (`dach-schindel*`) | Pultdach | hohe Kante im Norden, Fläche mit Gefälle nach Süden, Ladeluke (`dach-luke`) |
+
+Rollen je Material: Fläche (`dach-<material>`), First (`-first`), Traufe (`-traufe`). Das Material erkennt man an der Farbe (Stroh hell, Ziegel rot, Schindel braun), die Form am Verlauf: das Satteldach hat eine Kante in der Mitte, das Pultdach nicht.
+
+Regeln:
+
+- Der First läuft über die **lange** Seite des Grundrisses. Die Kachel wird dafür gedreht, nicht neu gezeichnet.
+- Die Nordkante ist ein 3 px Wandband mit Lichtkante, die Südseite die Traufe; die Giebelseiten bekommen eine 2 px Kante. Ein Dach hat damit einen geschlossenen Umriss.
+- Stoßen zwei Dächer aneinander, teilen sie die Kante: die Traufe weicht der Fläche, die Giebelkante entfällt. Ein Komplex liest sich als ein Bau, nicht als Fuge.
+- Der Schatten liegt unter dem Dach (Süden und Osten), nicht zwischen Dächern.
+- Unter dem Dach liegt eine Neigung: die Nordseite ist heller, die Südseite dunkler — beim Satteldach ab dem First, beim Pultdach von der hohen Kante.
 
 Wände gehören dem **Komplex**, nicht dem einzelnen Raum: sie liegen nur auf den Außenkanten. Zwei Räume teilen sich deshalb eine Wandlinie, ohne dass eine Fuge, eine doppelte Wand oder ein Versatz entsteht. Wege zeichnen ihren Saum nur dort, wo sie auf Gelände treffen, damit eine Wegfläche durchläuft.
 
 Die Siedlung trägt einen Hoheitsrand in der Kontrollfarbe der Macht, der die Region gehört — ein Rand um die Baufläche, kein Schleier über den Kacheln. Auf der Weltkarte liegt zusätzlich ein Schleier derselben Farbe über dem Siedlungsfleck jeder Region.
 
 Ablauf und Zahlen: [Bauen und Räume](../02-gameplay/building-and-rooms.md).
+
+## Region und Gelände
+
+Die Region ist 128 × 80 Felder (4096 × 2560 Weltpunkte). Das Gelände kommt aus dem Look des Kerns (Seed), ist in 16 × 16-Kacheln gezeichnet und wird auf 32 Weltpunkte gebacken.
+
+### Varianten gegen die Wiederholung
+
+Jede Fläche hat mehrere Zeichnungen mit gleicher Grundfarbe und anderem Muster. Beim Backen wählt `preview/lib/terrain.js` je Feld **deterministisch** aus Seed und Position (`hash(col, row, seed + 903)`) eine Variante — nie zur Laufzeit zufällig, sonst springt das Bild beim Neuzeichnen.
+
+| Gelände | Varianten |
+|---|---|
+| Gras | `grass`, `grass-b` (Klee), `grass-c` (heller Hof) |
+| Gras mit Büscheln | `grass-tuft`, `grass-tuft-b` (Horste) |
+| Trockengras | `grass-dry`, `grass-dry-b` (lange Halme) |
+| Waldboden | `forest-floor`, `forest-floor-b` (Laub, Wurzeln) |
+| Sand | `sand`, `sand-b` (Rippeln) |
+| Wasser | `water-deep-b..d`, `water-shallow-b..d` (gestreute Wellen) |
+
+Die Grundkacheln von tiefem und flachem Wasser führen ihre Wellen in langen Diagonalen; über einen See gesetzt ergeben sie ein Linienraster. In der Region wird deshalb nur aus den gestreuten Varianten gewählt, die Grundkachel bleibt der Weltkarte.
+
+Über den Kacheln liegen zwei weiche Schichten: Ellipsen mit weichem Rand in zwei Größen (Abstand 11 und 5 Felder, Lage und Größe aus dem Seed) und einzelne Grasbüschel und Steinchen. Rechtecke über dem Feldraster sind verboten — sie ergeben auf weiter Sicht ein Karomuster, also genau die Wiederholung, die weg soll.
+
+Gezeichnet in `scripts/gelaende_tiles.py`, gebaut von `scripts/build_gelaende_atlas.py`; die Dachkacheln liegen in `scripts/dach_tiles.py` und werden von `scripts/build_bau_atlas.py` mitgeschrieben.
 
 ## Weltkarte
 

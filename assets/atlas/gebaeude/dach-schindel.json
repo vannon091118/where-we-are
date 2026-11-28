@@ -1,0 +1,34 @@
+{
+  "id": "dach-schindel",
+  "display": "Dach, Schindel, Fläche",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 8
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "jjjjjjjjjjjjjjjj",
+        "iiiiiiiiiiiiiiii",
+        "ibbbibbbibbbibbb",
+        "ibbbibbbibbbibbb",
+        "jjjjjjjjjjjjjjjj",
+        "iiiiiiiiiiiiiiii",
+        "bibbbibbbibbbibb",
+        "bibbbibbbibbbibb",
+        "jjjjjjjjjjjjjjjj",
+        "iiiiiiiiiiiiiiii",
+        "ibbbibbbibbbibbb",
+        "ibbbibbbibbbibbb",
+        "jjjjjjjjjjjjjjjj",
+        "iiiiiiiiiiiiiiii",
+        "bibbbibbbibbbibb",
+        "bibbbibbbibbbibb"
+      ]
+    }
+  ]
+}
