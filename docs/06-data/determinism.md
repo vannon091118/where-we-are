@@ -1,23 +1,30 @@
-# Determinismus
+# Determinismusvertrag für C++, WASM32 und ARM64
 
-Der Zustand ist eine Funktion aus Seed, Inhaltversion, Regelversion und Command-Folge.
+Der Zustand ist ausschließlich eine Funktion aus Weltseed, Content-Hash, Regelversion und geordnetem Command-Log. Kamera, Beobachtung, Render-FPS, Wandzeit, Thread-Scheduling und Locale dürfen keinen kanonischen Zustand verändern.
 
-## Festkomma
+## Zahlen und Compiler
 
-Kanonische Werte sind int64. Traits sind milli-Punkte. Wahrscheinlichkeiten sind Tausendstel. Da kein Gleitkomma im Zustand liegt, entfällt der Streit, welche Sinus-Funktion auf welcher CPU gilt. Darstellung darf Gleitkomma benutzen, nachdem der Tick fertig ist, und wirft das Ergebnis weg, bevor der Hash entsteht.
+- Kanonische Typen haben feste Breiten: uint8_t/uint16_t/uint32_t/uint64_t und int32_t/int64_t. size_t, Pointer und native Structs sind nie serialisierte Werte.
+- Keine Gleitkommawerte im Simulationszustand. Compilerflags verbieten fast-math und FMA-Reassociation; Builds setzen -fno-fast-math und -ffp-contract=off oder Toolchain-Äquivalente.
+- C++ signed integer division rundet Richtung null. Mathematisches floor benötigt eine explizite floor_div-Funktion. Division durch null ist BLOCK.
+- Abbildung auf 0..999 verwendet Rejection Sampling, nicht modulo.
+
+## RNG
+
+Counter-RNG: SHA-256(worldSeed || streamId || entityId || counter). Eingaben haben explizite Byte-Reihenfolge. Die ersten acht Digest-Bytes werden als u64 in festgelegter big-endian-Lesereihenfolge interpretiert. Jeder Stream hat einen persistenten Counter. Kein globaler Generator und keine Ableitung aus Thread-ID oder Containeriteration.
 
 ## Ordnung
 
-Sortiert wird nach Id, nicht nach Speicheradresse. Hash-Container dürfen als Index existieren. Ihre Iterationsreihenfolge ist keine Entscheidungsreihenfolge.
+- Jede Entscheidung sortiert nach vollständigem totalem Schlüssel mit eindeutiger Tie-Break-ID. std::sort ist zulässig, wenn der Comparator eine strikte totale Ordnung herstellt.
+- unordered_map/unordered_set sind Lookup-Strukturen, niemals Entscheidungs-, Event-, Hash- oder Persistenzreihenfolge. Schlüssel vor Nutzung sortieren.
+- Worker erzeugen private Command-Puffer; Owner mischt sie nach tick, phase, priorityClass, sequence, commandId.
 
-## Ströme
+## Serialisierung und Hash
 
-Siehe Kern. Ein System leiht sich nicht den Strom eines anderen. Der Index steigt um eins pro Zug, persistiert, und startet nicht pro Lauf bei einem unspezifizierten Wert.
+Keine rohen Struct-Bytes: Padding, Alignment und ABI sind plattformabhängig. Jedes Feld wird einzeln mit fester Breite und Little-Endian serialisiert. Strings sind UTF-8 mit u32-Längenpräfix; Collections nach stabiler ID sortiert; optionale Werte haben ein Präsenzbyte.
 
-## Was draußen bleibt
+Owner halten Hashes kanonischer Zustandsabschnitte. COMMIT hasht nur dirty Sections. Root = SHA-256 über sortierte Section-ID/Section-Hash-Paare. Vollständige Reconciliation bei Snapshot (1440 Ticks), Save und Replay-Ende. Identitätsrecords bleiben Teil des Zustands, werden aber nicht pro Tick vollständig neu gescannt.
 
-Mauszeiger, Fenster, FPS, Thread-Zeitplan, Locale, Zeitzone der Maschine. Die Spieluhr ist Simulationszeit und ist drin.
+## Gate 0
 
-## Java-spezifisch, für später
-
-Die parameterlosen Zufallsfunktionen der Standardbibliothek sind im Tick verboten, ebenso threadlokale Generatoren und parallele Streams. StrictMath wird nicht benötigt, solange die Simulation bei int64 bleibt. Eine Wurzel im Zustand ist ein Entwurfsfehler, keine Bibliotheksfrage.
+Golden Vectors müssen auf x86-64, Android ARM64 und WASM32 identisch sein: RNG, Rejection Sampling, Division, Serialisierungsbytes, Section-Hashes, Root-Hash und Replay mit mindestens 100.000 Commands. Abweichung ist BLOCK.
