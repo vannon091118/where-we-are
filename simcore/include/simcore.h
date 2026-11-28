@@ -56,7 +56,10 @@ typedef enum {
     SIMCORE_CMD_CLAIM_REGION = 11,
     SIMCORE_CMD_BUILD_ROOM = 12,
     /* Person an einen Arbeitsplatz am Ort binden; Ort 0 hebt die Bindung auf. */
-    SIMCORE_CMD_ASSIGN_WORK = 13
+    SIMCORE_CMD_ASSIGN_WORK = 13,
+    /* Person für die Anzeige auswählen; 0 hebt die Auswahl auf. Reiner
+       Anzeigezustand: nicht gespeichert, nicht gehasht, kein Tick-Einfluss. */
+    SIMCORE_CMD_SELECT = 14
 } simcore_command_t;
 
 /* Raumarten der Siedlung. Maße und Kosten setzt der Kern durch; die Anzeige
@@ -304,6 +307,9 @@ simcore_result_t simcore_room_occupied(const simcore_world_t *world, int32_t col
    der Stätte ins Lager. Ohne Arbeitsplatz entsteht kein Ertrag. */
 simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citizen_id,
                                           uint32_t site_id);
+/* Auswahl für die Anzeige: dieselbe Kennung, die Touch und Maus schicken. */
+simcore_result_t simcore_select_citizen(simcore_world_t *world, uint32_t citizen_id);
+simcore_result_t simcore_get_selected_citizen(const simcore_world_t *world, uint32_t *out_id);
 simcore_fixed_t simcore_fixed_from_int(int64_t value);
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b);
 int64_t simcore_fixed_to_int(simcore_fixed_t value);

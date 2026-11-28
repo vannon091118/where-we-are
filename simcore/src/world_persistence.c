@@ -256,6 +256,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     /* Die Belegung ist abgeleitet: sie entsteht aus den geladenen Räumen. */
     world_rebuild_occupancy(world);
     memcpy(world->citizens, citizens, (size_t)citizen_count * sizeof(simcore_citizen_t));
+    /* Die Auswahl ist Anzeigezustand: nach dem Laden ist niemand ausgewählt. */
+    world->selected_citizen = 0;
     /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist nur, welche
        Regionen die Siedlung beansprucht hat. */
     world_generate_regions(world);

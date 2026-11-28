@@ -51,6 +51,11 @@ def edge_cases(
     stock_state = next((item for item in reversed(stock_answers) if "citizens" in item), {})
     stock_save = next((item for item in stock_answers if "equal" in item), {})
 
+    # Auswahl: derselbe Command für Touch und Maus, aber kein Simulationszustand.
+    picked = replay(seed, ["select 3"])
+    cleared = replay(seed, ["select 3", "select 0"])
+    stranger = replay(seed, ["select 3", "select 999"])
+
     def lot(state: dict, site_id: int, resource: str) -> int:
         for site in state.get("sites", []):
             if site.get("id") == site_id:
@@ -249,6 +254,26 @@ def edge_cases(
             "label": "Gebaute Räume überleben Save und Load",
             "ok": bool(build_save.get("equal")) and bool(save.get("size")),
             "detail": f"{build_save.get('size', 0)} Bytes mit Bauwerk",
+        },
+        {
+            "label": "Eine Person lässt sich wählen und wieder abwählen",
+            "ok": (picked.get("events") or [{}])[0].get("status") == 0
+            and picked.get("selected") == 3
+            and (cleared.get("events") or [{}, {}])[-1].get("status") == 0
+            and cleared.get("selected") == 0,
+            "detail": f"gewählt {picked.get('selected')}, nach 0: {cleared.get('selected')}",
+        },
+        {
+            "label": "Eine unbekannte Person wird abgewiesen und die Auswahl bleibt",
+            "ok": (stranger.get("events") or [{}, {}])[-1].get("status") == -17
+            and stranger.get("selected") == 3,
+            "detail": f"Status {(stranger.get('events') or [{}, {}])[-1].get('status')}, Auswahl bleibt {stranger.get('selected')}",
+        },
+        {
+            "label": "Wählen ist Anzeigezustand: der Hash bleibt",
+            "ok": bool(picked.get("hash")) and picked.get("hash") == base.get("hash")
+            and cleared.get("hash") == base.get("hash"),
+            "detail": "Hash mit und ohne Auswahl gleich",
         },
         {
             "label": "Der Server rechnet nichts selbst",

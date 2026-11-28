@@ -224,6 +224,7 @@ int main(void) {
     run_build_tests();
     run_population_tests();
     run_work_tests();
+    run_select_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);

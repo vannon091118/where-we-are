@@ -12,6 +12,7 @@ import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
 import { roomSignature } from "./lib/rooms.js";
 import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
 import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
+import { renderSelection, selectAt } from "./lib/selection.js";
 
 window.game = game;
 
@@ -144,6 +145,7 @@ async function refresh(announce) {
     const state = await post("/api/game", { seed: game.seed, commands: game.commands });
     applyState(state, announce);
     renderWork();
+    renderSelection();
     saveCommands();
     return true;
   } catch (error) {
@@ -230,7 +232,7 @@ async function harvest() {
   }
 }
 
-el("world").addEventListener("click", (event) => {
+el("world").addEventListener("click", async (event) => {
   if (!game.state) return;
   const rect = el("world").getBoundingClientRect();
   const viewX = ((event.clientX - rect.left) / rect.width) * VIEW.w;
@@ -252,6 +254,9 @@ el("world").addEventListener("click", (event) => {
     placeBuild({ refresh, say });
     return;
   }
+  /* Erst die Figur: sie steht über der Karte. Trifft niemand, gelten die alten
+     Klickwege (Staude ernten). */
+  if (await selectAt(viewX + game.camera.x, viewY + game.camera.y, { refresh, say })) return;
   const entry = siteAt(viewX + game.camera.x, viewY + game.camera.y);
   if (entry && entry.site.type === "bush") harvest();
 });
@@ -351,6 +356,7 @@ function setMode(mode) {
   updateWorldPanel();
   setBuildVisible(mode);
   setWorkVisible(mode);
+  renderSelection();
   el("hint").hidden = game.mode === "map";
 }
 

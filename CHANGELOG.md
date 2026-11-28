@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## Eine Person auswählen, ohne die Welt zu verschieben, 28.11.2026 (Zyklus 16)
+
+- Neuer Command `select <Person>` (`SIMCORE_CMD_SELECT`): eine Person für die Anzeige aufklappen, `0` hebt auf, eine unbekannte Person ergibt `-17` und lässt die alte Auswahl stehen. Klick und Tippen laufen durch denselben Command-Pfad.
+- Die Auswahl ist Anzeigezustand: nicht im Save, nicht im Hash, kein Einfluss auf Ticks. Nach dem Laden ist niemand ausgewählt. Damit bleibt der Vergleich zweier Läufe unabhängig davon, wer auf der Karte angetippt wurde.
+- Zustandsausgabe des Kerns (`state`) führt `selected`; der Server reicht die Kennung durch, die Seite zeigt Person, Arbeitsplatz, Zyklen, Hunger, Erholung und Handlung in einer Zeile und markiert die Figur mit einem Ring am Boden.
+- Seite: Klick auf eine Figur wählt, ein zweiter Griff hebt auf; leerer Boden bleibt beim Ernten und Bauen. Der Ernteklick auf die Staude wurde dabei nicht verstellt.
+- Neuer Test `cpp-core/tests/test_select.c` mit 10 Prüfungen, darunter: der Hash bleibt beim Wählen gleich, zwei Läufe mit und ohne Klick ergeben denselben Hash, das Laden setzt eine vorher gesetzte Auswahl zurück, Auswahl und Arbeitsplatz stehen nebeneinander. Gesamtstand 134/0.
+- Randprüfungen im Spiel auf 32 erweitert: Wählen und Abwählen, unbekannte Person, Hash unverändert.
+- Doku: Simulationskern (Auswahl als Anzeigezustand), Determinismus, Command-Katalog (`SelectPerson`), Roadmap-Stand Phase 2.
+
+
 ## Arbeit am Ort: Personen tragen ihren Ertrag ins Lager, 28.11.2026 (Zyklus 15)
 
 - Der Kern kennt Arbeitsplätze: `SIMCORE_CMD_ASSIGN_WORK` (`work <Person> <Stätte>`) bindet eine Person an eine Sammelstätte — Wald, Staude, Stein, Erz, Kohle. Lager, Feuerstelle und Werkstatt nehmen keine Arbeit an (`-18`), unbekannte Person `-17`, unbekannte Stätte `-8`, Stätte `0` hebt auf. Erlaubt mitten im Spiel, nicht nur im Seeding.

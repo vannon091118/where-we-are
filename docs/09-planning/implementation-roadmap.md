@@ -24,7 +24,7 @@ Ziel: Zehn Spieltage überleben; die Siedlung sichert 42 Nahrung pro Tag, der Sp
 
 48 Startpersonen, Bedürfnisse, Arbeit, Auswahl-Command. Testbestand 150 Individuen. Kohortenpfad mit synthetischem Zähler von tausend, der nicht in Personen umwandelt, nur weil der Test hinsieht.
 
-**Stand (Zyklus 15):** Bedürfnisse und die 48 Startpersonen stehen im Kern, der Prüfbestand von 150 läuft headless mit (`cpp-core/tests/test_population.c`), Kapazität 192. Arbeit am Ort ist da: eine Person ist an eine Sammelstätte gebunden, jeder Zyklus trägt eine Ladung ins Lager, ohne Doppelbuchung und ohne die Tagesration zu brechen (`cpp-core/tests/test_work.c`). Offen sind der Auswahl-Command (Touch und Maus müssen denselben Befehl erzeugen), Arbeit mit Werkzeug und Rezept (Phase 3) und der Kohortenpfad.
+**Stand (Zyklus 16):** Bedürfnisse und die 48 Startpersonen stehen im Kern, der Prüfbestand von 150 läuft headless mit (`cpp-core/tests/test_population.c`), Kapazität 192. Arbeit am Ort ist da: eine Person ist an eine Sammelstätte gebunden, jeder Zyklus trägt eine Ladung ins Lager, ohne Doppelbuchung und ohne die Tagesration zu brechen (`cpp-core/tests/test_work.c`). Der Auswahl-Command steht ebenfalls: Klick und Tippen schicken dasselbe `select`, die Person samt Arbeit und Bedürfnissen steht in der Zustandsausgabe und die Auswahl bleibt aus Save und Hash heraus (`cpp-core/tests/test_select.c`). Offen sind Arbeit mit Werkzeug und Rezept (Phase 3) und der Kohortenpfad.
 
 **Ausgang:** zehn Spieltage ohne Identitätsdrift. Abriss nimmt Arbeit weg. Touch und Maus erzeugen identische Auswahl-Commands.
 

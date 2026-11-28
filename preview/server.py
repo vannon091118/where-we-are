@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
-COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim|build|work)\s+[-0-9\s]+$")
+COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim|build|work|select)\s+[-0-9\s]+$")
 
 
 def load_json(rel: str) -> dict:
@@ -199,6 +199,8 @@ def replay(seed: int, commands: list[str]) -> dict:
         "day": min(day + 1, DAYS),
         "days": DAYS,
         "hunger": hunger,
+        # Auswahl für die Anzeige: Kennung aus dem Kern, 0 heißt keine.
+        "selected": int(raw_state.get("selected", 0)),
         "status": status,
         "hash": hash_value,
         "store": store["lots"],

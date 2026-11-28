@@ -151,6 +151,34 @@ simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citiz
     return assign_workplace(world, citizen_id, site_id);
 }
 
+simcore_result_t simcore_select_citizen(simcore_world_t *world, uint32_t citizen_id) {
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    if (citizen_id == 0) {
+        world->selected_citizen = 0;
+        return SIMCORE_OK;
+    }
+    if (!find_citizen(world, citizen_id)) {
+        return SIMCORE_ERR_CITIZEN_NOT_FOUND;
+    }
+    world->selected_citizen = citizen_id;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_get_selected_citizen(const simcore_world_t *world, uint32_t *out_id) {
+    if (!out_id) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    *out_id = world->selected_citizen;
+    return SIMCORE_OK;
+}
+
 /* Mahlzeit: hungrige Bürger essen mehr als satte. Der Preis folgt der Menge. */
 static void take_meal(simcore_world_t *world, simcore_citizen_t *citizen) {
     int32_t bites = 1 + citizen->hunger / 1000;

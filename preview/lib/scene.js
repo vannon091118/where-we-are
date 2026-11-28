@@ -199,6 +199,16 @@ export function draw() {
       sprite.width * scale, sprite.height * scale);
   }
 
+  /* Auswahl: ein Ring am Boden zeigt, wessen Zahlen in der Zeile stehen. */
+  const picked = state && game.actors.get(Number(state.selected || 0));
+  if (picked) {
+    ctx.strokeStyle = "rgba(255,215,106,0.95)";
+    ctx.lineWidth = 2 / VIEW.zoom;
+    ctx.beginPath();
+    ctx.ellipse(picked.x - cam.x, picked.y - cam.y + 3, 13, 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   if (night) {
     ctx.fillStyle = "rgba(10,14,24,0.2)";
     ctx.fillRect(0, 0, VIEW.w, VIEW.h);
