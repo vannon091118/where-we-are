@@ -130,24 +130,29 @@ simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_has
 #define FIXED_SCALE 1000000LL
 
 simcore_fixed_t simcore_fixed_from_int(int64_t value) {
+    /* Grenzpruefung: value * FIXED_SCALE darf nicht ueberlaufen */
+    if (value > INT64_MAX / FIXED_SCALE || value < INT64_MIN / FIXED_SCALE)
+        return 0;
     return value * FIXED_SCALE;
 }
 
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b) {
-    /* INT64_MIN kann nicht negiert werden (UB). Für diesen Edge-Case
-     * zurücksatteln auf 0 (deterministisches, sicheres Verhalten). */
+    /* INT64_MIN kann nicht negiert werden (UB). */
     if (a == INT64_MIN || b == INT64_MIN) return 0;
     int64_t sign = 1;
     int64_t aa = a < 0 ? -a : a;
     int64_t bb = b < 0 ? -b : b;
     if (a < 0) sign = -sign;
     if (b < 0) sign = -sign;
-    /* aa / FIXED_SCALE und (r * bb) / FIXED_SCALE halten Zwischenergebnisse klein;
-     * r < FIXED_SCALE, daher passt (r * bb) in int64 solange bb < INT64_MAX / FIXED_SCALE. */
-    if (bb > INT64_MAX / FIXED_SCALE) return sign < 0 ? INT64_MIN : INT64_MAX;
-    int64_t q = aa / FIXED_SCALE;
-    int64_t r = aa % FIXED_SCALE;
-    int64_t res = q * bb + (r * bb) / FIXED_SCALE;
+    /* q = aa / FIXED_SCALE, r = aa % FIXED_SCALE.
+     * (q * bb) + ((r * bb) / FIXED_SCALE) koennen ohne __int128 ueberlaufen.
+     * Verwende __int128 fuer sichere Zwischenberechnung. */
+    __int128 q128 = (__int128)(aa / FIXED_SCALE) * bb;
+    __int128 r128 = ((__int128)(aa % FIXED_SCALE) * bb) / FIXED_SCALE;
+    __int128 res128 = q128 + r128;
+    if (res128 > INT64_MAX) return sign < 0 ? INT64_MIN : INT64_MAX;
+    if (res128 < INT64_MIN) return sign < 0 ? INT64_MIN : INT64_MAX;
+    int64_t res = (int64_t)res128;
     return sign < 0 ? -res : res;
 }
 
