@@ -39,7 +39,7 @@ static uint64_t world_rng_next(simcore_world_t *w) {
  * Gleicher Seed + gleiche Commands => identischer Hash.
  * ------------------------------------------------------------- */
 
-static void world_compute_hash(const simcore_world_t *w, uint8_t out_hash[32]) {
+static simcore_result_t world_compute_hash(const simcore_world_t *w, uint8_t out_hash[32]) {
     uint8_t buf[64];
     size_t pos = 0;
     memcpy(buf + pos, &w->seed, 8); pos += 8;
@@ -50,7 +50,8 @@ static void world_compute_hash(const simcore_world_t *w, uint8_t out_hash[32]) {
     memcpy(buf + pos, &w->rng_counter, 8); pos += 8;
     memset(buf + pos, 0, sizeof(buf) - pos);
     simcore_result_t r = simcore_sha256(buf, sizeof(buf), out_hash);
-    if (r != SIMCORE_OK) return;
+    if (r != SIMCORE_OK) return r;
+    return SIMCORE_OK;
 }
 
 /* -------------------------------------------------------------
