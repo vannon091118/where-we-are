@@ -7,13 +7,19 @@ bleibt hier. Desktop-Gate 0 ist belegt; Android und Browser werden als eigene Ga
 
 ## Phase 0 — Desktop-Host (Gate, bestanden)
 
-Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg; der Host zeichnet noch keinen Spielstand. Defold bleibt als Zwischenstand liegen. Android und Browser sind eigene spätere Gates.
+Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg. Defold bleibt als Zwischenstand liegen. Android und Browser sind eigene spätere Gates.
 
 **Ausgang (belegt):** Fenster 1280×720, Raylib 5.5, OpenGL 2.1, Kern gelinkt, PNG 1280×720, Kern 304/0. Android/Browser: kein Build, keine Abnahme.
 
-## Phase 1 — Boden
+## M1 — Host-Simulationsstart (bestanden)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Gemeinsamer Renderer mit Touch- und Mausnavigation.
+Der Host baut die Welt aus `content/` über das C-ABI auf und fährt eine feste 144-Tick-Sequenz. Der Content-Generator erzeugt C-Header und CLI-Sequenz aus derselben Quelle; der Host liest Start- und Endzustand aus Kern-Views, schreibt zwei PNGs und `run.json`. Es gibt keine Bedienung und keine zweite Simulation.
+
+**Ausgang (belegt):** 4 Rezepte, 8 Entdeckungen, 9 Stätten, 5 Bürger; Bürger 1 am Baum; Tick 0/Tag 0 → Tick 144/Tag 1; Ast 60 → 6.060 milli, Beeren 42.000 → 87.625 milli; Host- und CLI-Hash identisch (`528ecc79…` → `19fdcd86…`). Bilder: [Start](../09-planning/bilder/raylib-m1-start.png), [Ende](../09-planning/bilder/raylib-m1-end.png); Details im [M1-Beleg](../08-validation/raylib-m1-evidence.md).
+
+## Phase 1 — Boden (M1 bestanden, M2 offen)
+
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. 480×270-Renderpuffer, ganzzahlige Skalierung und die erste bedienbare Ansicht mit Maus und Tastatur. Touch folgt mit einem mobilen Gate.
 
 **Ausgang:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate.
 

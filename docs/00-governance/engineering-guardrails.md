@@ -25,4 +25,4 @@
 
 ## Plattformvertrag
 
-D-71 legt Raylib 5.5 als Desktop-Host fest. Der Host linkt den engine-unabhängigen C11-Kern direkt über sein C-ABI; Fenster, Eingabe, UI und Darstellung bleiben Host-Sache. Gate 0 ist für den Desktop belegt. Android und Browser sind spätere Gates ohne Build und ohne Abnahme; Defold bleibt als Zwischenstand liegen. D-34 und D-49 sind ersetzt. Der Host darf Auswahl, Kamera und Layout als Anzeigezustand halten, aber keine fachliche Regel ausführen.
+D-71 legt Raylib 5.5 als Desktop-Host fest. Der Host linkt den engine-unabhängigen C11-Kern direkt über sein C-ABI; Fenster, Eingabe, UI und Darstellung bleiben Host-Sache. Gate 0 und M1 sind für den Desktop belegt (M1: Content-Generator, 144 Ticks, Start-/End-PNG, Host-/CLI-Hash gleich). Android und Browser sind spätere Gates ohne Build und ohne Abnahme; Defold bleibt als Zwischenstand liegen. D-34 und D-49 sind ersetzt. Der Host darf Auswahl, Kamera und Layout als Anzeigezustand halten, aber keine fachliche Regel ausführen.

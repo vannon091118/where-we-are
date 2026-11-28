@@ -11,7 +11,19 @@ Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht 
 3. `artifacts/evidence/M0/window.png` ist ein echtes 1280×720-PNG aus dem Fensterpuffer; die Sichtprüfung ist erfolgt.
 4. `artifacts/evidence/M0/run.json` nennt Raylib 5.5, OpenGL 2.1, Fenstergröße und `core: linked`.
 
-Der Kern-Testlauf meldet **304 bestanden, 0 fehlgeschlagen**. Der Host zeichnet noch keinen Simulationsframe; das ist M1, nicht Gate 0.
+Der Kern-Testlauf meldet **304 bestanden, 0 fehlgeschlagen**. Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
+
+## M1: Host-Sequenz über das C-ABI
+
+M1 ist bestanden, wenn eine feste Sequenz aus `content/` im Host und in `simcore_cli` denselben Hash ergibt und beide PNGs aus dem echten Fenster stammen:
+
+1. `python scripts/gen_host_content.py` erzeugt Header und Befehlsdatei ohne zweite Zahlenquelle.
+2. `make -C host` baut gegen den aktuellen `libsimcore.a`; `make -C host run` endet mit Exit 0 und schreibt `raylib-m1-start.png`, `raylib-m1-end.png` und `raylib-m1-run.json`.
+3. `python scripts/verify_m1.py` führt die CLI-Sequenz einmal aus und vergleicht die zwei echten Hashes mit dem Host-Lauf.
+4. Tick 0/Tag 0 → Tick 144/Tag 1, 5 Bürger, 9 Stätten, `gameOver: 0`; Ast und Beeren haben sich verändert.
+5. Beide PNGs sind 1280×720, nicht identisch und wurden visuell auf Überlappung und Abschneiden geprüft.
+
+Beleg: [raylib-m1-evidence.md](raylib-m1-evidence.md). Der Host ist noch nicht bedienbar; M1 prüft die Sequenz, nicht Eingabe oder Kamera.
 
 ## Android und Browser
 
@@ -27,7 +39,7 @@ Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build
 
 Der Desktop-Beleg wird nicht auf Android oder Browser übertragen. Fehlende Plattformbelege bleiben BLOCK/NO-GO.
 
-## Simulation nach Gate 0
+## Simulation nach Gate 0 und M1
 
 1. Hash zweimal ohne Commands: identisch.
 2. Dieselbe Command-Folge zweimal: identisch, einschließlich `SelectCohortMember`.
@@ -53,7 +65,7 @@ Für den Raylib-Host kommt die Bildrate und die tatsächliche Fenstergröße hin
 
 Die Seite zeichnet die Welt aus `assets/` (JSON plus Palette, ganzzahlig skaliert) und animiert Figuren, Feuer und Feld. Bürger zeigen Hunger und Erholung aus dem Kern. Die Karte kommt aus `assets/atlas` (Zelle 16 px, 2× gezeichnet); Wege rechnet A* auf den blockierten Zellen. Ein `POST /api/game` ist auf 300 Commands begrenzt; das ist eine Transportschranke, keine Simulationsregel.
 
-Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde in diesem Gate-0-Slice nicht neu ausgeführt, weil sich am Preview nichts geändert hat. Das ist kein Gate-0-Beleg und keine Plattformabnahme.
+Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde im Gate-0- und im M1-Slice nicht neu ausgeführt, weil sich am Preview nichts geändert hat. Das ist kein Host-Beleg und keine Plattformabnahme.
 
 ## Was ein Lauf nicht belegt
 

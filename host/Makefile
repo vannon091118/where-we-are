@@ -1,10 +1,16 @@
 # Host baut gegen dieselbe Kernquelle wie Tests und CLI, plus gepinnte Raylib.
 CC ?= cc
+PYTHON ?= python
 RAYLIB_DIR ?= ../build/vendor/raylib-5.5
 RAYLIB := $(RAYLIB_DIR)/src/libraylib.a
 SIMCORE := ../cpp-core/build/libsimcore.a
 BUILD_DIR := build
 HOST := $(BUILD_DIR)/where-we-are-host
+CONTENT := generated_content.h
+CONTENT_SRC := ../scripts/gen_host_content.py ../preview/server_config.py ../preview/recipes.py \
+	../content/kernel.json ../content/resources.json ../content/sites.json \
+	../content/site-instances.json ../content/recipes.json ../content/discoveries.json \
+	../content/start-state.json
 ifeq ($(OS),Windows_NT)
 EXE := .exe
 LDLIBS := -lopengl32 -lgdi32 -lwinmm
@@ -15,13 +21,16 @@ endif
 CFLAGS := -Wall -Wextra -Werror -std=c11 -O2 -fno-fast-math -ffp-contract=off \
 	-I $(RAYLIB_DIR)/src -I ../simcore/include
 LDFLAGS := $(SIMCORE) $(RAYLIB) $(LDLIBS) -static-libgcc
-.PHONY: all clean run
+.PHONY: all clean run content
 all: $(HOST)$(EXE)
+content: $(CONTENT)
+$(CONTENT): $(CONTENT_SRC)
+	$(PYTHON) ../scripts/gen_host_content.py
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
-$(HOST)$(EXE): main.c $(RAYLIB) $(SIMCORE) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) main.c -o $@ $(LDFLAGS)
+$(HOST)$(EXE): sim_host.c view.c view.h $(CONTENT) $(RAYLIB) $(SIMCORE) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) sim_host.c view.c -o $@ $(LDFLAGS)
 run: $(HOST)$(EXE)
-	@./$(HOST)$(EXE)
+	cd .. && ./host/$(HOST)$(EXE)
 clean:
 	@rm -rf $(BUILD_DIR)

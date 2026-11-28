@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## M1: Host-Sequenz über das C-ABI, 28.11.2026 (Zyklus 37)
+
+- **Content-Generator statt Host-Zahlen:** `scripts/gen_host_content.py` liest Rezepte, Entdeckungen, Stätten, Lots, Erträge und die neue `startDistribution` aus `content/` und schreibt `host/generated_content.h` plus `host/m1_commands.txt`. Preview-Seed und Host-Generator teilen die Startverteilung.
+- **Host fährt eine echte Sequenz:** `host/sim_host.c` baut 4 Rezepte, 8 Entdeckungen, 9 Stätten und 5 Bürger ausschließlich über `simcore_create`/`simcore_dispatch`/`simcore_tick` auf, weist Bürger 1 dem Baum zu, führt 144 Ticks aus und liest alle Anzeigewerte aus Views; `host/view.c` zeichnet Start und Ende. Keine zweite Simulation, keine fachlichen Regeln im Host.
+- **Sichtbarer Start und Endzustand:** `docs/09-planning/bilder/raylib-m1-start.png` und `raylib-m1-end.png` (1280×720) zeigen Tick 0/Tag 0 bzw. Tick 144/Tag 1; `raylib-m1-run.json` hält Tick, Tag, Bürger, Stätten, Beeren, Ast, Status, Hashes und PNG-Pfade fest. Sichtprüfung: keine Überlappung, keine abgeschnittenen Panels; Umlaute werden für die Default-Font transliteriert.
+- **Hash-Parität mit echten Ausgaben:** Host und `simcore_cli` mit `host/m1_commands.txt` liefern Start `528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67` und Ende `19fdcd869ce048993a66972898168e8345dadd58cf6a5d41ed1f85e03e2010a6`. Ast 60 → 6.060 milli, Beeren 42.000 → 87.625 milli, `gameOver: 0`.
+- **Prüfung:** `scripts/verify_m1.py` prüft CLI-Hashes gegen Host-`run.json`, Tick/Tag, Bürger/Stätten, Ressourcenänderung und beide PNG-Größen. Der Host-Lauf endet mit Exit 0; Kern-Testlauf **304/0**. Der alte Gate-0-Testframe `host/main.c` ist durch `host/sim_host.c` ersetzt.
+- **Doku:** neuer [M1-Beleg](docs/08-validation/raylib-m1-evidence.md); README, Roadmap, Testing, Visual Truth, Render-Snapshot, Native Engine, Determinismus und Entscheidungslog nachgezogen. Android/Browser bleiben ohne Build und Abnahme; kein Preview-Lauf in diesem Slice.
+
 ## Sandbox-Regel und Raylib-Gate 0, 28.11.2026 (Zyklus 36)
 
 - **Sandbox ist die Wahrheit (D-73):** Die Siedlung endet nur, wenn kein Bewohner mehr lebt. `simcore_get_status` führt weiter `status` (0 spielt, 1 besetzt) und meldet zusätzlich `game_over` nur bei `citizen_count == 0`. Eroberung der Heimat ist Besatzung, kein Spielende; Hunger, einzelne Tote und verlorene Regionen beenden nichts.
