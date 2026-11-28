@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## Pfeile mit eigener Bahn, 28.11.2026 (Zyklus 20)
+
+- Neues System im Kern: ein Abschuss (`SIMCORE_CMD_FIRE`, `fire <Schütze> <Ziel> [Tempo]`) legt ein Geschoss in den Weltzustand — Position, Richtung je Tick, Steiggeschwindigkeit, Flugdauer. Der Tick bewegt es (`world_step_projectiles`, `simcore/src/world_projectile.c`), es kommt an, schlägt auf oder geht daneben und verschwindet danach. Höchstens acht gleichzeitig; das neunte wird mit `SIMCORE_ERR_PROJECTILE_LIMIT` (`-24`) abgewiesen, ohne den Zustand anzufassen.
+- Physik ohne Gleitkomma: Festkomma-Kacheln (`simcore_fixed_t`, 1e6 je Kachel), waagerecht gleichmäßig, senkrecht Schwerkraft `40000` je Tick². Der Schütze löst die Ballistik auf die Zielhöhe; mehr als `600000` kann der Bogen nicht heben, dann fliegt der Pfeil zu flach. Daraus folgt die Reichweite von selbst: bei Tempo `300000` trifft ein Schuss bis rund 9,5 Kacheln, darüber schlägt er vorher auf dem Boden auf. Die Wurzel für die Entfernung ist ganzzahlig (`isqrt_u64`).
+- Ein Schuss ist ein echter Zustandsübergang: er ändert den Hash, steht im Save und im Zustand. Der Geschossblock hängt optional hinter dem Weltblock, damit Welten ohne Schuss Byte für Byte und im Hash unverändert bleiben — die festen Hashes der gesättigten Welt aus `test_perf` sind derselbe Beweis dafür.
+- Neuer Test `cpp-core/tests/test_projectile.c` mit 45 Prüfungen: Anlegen, Flug über mehrere Ticks, Treffer in Reichweite, Aufschlag außer Reichweite, Fehlschlag am Ziel, Verschwinden, Determinismus (zweimal derselbe Schuss ergibt denselben Hash und dieselbe Trefferlage), Save/Load mitten im Flug, Grenze von acht Geschossen, unbekanntes Ziel und Schuss auf sich selbst. Gesamtstand **213/0**.
+- Seite: neue Leiste „Bogen“ mit einer Taste je Sammelstätte (`Pfeil → Wald` und so weiter) und einer Bilanz (in der Luft, Treffer, Boden, daneben). Der Renderer zeichnet den Pfeil mit Bogen, Spitze und Feder und glättet die Lage zwischen zwei Zuständen, damit die Bahn fliegt statt zu springen; der Zustand liefert Position und Höhe je Tick.
+- Doku: `docs/04-architecture/simulation-kernel.md` mit der Geschossregel, dem Speicherformat und der Determinismus-Zusage.
+
+
 ## Gemessene Ticklast und ein behobener Break Point, 28.11.2026 (Zyklus 19)
 
 - Neues Werkzeug `cpp-core/bench/bench_tick.c` (Ziel `make -C cpp-core bench`): baut die gesättigte Welt (192 Bürger, 32 Stätten, Seed 2026) aus `cpp-core/tests/saturated_world.h`, tickt 20000 Schritte je Runde und misst die Wanduhrzeit außerhalb der Simulation. Jede Runde startet frisch; der Hash wird mitgedruckt.

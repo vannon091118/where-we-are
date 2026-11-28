@@ -199,6 +199,9 @@ export function draw() {
       sprite.width * scale, sprite.height * scale);
   }
 
+  /* Pfeile: der Kern führt ihre Bahn, hier wird sie nur gezeichnet. */
+  drawShots(ctx, cam, now);
+
   /* Auswahl: ein Ring am Boden zeigt, wessen Zahlen in der Zeile stehen. */
   const picked = state && game.actors.get(Number(state.selected || 0));
   if (picked) {
@@ -212,6 +215,89 @@ export function draw() {
   if (night) {
     ctx.fillStyle = "rgba(10,14,24,0.2)";
     ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  }
+}
+
+/* Pfeile und Geschosse.
+   Der Kern liefert Position und Höhe in Kacheln; je Zustand rückt ein Pfeil
+   einige Ticks weiter. Zwischen zwei Zuständen wird die Lage über die Zeit
+   interpoliert, damit die Bahn fliegt statt zu springen; der Schweif sind die
+   letzten Lagen. Gezeichnet wird nur, was der Kern gerade führt. */
+const SAMPLE_MS = 420;
+
+function drawShots(ctx, cam, now) {
+  const shots = (game.state && game.state.shots) || [];
+  const samples = game.shotSamples || (game.shotSamples = new Map());
+  const live = new Set();
+  for (const shot of shots) {
+    live.add(shot.id);
+    const at = { x: shot.x * TILE, y: shot.y * TILE - shot.height * TILE };
+    let sample = samples.get(shot.id);
+    if (!sample) {
+      sample = { from: at, to: at, at: now, ticks: shot.ticks, tail: [] };
+      samples.set(shot.id, sample);
+    } else if (shot.ticks !== sample.ticks) {
+      sample.from = sample.to;
+      sample.to = at;
+      sample.at = now;
+      sample.ticks = shot.ticks;
+      sample.tail.push(at);
+      if (sample.tail.length > 8) sample.tail.shift();
+    }
+    const t = Math.min(1, Math.max(0, (now - sample.at) / SAMPLE_MS));
+    const x = sample.from.x + (sample.to.x - sample.from.x) * t;
+    const y = sample.from.y + (sample.to.y - sample.from.y) * t;
+
+    /* Schweif: die letzten Bahnpunkte, fein und verblassend. */
+    ctx.lineWidth = 1.5;
+    for (let i = 1; i < sample.tail.length; i++) {
+      const a = sample.tail[i - 1];
+      const b = sample.tail[i];
+      ctx.strokeStyle = `rgba(243,230,200,${0.12 + (0.28 * i) / sample.tail.length})`;
+      ctx.beginPath();
+      ctx.moveTo(a.x - cam.x, a.y - cam.y);
+      ctx.lineTo(b.x - cam.x, b.y - cam.y);
+      ctx.stroke();
+    }
+
+    /* Der Pfeil selbst zeigt in Flugrichtung. */
+    const dx = sample.to.x - sample.from.x;
+    const dy = sample.to.y - sample.from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length;
+    const uy = dy / length;
+    const px = x - cam.x;
+    const py = y - cam.y;
+    ctx.strokeStyle = "rgba(24,18,12,0.55)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(px - ux * 13, py - uy * 13);
+    ctx.lineTo(px + ux * 9, py + uy * 9);
+    ctx.stroke();
+    ctx.strokeStyle = "#fbf3dd";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(px - ux * 13, py - uy * 13);
+    ctx.lineTo(px + ux * 9, py + uy * 9);
+    ctx.stroke();
+    ctx.fillStyle = "#fbf3dd";
+    ctx.beginPath();
+    ctx.moveTo(px + ux * 15, py + uy * 15);
+    ctx.lineTo(px + ux * 5 - uy * 5, py + uy * 5 + ux * 5);
+    ctx.lineTo(px + ux * 5 + uy * 5, py + uy * 5 - ux * 5);
+    ctx.closePath();
+    ctx.fill();
+    /* Die Feder am Ende, damit man oben und unten unterscheiden kann. */
+    ctx.strokeStyle = "rgba(220,108,68,0.95)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(px - ux * 15 - uy * 5, py - uy * 15 + ux * 5);
+    ctx.lineTo(px - ux * 9, py - uy * 9);
+    ctx.lineTo(px - ux * 15 + uy * 5, py - uy * 15 - ux * 5);
+    ctx.stroke();
+  }
+  for (const id of [...samples.keys()]) {
+    if (!live.has(id)) samples.delete(id);
   }
 }
 
