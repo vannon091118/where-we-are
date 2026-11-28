@@ -11,7 +11,7 @@ Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht 
 3. `artifacts/evidence/M0/window.png` ist ein echtes 1280×720-PNG aus dem Fensterpuffer; die Sichtprüfung ist erfolgt.
 4. `artifacts/evidence/M0/run.json` nennt Raylib 5.5, OpenGL 2.1, Fenstergröße und `core: linked`.
 
-Der Kern-Testlauf meldet **304 bestanden, 0 fehlgeschlagen**. Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
+Der Kern-Testlauf meldet **308 bestanden, 0 fehlgeschlagen**. Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
 
 ## M1: Host-Sequenz über das C-ABI
 
@@ -46,6 +46,19 @@ M3 ist bestanden, wenn Status, Auswahl, Arbeit und Ereignisse ausschließlich au
 4. Die drei PNGs sind 1280×720, paarweise verschieden und wurden visuell auf Letterbox, Überlappung und Abschneiden geprüft.
 
 Beleg: [raylib-m3-evidence.md](raylib-m3-evidence.md). M1/M2 und der Preview-Prüflauf werden in diesem Slice nicht wiederholt. M3 ist eine UI-Schale, keine vollständige Spiel-UI.
+
+## M4: Gelände, Weltbild und HUD
+
+M4 ist bestanden, wenn der Atlas aus den Zeichnungen gebaut wird, die Kernkarte in CLI und Host denselben Digest liefert, die neun Content-Stätten auf begehbaren Kernfeldern stehen, das Weltbild bei 20/100/450 ohne Weichzeichnen zeichnet und das HUD im Bildschirmraum liegt:
+
+1. `python scripts/build_asset_atlas.py` schreibt `atlas.png`, `atlas.bin`, `manifest.json`; `host/assets.c` lädt sie einmal mit Point-Filter.
+2. `./host/build/where-we-are-host.exe --map` schreibt `raylib-p2-map.json` mit 128×80 und Digest `f471a9e4…`.
+3. `--demo` schreibt die M3-Hashes `de9fce07…` → `107e3228…` → `99138aeb…`; `verify_m3.py` vergleicht sie mit der CLI.
+4. `--world` schreibt `raylib-p4-world.json`: Sichtleiter 20/100/450, Klick Feld 63/39 = Stätte #1, Hash vor/nach gleich, Gelände-Digest `87f1e7fc…`.
+5. `--hud` schreibt 2×/4×-PNGs, Texte aus `content/strings.json`, Hash unverändert, kein Hash/Tick in der Spiel-UI.
+6. `python scripts/verify_m4.py` prüft alle M4-PNGs, JSONs, den Klick gegen `simcore_get_site_at` und die Stringtabelle.
+
+Beleg: [raylib-m4-evidence.md](raylib-m4-evidence.md). Die Sichtprüfung der PNGs ist erfolgt; Räume im Weltbild, Weltklick für Arbeit/Bauen und Touch bleiben offen.
 
 ## Android und Browser
 
@@ -94,4 +107,4 @@ Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde im Gate-0- und im
 - Ein PASS des Preflights belegt keine Spielbarkeit.
 - Ein Fensterbild belegt keinen Tick und keine Wirtschaft.
 - Ein Preview-Check belegt keinen Android- oder Browser-Build.
-- „304/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.
+- „308/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.

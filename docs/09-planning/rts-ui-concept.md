@@ -6,7 +6,7 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
 
 ## 1. Befund: was wirklich da ist
 
-- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 304
+- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 308
   Kernprüfungen, `simcore_cli` als Host. Bürger, Bedürfnisse, Arbeit an Stätten,
   Rezepte, Räume, Lager, Regionen, Geschosse — alles im Kern, nicht in der UI.
 - **Defold:** `game.project`, `main/main.collection`, `main/main.script` und die
@@ -15,11 +15,12 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
   sind durch D-71 ersetzt. Die native Oberfläche ist Ziel, nicht Beleg.
 - **Raylib-Host:** Seit M3 öffnet `host/build/where-we-are-host.exe` ein
   Fenster mit 480×270-Renderpuffer und ganzzahliger Letterbox. Status, Auswahl,
-  Arbeit und Ereignisse sind aus Kern-Views bedienbar; Kamera und Karte fehlen
-  weiterhin.
+  Arbeit und Ereignisse sind aus Kern-Views bedienbar. Seit M4 zeigt `--world`
+  die Kernkarte mit Kamera, Chunks, Stätten und Figuren; `--hud` setzt das
+  Spiel-HUD im Bildschirmraum. Die M3-Schale bleibt Dev-UI.
 - **Laufende Oberfläche:** `preview/` (Canvas, HTML, ES-Module) über denselben
-  Kern. Das ist weiterhin die einzige vollständige Bedienoberfläche; der
-  Raylib-Host liefert belegte M1-/M2-Sequenzbilder.
+  Kern. Sie ist nach D-75 eingefroren und dient als Referenz; der Raylib-Host
+  liefert die aktuellen M4-Weltbilder.
 - **Bedienstruktur vor diesem Batch:** Welt in der Mitte, Arbeit als Panel,
   Werkzeugleiste unten. Es fehlten Kontextinspektor und Ereignisbereich; die
   Auswahl einer Person endete in einer Textzeile, Stätten und Räume waren gar
@@ -63,10 +64,10 @@ im Telefonformat.
   `simcore/src/world_rooms.c`). Die Seite fragt `POST /api/plan` beim Wählen und
   nach jedem Bau; das Zeichenraster (`.` baubar, `o` belegt/außerhalb, `m`
   Material fehlt, `s` kein Lager) malt die Punkte und liefert den Ablehnungsgrund.
-- **Gelände prüft die Seite allein, weil der Kern es nicht kennt.** Wasser, Fels
-  und Wald entstehen als Darstellung aus dem Seed (`preview/lib/world-look.js`);
-  `terrainProblem` in `preview/lib/rooms.js` sagt das im Kommentar. Sobald das
-  Gelände im Kern liegt, fällt diese Sonderprüfung weg.
+- **Gelände kommt aus dem Kern.** Seit D-72 liegt die 128×80-Feldkarte in
+  `simcore`; die Preview liest `state.terrain.cells`, der Host backt sie. Die
+  frühere Sonderprüfung `terrainProblem` ist entfernt; `placementProblem` nutzt
+  nur noch den Kernplan.
 
 ## 4. Batch-Plan
 
@@ -102,11 +103,9 @@ Die drei Bilder stammen aus der laufenden `preview/` gegen den echten Kern
   `simcore_get_room_type` und `simcore_plan_room` Maße, Preis und Zellbelegung.
   Was weiter fehlt, sind Arbeiter je Raum und laufende Produktion je Werkstatt —
   eigene Read-Views, bevor der Rauminspektor sie zeigt (Batch 3).
-- **Gelände steht nur in der Darstellung.** Wasser, Fels und Wald sind aus dem
-  Seed gezeichnet, nicht Teil des Kernzustands. Deshalb prüft die Seite diese
-  Zellen selbst, während Belegung, Grenze und Material aus dem Kern kommen. Ein
-  eigener Batch muss das Gelände in den Kern holen; bis dahin ist die Trennung
-  hier benannt und nicht versteckt.
+- **Gelände und Stätten sind im Kern.** Seit M4 liegen Karte, Anker und
+  Footprints im Kernzustand; die Preview liest sie nur. Offen bleibt die
+  Verbindung von Weltklick und Arbeits-/Bauauftrag im Host (M5).
 - **Desktop-Breite ist geprüft.** Mit `page.setViewportSize(1280, 800)` misst
   die Seite die breite Spalte: Welt links, „Lage" rechts, Werkzeugleiste in
   einer Zeile, `.goal` sichtbar. Die Belege in Abschnitt 8 sind in dieser

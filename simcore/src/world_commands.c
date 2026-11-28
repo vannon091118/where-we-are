@@ -25,6 +25,14 @@ simcore_result_t create_site(
     if (world->site_count >= SIMCORE_MAX_SITES) {
         return SIMCORE_ERR_SITE_LIMIT;
     }
+    int32_t footprint_w = 0;
+    int32_t footprint_h = 0;
+    world_site_span(site_type_id, &footprint_w, &footprint_h);
+    simcore_result_t footprint = world_validate_site_footprint(
+        world, x, y, footprint_w, footprint_h);
+    if (footprint != SIMCORE_OK) {
+        return footprint;
+    }
 
     uint32_t insert_at = 0;
     while (insert_at < world->site_count && world->sites[insert_at].id < site_id) {
@@ -46,6 +54,9 @@ simcore_result_t create_site(
     site->x = x;
     site->y = y;
     world->site_count++;
+    /* Der Footprint ist Constraint der Karte: der Kern macht ihn begehbar,
+       damit keine zweite Bauregel in der Anzeige entsteht. */
+    world_terrain_stamp_site(world, x, y, footprint_w, footprint_h);
     return SIMCORE_OK;
 }
 
@@ -91,6 +102,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         memset(world->sites, 0, sizeof(world->sites));
         world_clear_rooms(world);
         world_generate_regions(world);
+        world_terrain_generate(world);
         world->initialized = 1;
         return SIMCORE_OK;
     }

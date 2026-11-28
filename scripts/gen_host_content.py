@@ -10,6 +10,7 @@ UI-Schale mit Arbeit und zwei Spieltagen. Es gibt keine zweiten Zahlen im Host.
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -176,6 +177,17 @@ add("    int32_t id;")
 add("    const char *key;")
 add("    const char *display;")
 add("} host_resource_def_t;")
+add("")
+add("typedef struct {")
+add("    const char *id;")
+add("    const char *text;")
+add("} host_string_def_t;")
+add("")
+add("static const host_string_def_t HOST_STRINGS[] = {")
+for item in json.loads((ROOT / "content/strings.json").read_text(encoding="utf-8"))["items"]:
+    add(f"    {{ {c_string(item['id'])}, {c_string(item['text'])} }},")
+add("};")
+add("#define HOST_STRING_COUNT (sizeof(HOST_STRINGS) / sizeof(HOST_STRINGS[0]))")
 add("")
 add("static const host_resource_def_t HOST_RESOURCES[] = {")
 for item in sc.RESOURCES:

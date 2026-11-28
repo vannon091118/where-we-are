@@ -9,7 +9,7 @@ bleibt hier. Desktop-Gate 0 ist belegt; Android und Browser werden als eigene Ga
 
 Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg. Defold bleibt als Zwischenstand liegen. Android und Browser sind eigene spätere Gates.
 
-**Ausgang (belegt):** Fenster 1280×720, Raylib 5.5, OpenGL 2.1, Kern gelinkt, PNG 1280×720, Kern 304/0. Android/Browser: kein Build, keine Abnahme.
+**Ausgang (belegt):** Fenster 1280×720, Raylib 5.5, OpenGL 2.1, Kern gelinkt, PNG 1280×720, Kern 308/0. Android/Browser: kein Build, keine Abnahme.
 
 ## M1 — Host-Simulationsstart (bestanden)
 
@@ -27,7 +27,13 @@ Der Host zeichnet in eine 480×270-Textur und präsentiert sie mit Nearest-Neigh
 
 Status, Auswahl, Arbeit und Ereignisse kommen aus Kern-Views; die Oberfläche trifft keine fachliche Entscheidung. Die Statusleiste zeigt Tag/Tick, Bürger, Vorratslage und Lager, die Auswahl zeigt die Kernwerte einer Person, der Arbeitsbereich setzt `SIMCORE_CMD_ASSIGN_WORK`, und der Ereignisbereich liest `simcore_get_event`. Der 480×270-Renderpuffer, die ganzzahlige Letterbox und der Klickpfad aus M2 bleiben unverändert.
 
-**Ausgang (belegt):** P2 auswählen, Arbeit #4 setzen, 288 Ticks/Tag 2; ein Kernereignis (`Zuflucht`, Region 1). Host- und CLI-Hashes identisch (`528ecc79…` → `aa34c30e…` → `e7cf2fa4…`). Mausabbildung für 960×540, 1280×720 und 1920×1080 geprüft. Bilder: [Schale](../09-planning/bilder/raylib-m3-shell.png), [Interaktion](../09-planning/bilder/raylib-m3-interaction.png), [Ereignisse](../09-planning/bilder/raylib-m3-events.png); Details im [M3-Beleg](../08-validation/raylib-m3-evidence.md).
+**Ausgang (belegt):** P2 auswählen, Arbeit #4 setzen, 288 Ticks/Tag 2; ein Kernereignis (`Zuflucht`, Region 1). Host- und CLI-Hashes identisch (`de9fce07…` → `107e3228…` → `99138aeb…`). Mausabbildung für 960×540, 1280×720 und 1920×1080 geprüft. Bilder: [Schale](../09-planning/bilder/raylib-m3-shell.png), [Interaktion](../09-planning/bilder/raylib-m3-interaction.png), [Ereignisse](../09-planning/bilder/raylib-m3-events.png); Details im [M3-Beleg](../08-validation/raylib-m3-evidence.md).
+
+## M4 — Visuelle Systeme (bestanden)
+
+P0 legt die Verträge und Entscheidungen D-72, D-74, D-75 und D-76 fest. P1 baut den Assetatlas und den C-Loader, P2 holt das Gelände in den Kern, P3 macht Content-Koordinaten und Kern-Footprints zur einzigen Stättenposition, P4 baut Weltbild, Kamera, Chunks und Figuren, P5 trennt Weltpuffer und Bildschirm-UI. Die Preview bleibt eingefroren und liest Kern-Views. Belege: [Darstellungsvertrag](../07-engine/presentation-contract.md), [Assetvertrag](../07-engine/asset-contract.md), [Gelände und Stättenposition](../03-world/terrain-and-placement.md), [M4-Beleg](../08-validation/raylib-m4-evidence.md).
+
+**Ausgang (belegt):** Atlas 125 Zeichnungen; Kernkarte 128×80, Digest-Basis `f471a9e4…`, mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 308/0. Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
 
 ## Phase 1 — Boden (M3 bestanden, Karte/Handsammlung offen)
 

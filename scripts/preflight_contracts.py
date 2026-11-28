@@ -229,6 +229,10 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
 
         # Atlas: Kacheln für Gelände, Karte, Stätten und Gebäude.
         atlas_palette = json.loads(contents["assets/atlas/base-palette.json"])
+        if palette["colors"] != atlas_palette["colors"] or palette["transparent"] != atlas_palette["transparent"]:
+            blocking.append("Die beiden Palettenkopien unterscheiden sich")
+        if "assets/atlas/base-palette.json" not in contents:
+            blocking.append("Globale Atlas-Palette fehlt")
         atlas_colors = set(atlas_palette["colors"]) | {atlas_palette["transparent"]}
         catalog = json.loads(contents["assets/atlas/catalog.json"])
         cell = catalog["cellSize"]

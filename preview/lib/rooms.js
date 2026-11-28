@@ -379,18 +379,6 @@ export function cellsOf(type, col, row, span) {
   return cells;
 }
 
-/* Gelände: Wasser, Fels und Wald entstehen als Darstellung aus dem Seed und
-   stehen (noch) nicht im Kern. Belegung, Grenzen, Kosten und Material kommen
-   aus `simcore_plan_room`; hier steht nur, was der Kern nicht kennt. */
-export function terrainProblem(world, col, row, span) {
-  if (!world) return "Noch keine Welt.";
-  for (const [x, y] of cellsOf(0, col, row, span)) {
-    if (x < 0 || y < 0 || x >= world.cols || y >= world.rows) return "Außerhalb der Region.";
-    if (world.blocked[y][x]) return "Dort ist Wasser, Fels oder Wald.";
-  }
-  return null;
-}
-
 /* Antwort des Kerns je Feld: '.' baubar, 'o' belegt oder außerhalb, 'm' Material
    fehlt, 's' kein Lager. Die Zeichen kommen aus `emit_plans`. */
 export function planCell(build, col, row) {
@@ -407,10 +395,10 @@ const PLAN_REASON = {
   "?": "Der Kern lehnt diese Stelle ab.",
 };
 
-/* Ein Urteil für Maus, Finger und Tastatur. Gelände zuerst, dann der Kern. */
+/* Ein Urteil für Maus, Finger und Tastatur. Gelände, Belegung, Kosten und
+   Material kommen aus dem Kernplan; die Seite führt keine zweite Bauregel. */
 export function placementProblem(build, world, col, row) {
-  const terrain = terrainProblem(world, col, row, build.span || [1, 1]);
-  if (terrain) return terrain;
+  void world;
   const cell = planCell(build, col, row);
   if (cell === null) return "Der Kern hat noch keinen Bauplan geschickt.";
   return cell === "." ? null : PLAN_REASON[cell] || PLAN_REASON["?"];

@@ -175,6 +175,7 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     memset(world->projectiles, 0, sizeof(world->projectiles));
     world_clear_rooms(world);
     world_generate_regions(world);
+    world_terrain_generate(world);
     world->initialized = 1;
     return SIMCORE_OK;
 }

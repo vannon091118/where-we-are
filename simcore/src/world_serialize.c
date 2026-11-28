@@ -13,17 +13,20 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
         citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_RECIPE;
     }
     size_t knowledge = 0;
-    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_PEACE
+    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
+        || version == SAVE_VERSION_WITHOUT_PEACE
         || version == SAVE_VERSION_WITHOUT_WATCH) {
         knowledge = (size_t)SAVE_KNOWLEDGE_SIZE;
     } else if (version == SAVE_VERSION_WITHOUT_SKILL) {
         knowledge = (size_t)SAVE_KNOWLEDGE_SIZE_V9;
     }
+    size_t field = version == SAVE_VERSION ? SAVE_FIELD_SIZE : 0;
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
         + (size_t)citizen_count * citizen_record
         + (size_t)room_count * (size_t)ROOM_RECORD_SIZE
         + (size_t)SAVE_WORLD_BLOCK
+        + field
         + knowledge
         + 8;
 }
@@ -149,6 +152,23 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
     }
 
+    /* Feldkarte ab Version 13: Kennung, Version, Maße, Anker und Zellen. Sie
+       steht im festen Teil, also in der Prüfsumme und im Hash. */
+    write_u32_le(out + pos, FIELD_BLOCK_TAG);
+    pos += 4;
+    write_u32_le(out + pos, world->terrain_version);
+    pos += 4;
+    write_i32_le(out + pos, SIMCORE_REGION_FIELD_COLS);
+    pos += 4;
+    write_i32_le(out + pos, SIMCORE_REGION_FIELD_ROWS);
+    pos += 4;
+    write_i32_le(out + pos, world->terrain_anchor_x);
+    pos += 4;
+    write_i32_le(out + pos, world->terrain_anchor_y);
+    pos += 4;
+    memcpy(out + pos, &world->terrain[0][0], sizeof(world->terrain));
+    pos += sizeof(world->terrain);
+
     /* Wissen ab Version 9: Pool je Domäne und die erkannten Verfahren. Es gibt
        keinen zweiten Speicher; ohne Arbeit bleiben alle Pools null. */
     for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
@@ -227,6 +247,7 @@ simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_ha
     uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE
         + SIMCORE_MAX_CITIZENS * CITIZEN_RECORD_SIZE
         + SIMCORE_MAX_ROOMS * ROOM_RECORD_SIZE + SAVE_WORLD_BLOCK
+        + SAVE_KNOWLEDGE_SIZE + SAVE_FIELD_SIZE
         + PROJECTILE_BLOCK_HEAD + SIMCORE_MAX_PROJECTILES * PROJECTILE_RECORD_SIZE
         + POPULATION_BLOCK_SIZE + RAID_BLOCK_SIZE];
     size_t size = serialize_world(world, bytes);

@@ -17,7 +17,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
        Version 8 Arbeitsplatz und Rezept, Version 7 nur den Arbeitsplatz,
        Version 6 keins von beiden. Alle laden; fehlende Felder bleiben 0. */
     uint32_t version = read_u32_le(buffer + 4);
-    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_PEACE
+    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_FIELD
+        && version != SAVE_VERSION_WITHOUT_PEACE
         && version != SAVE_VERSION_WITHOUT_WATCH
         && version != SAVE_VERSION_WITHOUT_SKILL
         && version != SAVE_VERSION_WITHOUT_RECIPE
@@ -78,10 +79,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 
-    /* Checksum prüfen bevor Daten übernommen werden */
     uint8_t hash32[32];
     uint64_t stored_checksum = 0;
-    /* Die Prüfsumme steht hinter allen Blöcken, also am Ende des Puffers. */
     memcpy(&stored_checksum, buffer + buffer_size - 8, 8);
     simcore_result_t r = simcore_sha256(buffer, buffer_size - 8, hash32);
     if (r != SIMCORE_OK) return SIMCORE_ERR_INVALID_ARG;
@@ -157,7 +156,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             citizens[i].workplace = read_u32_le(buffer + pos);
             pos += 4;
         }
-        if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_SKILL) {
+        if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
+            || version == SAVE_VERSION_WITHOUT_SKILL) {
             /* Das Rezept bleibt als Kennung stehen, auch wenn der Host es nicht
                kennt; es wirkt dann nicht. So bleibt der Hash über Save und Load. */
             citizens[i].recipe = read_u32_le(buffer + pos);
@@ -223,6 +223,13 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 
+    uint8_t terrain[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
+    uint32_t terrain_version;
+    int32_t terrain_anchor_x, terrain_anchor_y;
+    simcore_result_t field_ready = world_load_field_block(
+        buffer, &pos, version, terrain, &terrain_version,
+        &terrain_anchor_x, &terrain_anchor_y);
+    if (field_ready != SIMCORE_OK) return field_ready;
     int64_t practice[SIMCORE_DOMAIN_COUNT];
     memset(practice, 0, sizeof(practice));
     uint8_t discovery_known[SIMCORE_MAX_DISCOVERIES];
@@ -233,7 +240,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     memset(skill, 0, sizeof(skill));
     uint16_t skill_work[SIMCORE_DOMAIN_COUNT];
     memset(skill_work, 0, sizeof(skill_work));
-    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_SKILL) {
+    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
+        || version == SAVE_VERSION_WITHOUT_SKILL) {
         /* Wissen: Pools, erkannte Verfahren, zwei Zähler. Negative Pools und
            fremde Erkenntnisfelder sind ein kaputter Stand, kein Spielstand. */
         for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
@@ -255,7 +263,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         last_discovery = read_u32_le(buffer + pos);
         pos += 4;
         /* Version 9 kennt kein Können: dort beginnt die Siedlung bei null. */
-        if (version == SAVE_VERSION) {
+        if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD) {
             for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
                 skill[i] = buffer[pos];
                 pos += 1;
@@ -306,6 +314,22 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     world->archers = archers;
     world->peace_wave = blocks.peace_wave;
     world->tribute = blocks.tribute;
+    /* Feldkarte: Version 13 lädt sie; ältere Stände erzeugen sie aus dem Seed
+       und stanzen die geladenen Stätten als Constraint. */
+    world->terrain_version = terrain_version;
+    world->terrain_anchor_x = terrain_anchor_x;
+    world->terrain_anchor_y = terrain_anchor_y;
+    if (version == SAVE_VERSION) {
+        memcpy(world->terrain, terrain, sizeof(world->terrain));
+    } else {
+        world_terrain_generate(world);
+        for (uint32_t i = 0; i < world->site_count; ++i) {
+            int32_t w = 0;
+            int32_t h = 0;
+            world_site_span(world->sites[i].type_id, &w, &h);
+            world_terrain_stamp_site(world, world->sites[i].x, world->sites[i].y, w, h);
+        }
+    }
     /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist, wem die
        Regionen gehören. Der Besitz ist die Wahrheit — auch eine verlorene
        Heimat bleibt verloren. */

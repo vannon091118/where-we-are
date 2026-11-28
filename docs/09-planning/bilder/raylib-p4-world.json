@@ -1,0 +1,22 @@
+{
+  "slice": "P4",
+  "seed": 20261128,
+  "hashBefore": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
+  "hashAfter": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
+  "sameHash": true,
+  "terrainDigest": "87f1e7fca9cd5a6ca70d9ec1034dc6482f5e442d2573b20b054b36d40f2c5981",
+  "canvas": "480x270",
+  "window": "1280x720",
+  "scale": 2,
+  "filters": "POINT fuer Welt, Chunks und Figuren",
+  "chunk": "16x16 Felder, 256x256 Texel",
+  "views": [
+    {"name": "20", "zoom": 0.20, "camera": [2048.0, 1280.0], "path": "docs/09-planning/bilder/raylib-p4-world-20.png"},
+    {"name": "100", "zoom": 1.00, "camera": [2064.0, 1296.0], "path": "docs/09-planning/bilder/raylib-p4-world-100.png"},
+    {"name": "450", "zoom": 4.50, "camera": [2016.0, 1280.0], "path": "docs/09-planning/bilder/raylib-p4-world-450.png"}
+  ],
+  "click": {"world": [2016.0, 1248.0], "view": [216.0, 111.0], "site": 1},
+  "selection": "Anzeigezustand, nicht im Hash",
+  "dusk": "docs/09-planning/bilder/raylib-p4-dusk.png",
+  "light": "Mittag und Abend, Anzeigezustand"
+}

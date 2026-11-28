@@ -26,11 +26,17 @@ Die Demo benutzt denselben Bildschirm-→Virtuell-Klickpfad wie die Maus; `run.j
 
 M3 zeigt drei echte Frames aus dem 480×270-Puffer, 2× in 1280×720 mit 160/90-Letterbox: [Schale](../09-planning/bilder/raylib-m3-shell.png) bei Tick 0, [Interaktion](../09-planning/bilder/raylib-m3-interaction.png) mit P2 und Arbeitsplatz #4 sowie [Ereignisse](../09-planning/bilder/raylib-m3-events.png) bei Tick 288/Tag 2 mit einem Kernereignis. Sichtprüfung: alle Panels vollständig, keine Textüberlappung, Auswahl und Arbeitsplatz gold markiert, Ereigniszeile lesbar.
 
-Die Demo benutzt denselben Bildschirm-→Virtuell-Klickpfad wie die Maus; `run.json` hält Klickkoordinaten, 24 Tick-Klicks und die Layoutprüfungen für 960×540, 1280×720 und 1920×1080 fest. M3 belegt Status, Auswahl, Arbeit und Ereignisse sowie Hash-Parität (`528ecc79…` → `aa34c30e…` → `e7cf2fa4…`), keine Kamera, Karte, Touch oder vollständige Spiel-UI. Details: [M3-Beleg](raylib-m3-evidence.md).
+Die Demo benutzt denselben Bildschirm-→Virtuell-Klickpfad wie die Maus; `run.json` hält Klickkoordinaten, 24 Tick-Klicks und die Layoutprüfungen für 960×540, 1280×720 und 1920×1080 fest. M3 belegt Status, Auswahl, Arbeit und Ereignisse sowie Hash-Parität (`de9fce07…` → `107e3228…` → `99138aeb…`), keine Kamera, Karte, Touch oder vollständige Spiel-UI. Details: [M3-Beleg](raylib-m3-evidence.md).
 
-## Abhängigkeit von Gate 0, M1, M2 und M3
+## M4: Weltbild und HUD
 
-Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 304/0); M1 ergänzt den ersten Simulationsframe, M2 den 480×270-Renderpfad und die erste Bedienung, M3 die UI-Schale aus Kernwerten. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
+M4 zeigt [die Region bei 20 %](../09-planning/bilder/raylib-p4-world-20.png), [die Siedlung bei 100 %](../09-planning/bilder/raylib-p4-world-100.png) und [den Zelthof bei 450 %](../09-planning/bilder/raylib-p4-world-450.png). Sichtprüfung: Chunks ohne Nähte, Stätten und Figuren nach Fußlinie, Schatten als getönte Zeichnung, Point-Filter auch bei 450 %, keine weichen Kanten. [Die Auswahl](../09-planning/bilder/raylib-p4-select.png) markiert Stätte #1 nach einem Klick auf Feld 63/39; der Kern liefert dieselbe Kennung. [Der Abendbeleg](../09-planning/bilder/raylib-p4-dusk.png) zeigt die Lichtlage als Anzeigezustand.
+
+Das [HUD bei 2×](../09-planning/bilder/raylib-p5-hud-2x.png) und [4×](../09-planning/bilder/raylib-p5-hud-4x.png) liegt im Bildschirmraum; die Welt bleibt im 480×270-Puffer. Sichtprüfung: Umlaute lesbar, keine Überlappung der Werkzeugleiste, „Stätte: Lagerzelt“ vollständig, kein Hash/Tick in der Spiel-UI. Der Hash bleibt vor und nach Kamera, Auswahl, Licht und HUD `de9fce07…`. Details: [M4-Beleg](raylib-m4-evidence.md).
+
+## Abhängigkeit von Gate 0, M1, M2, M3 und M4
+
+Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 308/0); M1 ergänzt den ersten Simulationsframe, M2 den 480×270-Renderpfad und die erste Bedienung, M3 die Dev-Schale aus Kernwerten, M4 das Kern-Gelände, die Stätten und das HUD. Die visuelle Prüfung bleibt eine Prüfung der Darstellung, nicht der Simulation. Für Android und Browser gilt der Vorbehalt weiter: keine visuellen Behauptungen, keine Mock-Screenshots, keine DOM-Ersatzbelege, keine Darstellung als Spielwahrheit (vgl. AGENTS.md Regel 8, docs/01-vision/design-pillars.md Pfeiler 8 "Sichtbare Wahrheit").
 
 Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host sind die M1-, M2- und M3-Ansichten vorhanden; der 480×270-Puffer ist mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
 

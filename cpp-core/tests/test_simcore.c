@@ -107,7 +107,16 @@ int main(void) {
     int32_t y = 0;
     CHECK("site info",
         simcore_get_site_info(world, 7, &site_type, &x, &y) == SIMCORE_OK
-        && site_type == SIMCORE_SITE_CLEAR_GROUND && x == 1 && y == 1);
+        && site_type == SIMCORE_SITE_CLEAR_GROUND && x == 2 && y == 0);
+    uint32_t hit_site = 0;
+    CHECK("site hit inside footprint",
+        simcore_get_site_at(world, 2, 0, &hit_site) == SIMCORE_OK && hit_site == 7);
+    CHECK("site hit respects store footprint",
+        simcore_get_site_at(world, 1, 1, &hit_site) == SIMCORE_OK && hit_site == 1);
+    CHECK("site miss outside footprint",
+        simcore_get_site_at(world, 3, 0, &hit_site) == SIMCORE_ERR_SITE_NOT_FOUND);
+    CHECK("site hit outside region rejected",
+        simcore_get_site_at(world, -1, 0, &hit_site) == SIMCORE_ERR_INVALID_ARG);
     CHECK("site count",
         simcore_get_site_count(world, &site_type) == SIMCORE_OK && site_type == 2);
 
@@ -127,12 +136,12 @@ int main(void) {
         && hashes_equal(left, right));
 
     size_t save_size = 0;
-    /* Version 10 hängt Können und Zähler an den Wissensblock: 1392 + 30. */
-    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 1422u);
+    /* Version 13 hängt die Feldkarte an den festen Teil: 1422 + 10.264. */
+    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 11686u);
     uint8_t *save = (uint8_t *)malloc(save_size);
-    CHECK("save writes SCOR v12",
+    CHECK("save writes SCOR v13",
         save && simcore_save(world, save, save_size) == SIMCORE_OK
-        && memcmp(save, "SCOR", 4) == 0 && save[4] == 12);
+        && memcmp(save, "SCOR", 4) == 0 && save[4] == 13);
 
     simcore_world_t *loaded = new_world(0);
     CHECK("load preserves state",

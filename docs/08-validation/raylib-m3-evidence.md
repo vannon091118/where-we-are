@@ -50,8 +50,8 @@ Arbeitsplatz #4 und vier abgeschlossene Arbeitszyklen.
 
 | Lauf | Start-Hash | Hash nach Arbeit | End-Hash |
 |---|---|---|---|
-| Host `--demo` | `528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67` | `aa34c30e762e7a86a71a13f0f30a6147678b253757ab14368190128178402f19` | `e7cf2fa4d3cb3eb45710e8f4d80965af4c0d073b8be97b063abe778685675b3a` |
-| `simcore_cli` mit `host/m3_commands.txt` | `528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67` | `aa34c30e762e7a86a71a13f0f30a6147678b253757ab14368190128178402f19` | `e7cf2fa4d3cb3eb45710e8f4d80965af4c0d073b8be97b063abe778685675b3a` |
+| Host `--demo` | `de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c` | `107e32289a684622bdba2235fbdd047935e82041ba945feb2a168e2ef6125206` | `99138aeb26d5190103e5fb00c2ba154e6d93a78381737ddd6cf727f830707232` |
+| `simcore_cli` mit `host/m3_commands.txt` | `de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c` | `107e32289a684622bdba2235fbdd047935e82041ba945feb2a168e2ef6125206` | `99138aeb26d5190103e5fb00c2ba154e6d93a78381737ddd6cf727f830707232` |
 
 Die drei Hashes sind gleich. Die 24 Demo-Klicks auf `+12 Ticks` entsprechen
 den 24 `tick 12`-Zeilen der CLI-Sequenz; die Auswahl selbst ist Anzeigezustand
@@ -103,7 +103,7 @@ P2, Arbeitsplatz #4, ein Kernereignis, die drei Layoutprüfungen, die
 Klickfolge und alle drei 1280×720-PNGs.
 
 Zusätzlich: Host-Build und `--demo` enden mit Exit 0, der Kern meldet
-**304 bestanden, 0 fehlgeschlagen**, und `preflight.py --strict` sowie
+**308 bestanden, 0 fehlgeschlagen**, und `preflight.py --strict` sowie
 `preflight.ps1 -Strict` melden PASS ohne WARN.
 
 ## Abgrenzung

@@ -27,7 +27,7 @@ void run_store_tests(void) {
     CHECK("store rule: the first store is accepted",
         create(world, STORE_ID, SIMCORE_SITE_STORE_TENT, 0, 0) == SIMCORE_OK);
     CHECK("store rule: a work site next to it is accepted",
-        create(world, TREE_ID, SIMCORE_SITE_TREE, 1, 1) == SIMCORE_OK);
+        create(world, TREE_ID, SIMCORE_SITE_TREE, 2, 0) == SIMCORE_OK);
 
     uint8_t before[32];
     CHECK("store rule: hash before the refused store",

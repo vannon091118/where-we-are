@@ -88,6 +88,49 @@ typedef struct {
     const char *display;
 } host_resource_def_t;
 
+typedef struct {
+    const char *id;
+    const char *text;
+} host_string_def_t;
+
+static const host_string_def_t HOST_STRINGS[] = {
+    { "ui.main.new_game", "Neues Leben" },
+    { "ui.main.load_game", "Laden" },
+    { "ui.main.options", "Optionen" },
+    { "ui.sim.pause", "Pause" },
+    { "ui.sim.speed", "Geschwindigkeit: {speed}×" },
+    { "ui.population.selected", "Ausgewählt: {name}" },
+    { "ui.knowledge.discovery", "Neue Erkenntnis: {discovery}" },
+    { "ui.knowledge.blocked", "Herstellung blockiert: {missing}" },
+    { "ui.logistics.delivery", "Lieferung eingetroffen: {amount} {resource}" },
+    { "ui.social.petition", "Eine Gruppe fordert: {demand}" },
+    { "ui.security.threat", "Bedrohung erkannt: {threat}" },
+    { "ui.hud.day", "Tag {day}" },
+    { "ui.hud.store", "Lager {amount}" },
+    { "ui.hud.hunger", "Hunger {level}" },
+    { "ui.hud.citizens", "{count} Bürger" },
+    { "ui.hud.work", "Arbeit" },
+    { "ui.hud.build", "Bauen" },
+    { "ui.hud.map", "Weltkarte" },
+    { "ui.hud.pause", "Pause" },
+    { "ui.hud.resume", "Weiter" },
+    { "ui.hud.step", "Schritt" },
+    { "ui.hud.day_step", "Tag" },
+    { "ui.hud.zoom", "Sicht {zoom} %" },
+    { "ui.hud.selected", "Stätte: {name}" },
+    { "ui.hud.none", "keine Stätte" },
+    { "ui.site.store_tent", "Lagerzelt" },
+    { "ui.site.tree", "Baum" },
+    { "ui.site.stone_scatter", "Stein" },
+    { "ui.site.bush", "Staude" },
+    { "ui.site.ore_node", "Erz" },
+    { "ui.site.coal_node", "Kohle" },
+    { "ui.site.clear_ground", "Boden" },
+    { "ui.site.firepit", "Feuerstelle" },
+    { "ui.site.field", "Feld" },
+};
+#define HOST_STRING_COUNT (sizeof(HOST_STRINGS) / sizeof(HOST_STRINGS[0]))
+
 static const host_resource_def_t HOST_RESOURCES[] = {
     { 0, "branch", "Ast" },
     { 1, "wood_log", "Rohholz" },
@@ -136,15 +179,15 @@ static const host_discovery_def_t HOST_DISCOVERIES[] = {
 #define HOST_DISCOVERY_COUNT (sizeof(HOST_DISCOVERIES) / sizeof(HOST_DISCOVERIES[0]))
 
 static const host_site_def_t HOST_SITES[] = {
-    { 1, 8, 0, 0, 4, 0, 6, 0, 0, "store_tent" },
-    { 2, 0, 1, 0, 0, 6, 0, 0, 1, "tree" },
-    { 3, 1, 2, 0, 2, 6, 0, 1, 1, "stone_scatter" },
-    { 4, 2, 3, 0, 4, 6, 0, 2, 1, "bush" },
-    { 5, 3, 4, 0, -1, 6, 0, 3, 0, "ore_node" },
-    { 6, 4, 5, 0, -1, 6, 0, 3, 0, "coal_node" },
-    { 7, 5, 1, 1, -1, 6, 0, 3, 0, "clear_ground" },
-    { 8, 7, 0, 1, -1, 6, 0, 3, 0, "firepit" },
-    { 9, 6, 2, 1, -1, 6, 0, 3, 0, "field" },
+    { 1, 8, 62, 38, 4, 0, 6, 0, 0, "store_tent" },
+    { 2, 0, 58, 36, 0, 6, 0, 0, 1, "tree" },
+    { 3, 1, 74, 42, 2, 6, 0, 1, 1, "stone_scatter" },
+    { 4, 2, 65, 41, 4, 6, 0, 2, 1, "bush" },
+    { 5, 3, 70, 34, -1, 6, 0, 3, 0, "ore_node" },
+    { 6, 4, 72, 34, -1, 6, 0, 3, 0, "coal_node" },
+    { 7, 5, 68, 42, -1, 6, 0, 3, 0, "clear_ground" },
+    { 8, 7, 67, 41, -1, 6, 0, 3, 0, "firepit" },
+    { 9, 6, 58, 47, -1, 6, 0, 3, 0, "field" },
 };
 #define HOST_SITE_COUNT (sizeof(HOST_SITES) / sizeof(HOST_SITES[0]))
 

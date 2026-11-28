@@ -3,7 +3,11 @@
 #include "raylib.h"
 #include "simcore.h"
 #include "generated_content.h"
+#include "assets_demo.h"
 #include "demo.h"
+#include "map_demo.h"
+#include "world_demo.h"
+#include "hud_demo.h"
 #include "session.h"
 #include "view.h"
 #include "world.h"
@@ -35,6 +39,18 @@ int main(int argc, char **argv) {
         || !ensure_dir(HOST_OUT)) {
         fprintf(stderr, "BLOCK: Ausgabeverzeichnis\n");
         return 1;
+    }
+    if (argc > 1 && strcmp(argv[1], "--assets") == 0) {
+        return host_run_asset_demo();
+    }
+    if (argc > 1 && strcmp(argv[1], "--map") == 0) {
+        return host_run_map_demo();
+    }
+    if (argc > 1 && strcmp(argv[1], "--world") == 0) {
+        return host_run_world_demo();
+    }
+    if (argc > 1 && strcmp(argv[1], "--hud") == 0) {
+        return host_run_hud_demo();
     }
     simcore_world_t *world = host_build_world();
     if (!world) return 1;

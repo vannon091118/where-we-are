@@ -6,6 +6,7 @@ benannt. Keine Zahl entsteht in dieser Datei — sie kommt aus `simcore_cli`.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from server_config import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
+CLI = ROOT / "cpp-core" / "build" / ("simcore_cli.exe" if os.name == "nt" else "simcore_cli")
 DEFAULT_SEED = 20261128
 
 
@@ -142,6 +143,9 @@ def replay(seed: int, commands: list[str]) -> dict:
         "bush": bush["lots"],
         "sites": sites,
         "rooms": rooms,
+        # Feldkarte aus dem Kern (D-72): Maße, Version, Anker, Digest und Zellen.
+        # Die Seite liest sie; sie erzeugt kein zweites Gelände.
+        "terrain": raw_state.get("terrain"),
         "citizens": raw_state.get("citizens", []),
         # Geschosse: der Kern rechnet in Festkomma-Kacheln, das Bild in Kacheln.
         "shots": [

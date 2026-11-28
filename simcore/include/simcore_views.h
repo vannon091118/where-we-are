@@ -132,6 +132,18 @@ typedef struct {
     int32_t game_over; /* 1 nur, wenn kein Bewohner mehr lebt */
 } simcore_status_view_t;
 /* Siedlung: Räume auf dem Bauraster. Belegt wird je Feld, nicht je Raum. */
+/* Geländekarte der Siedlungsregion. `cells` zeigt auf den Weltzustand und
+   bleibt gültig, solange die Welt lebt; die Anzeige kopiert nicht. */
+typedef struct {
+    int32_t width;
+    int32_t height;
+    int32_t version;
+    int32_t settlement_x;
+    int32_t settlement_y;
+    uint32_t cell_count;
+    const uint8_t *cells;
+} simcore_field_view_t;
+
 typedef struct {
     uint32_t id;
     int32_t type;

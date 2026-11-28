@@ -60,7 +60,9 @@ typedef enum {
     /* Kein Zug unterwegs: es gibt nichts, was sich abkaufen ließe. */
     SIMCORE_ERR_NO_RAID = -30,
     /* Ohne Lager gibt es nichts, woraus der Tribut bezahlt werden könnte. */
-    SIMCORE_ERR_NO_STORE = -31
+    SIMCORE_ERR_NO_STORE = -31,
+    /* Stätte außerhalb der Region oder überlappt eine andere Stätte. */
+    SIMCORE_ERR_SITE_BLOCKED = -32
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -200,6 +202,40 @@ typedef enum {
     SIMCORE_TERRAIN_WETLAND = 5,
     SIMCORE_TERRAIN_COUNT = 6
 } simcore_terrain_t;
+
+/* Feldarten der Siedlungsregion. Sie sind Weltzustand (D-72), nicht Anzeige:
+   ein Byte je Feld, im Save und im Hash. Die Reihenfolge ist Vertrag; neue
+   Arten werden angehängt. */
+typedef enum {
+    SIMCORE_FIELD_GRASS = 0,
+    SIMCORE_FIELD_GRASS_TUFT = 1,
+    SIMCORE_FIELD_GRASS_DRY = 2,
+    SIMCORE_FIELD_FOREST = 3,
+    SIMCORE_FIELD_SAND = 4,
+    SIMCORE_FIELD_WATER_SHALLOW = 5,
+    SIMCORE_FIELD_WATER_DEEP = 6,
+    SIMCORE_FIELD_MOUNTAIN = 7,
+    SIMCORE_FIELD_CLIFF_N = 8,
+    SIMCORE_FIELD_CLIFF_E = 9,
+    SIMCORE_FIELD_CLIFF_S = 10,
+    SIMCORE_FIELD_CLIFF_W = 11,
+    SIMCORE_FIELD_SHORE_N = 12,
+    SIMCORE_FIELD_SHORE_E = 13,
+    SIMCORE_FIELD_SHORE_S = 14,
+    SIMCORE_FIELD_SHORE_W = 15,
+    SIMCORE_FIELD_CLEAR = 16,
+    SIMCORE_FIELD_SOIL = 17,
+    SIMCORE_FIELD_ROAD_H = 18,
+    SIMCORE_FIELD_ROAD_V = 19,
+    SIMCORE_FIELD_ROAD_CROSS = 20,
+    SIMCORE_FIELD_FORD = 21,
+    SIMCORE_FIELD_MUD = 22,
+    SIMCORE_FIELD_COUNT = 23
+} simcore_field_type_t;
+
+#define SIMCORE_FIELD_VERSION 1
+#define SIMCORE_FIELD_SETTLEMENT_X 64
+#define SIMCORE_FIELD_SETTLEMENT_Y 40
 
 typedef enum {
     SIMCORE_CLIMATE_WARM = 0,

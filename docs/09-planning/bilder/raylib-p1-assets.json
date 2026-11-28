@@ -1,0 +1,10 @@
+{
+  "slice": "P1",
+  "window": [960, 540],
+  "target": [480, 270],
+  "scale": 2,
+  "atlas": "build/assets/atlas.png",
+  "index": "build/assets/atlas.bin",
+  "drawings": 125,
+  "proof": ["tree", "human-worker-walk", "raum-boden", "store-tent", "firepit", "field"]
+}

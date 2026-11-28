@@ -7,7 +7,10 @@
 /* Version 11 kennt den Wehrblock: die Zahl der Wachen. Der Block ist optional
    und steht hinter der Bevölkerungsbilanz; er fehlt, solange niemand Wache
    hält, damit Welten ohne Wache im Aufbau gleich bleiben. */
-#define SAVE_VERSION UINT32_C(12)
+#define SAVE_VERSION UINT32_C(13)
+/* Version 12 kennt die Wachen und den Anschluss, aber noch keine Feldkarte;
+   sie wird beim Laden aus dem Seed erzeugt. */
+#define SAVE_VERSION_WITHOUT_FIELD UINT32_C(12)
 /* Version 11 kennt die Wachen, aber noch keinen Anschluss; beide werden gelesen. */
 #define SAVE_VERSION_WITHOUT_PEACE UINT32_C(11)
 #define SAVE_VERSION_WITHOUT_WATCH UINT32_C(10)
@@ -24,6 +27,11 @@
    Ab Version 10 kommt das Können der Siedlung je Domäne dazu (zehn Bytes). */
 #define SAVE_KNOWLEDGE_SIZE_V9 96u
 #define SAVE_KNOWLEDGE_SIZE 126u
+/* Feldkarte ab Version 13: Kennung, Version, Maße, Anker und 10.240 Zellen. */
+#define FIELD_BLOCK_TAG UINT32_C(0x54444c46)
+#define FIELD_BLOCK_HEAD 24u
+#define FIELD_BLOCK_SIZE (FIELD_BLOCK_HEAD + SIMCORE_REGION_FIELD_COLS * SIMCORE_REGION_FIELD_ROWS)
+#define SAVE_FIELD_SIZE ((size_t)FIELD_BLOCK_SIZE)
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
 /* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7,
    mit Rezept 44 Byte ab Version 8. */
@@ -207,7 +215,13 @@ struct simcore_world {
     uint32_t      claim_count;
     simcore_site_t sites[SIMCORE_MAX_SITES];
     simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
-    uint32_t room_count;
+        uint32_t      room_count;
+    /* Feldkarte der Siedlungsregion (D-72). Sie ist Weltzustand: ein Byte je
+       Feld, im Save und im Hash; die Anzeige liest sie nur. */
+    uint32_t      terrain_version;
+    int32_t       terrain_anchor_x;
+    int32_t       terrain_anchor_y;
+    uint8_t       terrain[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     /* Belegung je Feld: abgeleitet aus den Räumen, nie eigenständig gesetzt. */
     uint8_t occupied[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     simcore_room_t rooms[SIMCORE_MAX_ROOMS];
@@ -265,6 +279,24 @@ size_t serialized_size(uint32_t site_count, uint32_t citizen_count, uint32_t roo
 size_t serialized_size_version(uint32_t version, uint32_t site_count,
                                uint32_t citizen_count, uint32_t room_count);
 void world_clear_rooms(simcore_world_t *world);
+/* Gelände: erzeugen, Site-Footprint stanzen, Baubarkeit lesen. Alle drei sind
+   Kernregeln; der Host ruft sie nie selbst auf. */
+void world_terrain_generate(simcore_world_t *world);
+void world_terrain_stamp_site(simcore_world_t *world, int32_t x, int32_t y,
+                              int32_t w, int32_t h);
+int world_field_buildable(const simcore_world_t *world, int32_t col, int32_t row);
+void world_site_span(uint32_t site_type_id, int32_t *out_w, int32_t *out_h);
+simcore_result_t world_validate_site_footprint(const simcore_world_t *world,
+                                               int32_t x, int32_t y,
+                                               int32_t w, int32_t h);
+/* Feldblock eines Saves lesen; aeltere Versionen liefern die Defaults. */
+simcore_result_t world_load_field_block(const uint8_t *buffer, size_t *position,
+                                        uint32_t version,
+                                        uint8_t terrain[SIMCORE_REGION_FIELD_ROWS]
+                                                      [SIMCORE_REGION_FIELD_COLS],
+                                        uint32_t *out_version,
+                                        int32_t *out_anchor_x,
+                                        int32_t *out_anchor_y);
 /* Quotient und Rest der Bedürfnisraten cachen; nach init und load aufrufen. */
 void world_cache_need_steps(simcore_world_t *world);
 void world_rebuild_occupancy(simcore_world_t *world);
@@ -325,20 +357,6 @@ void serialize_projectiles(const simcore_world_t *world, uint8_t *out);
 simcore_result_t load_projectiles(simcore_world_t *world, const uint8_t *in, size_t size);
 size_t serialized_size_world(const simcore_world_t *world);
 
-/* Lage der optionalen Blöcke hinter dem festen Teil eines Saves. `fixed_size`
-   ist die feste Größe samt Prüfsumme, `payload_size` deren Ende ohne die acht
-   Byte Prüfsumme. */
-typedef struct {
-    size_t population_offset;
-    size_t projectile_size;
-    uint32_t archers;
-    uint32_t peace_wave;
-    uint32_t tribute;
-    int has_population;
-    int has_projectiles;
-} simcore_blocks_t;
-simcore_result_t world_parse_blocks(const uint8_t *buffer, size_t buffer_size,
-                                    size_t fixed_size, size_t payload_size,
-                                    uint32_t version, simcore_blocks_t *out);
+#include "world_blocks_internal.h"
 
 #endif /* WORLD_INTERNAL_H */
