@@ -27,7 +27,7 @@ Recherche-Stand: 28.11.2026. Limits können sich ändern und sind vor Aktivierun
 |---|---|---|
 | Pages | 500 Builds/Monat, 1 paralleler Build, 20 Minuten Build-Timeout; 20.000 Dateien und 25 MiB pro Datei. Statische Asset-Anfragen sind kostenlos und nicht kontingentiert. | Für Web-Auslieferung geeignet; Build-Anzahl und Bundle-Größe trotzdem kontrollieren. |
 | Workers | 100.000 eingehende Requests/Tag, 10 ms CPU pro Aufruf, 128 MB Speicher, 50 Subrequests pro Aufruf und 6 gleichzeitige ausgehende Verbindungen. | Nur kleine, seltene API-Aufgaben. Keine Welt-Ticks, keine NPC-Simulation und keine großen Berechnungen. |
-| D1 | 5 Mio. gelesene Zeilen/Tag, 100.000 geschriebene Zeilen/Tag und 5 GB Gesamt-Storage im Free-Plan. Eine einzelne Datenbank kann bis zu 10 GB groß sein; die Zahl der Datenbanken ist keine pauschale Free-Plan-Grenze von zehn. | Revisions- und Kontometadaten sparsam indizieren. Quota-Fehler dürfen lokale Saves nicht beeinflussen. |
+| D1 | Free: 5 Mio. gelesene Zeilen/Tag, 100.000 geschriebene Zeilen/Tag, 5 GB Gesamt-Storage, höchstens 10 Datenbanken pro Account und 500 MB je Datenbank. Paid: bis zu 10 GB je Datenbank; weitere Limits sind planabhängig. | Revisions- und Kontometadaten sparsam indizieren. Quota-Fehler dürfen lokale Saves nicht beeinflussen. |
 | KV | 100.000 Reads/Tag, 1.000 Writes/Tag, 1 GB Speicher und 1.000 List-Requests/Tag. | Für Cache/Lookup, nicht für häufige Save- oder Simulationswrites. |
 | R2 Standard | 10 GB-Monate Storage, 1 Mio. Class-A-Operationen und 10 Mio. Class-B-Operationen pro Monat im Free-Rahmen; kein Egress-Aufschlag. | Erst für echte Save-Objekte/Backups. Infrequent-Access ist nicht Teil dieses Free-Rahmens. |
 
