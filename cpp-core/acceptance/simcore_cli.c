@@ -89,8 +89,10 @@ static void emit_state(simcore_world_t *world) {
             continue;
         }
         printf("%s{\"id\":%" PRIu32 ",\"hunger\":%" PRId32 ",\"rest\":%" PRId32
-               ",\"action\":%" PRId32 ",\"ticksLeft\":%" PRId32 "}",
-               i ? "," : "", view.id, view.hunger, view.rest, view.action, view.ticks_left);
+               ",\"action\":%" PRId32 ",\"ticksLeft\":%" PRId32
+               ",\"workplace\":%" PRIu32 ",\"cycles\":%" PRIu32 "}",
+               i ? "," : "", view.id, view.hunger, view.rest, view.action, view.ticks_left,
+               view.workplace, view.work_cycles);
     }
     printf("],\"world\":{");
 
@@ -286,6 +288,13 @@ int main(void) {
             long long count = 1;
             sscanf(line, "%23s %lld", name, &count);
             emit_status(simcore_tick(world, (int32_t)count));
+        } else if (strcmp(name, "work") == 0) {
+            long long person = 0, site = 0;
+            sscanf(line, "%23s %lld %lld", name, &person, &site);
+            simcore_command_t_payload command = {
+                SIMCORE_CMD_ASSIGN_WORK, person, site, 0, 0
+            };
+            emit_status(simcore_dispatch(world, &command));
         } else if (strcmp(name, "claim") == 0) {
             long long region = 0;
             sscanf(line, "%23s %lld", name, &region);

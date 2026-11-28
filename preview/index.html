@@ -47,6 +47,8 @@
   .bau[hidden] { display:none; }
   .bau button { font-size:13px; }
   .bau button[aria-pressed="true"] { border-color:var(--warn); color:var(--warn); }
+  .bau .note { font-size:13px; color:var(--muted); align-self:center; margin-right:6px; }
+  .bau button:disabled { opacity:.45; }
   .over { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
     justify-content:center; gap:6px; text-align:center; background:rgba(12,11,9,.82); }
   .over[hidden] { display:none; }
@@ -70,6 +72,8 @@
     <div class="hint" id="hint" hidden></div>
     <div class="over" id="over" hidden></div>
   </div>
+
+  <div class="bau" id="arbeitBar" hidden aria-label="Arbeit am Ort"></div>
 
   <div class="bau" id="bauBar" hidden aria-label="Räume bauen"></div>
 

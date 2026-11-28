@@ -32,7 +32,12 @@ export function targetCell(citizen, index) {
   /* Arbeit führt dorthin, wo es etwas zu holen gibt; Bedürfnisse zum Feuer. */
   const berries = (game.state?.bush?.[game.meta.foodResource] || 0) > 0;
   const work = (berries && bush) || field || fire;
-  const base = atFire ? (fire || store) : citizen.action === 0 ? work : store;
+  /* Ein zugewiesener Arbeitsplatz führt die Person dorthin, sonst der Ort der
+     Handlung. Die Zuweisung steht im Kern, nicht in der Anzeige. */
+  const own = citizen.workplace
+    ? world.sites.find((entry) => entry.site.id === citizen.workplace) || null
+    : null;
+  const base = atFire ? (fire || store) : citizen.action === 0 ? (own || work) : store;
   if (!base) return { x: 1, y: 1 };
   /* 48 Personen teilen sich die Posten: mehr Plätze, damit niemand aufeinander steht. */
   const spots = spotsAround(base, 24);

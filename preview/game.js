@@ -11,6 +11,7 @@ import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
   describeRegion, mapBounds, regions, historyLine } from "./lib/world-map.js";
 import { roomSignature } from "./lib/rooms.js";
 import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
+import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
 
 window.game = game;
 
@@ -142,6 +143,7 @@ async function refresh(announce) {
   try {
     const state = await post("/api/game", { seed: game.seed, commands: game.commands });
     applyState(state, announce);
+    renderWork();
     saveCommands();
     return true;
   } catch (error) {
@@ -348,6 +350,7 @@ function setMode(mode) {
   }
   updateWorldPanel();
   setBuildVisible(mode);
+  setWorkVisible(mode);
   el("hint").hidden = game.mode === "map";
 }
 
@@ -436,6 +439,8 @@ async function boot() {
   for (const drawing of figureSet()) game.images.set(drawing.id, decode(drawing, assets.palette));
   mountBuild({ refresh, say });
   setBuildVisible(game.mode);
+  mountWork({ refresh, say });
+  setWorkVisible(game.mode);
   await refresh();
   setZoom(1);
   centerCamera();
@@ -451,6 +456,8 @@ game.setZoom = setZoom;   /* Prüfhaken für die Sicht */
 game.setMode = setMode;   /* Prüfhaken für die Weltkarte */
 game.claim = claim;
 game.placeBuild = () => placeBuild({ refresh, say });   /* Prüfhaken für das Bauen */
+game.workInfo = () => ((game.state && game.state.citizens) || [])
+  .map((citizen) => ({ id: citizen.id, workplace: citizen.workplace, cycles: citizen.cycles }));
 game.roomInfo = () => ({
   type: game.build.type ? game.build.type.id : null,
   hover: game.build.hover,

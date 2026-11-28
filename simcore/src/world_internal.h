@@ -4,13 +4,17 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-#define SAVE_VERSION UINT32_C(6)
+#define SAVE_VERSION UINT32_C(7)
+/* Version 6 kennt keinen Arbeitsplatz; sie wird weiter gelesen. */
+#define SAVE_VERSION_WITHOUT_WORK UINT32_C(6)
 /* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, Zahl der Räume,
    ein Besitzer je Region. */
 #define SAVE_BASE_SIZE (92u + 12u)
 #define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
-#define CITIZEN_RECORD_SIZE 36u
+/* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7. */
+#define CITIZEN_RECORD_SIZE_LEGACY 36u
+#define CITIZEN_RECORD_SIZE 40u
 #define ROOM_RECORD_SIZE 24u
 
 /* Tagesregel der Bürger: Reisedauer, Ess- und Ruhezeit in Ticks. */
@@ -20,6 +24,8 @@
 #define CITIZEN_BLOCKED_TICKS 6
 #define CITIZEN_REST_PER_TICK 200
 #define CITIZEN_WORK_CYCLE 100
+/* Eine Ladung je abgeschlossenem Zyklus, in Milli-Einheiten wie die Lots. */
+#define CITIZEN_WORK_YIELD 1000
 
 typedef struct {
     uint32_t id;
@@ -85,6 +91,8 @@ typedef struct {
     uint32_t work_cycles;
     uint32_t accum_hunger;
     uint32_t accum_rest;
+    /* Sammelstätte, an der die Person arbeitet; 0 heißt ohne Arbeitsplatz. */
+    uint32_t workplace;
 } simcore_citizen_t;
 
 struct simcore_world {
@@ -135,6 +143,8 @@ simcore_site_t *find_site(simcore_world_t *world, uint32_t site_id);
 const simcore_site_t *find_site_const(const simcore_world_t *world, uint32_t site_id);
 int valid_resource(int64_t resource_id);
 size_t serialized_size(uint32_t site_count, uint32_t citizen_count, uint32_t room_count);
+size_t serialized_size_version(uint32_t version, uint32_t site_count,
+                               uint32_t citizen_count, uint32_t room_count);
 void world_clear_rooms(simcore_world_t *world);
 void world_rebuild_occupancy(simcore_world_t *world);
 size_t serialize_world(const simcore_world_t *world, uint8_t *out);
@@ -150,6 +160,7 @@ simcore_result_t set_site_yield(simcore_world_t *world, uint32_t site_id, int64_
    (PRODUCTION). Feste Reihenfolge, keine Gleitkommazahl. */
 void world_step_day(simcore_world_t *world);
 simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hunger, int32_t rest);
+simcore_result_t assign_workplace(simcore_world_t *world, uint32_t citizen_id, uint32_t site_id);
 /* Bedürfnisse je Tick: Anstieg, Handlungswahl, Mahlzeit aus dem Lager, Ruhe. */
 void world_step_citizens(simcore_world_t *world);
 

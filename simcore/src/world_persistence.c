@@ -45,9 +45,13 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (!world || !buffer) {
         return SIMCORE_ERR_INVALID_ARG;
     }
-    if (buffer_size < SAVE_BASE_SIZE + 8
-        || read_u32_le(buffer) != SAVE_MAGIC
-        || read_u32_le(buffer + 4) != SAVE_VERSION) {
+    if (buffer_size < SAVE_BASE_SIZE + 8 || read_u32_le(buffer) != SAVE_MAGIC) {
+        return SIMCORE_ERR_SAVE_CORRUPT;
+    }
+    /* Version 7 kennt den Arbeitsplatz je Person, Version 6 nicht. Beide laden;
+       ein alter Stand bringt alle Personen ohne Arbeitsplatz mit. */
+    uint32_t version = read_u32_le(buffer + 4);
+    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_WORK) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 
@@ -71,7 +75,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     uint32_t claim_count = read_u32_le(buffer + 96);
     uint32_t room_count = read_u32_le(buffer + 100);
 
-    size_t expected_size = serialized_size(site_count, citizen_count, room_count);
+    size_t expected_size = serialized_size_version(version, site_count, citizen_count, room_count);
     if (site_count > SIMCORE_MAX_SITES || citizen_count > SIMCORE_MAX_CITIZENS
         || room_count > SIMCORE_MAX_ROOMS
         || buffer_size != expected_size
@@ -166,6 +170,10 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         pos += 4;
         citizens[i].accum_rest = read_u32_le(buffer + pos);
         pos += 4;
+        if (version == SAVE_VERSION) {
+            citizens[i].workplace = read_u32_le(buffer + pos);
+            pos += 4;
+        }
         if (citizens[i].id == 0
             || citizens[i].hunger < 0 || citizens[i].hunger > 1000
             || citizens[i].rest < 0 || citizens[i].rest > 1000
@@ -173,6 +181,18 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             || citizens[i].action > SIMCORE_CITIZEN_BLOCKED
             || (i > 0 && citizens[i - 1].id >= citizens[i].id)) {
             return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+        if (citizens[i].workplace != 0) {
+            int known = 0;
+            for (uint32_t s = 0; s < site_count; ++s) {
+                if (sites[s].id == citizens[i].workplace) {
+                    known = 1;
+                    break;
+                }
+            }
+            if (!known) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
         }
     }
 

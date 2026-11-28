@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = 3000
 DEFAULT_SEED = 20261128
-COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim|build)\s+[-0-9\s]+$")
+COMMAND_RE = re.compile(r"^(tick|transfer|consume|add|create|yield|claim|build|work)\s+[-0-9\s]+$")
 
 
 def load_json(rel: str) -> dict:
@@ -47,6 +47,26 @@ FOOD_PER_DAY = int(KERNEL["settlementFoodPerDayMilli"])
 FOOD_RESOURCE = RESOURCE_IDS[KERNEL["foodResource"]]
 PEOPLE = int(START["adults"]) + int(START["children"])
 DAYS = 10
+# Sammelstätten, an denen Arbeit am Ort möglich ist; die Namen sind Anzeige.
+WORK_TYPES = {"tree": "Wald", "bush": "Staude", "stone_scatter": "Stein",
+              "ore_node": "Erz", "coal_node": "Kohle"}
+def work_site(item: dict) -> dict:
+    """Eine Sammelstätte mit dem, was sie hergibt. Der Name ist Anzeige, die
+    Zahl kommt aus dem Kern."""
+    rule = next((entry for entry in SITE_RULES if entry["id"] == item["type"]), {})
+    resource = next(iter(rule.get("dailyYield") or {}), None) or \
+        next(iter(item.get("stockpile") or {}), None)
+    return {
+        "id": item["id"],
+        "type": item["type"],
+        "display": WORK_TYPES[item["type"]],
+        "resource": resource,
+        "resourceDisplay": RESOURCE_DISPLAY.get(resource, resource),
+    }
+
+
+WORK_SITES = [work_site(item) for item in SITES if item["type"] in WORK_TYPES]
+FIRE_ID = next(item["id"] for item in SITES if item["type"] == "firepit")
 STORE_ID = next(item["id"] for item in SITES if item["type"] == "store_tent")
 BUSH_ID = next(item["id"] for item in SITES if item["type"] == "bush")
 
@@ -203,12 +223,16 @@ def describe(command: str, status: int | None) -> dict:
     amount = 0
     if kind == "transfer" and len(parts) == 5:
         amount = int(parts[4])
-    return {
+    answer = {
         "kind": kind,
         "amount": amount,
         "ok": status == 0,
         "status": status,
     }
+    if kind == "work" and len(parts) == 3:
+        answer["person"] = int(parts[1])
+        answer["site"] = int(parts[2])
+    return answer
 
 
 def lots_of(state: dict, site_id: int) -> dict[str, int]:
@@ -274,6 +298,7 @@ class Handler(BaseHTTPRequestHandler):
                 "rooms": ROOM_RULES,
                 "branchId": RESOURCE_IDS["branch"],
                 "stoneId": RESOURCE_IDS["stone"],
+                "workSites": WORK_SITES,
             })
             return
         self.send_json(404, {"error": "Hier ist nichts."})
@@ -296,6 +321,8 @@ class Handler(BaseHTTPRequestHandler):
                 seed_script=seed_script, ticks_per_day=TICKS_PER_DAY,
                 bush_id=BUSH_ID, store_id=STORE_ID, food_resource=FOOD_RESOURCE,
                 branch_resource=RESOURCE_IDS["branch"], stone_resource=RESOURCE_IDS["stone"],
+                tree_id=next((item["id"] for item in SITES if item["type"] == "tree"), 0),
+                fire_id=FIRE_ID,
             )})
             return
         if self.path == "/api/game":

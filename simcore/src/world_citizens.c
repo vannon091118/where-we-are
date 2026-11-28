@@ -61,6 +61,96 @@ static simcore_site_t *food_store(simcore_world_t *world) {
     return NULL;
 }
 
+/* Sammelstätten, an denen Arbeit am Ort möglich ist. Ein Lager oder eine
+   Feuerstelle ist kein Arbeitsplatz: dort wird nichts gewonnen. */
+static int site_offers_work(const simcore_site_t *site) {
+    switch (site->type_id) {
+    case SIMCORE_SITE_TREE:
+    case SIMCORE_SITE_BUSH:
+    case SIMCORE_SITE_STONE_SCATTER:
+    case SIMCORE_SITE_ORE_NODE:
+    case SIMCORE_SITE_COAL_NODE:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* Was die Stätte hergibt: die erste Ressource mit Tagesertrag, sonst die erste
+   mit Bestand. Feste Reihenfolge, damit derselbe Zustand denselben Ertrag gibt. */
+static int primary_resource(const simcore_site_t *site) {
+    for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+        if (site->yield_amount[resource] > 0) {
+            return resource;
+        }
+    }
+    for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
+        if (site->lots[resource] > 0) {
+            return resource;
+        }
+    }
+    return -1;
+}
+
+/* Eine Ladung je abgeschlossenem Zyklus: von der Stätte ins Lager, einmal
+   gebucht. Ohne Lager oder ohne Bestand bewegt sich nichts. */
+static void deliver_work(simcore_world_t *world, simcore_citizen_t *citizen) {
+    if (citizen->workplace == 0) {
+        return;
+    }
+    simcore_site_t *site = find_site(world, citizen->workplace);
+    if (!site || !site_offers_work(site)) {
+        return;
+    }
+    int resource = primary_resource(site);
+    if (resource < 0 || site->lots[resource] <= 0) {
+        return;
+    }
+    simcore_site_t *store = food_store(world);
+    if (!store || store == site) {
+        return;
+    }
+    int64_t amount = site->lots[resource] < CITIZEN_WORK_YIELD
+        ? site->lots[resource] : CITIZEN_WORK_YIELD;
+    if (store->lots[resource] > INT64_MAX - amount) {
+        return;
+    }
+    site->lots[resource] -= amount;
+    store->lots[resource] += amount;
+}
+
+simcore_result_t assign_workplace(simcore_world_t *world, uint32_t citizen_id, uint32_t site_id) {
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+    if (citizen_id == 0) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+    simcore_citizen_t *citizen = find_citizen(world, citizen_id);
+    if (!citizen) {
+        return SIMCORE_ERR_CITIZEN_NOT_FOUND;
+    }
+    if (site_id == 0) {
+        citizen->workplace = 0;
+        return SIMCORE_OK;
+    }
+    const simcore_site_t *site = find_site_const(world, site_id);
+    if (!site) {
+        return SIMCORE_ERR_SITE_NOT_FOUND;
+    }
+    if (!site_offers_work(site)) {
+        return SIMCORE_ERR_NO_WORKPLACE;
+    }
+    citizen->workplace = site_id;
+    return SIMCORE_OK;
+}
+
+simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citizen_id,
+                                          uint32_t site_id) {
+    return assign_workplace(world, citizen_id, site_id);
+}
+
 /* Mahlzeit: hungrige Bürger essen mehr als satte. Der Preis folgt der Menge. */
 static void take_meal(simcore_world_t *world, simcore_citizen_t *citizen) {
     int32_t bites = 1 + citizen->hunger / 1000;
@@ -108,6 +198,7 @@ static void step_citizen(simcore_world_t *world, simcore_citizen_t *citizen) {
         if (citizen->work_progress >= CITIZEN_WORK_CYCLE) {
             citizen->work_progress = 0;
             citizen->work_cycles += 1;
+            deliver_work(world, citizen);
         }
         if (citizen->ticks_left > 0) {
             citizen->ticks_left -= 1;
@@ -207,5 +298,6 @@ simcore_result_t simcore_get_citizen(
     out_view->ticks_left = citizen->ticks_left;
     out_view->work_progress = citizen->work_progress;
     out_view->work_cycles = citizen->work_cycles;
+    out_view->workplace = citizen->workplace;
     return SIMCORE_OK;
 }

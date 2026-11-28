@@ -19,6 +19,8 @@ def edge_cases(
     food_resource: int,
     branch_resource: int,
     stone_resource: int,
+    tree_id: int,
+    fire_id: int,
 ) -> list[dict]:
     """Prüfungen am Rand: jede Zahl kommt aus dem Kern, keine wird hier gerechnet."""
     base = replay(seed, [])
@@ -48,6 +50,30 @@ def edge_cases(
     stock_answers, stock_problem = run_script(seed_script(seed) + stock_extra + ["savecheck", "state"])
     stock_state = next((item for item in reversed(stock_answers) if "citizens" in item), {})
     stock_save = next((item for item in stock_answers if "equal" in item), {})
+
+    def lot(state: dict, site_id: int, resource: str) -> int:
+        for site in state.get("sites", []):
+            if site.get("id") == site_id:
+                return (site.get("lots") or {}).get(resource, 0)
+        return 0
+
+    # Ein Tag Vorlauf: erst dann liegt am Wald etwas zum Tragen. Die Arbeit
+    # läuft danach innerhalb eines Tages, damit kein Tagesertrag dazwischenkommt.
+    filled = replay(seed, [f"tick {ticks_per_day}"])
+    half = ticks_per_day // 2
+    idle_work = replay(seed, [f"tick {ticks_per_day + half}"])
+    worked = replay(seed, [f"tick {ticks_per_day}", f"work 1 {tree_id}", f"tick {half}"])
+    worked_again = replay(seed, [f"tick {ticks_per_day}", f"work 1 {tree_id}", f"tick {half}"])
+    assigned = replay(seed, [f"work 1 {tree_id}"])
+    refused = replay(seed, [f"work 1 {fire_id}"])
+    cycles = ((worked.get("citizens") or [{}])[0].get("cycles", 0)
+              - (filled.get("citizens") or [{}])[0].get("cycles", 0))
+    carried = lot(worked, store_id, "branch") - lot(filled, store_id, "branch")
+    taken = lot(filled, tree_id, "branch") - lot(worked, tree_id, "branch")
+    work_save_answers, work_save_problem = run_script(
+        seed_script(seed) + [f"work 1 {tree_id}", "savecheck"]
+    )
+    work_save = next((item for item in work_save_answers if "equal" in item), {})
 
     first_room = replay(seed, ["build 1 0 20 20"])
     twice = replay(seed, ["build 1 0 20 20", "build 2 0 21 21"])
@@ -151,6 +177,46 @@ def edge_cases(
             and len(stock_state.get("citizens", [])) == 150
             and bool(stock_save.get("equal")),
             "detail": f"{len(stock_state.get('citizens', []))} Personen, Save {stock_save.get('size', 0)} Bytes",
+        },
+        {
+            "label": "Eine Person nimmt eine Arbeit am Ort an",
+            "ok": (assigned.get("events") or [{}])[0].get("status") == 0
+            and (assigned.get("citizens") or [{}])[0].get("workplace") == tree_id,
+            "detail": f"Person 1 arbeitet am Ort {tree_id}",
+        },
+        {
+            "label": "Ohne Arbeitsplatz bleibt der Ertrag am Ort",
+            "ok": lot(idle_work, tree_id, "branch") == lot(filled, tree_id, "branch")
+            and lot(idle_work, store_id, "branch") == lot(filled, store_id, "branch"),
+            "detail": f"nach {half} Ticks ohne Zuweisung: {lot(idle_work, tree_id, 'branch') / 1000:g} AE am Ort",
+        },
+        {
+            "label": "Arbeit bringt eine Ladung je Zyklus ins Lager",
+            "ok": cycles > 0 and carried == cycles * 1000 and taken == carried,
+            "detail": f"{cycles} Zyklen: {carried / 1000:g} AE im Lager angekommen, "
+                      f"{taken / 1000:g} AE am Ort entnommen",
+        },
+        {
+            "label": "Arbeit schafft keinen zweiten Bestand",
+            "ok": carried == taken and carried > 0,
+            "detail": f"angekommen {carried / 1000:g} AE, entnommen {taken / 1000:g} AE",
+        },
+        {
+            "label": "Arbeit ist über zwei Läufe gleich",
+            "ok": bool(worked.get("hash")) and worked.get("hash") == worked_again.get("hash")
+            and worked.get("hash") != base.get("hash"),
+            "detail": str(worked.get("hash"))[:16],
+        },
+        {
+            "label": "Ein Arbeitsplatz überlebt Save und Load",
+            "ok": work_save_problem is None and bool(work_save.get("equal")),
+            "detail": f"{work_save.get('size', 0)} Bytes mit Arbeitsplatz",
+        },
+        {
+            "label": "Eine Feuerstelle nimmt keine Arbeit an",
+            "ok": (refused.get("events") or [{}])[0].get("status") == -18
+            and (refused.get("citizens") or [{}])[0].get("workplace") == 0,
+            "detail": f"Status {(refused['events'] or [{}])[0].get('status')}",
         },
         {
             "label": "Ein Raum wird gebaut und aus dem Lager bezahlt",

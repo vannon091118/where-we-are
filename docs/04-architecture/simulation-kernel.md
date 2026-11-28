@@ -27,6 +27,14 @@ Jeder Bürger trägt Hunger und Erholung als Zustand von 0 bis 1000. Beide wachs
 
 Was Bürger zwischen zwei Tageswechseln gegessen haben, zählt gegen die Tagesration; der Tageswechsel verrechnet nur den Rest der Siedlung. Damit ist der Tag nicht doppelt gebucht. Bürger entstehen nur in einem Weltzustand mit konfigurierten Bedürfnissen.
 
+### Arbeit am Ort
+
+Eine Person kann an eine Sammelstätte gebunden sein: `work <Person> <Stätte>` beziehungsweise `SIMCORE_CMD_ASSIGN_WORK`, mitten im Spiel erlaubt. Arbeitsplätze sind Wald, Staude, Stein, Erz und Kohle. Ein Lager, eine Feuerstelle oder eine Werkstatt nimmt keine Arbeit an (`-18`); eine unbekannte Person ergibt `-17`, eine unbekannte Stätte `-8`, Stätte `0` hebt die Bindung auf.
+
+Jeder abgeschlossene Arbeitszyklus trägt eine Ladung von 1000 Milli der Ressource, die die Stätte hergibt — der erste Tagesertrag, sonst der erste Bestand in Indexreihenfolge — von der Stätte ins Lager. Die Buchung geschieht genau einmal: die Ladung verschwindet am Ort und erscheint im Lager, der Bestand wird nie negativ und nie doppelt. Ohne Arbeitsplatz, ohne Lager oder bei leerer Stätte entsteht kein Ertrag; Personen ohne Arbeitsplatz bleiben erlaubt. Die Tagesrations-Regel bleibt davon unberührt, weil sie nur Nahrung bucht: Arbeit ist kein zweites Essen.
+
+Der Arbeitsplatz ist Teil des Personenrekords und überlebt Save und Load. Ein Stand der Version 6 kennt das Feld nicht und lädt mit allen Personen ohne Arbeitsplatz.
+
 Der Kern hält 192 Personen (`SIMCORE_MAX_CITIZENS`). Das ist die größere der beiden Mengen — der in [Start](../02-gameplay/start-slice.md) geforderte Prüfbestand von 150 — plus Reserve für Geburten; die 48 Startpersonen und der Prüfbestand stehen nie zugleich in einer Welt. Die Kapazität ist eine Konstante, kein Content-Wert; sie wächst nur mit einem Beleg. Der Prüfbestand läuft in `cpp-core/tests/test_population.c` mit denselben Regeln: zehn Tage, gleiche Kennungen, gleicher Hash nach Save und Load.
 
 ## Karte und Darstellung

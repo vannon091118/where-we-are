@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## Arbeit am Ort: Personen tragen ihren Ertrag ins Lager, 28.11.2026 (Zyklus 15)
+
+- Der Kern kennt Arbeitsplätze: `SIMCORE_CMD_ASSIGN_WORK` (`work <Person> <Stätte>`) bindet eine Person an eine Sammelstätte — Wald, Staude, Stein, Erz, Kohle. Lager, Feuerstelle und Werkstatt nehmen keine Arbeit an (`-18`), unbekannte Person `-17`, unbekannte Stätte `-8`, Stätte `0` hebt auf. Erlaubt mitten im Spiel, nicht nur im Seeding.
+- Jeder abgeschlossene Arbeitszyklus trägt eine Ladung von 1000 Milli der Ressource, die die Stätte hergibt, von der Stätte ins Lager. Genau eine Buchung: am Ort weg, im Lager da, nie negativ, nie doppelt. Ohne Arbeitsplatz oder bei leerer Stätte kein Ertrag; Personen ohne Arbeitsplatz bleiben erlaubt.
+- Save-Version 7 mit Arbeitsplatz im Personenrekord (40 statt 36 Byte). Version 6 lädt weiter und bringt alle Personen ohne Arbeitsplatz mit; `cpp-core/tests/test_work.c` baut dafür einen echten v6-Stand und lädt ihn.
+- Neuer Test `cpp-core/tests/test_work.c` mit 13 Prüfungen: Zuweisung, Aufheben, Ablehnungen, kein Ertrag ohne Arbeitsplatz, exakte Ladung je Zyklus, Erhaltung (nichts entsteht aus dem Nichts), zwei Personen am selben Ort, zwei Läufe mit gleichem Hash, Tagesration unberührt (48 Mahlzeiten à 875 bleiben 42000), Save/Load, v6-Kompatibilität. Gesamtstand 124/0.
+- Seite: Arbeitsleiste mit einer Taste je Sammelstätte, „Wald · 1" zeigt die zugewiesenen Personen, die Zeile nennt den Stand im Lager („Wald: 3,1 Ast im Lager") — gelesen aus dem Kernzustand, nicht gerechnet. Zugewiesene Personen laufen zu ihrem Arbeitsplatz.
+- Randprüfungen im Spiel auf 29 erweitert: Arbeit annehmen, kein Ertrag ohne Zuweisung, eine Ladung je Zyklus, kein zweiter Bestand, zwei Läufe gleich, Arbeitsplatz über Save/Load, Feuerstelle abgelehnt.
+- Doku: Simulationskern (Arbeit am Ort), Persistenz (Version 7 und v6-Leser), Determinismus (Formatversion richtiggestellt), Command-Katalog (`AssignWorkplace`), Roadmap-Stand Phase 2.
+
+
 ## 48 Startpersonen und ein belegter Prüfbestand, 28.11.2026 (Zyklus 14)
 
 - Die Siedlung beginnt mit 48 Personen im Kern, nicht mit acht Platzhaltern: `content/kernel.json` führt `modeledCitizens: 48`, der Spielserver legt Id 1 bis 48 mit fester Verteilung an (Hunger `120 + (Id − 1) · 37 mod 560`, Erholung `900 − (Id − 1) · 29 mod 620`, die letzte Person startet müde mit 250). Keine Zufallszahl, damit Replay und Hash gleich bleiben.

@@ -89,13 +89,20 @@ int valid_resource(int64_t resource_id) {
     return resource_id >= 0 && resource_id < SIMCORE_RES_COUNT;
 }
 
-size_t serialized_size(uint32_t site_count, uint32_t citizen_count, uint32_t room_count) {
+size_t serialized_size_version(uint32_t version, uint32_t site_count,
+                               uint32_t citizen_count, uint32_t room_count) {
+    size_t citizen_record = (version == SAVE_VERSION_WITHOUT_WORK)
+        ? (size_t)CITIZEN_RECORD_SIZE_LEGACY : (size_t)CITIZEN_RECORD_SIZE;
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
-        + (size_t)citizen_count * (size_t)CITIZEN_RECORD_SIZE
+        + (size_t)citizen_count * citizen_record
         + (size_t)room_count * (size_t)ROOM_RECORD_SIZE
         + (size_t)SAVE_WORLD_BLOCK
         + 8;
+}
+
+size_t serialized_size(uint32_t site_count, uint32_t citizen_count, uint32_t room_count) {
+    return serialized_size_version(SAVE_VERSION, site_count, citizen_count, room_count);
 }
 
 size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
@@ -187,6 +194,8 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         write_u32_le(out + pos, citizen->accum_hunger);
         pos += 4;
         write_u32_le(out + pos, citizen->accum_rest);
+        pos += 4;
+        write_u32_le(out + pos, citizen->workplace);
         pos += 4;
     }
 

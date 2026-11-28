@@ -293,6 +293,14 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             (int32_t)command->arg4
         );
 
+    case SIMCORE_CMD_ASSIGN_WORK:
+        /* Erlaubt mitten im Spiel: Arbeit zuzuweisen ist Führung, kein Seeding. */
+        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX
+            || command->arg2 < 0 || command->arg2 > UINT32_MAX) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return assign_workplace(world, (uint32_t)command->arg1, (uint32_t)command->arg2);
+
     case SIMCORE_CMD_CLAIM_REGION:
         if (command->arg1 <= 0 || command->arg1 > SIMCORE_MAX_REGIONS) {
             return SIMCORE_ERR_INVALID_ARG;

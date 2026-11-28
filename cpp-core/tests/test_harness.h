@@ -27,6 +27,7 @@ void run_needs_tests(void);
 void run_world_tests(void);
 void run_build_tests(void);
 void run_population_tests(void);
+void run_work_tests(void);
 
 
 #define CHECK(name, expression) do { \

@@ -35,7 +35,9 @@ typedef enum {
     SIMCORE_ERR_REGION_TOO_STRONG = -13,
     SIMCORE_ERR_ROOM_EXISTS = -14,
     SIMCORE_ERR_ROOM_BLOCKED = -15,
-    SIMCORE_ERR_ROOM_LIMIT = -16
+    SIMCORE_ERR_ROOM_LIMIT = -16,
+    SIMCORE_ERR_CITIZEN_NOT_FOUND = -17,
+    SIMCORE_ERR_NO_WORKPLACE = -18
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -52,7 +54,9 @@ typedef enum {
     SIMCORE_CMD_SET_SITE_YIELD = 9,
     SIMCORE_CMD_CREATE_CITIZEN = 10,
     SIMCORE_CMD_CLAIM_REGION = 11,
-    SIMCORE_CMD_BUILD_ROOM = 12
+    SIMCORE_CMD_BUILD_ROOM = 12,
+    /* Person an einen Arbeitsplatz am Ort binden; Ort 0 hebt die Bindung auf. */
+    SIMCORE_CMD_ASSIGN_WORK = 13
 } simcore_command_t;
 
 /* Raumarten der Siedlung. Maße und Kosten setzt der Kern durch; die Anzeige
@@ -240,6 +244,8 @@ typedef struct {
     int32_t ticks_left;
     int32_t work_progress;
     uint32_t work_cycles;
+    /* Arbeitsplatz am Ort: Kennung einer Sammelstätte, 0 heißt ohne Arbeit. */
+    uint32_t workplace;
 } simcore_citizen_view_t;
 
 simcore_result_t simcore_create(simcore_world_t **out_world);
@@ -294,6 +300,10 @@ simcore_result_t simcore_get_room(const simcore_world_t *world, uint32_t index,
                                   simcore_room_view_t *out_view);
 /* Prüfhaken: ist das Feld belegt? OK heißt belegt, ROOM_BLOCKED heißt frei. */
 simcore_result_t simcore_room_occupied(const simcore_world_t *world, int32_t col, int32_t row);
+/* Arbeit am Ort: die Person trägt je abgeschlossenem Arbeitszyklus eine Ladung
+   der Stätte ins Lager. Ohne Arbeitsplatz entsteht kein Ertrag. */
+simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citizen_id,
+                                          uint32_t site_id);
 simcore_fixed_t simcore_fixed_from_int(int64_t value);
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b);
 int64_t simcore_fixed_to_int(simcore_fixed_t value);

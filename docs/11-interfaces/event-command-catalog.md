@@ -14,6 +14,7 @@ Queries haben dieselben Felder außer `targetOwner` und schreiben nicht.
 | `RequestProduction` | COMMAND | Production | Auftrag, sofern das Rezept darf |
 | `BuildSite` | COMMAND | World | Site anhand content/sites.json mit Kosten und Footprint errichten |
 | `BuildRoom` | COMMAND | World | Raum aus content/rooms.json auf das Bauraster setzen, Kosten buchen, Felder belegen |
+| `AssignWorkplace` | COMMAND | World | Person an eine Sammelstätte binden; jeder Zyklus trägt eine Ladung ins Lager, `0` hebt die Bindung auf |
 | `RecordPractice` | COMMAND | Knowledge | Praxis aus activityId, domain und units buchen |
 | `SubmitProductionOutputs` | COMMAND | Logistics | Output-Lots nach erfolgreichem Production-Commit übernehmen |
 | `PayWage` | COMMAND | Economy | Buchung und Münzbewegung |

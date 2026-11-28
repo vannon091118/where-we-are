@@ -2,7 +2,9 @@
 
 ## Schema
 
-Versionierter, plattformneutraler Snapshot in kanonischer Byteordnung plus Command-Log seit dem Snapshot. Das Format ist unabhängig von Engine, Implementierungssprache, Lua, Android, Browser und Desktop. Kein rein relationales Lager für den Tick, kein Event-Sourcing jeder Fußbewegung.
+Versionierter, plattformneutraler Snapshot in kanonischer Byteordnung plus Command-Log seit dem Snapshot.
+
+Aktuell ist **Save-Version 7**. Sie führt je Person den Arbeitsplatz (4 Byte, Personenrekord 40 statt 36 Byte). Version 6 wird weiter gelesen: der Loader erkennt sie an der Formatversion, nimmt 36-Byte-Personenrekorde und setzt den Arbeitsplatz auf 0. Eine unbekannte Version und ein unbekannter Arbeitsplatz (Kennung ohne Stätte) gelten als beschädigt; geprüft wird vollständig vor dem Zustandswechsel. Gepinnt ist das alte Format in `cpp-core/tests/test_work.c`, das einen v6-Stand aus einem v7-Stand baut und lädt. Das Format ist unabhängig von Engine, Implementierungssprache, Lua, Android, Browser und Desktop. Kein rein relationales Lager für den Tick, kein Event-Sourcing jeder Fußbewegung.
 
 Das Format darf keine plattformspezifischen Pfade, Objektserialisierung, native Pointer oder UI-Zustände enthalten. Alle Plattformen müssen dasselbe Format lesen und schreiben.
 
