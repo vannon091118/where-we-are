@@ -140,6 +140,7 @@ add("    int64_t half_saturation;")
 add("    uint32_t requires;")
 add("    int32_t input;")
 add("    int64_t input_amount;")
+add("    const char *display;")
 add("} host_discovery_def_t;")
 add("")
 add("typedef struct {")
@@ -212,10 +213,10 @@ add("};\n#define HOST_M34_INPUT_COUNT (sizeof(HOST_M34_INPUTS) / sizeof(HOST_M34
 add("")
 add("static const host_discovery_def_t HOST_DISCOVERIES[] = {")
 for discovery in sc.DISCOVERIES:
-    add("    { %d, %d, %d, %d, %d, %d, %d }," % (
+    add("    { %d, %d, %d, %d, %d, %d, %d, %s }," % (
         discovery["id"], discovery["domain"], discovery["threshold"],
         discovery["half"], discovery["requires"], discovery["input"],
-        discovery["inputAmount"]))
+        discovery["inputAmount"], c_string(discovery["display"])))
 add("};")
 add("#define HOST_DISCOVERY_COUNT (sizeof(HOST_DISCOVERIES) / sizeof(HOST_DISCOVERIES[0]))")
 add("")
@@ -346,8 +347,7 @@ s1_text = "\n".join(s1_commands) + "\n"
 s2_text = "\n".join(s2_commands) + "\n"
 s3_text = "\n".join(s3_commands) + "\n"
 (out_dir / "generated_content.h").write_text(header_text, encoding="utf-8")
-(out_dir / "m1_commands.txt").write_text(command_text, encoding="utf-8")
-(out_dir / "m2_commands.txt").write_text(m2_text, encoding="utf-8")
+(out_dir / "m1_commands.txt").write_text(command_text, encoding="utf-8"); (out_dir / "m2_commands.txt").write_text(m2_text, encoding="utf-8")
 (out_dir / "m3_commands.txt").write_text(m3_text, encoding="utf-8")
 (out_dir / "m3_1_commands.txt").write_text(m3_1_text, encoding="utf-8")
 (out_dir / "s1_commands.txt").write_text(s1_text, encoding="utf-8")

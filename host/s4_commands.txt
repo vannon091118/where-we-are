@@ -1,0 +1,36 @@
+# M3.4 S4: Bedürfnisse, Mahlzeit, Wissen. Jede Zeile ist ein echter Kern-Command.
+select person 5
+tick 10
+shot bedarf
+tick 80
+select person 2
+shot mahlzeit
+
+# Fünf Personen arbeiten am Busch: Nahrung wächst aus echter Arbeit.
+work 1 4
+work 2 4
+work 3 4
+work 4 4
+work 5 4
+tick 1000
+
+# Rohstoffe für die Spitzhacke: Ast, Stein und Feuerstein.
+work 1 2
+work 2 3
+recipe 3 19
+tick 500
+
+# Spitzhacke und Holz: beides über Rezept und geprüftes Material.
+recipe 1 15
+recipe 3 10
+tick 400
+
+# Drei Erzgräber, zwei Nahrungsarbeiter; Wissen wächst nur aus Arbeit.
+recipe 1 12
+recipe 2 12
+recipe 3 12
+work 4 4
+work 5 4
+tick 2500
+select person 1
+shot wissen

@@ -1,11 +1,12 @@
-# M3.4 — Bedürfnisse und Wissen (headless belegt)
+# M3.4 — Bedürfnisse und Wissen (headless)
 
 Stand 28.11.2026. M3.4 prüft zwei Dinge am echten Kern: **S5** die
 Bedürfniskette Hunger → Essen → Ruhen, **S6** die physische Kette
 Holz/Stein/Eisen bis zum Barren sowie Wissen → Tageswurf → Erkenntnis →
-freigeschaltetes Rezept. Es gibt in diesem Lauf **keinen Fenster-, GPU- oder
-Bildpfad**: Die Belege sind JSON-Zustände aus `simcore_cli`. Die M3.1–M3.3-
-Artefakte und ihre PNGs bleiben unverändert.
+freigeschaltetes Rezept. S5/S6 sind JSON-Zustände aus `simcore_cli`; die
+sichtbare Fläche und die drei Auflösungen werden separat in
+[M3.4 sichtbar](m34-visible-evidence.md) belegt. Die M3.1–M3.3-Artefakte
+und ihre PNGs bleiben unverändert.
 
 ## S5 — Hunger, Mahlzeit, Ruhe
 
@@ -67,6 +68,7 @@ Endhash S6: `424a6c62fed1554c8c05b20eaed1c743374e0b525d8e069ac67646ed16a4b5bb`.
 
 ```bash
 python scripts/verify_m34.py --repeat
+python scripts/verify_m34_visible.py --repeat
 ```
 
 Der Verifier baut die Startwelt aus `content/`, definiert die acht Rezepte
@@ -79,9 +81,7 @@ JSON-Belege. Belege:
 
 ## Grenze
 
-S5/S6 sind **headless** belegt. Es gibt für M3.4 noch keine neuen
-Raylib-PNGs, keine drei Auflösungen und keine visuelle M3.4-Oberfläche; die
-Hardware-Vorgabe dieses Laufs schließt Fenster-/GPU-Tests aus. S1/S2/S3
-wurden deshalb nicht erneut gerendert; ihre Artefakte bleiben unangetastet.
-Die sichtbare Wissens-/Bedürfnisanzeige und die M3.4-Kamera-/Kartengrenze
-bleiben offen und werden nicht als bestanden behauptet.
+S5/S6 bleiben **headless** belegt. Die sichtbare M3.4-Fläche ist ein eigener
+Nachweis über S4 und ersetzt diese Läufe nicht. S1/S2/S3 wurden nicht neu
+erzeugt; ihre Artefakte bleiben byte-identisch. Kamera, Karte und eine
++frei bedienbare Rezeptauswahl bleiben offen.

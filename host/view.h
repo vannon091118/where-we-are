@@ -22,7 +22,8 @@ typedef struct {
 
 typedef enum {
     HOST_UI_M3_2 = 0,
-    HOST_UI_M3_3 = 1
+    HOST_UI_M3_3 = 1,
+    HOST_UI_M3_4 = 2
 } host_ui_mode_t;
 
 host_layout_t host_layout_for(int screen_w, int screen_h);

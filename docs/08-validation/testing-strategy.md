@@ -114,28 +114,35 @@ Beleg: [raylib-m3.3-evidence.md](raylib-m3.3-evidence.md). M3.3 endet bei
 Arbeit/Bauen und dem festen Bauplatz; Karte, Kamera und Raumtyp-Auswahl
 bleiben offen.
 
-## M3.4: Bedürfnisse/Wissen headless mit S5/S6
+## M3.4: Bedürfnisse/Wissen sichtbar mit S4
 
-M3.4 ist in diesem Lauf **headless** bestanden. Es gibt keinen Fenster- oder
-GPU-Test; die Prüfung läuft über den echten Kern und `simcore_cli`:
+M3.4 ist sichtbar bestanden, wenn die S4-Fläche Bedürfnisse, Mahlzeit und
+Wissen aus echten Kern-Views zeigt und die neun Bilder in drei Auflösungen
+sauber sind:
 
-1. `python scripts/verify_m34.py` baut die Startwelt aus `content/`, meldet
-   acht Rezepte inklusive Zusatzmaterial an und spielt S5/S6.
-2. S5 prüft Ruhe bei Person 5, eine Mahlzeitbuchung, `provisions.fed`,
-   fünf Mahlzeiten zu 875 Milli und das Lager 42.000 → 37.625.
-3. S6 prüft die physische Kette: Äste/Stein tragen, Feuerstein sammeln,
-   Spitzhacke/Amboss bauen, Holzkohle, Erz und Eisenbarren. Jeder Verbrauch
-   muss als Lagerabgang sichtbar sein; nach Tick 0 wird kein `add` gesendet.
-4. S6 prüft Wissenspool, Tageswurf, Erkenntnis id 4, Freischaltung von
-   Rezept 14 und dessen echten Verbrauch von sechs Holz. Der Ertrag ist
-   wegen der erkannten Fähigkeit **9.680** statt der Basis 2.000; die
-   Prüfung verlangt mindestens 2.000 zusätzlich und den Hash.
-5. `python scripts/verify_m34.py --repeat` verlangt byte-identische
-   JSON-Belege; S1–S3 werden dafür nicht neu gerendert.
+1. `make -C host all` baut den M3.4-Modus gegen `libsimcore.a`.
+2. `./host/build/where-we-are-host.exe --sequence S4` spielt
+   `host/s4_commands.txt`: Person wählen, Ticks, Arbeit an Busch/Baum/Stein,
+   Rezepte 19/15/10/12, Erzgräber an Site #5. Jede Zeile ist ein echter
+   Kern-Command; es gibt keine gesetzten Pools oder direkten Zustandsgriffe.
+3. `python scripts/verify_m34_visible.py` prüft Start-/End-Hash, Tick 4.490,
+   Tag 31, drei Erzgräber, zwei Buscharbeiter, Ressourcen, Extraktionspool,
+   Erkenntnis id 4, Rezept 14, alle neun PNGs/UI-Dumps, Textgrenzen,
+   Klickpfade und Pixel-SHA.
+4. `python scripts/verify_m34_visible.py --repeat` verlangt byte-identische
+   Belege. `python scripts/verify_m33.py --repeat` bleibt für S3 PASS; die
+   M3.1–M3.3-PNGs/UI-Dumps werden nicht neu geschrieben.
+5. Die drei Ansichten in 960×540, 1280×720 und 1920×1080 wurden visuell auf
+   Status, fünf Bedürfniszeilen, Wissenspanel, Fokus, Letterbox und
+   Abschneiden geprüft.
 
-Beleg: [m34-headless-evidence.md](m34-headless-evidence.md). Die sichtbare
-M3.4-Oberfläche, PNGs in drei Auflösungen und die Kamera-/Kartengrenze sind
-nicht Teil dieses Laufs und bleiben offen.
+Die headless S5/S6-Prüfung bleibt zusätzlich bestehen:
+`python scripts/verify_m34.py --repeat` prüft die Mahlzeitkette und die
+physische Kette inklusive Barren und Freischaltung.
+
+Belege: [m34-visible-evidence.md](m34-visible-evidence.md) und
+[m34-headless-evidence.md](m34-headless-evidence.md). Kamera, Karte und eine
+frei bedienbare Rezeptauswahl bleiben offen.
 
 ## Android und Browser
 

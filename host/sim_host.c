@@ -8,6 +8,7 @@
 #include "font.h"
 #include "m32.h"
 #include "m33.h"
+#include "m34.h"
 #include "selection.h"
 #include "session.h"
 #include "view.h"
@@ -36,7 +37,7 @@ static bool ensure_dir(const char *path) {
 
 static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
     SetConfigFlags(FLAG_VSYNC_HINT);
-    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3.3");
+    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3.4");
     if (!IsWindowReady() || !host_font_init()) {
         fprintf(stderr, "BLOCK: Fenster oder Pixel-Operator-Schrift\n");
         if (IsWindowReady()) CloseWindow();
@@ -55,9 +56,11 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 
     int rc = 0;
     if (sequence) {
-        rc = host_m33_sequence_requested(sequence)
-            ? host_run_m33_sequence(target)
-            : host_run_sequence(sequence, target);
+        rc = host_m34_sequence_requested(sequence)
+            ? host_run_m34_sequence(target)
+            : host_m33_sequence_requested(sequence)
+                ? host_run_m33_sequence(target)
+                : host_run_sequence(sequence, target);
     } else if (demo) {
         rc = host_run_demo(world, target);
     } else {
@@ -95,8 +98,9 @@ int main(int argc, char **argv) {
     const char *sequence = NULL;
     if (argc > 2 && strcmp(argv[1], "--sequence") == 0) {
         if (!host_sequence_requested(argv[2])
-            && !host_m33_sequence_requested(argv[2])) {
-            fprintf(stderr, "BLOCK: Sequenz S1, S2 oder S3 erwartet\n");
+            && !host_m33_sequence_requested(argv[2])
+            && !host_m34_sequence_requested(argv[2])) {
+            fprintf(stderr, "BLOCK: Sequenz S1, S2, S3 oder S4 erwartet\n");
             return 1;
         }
         sequence = argv[2];
@@ -104,7 +108,7 @@ int main(int argc, char **argv) {
     if (demo) {
         fprintf(stderr,
                 "HINWEIS: Der M3.1-S0-Beleg ist archiviert. Nutze das "
-                "interaktive Fenster oder --sequence S1/S2/S3.\n");
+                "interaktive Fenster oder --sequence S1/S2/S3/S4.\n");
         return 2;
     }
     if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")

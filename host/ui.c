@@ -11,6 +11,7 @@
 #include "ui_build.h"
 #include "ui_inspector.h"
 #include "ui_chrome.h"
+#include "ui_m34.h"
 #include "view.h"
 
 #include <stdbool.h>
@@ -339,6 +340,7 @@ void host_draw_scene_mode(simcore_world_t *world, int ticks_done,
                           const host_click_trace_t *click,
                           const char *sequence, host_ui_mode_t mode,
                           const host_action_state_t *actions) {
+    if (mode == HOST_UI_M3_4) { host_draw_scene_m34(world, ticks_done, selection, start_hash, current_hash, notice, layout, click, sequence); return; }
     (void)ticks_done;
     (void)notice;
     host_ui_dump_reset();
