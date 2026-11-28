@@ -35,7 +35,7 @@ function loadCommands() {
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
     return list.filter((item) => typeof item === "string"
-      && /^(tick|transfer|consume|add|create|yield|claim|build|fire|migrate)\s+[-0-9\s]+$/.test(item));
+      && /^(tick|transfer|consume|add|create|yield|claim|build|work|select|craft|fire|migrate)\s+[-0-9\s]+$/.test(item));
   } catch (error) {
     return [];
   }

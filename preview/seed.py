@@ -2,7 +2,7 @@
 
    Dieselben Zahlen wie content/; der Kern führt sie aus. Keine Zufallszahl,
    damit Hash und Replay über Läufe gleich bleiben."""
-from server_config import SITES, SITE_RULES, RECIPES, RESOURCE_IDS, NEEDS, TICKS_PER_DAY, FOOD_PER_DAY, FOOD_RESOURCE, SITE_IDS
+from server_config import SITES, SITE_RULES, RECIPES, DISCOVERIES, RESOURCE_IDS, NEEDS, TICKS_PER_DAY, FOOD_PER_DAY, FOOD_RESOURCE, SITE_IDS
 
 
 def seed_script(seed: int) -> list[str]:
@@ -14,10 +14,23 @@ def seed_script(seed: int) -> list[str]:
     # Rezepte vor den Stätten: der Kern prüft beim Zuweisen, ob der Ort passt.
     for recipe in RECIPES:
         lines.append(
-            "recipe {id} {site} {tool} {input} {input_amount} {output} {output_amount}".format(
+            "recipe {id} {site} {tool} {input} {input_amount} {output} {output_amount} {domain}".format(
                 id=recipe["id"], site=recipe["siteTypeId"], tool=recipe["tool"],
                 input=recipe["input"], input_amount=recipe["inputAmount"],
                 output=recipe["output"], output_amount=recipe["outputAmount"],
+                domain=recipe.get("domain", 0),
+            )
+        )
+    # Wissenskandidaten vor den Stätten: der Kern prüft am Tageswechsel nur, was
+    # angemeldet ist. Kennung, Domäne, Schwelle, Halbwert, Bedarf und Material
+    # kommen aus content/discoveries.json.
+    for discovery in DISCOVERIES:
+        lines.append(
+            "discovery {id} {domain} {threshold} {half} {requires} {input} {amount}".format(
+                id=discovery["id"], domain=discovery["domain"],
+                threshold=discovery["threshold"], half=discovery["half"],
+                requires=discovery["requires"], input=discovery["input"],
+                amount=discovery["inputAmount"],
             )
         )
     yields = {rule["id"]: rule for rule in SITE_RULES}

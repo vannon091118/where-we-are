@@ -52,6 +52,8 @@ void emit_state(simcore_world_t *world) {
     simcore_get_pressure(world, &pressure);
     simcore_status_view_t status = { 0 };
     simcore_get_status(world, &status);
+    simcore_knowledge_view_t knowledge = { 0 };
+    simcore_get_knowledge(world, &knowledge);
     printf("{\"tick\":%" PRId64 ",\"day\":%" PRId64 ",\"hunger\":%" PRIu32
            ",\"selected\":%" PRIu32 ",\"provisions\":{\"level\":%" PRId32
            ",\"missing\":%" PRId64 ",\"hungry\":%" PRIu32 ",\"critical\":%" PRIu32
@@ -60,13 +62,20 @@ void emit_state(simcore_world_t *world) {
            "},\"pressure\":{\"expansion\":%" PRId32 ",\"stagnation\":%" PRId32
            ",\"claims\":%" PRId32 ",\"open\":%" PRId32 ",\"threat\":%" PRId32
            ",\"defense\":%" PRId32 ",\"idle\":%" PRId32 ",\"supply\":%" PRId64
-           "},\"status\":{\"state\":%" PRId32 ",\"faction\":%" PRId32 "},\"sites\":[",
+           "},\"status\":{\"state\":%" PRId32 ",\"faction\":%" PRId32
+           "},\"knowledge\":{\"known\":%" PRIu32 ",\"events\":%" PRIu32
+           ",\"last\":%" PRIu32 ",\"pools\":[",
            tick, day, hunger, selected, provisions.level, provisions.missing_milli,
            provisions.hungry, provisions.critical, provisions.citizens,
            provisions.deaths, provisions.arrivals, possible, ration,
            pressure.expansion_level, pressure.stagnation_level, pressure.claims,
            pressure.open_neighbours, pressure.threat, pressure.defense,
-           pressure.idle_days, pressure.supply_milli, status.status, status.faction);
+           pressure.idle_days, pressure.supply_milli, status.status, status.faction,
+           knowledge.known, knowledge.events, knowledge.last);
+    for (int32_t domain = 0; domain < SIMCORE_DOMAIN_COUNT; ++domain) {
+        printf("%s%" PRId64, domain ? "," : "", knowledge.pools[domain]);
+    }
+    printf("]},\"sites\":[");
     for (int i = 0; i < tracked_count; ++i) {
         uint32_t type_id = 0;
         int32_t x = 0;
@@ -206,6 +215,36 @@ void emit_state(simcore_world_t *world) {
     printf("]}\n");
 }
 
+
+/* Wissen als eigene Abfrage: Pools, Kandidaten, Schwelle und Tageschance. Die
+   Seite liest daraus, was neu ist und woran es noch fehlt. */
+void emit_knowledge(simcore_world_t *world) {
+    simcore_knowledge_view_t knowledge = { 0 };
+    if (simcore_get_knowledge(world, &knowledge) != SIMCORE_OK) {
+        printf("{\"error\":\"knowledge\"}\n");
+        return;
+    }
+    printf("{\"knowledge\":{\"known\":%" PRIu32 ",\"events\":%" PRIu32
+           ",\"last\":%" PRIu32 ",\"candidates\":%" PRIu32 ",\"pools\":[",
+           knowledge.known, knowledge.events, knowledge.last, knowledge.candidates);
+    for (int32_t domain = 0; domain < SIMCORE_DOMAIN_COUNT; ++domain) {
+        printf("%s%" PRId64, domain ? "," : "", knowledge.pools[domain]);
+    }
+    printf("],\"discoveries\":[");
+    for (uint32_t i = 0; i < knowledge.candidates; ++i) {
+        simcore_discovery_view_t view = { 0 };
+        if (simcore_get_discovery(world, i, &view) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"id\":%" PRIu32 ",\"domain\":%" PRId32
+               ",\"pool\":%" PRId64 ",\"threshold\":%" PRId64
+               ",\"chance\":%" PRId64 ",\"requires\":%" PRIu32
+               ",\"known\":%" PRId32 "}",
+               i ? "," : "", view.id, view.domain, view.pool, view.threshold,
+               view.probability_milli, view.requires, view.known);
+    }
+    printf("]}}\n");
+}
 
 void state_reset_tracking(void) { tracked_count = 0; }
 

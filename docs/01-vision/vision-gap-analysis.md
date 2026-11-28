@@ -1,7 +1,7 @@
 # Abgleich: Vision und Stand
 
 Diese Datei stellt jede Aussage der [Spielvision](game-vision.md) gegen den
-Stand von `main` (Zyklus 25, Commit `d8e979e`). Sie erfindet keine Features und
+Stand von `main` (Zyklus 27). Sie erfindet keine Features und
 schönt nichts: „umgesetzt" heißt, der Kern führt den Zustand und ein Test belegt
 ihn; „teilweise" heißt, ein Teil der Kette steht; „offen" heißt, es gibt keine
 Regel im Kern.
@@ -35,9 +35,9 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 
 | Aussage | Stand | Beleg | Nächster Schritt |
 |---|---|---|---|
-| Kein Forschungsbaum, gemeinsamer Pool | offen: Daten stehen vollständig (`content/practice.json`, `content/discoveries.json`), der Kern kennt weder Pool noch Domäne | `content/practice.json`, `content/discoveries.json`, `docs/05-simulation/skills-knowledge-innovation.md` | Pool je Siedlung und Domäne, Tageswurf |
-| Wissen erhöht die Wahrscheinlichkeit einer Erkenntnis | offen | dieselbe Quelle | Tageswurf `pool * 1000 / (pool + halfSaturation)` mit Tageskappe |
-| Wissen ist nicht Fähigkeit | offen: es gibt keine Erkenntnis, die eine Herstellung freischaltet oder blockiert | dieselbe Quelle | Erkenntnis schaltet `CRAFTABLE`, Werkzeug und Material bleiben Pflicht |
+| Kein Forschungsbaum, gemeinsamer Pool | umgesetzt: Pool je Domäne aus echten Arbeitstakten, kein persönlicher Punkt; Domäne kommt vom Rezept, ohne Rezept Handsammlung | `simcore/src/world_knowledge.c`, `cpp-core/tests/test_knowledge.c` | — |
+| Wissen erhöht die Wahrscheinlichkeit einer Erkenntnis | umgesetzt: Tageswurf `min(350, pool * 1000 / (pool + halfSaturation))` je Kandidat, eigener Strom aus Seed, Tag und Kennung; Material fehlt → Tag vertan | `world_knowledge.c`, `/api/edge` „Der Pool wird zur Erkenntnis, nicht verbraucht" | — |
+| Wissen ist nicht Fähigkeit | teilweise: die Erkenntnis ist Besitz der Siedlung, überlebt Laden (Save v9) und schaltet **noch keine** Herstellung frei; Werkzeug und Material bleiben Pflicht | `world_knowledge.c`, `docs/05-simulation/skills-knowledge-innovation.md` | Könnensfeld 0–100, Erfolgsschwelle am Experiment, `CRAFTABLE`-Gate |
 
 ## Wirtschaft und Gesellschaft
 
@@ -82,11 +82,11 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 Drei Scheiben passen zur Vision und zur Roadmap; jede ist klein genug für einen
 Zyklus mit Kern, Tests, Oberfläche und Beleg.
 
-1. **Wissenspool und Erkenntnis** (Phase 4, visionärster Baustein). Pool je
-   Siedlung und Domäne aus echten Arbeitstakten, Tageswurf mit Sättigung,
-   Erkenntnis schaltet `CRAFTABLE`, Werkzeug und Material bleiben Pflicht —
-   „Wissen ist nicht Fähigkeit" wird damit prüfbar. Braucht zuerst ein
-   Könnensfeld, sonst wächst der Pool aus dem Nichts einer Zahl.
+1. **Können und Freischaltung** (Phase 4, Fortsetzung von Zyklus 27). Der Pool
+   steht; jetzt fehlt die zweite Hälfte von „Wissen ist nicht Fähigkeit": ein
+   Könnensfeld 0–100 je Person, `pool + skill/25` je Arbeitstakt, eine
+   Erfolgsschwelle am Experiment und ein `CRAFTABLE`-Gate, das eine Erkenntnis
+   erst zur Herstellung macht. Werkzeug und Material bleiben Pflicht.
 2. **Vertrauen als Kante** (Phase 5). Ein Wert je Partei mit Ursache und Ablauf,
    aus Handlungen gespeist; Konflikte lesen ihn, statt nur Garnison zu zählen.
    Braucht eine Partei-Liste, die es heute nur als Region und Fraktion gibt.

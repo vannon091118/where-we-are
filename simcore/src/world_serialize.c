@@ -12,11 +12,13 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
     } else if (version == SAVE_VERSION_WITHOUT_RECIPE) {
         citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_RECIPE;
     }
+    size_t knowledge = (version == SAVE_VERSION) ? (size_t)SAVE_KNOWLEDGE_SIZE : 0;
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
         + (size_t)citizen_count * citizen_record
         + (size_t)room_count * (size_t)ROOM_RECORD_SIZE
         + (size_t)SAVE_WORLD_BLOCK
+        + knowledge
         + 8;
 }
 
@@ -140,6 +142,21 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         write_u32_le(out + pos, (uint32_t)world->regions[i].faction);
         pos += 4;
     }
+
+    /* Wissen ab Version 9: Pool je Domäne und die erkannten Verfahren. Es gibt
+       keinen zweiten Speicher; ohne Arbeit bleiben alle Pools null. */
+    for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
+        write_i64_le(out + pos, world->practice[i]);
+        pos += 8;
+    }
+    for (uint32_t i = 0; i < SIMCORE_MAX_DISCOVERIES; ++i) {
+        out[pos] = world->discovery_known[i] ? 1u : 0u;
+        pos += 1;
+    }
+    write_u32_le(out + pos, world->discovery_events);
+    pos += 4;
+    write_u32_le(out + pos, world->last_discovery);
+    pos += 4;
 
     /* Geschosse nur, wenn je geschossen wurde: eine Welt ohne Schuss behält
        Byte für Byte ihren alten Stand und damit ihren alten Hash. */

@@ -8,7 +8,7 @@ Die Siedlung isst eine Tagesration, die zur Startbevölkerung passt: `settlement
 
 Lager, Rollen und der Schmied mit Schmiedekunst 25 stehen in der JSON-Datei. Die Kasse der Siedlung und die Haushaltkassen sind Münzen an einem Ort, nicht eine Zahl ohne Lot.
 
-Bekannte Rezepte sind die mit `knownAtStart`. Entdeckungen: keine. Der Pflug fehlt absichtlich.
+Bekannte Rezepte sind die mit `knownAtStart`. Erkannt ist am Anfang **nichts**: alle acht Kandidaten aus `content/discoveries.json` sind angemeldet, aber keiner ist bekannt. Der Pflug fehlt absichtlich — er will erst erarbeitet werden (siehe „Wissen" unten).
 
 Zehn Spieltage bleiben die Prüfstrecke für die vertikale Scheibe — zusammen mit einem headless Bestand von 150 Individuen, der dieselben Invarianten hält. Die 150 sind eine Prüfung, nicht eine zweite Startgröße. Ein Zieltag ist damit nicht verbunden: Das Spiel ist eine Sandbox, es gibt keinen Sieg nach zehn Tagen (siehe „Kein Spielende").
 
@@ -36,6 +36,16 @@ Ein leeres Lager ist **kein Ende**, sondern ein Zustand mit Stufen. `simcore_get
 Der Tod kommt am Tageswechsel und erst, wenn die Tagesration an **zwei** Tagen hintereinander nicht gedeckt war (`hunger_events >= 2`): Wer dann am Anschlag steht, stirbt, wird gezählt und aus dem Bestand entfernt. Der erste Tag ohne Ration zeigt Hunger und Schwäche und lässt sich noch abwenden — Beeren ins Lager, und die Personen essen am Feuer. So bleibt die Kette lesbar: knapp, Hunger, Schwäche, Sterben. Erst danach kommt der Tod.
 
 Tote und Ankünfte stehen als zwei 32-Bit-Felder in einem **optionalen** Save-Block hinter dem Geschossblock. Fehlt der Block, ist er null; Welten ohne Tote und ohne Zuwanderung behalten Byte für Byte und im Hash ihren alten Stand. Der Kern zählt, die Seite zeigt (`provisions.deaths`, `provisions.arrivals` in der Lage), niemand rechnet nach.
+
+## Wissen
+
+Wissen ist ein **gemeinsamer Pool je Domäne**, kein Forschungsbaum und keine persönlichen Punkte. Jeder Arbeitstakt an einem Ort schreibt zwei Einheiten in die Domäne der Tätigkeit: das Rezept nennt sie (`domain` in `content/recipes.json`, hier `practiceDomain`), ohne Rezept gilt Handsammlung. Wer ohne Arbeitsplatz dasteht, mehrt nichts.
+
+Am Tageswechsel würfelt der Kern je Kandidat aus `content/discoveries.json` einmal: `min(350, pool * 1000 / (pool + halfSaturation))` in Tausendsteln, gegen einen eigenen Zahlenstrom aus Seed, Tag und Kennung. Der Wurf verbraucht den Pool nie und verschiebt weder Karawanen noch Vorgeschichte. Fehlt das Material für das Experiment im Lager, bleibt der Kandidat offen und der Tag ist vertan; eine offene Voraussetzung (`requires`) blockiert den Folgeschritt.
+
+Die Seite zeigt in der Lage „Wissen Abbau: 3,6 von 8,0 bis Verzimmter Schacht" und nach dem Wurf „Neue Erkenntnis: Verzimmter Schacht — Abbau hat sie hervorgebracht". Der Wissensstand steht im Save (Version 9, 96 Byte im Basisblock) und überlebt Laden und Hash.
+
+Wissen ist **noch nicht** Fähigkeit: eine Erkenntnis schaltet heute keine Herstellung frei. Werkzeug und Material bleiben wie bisher Pflicht, das Freischalten kommt mit dem Könnensfeld.
 
 ## Kein Spielende — außer der Eroberung
 

@@ -59,3 +59,15 @@ Bedarf ändert nur das Gewicht, welche Kandidaten überhaupt in den Wurf kommen:
 - `engineering_shop` (Ingenieurswerkstatt), Domäne MECHANICS, braucht ['gears'], Rezept `engineering_shop`
 
 Schwellen stehen nur in `content/discoveries.json`.
+
+## Stand im Kern (Zyklus 27)
+
+Umgesetzt ist die erste Hälfte: **Pool und Tageswurf**.
+
+- `simcore/src/world_knowledge.c` führt `practice[10]` (Domäne → Pool) und `discoveries[8]` mit `known`-Bit. Jeder Arbeitstakt an einem Ort schreibt `PRACTICE_UNITS_PER_TICK` (2, aus `content/practice.json` ohne den Könnensanteil) in die Domäne des Rezepts; ohne Rezept gilt `FORAGING`. Ohne Arbeitsplatz nichts.
+- Der Tageswurf läuft in `world_step_knowledge` vor der Eroberung: einmal je Kandidat, `min(350, pool * 1000 / (pool + halfSaturation))` gegen einen eigenen Strom aus Seed, Tag und Kennung. Der Weltzähler bleibt unangetastet, Karawanen und Vorgeschichte verschieben sich nicht.
+- Material: `input`/`input_amount` werden im Erfolgsfall aus dem Lager abgezogen. Fehlt es, bleibt der Kandidat offen — der Tag ist vertan, der Pool unangetastet. `requires` blockiert Folgeschritte.
+- Save-Version 9: `SAVE_KNOWLEDGE_SIZE` 96 Byte im Basisblock (10 Pools × 8, 8 Erkennungsbytes, `discovery_events`, `last_discovery`). Die Goldhashes der gesättigten Welt sind deshalb einmalig neu gemessen.
+- Der Host meldet Rezepte mit `domain` an (`content/recipes.json` → `practiceDomain`) und die Kandidaten aus `content/discoveries.json` (`discovery <Id> <Domäne> <Schwelle> <Halbwert> <Bedarf> <Material> <Menge>`). Kennungen sind die Position in der Datei plus eins.
+
+Noch offen: das Könnensfeld (0–100) und damit `pool + skill/25` je Takt, die Pipeline-Stände `EXPERIMENTING`/`FAILED` mit eigener Experimentdauer, `SPREADING` über die Kultur, `RETAINED` an Könner und Aufzeichnung, und das `CRAFTABLE`-Gate, das eine Erkenntnis erst zur Herstellung macht. Solange das fehlt, ist Wissen Besitz der Siedlung, aber keine Fähigkeit.

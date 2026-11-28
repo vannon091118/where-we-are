@@ -53,12 +53,51 @@ def work_site(item: dict) -> dict:
 
 
 WORK_SITES = [work_site(item) for item in SITES if item["type"] in WORK_TYPES]
+# Wissen: Domänen in der Reihenfolge von content/practice.json; die Kennung ist
+# der Index plus eins, damit 0 „keine Domäne" bleiben kann.
+PRACTICE = load_json("content/practice.json")
+DOMAIN_NAMES = PRACTICE["domains"]
+DOMAIN_IDS = {name: index + 1 for index, name in enumerate(DOMAIN_NAMES)}
+DOMAIN_DISPLAY = {
+    "FORAGING": "Sammeln", "FARMING": "Ackerbau", "EXTRACTION": "Abbau",
+    "SMITHING": "Schmieden", "MECHANICS": "Mechanik", "CRAFTING": "Handwerk",
+    "BUILDING": "Bauen", "HAULING": "Tragen", "CARE": "Fürsorge",
+    "ADMINISTRATION": "Verwaltung",
+}
+
+
+def build_discoveries() -> list[dict]:
+    """Kandidaten aus content/discoveries.json mit Kennungen für den Kern."""
+    items = load_json("content/discoveries.json")["items"]
+    ids = {item["id"]: index + 1 for index, item in enumerate(items)}
+    discoveries = []
+    for index, item in enumerate(items):
+        inputs = item.get("experimentInputs") or {}
+        material = next(iter(inputs), None)
+        discoveries.append({
+            "id": index + 1,
+            "contentId": item["id"],
+            "display": item["display"],
+            "domain": DOMAIN_IDS.get(item["domain"], 0),
+            "domainDisplay": DOMAIN_DISPLAY.get(item["domain"], item["domain"]),
+            "threshold": int(item["eligibilityPool"]),
+            "half": int(item["halfSaturation"]),
+            "requires": ids.get((item.get("requires") or [None])[0], 0),
+            "input": RESOURCE_IDS.get(material, -1) if material else -1,
+            "inputAmount": int(inputs[material]) * 1000 if material else 0,
+            "inputDisplay": RESOURCE_DISPLAY.get(material, "") if material else "",
+        })
+    return discoveries
+
+
+DISCOVERIES = build_discoveries()
 SITE_TYPE_IDS = {rule["id"]: rule["numericId"] for rule in SITE_RULES}
 RECIPES = build_recipes(
     work_types=WORK_TYPES,
     site_type_ids=SITE_TYPE_IDS,
     resource_ids=RESOURCE_IDS,
     resource_display=RESOURCE_DISPLAY,
+    domains=DOMAIN_IDS,
 )
 RECIPE_BY_CONTENT = {recipe["contentId"]: recipe for recipe in RECIPES}
 FIRE_ID = next(item["id"] for item in SITES if item["type"] == "firepit")

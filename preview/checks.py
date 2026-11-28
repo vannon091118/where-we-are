@@ -5,6 +5,7 @@ und `seed_script` kommen vom Server, damit hier keine zweite Rechnung entsteht.
 """
 from __future__ import annotations
 
+from checks_knowledge import knowledge_cases
 from checks_pressure import pressure_cases
 
 
@@ -23,6 +24,7 @@ def edge_cases(
     branch_resource: int,
     stone_resource: int,
     tree_id: int,
+    discoveries: list,
     fire_id: int,
     recipe_id: int,
     axe_resource: int,
@@ -402,4 +404,8 @@ def edge_cases(
         seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
         food_resource=food_resource, empty_store=empty_store,
         start_berries=start_berries, start_ids=start_ids,
+    ) + knowledge_cases(
+        seed, base, replay=replay, ticks_per_day=ticks_per_day, store_id=store_id,
+        recipe_id=recipe_id, food_resource=food_resource, food_per_day=food_per_day,
+        start_ids=start_ids, discoveries=discoveries,
     )
