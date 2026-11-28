@@ -18,7 +18,7 @@ Die Ausnahmeliste gilt nur für Dateien, die das Verfahren selbst beschreiben. P
 
 ## Heiße Zone
 
-Nichtleere Zeilen. Kommentarzeilen zählen, weil die Konfiguration das sagt und das Skript den Schlüssel liest. Über der Grenze blockiert Wachstum. Schrumpfen gegenüber `HEAD`, wenn Git existiert, blockiert nicht. Ohne Vergleichspunkt warnt die Grenze nur.
+Nichtleere Zeilen. Kommentarzeilen zählen, weil die Konfiguration das sagt und das Skript den Schlüssel liest. Bei einem Limit von 500 sind 500 Zeilen zulässig; Wachstum auf 501 oder mehr blockiert. Das gilt auch für neue Dateien. Geprüft werden Markdown, Python, PowerShell, Java sowie C/C++ (`.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hh`, `.hpp`, `.hxx`) und Lua (`.lua`), damit die vorgesehenen Simulations- und Engine-Sprachen nicht aus der Hotzone fallen. Schrumpfen gegenüber `HEAD`, wenn Git existiert, blockiert nicht. Ohne Vergleichspunkt warnt die Grenze nur.
 
 ## Was der Bericht nicht tun darf
 
