@@ -12,7 +12,7 @@ simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_siz
         return ready;
     }
 
-    *out_size = serialized_size(world->site_count);
+    *out_size = serialized_size(world->site_count) + 8;
     return SIMCORE_OK;
 }
 
@@ -26,12 +26,16 @@ simcore_result_t simcore_save(const simcore_world_t *world, uint8_t *buffer, siz
         return ready;
     }
 
-    size_t required_size = serialized_size(world->site_count);
+    size_t required_size = serialized_size(world->site_count) + 8;
     if (buffer_size < required_size) {
         return SIMCORE_ERR_INVALID_ARG;
     }
 
-    serialize_world(world, buffer);
+    size_t pos = serialize_world(world, buffer);
+    uint8_t hash32[32];
+    simcore_result_t r = simcore_sha256(buffer, pos, hash32);
+    if (r != SIMCORE_OK) return SIMCORE_ERR_INVALID_ARG;
+    memcpy(buffer + pos, hash32, 8);
     return SIMCORE_OK;
 }
 
@@ -39,7 +43,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (!world || !buffer) {
         return SIMCORE_ERR_INVALID_ARG;
     }
-    if (buffer_size < SAVE_BASE_SIZE
+    if (buffer_size < SAVE_BASE_SIZE + 8
         || read_u32_le(buffer) != SAVE_MAGIC
         || read_u32_le(buffer + 4) != SAVE_VERSION) {
         return SIMCORE_ERR_SAVE_CORRUPT;
@@ -50,11 +54,22 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     uint64_t rng_counter = read_u64_le(buffer + 24);
     uint32_t site_count = read_u32_le(buffer + 32);
 
+    size_t expected_size = serialized_size(site_count) + 8;
     if (site_count > SIMCORE_MAX_SITES
-        || buffer_size != serialized_size(site_count)
+        || buffer_size != expected_size
         || tick < 0) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
+
+    /* Checksum prüfen bevor Daten übernommen werden */
+    uint8_t hash32[32];
+    uint64_t stored_checksum = 0;
+    memcpy(&stored_checksum, buffer + expected_size - 8, 8);
+    simcore_result_t r = simcore_sha256(buffer, expected_size - 8, hash32);
+    if (r != SIMCORE_OK) return SIMCORE_ERR_INVALID_ARG;
+    uint64_t computed_checksum = 0;
+    memcpy(&computed_checksum, hash32, 8);
+    if (stored_checksum != computed_checksum) return SIMCORE_ERR_SAVE_CORRUPT;
 
     simcore_site_t sites[SIMCORE_MAX_SITES];
     memset(sites, 0, sizeof(sites));

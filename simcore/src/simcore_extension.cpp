@@ -20,7 +20,7 @@ static simcore_world_t** CheckWorld(lua_State* L) {
     return (simcore_world_t**)luaL_checkudata(L, 1, WORLD_METATABLE);
 }
 static int DestroyHandle(lua_State* L) {
-    simcore_world_t** handle=(simcore_world_t**)lua_touserdata(L,1);
+    simcore_world_t** handle=(simcore_world_t**)luaL_checkudata(L, 1, WORLD_METATABLE);
     if(handle && *handle){simcore_destroy(*handle);*handle=0;}
     return 0;
 }
@@ -171,7 +171,7 @@ static void LuaInit(lua_State* L) {
     lua_pushcfunction(L, DestroyHandle);
     lua_setfield(L, -2, "__gc");
     lua_pop(L, 1);
-    luaL_register(L, "simcore", ExtensionMethods);
+    luaL_newlib(L, ExtensionMethods);
     lua_pop(L, 1);
     assert(top == lua_gettop(L));
 }
