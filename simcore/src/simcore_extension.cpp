@@ -9,7 +9,7 @@
 
 /* -------------------------------------------------------------
  * SimCore Native Extension für Defold.
- * Schlanke C-kompatible Brücke zwischen Lua und dem C++-Simulationskern.
+ * Schlanke C-kompatible Brücke zwischen Lua und dem C11-Simulationskern.
  * Keine STL-Container, keine Exceptions, keine C++-Objekte als ABI.
  * ------------------------------------------------------------- */
 
@@ -45,12 +45,13 @@ static int Dispatch(lua_State* L) {
     simcore_world_t** world = CheckWorld(L);
     if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); return 1; }
     lua_Integer raw_cmd = luaL_checkinteger(L, 2);
-    if (raw_cmd < SIMCORE_CMD_INIT_WORLD || raw_cmd > SIMCORE_CMD_SET_SEED) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
+    if (raw_cmd < SIMCORE_CMD_INIT_WORLD || raw_cmd > SIMCORE_CMD_CONSUME_LOT) { lua_pushinteger(L, SIMCORE_ERR_INVALID_ARG); return 1; }
     simcore_command_t_payload cmd;
     cmd.cmd = (simcore_command_t)raw_cmd;
     cmd.arg1 = (int64_t)luaL_checkinteger(L, 3);
     cmd.arg2 = (int64_t)luaL_checkinteger(L, 4);
     cmd.arg3 = (int64_t)luaL_checkinteger(L, 5);
+    cmd.arg4 = (int64_t)luaL_optinteger(L, 6, 0);
     simcore_result_t r = simcore_dispatch(*world, &cmd);
     lua_pushinteger(L, (int)r);
     return 1;
@@ -92,6 +93,31 @@ static int GetResource(lua_State* L) {
     return 2;
 }
 
+
+static int GetSiteResource(lua_State* L) {
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
+    lua_Integer raw_site = luaL_checkinteger(L, 2);
+    lua_Integer raw_res = luaL_checkinteger(L, 3);
+    int64_t amount = 0;
+    simcore_result_t r = SIMCORE_ERR_INVALID_ARG;
+    if (raw_site > 0 && raw_site <= UINT32_MAX && raw_res >= 0 && raw_res < SIMCORE_RES_COUNT)
+        r = simcore_get_site_resource(*world, (uint32_t)raw_site, (simcore_resource_t)raw_res, &amount);
+    lua_pushinteger(L, (int)r);
+    if (r == SIMCORE_OK) lua_pushinteger(L, (lua_Integer)amount); else lua_pushnil(L);
+    return 2;
+}
+
+static int GetSiteCount(lua_State* L) {
+    simcore_world_t** world = CheckWorld(L);
+    if (!world || !*world) { lua_pushinteger(L, SIMCORE_ERR_NOT_INITIALIZED); lua_pushnil(L); return 2; }
+    uint32_t count = 0;
+    simcore_result_t r = simcore_get_site_count(*world, &count);
+    lua_pushinteger(L, (int)r);
+    if (r == SIMCORE_OK) lua_pushinteger(L, (lua_Integer)count); else lua_pushnil(L);
+    return 2;
+}
+
 static int GetHash(lua_State* L) {
 
     simcore_world_t** world = CheckWorld(L);
@@ -128,6 +154,8 @@ static const luaL_reg ExtensionMethods[] = {
     {"tick", Tick},
     {"get_tick", GetTick},
     {"get_resource", GetResource},
+    {"get_site_resource", GetSiteResource},
+    {"get_site_count", GetSiteCount},
     {"get_hash", GetHash},
     {0, 0}
 };

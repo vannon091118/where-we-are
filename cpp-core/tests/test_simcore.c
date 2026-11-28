@@ -1,355 +1,218 @@
 #include "simcore.h"
 
+#include <limits.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
-static int tests_run = 0;
 static int tests_passed = 0;
 static int tests_failed = 0;
 
-#define TEST(name) printf("  TEST: %s ... ", name); tests_run++
-#define PASS() do { printf("PASS\n"); tests_passed++; } while(0)
-#define FAIL(msg) do { printf("FAIL: %s\n", msg); tests_failed++; } while(0)
-#define ASSERT(cond, msg) do { if (!(cond)) { FAIL(msg); return; } } while(0)
+#define CHECK(name, expression) do { \
+    printf("TEST: %s ... ", (name)); \
+    if (expression) { \
+        puts("PASS"); \
+        tests_passed++; \
+    } else { \
+        puts("FAIL"); \
+        tests_failed++; \
+    } \
+} while (0)
 
-static void hex_dump(const char *label, const uint8_t *data, size_t len) {
-    printf("  %s: ", label);
-    for (size_t i = 0; i < len; i++)
-        printf("%02x", data[i]);
-    printf("\n");
-}
-
-/* ---- Test 1: create/destroy ---- */
-static void test_create_destroy(void) {
-    TEST("simcore_create/destroy");
-    simcore_world_t *w = NULL;
-    simcore_result_t r = simcore_create(&w);
-    ASSERT(r == SIMCORE_OK, "create returned non-OK");
-    ASSERT(w != NULL, "create returned NULL");
-    r = simcore_destroy(w);
-    ASSERT(r == SIMCORE_OK, "destroy returned non-OK");
-    PASS();
-}
-
-/* ---- Test 2: init with seed ---- */
-static void test_init(void) {
-    TEST("simcore_init with seed");
-    simcore_world_t *w = NULL;
-    simcore_create(&w);
-    simcore_config_t cfg = { .seed = 12345, .tick_length = 10 };
-    simcore_result_t r = simcore_init(w, &cfg);
-    ASSERT(r == SIMCORE_OK, "init returned non-OK");
-    int64_t tick = -1;
-    r = simcore_get_tick(w, &tick);
-    ASSERT(r == SIMCORE_OK, "get_tick returned non-OK");
-    ASSERT(tick == 0, "tick should be 0 after init");
-    simcore_destroy(w);
-    PASS();
-}
-
-/* ---- Test 3: add resource ---- */
-static void test_add_resource(void) {
-    TEST("simcore_dispatch ADD_RESOURCE");
-    simcore_world_t *w = NULL;
-    simcore_create(&w);
-    simcore_config_t cfg = { .seed = 1, .tick_length = 10 };
-    simcore_init(w, &cfg);
-
-    simcore_command_t_payload cmd = { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_WOOD, 100, 0 };
-    simcore_result_t r = simcore_dispatch(w, &cmd);
-    ASSERT(r == SIMCORE_OK, "add resource returned non-OK");
-
-    int64_t wood = -1;
-    r = simcore_get_resource(w, SIMCORE_RES_WOOD, &wood);
-    ASSERT(r == SIMCORE_OK, "get_resource returned non-OK");
-    ASSERT(wood == 100, "wood should be 100");
-
-    simcore_destroy(w);
-    PASS();
-}
-
-/* ---- Test 4: consume resource ---- */
-static void test_consume_resource(void) {
-    TEST("simcore_dispatch CONSUME_RESOURCE");
-    simcore_world_t *w = NULL;
-    simcore_create(&w);
-    simcore_config_t cfg = { .seed = 1, .tick_length = 10 };
-    simcore_init(w, &cfg);
-
-    simcore_command_t_payload add = { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_WOOD, 50, 0 };
-    simcore_dispatch(w, &add);
-
-    simcore_command_t_payload cons = { SIMCORE_CMD_CONSUME_RESOURCE, SIMCORE_RES_WOOD, 20, 0 };
-    simcore_result_t r = simcore_dispatch(w, &cons);
-    ASSERT(r == SIMCORE_OK, "consume returned non-OK");
-
-    int64_t wood = -1;
-    simcore_get_resource(w, SIMCORE_RES_WOOD, &wood);
-    ASSERT(wood == 30, "wood should be 30 after consuming 20 of 50");
-
-    /* Nicht genug Ressourcen */
-    simcore_command_t_payload cons2 = { SIMCORE_CMD_CONSUME_RESOURCE, SIMCORE_RES_WOOD, 100, 0 };
-    r = simcore_dispatch(w, &cons2);
-    ASSERT(r == SIMCORE_ERR_INSUFFICIENT_RESOURCE, "consume more than available should fail");
-
-    simcore_destroy(w);
-    PASS();
-}
-
-/* ---- Test 5: tick ---- */
-static void test_tick(void) {
-    TEST("simcore_tick advances tick and consumes food");
-    simcore_world_t *w = NULL;
-    simcore_create(&w);
-    simcore_config_t cfg = { .seed = 1, .tick_length = 10 };
-    simcore_init(w, &cfg);
-
-    simcore_command_t_payload add_food = { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_FOOD, 100, 0 };
-    simcore_dispatch(w, &add_food);
-
-    simcore_result_t r = simcore_tick(w, 10);
-    ASSERT(r == SIMCORE_OK, "tick returned non-OK");
-
-    int64_t tick = 0;
-    simcore_get_tick(w, &tick);
-    ASSERT(tick == 10, "tick should be 10 after 10 ticks");
-
-    int64_t food = 0;
-    simcore_get_resource(w, SIMCORE_RES_FOOD, &food);
-    ASSERT(food == 90, "food should be 90 after 10 ticks (1 per tick)");
-
-    simcore_destroy(w);
-    PASS();
-}
-
-/* ---- Test 6: determinism - same seed, same commands, same hash ---- */
-static void test_determinism(void) {
-    TEST("determinism: same seed+commands => same hash on two worlds");
-    simcore_world_t *w1 = NULL, *w2 = NULL;
-    simcore_create(&w1);
-    simcore_create(&w2);
-
-    simcore_config_t cfg = { .seed = 424242, .tick_length = 10 };
-    simcore_init(w1, &cfg);
-    simcore_init(w2, &cfg);
-
-    /* Identische Command-Folge */
-    simcore_command_t_payload cmds[] = {
-        { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_WOOD, 100, 0 },
-        { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_STONE, 50, 0 },
-        { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_FOOD, 200, 0 },
-        { SIMCORE_CMD_TICK, 10, 0, 0 },
-        { SIMCORE_CMD_CONSUME_RESOURCE, SIMCORE_RES_FOOD, 5, 0 },
-        { SIMCORE_CMD_TICK, 5, 0, 0 },
-    };
-    for (int i = 0; i < 6; i++) {
-        simcore_dispatch(w1, &cmds[i]);
-        simcore_dispatch(w2, &cmds[i]);
+static simcore_world_t *new_world(uint64_t seed) {
+    simcore_world_t *world = NULL;
+    simcore_config_t config = { seed, 10 };
+    if (simcore_create(&world) != SIMCORE_OK) {
+        return NULL;
     }
-
-    uint8_t hash1[32], hash2[32];
-    simcore_get_hash(w1, hash1);
-    simcore_get_hash(w2, hash2);
-
-    hex_dump("world1 hash", hash1, 32);
-    hex_dump("world2 hash", hash2, 32);
-
-    int same = 1;
-    for (int i = 0; i < 32; i++) {
-        if (hash1[i] != hash2[i]) { same = 0; break; }
+    if (simcore_init(world, &config) != SIMCORE_OK) {
+        simcore_destroy(world);
+        return NULL;
     }
-    ASSERT(same, "hashes must be identical for same seed+commands");
-
-    simcore_destroy(w1);
-    simcore_destroy(w2);
-    PASS();
+    return world;
 }
 
-/* ---- Test 7: different seed => different hash ---- */
-static void test_different_seed(void) {
-    TEST("determinism: different seed => different hash");
-    simcore_world_t *w1 = NULL, *w2 = NULL;
-    simcore_create(&w1);
-    simcore_create(&w2);
-
-    simcore_config_t cfg1 = { .seed = 100, .tick_length = 10 };
-    simcore_config_t cfg2 = { .seed = 200, .tick_length = 10 };
-    simcore_init(w1, &cfg1);
-    simcore_init(w2, &cfg2);
-
-    simcore_command_t_payload cmd = { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_WOOD, 100, 0 };
-    simcore_dispatch(w1, &cmd);
-    simcore_dispatch(w2, &cmd);
-
-    uint8_t hash1[32], hash2[32];
-    simcore_get_hash(w1, hash1);
-    simcore_get_hash(w2, hash2);
-
-    int same = 1;
-    for (int i = 0; i < 32; i++) {
-        if (hash1[i] != hash2[i]) { same = 0; break; }
-    }
-    ASSERT(!same, "hashes must differ for different seeds");
-
-    simcore_destroy(w1);
-    simcore_destroy(w2);
-    PASS();
+static int add_site(simcore_world_t *world, int id, int type, int x, int y) {
+    simcore_command_t_payload command = { SIMCORE_CMD_CREATE_SITE, id, type, x, y };
+    return simcore_dispatch(world, &command) == SIMCORE_OK;
 }
 
-/* ---- Test 8: save/load roundtrip ---- */
-static void test_save_load(void) {
-    TEST("save/load roundtrip: continue after save matches uninterrupted");
-    simcore_world_t *w1 = NULL, *w2 = NULL;
-    simcore_create(&w1);
-    simcore_create(&w2);
-
-    simcore_config_t cfg = { .seed = 777, .tick_length = 10 };
-    simcore_init(w1, &cfg);
-    simcore_init(w2, &cfg);
-
-    /* Beide bekommen gleiche Start-Commands */
-    simcore_command_t_payload cmds[] = {
-        { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_WOOD, 100, 0 },
-        { SIMCORE_CMD_ADD_RESOURCE, SIMCORE_RES_STONE, 50, 0 },
-        { SIMCORE_CMD_TICK, 10, 0, 0 },
-    };
-    for (int i = 0; i < 3; i++) {
-        simcore_dispatch(w1, &cmds[i]);
-        simcore_dispatch(w2, &cmds[i]);
-    }
-
-    /* w1 speichern */
-    size_t size = 0;
-    simcore_save_size(w1, &size);
-    uint8_t *buffer = (uint8_t *)malloc(size);
-    simcore_save(w1, buffer, size);
-
-    /* w1 weiterspielen */
-    simcore_command_t_payload more = { SIMCORE_CMD_TICK, 5, 0, 0 };
-    simcore_dispatch(w1, &more);
-
-    /* w2 laden und weiterspielen */
-    simcore_load(w2, buffer, size);
-    simcore_dispatch(w2, &more);
-
-    /* Hashes müssen identisch sein */
-    uint8_t hash1[32], hash2[32];
-    simcore_get_hash(w1, hash1);
-    simcore_get_hash(w2, hash2);
-
-    int same = 1;
-    for (int i = 0; i < 32; i++) {
-        if (hash1[i] != hash2[i]) { same = 0; break; }
-    }
-    ASSERT(same, "save/load roundtrip must produce identical hash");
-
-    free(buffer);
-    simcore_destroy(w1);
-    simcore_destroy(w2);
-    PASS();
+static int add_lot(simcore_world_t *world, int site, int resource, int amount) {
+    simcore_command_t_payload command = { SIMCORE_CMD_ADD_LOT, site, resource, amount, 0 };
+    return simcore_dispatch(world, &command) == SIMCORE_OK;
 }
 
-/* ---- Test 9: fixed-point arithmetic ---- */
-static void test_fixed_point(void) {
-    TEST("fixed-point: from_int, mul, to_int roundtrip");
-    simcore_fixed_t a = simcore_fixed_from_int(3);
-    simcore_fixed_t b = simcore_fixed_from_int(4);
-    simcore_fixed_t c = simcore_fixed_mul(a, b);
-    int64_t result = simcore_fixed_to_int(c);
-    ASSERT(result == 12, "3 * 4 should be 12 in fixed-point");
-
-    /* Mit Bruchteil */
-    simcore_fixed_t d = simcore_fixed_mul(simcore_fixed_from_int(2), simcore_fixed_from_int(3));
-    int64_t r2 = simcore_fixed_to_int(d);
-    ASSERT(r2 == 6, "2 * 3 should be 6 in fixed-point");
-
-    PASS();
+static int transfer_lot(simcore_world_t *world, int from, int to, int resource, int amount) {
+    simcore_command_t_payload command = { SIMCORE_CMD_TRANSFER_LOT, from, to, resource, amount };
+    return simcore_dispatch(world, &command) == SIMCORE_OK;
 }
 
-/* ---- Test 10: SHA-256 known vector ---- */
-static void test_sha256_known_vector(void) {
-    TEST("SHA-256: known vector for empty input");
-    uint8_t hash[32];
-    simcore_sha256((const uint8_t *)"", 0, hash);
-    uint8_t null_empty_hash[32];
-    simcore_sha256(NULL, 0, null_empty_hash);
-    /* SHA-256("") = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 */
-    const uint8_t expected[32] = {
-        0xe3, 0xb0, 0xc4, 0x42, 0x98, 0xfc, 0x1c, 0x14,
-        0x9a, 0xfb, 0xf4, 0xc8, 0x99, 0x6f, 0xb9, 0x24,
-        0x27, 0xae, 0x41, 0xe4, 0x64, 0x9b, 0x93, 0x4c,
-        0xa4, 0x95, 0x99, 0x1b, 0x78, 0x52, 0xb8, 0x55
-    };
+static int hashes_equal(simcore_world_t *left, simcore_world_t *right) {
+    uint8_t left_hash[32];
+    uint8_t right_hash[32];
+    return simcore_get_hash(left, left_hash) == SIMCORE_OK
+        && simcore_get_hash(right, right_hash) == SIMCORE_OK
+        && memcmp(left_hash, right_hash, sizeof(left_hash)) == 0;
+}
+
+static int site_limit_is_enforced(void) {
+    simcore_world_t *world = new_world(55);
+    if (!world) return 0;
     int ok = 1;
-    for (int i = 0; i < 32; i++) {
-        if (hash[i] != expected[i]) { ok = 0; break; }
+    for (int id = 1; id <= SIMCORE_MAX_SITES; ++id) {
+        if (!add_site(world, id, SIMCORE_SITE_TREE, id, 0)) ok = 0;
     }
-    ASSERT(ok, "SHA-256 of empty input must match known vector");
-    ASSERT(memcmp(hash, null_empty_hash, 32) == 0, "NULL empty input must match empty input");
-    PASS();
+    simcore_command_t_payload overflow = { SIMCORE_CMD_CREATE_SITE, SIMCORE_MAX_SITES + 1, SIMCORE_SITE_TREE, 0, 0 };
+    ok = ok && simcore_dispatch(world, &overflow) == SIMCORE_ERR_SITE_LIMIT;
+    simcore_destroy(world);
+    return ok;
 }
 
-
-static void test_core_hardening(void) {
-    TEST("core rejects uninitialized reads and negative resource commands");
-    simcore_world_t *w=NULL; simcore_create(&w);
-    int64_t value=0;
-    if(simcore_get_tick(w,&value)!=SIMCORE_ERR_NOT_INITIALIZED){tests_failed++;puts("FAIL");simcore_destroy(w);return;}
-    simcore_config_t cfg={1,10}; simcore_init(w,&cfg);
-    simcore_command_t_payload bad_add={SIMCORE_CMD_ADD_RESOURCE,SIMCORE_RES_WOOD,-1,0};
-    simcore_command_t_payload bad_consume={SIMCORE_CMD_CONSUME_RESOURCE,SIMCORE_RES_WOOD,-1,0};
-    if(simcore_dispatch(w,&bad_add)!=SIMCORE_ERR_INVALID_ARG || simcore_dispatch(w,&bad_consume)!=SIMCORE_ERR_INVALID_ARG){tests_failed++;puts("FAIL");simcore_destroy(w);return;}
-    tests_passed++;puts("PASS"); simcore_destroy(w);
-}
-static void test_tick_batch_equivalence(void) {
-    TEST("batched ticks equal repeated ticks");
-    simcore_world_t *a=NULL,*b=NULL; simcore_create(&a);simcore_create(&b);
-    simcore_config_t cfg={99,10};simcore_init(a,&cfg);simcore_init(b,&cfg);
-    simcore_command_t_payload food={SIMCORE_CMD_ADD_RESOURCE,SIMCORE_RES_FOOD,100,0};
-    simcore_dispatch(a,&food);simcore_dispatch(b,&food);simcore_tick(a,10);
-    for(int i=0;i<10;i++)simcore_tick(b,1);
-    uint8_t x[32],y[32];simcore_get_hash(a,x);simcore_get_hash(b,y);
-    if(memcmp(x,y,32)!=0){tests_failed++;puts("FAIL");}else{tests_passed++;puts("PASS");}
-    simcore_destroy(a);simcore_destroy(b);
-}
-static void test_canonical_save(void) {
-    TEST("save format is versioned little-endian and corruption is atomic");
-    simcore_world_t *a=NULL,*b=NULL;simcore_create(&a);simcore_create(&b);
-    simcore_config_t cfg={77,10};simcore_init(a,&cfg);
-    size_t size=0;simcore_save_size(a,&size);uint8_t *bytes=(uint8_t*)malloc(size);
-    if(!bytes || simcore_save(a,bytes,size)!=SIMCORE_OK || size!=56 || memcmp(bytes,"SCOR",4)!=0 || simcore_load(b,bytes,size)!=SIMCORE_OK){tests_failed++;puts("FAIL");}
-    else {
-        uint8_t before[32],after[32];simcore_get_hash(b,before);bytes[0]^=0xff;
-        if(simcore_load(b,bytes,size)!=SIMCORE_ERR_SAVE_CORRUPT){tests_failed++;puts("FAIL");}
-        else {simcore_get_hash(b,after);if(memcmp(before,after,32)!=0){tests_failed++;puts("FAIL");}else{tests_passed++;puts("PASS");}}
+static int uninitialized_query_is_rejected(void) {
+    simcore_world_t *world = NULL;
+    int64_t tick = 0;
+    if (simcore_create(&world) != SIMCORE_OK) {
+        return 0;
     }
-    free(bytes);simcore_destroy(a);simcore_destroy(b);
-}
-static void test_fixed_point_saturation(void) {
-    TEST("fixed-point arithmetic saturates instead of overflowing");
-    if(simcore_fixed_from_int(INT64_MAX)!=INT64_MAX || simcore_fixed_mul(INT64_MAX,INT64_MAX)!=INT64_MAX || simcore_fixed_from_int(INT64_MIN)!=INT64_MIN || simcore_fixed_mul(INT64_MIN,INT64_MAX)!=INT64_MIN){tests_failed++;puts("FAIL");}
-    else{tests_passed++;puts("PASS");}
+    int result = simcore_get_tick(world, &tick) == SIMCORE_ERR_NOT_INITIALIZED;
+    simcore_destroy(world);
+    return result;
 }
 
 int main(void) {
-    printf("=== SimCore TDD Tests ===\n\n");
-    test_create_destroy();
-    test_init();
-    test_add_resource();
-    test_consume_resource();
-    test_tick();
-    test_determinism();
-    test_different_seed();
-    test_save_load();
-    test_fixed_point();
-    test_sha256_known_vector();
-    test_core_hardening();
-    test_tick_batch_equivalence();
-    test_canonical_save();
-    test_fixed_point_saturation();
+    simcore_world_t *world = new_world(123);
+    CHECK("world initializes", world != NULL);
+    CHECK("uninitialized reads rejected", uninitialized_query_is_rejected());
+    CHECK("site limit enforced", site_limit_is_enforced());
 
-    printf("\n=== Ergebnis: %d/%d Tests bestanden, %d fehlgeschlagen ===\n",
-           tests_passed, tests_run, tests_failed);
-    return tests_failed > 0 ? 1 : 0;
+    int64_t amount = 0;
+    CHECK("create store site", add_site(world, 1, SIMCORE_SITE_STORE_TENT, 0, 0));
+    CHECK("create work site", add_site(world, 7, SIMCORE_SITE_CLEAR_GROUND, 1, 1));
+
+    simcore_command_t_payload duplicate = { SIMCORE_CMD_CREATE_SITE, 1, SIMCORE_SITE_TREE, 2, 2 };
+    CHECK("duplicate site id rejected", simcore_dispatch(world, &duplicate) == SIMCORE_ERR_SITE_EXISTS);
+
+    CHECK("add branch to store", add_lot(world, 1, SIMCORE_RES_BRANCH, 20));
+    CHECK("add stone to store", add_lot(world, 1, SIMCORE_RES_STONE, 40));
+    CHECK("local stock visible",
+        simcore_get_site_resource(world, 1, SIMCORE_RES_BRANCH, &amount) == SIMCORE_OK && amount == 20);
+    CHECK("aggregate is a read model",
+        simcore_get_resource(world, SIMCORE_RES_BRANCH, &amount) == SIMCORE_OK && amount == 20);
+
+    CHECK("transfer branch to worksite", transfer_lot(world, 1, 7, SIMCORE_RES_BRANCH, 3));
+    CHECK("source decreased",
+        simcore_get_site_resource(world, 1, SIMCORE_RES_BRANCH, &amount) == SIMCORE_OK && amount == 17);
+    CHECK("destination increased",
+        simcore_get_site_resource(world, 7, SIMCORE_RES_BRANCH, &amount) == SIMCORE_OK && amount == 3);
+    CHECK("aggregate conserved",
+        simcore_get_resource(world, SIMCORE_RES_BRANCH, &amount) == SIMCORE_OK && amount == 20);
+
+    simcore_command_t_payload insufficient = {
+        SIMCORE_CMD_TRANSFER_LOT, 1, 7, SIMCORE_RES_BRANCH, 999
+    };
+    CHECK("insufficient transfer rejected",
+        simcore_dispatch(world, &insufficient) == SIMCORE_ERR_INSUFFICIENT_RESOURCE);
+    CHECK("failed transfer is atomic",
+        simcore_get_site_resource(world, 1, SIMCORE_RES_BRANCH, &amount) == SIMCORE_OK && amount == 17);
+
+    simcore_command_t_payload missing = { SIMCORE_CMD_ADD_LOT, 99, SIMCORE_RES_BRANCH, 1, 0 };
+    CHECK("unknown site rejected",
+        simcore_dispatch(world, &missing) == SIMCORE_ERR_SITE_NOT_FOUND);
+    simcore_command_t_payload negative = { SIMCORE_CMD_ADD_LOT, 1, SIMCORE_RES_BRANCH, -1, 0 };
+    CHECK("negative lot rejected",
+        simcore_dispatch(world, &negative) == SIMCORE_ERR_INVALID_ARG);
+
+    simcore_command_t_payload max_destination = {
+        SIMCORE_CMD_ADD_LOT, 7, SIMCORE_RES_WOOD_LOG, INT64_MAX, 0
+    };
+    simcore_command_t_payload one_source = {
+        SIMCORE_CMD_ADD_LOT, 1, SIMCORE_RES_WOOD_LOG, 1, 0
+    };
+    CHECK("large local lot accepted",
+        simcore_dispatch(world, &max_destination) == SIMCORE_OK
+        && simcore_dispatch(world, &one_source) == SIMCORE_OK);
+    simcore_command_t_payload overflow_transfer = {
+        SIMCORE_CMD_TRANSFER_LOT, 1, 7, SIMCORE_RES_WOOD_LOG, 1
+    };
+    CHECK("destination overflow rejected",
+        simcore_dispatch(world, &overflow_transfer) == SIMCORE_ERR_OVERFLOW);
+    CHECK("overflow transfer is atomic",
+        simcore_get_site_resource(world, 1, SIMCORE_RES_WOOD_LOG, &amount) == SIMCORE_OK
+        && amount == 1);
+    CHECK("aggregate overflow reported",
+        simcore_get_resource(world, SIMCORE_RES_WOOD_LOG, &amount) == SIMCORE_ERR_OVERFLOW);
+
+    simcore_command_t_payload consume = {
+        SIMCORE_CMD_CONSUME_LOT, 1, SIMCORE_RES_STONE, 5, 0
+    };
+    CHECK("local consume", simcore_dispatch(world, &consume) == SIMCORE_OK);
+
+    uint32_t site_type = 0;
+    int32_t x = 0;
+    int32_t y = 0;
+    CHECK("site info",
+        simcore_get_site_info(world, 7, &site_type, &x, &y) == SIMCORE_OK
+        && site_type == SIMCORE_SITE_CLEAR_GROUND && x == 1 && y == 1);
+    CHECK("site count",
+        simcore_get_site_count(world, &site_type) == SIMCORE_OK && site_type == 2);
+
+    simcore_world_t *left = new_world(777);
+    simcore_world_t *right = new_world(777);
+    CHECK("site ordering independent of creation order",
+        add_site(left, 2, SIMCORE_SITE_TREE, 2, 0)
+        && add_site(left, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_lot(left, 1, SIMCORE_RES_BRANCH, 5)
+        && add_site(right, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_site(right, 2, SIMCORE_SITE_TREE, 2, 0)
+        && add_lot(right, 1, SIMCORE_RES_BRANCH, 5)
+        && hashes_equal(left, right));
+    CHECK("batched ticks equivalent",
+        simcore_tick(left, 10) == SIMCORE_OK
+        && simcore_tick(right, 10) == SIMCORE_OK
+        && hashes_equal(left, right));
+
+    size_t save_size = 0;
+    CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK && save_size == 436u);
+    uint8_t *save = (uint8_t *)malloc(save_size);
+    CHECK("save writes SCOR v2",
+        save && simcore_save(world, save, save_size) == SIMCORE_OK
+        && memcmp(save, "SCOR", 4) == 0 && save[4] == 2);
+
+    simcore_world_t *loaded = new_world(0);
+    CHECK("load preserves state",
+        loaded && simcore_load(loaded, save, save_size) == SIMCORE_OK && hashes_equal(world, loaded));
+
+    uint8_t before[32];
+    uint8_t after[32];
+    simcore_get_hash(loaded, before);
+    save[0] ^= 1;
+    CHECK("corrupt save rejected",
+        simcore_load(loaded, save, save_size) == SIMCORE_ERR_SAVE_CORRUPT);
+    simcore_get_hash(loaded, after);
+    CHECK("failed load leaves state intact", memcmp(before, after, sizeof(before)) == 0);
+    free(save);
+
+    uint8_t digest[32];
+    simcore_sha256((const uint8_t *)"", 0, digest);
+    static const uint8_t empty_hash[32] = {
+        0xe3,0xb0,0xc4,0x42,0x98,0xfc,0x1c,0x14,0x9a,0xfb,0xf4,0xc8,0x99,0x6f,0xb9,0x24,
+        0x27,0xae,0x41,0xe4,0x64,0x9b,0x93,0x4c,0xa4,0x95,0x99,0x1b,0x78,0x52,0xb8,0x55
+    };
+    CHECK("SHA-256 empty vector", memcmp(digest, empty_hash, sizeof(digest)) == 0);
+    simcore_sha256(NULL, 0, digest);
+    CHECK("SHA-256 null empty vector", memcmp(digest, empty_hash, sizeof(digest)) == 0);
+
+    CHECK("fixed point multiplication",
+        simcore_fixed_to_int(simcore_fixed_mul(
+            simcore_fixed_from_int(3), simcore_fixed_from_int(4))) == 12);
+    CHECK("fixed point saturates",
+        simcore_fixed_mul(INT64_MAX, INT64_MAX) == INT64_MAX
+        && simcore_fixed_mul(INT64_MIN, INT64_MAX) == INT64_MIN);
+
+    printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);
+    simcore_destroy(world);
+    simcore_destroy(left);
+    simcore_destroy(right);
+    simcore_destroy(loaded);
+    return tests_failed ? 1 : 0;
 }

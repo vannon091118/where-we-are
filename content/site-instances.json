@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "instances": [
+    {
+      "id": 1,
+      "type": "store_tent",
+      "x": 0,
+      "y": 0,
+      "stockpile": {
+        "branch": 20,
+        "stone": 40,
+        "flint": 10,
+        "berry": 30,
+        "fiber": 20
+      }
+    },
+    {
+      "id": 2,
+      "type": "tree",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "id": 3,
+      "type": "stone_scatter",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": 4,
+      "type": "bush",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": 5,
+      "type": "ore_node",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "id": 6,
+      "type": "coal_node",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "id": 7,
+      "type": "clear_ground",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "id": 8,
+      "type": "firepit",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "id": 9,
+      "type": "field",
+      "x": 2,
+      "y": 1
+    }
+  ]
+}

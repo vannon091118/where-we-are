@@ -53,3 +53,20 @@ Queries haben dieselben Felder außer `targetOwner` und schreiben nicht.
 `InstitutionEstablished` gibt es nicht als namenloses Ereignis. Eine Institution ist eine Stätte plus Personal und entsteht über `PlaceSite` und Arbeitsaufträge.
 
 Beobachtung ohne Command kommt im Katalog nicht vor. Absicht.
+
+
+## Tatsächlich implementierter Host-Subset
+
+Der Gate-0-C11-Host exponiert aktuell die folgenden synchronen Mutationen:
+
+| C/Lua-Command | Parameter | Wirkung |
+|---|---|---|
+| CreateSite | siteId, siteTypeId, x, y | Site-Instanz mit stabiler ID anlegen |
+| AddLot | siteId, resourceId, amount | Menge lokal an einer Site hinzufügen (nur Initialisierung/Testadapter) |
+| TransferLot | sourceSiteId, destinationSiteId, resourceId, amount | Menge atomar zwischen zwei Sites verschieben |
+| ConsumeLot | siteId, resourceId, amount | Menge lokal verbrauchen |
+| Tick | count | deterministischen Tick-Zähler fortschreiben |
+
+Queries: GetSiteResource liest einen lokalen Bestand; GetResource summiert alle Sites als Read-Model; GetSiteCount liefert die Anzahl der Site-Instanzen. Resource- und Site-Type-IDs kommen aus numericId in den Content-JSON-Dateien.
+
+Wichtig: Dieser Host-Subset mutiert synchron. Er stellt noch keine kanonische INTAKE-Queue, Command-Log-Idempotenz oder Event-Emission dar. Die Namen und Verträge oben sind die Zielarchitektur; der Host ist derzeit ein technischer Adapter, nicht die fertige Owner-/Event-Pipeline.

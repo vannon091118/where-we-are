@@ -5,13 +5,6 @@
   "households": 18,
   "treasuryMark": 200,
   "householdMark": 10,
-  "stockpile": {
-    "branch": 20,
-    "stone": 40,
-    "flint": 10,
-    "berry": 30,
-    "fiber": 20
-  },
   "sites": [
     "store_tent",
     "firepit",
@@ -68,5 +61,6 @@
     "prepare_field",
     "tinker_mechanism"
   ],
-  "knownDiscoveryIds": []
+  "knownDiscoveryIds": [],
+  "siteInstancesFile": "/content/site-instances.json"
 }
