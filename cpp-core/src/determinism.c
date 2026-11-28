@@ -1,6 +1,7 @@
 #include "simcore.h"
 
 #include <string.h>
+#include <limits.h>
 
 /* -------------------------------------------------------------
  * SHA-256 (FIPS 180-4) – selbstdurchgehende Implementierung.
@@ -99,25 +100,22 @@ void simcore_sha256(const uint8_t *data, size_t len, uint8_t out_hash[32]) {
  * Fixed-Point Arithmetik (Skalierung 10^6).
  * ------------------------------------------------------------- */
 
-#define FIXED_SCALE 1000000LL
+#define FIXED_SCALE INT64_C(1000000)
 
 simcore_fixed_t simcore_fixed_from_int(int64_t value) {
-    return value * FIXED_SCALE;
+    if(value>INT64_MAX/FIXED_SCALE) return INT64_MAX;
+    if(value<INT64_MIN/FIXED_SCALE) return INT64_MIN;
+    return value*FIXED_SCALE;
 }
-
 simcore_fixed_t simcore_fixed_mul(simcore_fixed_t a, simcore_fixed_t b) {
-    /* (a * b) / SCALE. Teilen vor Multiplizieren um Ueberlauf zu vermeiden. */
-    int64_t sign = 1;
-    int64_t aa = a < 0 ? -a : a;
-    int64_t bb = b < 0 ? -b : b;
-    if (a < 0) sign = -sign;
-    if (b < 0) sign = -sign;
-    int64_t q = aa / FIXED_SCALE;
-    int64_t r = aa % FIXED_SCALE;
-    int64_t res = q * bb + (r * bb) / FIXED_SCALE;
-    return sign < 0 ? -res : res;
+#if defined(__SIZEOF_INT128__)
+    __int128 product=(__int128)a*(__int128)b;
+    __int128 result=product/FIXED_SCALE;
+    if(result>INT64_MAX) return INT64_MAX;
+    if(result<INT64_MIN) return INT64_MIN;
+    return (int64_t)result;
+#else
+#error "SimCore requires compiler support for 128-bit intermediate fixed-point multiplication"
+#endif
 }
-
-int64_t simcore_fixed_to_int(simcore_fixed_t value) {
-    return value / FIXED_SCALE;
-}
+int64_t simcore_fixed_to_int(simcore_fixed_t value) { return value/FIXED_SCALE; }

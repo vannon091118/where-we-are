@@ -287,6 +287,48 @@ static void test_sha256_known_vector(void) {
     PASS();
 }
 
+
+static void test_core_hardening(void) {
+    printf("  TEST: core rejects uninitialized reads and negative resource commands ... ");
+    simcore_world_t *w=NULL; simcore_create(&w);
+    int64_t value=0;
+    if(simcore_get_tick(w,&value)!=SIMCORE_ERR_NOT_INITIALIZED){tests_failed++;puts("FAIL");simcore_destroy(w);return;}
+    simcore_config_t cfg={1,10}; simcore_init(w,&cfg);
+    simcore_command_t_payload bad_add={SIMCORE_CMD_ADD_RESOURCE,SIMCORE_RES_WOOD,-1,0};
+    simcore_command_t_payload bad_consume={SIMCORE_CMD_CONSUME_RESOURCE,SIMCORE_RES_WOOD,-1,0};
+    if(simcore_dispatch(w,&bad_add)!=SIMCORE_ERR_INVALID_ARG || simcore_dispatch(w,&bad_consume)!=SIMCORE_ERR_INVALID_ARG){tests_failed++;puts("FAIL");simcore_destroy(w);return;}
+    tests_passed++;puts("PASS"); simcore_destroy(w);
+}
+static void test_tick_batch_equivalence(void) {
+    printf("  TEST: batched ticks equal repeated ticks ... ");
+    simcore_world_t *a=NULL,*b=NULL; simcore_create(&a);simcore_create(&b);
+    simcore_config_t cfg={99,10};simcore_init(a,&cfg);simcore_init(b,&cfg);
+    simcore_command_t_payload food={SIMCORE_CMD_ADD_RESOURCE,SIMCORE_RES_FOOD,100,0};
+    simcore_dispatch(a,&food);simcore_dispatch(b,&food);simcore_tick(a,10);
+    for(int i=0;i<10;i++)simcore_tick(b,1);
+    uint8_t x[32],y[32];simcore_get_hash(a,x);simcore_get_hash(b,y);
+    if(memcmp(x,y,32)!=0){tests_failed++;puts("FAIL");}else{tests_passed++;puts("PASS");}
+    simcore_destroy(a);simcore_destroy(b);
+}
+static void test_canonical_save(void) {
+    printf("  TEST: save format is versioned little-endian and corruption is atomic ... ");
+    simcore_world_t *a=NULL,*b=NULL;simcore_create(&a);simcore_create(&b);
+    simcore_config_t cfg={77,10};simcore_init(a,&cfg);
+    size_t size=0;simcore_save_size(a,&size);uint8_t *bytes=(uint8_t*)malloc(size);
+    if(!bytes || simcore_save(a,bytes,size)!=SIMCORE_OK || size!=56 || memcmp(bytes,"SCOR",4)!=0 || simcore_load(b,bytes,size)!=SIMCORE_OK){tests_failed++;puts("FAIL");}
+    else {
+        uint8_t before[32],after[32];simcore_get_hash(b,before);bytes[0]^=0xff;
+        if(simcore_load(b,bytes,size)!=SIMCORE_ERR_SAVE_CORRUPT){tests_failed++;puts("FAIL");}
+        else {simcore_get_hash(b,after);if(memcmp(before,after,32)!=0){tests_failed++;puts("FAIL");}else{tests_passed++;puts("PASS");}}
+    }
+    free(bytes);simcore_destroy(a);simcore_destroy(b);
+}
+static void test_fixed_point_saturation(void) {
+    printf("  TEST: fixed-point arithmetic saturates instead of overflowing ... ");
+    if(simcore_fixed_from_int(INT64_MAX)!=INT64_MAX || simcore_fixed_mul(INT64_MAX,INT64_MAX)!=INT64_MAX){tests_failed++;puts("FAIL");}
+    else{tests_passed++;puts("PASS");}
+}
+
 int main(void) {
     printf("=== SimCore TDD Tests ===\n\n");
     test_create_destroy();
@@ -299,6 +341,10 @@ int main(void) {
     test_save_load();
     test_fixed_point();
     test_sha256_known_vector();
+    test_core_hardening();
+    test_tick_batch_equivalence();
+    test_canonical_save();
+    test_fixed_point_saturation();
 
     printf("\n=== Ergebnis: %d/%d Tests bestanden, %d fehlgeschlagen ===\n",
            tests_passed, tests_run, tests_failed);

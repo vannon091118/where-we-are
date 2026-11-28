@@ -15,10 +15,20 @@
 
 namespace dmSimCore {
 
+static const char* WORLD_METATABLE = "simcore.world";
+static simcore_world_t** CheckWorld(lua_State* L) {
+    return (simcore_world_t**)luaL_checkudata(L, 1, WORLD_METATABLE);
+}
+static int DestroyHandle(lua_State* L) {
+    simcore_world_t** handle=(simcore_world_t**)lua_touserdata(L,1);
+    if(handle && *handle){simcore_destroy(*handle);*handle=0;}
+    return 0;
+}
+
 static int InitWorld(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 0);
+    DM_LUA_STACK_CHECK(L, 2);
     /* Opaque Handle aus dem ersten Argument lesen (lightuserdata) */
-    simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
+    simcore_world_t** world = CheckWorld(L);
     if (!world || !*world) {
         lua_pushnil(L);
         lua_pushstring(L, "invalid world handle");
@@ -65,7 +75,7 @@ static int Tick(lua_State* L) {
 }
 
 static int GetTick(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 1);
+    DM_LUA_STACK_CHECK(L, 2);
     simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
     if (!world || !*world) {
         lua_pushnil(L);
@@ -111,27 +121,20 @@ static int GetHash(lua_State* L) {
 }
 
 static int Create(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 1);
-    simcore_world_t* world = NULL;
-    simcore_result_t r = simcore_create(&world);
-    lua_pushinteger(L, (int)r);
-    if (r == SIMCORE_OK) {
-        /* World-Pointer als lightuserdata zurückgeben (opaque Handle) */
-        lua_pushlightuserdata(L, &world);
-    } else {
-        lua_pushnil(L);
-    }
+    simcore_world_t** handle=(simcore_world_t**)lua_newuserdata(L,sizeof(*handle));
+    *handle=0;
+    simcore_result_t result=simcore_create(handle);
+    if(result!=SIMCORE_OK){lua_pushinteger(L,(lua_Integer)result);lua_pushnil(L);return 2;}
+    luaL_getmetatable(L,WORLD_METATABLE);
+    lua_setmetatable(L,-2);
+    lua_pushinteger(L,SIMCORE_OK);
+    lua_insert(L,-2);
     return 2;
 }
 
 static int Destroy(lua_State* L) {
-    DM_LUA_STACK_CHECK(L, 0);
-    simcore_world_t** world = (simcore_world_t**)lua_touserdata(L, 1);
-    if (world && *world) {
-        simcore_destroy(*world);
-        *world = NULL;
-    }
-    return 0;
+    CheckWorld(L);
+    return DestroyHandle(L);
 }
 
 static const luaL_reg ExtensionMethods[] = {
@@ -148,6 +151,10 @@ static const luaL_reg ExtensionMethods[] = {
 
 static void LuaInit(lua_State* L) {
     int top = lua_gettop(L);
+    luaL_newmetatable(L, WORLD_METATABLE);
+    lua_pushcfunction(L, DestroyHandle);
+    lua_setfield(L, -2, "__gc");
+    lua_pop(L, 1);
     luaL_register(L, "simcore", ExtensionMethods);
     lua_pop(L, 1);
     assert(top == lua_gettop(L));

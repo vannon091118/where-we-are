@@ -2,7 +2,7 @@
 # Keine CMake-Abhaengigkeit, funktioniert mit plain make + clang.
 
 CC      := clang
-CFLAGS  := -Wall -Wextra -Werror -std=c11 -O2 -g -I include
+CFLAGS  := -Wall -Wextra -Werror -std=c11 -O2 -g -fno-fast-math -ffp-contract=off -I include
 LDFLAGS :=
 
 SRC_DIR  := src
