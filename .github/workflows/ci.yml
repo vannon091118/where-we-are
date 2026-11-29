@@ -27,7 +27,7 @@ jobs:
         run: make -C cpp-core clean all
 
       - name: Tests mit Smarter Testing
-        run: circleci testsuite run "simcore"
+        run: circleci testsuite run "simcore" --local
 
       - name: Langzeitstandard und Extremkrieg prüfen
         run: |
