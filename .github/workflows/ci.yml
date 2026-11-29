@@ -20,6 +20,8 @@ jobs:
         run: |
           if ! command -v circleci >/dev/null 2>&1; then
             curl -fLSs https://raw.githubusercontent.com/CircleCI-Public/circleci-cli/master/install.sh | bash
+            export PATH="$HOME/.local/bin:$PATH"
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           fi
           circleci extension install testsuite
 
@@ -27,7 +29,7 @@ jobs:
         run: make -C cpp-core clean all
 
       - name: Tests mit Smarter Testing
-        run: circleci testsuite list-tests "simcore"
+        run: circleci testsuite run "simcore"
 
       - name: Langzeitstandard und Extremkrieg prüfen
         run: |
