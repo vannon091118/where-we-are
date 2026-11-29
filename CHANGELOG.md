@@ -2,7 +2,7 @@
 
 ## Bedienbare Weltansicht und Stättenkoordinaten, 29.11.2026
 
-- **Host:** `host_build_world()` setzt die M4-Stätten wieder auf die Kartenkoordinaten; `--world-live` zoomt um den Zeiger, verschiebt die Kamera zoomabhängig, wählt Stätten per Klick und zeigt ein HUD. Streuung liegt gebacken im Chunk, Figuren stehen am Arbeitsplatz aus der Kern-View, P2 und P4 teilen eine Welt (Digest `87f1e7fc…`, P4-Hash `bea0b0df…`); `content/animations/` ergänzt die Clip-Registry. Belege: 335/0 Kern-Tests, `verify_m4.py` PASS, Preflight PASS; Details im [M4-Beleg](docs/08-validation/raylib-m4-evidence.md).
+- **Host & Content:** `host_build_world()` setzt die M4-Stätten wieder auf die Kartenkoordinaten; `--world-live` zoomt um den Zeiger, verschiebt die Kamera zoomabhängig, wählt Stätten per Klick und zeigt ein HUD. Streuung liegt gebacken im Chunk, Figuren stehen am Arbeitsplatz aus der Kern-View, P2 und P4 teilen eine Welt (Digest `87f1e7fc…`, P4-Hash `bea0b0df…`). Die Clip-Registry liegt einheitlich als sechs Einzelclips unter `content/animations/`, wandert über `scripts/gen_host_clips.py` in `HOST_CLIPS` und steuert Sprite und Frame der Figuren. S1/S2 sind mit dem aktuellen Kern neu erzeugt (Start `1e6982f9…`, S1 `33a48ac0…`, S2 `9abc1f80…`); die M1–M3.4-Belege sind als historisch gekennzeichnet, `verify_m1/m2/m3.py` prüfen die CLI-Reproduktion über `raylib-cli-baseline.json`. Belege: 335/0 Kern-Tests, alle sieben Verifier PASS, Preflight PASS; Details im [M4-Beleg](docs/08-validation/raylib-m4-evidence.md).
 
 ## M4 auf den M3.4-Stand portiert, 29.11.2026
 

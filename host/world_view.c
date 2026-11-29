@@ -89,14 +89,14 @@ static void add_sites(host_world_view_t *view, simcore_world_t *world,
     }
 }
 
-static const char *citizen_asset(int action) {
+static const char *citizen_clip_action(int action) {
     switch (action) {
-    case SIMCORE_CITIZEN_WORK: return "human-worker-carry";
-    case SIMCORE_CITIZEN_TO_FOOD: return "human-worker-walk";
-    case SIMCORE_CITIZEN_EATING: return "human-worker-eat";
-    case SIMCORE_CITIZEN_TO_REST: return "human-worker-walk";
-    case SIMCORE_CITIZEN_RESTING: return "human-worker-rest";
-    default: return "human-worker-idle";
+    case SIMCORE_CITIZEN_WORK: return "carry";
+    case SIMCORE_CITIZEN_TO_FOOD: return "walk";
+    case SIMCORE_CITIZEN_EATING: return "eat";
+    case SIMCORE_CITIZEN_TO_REST: return "walk";
+    case SIMCORE_CITIZEN_RESTING: return "rest";
+    default: return "idle";
     }
 }
 
@@ -108,8 +108,10 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
     for (uint32_t i = 0; i < citizens && i < 5; ++i) {
         simcore_citizen_view_t citizen = { 0 };
         if (simcore_get_citizen(world, i, &citizen) != SIMCORE_OK) continue;
-        const host_asset_t *asset =
-            host_asset_find(view->assets, citizen_asset(citizen.action));
+        const host_clip_t *clip = host_clip_find(
+            &view->clips, citizen_clip_action(citizen.action), "south");
+        if (!clip) continue;
+        const host_asset_t *asset = host_asset_find(view->assets, clip->asset);
         if (!asset) continue;
         /* Die Figur steht am echten Arbeitsplatz aus der Kern-View; ohne
            Arbeitsplatz am Siedlungsanker. Keine erfundenen Positionen. */
@@ -126,7 +128,7 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
         }
         world_entity_t entity = {
             asset,
-            host_asset_frame(asset, elapsed + (float)i * 0.23f),
+            host_clip_frame(clip, elapsed + (float)i * 0.23f),
             ((float)col + 0.5f) * FIELD_WORLD,
             ((float)row + 1.0f) * FIELD_WORLD,
             true,
@@ -169,6 +171,7 @@ bool host_world_view_init(host_world_view_t *view, const host_assets_t *assets) 
     if (!view || !assets) return false;
     memset(view, 0, sizeof(*view));
     view->assets = assets;
+    host_clips_from_content(&view->clips);
     view->light_phase = 0.5f;
     view->target = LoadRenderTexture(HOST_VIEW_W, HOST_VIEW_H);
     if (view->target.texture.id == 0) return false;

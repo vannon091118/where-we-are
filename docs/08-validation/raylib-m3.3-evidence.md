@@ -1,5 +1,11 @@
 # M3.3-Beleg: Arbeit und Bauen, S3
 
+> **Historisch.** S3 wurde mit dem damaligen Host-Runner erzeugt. Der
+> Runner wurde bei der Repo-Hygiene entfernt, und der Kern hat sich
+> seither geändert (M3.2-Raum auf Feld 61,38). Die Werte unten sind der
+> archivierte Stand; `scripts/verify_m33.py` prüft die Belege, erzeugt
+> sie aber nicht neu.
+
 Stand 28.11.2026, Grundlage `main` `e636fee`. Dieser Beleg deckt
 ausschließlich M3.3 ab: Die Werkzeugleiste weist eine gewählte Person per
 Klick einer Arbeits-Site zu und baut den ausgewiesenen Bauplatz 7,0 als Weg. Beide Pfade enden in echten

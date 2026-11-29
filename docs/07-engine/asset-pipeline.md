@@ -30,6 +30,15 @@ Audio bleibt außen vor, bis ein Vertrag es benötigt. Hier wird keines nebenbei
 
 Der Preflight prüft jede Zeichnung: Maße, Zeilenbreite, Palettenzeichen, Frame-Dauer, Anker innerhalb der Fläche und mindestens einen Frame. Er prüft außerdem, dass jede Site-Regel aus `content/sites.json` eine Zeichnung hat und dass die drei Figurenanimationen vorhanden sind. Eine fehlende Zeichnung ist eine Blockade, kein stiller Platzhalter.
 
+## Animationen
+
+`content/animations/manifest.json` listet sechs Einzelclips (`idle`, `walk`
+Süd/Nord, `carry`, `eat`, `rest`), je mit `frame_indices`, `durations_ms`,
+Anker und Ausrüstung. `scripts/gen_host_clips.py` bäckt sie über
+`scripts/gen_host_content.py` als `HOST_CLIPS[]` in `host/generated_content.h`;
+`host/animation_clips.h` beschreibt die Laufzeitform, `host/assets.c` füllt die
+Registry, `host/world_view.c` wählt Sprite und Frame je Bürgeraktion. Ein
+eigener JSON-Parser im Host entfällt.
 ## Schriften
 
 `assets/fonts/` enthält die CC0-Pixel-Operator-Dateien `PixelOperator8.ttf`

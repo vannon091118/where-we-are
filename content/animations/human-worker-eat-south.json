@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "human-worker-eat-south",
+  "characterId": "human-worker",
+  "action": "eat",
+  "direction": "south",
+  "asset": "human-worker-eat",
+  "frame_count": 4,
+  "frame_indices": [0, 1, 2, 3],
+  "durations_ms": [240, 240, 240, 240],
+  "anchor_x": 8,
+  "anchor_y": 22,
+  "loop": false,
+  "equipment_count": 0,
+  "equipment": []
+}

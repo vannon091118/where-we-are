@@ -1,5 +1,11 @@
 # M1-Beleg: Host-Sequenz über das C-ABI
 
+> **Historisch.** Der Host-Modus M1 wurde bei der Repo-Hygiene entfernt.
+> Die Parität unten galt für den damaligen Kern; der heutige Kern erzeugt
+> andere Hashes. `scripts/verify_m1.py` prüft stattdessen die bitgleiche
+> Reproduktion der archivierten CLI-Sequenz über
+> `docs/09-planning/bilder/raylib-cli-baseline.json`.
+
 **Stand:** 28.11.2026. Dieser Beleg gilt für den Raylib-Desktop-Host auf
 `raylib-host-m1`. Er belegt eine feste, nicht bedienbare Sequenz; er belegt
 keine Platform-Abnahme für Android oder Browser.

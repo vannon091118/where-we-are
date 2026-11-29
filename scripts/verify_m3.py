@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """M3-Beleg prüfen: UI-Schale, Arbeit, Ereignisse und echte Hash-Parität.
 
-Der Host wird nicht erneut gestartet. Geprüft werden die tatsächlich
-geschriebenen `raylib-m3-*.png` und `raylib-m3-run.json` sowie ein echter
-`simcore_cli`-Lauf mit derselben M3-Sequenz.
+Der Host-Modus M3 wurde bei der Repo-Hygiene entfernt; die Host-Hashes in
+`raylib-m3-run.json` und die PNGs sind historische Belege. Geprüft wird, dass
+der heutige `simcore_cli` die archivierte M3-Sequenz bitgleich reproduziert
+(`raylib-cli-baseline.json`).
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN = ROOT / "docs/09-planning/bilder/raylib-m3-run.json"
+BASELINE = ROOT / "docs/09-planning/bilder/raylib-cli-baseline.json"
 SHELL = ROOT / "docs/09-planning/bilder/raylib-m3-shell.png"
 INTERACTION = ROOT / "docs/09-planning/bilder/raylib-m3-interaction.png"
 EVENTS = ROOT / "docs/09-planning/bilder/raylib-m3-events.png"
@@ -36,7 +38,7 @@ def png_size(path: Path) -> tuple[int, int, int]:
 
 
 def main() -> int:
-    for path in (RUN, SHELL, INTERACTION, EVENTS, SEQUENCE, CLI):
+    for path in (RUN, BASELINE, SHELL, INTERACTION, EVENTS, SEQUENCE, CLI):
         if not path.exists():
             fail(f"fehlt: {path.relative_to(ROOT)}")
 
@@ -58,9 +60,10 @@ def main() -> int:
         fail(f"CLI lieferte {len(hashes)} Hashes statt 3")
 
     run = json.loads(RUN.read_text(encoding="utf-8"))
-    expected = [run["startHash"], run["midHash"], run["endHash"]]
+    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+    expected = baseline["m3"]
     if hashes != expected:
-        fail(f"Hash-Parität verletzt: CLI {hashes} != Host {expected}")
+        fail(f"CLI-Reproduktion verletzt: {hashes} != {expected}")
     if run["ticks"] != 288 or run["endTick"] != 288 or run["endDay"] != 2:
         fail("Tick-/Tagesstand im run.json falsch")
     if run["selected"] != 2 or run["workplace"] != 4:

@@ -3,7 +3,34 @@
 #define HOST_GENERATED_CONTENT_H
 
 #include <stdint.h>
+#include <stdbool.h>
 #include "simcore.h"
+#include "animation_clips.h"
+
+typedef struct {
+    const char *id;
+    const char *action;
+    const char *direction;
+    const char *asset;
+    int frame_count;
+    int frame_indices[HOST_CLIP_FRAMES];
+    int durations_ms[HOST_CLIP_FRAMES];
+    int anchor_x;
+    int anchor_y;
+    bool loop;
+    int equipment_count;
+    const char *equipment[8];
+} host_clip_def_t;
+
+static const host_clip_def_t HOST_CLIPS[] = {
+    { "human-worker-idle-south", "idle", "south", "human-worker-idle", 2, { 0, 1 }, { 480, 480 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-south", "walk", "south", "human-worker-walk", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-north", "walk", "north", "human-worker-walk", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
+    { "human-worker-carry-south", "carry", "south", "human-worker-carry", 2, { 0, 1 }, { 220, 220 }, 8, 22, true, 1, { "sack" } },
+    { "human-worker-eat-south", "eat", "south", "human-worker-eat", 4, { 0, 1, 2, 3 }, { 240, 240, 240, 240 }, 8, 22, false, 0, {  } },
+    { "human-worker-rest-south", "rest", "south", "human-worker-rest", 4, { 0, 1, 2, 3 }, { 520, 520, 520, 520 }, 8, 22, true, 0, {  } },
+};
+#define HOST_CLIP_COUNT (sizeof(HOST_CLIPS) / sizeof(HOST_CLIPS[0]))
 
 #define HOST_SEED 20261128ULL
 #define HOST_TICKS 144

@@ -1,5 +1,10 @@
 # M3.4 — Bedürfnisse und Wissen (sichtbar belegt)
 
+> **Historisch.** S4 wurde mit dem damaligen Host-Runner erzeugt. Der
+> Runner wurde bei der Repo-Hygiene entfernt; die Werte unten sind der
+> archivierte Stand. `scripts/verify_m34_visible.py` prüft die Belege,
+> erzeugt sie aber nicht neu.
+
 Stand 28.11.2026. Die sichtbare M3.4-Fläche zeigt dieselben Kernwerte wie
 die headless belegten Sequenzen S5/S6 — jetzt als echter Raylib-Frame aus
 dem 480×270-Puffer in **960×540, 1280×720 und 1920×1080**. Die Sequenz **S4**

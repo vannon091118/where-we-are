@@ -5,7 +5,7 @@
   "day": 1,
   "selected": 0,
   "selection": {"kind": "room", "id": 1},
-  "hash": "88af5503e9d2a9c2bdb54caeefba3bb92472a2a7e280949fcb37d849513fcab5",
+  "hash": "9abc1f802a7157ccf4f50ac039f4ded7dfbb42da8fc0c6eb356801887995e63c",
   "citizens": [
     {"id": 1, "name": "Person 1", "hunger": 667, "rest": 362, "action": 0, "ticksLeft": 0, "workplace": 4, "workProgress": 58, "workCycles": 3, "workRecipe": 0},
     {"id": 2, "name": "Person 2", "hunger": 702, "rest": 333, "action": 1, "ticksLeft": 6, "workplace": 0, "workProgress": 57, "workCycles": 3, "workRecipe": 0},
@@ -15,17 +15,17 @@
   ],
   "sites": [
     {"id": 1, "type": "store_tent", "x": 0, "y": 0, "primary": 4, "stock": 37750},
-    {"id": 2, "type": "tree", "x": 1, "y": 0, "primary": 0, "stock": 6000},
-    {"id": 3, "type": "stone_scatter", "x": 2, "y": 0, "primary": 2, "stock": 4000},
-    {"id": 4, "type": "bush", "x": 3, "y": 0, "primary": 4, "stock": 49000},
-    {"id": 5, "type": "ore_node", "x": 4, "y": 0, "primary": -1, "stock": 0},
-    {"id": 6, "type": "coal_node", "x": 5, "y": 0, "primary": -1, "stock": 0},
-    {"id": 7, "type": "clear_ground", "x": 1, "y": 1, "primary": -1, "stock": 0},
-    {"id": 8, "type": "firepit", "x": 0, "y": 1, "primary": -1, "stock": 0},
-    {"id": 9, "type": "field", "x": 2, "y": 1, "primary": -1, "stock": 0}
+    {"id": 2, "type": "tree", "x": 2, "y": 0, "primary": 0, "stock": 6000},
+    {"id": 3, "type": "stone_scatter", "x": 3, "y": 0, "primary": 2, "stock": 4000},
+    {"id": 4, "type": "bush", "x": 4, "y": 0, "primary": 4, "stock": 49000},
+    {"id": 5, "type": "ore_node", "x": 5, "y": 0, "primary": -1, "stock": 0},
+    {"id": 6, "type": "coal_node", "x": 6, "y": 0, "primary": -1, "stock": 0},
+    {"id": 7, "type": "clear_ground", "x": 2, "y": 1, "primary": -1, "stock": 0},
+    {"id": 8, "type": "firepit", "x": 3, "y": 1, "primary": -1, "stock": 0},
+    {"id": 9, "type": "field", "x": 4, "y": 1, "primary": -1, "stock": 0}
   ],
   "rooms": [
-    {"id": 1, "type": 4, "typeName": "Weg", "col": 8, "row": 0, "width": 1, "height": 1, "costBranch": 1, "costStone": 0}
+    {"id": 1, "type": 4, "typeName": "Weg", "col": 61, "row": 38, "width": 1, "height": 1, "costBranch": 1, "costStone": 0}
   ],
   "resources": [
     {"id": 0, "key": "branch", "amount": 6059},

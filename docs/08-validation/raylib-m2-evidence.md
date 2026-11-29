@@ -1,5 +1,11 @@
 # M2-Beleg: 480×270-Renderpuffer und erste Bedienung
 
+> **Historisch.** Der Host-Modus M2 wurde bei der Repo-Hygiene entfernt.
+> Die Parität unten galt für den damaligen Kern; der heutige Kern erzeugt
+> andere Hashes. `scripts/verify_m2.py` prüft stattdessen die bitgleiche
+> Reproduktion der archivierten CLI-Sequenz über
+> `docs/09-planning/bilder/raylib-cli-baseline.json`.
+
 **Stand:** 28.11.2026. Dieser Beleg gilt für den Raylib-Desktop-Host auf
 `raylib-host-m2`. Er belegt Skalierung, Letterbox-Mausabbildung und eine echte
 Interaktion über das simcore-C-ABI; er belegt keine Android-/Browser-Abnahme.

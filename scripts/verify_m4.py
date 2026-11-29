@@ -21,7 +21,7 @@ P4 = OUT / "raylib-p4-world.json"
 P5 = OUT / "raylib-p5-hud.json"
 P4_PNGS = [OUT / f"raylib-p4-world-{name}.png" for name in ("20", "100", "450")]
 P5_PNGS = [OUT / "raylib-p5-hud-2x.png", OUT / "raylib-p5-hud-4x.png"]
-M32_START = "6df07a3a9a66e6b456403d91434aaeb450d80f49d2ea78a0689243767e404424"
+M32_START = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
 ANCHOR = (64, 40)
 
 

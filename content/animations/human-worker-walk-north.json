@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "human-worker-walk-north",
+  "characterId": "human-worker",
+  "action": "walk",
+  "direction": "north",
+  "asset": "human-worker-walk",
+  "frame_count": 4,
+  "frame_indices": [0, 1, 2, 3],
+  "durations_ms": [120, 120, 120, 120],
+  "anchor_x": 8,
+  "anchor_y": 22,
+  "loop": true,
+  "equipment_count": 0,
+  "equipment": []
+}

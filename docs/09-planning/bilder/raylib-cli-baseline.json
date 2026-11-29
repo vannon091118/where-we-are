@@ -1,0 +1,17 @@
+{
+  "note": "Reproduktion der archivierten CLI-Sequenzen. Die Host-Hashes in raylib-m1/m2/m3-run.json stammen aus den entfernten Host-Modi und sind historisch; geprueft wird, dass der heutige CLI-Lauf sie bitgleich reproduziert.",
+  "m1": [
+    "029dadfcd6386d0321ff18f62803b1fdaf6df4457264576487df88993cbc5769",
+    "43e7930fa48a9f64b0bc9c1f56b4353dbea74c9b5a2e78e75a019c69f1f047bb"
+  ],
+  "m2": [
+    "029dadfcd6386d0321ff18f62803b1fdaf6df4457264576487df88993cbc5769",
+    "d20c28b48fc71a0e664f4478a1565842ea85a07f0f8b38ff123885cf6f706d5d",
+    "a20a24c42dc5170611fc26d04f219b5a6949e90e1863fb04ca42e28e39a572d0"
+  ],
+  "m3": [
+    "029dadfcd6386d0321ff18f62803b1fdaf6df4457264576487df88993cbc5769",
+    "94bdd72b4624cc6c88361e7b8e0066ce3f6439787b506785dd5a995dfbae2e14",
+    "576d8324c7c4f0e91dce5fbe0e0358633ab521f219caa63ada11385013e7758b"
+  ]
+}

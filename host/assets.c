@@ -1,4 +1,5 @@
 #include "assets.h"
+#include "generated_content.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -177,4 +178,63 @@ void host_asset_draw_shadow_f(const host_assets_t *assets, const host_asset_t *a
     host_asset_draw_foot_f(assets, asset, frame,
                            foot_x + scale * 1.5f,
                            foot_y + scale, scale, shadow);
+}
+
+void host_clips_from_content(host_clips_t *clips) {
+    if (!clips) return;
+    memset(clips, 0, sizeof(*clips));
+    for (size_t i = 0; i < HOST_CLIP_COUNT && clips->count < HOST_CLIP_MAX; ++i) {
+        const host_clip_def_t *source = &HOST_CLIPS[i];
+        host_clip_t *clip = &clips->items[clips->count++];
+        snprintf(clip->id, sizeof(clip->id), "%s", source->id);
+        snprintf(clip->action, sizeof(clip->action), "%s", source->action);
+        snprintf(clip->direction, sizeof(clip->direction), "%s", source->direction);
+        snprintf(clip->asset, sizeof(clip->asset), "%s", source->asset);
+        clip->frame_count = source->frame_count;
+        for (int frame = 0; frame < source->frame_count && frame < HOST_CLIP_FRAMES; ++frame) {
+            clip->frame_indices[frame] = source->frame_indices[frame];
+            clip->durations_ms[frame] = source->durations_ms[frame];
+        }
+        clip->anchor_x = source->anchor_x;
+        clip->anchor_y = source->anchor_y;
+        clip->loop = source->loop;
+        clip->equipment_count = source->equipment_count;
+        for (int item = 0; item < source->equipment_count && item < 8; ++item) {
+            clip->equipment[item] = source->equipment[item];
+        }
+    }
+}
+
+const host_clip_t *host_clip_find(const host_clips_t *clips, const char *action,
+                                  const char *direction) {
+    if (!clips || !action) return NULL;
+    for (int i = 0; i < clips->count; ++i) {
+        const host_clip_t *clip = &clips->items[i];
+        if (strcmp(clip->action, action) != 0) continue;
+        if (!direction || strcmp(clip->direction, direction) == 0) return clip;
+    }
+    for (int i = 0; i < clips->count; ++i) {
+        if (strcmp(clips->items[i].action, action) == 0) return &clips->items[i];
+    }
+    return NULL;
+}
+
+static int clip_duration(const host_clip_t *clip, int frame) {
+    int value = clip->durations_ms[frame];
+    return value > 0 ? value : 1;
+}
+
+int host_clip_frame(const host_clip_t *clip, float elapsed_seconds) {
+    if (!clip || clip->frame_count <= 0) return 0;
+    int total = 0;
+    for (int i = 0; i < clip->frame_count; ++i) total += clip_duration(clip, i);
+    int remaining = (int)(elapsed_seconds * 1000.0f);
+    if (!clip->loop && remaining >= total) remaining = total - 1;
+    remaining %= total;
+    int frame = 0;
+    while (frame < clip->frame_count - 1 && remaining >= clip_duration(clip, frame)) {
+        remaining -= clip_duration(clip, frame);
+        ++frame;
+    }
+    return clip->frame_indices[frame];
 }

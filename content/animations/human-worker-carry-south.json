@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "human-worker-carry-south",
+  "characterId": "human-worker",
+  "action": "carry",
+  "direction": "south",
+  "asset": "human-worker-carry",
+  "frame_count": 2,
+  "frame_indices": [0, 1],
+  "durations_ms": [220, 220],
+  "anchor_x": 8,
+  "anchor_y": 22,
+  "loop": true,
+  "equipment_count": 1,
+  "equipment": ["sack"]
+}

@@ -47,8 +47,7 @@ make -C host
 ./host/build/where-we-are-host.exe --world-live    # bedienbare Weltansicht (Pan, Anker-Zoom, Stättenklick)
 ./host/build/where-we-are-host.exe --sequence S1   # M3.2-Belege
 ./host/build/where-we-are-host.exe --sequence S2
-./host/build/where-we-are-host.exe --sequence S3   # M3.3-Belege
-./host/build/where-we-are-host.exe --sequence S4   # M3.4-Belege
+# S3/S4 (M3.3/M3.4): Belege archiviert, Runner entfernt
 ./host/build/where-we-are-host.exe --assets --map --world --hud  # M4-Belege
 make -C host clean
 ```

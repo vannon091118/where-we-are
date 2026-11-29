@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """M1-Beleg prüfen: Host-Ausgabe gegen dieselbe simcore_cli-Sequenz.
 
-Der Host wird nicht erneut gestartet. Dieses Skript liest die tatsächlich
-geschriebenen `raylib-m1-*.png` und `raylib-m1-run.json` und führt die
-committete CLI-Sequenz einmal aus. Damit sind beide Hashes echte Ausgaben.
+Der Host-Modus M1 wurde bei der Repo-Hygiene entfernt; die Host-Hashes in
+`raylib-m1-run.json` und die PNGs sind historische Belege. Geprüft wird, dass
+der heutige `simcore_cli` die archivierte Sequenz bitgleich reproduziert
+(`raylib-cli-baseline.json`).
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN = ROOT / "docs/09-planning/bilder/raylib-m1-run.json"
+BASELINE = ROOT / "docs/09-planning/bilder/raylib-cli-baseline.json"
 START_PNG = ROOT / "docs/09-planning/bilder/raylib-m1-start.png"
 END_PNG = ROOT / "docs/09-planning/bilder/raylib-m1-end.png"
 SEQUENCE = ROOT / "host/m1_commands.txt"
@@ -35,7 +37,7 @@ def fail(message: str) -> None:
 
 
 def main() -> int:
-    for path in (RUN, START_PNG, END_PNG, SEQUENCE, CLI):
+    for path in (RUN, BASELINE, START_PNG, END_PNG, SEQUENCE, CLI):
         if not path.exists():
             fail(f"fehlt: {path.relative_to(ROOT)}")
 
@@ -57,9 +59,10 @@ def main() -> int:
         fail(f"CLI lieferte {len(hashes)} Hashes statt 2")
 
     run = json.loads(RUN.read_text(encoding="utf-8"))
-    expected = [run["startHash"], run["endHash"]]
+    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+    expected = baseline["m1"]
     if hashes != expected:
-        fail(f"Hash-Parität verletzt: CLI {hashes} != Host {expected}")
+        fail(f"CLI-Reproduktion verletzt: {hashes} != {expected}")
     if run["startTick"] != 0 or run["endTick"] != 144:
         fail("Tick-Stand im run.json falsch")
     if run["startDay"] != 0 or run["endDay"] != 1:

@@ -22,14 +22,14 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "09-planning" / "bilder"
 EXE = ROOT / "host" / "build" / "where-we-are-host.exe"
 SEED = 20261128
-START_HASH = "6df07a3a9a66e6b456403d91434aaeb450d80f49d2ea78a0689243767e404424"
+START_HASH = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
 
 SEQUENCES = {
     "S1": {
         "file": ROOT / "host" / "s1_commands.txt",
         "run": OUT / "raylib-m3.2-s1-run.json",
         "state": OUT / "raylib-m3.2-s1-state.json",
-        "hash": "85fca85fe3a8410771b0ea0eea0ef6eb40ce0fb79e1b8fddfeae60fb43658606",
+        "hash": "33a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde",
         "tick": 144,
         "evidence": {
             "foodStart": 42000, "foodBeforeWork": 37625, "foodAfter": 37625,
@@ -45,7 +45,7 @@ SEQUENCES = {
         "file": ROOT / "host" / "s2_commands.txt",
         "run": OUT / "raylib-m3.2-s2-run.json",
         "state": OUT / "raylib-m3.2-s2-state.json",
-        "hash": "88af5503e9d2a9c2bdb54caeefba3bb92472a2a7e280949fcb37d849513fcab5",
+        "hash": "9abc1f802a7157ccf4f50ac039f4ded7dfbb42da8fc0c6eb356801887995e63c",
         "tick": 194,
         "evidence": {
             "foodStart": 42000, "foodBeforeWork": 37625, "foodAfter": 37750,
@@ -143,7 +143,7 @@ def check_state_values(sequence: str, cfg: dict, state: dict, run: dict,
         room = rooms[0]
         if (room.get("type"), room.get("col"), room.get("row"),
                 room.get("width"), room.get("height"),
-                room.get("costBranch"), room.get("costStone")) != (4, 8, 0, 1, 1, 1, 0):
+                room.get("costBranch"), room.get("costStone")) != (4, 61, 38, 1, 1, 1, 0):
             fail(errors, f"{label}: Raumdaten weichen ab: {room}")
         if room.get("typeName") != "Weg":
             fail(errors, f"{label}: Raumtyp 'Weg' erwartet")

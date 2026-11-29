@@ -9,6 +9,8 @@ UI-Schale mit Arbeit und zwei Spieltagen. Es gibt keine zweiten Zahlen im Host.
 """
 from __future__ import annotations
 
+from gen_host_clips import emit_clips, load_clips
+
 import hashlib
 import json
 import sys
@@ -89,6 +91,8 @@ for site in sites:
         "yield_count": len(yields) - yield_start,
     })
 
+clips = load_clips(ROOT)
+
 header = []
 add = header.append
 add("/* Erzeugt von scripts/gen_host_content.py. Nicht von Hand editieren. */")
@@ -96,8 +100,11 @@ add("#ifndef HOST_GENERATED_CONTENT_H")
 add("#define HOST_GENERATED_CONTENT_H")
 add("")
 add("#include <stdint.h>")
+add("#include <stdbool.h>")
 add("#include \"simcore.h\"")
+add("#include \"animation_clips.h\"")
 add("")
+emit_clips(add, c_string, clips)
 add(f"#define HOST_SEED {SEED}ULL")
 add(f"#define HOST_TICKS {TICKS}")
 add(f"#define HOST_M2_STEP {M2_STEP}")
@@ -335,7 +342,7 @@ s3_text = "\n".join(s3_commands) + "\n"
 (out_dir / "s2_commands.txt").write_text(s2_text, encoding="utf-8")
 (out_dir / "s3_commands.txt").write_text(s3_text, encoding="utf-8")
 
-print(f"Sites {len(site_rows)}, Rezepte {len(sc.RECIPES)}, "
+print(f"Sites {len(site_rows)}, Clips {len(clips)}, Rezepte {len(sc.RECIPES)}, "
       f"Entdeckungen {len(sc.DISCOVERIES)}, Bürger {len(citizens)}, "
       f"Ticks {TICKS}, M2 {M2_STEP}+{M2_STEP}, M3 {M3_TICKS}")
 print("Header", hashlib.sha256(header_text.encode()).hexdigest()[:16])

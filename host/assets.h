@@ -2,6 +2,7 @@
 #define HOST_ASSETS_H_INCLUDED
 
 #include "raylib.h"
+#include "animation_clips.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -34,6 +35,12 @@ bool host_assets_load(host_assets_t *assets, const char *index_path, const char 
 void host_assets_unload(host_assets_t *assets);
 const host_asset_t *host_asset_find(const host_assets_t *assets, const char *id);
 int host_asset_frame(const host_asset_t *asset, float elapsed_seconds);
+
+/* Clip-Registry aus dem erzeugten Content; kein zweiter JSON-Parser im Host. */
+void host_clips_from_content(host_clips_t *clips);
+const host_clip_t *host_clip_find(const host_clips_t *clips, const char *action,
+                                  const char *direction);
+int host_clip_frame(const host_clip_t *clip, float elapsed_seconds);
 
 /* Zeichnet den Frame oben links bei (x, y); scale ist ganzzahlig. */
 void host_asset_draw(const host_assets_t *assets, const host_asset_t *asset,

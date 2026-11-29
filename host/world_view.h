@@ -19,6 +19,7 @@
 
 typedef struct {
     const host_assets_t *assets;
+    host_clips_t clips;
     RenderTexture2D target;
     RenderTexture2D chunks[HOST_CHUNK_ROWS][HOST_CHUNK_COLS];
     bool chunk_ready[HOST_CHUNK_ROWS][HOST_CHUNK_COLS];
