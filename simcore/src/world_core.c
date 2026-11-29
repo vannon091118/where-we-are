@@ -178,14 +178,7 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     memset(world->projectiles, 0, sizeof(world->projectiles));
     world_clear_rooms(world);
     world_generate_regions(world);
-    /* Neue Welten starten ohne Feldkarte. Sie ist materialisierter Zustand
-       (D-72) und wird nur dort erzeugt, wo eine Anzeige sie braucht;
-       M1-M3 bleiben damit Byte fuer Byte unveraendert. */
-    world->terrain_version = 0;
-    world->field_map = 0;
-    world->terrain_anchor_x = 0;
-    world->terrain_anchor_y = 0;
-    memset(world->terrain, 0, sizeof(world->terrain));
+    world_terrain_generate(world);
     world->initialized = 1;
     return SIMCORE_OK;
 }
@@ -210,10 +203,8 @@ simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_rec
         if (world->recipes[i].id == recipe->id) {
             world->recipes[i] = *recipe;
             world->recipe_extra_count[i] = 0;
-            memset(world->recipe_extra_input[i], 0,
-                   sizeof(world->recipe_extra_input[i]));
-            memset(world->recipe_extra_amount[i], 0,
-                   sizeof(world->recipe_extra_amount[i]));
+            memset(world->recipe_extra_input[i], 0, sizeof(int32_t) * RECIPE_EXTRA_INPUTS);
+            memset(world->recipe_extra_amount[i], 0, sizeof(int64_t) * RECIPE_EXTRA_INPUTS);
             return SIMCORE_OK;
         }
     }
@@ -223,46 +214,37 @@ simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_rec
     world->recipes[world->recipe_count] = *recipe;
     world->recipe_extra_count[world->recipe_count] = 0;
     memset(world->recipe_extra_input[world->recipe_count], 0,
-           sizeof(world->recipe_extra_input[world->recipe_count]));
+           sizeof(int32_t) * RECIPE_EXTRA_INPUTS);
     memset(world->recipe_extra_amount[world->recipe_count], 0,
-           sizeof(world->recipe_extra_amount[world->recipe_count]));
+           sizeof(int64_t) * RECIPE_EXTRA_INPUTS);
     world->recipe_count += 1;
     return SIMCORE_OK;
 }
 
-/* Zusatzmaterial eines Rezepts: nur ein bekanntes Rezept, ein gültiger
-   Rohstoff und ein positiver Betrag. Doppelte Posten werden abgelehnt, damit
-   dieselbe Menge nicht zweimal aus dem Lager verschwindet. */
 simcore_result_t simcore_add_recipe_input(simcore_world_t *world, uint32_t recipe_id,
                                           int32_t resource, int64_t amount) {
     simcore_result_t ready = require_world(world);
     if (ready != SIMCORE_OK) {
         return ready;
     }
-    if (recipe_id == 0 || resource < 0 || resource >= SIMCORE_RES_COUNT
-        || amount <= 0) {
+    if (resource < 0 || resource >= SIMCORE_RES_COUNT || amount <= 0) {
         return SIMCORE_ERR_INVALID_ARG;
     }
     for (uint32_t i = 0; i < world->recipe_count; ++i) {
         if (world->recipes[i].id != recipe_id) {
             continue;
         }
-        const simcore_recipe_t *recipe = &world->recipes[i];
-        if (recipe->input == resource) {
-            return SIMCORE_ERR_INVALID_ARG;
+        if (world->recipe_extra_count[i] >= RECIPE_EXTRA_INPUTS) {
+            return SIMCORE_ERR_RECIPE_LIMIT;
         }
-        for (uint32_t extra = 0; extra < world->recipe_extra_count[i]; ++extra) {
-            if (world->recipe_extra_input[i][extra] == resource) {
+        for (uint32_t j = 0; j < world->recipe_extra_count[i]; ++j) {
+            if (world->recipe_extra_input[i][j] == resource) {
                 return SIMCORE_ERR_INVALID_ARG;
             }
         }
-        if (world->recipe_extra_count[i] >= RECIPE_EXTRA_INPUTS) {
-            return SIMCORE_ERR_INVALID_ARG;
-        }
-        uint32_t slot = world->recipe_extra_count[i];
-        world->recipe_extra_input[i][slot] = resource;
-        world->recipe_extra_amount[i][slot] = amount;
-        world->recipe_extra_count[i] = (uint8_t)(slot + 1u);
+        world->recipe_extra_input[i][world->recipe_extra_count[i]] = resource;
+        world->recipe_extra_amount[i][world->recipe_extra_count[i]] = amount;
+        world->recipe_extra_count[i] += 1;
         return SIMCORE_OK;
     }
     return SIMCORE_ERR_RECIPE_NOT_FOUND;

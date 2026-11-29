@@ -106,12 +106,6 @@ simcore_result_t simcore_get_field_cell(const simcore_world_t *world,
                                         int32_t col, int32_t row, uint8_t *out_cell);
 simcore_result_t simcore_get_terrain_digest(const simcore_world_t *world,
                                             uint8_t out_hash[32]);
-/* Feldkarte erzeugen: Seed, Anker und Stempel der Stätten. Nur Welten, die
-   eine Karte tragen (M4), rufen das; alle anderen bleiben ohne Feldblock. */
-simcore_result_t simcore_generate_terrain(simcore_world_t *world);
-/* Regionkarte vor dem Anlegen der Stätten einschalten: dann prüft der Kern
-   Footprints auf der 128x80-Karte statt auf dem Anzeigeraster. */
-simcore_result_t simcore_enable_field_map(simcore_world_t *world);
 /* Prüfhaken: ist das Feld belegt? OK heißt belegt, ROOM_BLOCKED heißt frei. */
 simcore_result_t simcore_room_occupied(const simcore_world_t *world, int32_t col, int32_t row);
 /* Arbeit am Ort: die Person trägt je abgeschlossenem Arbeitszyklus eine Ladung
@@ -122,13 +116,12 @@ simcore_result_t simcore_assign_workplace(simcore_world_t *world, uint32_t citiz
    content/recipes.json an. Ort, Werkzeug, Material und Ergebnis stehen hier. */
 
 simcore_result_t simcore_define_recipe(simcore_world_t *world, const simcore_recipe_t *recipe);
-/* Weitere Verbrauchsgüter eines Rezepts, etwa Stein und Feuerstein neben dem
-   Ast. Höchstens drei Zusatzposten; der Kern prüft und bucht sie zusammen mit
-   dem Hauptmaterial. Rezepte bleiben Inhalt, nicht Weltzustand. */
-simcore_result_t simcore_add_recipe_input(simcore_world_t *world, uint32_t recipe_id,
-                                          int32_t resource, int64_t amount);
 simcore_result_t simcore_assign_recipe(simcore_world_t *world, uint32_t citizen_id,
                                        uint32_t recipe_id);
+/* Ein zusätzliches Rezeptmaterial anmelden: mehr als ein Material pro Rezept.
+   Der Host meldet sie nach content/recipes.json an. Nicht im Save. */
+simcore_result_t simcore_add_recipe_input(simcore_world_t *world, uint32_t recipe_id,
+                                          int32_t resource, int64_t amount);
 /* Können und Freischaltung je Rezept: ob es frei ist und wie gut es gelingt. */
 simcore_result_t simcore_get_recipe(const simcore_world_t *world, uint32_t recipe_id,
                                     simcore_recipe_view_t *out_view);

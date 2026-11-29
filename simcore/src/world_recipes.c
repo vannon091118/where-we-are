@@ -14,49 +14,6 @@ static const simcore_recipe_t *find_recipe(const simcore_world_t *world, uint32_
     return NULL;
 }
 
-static uint32_t find_recipe_slot(const simcore_world_t *world, uint32_t id) {
-    for (uint32_t i = 0; i < world->recipe_count; ++i) {
-        if (world->recipes[i].id == id) {
-            return i;
-        }
-    }
-    return SIMCORE_MAX_RECIPES;
-}
-
-/* Alle Materialposten eines Rezepts: Hauptmaterial plus Zusatzposten. Geprüft
-   wird vor jeder Buchung, damit ein fehlender Posten keinen halben Verbrauch
-   hinterlässt. */
-static int recipe_inputs_available(const simcore_site_t *store,
-                                   const simcore_world_t *world, uint32_t slot,
-                                   const simcore_recipe_t *recipe) {
-    if (recipe->input >= 0 && recipe->input_amount > 0
-        && store->lots[recipe->input] < recipe->input_amount) {
-        return 0;
-    }
-    for (uint32_t i = 0; i < world->recipe_extra_count[slot]; ++i) {
-        int32_t resource = world->recipe_extra_input[slot][i];
-        int64_t amount = world->recipe_extra_amount[slot][i];
-        if (resource < 0 || resource >= SIMCORE_RES_COUNT || amount <= 0
-            || store->lots[resource] < amount) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-static void consume_recipe_inputs(simcore_site_t *store,
-                                  const simcore_world_t *world, uint32_t slot,
-                                  const simcore_recipe_t *recipe) {
-    if (recipe->input >= 0 && recipe->input_amount > 0) {
-        store->lots[recipe->input] -= recipe->input_amount;
-    }
-    for (uint32_t i = 0; i < world->recipe_extra_count[slot]; ++i) {
-        int32_t resource = world->recipe_extra_input[slot][i];
-        int64_t amount = world->recipe_extra_amount[slot][i];
-        store->lots[resource] -= amount;
-    }
-}
-
 /* Erste Stätte eines Typs in Id-Reihenfolge: die Wahl ist damit festgelegt. */
 static simcore_site_t *first_site_of_type(simcore_world_t *world, uint32_t type_id) {
     for (uint32_t i = 0; i < world->site_count; ++i) {
@@ -65,6 +22,39 @@ static simcore_site_t *first_site_of_type(simcore_world_t *world, uint32_t type_
         }
     }
     return NULL;
+}
+
+/* Prüft, ob alle Zutaten (primär plus Zusatzmaterialien) im Lager sind. */
+static int recipe_inputs_available(const simcore_world_t *world,
+                                   const simcore_site_t *store,
+                                   const simcore_recipe_t *recipe,
+                                   uint32_t recipe_index) {
+    if (recipe->input >= 0 && recipe->input_amount > 0
+        && store->lots[recipe->input] < recipe->input_amount) {
+        return 0;
+    }
+    for (uint32_t j = 0; j < world->recipe_extra_count[recipe_index]; ++j) {
+        int32_t res = world->recipe_extra_input[recipe_index][j];
+        int64_t amt = world->recipe_extra_amount[recipe_index][j];
+        if (store->lots[res] < amt) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Bucht alle Zutaten vom Lager ab. */
+static void consume_recipe_inputs(simcore_world_t *world,
+                                  simcore_site_t *store,
+                                  const simcore_recipe_t *recipe,
+                                  uint32_t recipe_index) {
+    if (recipe->input >= 0 && recipe->input_amount > 0) {
+        store->lots[recipe->input] -= recipe->input_amount;
+    }
+    for (uint32_t j = 0; j < world->recipe_extra_count[recipe_index]; ++j) {
+        store->lots[world->recipe_extra_input[recipe_index][j]]
+            -= world->recipe_extra_amount[recipe_index][j];
+    }
 }
 
 /* Rezeptzyklus: Werkzeug und Material aus dem Lager, Ergebnis ins Lager. Fehlt
@@ -90,9 +80,17 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (recipe->tool >= 0 && store->lots[recipe->tool] <= 0) {
         return;
     }
-    uint32_t slot = find_recipe_slot(world, recipe->id);
-    if (slot >= SIMCORE_MAX_RECIPES
-        || !recipe_inputs_available(store, world, slot, recipe)) {
+    /* Rezeptindex bestimmen, um Zusatzmaterialien zu prüfen. */
+    uint32_t recipe_index = 0;
+    int found = 0;
+    for (uint32_t i = 0; i < world->recipe_count; ++i) {
+        if (world->recipes[i].id == citizen->recipe) {
+            recipe_index = i;
+            found = 1;
+            break;
+        }
+    }
+    if (!found || !recipe_inputs_available(world, store, recipe, recipe_index)) {
         return;
     }
     /* Erkannte Verfahren gelingen besser: Können und Pool heben den Ertrag.
@@ -107,7 +105,7 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (store->lots[recipe->output] > INT64_MAX - amount) {
         return;
     }
-    consume_recipe_inputs(store, world, slot, recipe);
+    consume_recipe_inputs(world, store, recipe, recipe_index);
     store->lots[recipe->output] += amount;
 }
 
@@ -154,9 +152,18 @@ static simcore_result_t assign_recipe(simcore_world_t *world, uint32_t citizen_i
     if (recipe->tool >= 0 && store->lots[recipe->tool] <= 0) {
         return SIMCORE_ERR_TOOL_MISSING;
     }
-    uint32_t slot = find_recipe_slot(world, recipe->id);
-    if (slot >= SIMCORE_MAX_RECIPES
-        || !recipe_inputs_available(store, world, slot, recipe)) {
+    /* Primär-Input und alle zusätzlichen Inputs müssen im Lager sein. */
+    uint32_t recipe_index = 0;
+    int found = 0;
+    for (uint32_t i = 0; i < world->recipe_count; ++i) {
+        if (world->recipes[i].id == recipe_id) {
+            recipe_index = i;
+            found = 1;
+            break;
+        }
+    }
+    if (found
+        && !recipe_inputs_available(world, store, recipe, recipe_index)) {
         return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
     }
     citizen->workplace = site->id;

@@ -322,8 +322,6 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (version == SAVE_VERSION) {
         memcpy(world->terrain, terrain, sizeof(world->terrain));
     } else {
-        /* Aeltere Staende tragen keine Feldkarte. Die Welt bleibt ohne
-           Karte; wer sie braucht, ruft simcore_generate_terrain. */
         memset(world->terrain, 0, sizeof(world->terrain));
     }
     /* Gelände und Vorgeschichte kommen aus dem Seed; gespeichert ist, wem die
