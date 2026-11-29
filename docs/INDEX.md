@@ -78,6 +78,8 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [commands-events-queries](11-interfaces/commands-events-queries.md)
 - [function-graph](11-interfaces/function-graph.md)
 - [string-matrix](11-interfaces/string-matrix.md)
+- [changelog-2026-11-28-zyklen-21-41](changelog/2026-11-28-zyklen-21-41.md)
+- [changelog-2026-11-28-zyklen-4-bis-20](changelog/2026-11-28-zyklen-4-bis-20.md)
 - [handoff-contract](HANDOFF-CONTRACT.md)
 
 Inhalt außerhalb von docs, trotzdem verbindlich: `content/`, `assets/`, `config/preflight.json`, `AGENTS.md`.
