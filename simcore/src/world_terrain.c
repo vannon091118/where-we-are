@@ -268,7 +268,6 @@ static void stamp_road(simcore_world_t *world, int32_t x, int32_t y, int horizon
 }
 
 void world_terrain_generate(simcore_world_t *world) {
-    world->field_map = 1;
     int16_t height[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     int16_t moisture[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     int16_t scratch[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
@@ -353,9 +352,3 @@ simcore_result_t simcore_generate_terrain(simcore_world_t *world) {
     return SIMCORE_OK;
 }
 
-simcore_result_t simcore_enable_field_map(simcore_world_t *world) {
-    simcore_result_t ready = require_world(world);
-    if (ready != SIMCORE_OK) return ready;
-    world->field_map = 1;
-    return SIMCORE_OK;
-}

@@ -24,12 +24,13 @@
    Arbeit an; dort ändert sich nur das Format, nicht die Regel. Beide Werte sind
    gegen denselben Lauf (20000 Ticks, Seed 2026, gesättigte Welt) gemessen.
    Mit Version 12 trägt der Save Anschluss und Tribut; die Hashes sind deshalb
-   einmalig neu gemessen. Die Regel selbst ist unverändert — beide Welten halten
-   keine Wachen und kaufen keinen Frieden, der Wehrblock fehlt also. */
+   einmalig neu gemessen. Mit Version 13 trägt der Hash zusätzlich die Feldkarte
+   (D-72); die Regel selbst ist unverändert, beide Welten halten keine Wachen und
+   kaufen keinen Frieden, der Wehrblock fehlt also. */
 static const char *GOLDEN_WORK =
-    "68c9d2af58fe1d654a9bd9a9f15b0108d4bbbe9600a172bfae838225d6ee718b";
+    "126b479af5af6a9a2f6ce56994ab2ab42b0e6d03474f9a1da770dae2bb5c7aed";
 static const char *GOLDEN_IDLE =
-    "9ef9409710b900aab09d0d811c7cebaa1577357fd2782d690a21dc916166939b";
+    "f9a64d31186f7dc9e8303254e7661e5a5c88df21e30021023d9c051b6d232d12";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";

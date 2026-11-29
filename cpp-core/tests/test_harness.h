@@ -69,7 +69,19 @@ static inline simcore_world_t *new_world(uint64_t seed) {
 
 static inline int add_site(simcore_world_t *world, int id, int type, int x, int y) {
     simcore_command_t_payload command = { SIMCORE_CMD_CREATE_SITE, id, type, x, y };
-    return simcore_dispatch(world, &command) == SIMCORE_OK;
+    simcore_result_t result = simcore_dispatch(world, &command);
+    if (result == SIMCORE_OK) return 1;
+    /* Die Tests nennen oft nur einen Punkt; seit D-74 hat jede Stätte einen
+       Footprint. Bei Überlappung sucht die Testhilfe den nächsten freien
+       Platz, damit die Testabsicht (eine Stätte) erhalten bleibt. */
+    if (result != SIMCORE_ERR_SITE_BLOCKED) return 0;
+    for (int row = 0; row < SIMCORE_REGION_FIELD_ROWS; ++row) {
+        for (int col = 0; col < SIMCORE_REGION_FIELD_COLS; ++col) {
+            simcore_command_t_payload retry = { SIMCORE_CMD_CREATE_SITE, id, type, col, row };
+            if (simcore_dispatch(world, &retry) == SIMCORE_OK) return 1;
+        }
+    }
+    return 0;
 }
 
 static inline int add_lot(simcore_world_t *world, int site, int resource, int amount) {

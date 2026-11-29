@@ -4,8 +4,6 @@
 
 #include <string.h>
 
-/* Welche Save-Version schreibt diese Welt? Die Feldkarte steht ab Version
-   13 im Save. Ohne Karte bleibt die alte Bytefolge samt Hash erhalten. */
 uint32_t world_save_version(const simcore_world_t *world) {
     return world->terrain_version ? SAVE_VERSION : SAVE_VERSION_WITHOUT_FIELD;
 }
@@ -158,24 +156,23 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
     }
 
-    /* Feldkarte ab Version 13: Kennung, Version, Maße, Anker und Zellen. Sie
-       steht im festen Teil, also in der Prüfsumme und im Hash. Eine Welt
-       ohne Karte schreibt den Block nicht und behält ihre alte Bytefolge. */
+    /* Feldkarte ab Version 13: nur wenn das Gelände generiert wurde, sonst
+       bleibt der Save (und der Hash) der v12-Variante ohne Feldblock. */
     if (world->terrain_version) {
-    write_u32_le(out + pos, FIELD_BLOCK_TAG);
-    pos += 4;
-    write_u32_le(out + pos, world->terrain_version);
-    pos += 4;
-    write_i32_le(out + pos, SIMCORE_REGION_FIELD_COLS);
-    pos += 4;
-    write_i32_le(out + pos, SIMCORE_REGION_FIELD_ROWS);
-    pos += 4;
-    write_i32_le(out + pos, world->terrain_anchor_x);
-    pos += 4;
-    write_i32_le(out + pos, world->terrain_anchor_y);
-    pos += 4;
-    memcpy(out + pos, &world->terrain[0][0], sizeof(world->terrain));
-    pos += sizeof(world->terrain);
+        write_u32_le(out + pos, FIELD_BLOCK_TAG);
+        pos += 4;
+        write_u32_le(out + pos, world->terrain_version);
+        pos += 4;
+        write_i32_le(out + pos, SIMCORE_REGION_FIELD_COLS);
+        pos += 4;
+        write_i32_le(out + pos, SIMCORE_REGION_FIELD_ROWS);
+        pos += 4;
+        write_i32_le(out + pos, world->terrain_anchor_x);
+        pos += 4;
+        write_i32_le(out + pos, world->terrain_anchor_y);
+        pos += 4;
+        memcpy(out + pos, &world->terrain[0][0], sizeof(world->terrain));
+        pos += sizeof(world->terrain);
     }
 
     /* Wissen ab Version 9: Pool je Domäne und die erkannten Verfahren. Es gibt
@@ -239,8 +236,8 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
 }
 
 size_t serialized_size_world(const simcore_world_t *world) {
-    size_t size = serialized_size_version(world_save_version(world),
-        world->site_count, world->citizen_count, world->room_count);
+    size_t size = serialized_size_version(world_save_version(world), world->site_count,
+                                          world->citizen_count, world->room_count);
     if (world_has_projectile_history(world)) {
         size += projectile_block_size(world->projectile_count);
     }

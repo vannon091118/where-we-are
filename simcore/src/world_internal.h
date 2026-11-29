@@ -4,11 +4,11 @@
 #include "simcore.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
-/* Version 11 kennt den Wehrblock: die Zahl der Wachen. Der Block ist optional
-   und steht hinter der Bevölkerungsbilanz; er fehlt, solange niemand Wache
-   hält, damit Welten ohne Wache im Aufbau gleich bleiben. */
+/* Version 11 kennt den Wehrblock: optional hinter der Bevölkerungsbilanz,
+   damit Welten ohne Wache im Aufbau gleich bleiben. */
 #define SAVE_VERSION UINT32_C(13)
-/* Version 12 kennt Wachen und Anschluss, aber noch keine Feldkarte. */
+/* Version 12 kennt die Wachen und den Anschluss, aber noch keine Feldkarte;
+   sie wird beim Laden aus dem Seed erzeugt. */
 #define SAVE_VERSION_WITHOUT_FIELD UINT32_C(12)
 /* Version 11 kennt die Wachen, aber noch keinen Anschluss; beide werden gelesen. */
 #define SAVE_VERSION_WITHOUT_PEACE UINT32_C(11)
@@ -18,8 +18,12 @@
 #define SAVE_VERSION_WITHOUT_RECIPE UINT32_C(7)
 /* Version 9 kennt Wissen, aber noch kein Können. */
 #define SAVE_VERSION_WITHOUT_SKILL UINT32_C(9)
-/* Grundblock plus Weltkarte: Heimatregion, Ansprüche, Räume, Besitzer. */
+/* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, Zahl der Räume,
+   ein Besitzer je Region. */
 #define SAVE_BASE_SIZE (92u + 12u)
+/* Zusätzliche Rezept-Eingaben: mehr als ein Material pro Rezept. Wird nicht
+   gespeichert, nur zur Laufzeit durch simcore_add_recipe_input angemeldet. */
+#define RECIPE_EXTRA_INPUTS 3u
 #define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
 /* Wissensblock ab Version 9: zehn Pools, acht Erkenntnisfelder, zwei Zähler.
    Ab Version 10 kommt das Können der Siedlung je Domäne dazu (zehn Bytes). */
@@ -31,10 +35,6 @@
 #define FIELD_BLOCK_SIZE (FIELD_BLOCK_HEAD + SIMCORE_REGION_FIELD_COLS * SIMCORE_REGION_FIELD_ROWS)
 #define SAVE_FIELD_SIZE ((size_t)FIELD_BLOCK_SIZE)
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
-/* Rezepte tragen neben dem Hauptmaterial bis zu drei weitere Verbrauchsgüter:
-   eine Spitzhacke braucht Ast, Stein und Feuerstein. Die Zusatzposten sind
-   Inhalt wie das Rezept selbst und stehen nicht im Save. */
-#define RECIPE_EXTRA_INPUTS 3u
 /* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7,
    mit Rezept 44 Byte ab Version 8. */
 #define CITIZEN_RECORD_SIZE_LEGACY 36u
@@ -81,9 +81,8 @@
 #define RAID_BLOCK_SIZE_V11 12u
 #define RAID_BLOCK_TAG UINT32_C(0x44494152)
 
-/* Überfall: die Regelzahlen stehen öffentlich in simcore_types.h, weil Anzeige
-   und Prüfungen sie lesen. Hier bleibt nur der Save-Block. */
-/* Kopf des optionalen Blocks im Save plus ein Rekord je Geschoss. */
+/* Überfall: Regelzahlen stehen in simcore_types.h; hier bleibt nur der
+   Save-Block, plus Kopf des Blocks und ein Rekord je Geschoss. */
 #define PROJECTILE_BLOCK_HEAD 36u
 #define PROJECTILE_RECORD_SIZE 40u
 
@@ -210,21 +209,21 @@ struct simcore_world {
     /* Rezepte aus content/: vom Host angemeldet, nicht Teil des Saves. */
     uint32_t      recipe_count;
     simcore_recipe_t recipes[SIMCORE_MAX_RECIPES];
-    uint8_t       recipe_extra_count[SIMCORE_MAX_RECIPES];
-    int32_t       recipe_extra_input[SIMCORE_MAX_RECIPES][RECIPE_EXTRA_INPUTS];
-    int64_t       recipe_extra_amount[SIMCORE_MAX_RECIPES][RECIPE_EXTRA_INPUTS];
-    /* Anzeigezustand: ausgewählte Person, 0 heißt keine. Bewusst nicht im Save
-       und nicht im Hash, damit ein Klick den Simulationsstand nicht verändert. */
+    /* Neben dem primären Input gebuchte Zusatzmaterialien; der Host meldet sie
+       nach content/recipes.json an. Nicht im Save. */
+    uint8_t        recipe_extra_count[SIMCORE_MAX_RECIPES];
+    int32_t        recipe_extra_input[SIMCORE_MAX_RECIPES][RECIPE_EXTRA_INPUTS];
+    int64_t        recipe_extra_amount[SIMCORE_MAX_RECIPES][RECIPE_EXTRA_INPUTS];
+    /* Anzeigezustand: ausgewählte Person, nicht im Save und nicht im Hash. */
     uint32_t      selected_citizen;
     uint32_t      home_region;
     uint32_t      claim_count;
     simcore_site_t sites[SIMCORE_MAX_SITES];
     simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
-    uint32_t      room_count;
-    /* Feldkarte (D-72): ein Byte je Feld, im Save und im Hash. */
+            uint32_t      room_count;
+    /* Feldkarte der Siedlungsregion (D-72). Sie ist Weltzustand: ein Byte je
+       Feld, im Save und im Hash; die Anzeige liest sie nur. */
     uint32_t      terrain_version;
-    /* Regionkarte aktiv: Footprints gelten und Stätten werden gestempelt. */
-    int32_t       field_map;
     int32_t       terrain_anchor_x;
     int32_t       terrain_anchor_y;
     uint8_t       terrain[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
@@ -284,8 +283,10 @@ int valid_resource(int64_t resource_id);
 size_t serialized_size(uint32_t site_count, uint32_t citizen_count, uint32_t room_count);
 size_t serialized_size_version(uint32_t version, uint32_t site_count,
                                uint32_t citizen_count, uint32_t room_count);
+uint32_t world_save_version(const simcore_world_t *world);
 void world_clear_rooms(simcore_world_t *world);
-/* Gelände: erzeugen, Footprint stanzen, Baubarkeit lesen. Kernregeln. */
+/* Gelände: erzeugen, Site-Footprint stanzen, Baubarkeit lesen. Alle drei sind
+   Kernregeln; der Host ruft sie nie selbst auf. */
 void world_terrain_generate(simcore_world_t *world);
 void world_terrain_stamp_site(simcore_world_t *world, int32_t x, int32_t y,
                               int32_t w, int32_t h);
