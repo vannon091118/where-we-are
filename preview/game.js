@@ -21,37 +21,14 @@ import { renderOverlay, threatLine } from "./lib/pressure-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
+import { SAVE_KEY, loadCommands, saveCommands } from "./lib/commands.js";
 
-window.game = game;
+window.game = game; game.say = say;
 
 const ae = (milli) => (milli / 1000).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /* Das Speichern ist der Befehlsstrom: gleicher Seed, gleiche Befehle, gleiche
-   Welt. Er liegt im Browser, damit ein Neuladen die Siedlung fortsetzt. */
-const SAVE_KEY = "zehn-tage-commands";
-
-function loadCommands() {
-  try {
-    const raw = window.localStorage.getItem(SAVE_KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw);
-    if (!Array.isArray(list)) return [];
-    /* Dieselbe Liste wie der Server: ein Anschluss muss das Neuladen überleben,
-       sonst stünde nach dem Fortsetzen wieder ein Zug auf der Karte. */
-    return list.filter((item) => typeof item === "string"
-      && /^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$/.test(item));
-  } catch (error) {
-    return [];
-  }
-}
-
-function saveCommands() {
-  try {
-    window.localStorage.setItem(SAVE_KEY, JSON.stringify(game.commands));
-  } catch (error) {
-    /* Ohne Speicher läuft das Spiel weiter, nur ohne Fortsetzung. */
-  }
-}
+   Welt. Die Pflege liegt in lib/commands.js, damit game.js nicht weiter wächst. */
 
 function say(text, tone) {
   const message = el("message");
@@ -163,7 +140,7 @@ async function refresh(announce) {
   renderMigration();
     renderShot();
     renderSelection();
-    saveCommands();
+    saveCommands(game.commands);
     return true;
   } catch (error) {
     say(error.message, "bad");

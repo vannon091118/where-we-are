@@ -2,6 +2,7 @@
    optionale Blöcke und die Wiederherstellung des Zustands stehen hier; das
    Schreiben bleibt in world_persistence.c. */
 #include "world_internal.h"
+#include "world_load_records.h"
 #include "world_regions.h"
 
 #include <string.h>
@@ -92,43 +93,9 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     memset(sites, 0, sizeof(sites));
     size_t pos = SAVE_BASE_SIZE;
 
-    for (uint32_t i = 0; i < site_count; ++i) {
-        sites[i].id = read_u32_le(buffer + pos);
-        pos += 4;
-        sites[i].type_id = read_u32_le(buffer + pos);
-        pos += 4;
-        sites[i].x = read_i32_le(buffer + pos);
-        pos += 4;
-        sites[i].y = read_i32_le(buffer + pos);
-        pos += 4;
-
-        if (sites[i].id == 0
-            || sites[i].type_id >= SIMCORE_SITE_TYPE_COUNT
-            || (i > 0 && sites[i - 1].id >= sites[i].id)) {
-            return SIMCORE_ERR_SAVE_CORRUPT;
-        }
-
-        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
-            sites[i].lots[resource] = read_i64_le(buffer + pos);
-            pos += 8;
-            if (sites[i].lots[resource] < 0) {
-                return SIMCORE_ERR_SAVE_CORRUPT;
-            }
-        }
-        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
-            sites[i].yield_amount[resource] = read_i64_le(buffer + pos);
-            pos += 8;
-            if (sites[i].yield_amount[resource] < 0) {
-                return SIMCORE_ERR_SAVE_CORRUPT;
-            }
-        }
-        for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
-            sites[i].yield_cap[resource] = read_i64_le(buffer + pos);
-            pos += 8;
-            if (sites[i].yield_cap[resource] < sites[i].yield_amount[resource]) {
-                return SIMCORE_ERR_SAVE_CORRUPT;
-            }
-        }
+    simcore_result_t sites_ok = world_load_sites(buffer, site_count, &pos, sites);
+    if (sites_ok != SIMCORE_OK) {
+        return sites_ok;
     }
 
     simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
