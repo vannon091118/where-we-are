@@ -44,7 +44,7 @@ jobs:
       - name: Test- und Langzeit-Report paketieren
         run: |
           tar -czf artifacts/circleci-test-reports.tar.gz \
-            test-results/simcore.xml \
+            test-results/*.xml \
             artifacts/longterm-trace.csv \
             artifacts/longterm-regions.csv \
             artifacts/circleci-extreme
@@ -73,7 +73,7 @@ jobs:
           test -s "$build_archive"
           test -s "$report_archive"
           tar -tzf "$build_archive" | grep -q 'cpp-core/build/test_simcore$'
-          tar -tzf "$report_archive" | grep -q 'test-results/simcore.xml$'
+          tar -tzf "$report_archive" | grep -qE 'test-results/simcore[^/]*\.xml$'
           tar -tzf "$report_archive" | grep -q 'longterm-trace.csv$'
           sha256sum "$build_archive" "$report_archive"
 
