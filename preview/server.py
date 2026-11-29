@@ -22,11 +22,13 @@ from server_config import (
     SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, DISCOVERIES, DOMAIN_DISPLAY, DOMAIN_NAMES, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
 )
 from checks import edge_cases
+from longterm import MAX_YEARS, world_age
 from snapshot import ensure_binary, food, replay, run_script
 
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = int(os.environ.get("PORT", "3000"))
+HOST = os.environ.get("HOST", "127.0.0.1")
 DEFAULT_SEED = 20261128
 COMMAND_RE = re.compile(
     r"^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$"
@@ -160,6 +162,17 @@ class Handler(BaseHTTPRequestHandler):
                 tree_type=SITE_IDS["tree"],
             )})
             return
+        if self.path == "/api/longterm":
+            years = payload.get("years", 250)
+            if not isinstance(years, int) or isinstance(years, bool) or not 1 <= years <= MAX_YEARS:
+                self.send_json(400, {"error": f"Weltalter: 1 bis {MAX_YEARS} Jahre."})
+                return
+            result = world_age(seed, years)
+            if "error" in result:
+                self.send_json(502, result)
+                return
+            self.send_json(200, result)
+            return
         if self.path == "/api/plan":
             commands = payload.get("commands", [])
             if not isinstance(commands, list) or not all(
@@ -203,8 +216,8 @@ def main() -> int:
     problem = ensure_binary()
     if problem:
         sys.stderr.write(f"Warnung: {problem}\n")
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    sys.stderr.write(f"Spielserver auf http://127.0.0.1:{PORT}\n")
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    sys.stderr.write(f"Spielserver auf http://{HOST}:{PORT}\n")
     server.serve_forever()
     return 0
 
