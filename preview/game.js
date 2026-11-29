@@ -151,13 +151,13 @@ async function refresh(announce) {
 }
 
 async function tick() {
-  if (game.paused || game.busy || !game.state || game.state.status !== "playing") return;
+  if (game.paused || game.busy || game.restarting || !game.state || game.state.status !== "playing") return;
   game.commands.push(`tick ${game.speed || 3}`);
   await refresh();
 }
 
 async function advance(count) {
-  if (!game.state || game.state.status !== "playing" || game.busy) return;
+  if (!game.state || game.state.status !== "playing" || game.busy || game.restarting) return;
   game.commands.push(`tick ${Math.max(1, count)}`);
   await refresh();
 }
@@ -427,13 +427,23 @@ el("pause").addEventListener("click", () => {
   say(game.paused ? "Die Zeit steht." : "Die Zeit läuft.", game.paused ? "warn" : "good");
 });
 
-el("restart").addEventListener("click", () => {
+el("restart").addEventListener("click", async () => {
+  /* Ein laufender Tick darf den Neustart nicht verschlucken: erst den
+     laufenden Request abwarten, dann den Befehlsstrom leeren und den
+     Startzustand holen. Währenddessen pausiert die Uhr. */
+  if (game.restarting) return;
+  game.restarting = true;
   game.commands = [];
   try { window.localStorage.removeItem(SAVE_KEY); } catch (error) { /* egal */ }
-  game.lastDay = 0;
-  game.actors.clear();
-  game.world = null;
-  refresh({ text: "Ein neuer Anfang.", tone: "good" });
+  try {
+    while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+    game.lastDay = 0;
+    game.actors.clear();
+    game.world = null;
+    await refresh({ text: "Ein neuer Anfang.", tone: "good" });
+  } finally {
+    game.restarting = false;
+  }
 });
 
 async function loadCheckLine() {
