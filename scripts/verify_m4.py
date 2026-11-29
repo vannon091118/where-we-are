@@ -9,9 +9,11 @@ P4 müssen denselben Digest melden.
 from __future__ import annotations
 
 import json
+import hashlib
 import struct
 import sys
 from pathlib import Path
+from m32_geometry import decode_rgba
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/09-planning/bilder"
@@ -19,7 +21,23 @@ P1 = OUT / "raylib-p1-assets.json"
 P2 = OUT / "raylib-p2-map.json"
 P4 = OUT / "raylib-p4-world.json"
 P5 = OUT / "raylib-p5-hud.json"
-P4_PNGS = [OUT / f"raylib-p4-world-{name}.png" for name in ("20", "100", "450")]
+
+# Pixel-SHA (dekodiertes RGBA) der fuenf committeten P4-Belegbilder.
+# Die P4-Bilder entstehen mit Wanduhr-Phase; ein neuer --world-Lauf erzeugt
+# andere Frames. Die Hashes sind deshalb bewusst festgenagelt: ein
+# abweichendes Bild ist ein BLOCK, bis der Beleg bewusst erneuert wird.
+P4_PIXEL_SHA = {
+    "raylib-p4-world-20.png":
+        "bdd4bb06fbbb405e7f2c6dd19ed3cebe238be426a379a1985fc3fa993156508b",
+    "raylib-p4-world-100.png":
+        "19147391d413bde0b86d5453a3dc726e3fb636e8c94deaf8cb49751e46ad5527",
+    "raylib-p4-world-450.png":
+        "acbef6c6adc50737f6979335ecb8682788250d0accc255d4afb5f86a5a5b3396",
+    "raylib-p4-select.png":
+        "1c518d8617e48366955c238acd2291d586f4e2c62a2d630242f511137253ac0b",
+    "raylib-p4-dusk.png":
+        "ff599998a73ac1d449432160ed65cdbb63ff38d15b99b9e06e87f16241bf17ef",
+}
 P5_PNGS = [OUT / "raylib-p5-hud-2x.png", OUT / "raylib-p5-hud-4x.png"]
 M32_START = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
 ANCHOR = (64, 40)
@@ -84,9 +102,17 @@ def main() -> int:
             fail(f"P4: Kamera {view['name']} steht nicht an der Siedlung")
     if p4.get("click", {}).get("site") != 1:
         fail("P4: Klick trifft nicht das Lager")
-    for path in P4_PNGS + [OUT / "raylib-p4-select.png", OUT / "raylib-p4-dusk.png"]:
-        if png_size(path) != (1280, 720):
-            fail(f"P4: {path.name} ist nicht 1280x720")
+    for name, expected in P4_PIXEL_SHA.items():
+        path = OUT / name
+        try:
+            width, height, rgba = decode_rgba(path)
+        except (OSError, ValueError) as exc:
+            fail(f"P4: {name}: {exc}")
+            continue
+        if (width, height) != (1280, 720):
+            fail(f"P4: {name} ist nicht 1280x720")
+        if hashlib.sha256(rgba).hexdigest() != expected:
+            fail(f"P4: {name} Pixel-SHA weicht ab (Bild veraltet oder geaendert)")
 
     p5 = load(P5)
     if p5.get("scales") != [2, 4] or not p5.get("sameHash"):
@@ -107,6 +133,7 @@ def main() -> int:
     print("M4 PASS  P1 Atlas 125 Zeichnungen, PNG 960x540")
     print("M4 PASS  P2 Feldkarte 128x80 v1, Anker", ANCHOR, "Digest", digest)
     print("M4 PASS  P3 Kern-Digest gleich P2, Hash stabil", p4["hashBefore"])
+    print("M4 PASS  P4 Pixel-SHA 5 Bilder gebunden")
     print("M4 PASS  P4 Sichten 20/100/450, Klick Site", p4["click"]["site"])
     print("M4 PASS  P5 HUD 2x/4x, Strings aus Content, Hash stabil")
     return 0

@@ -123,6 +123,10 @@ Die Bilder sind Momentaufnahmen mit Wanduhr-Phase (`GetTime()` in
 `host/world_demo.c`); zwei Läufe erzeugen verschiedene PNG-Bytes (gemessen:
 0,35 % der Pixel, ausschließlich an den Figuren). Belegt sind Inhalt,
 Geometrie und Kernzustand, nicht Byte-Gleichheit der Bilder.
+
+Die fünf Bilder sind deshalb mit ihrem Pixel-SHA (dekodiertes RGBA) in
+`scripts/verify_m4.py` (`P4_PIXEL_SHA`) festgenagelt: ein abweichendes oder
+veraltetes Bild ist ein BLOCK, bis der Beleg bewusst erneuert wird.
 Der Lauf bestätigt:
 
 - Sichtleiter 0,20 / 1,00 / 4,50
