@@ -186,6 +186,10 @@ Die Seite zeichnet die Welt aus `assets/` (JSON plus Palette, ganzzahlig skalier
 
 Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde im Gate-0- und im M1-Slice nicht neu ausgeführt, weil sich am Preview nichts geändert hat. Das ist kein Host-Beleg und keine Plattformabnahme.
 
+## Zeilenenden der Belege
+
+`.gitattributes` checkt die Beleg-JSONs unter `docs/09-planning/bilder/` mit LF aus. Die Verifier verlangen byte-identische Belege; CRLF aus einem Windows-Checkout würde `--repeat` schon beim ersten Lauf nach dem Auschecken als geänderte Dateien blockieren, obwohl der Inhalt gleich ist.
+
 ## Was ein Lauf nicht belegt
 
 - Ein PASS des Preflights belegt keine Spielbarkeit.
