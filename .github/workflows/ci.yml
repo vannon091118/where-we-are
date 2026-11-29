@@ -27,7 +27,22 @@ jobs:
         run: make -C cpp-core clean all
 
       - name: Tests mit Smarter Testing
-        run: circleci testsuite run "simcore"
+        run: |
+          mkdir -p artifacts
+          set +e
+          circleci testsuite run "simcore" 2>&1 | tee artifacts/testsuite.log
+          status=${PIPESTATUS[0]}
+          echo "$status" > artifacts/testsuite.status
+          exit "$status"
+
+      - name: Testsuiten-Log sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testsuite-log
+          path: |
+            artifacts/testsuite.log
+            artifacts/testsuite.status
 
       - name: Langzeitstandard und Extremkrieg prüfen
         run: |
