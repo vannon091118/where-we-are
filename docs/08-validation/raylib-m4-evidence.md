@@ -91,8 +91,8 @@ der Karte, stempelt den Hof und verbindet ihn mit dem Wasser.
 Die M4-Welt hat den Hash
 `bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`; Kamera,
 Zoom, Auswahl und Licht ändern ihn nicht. Die M3-Sequenzen behalten ihre
-eigenen Hashes: S1 `85fca85f…`, S2 `88af5503…`, S3 `c0f3e224…`, S4
-`1a6d02ea…` → `c8416f86…`. `simcore_get_site_at` liefert zu einem Feld die
+eigenen Hashes: S1 `33a48ac0…`, S2 `9abc1f80…` (am 29.11. neu erzeugt),
+S3 `c0f3e224…`, S4 `1a6d02ea…` → `c8416f86…` (historisch, Runner entfernt). `simcore_get_site_at` liefert zu einem Feld die
 Stätte; der Klick in P4 nutzt ihn statt einer geratenen Zeichnung.
 
 ## P4 — Weltbild
@@ -118,6 +118,11 @@ Auswahl bleibt Anzeigezustand. Dieselbe Pipeline läuft interaktiv in
 | Abend | [`raylib-p4-dusk.png`](../09-planning/bilder/raylib-p4-dusk.png) | Lichtlage als Anzeigezustand |
 
 Daten: [`raylib-p4-world.json`](../09-planning/bilder/raylib-p4-world.json).
+
+Die Bilder sind Momentaufnahmen mit Wanduhr-Phase (`GetTime()` in
+`host/world_demo.c`); zwei Läufe erzeugen verschiedene PNG-Bytes (gemessen:
+0,35 % der Pixel, ausschließlich an den Figuren). Belegt sind Inhalt,
+Geometrie und Kernzustand, nicht Byte-Gleichheit der Bilder.
 Der Lauf bestätigt:
 
 - Sichtleiter 0,20 / 1,00 / 4,50
@@ -125,10 +130,13 @@ Der Lauf bestätigt:
   `simcore_get_site_at` liefert dieselbe Kennung
 - Hash vor und nach Kamera, Auswahl und Licht:
   `bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`
+  Der Hash ist der Kernzustand (`simcore_hash`), nicht das Bild: PNG-Bytes
+  und Frame-Phase deckt er nicht ab.
 - Gelände-Digest `87f1e7fc…`, gleich dem Preview-Lauf mit Stätten
 - Point-Filter für Atlas, Chunks und Renderziel; Chunk-Bake ohne Allokation je Bild
 - Figuren-Frames kommen aus der Clip-Registry (`HOST_CLIPS`: idle, walk Süd/Nord,
-  carry, eat, rest); die P4-Bilder dieses Belegs sind damit neu erzeugt
+  carry, eat, rest); die Phase liefert die Wanduhr, die Bilder sind deshalb
+  nicht byte-reproduzierbar (siehe unten)
 
 ## P5 — HUD im Bildschirmraum
 

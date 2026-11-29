@@ -63,10 +63,10 @@ Weg-Raum entsteht über `SIMCORE_CMD_BUILD_ROOM`. S1 und S2 laufen als
 echte Command-Sequenzen mit Seed, Allowlist, erwarteten Diffs und
 Wiederholung.
 
-**Ausgang (belegt):** M3.2-Start `6df07a3a…`; S1 Tick 144/Tag 1,
-Tagesration 4.375, Lager 37.625, Staude 50.000, Hash `85fca85f…`; S2
-Tick 194/Tag 1, 100-Punkte-Arbeitszyklus 2 → 3, Transfer 1.000,
-Mahlzeit 875, Hash `88af5503…`. Je Sequenz neun PNGs/UI-Dumps in drei
+**Ausgang (belegt, am 29.11. neu erzeugt):** M3.2-Start `1e6982f9…`; S1
+Tick 144/Tag 1, Tagesration 4.375, Lager 37.625, Staude 50.000, Hash
+`33a48ac0…`; S2 Tick 194/Tag 1, 100-Punkte-Arbeitszyklus 2 → 3,
+Transfer 1.000, Mahlzeit 875, Hash `9abc1f80…`. Je Sequenz neun PNGs/UI-Dumps in drei
 Auflösungen; 18 Bilder gesichtet, `scripts/verify_sequence.py --repeat`
 PASS. Details im [M3.2-Beleg](../08-validation/raylib-m3.2-evidence.md).
 
