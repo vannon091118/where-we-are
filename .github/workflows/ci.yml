@@ -23,7 +23,6 @@ jobs:
             export PATH="$HOME/.local/bin:$PATH"
             echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           fi
-          circleci extension install testsuite
 
       - name: Kern bauen
         run: make -C cpp-core clean all
