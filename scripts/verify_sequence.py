@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,6 +24,10 @@ OUT = ROOT / "docs" / "09-planning" / "bilder"
 EXE = ROOT / "host" / "build" / "where-we-are-host.exe"
 SEED = 20261128
 START_HASH = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
+EVIDENCE = ROOT / "docs" / "08-validation" / "raylib-m3.2-evidence.md"
+TABLE_ROW = re.compile(
+    r"^\| (S[12]) \| (Figur|Site|Raum) \| (\d+)×(\d+) \| `([0-9a-f]{64})` \|$",
+    re.MULTILINE)
 
 SEQUENCES = {
     "S1": {
@@ -229,6 +234,32 @@ def check_sequence(sequence: str, cfg: dict, errors: list[str]) -> None:
                          run.get("hash", ""), png.name, errors)
 
 
+def check_evidence_table(errors: list[str]) -> None:
+    """Bindet die Pixel-SHA-Tabelle im Beleg an die echten PNGs.
+
+    Jede Zeile muss dem Hash entsprechen, den `check_sequence` aus dem
+    dekodierten RGBA des Belegbildes berechnet. Damit haengt die Tabelle an
+    den Bildern, nicht an einer frei gesetzten Zahl.
+    """
+    try:
+        text = EVIDENCE.read_text(encoding="utf-8")
+    except OSError as exc:
+        fail(errors, f"{EVIDENCE.name}: {exc}")
+        return
+    rows = {(m.group(1), m.group(2).lower(), int(m.group(3)), int(m.group(4))):
+            m.group(5) for m in TABLE_ROW.finditer(text)}
+    if len(rows) != 18:
+        fail(errors, f"{EVIDENCE.name}: {len(rows)} Pixel-Zeilen statt 18")
+    for sequence, cfg in SEQUENCES.items():
+        run = load(cfg["run"], errors)
+        for shot in run.get("shots", []):
+            key = (sequence, shot.get("view"), shot.get("width"), shot.get("height"))
+            if key not in rows:
+                fail(errors, f"{EVIDENCE.name}: Zeile {key} fehlt")
+            elif rows[key] != shot.get("pixelSha"):
+                fail(errors, f"{EVIDENCE.name}: {key} weicht vom Beleg ab")
+
+
 def repeat_run(sequence: str, errors: list[str]) -> None:
     result = subprocess.run([str(EXE), "--sequence", sequence], cwd=ROOT,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -267,6 +298,8 @@ def main() -> int:
 
     for sequence in selected:
         check_sequence(sequence, SEQUENCES[sequence], errors)
+    if selected == ["S1", "S2"]:
+        check_evidence_table(errors)
 
     if errors:
         print("BLOCK:")

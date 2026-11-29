@@ -38,7 +38,8 @@ Anker und Ausrüstung. `scripts/gen_host_clips.py` bäckt sie über
 `scripts/gen_host_content.py` als `HOST_CLIPS[]` in `host/generated_content.h`;
 `host/animation_clips.h` beschreibt die Laufzeitform, `host/assets.c` füllt die
 Registry, `host/world_view.c` wählt Sprite und Frame je Bürgeraktion. Ein
-eigener JSON-Parser im Host entfällt.
+eigener JSON-Parser im Host entfällt. `human-worker-eat` nutzt alle vier
+Atlas-Frames (240 ms), der Atlas ist dafür maßgeblich.
 ## Schriften
 
 `assets/fonts/` enthält die CC0-Pixel-Operator-Dateien `PixelOperator8.ttf`

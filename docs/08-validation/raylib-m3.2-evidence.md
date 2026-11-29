@@ -30,8 +30,13 @@ M3.2 nicht neu erzeugt.
 `generated_content.h`. Für M3.2 kommt genau ein echter Kernraum hinzu:
 
 ```text
-SIMCORE_CMD_BUILD_ROOM(raum=1, typ=Weg, x=8, y=0)
--> Raum #1, Feld 8,0, 1×1, Kosten 1 Ast / 0 Stein
+SIMCORE_CMD_BUILD_ROOM(raum=1, typ=Weg, x=61, y=38)
+-> Raum #1, Feld 61,38, 1×1, Kosten 1 Ast / 0 Stein
+```
+
+Feld 8,0 ist im heutigen Kern nicht bebaubar (Terrain). Der M3.2-Raum steht
+deshalb am Siedlungsrand auf 61,38; der Inspektor im Belegbild zeigt genau
+diese Lage (`Lage: Feld 61,38 · 1×1`), und der Pixel-SHA bindet das Bild.
 ```
 
 Der Raum entsteht über `SIMCORE_CMD_BUILD_ROOM`; der Host erfindet keinen

@@ -127,6 +127,8 @@ Der Lauf bestätigt:
   `bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`
 - Gelände-Digest `87f1e7fc…`, gleich dem Preview-Lauf mit Stätten
 - Point-Filter für Atlas, Chunks und Renderziel; Chunk-Bake ohne Allokation je Bild
+- Figuren-Frames kommen aus der Clip-Registry (`HOST_CLIPS`: idle, walk Süd/Nord,
+  carry, eat, rest); die P4-Bilder dieses Belegs sind damit neu erzeugt
 
 ## P5 — HUD im Bildschirmraum
 

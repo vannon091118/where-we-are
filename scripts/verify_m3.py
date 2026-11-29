@@ -61,6 +61,8 @@ def main() -> int:
 
     run = json.loads(RUN.read_text(encoding="utf-8"))
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+    print(f"Basis: {baseline['kind']} aus Commit {baseline['generatedFromCommit']}; "
+          "keine Host-Parität, nur CLI-Reproduktion")
     expected = baseline["m3"]
     if hashes != expected:
         fail(f"CLI-Reproduktion verletzt: {hashes} != {expected}")
