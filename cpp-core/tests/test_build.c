@@ -51,27 +51,27 @@ void run_build_tests(void) {
         && add_lot(world, 1, SIMCORE_RES_STONE, 40));
 
     CHECK("a house stands on the grid",
-        build_room(world, 1, SIMCORE_ROOM_HOUSE, 20, 20)
+        build_room(world, 1, SIMCORE_ROOM_HOUSE, 64, 40)
         && simcore_get_room_count(world, &count) == SIMCORE_OK && count == 1
         && simcore_get_room(world, 0, &room) == SIMCORE_OK
         && room.id == 1 && room.type == SIMCORE_ROOM_HOUSE
-        && room.col == 20 && room.row == 20 && room.width == 3 && room.height == 3);
+        && room.col == 64 && room.row == 40 && room.width == 3 && room.height == 3);
 
     CHECK("the house was paid from the store",
         lot(world, 1, SIMCORE_RES_BRANCH) == 36 && lot(world, 1, SIMCORE_RES_STONE) == 37);
 
     CHECK("a built field is occupied",
-        simcore_room_occupied(world, 20, 20) == SIMCORE_OK
-        && simcore_room_occupied(world, 22, 22) == SIMCORE_OK
-        && simcore_room_occupied(world, 23, 20) == SIMCORE_ERR_ROOM_BLOCKED);
+        simcore_room_occupied(world, 64, 40) == SIMCORE_OK
+        && simcore_room_occupied(world, 66, 42) == SIMCORE_OK
+        && simcore_room_occupied(world, 67, 40) == SIMCORE_ERR_ROOM_BLOCKED);
 
     uint8_t before[32];
     uint8_t after[32];
     simcore_get_hash(world, before);
     CHECK("a second room on the same field is refused",
-        build_status(world, 2, SIMCORE_ROOM_STORAGE, 21, 21) == SIMCORE_ERR_ROOM_BLOCKED
-        && build_status(world, 2, SIMCORE_ROOM_ROAD, 22, 22) == SIMCORE_ERR_ROOM_BLOCKED
-        && build_status(world, 2, SIMCORE_ROOM_ROAD, 20, 20) == SIMCORE_ERR_ROOM_BLOCKED
+        build_status(world, 2, SIMCORE_ROOM_STORAGE, 65, 41) == SIMCORE_ERR_ROOM_BLOCKED
+        && build_status(world, 2, SIMCORE_ROOM_ROAD, 66, 42) == SIMCORE_ERR_ROOM_BLOCKED
+        && build_status(world, 2, SIMCORE_ROOM_ROAD, 64, 40) == SIMCORE_ERR_ROOM_BLOCKED
         && simcore_get_room_count(world, &count) == SIMCORE_OK && count == 1);
     simcore_get_hash(world, after);
     CHECK("a refused room changes nothing",
@@ -79,8 +79,8 @@ void run_build_tests(void) {
         && lot(world, 1, SIMCORE_RES_BRANCH) == 36);
 
     CHECK("a room may touch the built one without overlapping",
-        build_room(world, 2, SIMCORE_ROOM_ROAD, 23, 20)
-        && build_room(world, 3, SIMCORE_ROOM_WORKSHOP, 20, 23)
+        build_room(world, 2, SIMCORE_ROOM_ROAD, 67, 40)
+        && build_room(world, 3, SIMCORE_ROOM_WORKSHOP, 65, 43)
         && simcore_get_room_count(world, &count) == SIMCORE_OK && count == 3);
 
     CHECK("the grid ends at the region border",
@@ -91,7 +91,7 @@ void run_build_tests(void) {
             == SIMCORE_ERR_ROOM_BLOCKED);
 
     CHECK("a room id is not reused",
-        build_status(world, 2, SIMCORE_ROOM_ROAD, 30, 30) == SIMCORE_ERR_ROOM_EXISTS);
+        build_status(world, 2, SIMCORE_ROOM_ROAD, 70, 40) == SIMCORE_ERR_ROOM_EXISTS);
 
     CHECK("an unknown room type is refused",
         build_status(world, 9, SIMCORE_ROOM_TYPE_COUNT, 40, 40) == SIMCORE_ERR_INVALID_ARG
@@ -107,10 +107,10 @@ void run_build_tests(void) {
             if (copy && simcore_save(world, buffer, size) == SIMCORE_OK
                 && simcore_load(copy, buffer, size) == SIMCORE_OK) {
                 restored = rooms_equal(world, copy) && hashes_equal(world, copy)
-                    && simcore_room_occupied(copy, 20, 20) == SIMCORE_OK
-                    && simcore_room_occupied(copy, 22, 22) == SIMCORE_OK
-                    && simcore_room_occupied(copy, 23, 23) == SIMCORE_OK
-                    && simcore_room_occupied(copy, 30, 30) == SIMCORE_ERR_ROOM_BLOCKED;
+                    && simcore_room_occupied(copy, 64, 40) == SIMCORE_OK
+                    && simcore_room_occupied(copy, 66, 42) == SIMCORE_OK
+                    && simcore_room_occupied(copy, 67, 45) == SIMCORE_OK
+                    && simcore_room_occupied(copy, 70, 40) == SIMCORE_ERR_ROOM_BLOCKED;
             }
             simcore_destroy(copy);
             free(buffer);
@@ -124,14 +124,14 @@ void run_build_tests(void) {
         poor && add_site(poor, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
         && add_lot(poor, 1, SIMCORE_RES_BRANCH, 3) && add_lot(poor, 1, SIMCORE_RES_STONE, 3));
     CHECK("building without material is refused",
-        build_status(poor, 1, SIMCORE_ROOM_WORKSHOP, 10, 10) == SIMCORE_ERR_INSUFFICIENT_RESOURCE
+        build_status(poor, 1, SIMCORE_ROOM_WORKSHOP, 64, 40) == SIMCORE_ERR_INSUFFICIENT_RESOURCE
         && simcore_get_room_count(poor, &count) == SIMCORE_OK && count == 0
         && lot(poor, 1, SIMCORE_RES_BRANCH) == 3
-        && simcore_room_occupied(poor, 10, 10) == SIMCORE_ERR_ROOM_BLOCKED);
+        && simcore_room_occupied(poor, 64, 40) == SIMCORE_ERR_ROOM_BLOCKED);
 
     simcore_world_t *bare = new_world(20261128);
     CHECK("without a store nothing can be built",
-        bare && build_status(bare, 1, SIMCORE_ROOM_HOUSE, 12, 12) == SIMCORE_ERR_SITE_NOT_FOUND
+        bare && build_status(bare, 1, SIMCORE_ROOM_HOUSE, 64, 40) == SIMCORE_ERR_SITE_NOT_FOUND
         && simcore_get_room_count(bare, &count) == SIMCORE_OK && count == 0);
 
     /* Trockenlauf: dieselbe Regel, ohne den Zustand anzufassen. */
@@ -148,27 +148,27 @@ void run_build_tests(void) {
         && type_view.cost_branch == 5 && type_view.cost_stone == 4
         && simcore_get_room_type(SIMCORE_ROOM_TYPE_COUNT, &type_view) == SIMCORE_ERR_INVALID_ARG);
     CHECK("a dry run names the price of a valid cell",
-        simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 20, 20, &branch, &stone) == SIMCORE_OK
+        simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 64, 40, &branch, &stone) == SIMCORE_OK
         && branch == 4 && stone == 3);
     CHECK("a dry run changes neither rooms nor material",
-        build_status(planner, 1, SIMCORE_ROOM_HOUSE, 20, 20) == SIMCORE_OK
+        build_status(planner, 1, SIMCORE_ROOM_HOUSE, 64, 40) == SIMCORE_OK
         && lot(planner, 1, SIMCORE_RES_BRANCH) == 5
         && lot(planner, 1, SIMCORE_RES_STONE) == 6);
     CHECK("the dry run sees the room that was just built",
-        simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 21, 21, NULL, NULL)
+        simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 65, 41, NULL, NULL)
         == SIMCORE_ERR_ROOM_BLOCKED
-        && simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 40, 40, NULL, NULL) == SIMCORE_OK);
+        && simcore_plan_room(planner, SIMCORE_ROOM_HOUSE, 68, 44, NULL, NULL) == SIMCORE_OK);
     CHECK("a dry run past the border or with an unknown type is refused",
         simcore_plan_room(planner, SIMCORE_ROOM_WORKSHOP, SIMCORE_REGION_FIELD_COLS - 2, 10, NULL, NULL)
         == SIMCORE_ERR_ROOM_BLOCKED
         && simcore_plan_room(planner, 99, 40, 40, NULL, NULL) == SIMCORE_ERR_INVALID_ARG);
     /* Nach dem zweiten Haus ist das Holz weg: der Trockenlauf sagt es vorher. */
     CHECK("a dry run after spending names the missing material",
-        build_status(planner, 2, SIMCORE_ROOM_HOUSE, 40, 40) == SIMCORE_OK
-        && simcore_plan_room(planner, SIMCORE_ROOM_WORKSHOP, 50, 50, NULL, NULL)
+        build_status(planner, 2, SIMCORE_ROOM_HOUSE, 68, 44) == SIMCORE_OK
+        && simcore_plan_room(planner, SIMCORE_ROOM_WORKSHOP, 64, 47, NULL, NULL)
         == SIMCORE_ERR_INSUFFICIENT_RESOURCE);
     CHECK("without a store the dry run says so",
-        bare && simcore_plan_room(bare, SIMCORE_ROOM_HOUSE, 12, 12, NULL, NULL)
+        bare && simcore_plan_room(bare, SIMCORE_ROOM_HOUSE, 64, 40, NULL, NULL)
         == SIMCORE_ERR_SITE_NOT_FOUND);
 
     simcore_destroy(world);
