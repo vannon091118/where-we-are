@@ -16,16 +16,11 @@ jobs:
       - name: Quellstand auschecken
         uses: actions/checkout@v4
 
-      - name: Werkzeuge prüfen
-        run: |
-          cc --version
-          make --version
-          python3 --version
+      - name: Kern bauen
+        run: make -C cpp-core clean all
 
-      - name: Kern bauen und Testsuite fahren
-        run: |
-          make -C cpp-core clean all
-          ./cpp-core/build/test_simcore
+      - name: Tests mit Smarter Testing
+        run: circleci testsuite run "simcore"
 
       - name: Langzeitstandard und Extremkrieg prüfen
         run: |

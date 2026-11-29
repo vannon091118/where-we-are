@@ -23,6 +23,7 @@ extern int tests_failed;
     } \
 } while (0)
 
+int run_core_tests(void);
 void run_needs_tests(void);
 void run_world_tests(void);
 void run_build_tests(void);
