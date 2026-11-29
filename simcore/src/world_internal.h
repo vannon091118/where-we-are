@@ -24,15 +24,12 @@
 #define SAVE_VERSION_WITHOUT_RECIPE UINT32_C(7)
 /* Version 9 kennt Wissen, aber noch kein Können. */
 #define SAVE_VERSION_WITHOUT_SKILL UINT32_C(9)
-/* Grundblock plus Weltkarte: Heimatregion, Zahl der Ansprüche, Zahl der Räume,
-   ein Besitzer je Region. */
+/* Grundblock plus Weltkarte: Heimat, Ansprüche, Räume, Besitzer je Region. */
 #define SAVE_BASE_SIZE (92u + 12u)
-/* Zusätzliche Rezept-Eingaben: mehr als ein Material pro Rezept. Wird nicht
-   gespeichert, nur zur Laufzeit durch simcore_add_recipe_input angemeldet. */
+/* Zusätzliche Rezept-Eingaben; nur zur Laufzeit angemeldet, nicht im Save. */
 #define RECIPE_EXTRA_INPUTS 3u
 #define SAVE_WORLD_BLOCK (SIMCORE_MAX_REGIONS * 4u)
-/* Wissensblock ab Version 9: zehn Pools, acht Erkenntnisfelder, zwei Zähler.
-   Ab Version 10 kommt das Können der Siedlung je Domäne dazu (zehn Bytes). */
+/* Wissensblock ab v9: zehn Pools, acht Erkenntnisfelder, zwei Zähler. */
 #define SAVE_KNOWLEDGE_SIZE_V9 96u
 #define SAVE_KNOWLEDGE_SIZE 126u
 /* Feldkarte ab Version 13: Kennung, Version, Maße, Anker und 10.240 Zellen. */
@@ -62,11 +59,8 @@
 /* Eine Ladung je abgeschlossenem Zyklus, in Milli-Einheiten wie die Lots. */
 #define CITIZEN_WORK_YIELD 1000
 
-/* Geschosse: Festkomma-Kacheln, der Tick rechnet ganzzahlig.
-   PROJECTILE_SPEED ist die waagerechte Geschwindigkeit je Tick, die
-   Schwerkraft zieht senkrecht nach unten. Der Abschuss zielt ballistisch auf
-   PROJECTILE_AIM_HEIGHT; mehr als PROJECTILE_LIFT_MAX kann der Bogen nicht
-   heben, dann fliegt der Pfeil zu flach und schlägt auf dem Boden auf. */
+/* Geschosse: Festkomma-Kacheln, waagerechte Geschwindigkeit je Tick,
+   Schwerkraft senkrecht; der Bogen zielt auf PROJECTILE_AIM_HEIGHT. */
 #define SIMCORE_MAX_PROJECTILES 8u
 #define PROJECTILE_SPEED INT64_C(300000)
 #define PROJECTILE_SPEED_MAX INT64_C(900000)
@@ -79,20 +73,16 @@
 #define PROJECTILE_RESULT_HIT 1
 #define PROJECTILE_RESULT_GROUND 2
 #define PROJECTILE_RESULT_WHIFF 3
-/* Bevölkerungsbilanz im Save: Tote und Ankünfte, zwei Felder. Der Block ist
-   optional und fehlt, solange niemand starb und niemand ankam, damit Welten
-   ohne diese Ereignisse Byte für Byte und im Hash gleich bleiben. */
+/* Bevölkerungsbilanz im Save: Tote und Ankünfte; optional, damit Welten ohne
+   diese Ereignisse Byte für Byte und im Hash gleich bleiben. */
 #define POPULATION_BLOCK_SIZE 8u
-/* Wehrblock: Kennung, Zahl der Wachen, ein freies Wort (muss null sein).
-   Die Kennung unterscheidet ihn von der Bevölkerungsbilanz, die kein Wort
-   dafür hat. */
+/* Wehrblock: Kennung, Zahl der Wachen, ein freies Wort (muss null sein). */
 #define RAID_BLOCK_SIZE 20u
 /* Version 11 schrieb nur die Wachen (12 Byte). */
 #define RAID_BLOCK_SIZE_V11 12u
 #define RAID_BLOCK_TAG UINT32_C(0x44494152)
 
-/* Überfall: Regelzahlen stehen in simcore_types.h; hier bleibt nur der
-   Save-Block, plus Kopf des Blocks und ein Rekord je Geschoss. */
+/* Überfall: Regelzahlen in simcore_types.h, hier nur der Save-Block. */
 #define PROJECTILE_BLOCK_HEAD 36u
 #define PROJECTILE_RECORD_SIZE 40u
 
@@ -119,8 +109,7 @@ typedef struct {
     int64_t yield_cap[SIMCORE_RES_COUNT];
 } simcore_site_t;
 
-/* Eine Region der Weltkarte. Gelände und Reichtümer kommen aus dem Seed,
-   der Besitzer ändert sich durch Expansion. */
+/* Eine Region: Gelände und Reichtümer aus dem Seed, Besitzer durch Expansion. */
 typedef struct {
     uint32_t id;
     int32_t col;
@@ -137,8 +126,7 @@ typedef struct {
     uint32_t sites;
 } simcore_region_t;
 
-/* Ein Eintrag der Vorgeschichte. Die Liste ist abgeleitet: sie entsteht bei
-   jeder Initialisierung neu aus dem Seed und wird nicht gespeichert. */
+/* Ein Eintrag der Vorgeschichte; abgeleitet aus dem Seed, nicht gespeichert. */
 typedef struct {
     int32_t year;
     int32_t kind;
@@ -227,13 +215,10 @@ struct simcore_world {
     int64_t       food_per_day_milli;
     int32_t       food_resource;
     uint32_t      hunger_events;
-    /* Seit dem letzten Tageswechsel von Bürgern bezahlte Mahlzeiten. Sie zählen
-       gegen die Tagesration der Siedlung, sonst wäre der Tag doppelt gebucht. */
+    /* Seit dem Tageswechsel bezahlte Mahlzeiten; zählen gegen die Tagesration. */
     int64_t       citizens_fed_milli;
     int64_t       citizen_ration_milli;
-    /* Abgeleitet aus Rate und Tageslänge: Zuwachs je Tick als Quotient und
-       Rest. Der Tickpfad addiert damit statt zu schleifen. Nicht gespeichert
-       und nicht gehasht — beides folgt aus den Zahlen darüber. */
+    /* Zuwachs je Tick als Quotient und Rest; abgeleitet aus Rate und Tageslänge. */
     uint32_t      hunger_steps;
     uint32_t      hunger_remainder;
     uint32_t      rest_steps;
@@ -243,15 +228,12 @@ struct simcore_world {
     int32_t       eat_threshold;
     int32_t       rest_threshold;
     uint32_t      citizen_count;
-    /* Bevölkerungsbilanz: Tote und Zuwanderer seit dem Start. Beides wandert
-       nur in den Save, wenn es ungleich null ist. */
+    /* Bevölkerungsbilanz: Tote und Zuwanderer; nur bei Bedarf im Save. */
     uint32_t      deaths;
     uint32_t      arrivals;
-    /* Wachen: Bürger, die Wache halten statt zu arbeiten. Gesetzt über
-       SET_WATCH, im Save als Wehrblock. */
+    /* Wachen: Bürger, die Wache halten; im Save als Wehrblock. */
     uint32_t      archers;
-    /* Anschluss: die Welle, für die Tribut gezahlt wurde (0 heißt keine), und
-       der bisher gezahlte Tribut. Beides ist Weltzustand und steht im Save. */
+    /* Anschluss: Welle (0 heißt keine) und gezahlter Tribut; beides im Save. */
     uint32_t      peace_wave;
     uint32_t      tribute;
     /* Rezepte aus content/: vom Host angemeldet, nicht Teil des Saves. */
@@ -268,13 +250,19 @@ struct simcore_world {
     int64_t        recipe_extra_amount[SIMCORE_MAX_RECIPES][RECIPE_EXTRA_INPUTS];
     /* Anzeigezustand: ausgewählte Person, nicht im Save und nicht im Hash. */
     uint32_t      selected_citizen;
+    /* Arbeitssuche: Schalter und Tendenz gehören dem Host, Zähler sind
+       Auswertung; im Save steht nur der gewählte Arbeitsplatz. */
+    int32_t       npc_autonomy;
+    int32_t       npc_tendency;
+    uint32_t      npc_decisions;
+    uint32_t      npc_switches;
+    uint32_t      npc_idle;
     uint32_t      home_region;
     uint32_t      claim_count;
     simcore_site_t sites[SIMCORE_MAX_SITES];
     simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
             uint32_t      room_count;
-    /* Feldkarte der Siedlungsregion (D-72). Sie ist Weltzustand: ein Byte je
-       Feld, im Save und im Hash; die Anzeige liest sie nur. */
+    /* Feldkarte (D-72): ein Byte je Feld, im Save und im Hash. */
     uint32_t      terrain_version;
     int32_t       terrain_anchor_x;
     int32_t       terrain_anchor_y;
@@ -283,19 +271,16 @@ struct simcore_world {
     uint8_t occupied[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     simcore_room_t rooms[SIMCORE_MAX_ROOMS];
     simcore_region_t regions[SIMCORE_MAX_REGIONS];
-    /* Wissen: Pool je Domäne und die erkannten Verfahren. Der Pool kennt keine
-       Obergrenze; er wächst nur aus Arbeit und wird nie verbraucht. */
+    /* Wissen: Pool je Domäne; wächst aus Arbeit, wird nie verbraucht. */
     int64_t practice[SIMCORE_DOMAIN_COUNT];
-    /* Können je Domäne: wächst mit geleisteten Zyklen, Kappe 100. Der Zähler
-       daneben hält fest, wie weit der nächste Punkt entfernt ist. */
+    /* Können je Domäne: wächst mit Zyklen, Kappe 100; Zähler für den Rest. */
     uint8_t skill[SIMCORE_DOMAIN_COUNT];
     uint16_t skill_work[SIMCORE_DOMAIN_COUNT];
     uint8_t discovery_known[SIMCORE_MAX_DISCOVERIES];
     uint32_t known_discoveries;
     uint32_t discovery_events;
     uint32_t last_discovery;
-    /* Kandidaten aus content/discoveries.json: vom Host angemeldet, nicht Teil
-       des Saves. Die Reihenfolge der Anmeldung ist die Reihenfolge der Felder. */
+    /* Kandidaten aus content/discoveries.json; vom Host angemeldet, nicht im Save. */
     uint32_t discovery_count;
     simcore_discovery_t discoveries[SIMCORE_MAX_DISCOVERIES];
     simcore_history_t history[SIMCORE_HISTORY_SLOTS];
@@ -344,8 +329,7 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
                                uint32_t citizen_count, uint32_t room_count);
 uint32_t world_save_version(const simcore_world_t *world);
 void world_clear_rooms(simcore_world_t *world);
-/* Gelände: erzeugen, Site-Footprint stanzen, Baubarkeit lesen. Alle drei sind
-   Kernregeln; der Host ruft sie nie selbst auf. */
+/* Gelände: erzeugen, Footprint stanzen, Baubarkeit lesen; reine Kernregeln. */
 void world_terrain_generate(simcore_world_t *world);
 void world_terrain_stamp_site(simcore_world_t *world, int32_t x, int32_t y,
                               int32_t w, int32_t h);
@@ -388,6 +372,9 @@ simcore_site_t *settlement_store(simcore_world_t *world);
 void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen);
 /* Bedürfnisse je Tick: Anstieg, Handlungswahl, Mahlzeit aus dem Lager, Ruhe. */
 void world_step_citizens(simcore_world_t *world);
+/* Eigenständige Arbeitssuche je Tag; nur aufgerufen, wenn sie eingeschaltet ist. */
+void world_npc_step_day(simcore_world_t *world);
+int32_t world_npc_tendency(const simcore_world_t *world);
 /* Wer am Hunger stirbt, wird gezählt und entfernt. */
 void world_bury_dead(simcore_world_t *world);
 /* Wer im Überfall stirbt, geht denselben Weg: gezählt, entfernt, im Save. */

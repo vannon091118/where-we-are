@@ -91,6 +91,47 @@ simcore_result_t simcore_get_history_year(const simcore_world_t *world, int32_t 
 simcore_result_t simcore_get_history_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_history(const simcore_world_t *world, uint32_t index, simcore_history_view_t *out_view);
 
+/* Langzeit-Welt: rechnet `years` Jahre auf der Regionsebene weiter, beginnend
+   hinter `start_year`. Die Module lassen sich zwischen zwei Läufen zuschalten
+   (sequenzieller Aufbau). Der Besitz der Siedlung bleibt unangetastet; jede
+   Änderung ist aus Seed, absolutem Jahr und Weltzustand abgeleitet. Derselbe
+   Plan ergibt dieselbe Welt. Der Plan gehört dem Host — wie Rezepte wird er
+   nicht gespeichert; der Save trägt weiterhin nur Besitz und Siedlung. */
+simcore_result_t simcore_longterm_run(simcore_world_t *world, int32_t start_year,
+                                      int32_t years, uint32_t modules,
+                                      simcore_longterm_view_t *out_view);
+/* Derselbe Lauf mit einem Prüfsatz je Jahr. `out_records` muss `years` Plätze
+   haben; zu wenig Platz wird vor jeder Änderung abgelehnt. Jeder Satz trägt
+   die Zählerdeltas und eine Prüfsumme des Regionenzustands nach dem Jahr. */
+simcore_result_t simcore_longterm_run_traced(simcore_world_t *world, int32_t start_year,
+                                             int32_t years, uint32_t modules,
+                                             simcore_longterm_view_t *out_view,
+                                             simcore_longterm_record_t *out_records,
+                                             uint32_t capacity);
+/* Zusätzlich ein Regionssatz je Jahr und Region. `out_regions` muss
+   years * SIMCORE_MAX_REGIONS Plätze haben; zu wenig Platz wird vor jeder
+   Änderung abgelehnt. Jeder Satz enthält Anfangsstand, Endstand und die
+   tatsächlichen Beiträge je Ursache. */
+simcore_result_t simcore_longterm_run_regions(simcore_world_t *world, int32_t start_year,
+                                              int32_t years, uint32_t modules,
+                                              simcore_longterm_view_t *out_view,
+                                              simcore_longterm_record_t *out_records,
+                                              uint32_t record_capacity,
+                                              simcore_longterm_region_record_t *out_regions,
+                                              uint32_t region_capacity);
+/* Wie `simcore_longterm_run_regions`, zusätzlich ein Satz je Kriegspaar. So
+   bleibt die Standardspur unverändert; der Extremlauf bekommt die vollständige
+   gegnerweise Zuordnung. Der Extrempfad bucht Kriegsfolgen ohne stille
+   0-Klemme; `out_war_count` meldet die geschriebenen Sätze, ein zu kleiner
+   Puffer wird als SIMCORE_ERR_OVERFLOW abgewiesen, nicht still gekürzt. */
+simcore_result_t simcore_longterm_run_regions_war(
+    simcore_world_t *world, int32_t start_year, int32_t years, uint32_t modules,
+    simcore_longterm_view_t *out_view,
+    simcore_longterm_record_t *out_records, uint32_t record_capacity,
+    simcore_longterm_region_record_t *out_regions, uint32_t region_capacity,
+    simcore_longterm_war_record_t *out_wars, uint32_t war_capacity,
+    uint32_t *out_war_count);
+
 simcore_result_t simcore_get_room_type(int32_t type, simcore_room_type_view_t *out_view);
 /* Trockenlauf derselben Regel, die das Bauen durchsetzt: ändert nichts,
    liefert nur den Grund und die Kosten. Die Anzeige ratet damit nicht. */
@@ -150,6 +191,15 @@ simcore_result_t simcore_get_discovery(const simcore_world_t *world, uint32_t in
 
 simcore_result_t simcore_select_citizen(simcore_world_t *world, uint32_t citizen_id);
 simcore_result_t simcore_get_selected_citizen(const simcore_world_t *world, uint32_t *out_id);
+
+/* Eigenständige Arbeitssuche: Personen wählen ihren Arbeitsplatz aus Weltlage
+   (Knappheit im Lager, Reichtum der Heimatregion) und Fraktionstendenz der
+   Nachbarschaft. Ohne simcore_set_npc_autonomy bleibt der Kern unverändert.
+   Die Einstellung gehört dem Host und wird wie Rezepte nach dem Laden erneut
+   gesetzt; die gewählten Arbeitsplätze selbst stehen im Save. */
+simcore_result_t simcore_set_npc_autonomy(simcore_world_t *world, int32_t enabled);
+simcore_result_t simcore_set_npc_tendency(simcore_world_t *world, int32_t faction);
+simcore_result_t simcore_get_npc(const simcore_world_t *world, simcore_npc_view_t *out_view);
 
 
 /* Geschosse: eigener Kopf, damit dieser Kopf lesbar bleibt. */

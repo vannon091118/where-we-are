@@ -17,7 +17,7 @@ Statusvokabular: VORGESCHLAGEN, IN_PRUEFUNG, ENTSCHIEDEN, PRAEZISIERT, ABGELEHNT
 | D-11 | ENTSCHIEDEN | Körper | Beruf driftet Stärke und Intellekt in milli-Punkten. Kinder regressieren zur Mitte. Mechaniker gleichen Bergbau aus. |
 | D-12 | ENTSCHIEDEN | Lots | Zustände AVAILABLE, RESERVED, IN_TRANSIT, LOST, PLUNDERED, DAMAGED, CONSUMED. DELIVERED ist Event. |
 | D-13 | ENTSCHIEDEN | Kausalkette | Bestand geht durch Logistik in Produktion. Produktion liest keine fernen Güter. |
-| D-14 | ENTSCHIEDEN | Vorgeschichte | 40 Jahre nur als Kohorten, Wandbudget 2000 ms auf Referenzmaschine. Kein vollständiger Individualverlauf. |
+| D-14 | ERSETZT | Vorgeschichte | Historisch: 40 Jahre nur als Kohorten, Wandbudget 2000 ms auf Referenzmaschine. Kein vollständiger Individualverlauf. Ersetzt durch D-77 (60 Jahre). |
 | D-15 | ENTSCHIEDEN | Ebenen | World, Region, Settlement, Site, Cell. Ein geladenes Gebiet ist Scheduler-Scope, keine eigene Ebene. |
 | D-16 | ENTSCHIEDEN | Priorität | Sortierung tick, phase, priorityClass, sequence, commandId. Klassen PLAYER, INSTITUTION, INDIVIDUAL, BACKGROUND. |
 | D-17 | ERSETZT | Schnittstelle | Kohorten existieren ab erstem Simulationsskelett, nicht als späterer Umbau. Ersetzt durch D-35. |
@@ -28,12 +28,12 @@ Statusvokabular: VORGESCHLAGEN, IN_PRUEFUNG, ENTSCHIEDEN, PRAEZISIERT, ABGELEHNT
 | D-22 | ENTSCHIEDEN | Speicherformat | Versionierter Binärsnapshot plus Command-Log. Keine relationale Sim-Datenbank. |
 | D-23 | ENTSCHIEDEN | Hotzone | 500 nichtleere Zeilen. Eine Datei, die über der Grenze liegt und schrumpft, blockiert nicht. |
 | D-24 | ERSETZT | Start | Historisch: 48 Personen, eine Siedlung, konkrete Lagerzahlen in start-state.json. Aktuell: 5 Personen in `content/start-state.json`; D-29 präzisiert die Prüfstrecke. |
-| D-25 | ENTSCHIEDEN | Maßstab | Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. |
+| D-25 | ERSETZT | Maßstab | Historisch: bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. Ersetzt durch D-78 (12 Regionen); die übrigen Kappen bleiben. |
 | D-26 | ENTSCHIEDEN | Oberfläche | Der Spieler sieht Freischaltungen und Engpässe. Den Baum und die Pools nur im Debug. |
 | D-27 | ENTSCHIEDEN | Statusworte | VORGESCHLAGEN, IN_PRUEFUNG, ENTSCHIEDEN, PRAEZISIERT, ABGELEHNT, ERSETZT. |
 | D-28 | ENTSCHIEDEN | Menü | Eintrag heißt Neues Leben. |
 | D-29 | PRAEZISIERT | MVP-Meilenstein | Zwei Spieltage, 4.375 milli-Nahrung pro Tag (42,0 Einheiten), Tag 1 bis 2 ohne Identitätsdrift. Akteur ist die Siedlung: sie sichert die Nahrung, der Spieler führt indirekt über Prioritäten und Orte und sammelt nicht selbst. |
-| D-30 | ENTSCHIEDEN | Maßstab | Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. Duplikat von D-25; bleibt als historischer Eintrag. |
+| D-30 | ERSETZT | Maßstab | Historisch: bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. Duplikat von D-25; ersetzt durch D-78. |
 | D-31 | ENTSCHIEDEN | Oberfläche | Spieler sieht Freischaltungen und Engpässe. Baum und Pools nur im Debug. Duplikat von D-26; bleibt als historischer Eintrag. |
 | D-32 | ENTSCHIEDEN | Recht | Spieler erlässt Gesetze. Besetztes Gericht wendet sie an. Vorher ist Spieler das Gericht. Duplikat von D-21; bleibt als historischer Eintrag. |
 | D-33 | ERSETZT | Plattform und Hybrid-Speicher | Der bisherige Java/libGDX/GWT-Vorschlag ist mit D-71 zugunsten des Raylib-Desktop-Hosts entschieden. |
@@ -79,6 +79,8 @@ Statusvokabular: VORGESCHLAGEN, IN_PRUEFUNG, ENTSCHIEDEN, PRAEZISIERT, ABGELEHNT
 | D-74 | ENTSCHIEDEN | Stättenposition | Stättenposition ist Inhalt. `content/site-instances.json` trägt einen Siedlungsanker und absolute Feldkoordinaten; der Kern prüft Grenzen, Überlappung und Gelände und stanzt die Footprints als baubaren Boden. `LAYOUT` in der Darstellung entfällt. |
 | D-75 | ENTSCHIEDEN | Preview-Status | Die Preview ist eingefroren: Referenz und Golden-Image-Orakel, kein Ziel und keine neue Feature-Arbeit. Sie liest Kern-Views (Gelände, Stätten, Räume). Löschung erst nach belegter Host-Parität. |
 | D-76 | ENTSCHIEDEN | Darstellung | 128×80 Felder, 1 Feld = 32 Weltpunkte = 16 virtuelle Pixel bei 100 %, 480×270-Renderpuffer, ganzzahlige 2×/4×-Präsentation, Point-Filter ohne Weichzeichnen. UI im Bildschirmraum; Welt in 512×512-Chunks gebacken; Atlas als Build-Ausgabe. Ersetzt D-70. |
+| D-77 | ENTSCHIEDEN | Vorgeschichte | 60 Jahre Vorgeschichte. C-Kern (SIMCORE_HISTORY_YEARS), content/kernel.json (preludeYears) und Geschichtsdokumentation nennen denselben Wert. Die Jahre rechnen Regionen und Bevölkerungen, keine Biografien. Ersetzt D-14. |
+| D-78 | ENTSCHIEDEN | Weltkarte | 12 Regionen im 4×3-Raster. SIMCORE_MAX_REGIONS, content/kernel.json (regionCap, regionsAtStart) und Dokumentation nennen denselben Wert. 100000 Menschen Entwurfskappe und 500 Individuen je Siedlung aus D-25 bleiben. Ersetzt D-25 und D-30. |
 
 D-71 ist ENTSCHIEDEN. Gate 0 für den Desktop-Host ist mit Fenster, PNG und `run.json` belegt; M1 mit der 144-Tick-Sequenz, Start-/End-PNG und identischem Host-/CLI-Hash (`528ecc79…` → `19fdcd86…`); M2 mit 480×270-Renderpuffer, ganzzahliger Letterbox, bedienbaren Ticks/Auswahl und identischen 0/12/24-Hashes (`528ecc79…` → `7c21bb56…` → `007ad46e…`); M3 mit UI-Schale aus Status/Auswahl/Arbeit/Ereignissen, Arbeitszuweisung über das ABI und identischen Hashes nach 0/288 Ticks (`de9fce07…` → `107e3228…` → `99138aeb…`). M4 mit Kern-Gelände, neun Stätten, Weltbild 20/100/450 und HUD 2×/4× (`de9fce07…`, Digest `87f1e7fc…`). Android und Browser bleiben ohne Build und ohne Abnahme. Ein Beschluss ist keine Messung: Die Plattformabnahme für Android/Browser steht weiter aus.
 

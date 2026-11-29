@@ -277,6 +277,18 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         return simcore_recruit(world, (uint32_t)command->arg1, NULL);
     }
 
+    case SIMCORE_CMD_SET_NPC_POLICY: {
+        /* Arbeitssuche ist Führung: sie darf jederzeit ein- oder ausgeschaltet
+           werden. arg2 ist 0 (aus der Welt) oder ein Volk. */
+        if (command->arg1 < 0 || command->arg1 > 1
+            || command->arg2 < 0 || command->arg2 >= SIMCORE_FACTION_COUNT) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        simcore_result_t status = simcore_set_npc_autonomy(world, (int32_t)command->arg1);
+        return status != SIMCORE_OK
+            ? status : simcore_set_npc_tendency(world, (int32_t)command->arg2);
+    }
+
     case SIMCORE_CMD_SET_WATCH: {
         /* Wachen sind Bürger: mehr als die Siedlung trägt, geht nicht. */
         if (command->arg1 < 0) {

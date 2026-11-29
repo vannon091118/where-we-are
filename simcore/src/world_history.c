@@ -140,12 +140,12 @@ static void run_year(simcore_world_t *world, uint32_t year) {
 
         /* Siedlungen wachsen mit der Bevölkerung: Weiler, Stadt, Festung. */
         uint32_t sites = 1u + region->population / 90u;
-        if (sites > 4u) {
-            sites = 4u;
+        if (sites > SIMCORE_REGION_MAX_SITES) {
+            sites = SIMCORE_REGION_MAX_SITES;
         }
         if (sites > region->sites) {
             region->sites = sites;
-            if (sites == 2u || sites == 4u) {
+            if (sites == 2u || sites == SIMCORE_REGION_MAX_SITES) {
                 world_history_push(world, (int32_t)year, SIMCORE_HISTORY_FOUNDING,
                     (int32_t)region->id, region->faction);
             }

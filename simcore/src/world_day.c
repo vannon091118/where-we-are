@@ -62,6 +62,12 @@ void world_step_day(simcore_world_t *world) {
         }
     }
 
+    /* LABOR: eigenständige Arbeitssuche nach dem Ertrag des Tages, damit die
+       Wahl den frischen Bestand sieht. Ohne Autonomie ändert sich kein Byte. */
+    if (world->npc_autonomy) {
+        world_npc_step_day(world);
+    }
+
     /* WISSEN: einmal je Tag und Kandidat. Der Wurf beendet nichts und kostet
        nichts, außer dem Material, das ein gelungenes Experiment verbraucht. */
     world_step_knowledge(world);

@@ -17,15 +17,23 @@ TEST := $(BUILD_DIR)/test_simcore
 TEST_SRC := $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
 	$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \
 	$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \
-	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c
+	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c
 LIB := $(BUILD_DIR)/libsimcore.so
 STATIC := $(BUILD_DIR)/libsimcore.a
 CLI := $(BUILD_DIR)/simcore_cli
-CLI_SRC := acceptance/simcore_cli.c acceptance/state_json.c acceptance/state_json_rooms.c
+CLI_SRC := acceptance/simcore_cli.c acceptance/state_json.c acceptance/state_json_rooms.c acceptance/longterm_json.c
 BENCH := $(BUILD_DIR)/bench_tick
 BENCH_SRC := bench/bench_tick.c
-.PHONY: all clean test run bench
-all: $(TEST) $(LIB) $(STATIC) $(CLI) $(BENCH)
+NPC_BENCH := $(BUILD_DIR)/bench_npc
+NPC_BENCH_SRC := bench/bench_npc.c
+HISTORY := $(BUILD_DIR)/history_exhaustion
+HISTORY_SRC := bench/history_exhaustion.c
+LONGTERM := $(BUILD_DIR)/longterm_bench
+LONGTERM_SRC := bench/longterm_bench.c bench/longterm_support.c bench/longterm_regions.c
+WAR_SCENARIO := $(BUILD_DIR)/longterm_war_scenario
+WAR_SCENARIO_SRC := bench/longterm_war_scenario.c bench/longterm_support.c bench/longterm_regions.c
+.PHONY: all clean test run bench npc-bench history longterm war-scenario
+all: $(TEST) $(LIB) $(STATIC) $(CLI) $(BENCH) $(NPC_BENCH) $(LONGTERM) $(WAR_SCENARIO)
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
@@ -45,6 +53,25 @@ $(BENCH): $(BENCH_SRC) $(TEST_DIR)/saturated_world.h $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -I $(TEST_DIR) $(BENCH_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
 bench: $(BENCH)
 	@./$(BENCH)$(EXE)
+# Vollsimulation der NPC-Arbeitssuche: Bedarf, Tendenz, Balancing, Entscheidungskosten.
+$(NPC_BENCH): $(NPC_BENCH_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(NPC_BENCH_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+# Reizt die Vorgeschichte über viele Seeds aus und fährt eine Welt bis zum Ende.
+$(HISTORY): $(HISTORY_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HISTORY_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+# Langzeit-Welt: Jahre statt Ticks, Module sequenziell, Bericht mit Karte.
+$(LONGTERM): $(LONGTERM_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(LONGTERM_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+$(WAR_SCENARIO): $(WAR_SCENARIO_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(WAR_SCENARIO_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+npc-bench: $(NPC_BENCH)
+	@./$(NPC_BENCH)$(EXE)
+history: $(HISTORY)
+	@./$(HISTORY)$(EXE)
+longterm: $(LONGTERM)
+	@./$(LONGTERM)$(EXE)
+war-scenario: $(WAR_SCENARIO)
+	@./$(WAR_SCENARIO)$(EXE) 16 100000
 test: $(TEST)
 	@./$(TEST)$(EXE)
 run: test

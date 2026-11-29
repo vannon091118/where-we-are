@@ -244,6 +244,9 @@ int main(void) {
     run_knowledge_tests();
     run_skill_tests();
     run_raid_tests();
+    run_npc_tests();
+    run_longterm_tests();
+    run_longterm_world_tests();
 
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);

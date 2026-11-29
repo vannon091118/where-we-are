@@ -79,9 +79,9 @@
   },
   {
     "id": "D-14",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Vorgeschichte",
-    "text": "40 Jahre nur als Kohorten, Wandbudget 2000 ms auf der Referenzmaschine. Ersetzt den Satz der vollständig individuellen Vorgeschichte."
+    "text": "Historisch: 40 Jahre nur als Kohorten, Wandbudget 2000 ms auf der Referenzmaschine. Kein vollständiger Individualverlauf. Ersetzt durch D-77 (60 Jahre)."
   },
   {
     "id": "D-15",
@@ -145,9 +145,9 @@
   },
   {
     "id": "D-25",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Maßstab",
-    "text": "Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung."
+    "text": "Historisch: bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. Ersetzt durch D-78 (12 Regionen); die übrigen Kappen bleiben."
   },
   {
     "id": "D-26",
@@ -175,9 +175,9 @@
   },
   {
     "id": "D-30",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Maßstab",
-    "text": "Bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. Duplikat von D-25; bleibt als historischer Eintrag."
+    "text": "Historisch: bis 16 Regionen, 100000 Menschen Entwurfskappe, höchstens 500 Individuen pro Siedlung. Duplikat von D-25; ersetzt durch D-78."
   },
   {
     "id": "D-31",
@@ -448,5 +448,17 @@
     "status": "ENTSCHIEDEN",
     "topic": "Darstellung",
     "text": "128×80 Felder, 1 Feld = 32 Weltpunkte = 16 virtuelle Pixel bei 100 %, 480×270-Renderpuffer, ganzzahlige 2×/4×-Präsentation, Point-Filter ohne Weichzeichnen. UI im Bildschirmraum; Welt in 512×512-Chunks gebacken; Atlas als Build-Ausgabe. Ersetzt D-70."
+  },
+  {
+    "id": "D-77",
+    "status": "ENTSCHIEDEN",
+    "topic": "Vorgeschichte",
+    "text": "60 Jahre Vorgeschichte. C-Kern (SIMCORE_HISTORY_YEARS), content/kernel.json (preludeYears) und Geschichtsdokumentation nennen denselben Wert. Die Jahre rechnen Regionen und Bevölkerungen, keine Biografien."
+  },
+  {
+    "id": "D-78",
+    "status": "ENTSCHIEDEN",
+    "topic": "Weltkarte",
+    "text": "12 Regionen im 4×3-Raster. SIMCORE_MAX_REGIONS, content/kernel.json (regionCap, regionsAtStart) und Dokumentation nennen denselben Wert. 100000 Menschen Entwurfskappe und 500 Individuen je Siedlung aus D-25 bleiben."
   }
 ]

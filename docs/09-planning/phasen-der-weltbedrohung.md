@@ -27,7 +27,7 @@ das Weltmodell in [`docs/03-world/world-model.md`](../03-world/world-model.md).
   Rand, ohne Weg und ohne Verluste.
 - **Dauer:** eine Welle. Die nächste bricht zum regulären Termin auf, stärker und
   teurer.
-- **Save:** Wehr- und Friedensblock, Version 12, 20 Byte (`archers`, `peace_wave`,
+- **Save:** Wehr- und Friedensblock ab Version 12, 20 Byte (`archers`, `peace_wave`,
   `tribute`, Kennung `RAID`). Der Block fehlt ohne Buchung.
 - **Sicht:** der Token zeichnet einen gefüllten Kreis mit einer Glyphe und bleibt
   in Bildpunkten konstant groß (60 px Durchmesser); die oberste Zoomstufe ist
