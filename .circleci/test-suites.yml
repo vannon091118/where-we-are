@@ -9,5 +9,3 @@ run: |
   ./cpp-core/build/test_simcore --atoms "<< test.atoms >>" --junit "<< outputs.junit >>"
 outputs:
   junit: test-results/simcore.xml
-options:
-  store-test-results: true
