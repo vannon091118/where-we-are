@@ -13,12 +13,13 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 
 | Aussage | Stand | Beleg | Nächster Schritt |
 |---|---|---|---|
-| Welt existiert vor dem Spieler | umgesetzt: 60 Jahre Vorgeschichte, zwölf Regionen, drei Mächte, Besitz, Karawanen | `simcore/src/world_history.c`, `world_regions.c`, `cpp-core/tests/test_world.c` | Mächte handeln (Bündnis, Krieg) statt nur Garnison zu wachsen |
+| Welt existiert vor dem Spieler | umgesetzt: 60 Jahre Vorgeschichte, zwölf Regionen, drei Mächte, Besitz, Karawanen; dazu ein Langzeitplan über 100 bis 100.000 Jahre auf Regionsebene | `simcore/src/world_history.c`, `world_longterm.c`, `cpp-core/tests/test_world.c`, `test_longterm.c` | Host-Anbindung der Langzeit vor dem Start; Mächte handeln im Tick |
 | Kleine Siedlung, überschaubare Bevölkerung | umgesetzt: fünf Startpersonen, Kappe 192, Zuwanderung | `content/start-state.json`, `simcore/src/world_migration.c`, `cpp-core/tests/test_migration.c` | Haushalte und Beziehungen als Personen-Daten |
 | Individuelle Eigenschaften, Fähigkeiten, Bedürfnisse, Beziehungen, Lebensgeschichten | teilweise: Kennung, Namen, Hunger, Erholung, Arbeitsplatz, Erfahrungstakte (`work_cycles`); Können gibt es als Feld der **Siedlung**, nicht der Person; **keine** Beziehungskante, **kein** Alter | `simcore/src/world_needs.c`, `world_citizens.c`, `world_skill.c`, `docs/05-simulation/skills-knowledge-innovation.md` | persönliches Können und eine Beziehungskante je Paar |
 | Wachsen, altern, sterben, migrieren | teilweise: Zuwanderung und Tod am Hunger; Altern und Geburt nur als Daten (`content/traits.json`), nicht als Tagesregel | `world_migration.c`, `world_day.c` | Altern und Geburt als Tagesregel mit denselben Körperwerten |
 | Hybride Skalierung, Kohorten | offen: Kohortenschlüssel und Kappenzahl stehen in `content/kernel.json`, es gibt keinen Kohortenpfad | `content/kernel.json` (`cohortKey`, `maxCohorts`), D-35 | Kohortenausführung (Phase 2) |
 | Welt außerhalb der Beobachtung | umgesetzt: der Kern rechnet unabhängig von Kamera und Auswahl; Regionen, Besitz und Karawanen laufen weiter | `world_regions.c`, `world_history.c`, `test_world.c` | — |
+| Welt entwickelt sich über Jahrtausende | umgesetzt: Jahresplan mit Umwelt, NPC-Arbeit, Karawanen und Fraktionsereignissen; deterministisch aus Seed und absolutem Jahr, ohne Save-Block | `world_longterm.c`, `world_longterm_events.c`, `test_longterm.c`, `docs/05-simulation/longterm-world.md` | Host ruft den Plan nach dem Laden erneut auf; Biografien bleiben offen |
 
 ## Simulation und Arbeit
 
@@ -29,7 +30,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 | Ressourcen verfügbar, transportiert, verarbeitet | teilweise: Lots je Stätte, `transfer` mit Kapazität, Rezepte verbrauchen am Ort; **kein** Träger, keine Transportdauer, kein Weg als Kostenfaktor | `world_commands.c`, `world_recipes.c`, `docs/02-gameplay/economy-logistics-contract.md` | Transportdauer je Träger und Weg |
 | Gebäude, Werkzeug, Rohstoff, Arbeitskraft verbunden | teilweise: Räume kosten Material und belegen Zellen, Rezepte brauchen Werkzeug im Lager; **keine** Produktion in Werkstatt oder Feuerstelle | `world_rooms.c`, `test_build.c`, `test_recipe.c` | Werkstatt und Feuerstelle als Produktionsort |
 | Schmied scheitert ohne Eisen, Werkzeug, Wissen | umgesetzt: Werkzeug (`-21`), Material (`-6`) und Erkenntnis (`SIMCORE_ERR_RECIPE_LOCKED`, `-29`) sind Bedingungen; die Sperre steht vor allen anderen Prüfungen | `world_recipes.c`, `world_skill.c`, `/api/edge` „Ohne Erkenntnis ist das Rezept gesperrt" | — |
-| Fähigkeiten durch Erfahrung | umgesetzt: je 24 abgeschlossener Arbeitszyklen ein Könnenspunkt in der Domäne (Kappe 100), `skill` und `skill_work` im Save (Version 12) | `world_skill.c`, `cpp-core/tests/test_skill.c` | — |
+| Fähigkeiten durch Erfahrung | umgesetzt: je 24 abgeschlossener Arbeitszyklen ein Könnenspunkt in der Domäne (Kappe 100), `skill` und `skill_work` im Save (ab Version 12) | `world_skill.c`, `cpp-core/tests/test_skill.c` | — |
 
 ## Wissen und Technologie
 
@@ -50,7 +51,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 | Vertrauen und Beziehungen | offen: kein Kernfeld; die Regel steht nur im Vertrag | `docs/02-gameplay/trust-and-diplomacy.md` | Vertrauenskante je Partei |
 | Politik, Institutionen, Gesetze | offen | `docs/02-gameplay/` | Gesetz und Fallliste (Phase 5) |
 | Diplomatie, Konflikte, Militär | teilweise: Expansions- und Stagnationsdruck, aufrüstende Mächte, Eroberung; Projektile als Waffe. **Kein** Verband, keine Ausbildung, keine Versorgung | `world_pressure.c`, `world_projectile.c`, `docs/02-gameplay/security-and-conflict.md` | Wache als Personengruppe mit Ausrüstung |
-| Ketten von Folgen über Jahre | teilweise: Vorgeschichte und Regionsbesitz tragen Folgen; die Tagesregeln sind kurz | `world_history.c` | Ereignisse mit Ursache im Log |
+| Ketten von Folgen über Jahre | teilweise: Vorgeschichte, Regionsbesitz und Langzeitplan tragen Folgen; die Tagesregeln sind kurz | `world_history.c`, `world_longterm.c` | Ereignisse mit Ursache im Log |
 
 ## Vertrauen und Konflikte
 
@@ -65,7 +66,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 | Aussage | Stand | Beleg | Nächster Schritt |
 |---|---|---|---|
 | Spieler ist kein Gott | teilweise: der Spieler setzt Räume, Ansprüche und Arbeit, jede Wirkung läuft über den Kern | `world_commands.c`, `preview/` | — |
-| NPCs handeln selbstständig | offen: Personen arbeiten nur nach Zuweisung; Essen und Ruhe sind die einzigen eigenen Entscheidungen | `world_needs.c` | eigene Arbeitssuche, Berufswechsel, Fehler |
+| NPCs handeln selbstständig | teilweise: eigene Arbeitssuche im Tageslauf nach Weltlage, Fraktionstendenz und Hunger; Schalter und Tendenz gehören dem Host. Keine Berufe, keine Fehler | `world_npc.c`, `cpp-core/tests/test_npc.c` | Berufswechsel und Fehler als eigene Entscheidung |
 
 ## Skalierung und Plattform
 

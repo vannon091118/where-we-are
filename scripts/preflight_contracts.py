@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from preflight_kernel_contract import check_kernel_core_contract
+
 BANNED = ("ENTSCIEDEN", "DORMANT", "Math.random", "OPEN-", "Neues Spiel", "10 Phasen", "zehn Phasen")
 ALLOWED_DECISION_STATUSES = {
     "VORGESCHLAGEN", "IN_PRUEFUNG", "ENTSCHIEDEN", "PRAEZISIERT", "ABGELEHNT", "ERSETZT"
@@ -74,6 +76,7 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
 
     try:
         kernel = json.loads(contents["content/kernel.json"])
+        check_kernel_core_contract(kernel, contents, blocking)
         sentence = kernel["phaseOrderSentence"]
         hits = []
         for rel, _ in files:

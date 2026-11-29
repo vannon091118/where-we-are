@@ -91,7 +91,7 @@ und malt daraus die Punkte auf baubaren Feldern und den Ablehnungsgrund am Zeige
 
 ## Persistenz
 
-Räume stehen seit Save-Version 6 als Block im Save; Formatversion 12 führt den Block unverändert: `room_count` im Grundblock, danach je
+Räume stehen seit Save-Version 6 als Block im Save; Formatversion 13 führt den Block unverändert: `room_count` im Grundblock, danach je
 Raum 24 Byte (`id`, `type`, `col`, `row`, `w`, `h`). Der Speicherstrom des Spiels
 ist die Befehlsliste im Browser (`zehn-tage-commands`); ein Neuladen spielt sie
 gegen denselben Seed und ergibt denselben Grundriss. Beides ist geprüft: im Kern

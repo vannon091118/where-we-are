@@ -1,5 +1,6 @@
 #include "simcore.h"
 #include "state_json.h"
+#include "longterm_json.h"
 
 #include <inttypes.h>
 #include <stdio.h>
@@ -279,6 +280,48 @@ int main(void) {
             emit_hash(world);
         } else if (strcmp(name, "state") == 0) {
             emit_state(world);
+        } else if (strcmp(name, "longterm") == 0
+                   || strcmp(name, "longterm_trace") == 0) {
+            /* longterm <Startjahr> <Jahre> <Module> [Offset] [Anzahl]
+               Die Spur wird nur auf Wunsch materialisiert; die Bilanz trägt
+               auch ohne Spur einen verketteten Prüfwert. */
+            long long start = 0, years = 0, modules = 0;
+            long long offset = 0, limit = 50;
+            int trace = strcmp(name, "longterm_trace") == 0;
+            int fields = trace
+                ? sscanf(line, "%23s %lld %lld %lld %lld %lld", name, &start, &years,
+                         &modules, &offset, &limit)
+                : sscanf(line, "%23s %lld %lld %lld", name, &start, &years, &modules);
+            if (fields < 4 || years < 0 || years > SIMCORE_LONGTERM_MAX_YEARS) {
+                emit_status(SIMCORE_ERR_INVALID_ARG);
+            } else {
+                simcore_longterm_record_t *records = years > 0
+                    ? calloc((size_t)years, sizeof(*records)) : NULL;
+                if (years > 0 && !records) {
+                    printf("{\"error\":\"memory\"}\n");
+                } else {
+                    simcore_longterm_view_t view = { 0 };
+                    simcore_result_t status = trace
+                        ? simcore_longterm_run_traced(world, (int32_t)start, (int32_t)years,
+                                                      (uint32_t)modules, &view, records,
+                                                      (uint32_t)years)
+                        : simcore_longterm_run(world, (int32_t)start, (int32_t)years,
+                                               (uint32_t)modules, &view);
+                    if (status != SIMCORE_OK) {
+                        emit_status(status);
+                    } else if (!trace) {
+                        emit_longterm_view(&view);
+                    } else {
+                        if (offset < 0) offset = 0;
+                        if (offset > view.years_run) offset = view.years_run;
+                        if (limit < 0) limit = 0;
+                        if (limit > 1000) limit = 1000;
+                        emit_longterm_trace(&view, records, view.years_run,
+                                            (uint32_t)offset, (uint32_t)limit);
+                    }
+                }
+                free(records);
+            }
         } else if (strcmp(name, "savecheck") == 0) {
             emit_savecheck(world);
         } else if (strcmp(name, "quit") == 0) {

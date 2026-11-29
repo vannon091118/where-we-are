@@ -13,6 +13,8 @@ extern "C" {
 #define SIMCORE_MAX_REGIONS 12
 #define SIMCORE_REGION_COLS 4
 #define SIMCORE_REGION_ROWS 3
+/* Siedlungen je Region: dieselbe Zahl fuer Vorgeschichte und Langzeit. */
+#define SIMCORE_REGION_MAX_SITES 4
 /* Bauraster einer Region: ebenso Teil des Vertrags wie die Kartenmaße. */
 #define SIMCORE_MAX_ROOMS 48
 #define SIMCORE_REGION_FIELD_COLS 128
@@ -120,7 +122,11 @@ typedef enum {
     /* Gemeinsame Arbeit: mehrere Bürger bewegen gemeinsam eine Last. Die
        Kräfte addieren sich, Werkzeuge senken den Kraftbedarf, Ermüdung wird
        auf alle Arbeiter verteilt. Ein fehlgeschlagener Versuch bucht nichts. */
-    SIMCORE_CMD_SHARED_WORK = 22
+    SIMCORE_CMD_SHARED_WORK = 22,
+    /* Eigenständige Arbeitssuche: arg1 schaltet sie ein (1) oder aus (0),
+       arg2 setzt die Fraktionstendenz (0 heißt aus der Welt gelesen). Der
+       Befehl ist Führung wie ASSIGN_WORK, kein Seeding. */
+    SIMCORE_CMD_SET_NPC_POLICY = 23
 } simcore_command_t;
 typedef enum {
     SIMCORE_ROOM_HOUSE = 0,
@@ -199,6 +205,33 @@ typedef enum {
 /* Vorgeschichte: so viele Jahre werden vor dem Spielstart simuliert. */
 #define SIMCORE_HISTORY_YEARS 60
 #define SIMCORE_HISTORY_SLOTS 12
+
+/* Langzeit-Welt: Jahresmodule auf der Regionsebene. Sie werden sequenziell
+   zugeschaltet; jeder Lauf ist reine Rechnung aus Seed, Jahr und Zustand. */
+#define SIMCORE_LONGTERM_MAX_YEARS 100000
+/* Reihenfolge der vier Vorratsarten im Regions-Trace: Nahrung, Holz, Stein, Erz. */
+#define SIMCORE_LONGTERM_REGION_RESOURCES 4
+/* Ursachen einer Zustandsänderung. Die Reihenfolge ist Teil des Trace. */
+typedef enum {
+    SIMCORE_LONGTERM_CAUSE_WORLD_EVENT = 0,
+    SIMCORE_LONGTERM_CAUSE_WEATHER = 1,
+    SIMCORE_LONGTERM_CAUSE_DISASTER = 2,
+    SIMCORE_LONGTERM_CAUSE_NPC = 3,
+    SIMCORE_LONGTERM_CAUSE_MIGRATION = 4,
+    SIMCORE_LONGTERM_CAUSE_TRADE = 5,
+    SIMCORE_LONGTERM_CAUSE_WAR = 6,
+    SIMCORE_LONGTERM_CAUSE_WAR_LOOT = 7,
+    SIMCORE_LONGTERM_CAUSE_WAR_DAMAGE = 8,
+    SIMCORE_LONGTERM_CAUSE_COUNT = 9
+} simcore_longterm_cause_t;
+
+typedef enum {
+    SIMCORE_LONGTERM_FACTION_EVENTS = 1u << 0,
+    SIMCORE_LONGTERM_NPC_ACTIONS = 1u << 1,
+    SIMCORE_LONGTERM_CARAVANS = 1u << 2,
+    SIMCORE_LONGTERM_ENVIRONMENT = 1u << 3,
+    SIMCORE_LONGTERM_ALL = 15u
+} simcore_longterm_module_t;
 
 typedef enum {
     SIMCORE_HISTORY_FOUNDING = 0,

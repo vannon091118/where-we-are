@@ -73,6 +73,74 @@ typedef struct {
     int32_t stamina_milli;
     int32_t fatigue_milli;
 } simcore_citizen_view_t;
+/* Ein Jahr der Langzeit-Welt als Prüfsatz. `chain` verkettet die Sätze; die
+   Summe der Zähler muss zur Bilanz des Laufs passen. */
+typedef struct {
+    int32_t year;
+    uint32_t population;
+    int32_t dominant;
+    uint32_t factions_alive;
+    uint32_t wars;
+    uint32_t conquests;
+    uint32_t secessions;
+    uint32_t foundings;
+    uint32_t settlements;
+    uint32_t migrations;
+    uint32_t trades;
+    uint32_t disasters;
+    uint32_t extinctions;
+    /* Globale Weltlagen und ihre Folgen: Weltlagen, geraubte Vorräte,
+       zerstörte Nahrung. Sie sind Teil des Jahres, nicht der Anzeige. */
+    uint32_t world_events;
+    uint32_t war_loot;
+    uint32_t war_damage;
+    uint32_t hungry_wars;
+    uint64_t region_hash;
+    uint64_t chain;
+} simcore_longterm_record_t;
+
+/* Langzeit-Welt: Bilanz eines Jahreslaufs. Die Zahlen sind Lesart des
+   Regionenzustands, kein zweiter Speicher. `regions` ist je Fraktion gezählt. */
+typedef struct {
+    int32_t start_year;
+    int32_t end_year;
+    uint32_t modules;
+    uint32_t wars;
+    uint32_t conquests;
+    uint32_t secessions;
+    uint32_t foundings;
+    uint32_t settlements;
+    uint32_t migrations;
+    uint32_t trades;
+    uint32_t disasters;
+    uint32_t extinctions;
+    uint32_t world_events;
+    uint32_t war_loot;
+    uint32_t war_damage;
+    uint32_t hungry_wars;
+    uint32_t population_start;
+    uint32_t population_end;
+    uint32_t regions[SIMCORE_FACTION_COUNT];
+    int32_t dominant;
+    uint32_t factions_alive;
+    /* Prüfpfad: Jahre, Regionen-Jahre und ausgeführte Modul-Jahre. */
+    uint32_t years_run;
+    uint32_t region_years;
+    uint32_t module_years;
+    uint64_t trace_digest;
+} simcore_longterm_view_t;
+
+/* Eigenständige Arbeitssuche: Weltlage und Fraktionstendenz als Lesart. */
+typedef struct {
+    int32_t enabled;    /* 1, wenn die Arbeitssuche läuft */
+    int32_t tendency;   /* gesetzte Tendenz; 0 heißt aus der Welt gelesen */
+    int32_t resolved;   /* angewandte Tendenz: 0 Ausgleich, 2..4 Volk */
+    uint32_t decisions; /* Arbeitsentscheidungen seit dem Einschalten */
+    uint32_t switches;  /* Wechsel des Arbeitsplatzes darunter */
+    uint32_t idle;      /* Entscheidungen ohne freie Stätte */
+    uint32_t unemployed;/* Personen ohne Arbeitsplatz, jetzt */
+} simcore_npc_view_t;
+
 typedef struct {
     int32_t level;          /* 0 ruhig, 1 knapp, 2 Hunger, 3 Schwäche, 4 Sterben */
     int64_t missing_milli;  /* fehlende Tagesration, 0 wenn gedeckt */
@@ -250,5 +318,55 @@ typedef struct {
 #ifdef __cplusplus
 }
 #endif
+
+/* Ein Regionen-Satz desselben Jahres. `population_start` und
+   `resources_start` sind der Stand vor der ersten Jahresregel;
+   `population_cause` und `resources_cause` sind die tatsaechlich gebuchten
+   Aenderungen je Ursache. Es gilt ohne Rest:
+   start + Summe(cause) == ende. Die Ressourcenreihenfolge ist
+   SIMCORE_LONGTERM_REGION_RESOURCES. */
+typedef struct {
+    int32_t year;
+    uint32_t region;
+    int32_t faction_start;
+    int32_t faction_end;
+    uint32_t population_start;
+    uint32_t population_end;
+    int32_t resources_start[SIMCORE_LONGTERM_REGION_RESOURCES];
+    int32_t resources_end[SIMCORE_LONGTERM_REGION_RESOURCES];
+    uint32_t sites_start;
+    uint32_t sites_end;
+    uint32_t garrison_start;
+    uint32_t garrison_end;
+    int32_t population_cause[SIMCORE_LONGTERM_CAUSE_COUNT];
+    int32_t resources_cause[SIMCORE_LONGTERM_CAUSE_COUNT]
+                           [SIMCORE_LONGTERM_REGION_RESOURCES];
+} simcore_longterm_region_record_t;
+
+/* Ein einzelner Krieg zwischen zwei Regionen. Die Werte sind die tatsächlich
+   gebuchten Differenzen; der Extrempfad bucht ohne stille 0-Klemme, der
+   Standardpfad behält seine bisherigen Grenzen. `strong` ist die Seite mit
+   der größeren Bevölkerung vor dem Krieg, nicht eine moralische Bewertung. */
+typedef struct {
+    int32_t year;
+    uint32_t strong_region;
+    uint32_t weak_region;
+    int32_t strong_faction;
+    int32_t weak_faction;
+    uint32_t strong_population_start;
+    uint32_t strong_population_end;
+    uint32_t weak_population_start;
+    uint32_t weak_population_end;
+    int32_t strong_food_start;
+    int32_t strong_food_end;
+    int32_t weak_food_start;
+    int32_t weak_food_end;
+    int32_t strong_population_war;
+    int32_t weak_population_war;
+    int32_t strong_food_loot;
+    int32_t weak_food_loot;
+    int32_t strong_food_damage;
+    int32_t weak_food_damage;
+} simcore_longterm_war_record_t;
 
 #endif /* SIMCORE_VIEWS_H */
