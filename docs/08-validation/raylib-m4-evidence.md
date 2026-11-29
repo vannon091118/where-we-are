@@ -156,7 +156,7 @@ ein BLOCK, bis der Beleg bewusst erneuert wird. Der Lauf bestätigt:
 Am 29.11.2026 am echten Host-Bild geprüft, nicht am Asset-Katalog. Grundlage
 sind `raylib-p4-world-450.png` (Figur am Zelthof), die Figurenausschnitte aus
 `raylib-p4-world-100.png` (Baum und Zelt) und der HUD-Ausschnitt aus
-`raylib-p5-hud-4x.png`; vergrößert wurde 6× bis 10× nearest-neighbor, ohne
+`raylib-p5-hud-4x.png`; vergrößert wurde 6× bis 12× nearest-neighbor, ohne
 Glättung.
 
 - **Bürger rendern korrekt:** Bürger 1 hat einen Arbeitsplatz (Baumstätte) und
@@ -167,14 +167,36 @@ Glättung.
   den die Kern-Aktion vorgibt; kein leerer oder falscher Frame, keine
   verschobene Fußlinie. Die Anker-Überlagerung ist bestehende Darstellung und
   gegenüber dem Beleg vor der Clip-Umstellung unverändert.
-- **Figurenframes sichtbar geändert: nur minimal.** Gegenüber dem Beleg vor der
-  Clip-Umstellung (Commit `3c60ee0`, damals noch Wanduhr) unterscheidet sich
-  an der Anker-Figur des 450-%-Bildes nur ein 8×8-Bildschirmpixel-Feld an
-  Stiefel und Bein (64 Pixel, also 2×2 virtuelle Pixel). Das ist der andere Frame
-  derselben 2×220-ms-Carry-Schleife; die Zeichnung ist unverändert. Ein
-  Standbild, ein falscher Frame oder ein Stilbruch ist nicht zu sehen. Ob den
-  Frame der Clip oder der feste Takt wählt, ist am Bild nicht zu trennen; die
-  Zeichnung pro Aktion ist in beiden Fällen dieselbe.
+- **Figurenframes: ein belegter Clip-Frame-Wechsel.** Gegenüber dem Beleg vor
+  der Clip-Umstellung (Commit `3c60ee0`, damals noch Wanduhr) unterscheidet
+  sich im 450-%-Bild nur ein 8×8-Bildschirmpixel-Block an der Anker-Figur
+  (64 Pixel) am Zeichnungspixel (10,15) der 16×24-Figur, kein 2×2-Raster.
+  Neu steht dort Grün `#3e4c3a` (Carry-Frame 0), alt Braun `#4a3428`
+  (Frame 1). Die übrigen 29 Pixel, in denen sich die Frames unterscheiden,
+  sind in beiden Bildern gleich, weil die drei darunterliegenden Anker-Bürger
+  die Transparenzlücken mit dem jeweils anderen Frame füllen; nur an (10,15)
+  sind beide Frames deckend und verschiedenfarbig.
+- **Der Weltpfad wählt über den Clip, nicht über die Wanduhr.** `--world`
+  zeichnet mit `HOST_EVIDENCE_SECONDS` 0,55 s (`host/world_demo.c`, `capture`;
+  `host/evidence_time.h`); `add_citizens` holt den Frame mit
+  `host_clip_frame(clip, elapsed + (float)i * 0.23f)` (`host/world_view.c`);
+  `host_clip_frame` akkumuliert die Clip-Dauern (`host/assets.c`). Eine
+  Instrumentierung genau dieser Zeile im Lauf `--world` misst:
+
+  | i | Phase (s) | Clip-Frame |
+  |---|-----------|------------|
+  | 0 (Baumstätte) | 0,550 | 0 |
+  | 1 | 0,780 | 1 |
+  | 2 | 1,010 | 0 |
+  | 3 | 1,240 | 1 |
+  | 4 | 1,470 | 0 |
+
+  Die Zeichenreihenfolge am Anker ist 0,1,1,0 — die oberste Figur ist Frame 0
+  und liefert das grüne Pixel. Der alte Beleg entstand mit `GetTime()`
+  (`e11b93d`, `host/world_demo.c`) und zeigt an derselben Stelle Frame 1; der
+  Unterschied ist der Zeitpunkt, nicht der Clip. Asset- und Clip-Pfad lesen
+  dieselben 2×220 ms und dieselben Frame-Indizes [0,1]. `--world-live` behält
+  `GetTime()` bewusst.
 - **Belege bleiben unverändert:** Die neu gerenderten P4/P5-PNGs sind
   pixelgleich zu den festgenagelten Werten, ein Nachziehen war nicht nötig.
   Die vier M4-Run-JSONs schreiben jetzt binär (`"wb"`), damit Windows und
