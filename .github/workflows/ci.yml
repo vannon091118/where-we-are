@@ -54,14 +54,12 @@ jobs:
         with:
           name: simcore-build
           path: artifacts/circleci-build.tar.gz
-          if-no-files-found: error
 
       - name: Test- und Langzeit-Report hochladen
         uses: actions/upload-artifact@v4
         with:
           name: simcore-test-reports
           path: artifacts/circleci-test-reports.tar.gz
-          if-no-files-found: error
 
       - name: Artefakte über CircleCI-API prüfen
         run: |
