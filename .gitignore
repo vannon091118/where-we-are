@@ -19,6 +19,11 @@ Thumbs.db
 # Lokale Arbeitsstände, Werkzeuge und temporäre Ablagen. Sie gehören nicht
 # in das Repository; die Basis bleibt content/, scripts/, simcore/ und host/.
 .claude/
+/legacy/
+/analysis/where-we-are/BUSINESS_RULES.md
+/analysis/where-we-are/REPORT.html
+/analysis/where-we-are/topology.json
+/analysis/where-we-are/TOPOLOGY.html
 .cloud-attachments/
 .freebuff/
 .temp/

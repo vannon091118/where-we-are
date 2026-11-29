@@ -10,6 +10,10 @@ Fehlt der Interpreter, ist das Ergebnis BLOCK. Eine nicht lesbare Datei ist BLOC
 
 Ohne `.git` läuft die Prüfung im Bootstrap über das Dateisystem und meldet WARN für das fehlende Repository. Sie bricht nicht ab. Gelöschte Pfade aus `git status` bleiben in der Liste, auch wenn die Datei weg ist.
 
+## Ausgeschlossene lokale Ablagen
+
+`legacy/` ist ein lokales Archiv eines früheren Stands. Es steht wie `.git`, `build`, `tools` und `artifacts` nicht im Scan und gehört nicht zum Repository. Die Ausnahme verkleinert die Hotzone nicht: der Scan prüft weiter den ganzen versionierten Baum.
+
 ## Marker
 
 Gesucht wird mit Wortgrenze, Großschreibung egal. `Spitzhacke` ist kein Treffer. `TODOs` ist kein Treffer. Ein allein stehendes Markerwort ist einer.

@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## Gate und Arbeitsbaum stabilisiert, 29.11.2026
+
+- **Zeilenenden:** `.gitattributes` checkt die Beleg-JSONs unter `docs/09-planning/bilder/` mit LF aus. Die `--repeat`-Prüfungen von S1–S4 vergleichen Belege byteweise; CRLF aus dem Windows-Checkout blockierte sie beim ersten Lauf nach dem Auschecken als geänderte Dateien, obwohl der Inhalt gleich war.
+- **Lokales Archiv:** `legacy/` steht jetzt in `config/preflight.json` unter `exclude_directories`. Der Ordner ist ein nicht versionierter Stand und lieferte Marker, tote Links und eine doppelte Phasenreihenfolge in den Scan; der Vertrag nennt die Ausnahme.
+- **Belege:** `make -C cpp-core test` meldet 304/0. `verify_sequence.py --repeat`, `verify_m33.py --repeat`, `verify_m34_visible.py --repeat` und `verify_m34.py --repeat` melden PASS; S5/S6 sind byte-identisch.
+
 ## Worktree-Setup: lokale Artefakte und Abhängigkeiten, 28.11.2026
 
 - **Lokale Ablagen ignoriert:** `.claude/`, `.cloud-attachments/`, `.freebuff/`, `.temp/`, `.xyz/` und `*.xyz` stehen jetzt in `.gitignore`. Worktrees, Tool-Zustand und temporäre Ablagen bleiben damit aus dem Basis-Repository.

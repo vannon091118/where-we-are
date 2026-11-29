@@ -35,6 +35,7 @@
       "artifacts",
       "node_modules",
       "tools",
+      "legacy",
       "build",
       "worktrees",
       "memory"

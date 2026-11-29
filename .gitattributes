@@ -1,0 +1,4 @@
+# Die Verifier vergleichen Belege byteweise mit den Host-Ausgaben. CRLF aus
+# einem Windows-Checkout würde `--repeat` schon beim ersten Lauf nach dem
+# Auschecken als geänderte Dateien blockieren, obwohl der Inhalt gleich ist.
+docs/09-planning/bilder/*.json text eol=lf
