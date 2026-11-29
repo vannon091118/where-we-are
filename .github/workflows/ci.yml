@@ -59,12 +59,19 @@ jobs:
             artifacts/circleci-test-reports.tar.gz
 
       - name: Artefakte über CircleCI-API prüfen
+        env:
+          CIRCLE_TOKEN: ${{ secrets.CIRCLE_TOKEN }}
         run: |
-          for attempt in 1 2 3; do
-            circleci artifact "$CIRCLE_WORKFLOW_JOB_ID" --output downloaded > api.log 2>&1 && break
-            sleep 5
-          done
-          cat api.log
+          mkdir -p downloaded
+          curl -fsS \
+            -H "Circle-Token: $CIRCLE_TOKEN" \
+            "https://circleci.com/api/v2/job/$CIRCLE_WORKFLOW_JOB_ID/artifacts" \
+            -o artifacts.json
+          jq -r '.items[] | [.path, .url] | @tsv' artifacts.json \
+            | while IFS=$'\t' read -r path url; do
+                mkdir -p "downloaded/$(dirname "$path")"
+                curl -fsS -L -H "Circle-Token: $CIRCLE_TOKEN" "$url" -o "downloaded/$path"
+              done
           build_archive=$(find downloaded -name circleci-build.tar.gz -print -quit)
           report_archive=$(find downloaded -name circleci-test-reports.tar.gz -print -quit)
           test -s "$build_archive"
@@ -86,8 +93,9 @@ jobs:
             echo 'test-results:'
             find test-results -maxdepth 2 -type f -printf '%p %s\n' 2>&1 || true
             echo 'job id:' "${CIRCLE_WORKFLOW_JOB_ID:-<unset>}"
+            echo 'token:' "${CIRCLE_TOKEN:+set}"
             echo 'api log:'
-            cat api.log 2>&1 || true
+            cat artifacts.json 2>&1 || true
             echo 'downloaded:'
             find downloaded -maxdepth 4 -type f -printf '%p %s\n' 2>&1 || true
           } > ci-status.log
