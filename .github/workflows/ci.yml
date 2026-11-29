@@ -27,7 +27,16 @@ jobs:
         run: make -C cpp-core clean all
 
       - name: Tests mit Smarter Testing
-        run: circleci testsuite run "simcore" --local
+        run: |
+          set -o pipefail
+          circleci testsuite run "simcore" --local 2>&1 | tee testsuite.log
+
+      - name: Testsuiten-Log sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testsuite-log
+          path: testsuite.log
 
       - name: Langzeitstandard und Extremkrieg prüfen
         run: |
