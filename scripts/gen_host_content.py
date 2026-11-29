@@ -145,7 +145,7 @@ add_struct("host_yield_def_t", "uint32_t site", "int32_t resource",
            "int64_t amount", "int64_t cap")
 add_struct("host_citizen_def_t", "uint32_t id", "int32_t hunger", "int32_t rest")
 add_struct("host_resource_def_t", "int32_t id", "const char *key",
-           "const char *display")
+           "const char *display", "int64_t mass_milli", "int64_t volume_milli")
 add_struct("host_string_def_t", "const char *id", "const char *text")
 add("static const host_string_def_t HOST_STRINGS[] = {")
 for item in json.loads((ROOT / "content/strings.json").read_text(encoding="utf-8"))["items"]:
@@ -155,7 +155,8 @@ add("#define HOST_STRING_COUNT (sizeof(HOST_STRINGS) / sizeof(HOST_STRINGS[0]))"
 add("")
 add("static const host_resource_def_t HOST_RESOURCES[] = {")
 for item in sc.RESOURCES:
-    add(f"    {{ {int(item['numericId'])}, {c_string(item['id'])}, {c_string(item['display'])} }},")
+    add(f"    {{ {int(item['numericId'])}, {c_string(item['id'])}, {c_string(item['display'])}, "
+        f"{int(item['kgMilli'])}, {int(item['literMilli'])} }},")
 add("};")
 add("#define HOST_RESOURCE_COUNT (sizeof(HOST_RESOURCES) / sizeof(HOST_RESOURCES[0]))")
 add("")

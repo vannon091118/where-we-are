@@ -62,7 +62,11 @@ typedef enum {
     /* Ohne Lager gibt es nichts, woraus der Tribut bezahlt werden könnte. */
     SIMCORE_ERR_NO_STORE = -31,
     /* Stätte außerhalb der Region oder überlappt eine andere Stätte. */
-    SIMCORE_ERR_SITE_BLOCKED = -32
+    SIMCORE_ERR_SITE_BLOCKED = -32,
+    /* Die Last ist zu schwer für die Kraft der Person: die Order schlägt fehl. */
+    SIMCORE_ERR_TOO_HEAVY = -33,
+    /* Die Ausdauer reicht nicht für die Anstrengung: die Order schlägt fehl. */
+    SIMCORE_ERR_TOO_TIRED = -34
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;
@@ -103,7 +107,20 @@ typedef enum {
     /* Anschluss kaufen: der laufende Zug kehrt um und fordert an diesem Tag
        keine Toten, dafür zahlt die Siedlung Tribut aus dem Lager. Der Frieden
        gilt für diese eine Welle; die nächste zieht wieder los. */
-    SIMCORE_CMD_MAKE_PEACE = 19
+    SIMCORE_CMD_MAKE_PEACE = 19,
+    /* Ressourcen-Physik anmelden: Masse, Volumen und Dichte einer Ressource
+       (M0). Nicht gespeichert, wird vom Host nach content/resources.json
+       angemeldet, wie Rezepte. */
+    SIMCORE_CMD_DEFINE_RESOURCE = 20,
+    /* Einzelarbeit: eine Person versucht, eine Last an einer Stätte zu bewegen
+       (lift/carry/push/pull). Der Kern rechnet Kraft aus Masse, Reibung und
+       Grund und prüft, ob die Person stark und ausdauernd genug ist.
+       Eine überlastete Order schlägt fehl statt still weiterzurechnen. */
+    SIMCORE_CMD_WORK_ORDER = 21,
+    /* Gemeinsame Arbeit: mehrere Bürger bewegen gemeinsam eine Last. Die
+       Kräfte addieren sich, Werkzeuge senken den Kraftbedarf, Ermüdung wird
+       auf alle Arbeiter verteilt. Ein fehlgeschlagener Versuch bucht nichts. */
+    SIMCORE_CMD_SHARED_WORK = 22
 } simcore_command_t;
 typedef enum {
     SIMCORE_ROOM_HOUSE = 0,

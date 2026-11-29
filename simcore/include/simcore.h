@@ -60,6 +60,10 @@ simcore_result_t simcore_get_citizen(const simcore_world_t *world, uint32_t inde
 simcore_result_t simcore_get_resource(const simcore_world_t *world, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_resource(const simcore_world_t *world, uint32_t site_id, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_info(const simcore_world_t *world, uint32_t site_id, uint32_t *out_type, int32_t *out_x, int32_t *out_y);
+/* Ressourcen-Physik (M0): Masse, Volumen, Dichte. Vom Host angemeldet, nicht
+   im Save. Siehe simcore_resource_phys_t. */
+simcore_result_t simcore_get_resource_phys(const simcore_world_t *world, simcore_resource_t res,
+                                           simcore_resource_phys_t *out_phys);
 /* Welche Stätte belegt dieses Feld? Der Footprint ist Kernregel; die Anzeige
    fragt hier, statt ihn aus Zeichnungen zu raten. */
 simcore_result_t simcore_get_site_at(const simcore_world_t *world, int32_t col,

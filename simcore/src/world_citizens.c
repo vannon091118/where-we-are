@@ -47,6 +47,12 @@ simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hun
     citizen->hunger = hunger;
     citizen->rest = rest;
     citizen->action = SIMCORE_CITIZEN_WORK;
+    /* Physische Startwerte (M0): ein erwachsener Bürger kann etwa sein
+       eigenes Körpergewicht bewegen, hat volle Ausdauer und keine Ermüdung.
+       Diese Werte sind Startwerte und werden durch M1/M2 verfeinert. */
+    citizen->strength_milli = 100000;
+    citizen->stamina_milli = 100000;
+    citizen->fatigue_milli = 0;
     world->citizen_count += 1;
     return SIMCORE_OK;
 }
@@ -78,7 +84,7 @@ static int site_offers_work(const simcore_site_t *site) {
 
 /* Was die Stätte hergibt: die erste Ressource mit Tagesertrag, sonst die erste
    mit Bestand. Feste Reihenfolge, damit derselbe Zustand denselben Ertrag gibt. */
-static int primary_resource(const simcore_site_t *site) {
+int primary_resource(const simcore_site_t *site) {
     for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {
         if (site->yield_amount[resource] > 0) {
             return resource;
@@ -348,5 +354,8 @@ simcore_result_t simcore_get_citizen(
     out_view->work_cycles = citizen->work_cycles;
     out_view->workplace = citizen->workplace;
     out_view->work_recipe = citizen->recipe;
+    out_view->strength_milli = citizen->strength_milli;
+    out_view->stamina_milli = citizen->stamina_milli;
+    out_view->fatigue_milli = citizen->fatigue_milli;
     return SIMCORE_OK;
 }

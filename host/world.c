@@ -44,6 +44,18 @@ static simcore_world_t *build(void) {
             return NULL;
         }
     }
+    for (size_t i = 0; i < HOST_RESOURCE_COUNT; ++i) {
+        const host_resource_def_t *r = &HOST_RESOURCES[i];
+        simcore_command_t_payload phys = {
+            SIMCORE_CMD_DEFINE_RESOURCE, r->id,
+            r->mass_milli, r->volume_milli, 0
+        };
+        if (simcore_dispatch(world, &phys) != SIMCORE_OK) {
+            fprintf(stderr, "BLOCK: define resource\n");
+            simcore_destroy(world);
+            return NULL;
+        }
+    }
     for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
         const host_site_def_t *s = &HOST_SITES[i];
         simcore_command_t_payload create = {

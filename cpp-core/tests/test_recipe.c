@@ -233,11 +233,11 @@ void run_recipe_tests(void) {
             memcpy(legacy, buffer, prefix);
             for (uint32_t i = 0; i < citizens; ++i) {
                 memcpy(legacy + prefix + (size_t)i * 40u,
-                       buffer + prefix + (size_t)i * 44u,
+                       buffer + prefix + (size_t)i * 56u,
                        40u);
             }
             memcpy(legacy + prefix + (size_t)citizens * 40u,
-                   buffer + prefix + (size_t)citizens * 44u,
+                   buffer + prefix + (size_t)citizens * 56u,
                    tail);
             legacy[4] = 7;
             legacy[5] = 0;

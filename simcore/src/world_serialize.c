@@ -3,6 +3,7 @@
 #include "world_internal.h"
 
 #include <string.h>
+#include <stdlib.h>
 
 uint32_t world_save_version(const simcore_world_t *world) {
     return world->terrain_version ? SAVE_VERSION : SAVE_VERSION_WITHOUT_FIELD;
@@ -15,6 +16,8 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
         citizen_record = (size_t)CITIZEN_RECORD_SIZE_LEGACY;
     } else if (version == SAVE_VERSION_WITHOUT_RECIPE) {
         citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_RECIPE;
+    } else if (version <= SAVE_VERSION_WITHOUT_PHYSICS) {
+        citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_PHYSICS;
     }
     size_t knowledge = 0;
     if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
@@ -25,12 +28,17 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
         knowledge = (size_t)SAVE_KNOWLEDGE_SIZE_V9;
     }
     size_t field = version == SAVE_VERSION ? SAVE_FIELD_SIZE : 0;
+    /* Wasser wird nur gespeichert, wenn das Gelände generiert wurde
+       (terrain_version gesetzt) und die Wasser-Simulation initialisiert ist.
+       SAVE_WATER_SIZE ist eine reine Konstante (Feldmaße). */
+    size_t water = (version == SAVE_VERSION) ? SAVE_WATER_SIZE : 0;
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
         + (size_t)citizen_count * citizen_record
         + (size_t)room_count * (size_t)ROOM_RECORD_SIZE
         + (size_t)SAVE_WORLD_BLOCK
         + field
+        + water
         + knowledge
         + 8;
 }
@@ -133,6 +141,14 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
         write_u32_le(out + pos, citizen->recipe);
         pos += 4;
+        /* Ab Version 14: physische Arbeitskraft des Bürgers. Sie ist erarbeitet
+           und überlebt das Laden, anders als die Ressourcen-Physik. */
+        write_i32_le(out + pos, citizen->strength_milli);
+        pos += 4;
+        write_i32_le(out + pos, citizen->stamina_milli);
+        pos += 4;
+        write_i32_le(out + pos, citizen->fatigue_milli);
+        pos += 4;
     }
 
     for (uint32_t i = 0; i < world->room_count; ++i) {
@@ -173,6 +189,13 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
         memcpy(out + pos, &world->terrain[0][0], sizeof(world->terrain));
         pos += sizeof(world->terrain);
+    }
+
+    /* Wasser-Simulation (M3) ab Version 15: Wasser-Level pro Zelle im Save
+       und im Hash. Nur bei der aktuellen Version gespeichert, damit ältere
+       Welten byte-identisch bleiben. */
+    if (world->terrain_version && world->water.tick_version) {
+        pos += world_water_serialize(world, out + pos);
     }
 
     /* Wissen ab Version 9: Pool je Domäne und die erkannten Verfahren. Es gibt
@@ -236,6 +259,8 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
 }
 
 size_t serialized_size_world(const simcore_world_t *world) {
+    /* Der Wasser-Block ist bereits in serialized_size_version enthalten
+       (SAVE_WATER_SIZE für Version 15). Nicht doppelt addieren. */
     size_t size = serialized_size_version(world_save_version(world), world->site_count,
                                           world->citizen_count, world->room_count);
     if (world_has_projectile_history(world)) {
@@ -251,14 +276,14 @@ size_t serialized_size_world(const simcore_world_t *world) {
 }
 
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]) {
-    uint8_t bytes[SAVE_BASE_SIZE + SIMCORE_MAX_SITES * SITE_RECORD_SIZE
-        + SIMCORE_MAX_CITIZENS * CITIZEN_RECORD_SIZE
-        + SIMCORE_MAX_ROOMS * ROOM_RECORD_SIZE + SAVE_WORLD_BLOCK
-        + SAVE_KNOWLEDGE_SIZE + SAVE_FIELD_SIZE
-        + PROJECTILE_BLOCK_HEAD + SIMCORE_MAX_PROJECTILES * PROJECTILE_RECORD_SIZE
-        + POPULATION_BLOCK_SIZE + RAID_BLOCK_SIZE];
-    size_t size = serialize_world(world, bytes);
-    simcore_result_t r = simcore_sha256(bytes, size, out_hash);
+    size_t size = serialized_size_world(world);
+    uint8_t *bytes = (uint8_t *)malloc(size);
+    if (!bytes) {
+        return SIMCORE_ERR_OUT_OF_MEMORY;
+    }
+    size_t written = serialize_world(world, bytes);
+    simcore_result_t r = simcore_sha256(bytes, written, out_hash);
+    free(bytes);
     if (r != SIMCORE_OK) return r;
     return SIMCORE_OK;
 }

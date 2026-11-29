@@ -2,11 +2,17 @@
 #define WORLD_INTERNAL_H
 
 #include "simcore.h"
+#include "world_water.h"
 
 #define SAVE_MAGIC UINT32_C(0x524f4353)
 /* Version 11 kennt den Wehrblock: optional hinter der Bevölkerungsbilanz,
    damit Welten ohne Wache im Aufbau gleich bleiben. */
-#define SAVE_VERSION UINT32_C(13)
+#define SAVE_VERSION UINT32_C(15)
+/* Version 15 kennt die Wasser-Simulation (M3): Wasser-Level pro Zelle im Save
+   und im Hash. */
+#define SAVE_VERSION_WITHOUT_WATER UINT32_C(14)
+/* Version 13 kennt noch nicht einmal die physische Arbeitskraft der Bürger. */
+#define SAVE_VERSION_WITHOUT_PHYSICS UINT32_C(13)
 /* Version 12 kennt die Wachen und den Anschluss, aber noch keine Feldkarte;
    sie wird beim Laden aus dem Seed erzeugt. */
 #define SAVE_VERSION_WITHOUT_FIELD UINT32_C(12)
@@ -34,12 +40,16 @@
 #define FIELD_BLOCK_HEAD 24u
 #define FIELD_BLOCK_SIZE (FIELD_BLOCK_HEAD + SIMCORE_REGION_FIELD_COLS * SIMCORE_REGION_FIELD_ROWS)
 #define SAVE_FIELD_SIZE ((size_t)FIELD_BLOCK_SIZE)
+/* Wasser-Save-Block (M3): 4 Byte Version + 5 Byte je Zelle (int32 Level + uint8 Typ). */
+#define SAVE_WATER_SIZE (4u + (size_t)SIMCORE_REGION_FIELD_ROWS * (size_t)SIMCORE_REGION_FIELD_COLS * 5u)
 #define SITE_RECORD_SIZE (16u + (24u * SIMCORE_RES_COUNT))
 /* Personenrekord: 36 Byte bis Version 6, mit Arbeitsplatz 40 Byte ab Version 7,
-   mit Rezept 44 Byte ab Version 8. */
+   mit Rezept 44 Byte ab Version 8, mit physischer Arbeitskraft 56 Byte ab
+   Version 14. */
 #define CITIZEN_RECORD_SIZE_LEGACY 36u
 #define CITIZEN_RECORD_SIZE_WITHOUT_RECIPE 40u
-#define CITIZEN_RECORD_SIZE 44u
+#define CITIZEN_RECORD_SIZE_WITHOUT_PHYSICS 44u
+#define CITIZEN_RECORD_SIZE 56u
 #define ROOM_RECORD_SIZE 24u
 
 /* Tagesregel der Bürger: Reisedauer, Ess- und Ruhezeit in Ticks. */
@@ -167,7 +177,45 @@ typedef struct {
     uint32_t workplace;
     /* Rezept an diesem Arbeitsplatz; 0 heißt Rohstoffladung. */
     uint32_t recipe;
+    /* Physische Arbeitskraft (M0): maximal kraft die er aufwenden darf,
+       verbleibende Ausdauer und aktuelle Ermüdung in Milli-Einheiten. */
+    int32_t strength_milli;
+    int32_t stamina_milli;
+    int32_t fatigue_milli;
 } simcore_citizen_t;
+
+/* Auftrieb und schwimmende Objekte (M4): Dichte, verdrängtes Volumen,
+   Schwimm-/Sink-/Treibzustände, Strömung beeinflusst Objekte. Nicht im Save. */
+typedef enum {
+    BUOYANCY_SINKING = 0,
+    BUOYANCY_FLOATING = 1,
+    BUOYANCY_DRIFTING = 2
+} simcore_buoyancy_state_t;
+
+#define BUOYANCY_MAX_OBJECTS 16u
+
+typedef struct {
+    uint32_t id;
+    uint32_t resource;
+    int32_t x;
+    int32_t y;
+    int32_t vx;
+    int32_t vy;
+    int32_t submerged_milli;
+    simcore_buoyancy_state_t state;
+    uint32_t ticks_alive;
+} simcore_buoyancy_object_t;
+
+typedef struct {
+    uint32_t count;
+    simcore_buoyancy_object_t objects[BUOYANCY_MAX_OBJECTS];
+} simcore_buoyancy_t;
+
+uint32_t world_buoyancy_add(simcore_world_t *world, uint32_t resource,
+                            int32_t x, int32_t y);
+void world_buoyancy_tick(simcore_world_t *world);
+const simcore_buoyancy_object_t *world_buoyancy_object(const simcore_world_t *world,
+                                                       uint32_t index);
 
 struct simcore_world {
     int           initialized;
@@ -209,6 +257,10 @@ struct simcore_world {
     /* Rezepte aus content/: vom Host angemeldet, nicht Teil des Saves. */
     uint32_t      recipe_count;
     simcore_recipe_t recipes[SIMCORE_MAX_RECIPES];
+    /* Ressourcen-Physik (M0): vom Host nach content/resources.json angemeldet,
+       nicht Teil des Saves. Eine Zeile je Ressource, Index = numericId. */
+    uint32_t      resource_phys_count;
+    simcore_resource_phys_t resource_phys[SIMCORE_RES_COUNT];
     /* Neben dem primären Input gebuchte Zusatzmaterialien; der Host meldet sie
        nach content/recipes.json an. Nicht im Save. */
     uint8_t        recipe_extra_count[SIMCORE_MAX_RECIPES];
@@ -248,6 +300,10 @@ struct simcore_world {
     simcore_discovery_t discoveries[SIMCORE_MAX_DISCOVERIES];
     simcore_history_t history[SIMCORE_HISTORY_SLOTS];
     uint32_t history_count;
+    /* Wasser-Simulation (M3): Wasser-Level pro Zelle. Weltzustand, im Save
+       und im Hash. Der next-Puffer wird bei jedem Tick neu berechnet und
+       daher nicht gespeichert. */
+    simcore_water_t water;
     /* Geschosse im Flug und die Bilanz der Abschüsse. Beides ist Weltzustand:
        es wandert in den Save und in den Hash — aber nur, wenn je geschossen
        wurde. Welten ohne Schuss speichern und hashen wie bisher. */
@@ -261,6 +317,9 @@ struct simcore_world {
     int32_t last_shot_result;
     int32_t last_shot_ticks;
     simcore_projectile_t projectiles[SIMCORE_MAX_PROJECTILES];
+    /* Auftrieb und schwimmende Objekte (M4): Dichte, verdrängtes Volumen,
+       Schwimm-/Sink-/Treibzustände, Strömung beeinflusst Objekte. Nicht im Save. */
+    simcore_buoyancy_t buoyancy;
 };
 
 /* Serialization helpers */
@@ -318,6 +377,9 @@ simcore_result_t set_site_yield(simcore_world_t *world, uint32_t site_id, int64_
 /* Tagesregel: Mahlzeit der Vorratssites (NEEDS), dann Ertrag der Naturstätten
    (PRODUCTION). Feste Reihenfolge, keine Gleitkommazahl. */
 void world_step_day(simcore_world_t *world);
+/* Die erste Ressource mit Ertrag oder Bestand einer Stätte; -1 wenn leer.
+   Wird von der Bürgerarbeit und von der Einzelarbeit genutzt. */
+int primary_resource(const simcore_site_t *site);
 simcore_result_t create_citizen(simcore_world_t *world, uint32_t id, int32_t hunger, int32_t rest);
 simcore_result_t assign_workplace(simcore_world_t *world, uint32_t citizen_id, uint32_t site_id);
 simcore_citizen_t *find_citizen(simcore_world_t *world, uint32_t id);
@@ -335,6 +397,29 @@ void world_resolve_raid(simcore_world_t *world);
 /* Anschluss: Tribut aus dem Lager, der Zug kehrt um. Ohne laufenden Zug oder
    ohne genug Vorrat wird der Befehl abgelehnt statt gebucht. */
 simcore_result_t simcore_make_peace(simcore_world_t *world);
+/* Ressourcen-Physik anmelden (M0): Masse, Volumen, abgeleitete Dichte. */
+simcore_result_t define_resource(
+    simcore_world_t *world, uint32_t resource_id,
+    int64_t mass_milli, int64_t volume_milli);
+
+/* Einzelarbeit (M1): eine Person versucht, eine Last an einer Stätte zu bewegen
+   (lift/carry/push/pull). Kraft aus Masse, Reibung und Grund; prüft Stärke und
+   Ausdauer, erhöht Ermüdung bei Erfolg, lehnt überlastete Orders ab. */
+simcore_result_t work_order(
+    simcore_world_t *world, uint32_t citizen_id, uint32_t site_id,
+    uint32_t mode);
+
+/* Gemeinsame Arbeit (M2): mehrere Bürger bewegen gemeinsam eine Last.
+   Kräfte addieren sich, Ermüdung wird verteilt. */
+simcore_result_t shared_work(
+    simcore_world_t *world, uint32_t first_citizen, uint32_t count,
+    uint32_t site_id, uint32_t mode);
+/* Bürger-Physik als optionaler Block (ab Version 14): nur wenn Werte von den
+   Standardwerten abweichen, damit alte Hashes erhalten bleiben. */
+int world_has_citizen_phys(const simcore_world_t *world);
+void serialize_citizen_phys(const simcore_world_t *world, uint8_t *out);
+simcore_result_t load_citizen_phys(simcore_world_t *world, const uint8_t *in,
+                                   size_t size, uint32_t citizen_count);
 /* Wer die Heimat nimmt, wenn der Ring geschlossen ist. 0 heißt: niemand. */
 int32_t world_home_attacker(const simcore_world_t *world);
 /* Wissen: Arbeit mehrt den Pool der Domäne, der Tageswurf erkennt Verfahren. */

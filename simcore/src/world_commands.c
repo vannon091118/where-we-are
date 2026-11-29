@@ -1,5 +1,6 @@
 #include "world_internal.h"
 #include "world_regions.h"
+#include "world_work.h"
 
 #include <string.h>
 
@@ -103,6 +104,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         world_clear_rooms(world);
         world_generate_regions(world);
         world_terrain_generate(world);
+        world_water_init(world);
         world->initialized = 1;
         return SIMCORE_OK;
     }
@@ -178,6 +180,9 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             /* Geschosse nach den Bürgern, vor der Tagesregel: feste Reihenfolge,
                damit derselbe Tick immer dieselbe Trefferlage ergibt. */
             world_step_projectiles(world);
+            /* Auftrieb nach den Geschossen, vor der Tagesregel: Wasser und
+               schwimmende Objekte entwickeln sich mit jedem Tick. */
+            world_buoyancy_tick(world);
             if (world->ticks_per_day > 0 && world->tick % world->ticks_per_day == 0) {
                 world_step_day(world);
             }
@@ -298,6 +303,61 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         world->seed = (uint64_t)command->arg1;
         world->rng_counter = 0;
         return SIMCORE_OK;
+
+    case SIMCORE_CMD_DEFINE_RESOURCE: {
+        /* Ressourcen-Physik wird vom Host nach content/resources.json
+           angemeldet, wie Rezepte. Nicht auf das Seeding-Fenster beschränkt,
+           aber vor der ersten Arbeitssitzung sinnvoll. */
+        if (command->arg1 < 0 || command->arg1 >= SIMCORE_RES_COUNT
+            || command->arg2 < 0 || command->arg3 < 0) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return define_resource(
+            world,
+            (uint32_t)command->arg1,
+            command->arg2,
+            command->arg3
+        );
+    }
+
+    case SIMCORE_CMD_WORK_ORDER: {
+        /* Einzelarbeit: eine Person versucht, eine Last an einer Stätte zu
+           bewegen (lift/carry/push/pull). Der Kern rechnet Kraft aus Masse,
+           Reibung und Grund und prüft, ob die Person stark und ausdauernd
+           genug ist. Eine überlastete Order schlägt fehl statt still
+           weiterzurechnen. */
+        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX
+            || command->arg2 <= 0 || command->arg2 > UINT32_MAX
+            || command->arg3 < 0 || command->arg3 > 3) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return work_order(
+            world,
+            (uint32_t)command->arg1,
+            (uint32_t)command->arg2,
+            (uint32_t)command->arg3
+        );
+    }
+
+    case SIMCORE_CMD_SHARED_WORK: {
+        /* Gemeinsame Arbeit: mehrere Bürger bewegen gemeinsam eine Last.
+           arg1 = erste Bürger-ID, arg2 = Anzahl aufeinanderfolgender Bürger,
+           arg3 = Stätten-ID, arg4 = Modus (0=heben, 1=tragen, 2=schieben, 3=ziehen).
+           Die Kräfte addieren sich, Ermüdung wird verteilt. */
+        if (command->arg1 <= 0 || command->arg1 > UINT32_MAX
+            || command->arg2 < 1 || command->arg2 > 16
+            || command->arg3 <= 0 || command->arg3 > UINT32_MAX
+            || command->arg4 < 0 || command->arg4 > 3) {
+            return SIMCORE_ERR_INVALID_ARG;
+        }
+        return shared_work(
+            world,
+            (uint32_t)command->arg1,
+            (uint32_t)command->arg2,
+            (uint32_t)command->arg3,
+            (uint32_t)command->arg4
+        );
+    }
 
     default:
         return SIMCORE_ERR_INVALID_ARG;

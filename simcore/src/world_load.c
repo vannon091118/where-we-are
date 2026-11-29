@@ -133,35 +133,57 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
 
     simcore_citizen_t citizens[SIMCORE_MAX_CITIZENS];
     memset(citizens, 0, sizeof(citizens));
+    /* Bürger-Record-Größe: v6 = 36 Byte (ohne Arbeitsplatz und Rezept),
+       v7 = 40 Byte (mit Arbeitsplatz), v8-v13 = 44 Byte (mit Rezept),
+       v14 = 56 Byte (plus Stärke, Ausdauer, Ermüdung). */
+    size_t citizen_record_size = (version == SAVE_VERSION) ? CITIZEN_RECORD_SIZE
+        : (version == SAVE_VERSION_WITHOUT_RECIPE
+            ? CITIZEN_RECORD_SIZE_WITHOUT_RECIPE
+            : (version == SAVE_VERSION_WITHOUT_WORK
+                ? CITIZEN_RECORD_SIZE_LEGACY
+                : CITIZEN_RECORD_SIZE_WITHOUT_PHYSICS));
+    size_t citizen_block_start = pos;
     for (uint32_t i = 0; i < citizen_count; ++i) {
-        citizens[i].id = read_u32_le(buffer + pos);
-        pos += 4;
-        citizens[i].hunger = read_i32_le(buffer + pos);
-        pos += 4;
-        citizens[i].rest = read_i32_le(buffer + pos);
-        pos += 4;
-        citizens[i].action = read_i32_le(buffer + pos);
-        pos += 4;
-        citizens[i].ticks_left = read_i32_le(buffer + pos);
-        pos += 4;
-        citizens[i].work_progress = read_i32_le(buffer + pos);
-        pos += 4;
-        citizens[i].work_cycles = read_u32_le(buffer + pos);
-        pos += 4;
-        citizens[i].accum_hunger = read_u32_le(buffer + pos);
-        pos += 4;
-        citizens[i].accum_rest = read_u32_le(buffer + pos);
-        pos += 4;
+        size_t record_start = citizen_block_start + (size_t)i * citizen_record_size;
+        citizens[i].id = read_u32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].hunger = read_i32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].rest = read_i32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].action = read_i32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].ticks_left = read_i32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].work_progress = read_i32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].work_cycles = read_u32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].accum_hunger = read_u32_le(buffer + record_start);
+        record_start += 4;
+        citizens[i].accum_rest = read_u32_le(buffer + record_start);
+        record_start += 4;
+        /* Arbeitsplatz erst ab Version 7. */
         if (version != SAVE_VERSION_WITHOUT_WORK) {
-            citizens[i].workplace = read_u32_le(buffer + pos);
-            pos += 4;
+            citizens[i].workplace = read_u32_le(buffer + record_start);
+            record_start += 4;
         }
+        /* Rezept erst ab Version 8. */
         if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
             || version == SAVE_VERSION_WITHOUT_SKILL) {
             /* Das Rezept bleibt als Kennung stehen, auch wenn der Host es nicht
                kennt; es wirkt dann nicht. So bleibt der Hash über Save und Load. */
-            citizens[i].recipe = read_u32_le(buffer + pos);
-            pos += 4;
+            citizens[i].recipe = read_u32_le(buffer + record_start);
+            record_start += 4;
+        }
+        /* Ab Version 14: physische Arbeitskraft des Bürgers. */
+        if (version == SAVE_VERSION) {
+            citizens[i].strength_milli = read_i32_le(buffer + record_start);
+            record_start += 4;
+            citizens[i].stamina_milli = read_i32_le(buffer + record_start);
+            record_start += 4;
+            citizens[i].fatigue_milli = read_i32_le(buffer + record_start);
+            record_start += 4;
         }
         if (citizens[i].id == 0
             || citizens[i].hunger < 0 || citizens[i].hunger > 1000
@@ -184,6 +206,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             }
         }
     }
+    pos = citizen_block_start + (size_t)citizen_count * citizen_record_size;
 
     simcore_room_t rooms[SIMCORE_MAX_ROOMS];
     memset(rooms, 0, sizeof(rooms));
@@ -230,6 +253,20 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         buffer, &pos, version, terrain, &terrain_version,
         &terrain_anchor_x, &terrain_anchor_y);
     if (field_ready != SIMCORE_OK) return field_ready;
+    /* Wasser-Simulation (M3) ab Version 15: Wasser-Level pro Zelle laden.
+       Ältere Stände initialisieren Wasser aus dem Gelände. */
+    if (version == SAVE_VERSION) {
+        size_t water_size = world_water_save_size();
+        if (buffer_size - pos < water_size) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+        simcore_result_t water_ok = world_water_deserialize(world, buffer + pos, water_size);
+        if (water_ok != SIMCORE_OK) return water_ok;
+        pos += water_size;
+    } else {
+        world_water_init(world);
+    }
+
     int64_t practice[SIMCORE_DOMAIN_COUNT];
     memset(practice, 0, sizeof(practice));
     uint8_t discovery_known[SIMCORE_MAX_DISCOVERIES];

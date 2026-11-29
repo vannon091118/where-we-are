@@ -41,6 +41,12 @@ typedef struct {
 } host_recipe_def_t;
 
 typedef struct {
+    uint32_t recipe;
+    int32_t resource;
+    int64_t amount;
+} host_recipe_input_def_t;
+
+typedef struct {
     uint32_t id;
     int32_t domain;
     int64_t threshold;
@@ -48,6 +54,7 @@ typedef struct {
     uint32_t requires;
     int32_t input;
     int64_t input_amount;
+    const char *display;
 } host_discovery_def_t;
 
 typedef struct {
@@ -86,6 +93,8 @@ typedef struct {
     int32_t id;
     const char *key;
     const char *display;
+    int64_t mass_milli;
+    int64_t volume_milli;
 } host_resource_def_t;
 
 typedef struct {
@@ -112,7 +121,7 @@ static const host_string_def_t HOST_STRINGS[] = {
     { "ui.hud.work", "Arbeit" },
     { "ui.hud.build", "Bauen" },
     { "ui.hud.map", "Weltkarte" },
-    { "ui.hud.pause", "Pause" },
+    { "ui.hud.pause", "Zeit anhalten" },
     { "ui.hud.resume", "Weiter" },
     { "ui.hud.step", "Schritt" },
     { "ui.hud.day_step", "Tag" },
@@ -132,29 +141,29 @@ static const host_string_def_t HOST_STRINGS[] = {
 #define HOST_STRING_COUNT (sizeof(HOST_STRINGS) / sizeof(HOST_STRINGS[0]))
 
 static const host_resource_def_t HOST_RESOURCES[] = {
-    { 0, "branch", "Ast" },
-    { 1, "wood_log", "Rohholz" },
-    { 2, "stone", "Bruchstein" },
-    { 3, "flint", "Feuerstein" },
-    { 4, "berry", "Beeren" },
-    { 5, "fiber", "Fasern" },
-    { 6, "grain", "Getreide" },
-    { 7, "iron_ore", "Eisenerz" },
-    { 8, "charcoal", "Holzkohle" },
-    { 9, "iron_bar", "Eisenbarren" },
-    { 10, "coal", "Kohle" },
-    { 11, "wheel", "Rad" },
-    { 12, "gears", "Zahnräder" },
-    { 13, "coin", "Mark" },
-    { 14, "stone_axe", "Steinaxt" },
-    { 15, "stone_pick", "Spitzhacke" },
-    { 16, "hoe", "Hacke" },
-    { 17, "anvil", "Steinamboss" },
-    { 18, "plow", "Pflug" },
-    { 19, "cloth", "Tuch" },
-    { 20, "cart", "Transportkarren" },
-    { 21, "watermill", "Wassermühle" },
-    { 22, "simple_mechanism", "Einfacher Mechanismus" },
+    { 0, "branch", "Ast", 1000, 2000 },
+    { 1, "wood_log", "Rohholz", 8000, 12000 },
+    { 2, "stone", "Bruchstein", 4000, 2000 },
+    { 3, "flint", "Feuerstein", 300, 200 },
+    { 4, "berry", "Beeren", 50, 80 },
+    { 5, "fiber", "Fasern", 100, 400 },
+    { 6, "grain", "Getreide", 200, 300 },
+    { 7, "iron_ore", "Eisenerz", 5000, 2000 },
+    { 8, "charcoal", "Holzkohle", 1000, 3000 },
+    { 9, "iron_bar", "Eisenbarren", 2000, 400 },
+    { 10, "coal", "Kohle", 3000, 2500 },
+    { 11, "wheel", "Rad", 7000, 15000 },
+    { 12, "gears", "Zahnräder", 2500, 1500 },
+    { 13, "coin", "Mark", 10, 5 },
+    { 14, "stone_axe", "Steinaxt", 1500, 2000 },
+    { 15, "stone_pick", "Spitzhacke", 1800, 2000 },
+    { 16, "hoe", "Hacke", 1200, 1500 },
+    { 17, "anvil", "Steinamboss", 20000, 8000 },
+    { 18, "plow", "Pflug", 12000, 20000 },
+    { 19, "cloth", "Tuch", 500, 1000 },
+    { 20, "cart", "Transportkarren", 30000, 60000 },
+    { 21, "watermill", "Wassermühle", 80000, 120000 },
+    { 22, "simple_mechanism", "Einfacher Mechanismus", 800, 500 },
 };
 #define HOST_RESOURCE_COUNT (sizeof(HOST_RESOURCES) / sizeof(HOST_RESOURCES[0]))
 
@@ -166,30 +175,59 @@ static const host_recipe_def_t HOST_RECIPES[] = {
 };
 #define HOST_RECIPE_COUNT (sizeof(HOST_RECIPES) / sizeof(HOST_RECIPES[0]))
 
+static const host_recipe_def_t HOST_M34_RECIPES[] = {
+    { 15, 5, -1, 0, 1000, 15, 1000, 4, 0 },
+    { 16, 5, -1, 2, 4000, 17, 1000, 4, 0 },
+    { 17, 7, -1, 1, 2000, 8, 1000, 3, 0 },
+    { 18, 9, 17, 7, 2000, 9, 1000, 4, 0 },
+    { 19, 1, -1, -1, 0, 3, 1000, 1, 0 },
+};
+#define HOST_M34_RECIPE_COUNT (sizeof(HOST_M34_RECIPES) / sizeof(HOST_M34_RECIPES[0]))
+
+static const host_recipe_input_def_t HOST_M34_INPUTS[] = {
+    { 15, 2, 2000 },
+    { 15, 3, 1000 },
+    { 16, 0, 1000 },
+    { 18, 8, 1000 },
+};
+#define HOST_M34_INPUT_COUNT (sizeof(HOST_M34_INPUTS) / sizeof(HOST_M34_INPUTS[0]))
+#define HOST_M34_FORGE_SITE 10
+#define HOST_M34_FORGE_X 6
+#define HOST_M34_FORGE_Y 1
+
 static const host_discovery_def_t HOST_DISCOVERIES[] = {
-    { 1, 2, 8000, 20000, 0, 0, 10000 },
-    { 2, 2, 40000, 80000, 1, 1, 4000 },
-    { 3, 2, 60000, 120000, 2, 6, 20000 },
-    { 4, 3, 8000, 20000, 0, 1, 6000 },
-    { 5, 3, 30000, 60000, 4, 2, 4000 },
-    { 6, 5, 24000, 48000, 1, 1, 4000 },
-    { 7, 5, 48000, 90000, 6, 9, 2000 },
-    { 8, 5, 80000, 160000, 7, 9, 4000 },
+    { 1, 2, 8000, 20000, 0, 0, 10000, "Pflug" },
+    { 2, 2, 40000, 80000, 1, 1, 4000, "Bewässerung" },
+    { 3, 2, 60000, 120000, 2, 6, 20000, "Fruchtfolge" },
+    { 4, 3, 8000, 20000, 0, 1, 6000, "Verzimmerter Schacht" },
+    { 5, 3, 30000, 60000, 4, 2, 4000, "Kohlesortierung" },
+    { 6, 5, 24000, 48000, 1, 1, 4000, "Rad" },
+    { 7, 5, 48000, 90000, 6, 9, 2000, "Zahnräder" },
+    { 8, 5, 80000, 160000, 7, 9, 4000, "Ingenieurswerkstatt" },
 };
 #define HOST_DISCOVERY_COUNT (sizeof(HOST_DISCOVERIES) / sizeof(HOST_DISCOVERIES[0]))
 
 static const host_site_def_t HOST_SITES[] = {
-    { 1, 8, 62, 38, 4, 0, 6, 0, 0, "store_tent" },
-    { 2, 0, 58, 36, 0, 6, 0, 0, 1, "tree" },
-    { 3, 1, 74, 42, 2, 6, 0, 1, 1, "stone_scatter" },
-    { 4, 2, 65, 41, 4, 6, 0, 2, 1, "bush" },
-    { 5, 3, 70, 34, -1, 6, 0, 3, 0, "ore_node" },
-    { 6, 4, 72, 34, -1, 6, 0, 3, 0, "coal_node" },
-    { 7, 5, 68, 42, -1, 6, 0, 3, 0, "clear_ground" },
-    { 8, 7, 67, 41, -1, 6, 0, 3, 0, "firepit" },
-    { 9, 6, 58, 47, -1, 6, 0, 3, 0, "field" },
+    { 1, 8, 0, 0, 4, 0, 6, 0, 0, "store_tent" },
+    { 2, 0, 2, 0, 0, 6, 0, 0, 1, "tree" },
+    { 3, 1, 3, 0, 2, 6, 0, 1, 1, "stone_scatter" },
+    { 4, 2, 4, 0, 4, 6, 0, 2, 1, "bush" },
+    { 5, 3, 5, 0, -1, 6, 0, 3, 0, "ore_node" },
+    { 6, 4, 6, 0, -1, 6, 0, 3, 0, "coal_node" },
+    { 7, 5, 2, 1, -1, 6, 0, 3, 0, "clear_ground" },
+    { 8, 7, 3, 1, -1, 6, 0, 3, 0, "firepit" },
+    { 9, 6, 4, 1, -1, 6, 0, 3, 0, "field" },
 };
 #define HOST_SITE_COUNT (sizeof(HOST_SITES) / sizeof(HOST_SITES[0]))
+
+/* M4: absolute Feldkoordinaten der 128x80-Region. Sie stehen neben dem
+   LAYOUT der M3-Schale; beide kommen aus content/site-instances.json. */
+static const int32_t HOST_SITE_MAP_X[] = {
+    62, 58, 74, 65, 70, 72, 68, 67, 58
+};
+static const int32_t HOST_SITE_MAP_Y[] = {
+    38, 36, 42, 41, 34, 34, 42, 41, 47
+};
 
 static const host_lot_def_t HOST_LOTS[] = {
     { 1, 4, 42000 },

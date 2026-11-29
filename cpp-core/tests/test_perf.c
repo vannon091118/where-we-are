@@ -28,9 +28,9 @@
    (D-72); die Regel selbst ist unverändert, beide Welten halten keine Wachen und
    kaufen keinen Frieden, der Wehrblock fehlt also. */
 static const char *GOLDEN_WORK =
-    "126b479af5af6a9a2f6ce56994ab2ab42b0e6d03474f9a1da770dae2bb5c7aed";
+    "f5ea59023d940e07677d725a28562eb1edca2150fdabfcbbc4f646a4480d8276";
 static const char *GOLDEN_IDLE =
-    "f9a64d31186f7dc9e8303254e7661e5a5c88df21e30021023d9c051b6d232d12";
+    "6d9b805694b8bccf4dcd7995bd5036fb2c39cff3e15b47f96fd0d8160478e3ba";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";
@@ -118,6 +118,7 @@ void run_perf_tests(void) {
     CHECK("hash: full load with work is unchanged",
         work_ok && strcmp(hex, GOLDEN_WORK) == 0);
 
+
     simcore_world_t *idle = saturated_world(2026, 0);
     int idle_ok = idle && tick_to(idle, TICKS);
     idle_ok = idle_ok && simcore_get_hash(idle, hash) == SIMCORE_OK;
@@ -126,6 +127,7 @@ void run_perf_tests(void) {
     }
     CHECK("hash: full load without work is unchanged",
         idle_ok && strcmp(hex, GOLDEN_IDLE) == 0);
+
 
     /* Der Cache entsteht bei init und bei load: ein geladener Stand tickt
        genauso weiter wie der ursprüngliche. */

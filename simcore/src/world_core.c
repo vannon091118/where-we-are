@@ -179,6 +179,7 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world_clear_rooms(world);
     world_generate_regions(world);
     world_terrain_generate(world);
+    world_water_init(world);
     world->initialized = 1;
     return SIMCORE_OK;
 }
