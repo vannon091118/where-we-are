@@ -59,9 +59,8 @@ jobs:
             artifacts/circleci-test-reports.tar.gz
 
       - name: Artefakte über CircleCI-API prüfen
-        env:
-          CIRCLE_TOKEN: ${{ secrets.CIRCLE_TOKEN }}
         run: |
+          test -n "$CIRCLE_TOKEN"
           mkdir -p downloaded
           curl -fsS \
             -H "Circle-Token: $CIRCLE_TOKEN" \
