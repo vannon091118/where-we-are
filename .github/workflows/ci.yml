@@ -16,6 +16,13 @@ jobs:
       - name: Quellstand auschecken
         uses: actions/checkout@v4
 
+      - name: CircleCI CLI für Smarter Testing
+        run: |
+          if ! command -v circleci >/dev/null 2>&1; then
+            curl -fLSs https://raw.githubusercontent.com/CircleCI-Public/circleci-cli/master/install.sh | bash
+          fi
+          circleci extension install testsuite
+
       - name: Kern bauen
         run: make -C cpp-core clean all
 
