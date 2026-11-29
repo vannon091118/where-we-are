@@ -82,10 +82,7 @@ static int32_t raid_region_at(
 }
 
 static int64_t threat_day(const simcore_world_t *world) {
-    if (world->ticks_per_day <= 0) {
-        return 0;
-    }
-    return world->tick / world->ticks_per_day;
+    return world_day_of_tick(world);
 }
 
 /* Welle 0 ist der erste Überfall, jede weitere kommt stärker. */

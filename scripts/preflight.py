@@ -333,6 +333,11 @@ def main() -> int:
             )
         else:
             print("Build-Test: Kompilierung erfolgreich")
+            ssot = subprocess.run([sys.executable, str(root / "scripts" / "verify_ssot.py")], capture_output=True, text=True, timeout=60, cwd=root)
+            if ssot.returncode:
+                blocking.append(f"SSOT-Konstanten verletzt: {ssot.stdout.strip() or ssot.stderr.strip()}")
+            else:
+                print("SSOT: Konstanten und Quellregeln bestanden")
             test_bin = root / "cpp-core" / "build" / "test_simcore"
             if not test_bin.exists():
                 test_bin = root / "cpp-core" / "build" / "test_simcore.exe"

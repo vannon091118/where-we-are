@@ -6,13 +6,15 @@ Einzige Phasenliste. Kanon-Reihenfolge: INTAKE, TIME, WORLD, NEEDS, SOCIETY, LAB
 
 Ein Tick dauert die Minuten aus `content/kernel.json`. Ein Tag hat die dort genannte Tickzahl. Geschwindigkeit 0 ist Pause. 1 und 3 sind Vielfache der dort genannten Ticks pro realer Sekunde. Das Renderziel ist eine andere Zahl und beeinflusst den Hash nicht.
 
+Die einzige Umrechnung Tick zu Tag ist `world_day_of_tick` in `simcore/src/world_core.c`; keine Regel teilt selbst. Der Vertrag steht in [SSOT-Konstanten](../00-governance/ssot-constants.md).
+
 Schlaf ist die dort genannte Stundenzahl in Ticks. Ein Feuer, ein Angriff oder ein Einsturz in diesen Ticks weckt die Person. Sie wird nicht an das Tagesende gesetzt.
 
 ## Tag
 
 Ein Tag hat die Tickzahl aus `content/kernel.json`. Beim Tageswechsel läuft die Tagesregel einmal, in fester Reihenfolge und passend zur Phasenliste: NEEDS vor PRODUCTION.
 
-- NEEDS: Jede Vorratssite isst eine Tagesration aus `content/kernel.json`. Reicht der Vorrat nicht, fällt der Bestand auf null und der Tag zählt als Hungertag. Der Bestand wird nie negativ.
+- NEEDS: Die eine Vorratssite isst eine Tagesration aus `content/kernel.json`; ein zweites Lager wird abgewiesen. Reicht der Vorrat nicht, fällt der Bestand auf null und der Tag zählt als Hungertag. Der Bestand wird nie negativ.
 - PRODUCTION: Jede Naturstätte erzeugt ihren Tagesertrag aus `content/sites.json`, begrenzt durch die dort genannte Kappe. Der Zuwachs ist nie größer als der freie Platz.
 
 Beides ist ganzzahlig und gehört zum kanonischen Zustand: Hungertage und Ertragsregeln stehen im Save und im Hash. Ertragsregeln dürfen nur gesetzt werden, solange der erste Tick nicht gelaufen ist.

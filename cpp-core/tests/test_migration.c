@@ -133,6 +133,9 @@ void run_migration_tests(void) {
     CHECK("Der zweite Tag ohne Mahlzeit tötet",
         tick_to(dying, 288) && citizens_of(dying) == 0
         && provisions_of(dying).deaths == 1);
+    CHECK("Ein Toter bleibt tot",
+        tick_to(dying, 432) && citizens_of(dying) == 0
+        && provisions_of(dying).deaths == 1);
 
     simcore_world_t *fed = new_world(7010);
     CHECK("Mit Vorrat überlebt der Tageswechsel",
@@ -186,6 +189,32 @@ void run_migration_tests(void) {
     free(blob);
     if (reloaded) {
         simcore_destroy(reloaded);
+    }
+    /* Slot 24 ist ein Spiegel des Ticks. Ein manipulierter Stand mit einem
+       abweichenden Wert ist kein zweiter Zeitstand, sondern defekt. */
+    simcore_world_t *tampered = new_world(7012);
+    size_t tampered_bytes = 0;
+    uint8_t *tampered_blob = NULL;
+    int tampered_ready = mourned
+        && simcore_save_size(grieving, &tampered_bytes) == SIMCORE_OK
+        && (tampered_blob = (uint8_t *)malloc(tampered_bytes)) != NULL
+        && simcore_save(grieving, tampered_blob, tampered_bytes) == SIMCORE_OK;
+    if (tampered_ready) {
+        tampered_blob[24] ^= 1u;
+        uint8_t digest[32];
+        if (simcore_sha256(tampered_blob, tampered_bytes - 8, digest) == SIMCORE_OK) {
+            memcpy(tampered_blob + tampered_bytes - 8, digest, 8);
+        } else {
+            tampered_ready = 0;
+        }
+    }
+    CHECK("Ein abweichender Zeitspiegel wird abgewiesen",
+        tampered_ready && tampered
+        && simcore_load(tampered, tampered_blob, tampered_bytes)
+            == SIMCORE_ERR_SAVE_CORRUPT);
+    free(tampered_blob);
+    if (tampered) {
+        simcore_destroy(tampered);
     }
     if (control) {
         simcore_destroy(control);

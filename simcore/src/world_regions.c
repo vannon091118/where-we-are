@@ -38,7 +38,7 @@ uint32_t world_region_garrison(const simcore_world_t *world, const simcore_regio
     if (!world_faction_is_civ(region->faction)) {
         return region->garrison;
     }
-    int64_t day = world->ticks_per_day > 0 ? world->tick / world->ticks_per_day : 0;
+    int64_t day = world_day_of_tick(world);
     int64_t growth = day / 6;
     if (growth < 0) {
         growth = 0;

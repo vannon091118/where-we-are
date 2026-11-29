@@ -4,6 +4,13 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## SSOT-Vertrag für Zeit und Zustand, 29.11.2026
+
+- **Eine Uhr, ein Normalizer:** `world_day_of_tick()` ist die einzige Umrechnung Tick zu Tag; Wissen, Druck, Garnison, Überfall und `simcore_get_day` rufen ihn auf. Keine Regel teilt mehr selbst durch `ticks_per_day`.
+- **Kein zweiter Zeitstand:** Das ungenutzte Feld `rng_counter` ist entfernt. Save-Slot 24 bleibt als Spiegel des Ticks im Layout, `simcore_load` weist abweichende Werte als defekt ab; ein Test deckt den manipulierten Stand ab.
+- **Eine Ration, ein Lager:** Die Tagesration bucht nur noch `settlement_store`; ein zweites Zelt kann sie nicht mehr doppelt essen. „Ein Toter bleibt tot“ ist als Test festgehalten.
+- **Doku und Wache:** [SSOT-Konstanten](docs/00-governance/ssot-constants.md) halten die Regeln fest; `scripts/verify_ssot.py` prüft Kernel-Zeitkonstanten, verbotene Wanduhr im Kern, einen Tick-Schreiber, den Normalizer, den Zeitspiegel und die Ein-Lager-Buchung. Preflight und CI rufen den Verifier auf.
+
 ## Sichtprüfung der P4-Weltansicht nach der Clip-Umstellung, 29.11.2026
 
 - **Sichtprüfung:** P4/P5 am echten Host-Bild geprüft (450-%-Figur am Zelthof, Figuren an Baum und Zelt, HUD-4×-Ausschnitt, 6× bis 10× vergrößert). Bürger 1 rendert an der Baumstätte mit Carry-Zeichnung, Sack und Schatten korrekt; die vier Bürger ohne Arbeitsplatz stehen wie bisher am Siedlungsanker (Kern-Aktion `WORK`, Default) und überlagern sich dort. Kein leerer oder falscher Frame. Gegenüber dem Beleg vor der Clip-Umstellung unterscheidet sich an der obersten Anker-Figur nur ein 8×8-Bildschirmpixel-Block (64 Pixel, Zeichnungspixel 10/15) — Frame 0 gegen Frame 1 derselben 2×220-ms-Carry-Schleife; der Pfad wählt ihn über `host_clip_frame`, der alte Beleg lag auf `GetTime()`.

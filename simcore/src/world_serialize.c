@@ -58,7 +58,10 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
     pos += 8;
     write_i64_le(out + pos, world->tick);
     pos += 8;
-    write_u64_le(out + pos, world->rng_counter);
+    /* Slot 24 trug den früheren RNG-Zähler. Er ist keine zweite Uhr: der Wert
+       spiegelt den Tick, damit Layout und Hashes alter Stände gleich bleiben.
+       Der Load verlangt Gleichheit und weist einen zweiten Zeitstand ab. */
+    write_u64_le(out + pos, (uint64_t)world->tick);
     pos += 8;
     write_u32_le(out + pos, world->site_count);
     pos += 4;

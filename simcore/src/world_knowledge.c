@@ -125,7 +125,7 @@ void world_step_knowledge(simcore_world_t *world) {
     if (!world || world->discovery_count == 0 || world->ticks_per_day <= 0) {
         return;
     }
-    int64_t day = world->tick / world->ticks_per_day;
+    int64_t day = world_day_of_tick(world);
     simcore_site_t *store = settlement_store(world);
     for (uint32_t i = 0; i < world->discovery_count; ++i) {
         const simcore_discovery_t *item = &world->discoveries[i];

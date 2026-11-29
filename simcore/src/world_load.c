@@ -29,7 +29,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
 
     uint64_t seed = read_u64_le(buffer + 8);
     int64_t tick = read_i64_le(buffer + 16);
-    uint64_t rng_counter = read_u64_le(buffer + 24);
+    uint64_t stored_rng = read_u64_le(buffer + 24);
     uint32_t site_count = read_u32_le(buffer + 32);
     uint32_t citizen_count = read_u32_le(buffer + 36);
 
@@ -53,6 +53,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         || tick < 0) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
+    /* Slot 24 ist der frühere RNG-Zähler und heute ein Spiegel des Ticks. */
+    if (stored_rng != (uint64_t)tick) return SIMCORE_ERR_SAVE_CORRUPT;
     /* Lage im Puffer: fester Teil, dann die optionalen Blöcke, zuletzt acht
        Byte Prüfsumme. Was fehlt, ist ein Save von vor dem Block und bleibt
        gültig; was da ist, muss genau passen. Die Erkennung steht in
@@ -287,7 +289,6 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
 
     world->seed = seed;
     world->tick = tick;
-    world->rng_counter = rng_counter;
     world->site_count = site_count;
     world->citizen_count = citizen_count;
     world->ticks_per_day = ticks_per_day;

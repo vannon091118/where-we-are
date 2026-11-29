@@ -129,7 +129,6 @@ const simcore_buoyancy_object_t *world_buoyancy_object(const simcore_world_t *wo
 struct simcore_world {
     int           initialized;
     uint64_t      seed;
-    uint64_t      rng_counter;
     int64_t       tick;
     uint32_t      site_count;
     int32_t       ticks_per_day;
@@ -269,6 +268,8 @@ simcore_result_t world_load_field_block(const uint8_t *buffer, size_t *position,
                                         int32_t *out_anchor_y);
 /* Quotient und Rest der Bedürfnisraten cachen; nach init und load aufrufen. */
 void world_cache_need_steps(simcore_world_t *world);
+/* Einzige Umrechnung Tick -> Tag; alle Tagesregeln fragen hier. */
+int64_t world_day_of_tick(const simcore_world_t *world);
 void world_rebuild_occupancy(simcore_world_t *world);
 size_t serialize_world(const simcore_world_t *world, uint8_t *out);
 simcore_result_t world_compute_hash(const simcore_world_t *world, uint8_t out_hash[32]);
