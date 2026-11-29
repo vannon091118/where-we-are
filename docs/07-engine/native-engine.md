@@ -39,6 +39,7 @@ python scripts/verify_m3.py
 python scripts/verify_sequence.py --repeat
 python scripts/verify_m33.py --repeat
 python scripts/verify_m34_visible.py --repeat
+python scripts/verify_mutation.py
 ```
 
 Ohne Argument öffnet der Host den interaktiven M3.3-Zustand; Figur, Site,
@@ -74,7 +75,7 @@ Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der H
 | M3.4-Laufzeitdaten | [run.json](../09-planning/bilder/raylib-m3.4-s4-run.json), [state.json](../09-planning/bilder/raylib-m3.4-s4-state.json) | S4, Start-/End-Hash, Tick 4.490, Rezepte 19/15/10/12, Erkenntnis id 4, Rezept 14 |
 | Quellstand | `host/sim_host.c`, `host/session.c`, `host/m32.c`, `host/m32_io.c`, `host/m33.c`, `host/m33_io.c`, `host/m34.c`, `host/m34_io.c`, `host/ui_m34.c`, `host/world.c`, `host/view.c`, `host/ui.c`, `host/ui_inspector.c`, `host/ui_chrome.c`, `host/ui_build.c`, `host/ui_cards.c`, `host/selection.c`, `host/actions.c`, `host/font.c`, `host/ui_dump.c`, `host/state_dump.c`, `host/hash.c`, `host/generated_content.h`, `host/Makefile` | C-ABI-Welt, Renderpuffer, Auswahl/Lage, Arbeit/Bauen, Bedürfnisse/Wissen, S1–S4, Font, UI-/State-Dump, Belege |
 
-Die M1-/M2-/M3-PNGs entstanden mit `ExportImage(LoadImageFromScreen(), ...)`; Raylib verwirft bei `TakeScreenshot` Verzeichnisanteile und schrieb das Bild sonst ins Wurzelverzeichnis. M3.1 bis M3.4 rendern den 480×270-Puffer und setzen ihn für die Belege exakt auf 960×540, 1280×720 oder 1920×1080 (Nearest-Neighbor, Letterbox) — unabhängig von der aktuellen Fensterfläche. `scripts/gen_host_content.py` erzeugt Header und M1-/M2-/M3-/M3.1-/S1-/S2-/S3-Sequenzen aus derselben `content/`-Quelle; S4 liegt als eigene, geprüfte Command-Datei daneben; `scripts/verify_sequence.py` prüft S1/S2, `scripts/verify_m33.py` prüft S3 mit State, Klickpfad, UI, PNGs und Wiederholung, `scripts/verify_m34_visible.py` prüft S4 mit drei Ansichten und neun Belegen.
+Die M1-/M2-/M3-PNGs entstanden mit `ExportImage(LoadImageFromScreen(), ...)`; Raylib verwirft bei `TakeScreenshot` Verzeichnisanteile und schrieb das Bild sonst ins Wurzelverzeichnis. M3.1 bis M3.4 rendern den 480×270-Puffer und setzen ihn für die Belege exakt auf 960×540, 1280×720 oder 1920×1080 (Nearest-Neighbor, Letterbox) — unabhängig von der aktuellen Fensterfläche. `scripts/gen_host_content.py` erzeugt Header und M1-/M2-/M3-/M3.1-/S1-/S2-/S3-Sequenzen aus derselben `content/`-Quelle; S4 liegt als eigene, geprüfte Command-Datei daneben; `scripts/verify_sequence.py` prüft S1/S2, `scripts/verify_m33.py` prüft S3 mit State, Klickpfad, UI, PNGs und Wiederholung, `scripts/verify_m34_visible.py` prüft S4 mit drei Ansichten und neun Belegen. `scripts/verify_mutation.py` fährt die Rot/Grün-Matrix: je Prüfung wird ein Goldwert verfälscht (muss BLOCK liefern), danach zurückgeschrieben (muss PASS liefern); `--list` zeigt die Fälle, `--only 0,3-5` beschränkt den Lauf.
 
 ## Darstellung
 

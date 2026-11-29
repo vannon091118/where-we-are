@@ -49,6 +49,7 @@ make -C host
 ./host/build/where-we-are-host.exe --sequence S2
 # S3/S4 (M3.3/M3.4): Belege archiviert, Runner entfernt
 ./host/build/where-we-are-host.exe --assets --map --world --hud  # M4-Belege
+python scripts/verify_mutation.py                  # Rot/Grün-Matrix der sieben Belege
 make -C host clean
 ```
 
