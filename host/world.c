@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 
-static simcore_world_t *build_mode(int include_all_recipes) {
+static simcore_world_t *build_mode(int include_all_recipes, int use_map) {
     simcore_world_t *world = NULL;
     if (simcore_create(&world) != SIMCORE_OK) return NULL;
     simcore_config_t config = {
@@ -17,6 +17,11 @@ static simcore_world_t *build_mode(int include_all_recipes) {
     };
     if (simcore_init(world, &config) != SIMCORE_OK) {
         fprintf(stderr, "BLOCK: simcore_init\n");
+        simcore_destroy(world);
+        return NULL;
+    }
+    if (use_map && simcore_enable_field_map(world) != SIMCORE_OK) {
+        fprintf(stderr, "BLOCK: Regionkarte\n");
         simcore_destroy(world);
         return NULL;
     }
@@ -48,7 +53,9 @@ static simcore_world_t *build_mode(int include_all_recipes) {
     for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
         const host_site_def_t *s = &HOST_SITES[i];
         simcore_command_t_payload create = {
-            SIMCORE_CMD_CREATE_SITE, s->id, s->type, s->x, s->y
+            SIMCORE_CMD_CREATE_SITE, s->id, s->type,
+            use_map ? HOST_SITE_MAP_X[i] : s->x,
+            use_map ? HOST_SITE_MAP_Y[i] : s->y
         };
         if (simcore_dispatch(world, &create) != SIMCORE_OK) {
             fprintf(stderr, "BLOCK: create site\n");
@@ -101,14 +108,23 @@ static simcore_world_t *build_mode(int include_all_recipes) {
     return world;
 }
 
+/* M4: dieselbe Siedlung auf der 128x80-Region. Die Stätten stehen auf ihren
+   Kartenkoordinaten aus content/, der Kern stanzt Fußabdrücke und Gelände. */
 simcore_world_t *host_build_world(void) {
-    return build_mode(1);
+    simcore_world_t *world = build_mode(1, 1);
+    if (!world) return NULL;
+    if (simcore_generate_terrain(world) != SIMCORE_OK) {
+        fprintf(stderr, "BLOCK: Gelände\n");
+        simcore_destroy(world);
+        return NULL;
+    }
+    return world;
 }
 
 /* M3.2 zeigt einen gebauten Raum als echtes Kernobjekt. Der Weg kostet
 einen Ast und belegt ein freies Feld; die S0-Aufstellung bleibt unberuehrt. */
 simcore_world_t *host_build_world_m32(void) {
-    simcore_world_t *world = build_mode(1);
+    simcore_world_t *world = build_mode(1, 0);
     if (!world) return NULL;
     simcore_command_t_payload room = {
         SIMCORE_CMD_BUILD_ROOM, 1, SIMCORE_ROOM_ROAD, 8, 0
@@ -125,7 +141,7 @@ simcore_world_t *host_build_world_m32(void) {
    sowie eine Schmiede als echte Stätte. Die Rezepte und ihre Materialposten
    kommen aus content/; der Host bucht nichts selbst. */
 simcore_world_t *host_build_world_m34(void) {
-    simcore_world_t *world = build_mode(0);
+    simcore_world_t *world = build_mode(0, 0);
     if (!world) return NULL;
     for (size_t i = 0; i < HOST_M34_RECIPE_COUNT; ++i) {
         const host_recipe_def_t *r = &HOST_M34_RECIPES[i];

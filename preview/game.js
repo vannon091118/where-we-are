@@ -1,6 +1,6 @@
 /* Darstellung der Welt: Atlas-Kacheln aus assets/atlas, Bürger aus dem Kern.
    Der Kern entscheidet Handlung und Zahlen; hier wird nur gezeichnet und gelaufen. */
-import { game, el, TILE, VIEW, SITE_DRAWING, SPAN, SOLID, LAYOUT } from "./lib/state.js";
+import { game, el, TILE, VIEW, SITE_DRAWING, SPAN, SOLID } from "./lib/state.js";
 import { decode, frameOf, paint, draw, frameActors } from "./lib/scene.js";
 import { buildWorld, bakeWorld, WORLD_COLS, WORLD_ROWS } from "./lib/terrain.js";
 import { findPath, nearestOpen } from "./lib/pathing.js";

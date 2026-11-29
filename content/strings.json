@@ -95,6 +95,144 @@
       "placeholders": [
         "threat"
       ]
+    },
+    {
+      "id": "ui.hud.day",
+      "context": "Spiel-HUD",
+      "text": "Tag {day}",
+      "placeholders": ["day"]
+    },
+    {
+      "id": "ui.hud.store",
+      "context": "Spiel-HUD",
+      "text": "Lager {amount}",
+      "placeholders": ["amount"]
+    },
+    {
+      "id": "ui.hud.hunger",
+      "context": "Spiel-HUD",
+      "text": "Hunger {level}",
+      "placeholders": ["level"]
+    },
+    {
+      "id": "ui.hud.citizens",
+      "context": "Spiel-HUD",
+      "text": "{count} Bürger",
+      "placeholders": ["count"]
+    },
+    {
+      "id": "ui.hud.work",
+      "context": "Spiel-HUD",
+      "text": "Arbeit",
+      "placeholders": []
+    },
+    {
+      "id": "ui.hud.build",
+      "context": "Spiel-HUD",
+      "text": "Bauen",
+      "placeholders": []
+    },
+    {
+      "id": "ui.hud.map",
+      "context": "Spiel-HUD",
+      "text": "Weltkarte",
+      "placeholders": []
+    },
+    {
+      "id": "ui.hud.pause",
+      "context": "Spiel-HUD",
+      "text": "Pause",
+      "placeholders": []
+    },
+    {
+      "id": "ui.hud.resume",
+      "context": "Spiel-HUD",
+      "text": "Weiter",
+      "placeholders": []
+    },
+    {
+      "id": "ui.hud.step",
+      "context": "Spiel-HUD",
+      "text": "Schritt",
+      "placeholders": []
+    },
+    {
+      "id": "ui.hud.day_step",
+      "context": "Spiel-HUD",
+      "text": "Tag",
+      "placeholders": []
+    },
+    {
+      "id": "ui.hud.zoom",
+      "context": "Spiel-HUD",
+      "text": "Sicht {zoom} %",
+      "placeholders": ["zoom"]
+    },
+    {
+      "id": "ui.hud.selected",
+      "context": "Spiel-HUD",
+      "text": "Stätte: {name}",
+      "placeholders": ["name"]
+    },
+    {
+      "id": "ui.hud.none",
+      "context": "Spiel-HUD",
+      "text": "keine Stätte",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.store_tent",
+      "context": "Stätte",
+      "text": "Lagerzelt",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.tree",
+      "context": "Stätte",
+      "text": "Baum",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.stone_scatter",
+      "context": "Stätte",
+      "text": "Stein",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.bush",
+      "context": "Stätte",
+      "text": "Staude",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.ore_node",
+      "context": "Stätte",
+      "text": "Erz",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.coal_node",
+      "context": "Stätte",
+      "text": "Kohle",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.clear_ground",
+      "context": "Stätte",
+      "text": "Boden",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.firepit",
+      "context": "Stätte",
+      "text": "Feuerstelle",
+      "placeholders": []
+    },
+    {
+      "id": "ui.site.field",
+      "context": "Stätte",
+      "text": "Feld",
+      "placeholders": []
     }
   ]
 }

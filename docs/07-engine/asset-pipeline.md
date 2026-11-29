@@ -2,9 +2,9 @@
 
 ## Quellen und Erzeugnisse
 
-Die gepflegten Zeichnungsquellen bleiben JSON-Dateien plus zentrale Palette. Diese Daten sind die editierbare Quelle, nicht ein bereits fertiges Engine-Asset. Ein späterer Build-Schritt validiert sie und erzeugt daraus Defold-kompatible Texturen/Atlanten oder Tile-Quellen. Erzeugte Dateien sind reproduzierbare Build-Ausgaben und werden nicht manuell als zweite Wahrheit gepflegt.
+Die gepflegten Zeichnungsquellen sind JSON-Dateien plus eine globale Palette. Diese Daten sind die editierbare Quelle, nicht das Laufzeit-Asset. `scripts/build_asset_atlas.py` validiert sie und erzeugt daraus `build/assets/atlas.png`, `build/assets/atlas.bin` und `build/assets/manifest.json`. Erzeugte Dateien sind reproduzierbare Build-Ausgaben und werden nicht manuell als zweite Wahrheit gepflegt. Der vollständige Vertrag steht im [Assetvertrag](asset-contract.md).
 
-Die konkrete Konvertierung, Atlas-Aufteilung, Kompression und Plattformgrößen sind noch nicht implementiert. Sie werden im Engine-Prototyp gemessen und festgelegt. Ein JSON-Asset darf nicht nur deshalb als visuell korrekt gelten, weil es syntaktisch gültig ist.
+Die Konvertierung, Atlas-Aufteilung und Frame-Packung sind implementiert: Farben werden beim Build aufgelöst, Frames liegen nebeneinander, der Anker bleibt Quelldatum. Ein JSON-Asset gilt nicht deshalb als visuell korrekt, weil es syntaktisch gültig ist; der Host muss es zeichnen.
 
 ## Validierung
 
@@ -16,13 +16,15 @@ Die konkrete Konvertierung, Atlas-Aufteilung, Kompression und Plattformgrößen 
 
 ## Laufzeit
 
-Die Engine lädt erzeugte Assets; sie interpretiert die Quell-JSON nicht als Simulationszustand. Simulation und Darstellung bleiben getrennt. NPC-Identität, Animation und visuelle Variation dürfen keinen Simulationszustand erzeugen oder verändern.
+Der Host lädt `atlas.png` und `atlas.bin` einmal beim Start und setzt den Point-Filter. Er interpretiert die Quell-JSON nicht als Simulationszustand und parst zur Laufzeit kein JSON. Simulation und Darstellung bleiben getrennt. NPC-Identität, Animation und visuelle Variation dürfen keinen Simulationszustand erzeugen oder verändern.
+
+Seit P1 ist der Pfad belegt: `host/assets.c` liest den festen Index, `host/assets_demo.c` zeichnet Baum, Menschenlauf, Raumkachel, Zelt, Feuerstelle und Feld bei 2×; `host/world_view.c` und `host/world_chunks.c` nutzen denselben Loader für Stätten, Streuung, Figuren und Chunks. Der Lauf schreibt [raylib-p1-assets.png](../09-planning/bilder/raylib-p1-assets.png) und [raylib-p1-assets.json](../09-planning/bilder/raylib-p1-assets.json); Details im [M4-Beleg](../08-validation/raylib-m4-evidence.md).
 
 Audio bleibt außen vor, bis ein Vertrag es benötigt. Hier wird keines nebenbei eingeführt.
 
 ## Bestand
 
-`assets/drawings/world/` enthält je Site-Typ eine Zeichnung: `tree`, `stone_scatter`, `bush`, `bush_empty`, `ore_node`, `coal_node`, `clear_ground`, `field`, `firepit`, `store_tent`, `forge`, `engineering_shop`. `assets/drawings/human/` enthält `human-worker-walk` und `human-worker-carry`, `examples/` die ruhende Figur.
+`assets/drawings/world/` enthält je Site-Typ eine Zeichnung: `tree`, `stone_scatter`, `bush`, `bush_empty`, `ore_node`, `coal_node`, `clear_ground`, `field`, `firepit`, `store_tent`, `forge`, `engineering_shop`. `assets/drawings/human/` enthält `human-worker-walk` und `human-worker-carry`, `examples/` die ruhende Figur. Der Atlas fasst 125 Zeichnungen zusammen; die Figuren `human-worker-idle`, `-walk`, `-carry`, `-eat` und `-rest` sind im P4-Weltbild verdrahtet.
 
 Der Preflight prüft jede Zeichnung: Maße, Zeilenbreite, Palettenzeichen, Frame-Dauer, Anker innerhalb der Fläche und mindestens einen Frame. Er prüft außerdem, dass jede Site-Regel aus `content/sites.json` eine Zeichnung hat und dass die drei Figurenanimationen vorhanden sind. Eine fehlende Zeichnung ist eine Blockade, kein stiller Platzhalter.
 

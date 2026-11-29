@@ -8,6 +8,7 @@ des C-Kerns. Ein Tag endet, wenn der Kern seine Tagesregel ausführt.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -25,7 +26,7 @@ from snapshot import ensure_binary, food, replay, run_script
 
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
-PORT = 3000
+PORT = int(os.environ.get("PORT", "3000"))
 DEFAULT_SEED = 20261128
 COMMAND_RE = re.compile(
     r"^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$"
@@ -196,8 +197,8 @@ def main() -> int:
     problem = ensure_binary()
     if problem:
         sys.stderr.write(f"Warnung: {problem}\n")
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    sys.stderr.write(f"Spielserver auf http://0.0.0.0:{PORT}\n")
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    sys.stderr.write(f"Spielserver auf http://127.0.0.1:{PORT}\n")
     server.serve_forever()
     return 0
 

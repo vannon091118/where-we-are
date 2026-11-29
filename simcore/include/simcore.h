@@ -60,6 +60,10 @@ simcore_result_t simcore_get_citizen(const simcore_world_t *world, uint32_t inde
 simcore_result_t simcore_get_resource(const simcore_world_t *world, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_resource(const simcore_world_t *world, uint32_t site_id, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_info(const simcore_world_t *world, uint32_t site_id, uint32_t *out_type, int32_t *out_x, int32_t *out_y);
+/* Welche Stätte belegt dieses Feld? Der Footprint ist Kernregel; die Anzeige
+   fragt hier, statt ihn aus Zeichnungen zu raten. */
+simcore_result_t simcore_get_site_at(const simcore_world_t *world, int32_t col,
+                                     int32_t row, uint32_t *out_site_id);
 simcore_result_t simcore_get_site_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_hash(const simcore_world_t *world, uint8_t out_hash[32]);
 simcore_result_t simcore_save_size(const simcore_world_t *world, size_t *out_size);
@@ -94,6 +98,20 @@ simcore_result_t simcore_build_room(simcore_world_t *world, uint32_t room_id,
 simcore_result_t simcore_get_room_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_room(const simcore_world_t *world, uint32_t index,
                                   simcore_room_view_t *out_view);
+/* Gelände der Siedlungsregion: eine materialisierte Karte, keine zweite
+   Erzeugung in der Anzeige. Der Digest ist SHA-256 über die Felder. */
+simcore_result_t simcore_get_field_terrain(const simcore_world_t *world,
+                                           simcore_field_view_t *out_view);
+simcore_result_t simcore_get_field_cell(const simcore_world_t *world,
+                                        int32_t col, int32_t row, uint8_t *out_cell);
+simcore_result_t simcore_get_terrain_digest(const simcore_world_t *world,
+                                            uint8_t out_hash[32]);
+/* Feldkarte erzeugen: Seed, Anker und Stempel der Stätten. Nur Welten, die
+   eine Karte tragen (M4), rufen das; alle anderen bleiben ohne Feldblock. */
+simcore_result_t simcore_generate_terrain(simcore_world_t *world);
+/* Regionkarte vor dem Anlegen der Stätten einschalten: dann prüft der Kern
+   Footprints auf der 128x80-Karte statt auf dem Anzeigeraster. */
+simcore_result_t simcore_enable_field_map(simcore_world_t *world);
 /* Prüfhaken: ist das Feld belegt? OK heißt belegt, ROOM_BLOCKED heißt frei. */
 simcore_result_t simcore_room_occupied(const simcore_world_t *world, int32_t col, int32_t row);
 /* Arbeit am Ort: die Person trägt je abgeschlossenem Arbeitszyklus eine Ladung

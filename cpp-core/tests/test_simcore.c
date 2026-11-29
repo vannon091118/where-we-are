@@ -148,6 +148,52 @@ int main(void) {
     CHECK("failed load leaves state intact", memcmp(before, after, sizeof(before)) == 0);
     free(save);
 
+    /* M4: Die Feldkarte ist opt-in. Eine Welt ohne Karte behaelt Save-Format
+       und Hash der M1-M3-Staende; erst simcore_generate_terrain schreibt den
+       Feldblock (10264 Byte) und aendert damit den Hash. */
+    simcore_world_t *plain = new_world(20261128);
+    size_t plain_size = 0;
+    CHECK("world without field keeps the M1-M3 save format",
+        plain && simcore_save_size(plain, &plain_size) == SIMCORE_OK && plain_size > 0);
+    uint8_t plain_hash[32];
+    CHECK("world without field keeps its hash",
+        plain && simcore_get_hash(plain, plain_hash) == SIMCORE_OK);
+    CHECK("field map is generated on demand",
+        plain && simcore_generate_terrain(plain) == SIMCORE_OK);
+    size_t field_size = 0;
+    CHECK("field map adds exactly one field block",
+        simcore_save_size(plain, &field_size) == SIMCORE_OK
+        && field_size == plain_size + 10264u);
+    uint8_t field_hash[32];
+    CHECK("field map changes the hash",
+        simcore_get_hash(plain, field_hash) == SIMCORE_OK
+        && memcmp(plain_hash, field_hash, sizeof(plain_hash)) != 0);
+    simcore_field_view_t field;
+    CHECK("field view names size, version and anchor",
+        simcore_get_field_terrain(plain, &field) == SIMCORE_OK
+        && field.width == SIMCORE_REGION_FIELD_COLS
+        && field.height == SIMCORE_REGION_FIELD_ROWS
+        && field.version == SIMCORE_FIELD_VERSION
+        && field.settlement_x == SIMCORE_FIELD_SETTLEMENT_X
+        && field.settlement_y == SIMCORE_FIELD_SETTLEMENT_Y);
+    uint8_t terrain_digest[32];
+    int digest_nonzero = 0;
+    CHECK("field digest is computable",
+        simcore_get_terrain_digest(plain, terrain_digest) == SIMCORE_OK);
+    for (int i = 0; i < 32; ++i) {
+        if (terrain_digest[i]) digest_nonzero = 1;
+    }
+    CHECK("field digest is not empty", digest_nonzero);
+    uint8_t *field_save = (uint8_t *)malloc(field_size);
+    CHECK("field save writes SCOR v13",
+        field_save && simcore_save(plain, field_save, field_size) == SIMCORE_OK
+        && memcmp(field_save, "SCOR", 4) == 0 && field_save[4] == 13);
+    simcore_world_t *field_loaded = new_world(0);
+    CHECK("field survives save and load",
+        field_loaded && simcore_load(field_loaded, field_save, field_size) == SIMCORE_OK
+        && hashes_equal(plain, field_loaded));
+    free(field_save);
+
     uint8_t digest[32];
     CHECK("SHA-256 valid empty input", simcore_sha256((const uint8_t *)"", 0, digest) == SIMCORE_OK);
     static const uint8_t empty_hash[32] = {

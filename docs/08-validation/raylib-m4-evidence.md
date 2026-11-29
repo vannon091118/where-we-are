@@ -16,16 +16,19 @@ make -C cpp-core test
 make -C host
 ./host/build/where-we-are-host.exe --assets
 ./host/build/where-we-are-host.exe --map
-./host/build/where-we-are-host.exe --demo
 ./host/build/where-we-are-host.exe --world
 ./host/build/where-we-are-host.exe --hud
-python scripts/verify_m3.py
+python scripts/verify_sequence.py --repeat
+python scripts/verify_m33.py --repeat
+python scripts/verify_m34_visible.py --repeat
+python scripts/verify_m34.py --repeat
 python scripts/verify_m4.py
 ```
 
-Der Kern meldet **308 bestanden, 0 fehlgeschlagen**. `verify_m3.py` und
-`verify_m4.py` enden mit PASS; der Preflight wird zweimal auf dem sauberen Baum
-ausgeführt.
+Der Kern meldet **314 bestanden, 0 fehlgeschlagen**: 304 Prüfungen aus M1–M3.4
+plus zehn neue Geländeprüfungen. `verify_sequence.py`, `verify_m33.py`,
+`verify_m34_visible.py`, `verify_m34.py` und `verify_m4.py` enden mit PASS; der
+Preflight wird vor und nach der Änderung auf dem sauberen Baum ausgeführt.
 
 ## P1 — Atlas und C-Loader
 
@@ -53,21 +56,25 @@ Lese-APIs. Die Karte ist `uint8`-Weltzustand, steht im Save v13
 (10.264-Byte-Feldblock) und im Hash. Die View heißt
 `simcore_get_field_terrain`; der Digest ist SHA-256 über die Felder.
 
-- Basiskarte ohne Stätten: `f471a9e4b199e8c4af00066507668e492f2058d50d55d4e9f6f1983490d6289f`
 - Karte mit gestempelten Stätten: `87f1e7fca9cd5a6ca70d9ec1034dc6482f5e442d2573b20b054b36d40f2c5981`
+- P2 und P4 melden denselben Digest; beide lesen dieselbe M4-Welt.
 - P2-Karte bei 20 %: [`raylib-p2-map.png`](../09-planning/bilder/raylib-p2-map.png),
   Daten: [`raylib-p2-map.json`](../09-planning/bilder/raylib-p2-map.json)
-- Save-Größe: 11.686 Byte, Version 13
+- Save-Größe mit Karte: 11.686 Byte, Version 13
 
-Der Unterschied zwischen Basis- und Stättendigest ist beabsichtigt: Der
-Stempel macht Footprints begehbar und ist eine Kernregel.
+Die Karte ist opt-in. `simcore_generate_terrain` erzeugt sie;
+`simcore_enable_field_map` schaltet Footprint-Prüfung und Stempel vor dem
+Anlegen der Stätten ein. Welten ohne Karte schreiben weiter Version 12 mit
+1.422 Byte und behalten Bytefolge und Hash der M1–M3-Stände.
 
-## P3 — Stättenposition und Preview-Übergabe
+## P3 — Stättenposition aus Content
 
-`content/site-instances.json` trägt den Anker 64/40 und neun absolute Felder.
-Der Kern prüft Footprints und Überlappung, stempelt den Hof und verbindet ihn
-mit dem Wasser. `preview/lib/state.js` führt kein `LAYOUT` mehr;
-`preview/lib/terrain.js` liest `state.terrain.cells` und `site.x/y`.
+`content/site-instances.json` trägt je Stätte zwei Koordinaten: `x`/`y` für das
+Raster der M3-Dev-Schale und `mapX`/`mapY` für die 128 × 80-Region. Beide stehen
+in derselben Datei; der Host hat keine zweite Zahlenquelle. Die M4-Welt baut
+ihre Stätten aus `mapX`/`mapY`, die M3-Sequenzen aus `x`/`y` und bleiben damit
+byte-identisch zu ihren Belegen. Der Kern prüft Footprints und Überlappung auf
+der Karte, stempelt den Hof und verbindet ihn mit dem Wasser.
 
 | Stätte | Typ | Feld |
 |---|---|---|
@@ -81,17 +88,12 @@ mit dem Wasser. `preview/lib/state.js` führt kein `LAYOUT` mehr;
 | 8 | Feuerstelle | 67/41 |
 | 9 | Feld | 58/47 |
 
-Die M3-Sequenz liefert in Host und CLI dieselben drei Hashes:
-
-- Start `de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c`
-- Mitte `107e32289a684622bdba2235fbdd047935e82041ba945feb2a168e2ef6125206`
-- Ende `99138aeb26d5190103e5fb00c2ba154e6d93a78381737ddd6cf727f830707232`
-
-`verify_m3.py` bestätigt die 288 Ticks, P2/#4, das Kernereignis und die drei
-1280×720-PNGs. Die Preview zeigt dieselben Positionen; das Bild
-[`raylib-p3-preview.png`](../09-planning/bilder/raylib-p3-preview.png) stammt aus
-dem laufenden Preview-Server über dem echten CLI. Der Preview-Digest ist
-`87f1e7fc…`, weil sie den Kernzustand mit gestempelten Stätten liest.
+Die M4-Welt hat den Hash
+`de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c`; Kamera,
+Zoom, Auswahl und Licht ändern ihn nicht. Die M3-Sequenzen behalten ihre
+eigenen Hashes: S1 `85fca85f…`, S2 `88af5503…`, S3 `c0f3e224…`, S4
+`1a6d02ea…` → `c8416f86…`. `simcore_get_site_at` liefert zu einem Feld die
+Stätte; der Klick in P4 nutzt ihn statt einer geratenen Zeichnung.
 
 ## P4 — Weltbild
 
@@ -146,7 +148,9 @@ mit Titelleiste wäre sie 1920 × 1071 und damit nur 3×.
 ## Grenzen
 
 - P4 zeichnet Stätten, Figuren und dekorative Streuung; Räume aus
-  `simcore_get_room` sind noch nicht im Weltbild zusammengesetzt.
+  `simcore_get_room` sind noch nicht im Weltbild zusammengesetzt. Arbeit,
+  Bauen und Inspektor bleiben in der M3.3-Schale; das M4-Weltbild ist eine
+  eigene Ansicht, keine zweite Spiel-UI.
 - Klick auf eine Stätte setzt die Host-Auswahl und prüft die Kernkennung; eine
   Spielhandlung (Arbeiten, Bauen, Inspektor) ist damit noch nicht verbunden.
 - Die Figurenpositionen sind Anzeigezustand; der Kern liefert Handlung und

@@ -12,11 +12,6 @@ export const SITE_DRAWING = {
 };
 export const SPAN = { field: [2, 2], store_tent: [2, 2], forge: [3, 3], engineering_shop: [4, 3] };
 export const SOLID = new Set(["store_tent", "firepit", "forge", "engineering_shop", "tree", "stone_scatter", "ore_node", "coal_node"]);
-/* Wunschplätze um den Siedlungsplatz; der Rest wird nach Abstand gesetzt. */
-export const LAYOUT = {
-  store_tent: [1, 1], firepit: [4, 3], field: [-1, 3], tree: [7, 0], bush: [8, 4],
-  stone_scatter: [-2, 0], ore_node: [6, 6], coal_node: [9, 2], clear_ground: [3, 5],
-};
 
 /* Kontrollfarben der Mächte. Dieselbe Tabelle für Karte und Region, damit ein
    Besitzwechsel überall dieselbe Farbe hat. */

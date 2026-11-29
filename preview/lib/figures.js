@@ -5,7 +5,7 @@
 const W = 16;
 const H = 24;
 const ANCHOR = { x: 8, y: 22 };
-const C = { dark: "1", skin: "2", hair: "3", tunic: "4", pants: "5", boot: "6", bundle: "a", basket: "6", mouth: "a", haft: "9", blade: "7" };
+const C = { dark: "1", skin: "2", hair: "3", tunic: "4", pants: "5", boot: "6", bundle: "v", basket: "6", mouth: "v", haft: "k", blade: "q" };
 
 export const DIRECTIONS = ["down", "up", "left", "right"];
 export const ACTION_IDS = {

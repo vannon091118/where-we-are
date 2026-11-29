@@ -73,7 +73,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0, M1, M2 und M3 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, UI-Schale aus Status/Arbeit/Ereignissen, Host-/CLI-Hashes, 304/0). Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/08-validation/raylib-m3-evidence.md`, `preview/` | M4-Slice (Karte/Zellen/Handsammlung); Android/Browser als eigene Gates |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 und M1–M4 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 308/0). Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `preview/` | Spielbarkeit im Weltbild (Arbeit/Bauen am Klick), SaveStore; Android/Browser als eigene Gates |
 | Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
@@ -82,9 +82,9 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 Die nächste Scheibe passt zur Vision und zur Roadmap; sie ist klein genug für
 einen Zyklus mit Kern, Test und Beleg.
 
-1. **M4 — nächster Roadmap-Slice.** Karte, Zellen, Stätten und Handsammlung
-   aus Phase 1; keine Regel in der Oberfläche. Beleg: bedienbare Karte mit
-   Bild und Hash.
+1. **M5 — Spielbarkeit im Weltbild.** Arbeit und Bauen am Stättenklick,
+   Auswahl-/Inspektoransicht, Räume im Weltbild; keine Regel in der Oberfläche.
+   Beleg: bedienbare Karte mit Bild und Hash.
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein
 Test es schließt.
