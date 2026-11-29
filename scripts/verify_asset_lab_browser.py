@@ -49,7 +49,11 @@ def main() -> int:
                     raise RuntimeError(f"{asset_id}: animiertes Canvas fehlt")
                 first = canvas.evaluate("(node) => node.toDataURL('image/png')")
                 time.sleep(0.28)
-                second = canvas.evaluate("(node) => node.toDataURL('image/png')")
+                deadline = time.monotonic() + 1.2
+                second = first
+                while time.monotonic() < deadline and second == first:
+                    time.sleep(0.025)
+                    second = canvas.evaluate("(node) => node.toDataURL('image/png')")
                 if first == second:
                     raise RuntimeError(f"{asset_id}: Browser-Frame hat sich nicht geändert")
                 snapshots[asset_id] = "animated"

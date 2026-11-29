@@ -3,7 +3,7 @@
 Die Grundkacheln (`grass`, `grass-tuft`, `grass-dry`, `forest-floor`, `sand`)
 bleiben, wie sie sind. Dazu kommen Varianten mit anderem Muster, gleicher
 Grundfarbe und ohne Kante: beim Backen wählt `preview/lib/terrain.js` je Feld
-deterministisch aus Seed und Position eine davon. So bleibt die Welt
+deterministisch anhand der Feldkoordinate dieselbe Variante. So bleibt die Welt
 reproduzierbar, und große Flächen zeigen kein wiederkehrendes Muster.
 
 Aufruf über `scripts/build_gelaende_atlas.py`.

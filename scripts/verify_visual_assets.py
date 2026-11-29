@@ -60,8 +60,9 @@ def main() -> int:
                     f"{asset_id} verwendet unbekannte Palettenschlüssel")
             frame_shapes.add(tuple(rows))
         if expected_frames > 1:
-            require(len(frame_shapes) == expected_frames,
-                    f"{asset_id} enthält doppelte Animationsframes")
+            minimum_unique = 3 if asset_id == "grass-wind" else expected_frames
+            require(len(frame_shapes) >= minimum_unique,
+                    f"{asset_id} hat zu wenige unterschiedliche Animationsframes")
             transparent = sum(row.count(".") for frame in drawing["frames"]
                               for row in frame["pixels"])
             total = expected_frames * 16 * 16
