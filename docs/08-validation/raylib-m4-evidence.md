@@ -151,6 +151,36 @@ ein BLOCK, bis der Beleg bewusst erneuert wird. Der Lauf bestätigt:
   carry, eat, rest); die Phase liefert der feste Beleg-Takt, die Bilder sind
   deshalb byte-reproduzierbar (siehe unten)
 
+## Sichtprüfung nach der Clip-Umstellung
+
+Am 29.11.2026 am echten Host-Bild geprüft, nicht am Asset-Katalog. Grundlage
+sind `raylib-p4-world-450.png` (Figur am Zelthof), die Figurenausschnitte aus
+`raylib-p4-world-100.png` (Baum und Zelt) und der HUD-Ausschnitt aus
+`raylib-p5-hud-4x.png`; vergrößert wurde 6× bis 10× nearest-neighbor, ohne
+Glättung.
+
+- **Bürger rendern korrekt:** Bürger 1 hat einen Arbeitsplatz (Baumstätte) und
+  steht dort mit `human-worker-carry`, dunklem Sack und versetztem Schatten.
+  Die übrigen vier haben keinen Arbeitsplatz, stehen am Siedlungsanker und
+  überlagern sich dort zu einer Figur; ihre Kern-Aktion ist `WORK` (Default),
+  deshalb zeichnet auch sie der Carry-Clip. Beide Figuren zeigen den Frame,
+  den die Kern-Aktion vorgibt; kein leerer oder falscher Frame, keine
+  verschobene Fußlinie. Die Anker-Überlagerung ist bestehende Darstellung und
+  gegenüber dem Beleg vor der Clip-Umstellung unverändert.
+- **Figurenframes sichtbar geändert: nur minimal.** Gegenüber dem Beleg vor der
+  Clip-Umstellung (Commit `3c60ee0`, damals noch Wanduhr) unterscheidet sich
+  an der Anker-Figur des 450-%-Bildes nur ein 8×8-Bildschirmpixel-Feld an
+  Stiefel und Bein (64 Pixel, also 2×2 virtuelle Pixel). Das ist der andere Frame
+  derselben 2×220-ms-Carry-Schleife; die Zeichnung ist unverändert. Ein
+  Standbild, ein falscher Frame oder ein Stilbruch ist nicht zu sehen. Ob den
+  Frame der Clip oder der feste Takt wählt, ist am Bild nicht zu trennen; die
+  Zeichnung pro Aktion ist in beiden Fällen dieselbe.
+- **Belege bleiben unverändert:** Die neu gerenderten P4/P5-PNGs sind
+  pixelgleich zu den festgenagelten Werten, ein Nachziehen war nicht nötig.
+  Die vier M4-Run-JSONs schreiben jetzt binär (`"wb"`), damit Windows und
+  Linux dieselben Bytes erzeugen und ein Beleglauf den Arbeitsbaum nicht mehr
+  über CRLF verändert.
+
 ## Reproduzierbarkeit und Pixel-Hashes
 
 Alle statischen Belegmodi zeichnen mit dem festen Takt aus

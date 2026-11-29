@@ -113,7 +113,7 @@ static void draw_tile_samples(const host_assets_t *assets, float elapsed) {
     }
 }
 static bool write_evidence(const host_assets_t *assets) {
-    FILE *file = fopen(DEMO_JSON, "w");
+    FILE *file = fopen(DEMO_JSON, "wb");
     if (!file) return false;
     fprintf(file, "{\n");
     fprintf(file, "  \"slice\": \"P1\",\n");
