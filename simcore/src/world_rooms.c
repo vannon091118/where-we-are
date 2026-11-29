@@ -101,6 +101,13 @@ static simcore_result_t room_rule(const simcore_world_t *world, int32_t type,
         || row + h > SIMCORE_REGION_FIELD_ROWS) {
         return SIMCORE_ERR_ROOM_BLOCKED;
     }
+    for (int32_t y = row; y < row + h; ++y) {
+        for (int32_t x = col; x < col + w; ++x) {
+            if (!world_field_buildable(world, x, y)) {
+                return SIMCORE_ERR_ROOM_BLOCKED;
+            }
+        }
+    }
     if (!room_free(world, col, row, w, h)) {
         return SIMCORE_ERR_ROOM_BLOCKED;
     }

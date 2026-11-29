@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## M4 auf den M3.4-Stand portiert, 29.11.2026
+
+- **Merge statt Neubau:** `m4/visual-systems` ist in `main` gemergt. Die neun Konflikte lagen in Doku, `host/Makefile` und `host/sim_host.c`; die M3.1–M3.4-Dateien bleiben erhalten.
+- **Gelände ist opt-in:** `simcore_init` erzeugt keine Karte mehr. `simcore_generate_terrain` baut sie, `simcore_enable_field_map` schaltet Footprint-Prüfung und Stempel vor dem Anlegen der Stätten ein. Welten ohne Karte schreiben Version 12 mit 1.422 Byte; die M4-Welt Version 13 mit 11.686 Byte. S1–S4 und S5/S6 bleiben byte-identisch (S5 `04911823…`, S6 `424a6c62…`).
+- **Content:** `content/site-instances.json` trägt `x`/`y` für das M3-Raster und `mapX`/`mapY` für die 128×80-Region; `scripts/gen_host_content.py` erzeugt beide Reihen. Keine zweite Zahlenquelle im Host.
+- **Host:** `--assets`, `--map`, `--world` und `--hud` sind wieder erreichbar; `host/map_demo.c` zeichnet dieselbe M4-Welt wie P4. `--sequence S1` bis `S4` und das interaktive Fenster sind unverändert.
+- **Belege:** P1 Atlas 125 Zeichnungen; P2/P4-Feldkarte 128×80 v1, Anker 64/40, Digest `87f1e7fc…`; P4-Weltbild 20/100/450 % und Abendlicht mit Hash `de9fce07…`; P5 HUD in 1280×720 und 1920×1080. `scripts/verify_m4.py` prüft Maße, Digest-Gleichheit, Hash-Stabilität, Sichtleiter, Klick und Strings.
+- **Kern:** `make -C cpp-core test` meldet **314 bestanden, 0 fehlgeschlagen**, davon zehn neue Geländeprüfungen (Save-Größe, Version, Digest, Roundtrip).
+- **Grenze:** Arbeit, Bauen und Inspektor bleiben in der M3.3-Schale; das M4-Weltbild ist eine eigene Ansicht, keine zweite Spiel-UI. Räume erscheinen dort noch nicht.
+
 ## Gate und Arbeitsbaum stabilisiert, 29.11.2026
 
 - **Zeilenenden:** `.gitattributes` checkt die Beleg-JSONs unter `docs/09-planning/bilder/` mit LF aus. Die `--repeat`-Prüfungen von S1–S4 vergleichen Belege byteweise; CRLF aus dem Windows-Checkout blockierte sie beim ersten Lauf nach dem Auschecken als geänderte Dateien, obwohl der Inhalt gleich war.

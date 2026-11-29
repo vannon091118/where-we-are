@@ -1,14 +1,32 @@
 /* Gelände der Region: Welt aus Kernstand und Seed, einmal gebacken.
    Reine Darstellung; die Zahlen kommen aus dem Kern. */
-import { game, TILE, SITE_DRAWING, SPAN, SOLID, LAYOUT } from "./state.js";
+import { game, TILE, SITE_DRAWING, SPAN, SOLID } from "./state.js";
 import { paint, frameOf } from "./scene.js";
-import { generateLook, CELL } from "./world-look.js";
+import { CELL } from "./world-look.js";
 import { hash } from "./pixel-kit.js";
 import { castSilhouette } from "./light.js";
 import { drawRooms, drawRoofs, roofedRooms } from "./rooms.js";
 
 export const WORLD_COLS = 128;   /* SIMCORE_REGION_FIELD_COLS */
 export const WORLD_ROWS = 80;    /* SIMCORE_REGION_FIELD_ROWS */
+
+/* Reihenfolge aus simcore_field_type_t. Die Seite liest die Karte aus dem
+   Kern; sie erzeugt kein zweites Gelände (D-72, D-75). */
+const CORE_TERRAIN = [
+  "grass", "grass-tuft", "grass-dry", "forest-floor", "sand",
+  "water-shallow", "water-deep", "mountain",
+  "cliff-n", "cliff-e", "cliff-s", "cliff-w",
+  "shore-n", "shore-e", "shore-s", "shore-w",
+  "clear-ground", "soil-fertile", "road-h", "road-v", "road-cross",
+  "ford", "mud",
+];
+
+/* Nur diese Feldarten blockieren einen Bau. Belegung, Kosten und Material
+   prüft der Kernplan; hier steht allein, was man auf dem Bild sieht. */
+const CORE_BLOCKED = new Set([
+  "forest-floor", "water-shallow", "water-deep", "mountain",
+  "cliff-n", "cliff-e", "cliff-s", "cliff-w",
+]);
 
 /* Varianten je Geländeart. Die Wahl hängt an Seed und Feldposition, nicht am
    Zufall: dieselbe Welt zeigt beim Neuladen dasselbe Bild, und große Flächen
@@ -32,55 +50,45 @@ function terrainTile(id, col, row) {
   return list[Math.min(list.length - 1, Math.floor(roll * list.length))];
 }
 
-/* ---------- Welt aus Kernstand plus Seed ---------- */
-export function buildWorld(state) {
-  /* Große Region: aus dem weiten Blick lässt sich bauen und planen. */
-  const look = generateLook(game.seed, WORLD_COLS, WORLD_ROWS);
-  const blocked = look.blocked.map((row) => row.slice());
-  const sites = [];
-
-  const fits = (col, row, span) => {
-    for (let y = 0; y < span[1]; y++) {
-      for (let x = 0; x < span[0]; x++) {
-        const gx = col + x;
-        const gy = row + y;
-        if (gx < 0 || gy < 0 || gx >= look.cols || gy >= look.rows) return false;
-        if (blocked[gy][gx]) return false;
-      }
+/* ---------- Welt aus dem Kernstand ---------- */
+function coreTerrain(state) {
+  const cells = state.terrain && state.terrain.cells;
+  const valid = typeof cells === "string" && cells.length === WORLD_COLS * WORLD_ROWS;
+  const rows = [];
+  for (let y = 0; y < WORLD_ROWS; y++) {
+    const row = [];
+    for (let x = 0; x < WORLD_COLS; x++) {
+      const code = valid ? cells.charCodeAt(y * WORLD_COLS + x) - 65 : 0;
+      row.push(CORE_TERRAIN[code] || CORE_TERRAIN[0]);
     }
-    return true;
-  };
+    rows.push(row);
+  }
+  return rows;
+}
 
+export function buildWorld(state) {
+  const terrain = coreTerrain(state);
+  const blocked = terrain.map((row) => row.map((id) => CORE_BLOCKED.has(id)));
+  const sites = [];
   const ordered = [...state.sites].sort((a, b) => {
     const rank = (site) => (SPAN[site.type] ? 0 : site.type === "firepit" ? 1 : site.type === "clear_ground" ? 2 : 3);
     return rank(a) - rank(b) || a.id - b.id;
   });
-
   for (const site of ordered) {
     const span = SPAN[site.type] || [1, 1];
-    const wish = LAYOUT[site.type] || [0, 0];
-    let placed = null;
-    const preferred = { x: look.spot.x + wish[0], y: look.spot.y + wish[1] };
-    if (fits(preferred.x, preferred.y, span)) placed = preferred;
-    for (let r = 1; !placed && r < 14; r++) {
-      for (let dy = -r; dy <= r && !placed; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-          if (fits(preferred.x + dx, preferred.y + dy, span)) {
-            placed = { x: preferred.x + dx, y: preferred.y + dy };
-            break;
-          }
-        }
+    const col = Number(site.x);
+    const row = Number(site.y);
+    if (!Number.isInteger(col) || !Number.isInteger(row)) continue;
+    if (col < 0 || row < 0 || col + span[0] > WORLD_COLS || row + span[1] > WORLD_ROWS) continue;
+    if (SOLID.has(site.type)) {
+      for (let y = 0; y < span[1]; y++) {
+        for (let x = 0; x < span[0]; x++) blocked[row + y][col + x] = true;
       }
     }
-    if (!placed) continue;
-    if (SOLID.has(site.type)) {
-      for (let y = 0; y < span[1]; y++) for (let x = 0; x < span[0]; x++) blocked[placed.y + y][placed.x + x] = true;
-    }
-    sites.push({ site, col: placed.x, row: placed.y, span });
+    sites.push({ site, col, row, span });
   }
-
-  return { look, blocked, sites, cols: look.cols, rows: look.rows };
+  const look = { cols: WORLD_COLS, rows: WORLD_ROWS, terrain, props: [] };
+  return { look, blocked, sites, cols: WORLD_COLS, rows: WORLD_ROWS };
 }
 
 /* Streuung gegen die Kachelwiederholung: weiche Flecken über mehrere Felder,

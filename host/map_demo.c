@@ -4,6 +4,7 @@
 #include "map_demo.h"
 #include "view.h"
 #include "simcore.h"
+#include "world.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -74,15 +75,9 @@ static int write_run(const simcore_field_view_t *field, const uint8_t digest[32]
 }
 
 int host_run_map_demo(void) {
-    simcore_world_t *world = NULL;
-    simcore_config_t config = {
-        20261128u, 10, 144, 42000, SIMCORE_RES_BERRY, 875, 1000, 400, 700, 300
-    };
-    if (simcore_create(&world) != SIMCORE_OK || simcore_init(world, &config) != SIMCORE_OK) {
-        fprintf(stderr, "BLOCK: Welt\n");
-        simcore_destroy(world);
-        return 1;
-    }
+    /* Dieselbe M4-Welt wie P4: Karte, Anker und Stätten aus dem Kern. */
+    simcore_world_t *world = host_build_world();
+    if (!world) return 1;
     simcore_field_view_t field = { 0 };
     uint8_t digest[32] = { 0 };
     if (simcore_get_field_terrain(world, &field) != SIMCORE_OK

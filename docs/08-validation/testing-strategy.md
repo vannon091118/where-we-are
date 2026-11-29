@@ -144,6 +144,29 @@ Belege: [m34-visible-evidence.md](m34-visible-evidence.md) und
 [m34-headless-evidence.md](m34-headless-evidence.md). Kamera, Karte und eine
 frei bedienbare Rezeptauswahl bleiben offen.
 
+## M4: Feldkarte, Weltbild und HUD
+
+M4 ist bestanden, wenn Gelände und Stätten aus dem Kern stammen und vier
+getrennte Belege aus dem echten Host vorliegen:
+
+1. `python scripts/build_asset_atlas.py` baut `build/assets/atlas.png` und
+   `atlas.bin` aus 125 Zeichnungen; `--assets` schreibt P1.
+2. `--map` baut dieselbe M4-Welt wie P4 und schreibt die 128×80-Feldkarte mit
+   Anker 64/40, Zählung je Feldart und Digest.
+3. `--world` fährt die Sichten 20/100/450 %, das Abendlicht und den Klick auf
+   Stätte #1; der Hash bleibt vor und nach Kamera/Auswahl gleich.
+4. `--hud` zeigt dieselbe Welt mit HUD in 1280×720 und 1920×1080; die Texte
+   kommen aus `content/strings.json` über `HOST_STRINGS`.
+5. `python scripts/verify_m4.py` prüft Maße, Feldzählung, Digest-Gleichheit
+   zwischen P2 und P4, Hash-Stabilität, Sichtleiter, Klick und HUD-Texte.
+
+Die Feldkarte ist opt-in: `simcore_generate_terrain` erzeugt sie,
+`simcore_enable_field_map` schaltet Footprint-Prüfung und Stempel. Welten
+ohne Karte behalten Save-Version 12 und ihre Hashes; der Kern-Test prüft
+beide Pfade (1.422 zu 11.686 Byte, Version 12 zu 13).
+
+Beleg: [raylib-m4-evidence.md](raylib-m4-evidence.md).
+
 ## Android und Browser
 
 Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build mit echtem SDK/Build-Server ist nicht nachgewiesen. Wenn diese Ziele wieder aufgenommen werden, brauchen sie ein eigenes Gate:

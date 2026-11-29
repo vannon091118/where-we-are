@@ -6,20 +6,15 @@ Zielgröße einer Person: 16 auf 24 Pixel, Fußpunkt im Anker der Zeichnung. Ani
 
 Die Engine skaliert ganzzahlig. Sie filtert nicht weich. UI-Text ist kein Pixel-Sprite; UI-Text kommt aus der String-Matrix.
 
-## Zwei Paletten
+## Eine Palette
 
-Es gibt zwei Palettendateien, und ihre Schlüssel bedeuten nicht dasselbe:
+`assets/atlas/base-palette.json` ist die einzige Farbtabelle: 32 Farben, Schlüssel `1`–`9` und `a`–`v`. Gelände, Stätten, Gebäude und Figuren nennen nur diese Indizes. `assets/palettes/base-palette.json` ist eine Kompatibilitätskopie für den Preview-Prüfpfad; beide Tabellen müssen gleich sein, und der Preflight vergleicht sie. Eine dritte Palette gibt es nicht.
 
-| Datei | Wer nutzt sie | Schlüssel |
-|---|---|---|
-| `assets/atlas/base-palette.json` | Gelände, Stätten, Gebäude | 32 Farben, `1`–`9`, `a`–`v` |
-| `assets/palettes/base-palette.json` | Figuren aus `preview/lib/figures.js` | 10 Farben, `1`–`9`, `a` |
-
-Gleiche Schlüssel, teils andere Farben: `7` ist im Atlas Moosgrün, bei den Figuren Stein; `a` ist im Atlas dunkles Holz, bei den Figuren Rot. Eine Zeichnung darf nur Schlüssel der Palette nennen, gegen die sie gezeichnet wird. Ein Schlüssel, der dort fehlt, wird still transparent — die Figur sieht dann aus, als hätte sie das Teil nie gehabt. Werkzeug bei den Figuren: `9` Holzstiel, `7` Steinblatt.
+Figurenwerkzeug: `q` Steinblatt, `j` Holzstiel, `v` Mund und Last. Eine Zeichnung mit einem Schlüssel außerhalb der Tabelle ist ein Buildfehler, kein stilles Transparent.
 
 ## Sicht
 
-Die Region ist 128 auf 80 Felder groß (4096 auf 2560 Weltpunkte). Die Leinwand ist 960 auf 540 Bildpunkte. Die Baufläche ist bewusst groß: Strategie entsteht aus Platz, nicht aus Enge.
+Die Region ist 128 auf 80 Felder groß (4096 auf 2560 Weltpunkte). Die Preview-Leinwand ist 960 auf 540 Bildpunkte; der Raylib-Host rendert 480 auf 270 und skaliert ganzzahlig. Die Baufläche ist bewusst groß: Strategie entsteht aus Platz, nicht aus Enge. Die Preview ist mit D-75 eingefroren und liest Gelände und Stätten aus dem Kern.
 
 | Stufe | Ausschnitt | Zweck |
 |---|---|---|
@@ -36,9 +31,9 @@ Die Region ist 128 auf 80 Felder groß (4096 auf 2560 Weltpunkte). Die Leinwand 
 
 Gewechselt wird mit Mausrad, `+`/`−` oder den Knöpfen; `G` schaltet das Bauraster. Das Raster zeigt jede Zelle als Linie und belegte Zellen getönt, damit beim weiten Blick sichtbar bleibt, wo gebaut werden kann.
 
-Skalierung: weiter als 100 % wird weich gezeichnet, damit beim Schieben nichts flimmert; ab 100 % wird ohne Filter vergrößert, damit Kacheln Pixel bleiben und die Schrift nicht verwaschen wird. Beschriftungen der Weltkarte werden mit `1 / Sicht` gesetzt und bleiben dadurch auf jeder Stufe gleich groß.
+Skalierung: Point-Filter auf jeder Stufe, kein Weichzeichnen. Die frühere Regel „weiter als 100 % weich“ ist mit D-76 ersetzt. Welt und UI sind getrennt: die Welt liegt im 480×270-Puffer, Text und Bedienflächen folgen im Bildschirmraum. Beschriftungen der Weltkarte werden mit `1 / Sicht` gesetzt und bleiben dadurch auf jeder Stufe gleich groß. Die Weltpunkte je virtuellem Pixel stehen im [Darstellungsvertrag](../07-engine/presentation-contract.md).
 
-Die Kamera folgt den Bürgern, hält aber Lager, Feuer und Staude im Bild, weil sie bedienbar sind. Ab 45 % und weiter heraus bleibt der Blick stehen, wo der Spieler ihn hinschiebt: Bauflächen planen braucht Ruhe. Bei 20 % liegt die ganze Region im Bild, außen liegt offenes Land.
+Die Host-Kamera startet auf der Siedlung und hält Lager, Feuer und Staude im Bild. In P4 ist sie frei setzbar; ein automatisches Folgen der Bürger ist noch nicht implementiert und keine Zusage. Bei 20 % liegt die ganze Region im Bild, außen liegt offenes Land.
 
 ## Licht und Boden
 
@@ -46,7 +41,7 @@ Das Licht kommt aus Nordwesten. Alles, was steht — Figur, Baum, Staude, Zelt, 
 
 Ab 200 % bekommt der Boden Struktur (`preview/lib/ground-detail.js`): Grashalme, Erdschollen, Kiesel und Wegekrümel. Die Lage kommt aus Seed und Feldposition, nicht aus Zufall zur Laufzeit — dieselbe Welt zeigt dieselben Halme, und beim Neuladen flimmert nichts. Die Größen stehen in **Bildpunkten**, nicht in Feldern: sonst wüchse das Detail mit dem Zoom zum Balken. Unter Räumen liegt kein Boden; dort hat das Haus ihn gedeckt. Weiter heraus als 200 % wird nichts gezeichnet: in der weiten Sicht würde Detail nur flimmern.
 
-Beleg: [`batch13-1-boden-450.png`](../09-planning/bilder/batch13-1-boden-450.png) (450 %, Halme, Scholle und Schatten) und [`batch13-2-schatten-300.png`](../09-planning/bilder/batch13-2-schatten-300.png) (300 %, Siedlung mit Zelt- und Figurenschatten).
+Beleg: [`raylib-p4-world-450.png`](../09-planning/bilder/raylib-p4-world-450.png) (450 %, Zelthof und Figuren aus dem Host), [`raylib-p4-world-100.png`](../09-planning/bilder/raylib-p4-world-100.png) (100 %, Siedlung mit Schatten) und [`raylib-p5-hud-4x.png`](../09-planning/bilder/raylib-p5-hud-4x.png) (HUD im Bildschirmraum).
 
 ## Bauweise
 

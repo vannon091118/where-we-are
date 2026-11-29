@@ -26,6 +26,11 @@
 | Raylib/OpenGL 2.1 fehlt auf einem Zielrechner | Fenster-Start prüfen; Fehler sichtbar melden, keinen stillen Fallback behaupten |
 | Statische Raylib-Bindung verdeckt CVEs | Pin bei jedem Engine-Slice prüfen; Aktualisierung nur als eigener Beleg |
 | Host dupliziert Simulationsregeln | Host liest Views und schickt Commands; Review und Tests prüfen, dass keine Regel im Host liegt |
+| Gelände wird erneut in der Darstellung erzeugt | D-72: Kernkarte mit Version und Digest; Preview und Host lesen nur die View; eine zweite Generatorimplementierung ist ein Review-Block |
+| Zwei Paletten deuten denselben Schlüssel verschieden | eine globale Palette, Kompatibilitätskopie im Preflight verglichen, keine dritte Tabelle |
+| Wechsel der Generatorversion verschiebt alte Spielstände | Geländekarte und Version stehen im Save; Änderung nur als neue Version mit eigenem Beleg |
+| 480×270 wird von Welt und UI gleichzeitig belegt | Welt im Puffer, UI im Bildschirmraum; M3-Schale bleibt Dev-UI |
+| Preview wächst weiter als zweiter Client | D-75: eingefroren, liest Kern-Views, keine Feature-Arbeit; Löschung erst nach Host-Parität |
 | `host/` wächst über die Hotzone | bei 500 nichtleeren Zeilen teilen: Fenster, Darstellung, Eingabe |
 
 Die Defold-Zeilen oben sind historisch: D-34 und D-49 sind durch D-71 ersetzt, die Dateien bleiben als Zwischenstand liegen.

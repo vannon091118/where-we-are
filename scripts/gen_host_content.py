@@ -10,6 +10,7 @@ UI-Schale mit Arbeit und zwei Spieltagen. Es gibt keine zweiten Zahlen im Host.
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -79,6 +80,8 @@ for site in sites:
         "type_key": site["type"],
         "x": site["x"],
         "y": site["y"],
+        "map_x": site["mapX"],
+        "map_y": site["mapY"],
         "primary": primary_resource(site),
         "lot_start": lot_start,
         "lot_count": len(lots) - lot_start,
@@ -118,68 +121,37 @@ add(f"#define HOST_TREE_SITE {int(tree['id'])}")
 add(f"#define HOST_WORK_CITIZEN {int(citizens[0][0])}")
 add(f"#define HOST_BRANCH_RESOURCE {int(sc.RESOURCE_IDS['branch'])}")
 add("")
-add("typedef struct {")
-add("    uint32_t id;")
-add("    int32_t site_type;")
-add("    int32_t tool;")
-add("    int32_t input;")
-add("    int64_t input_amount;")
-add("    int32_t output;")
-add("    int64_t output_amount;")
-add("    int32_t domain;")
-add("    uint32_t requires;")
-add("} host_recipe_def_t;")
-add("")
-add("typedef struct {\n    uint32_t recipe;\n    int32_t resource;\n"
-    "    int64_t amount;\n} host_recipe_input_def_t;")
-add("\ntypedef struct {")
-add("    uint32_t id;")
-add("    int32_t domain;")
-add("    int64_t threshold;")
-add("    int64_t half_saturation;")
-add("    uint32_t requires;")
-add("    int32_t input;")
-add("    int64_t input_amount;")
-add("    const char *display;")
-add("} host_discovery_def_t;")
-add("")
-add("typedef struct {")
-add("    uint32_t id;")
-add("    int32_t type;")
-add("    int32_t x;")
-add("    int32_t y;")
-add("    int32_t primary_resource;")
-add("    uint32_t lot_start;")
-add("    uint32_t lot_count;")
-add("    uint32_t yield_start;")
-add("    uint32_t yield_count;")
-add("    const char *type_key;")
-add("} host_site_def_t;")
-add("")
-add("typedef struct {")
-add("    uint32_t site;")
-add("    int32_t resource;")
-add("    int64_t amount;")
-add("} host_lot_def_t;")
-add("")
-add("typedef struct {")
-add("    uint32_t site;")
-add("    int32_t resource;")
-add("    int64_t amount;")
-add("    int64_t cap;")
-add("} host_yield_def_t;")
-add("")
-add("typedef struct {")
-add("    uint32_t id;")
-add("    int32_t hunger;")
-add("    int32_t rest;")
-add("} host_citizen_def_t;")
-add("")
-add("typedef struct {")
-add("    int32_t id;")
-add("    const char *key;")
-add("    const char *display;")
-add("} host_resource_def_t;")
+def add_struct(name: str, *fields: str) -> None:
+    """Eine C-Struktur in einer Zeile je Feld; Ausgabe bleibt Zeile fuer Zeile."""
+    add("typedef struct {\n" + "".join(f"    {field};\n" for field in fields)
+        + f"}} {name};")
+    add("")
+
+
+add_struct("host_recipe_def_t", "uint32_t id", "int32_t site_type", "int32_t tool",
+           "int32_t input", "int64_t input_amount", "int32_t output",
+           "int64_t output_amount", "int32_t domain", "uint32_t requires")
+add_struct("host_recipe_input_def_t", "uint32_t recipe", "int32_t resource",
+           "int64_t amount")
+add_struct("host_discovery_def_t", "uint32_t id", "int32_t domain",
+           "int64_t threshold", "int64_t half_saturation", "uint32_t requires",
+           "int32_t input", "int64_t input_amount", "const char *display")
+add_struct("host_site_def_t", "uint32_t id", "int32_t type", "int32_t x",
+           "int32_t y", "int32_t primary_resource", "uint32_t lot_start",
+           "uint32_t lot_count", "uint32_t yield_start", "uint32_t yield_count",
+           "const char *type_key")
+add_struct("host_lot_def_t", "uint32_t site", "int32_t resource", "int64_t amount")
+add_struct("host_yield_def_t", "uint32_t site", "int32_t resource",
+           "int64_t amount", "int64_t cap")
+add_struct("host_citizen_def_t", "uint32_t id", "int32_t hunger", "int32_t rest")
+add_struct("host_resource_def_t", "int32_t id", "const char *key",
+           "const char *display")
+add_struct("host_string_def_t", "const char *id", "const char *text")
+add("static const host_string_def_t HOST_STRINGS[] = {")
+for item in json.loads((ROOT / "content/strings.json").read_text(encoding="utf-8"))["items"]:
+    add(f"    {{ {c_string(item['id'])}, {c_string(item['text'])} }},")
+add("};")
+add("#define HOST_STRING_COUNT (sizeof(HOST_STRINGS) / sizeof(HOST_STRINGS[0]))")
 add("")
 add("static const host_resource_def_t HOST_RESOURCES[] = {")
 for item in sc.RESOURCES:
@@ -228,6 +200,14 @@ for row in site_rows:
         row["yield_count"], c_string(row["type_key"])))
 add("};")
 add("#define HOST_SITE_COUNT (sizeof(HOST_SITES) / sizeof(HOST_SITES[0]))")
+add("")
+add("/* M4: absolute Feldkoordinaten der 128x80-Region. Sie stehen neben dem\n   LAYOUT der M3-Schale; beide kommen aus content/site-instances.json. */")
+add("static const int32_t HOST_SITE_MAP_X[] = {")
+add("    " + ", ".join(str(row["map_x"]) for row in site_rows))
+add("};")
+add("static const int32_t HOST_SITE_MAP_Y[] = {")
+add("    " + ", ".join(str(row["map_y"]) for row in site_rows))
+add("};")
 add("")
 add("static const host_lot_def_t HOST_LOTS[] = {")
 for site_id, resource, amount in lots:

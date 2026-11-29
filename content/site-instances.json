@@ -6,6 +6,8 @@
       "type": "store_tent",
       "x": 0,
       "y": 0,
+      "mapX": 62,
+      "mapY": 38,
       "stockpile": {
         "branch": 60,
         "stone": 80,
@@ -19,25 +21,33 @@
       "id": 2,
       "type": "tree",
       "x": 1,
-      "y": 0
+      "y": 0,
+      "mapX": 58,
+      "mapY": 36
     },
     {
       "id": 3,
       "type": "stone_scatter",
       "x": 2,
-      "y": 0
+      "y": 0,
+      "mapX": 74,
+      "mapY": 42
     },
     {
       "id": 4,
       "type": "bush",
       "x": 3,
-      "y": 0
+      "y": 0,
+      "mapX": 65,
+      "mapY": 41
     },
     {
       "id": 5,
       "type": "ore_node",
       "x": 4,
       "y": 0,
+      "mapX": 70,
+      "mapY": 34,
       "remaining": 500,
       "stockpile": {}
     },
@@ -46,6 +56,8 @@
       "type": "coal_node",
       "x": 5,
       "y": 0,
+      "mapX": 72,
+      "mapY": 34,
       "remaining": 200,
       "stockpile": {}
     },
@@ -53,19 +65,25 @@
       "id": 7,
       "type": "clear_ground",
       "x": 1,
-      "y": 1
+      "y": 1,
+      "mapX": 68,
+      "mapY": 42
     },
     {
       "id": 8,
       "type": "firepit",
       "x": 0,
-      "y": 1
+      "y": 1,
+      "mapX": 67,
+      "mapY": 41
     },
     {
       "id": 9,
       "type": "field",
       "x": 2,
-      "y": 1
+      "y": 1,
+      "mapX": 58,
+      "mapY": 47
     }
   ]
 }

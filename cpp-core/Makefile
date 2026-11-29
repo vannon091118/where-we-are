@@ -21,7 +21,7 @@ TEST_SRC := $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test
 LIB := $(BUILD_DIR)/libsimcore.so
 STATIC := $(BUILD_DIR)/libsimcore.a
 CLI := $(BUILD_DIR)/simcore_cli
-CLI_SRC := acceptance/simcore_cli.c acceptance/state_json.c
+CLI_SRC := acceptance/simcore_cli.c acceptance/state_json.c acceptance/state_json_rooms.c
 BENCH := $(BUILD_DIR)/bench_tick
 BENCH_SRC := bench/bench_tick.c
 .PHONY: all clean test run bench

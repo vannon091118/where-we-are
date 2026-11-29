@@ -178,6 +178,14 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     memset(world->projectiles, 0, sizeof(world->projectiles));
     world_clear_rooms(world);
     world_generate_regions(world);
+    /* Neue Welten starten ohne Feldkarte. Sie ist materialisierter Zustand
+       (D-72) und wird nur dort erzeugt, wo eine Anzeige sie braucht;
+       M1-M3 bleiben damit Byte fuer Byte unveraendert. */
+    world->terrain_version = 0;
+    world->field_map = 0;
+    world->terrain_anchor_x = 0;
+    world->terrain_anchor_y = 0;
+    memset(world->terrain, 0, sizeof(world->terrain));
     world->initialized = 1;
     return SIMCORE_OK;
 }

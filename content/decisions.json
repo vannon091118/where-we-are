@@ -409,9 +409,9 @@
   },
   {
     "id": "D-70",
-    "status": "ENTSCHIEDEN",
+    "status": "ERSETZT",
     "topic": "Darstellung",
-    "text": "Die Welt ist eine Kachelkarte aus `assets/atlas` (Zelle 16 px, 32×20 Zellen, Gruppen Gelände, Karte, Stätten, Gebäude). Gelände, Ufer, Straßen und Streuung entstehen deterministisch aus dem Seed; Streuung ist Zierde und keine zweite Ressource (D-07). Die Stätten des Kerns stehen als Atlaszeichnungen auf der Karte, die Karte selbst trägt keinen Zustand. Bürger laufen auf Zellen mit A*-Wegsuche um blockierte Stätten; ihre Handlung kommt weiter aus dem Kern (D-69). Was sich nicht mit dem Stand ändert, wird einmal in eine Hintergrundfläche gebacken; je Bild werden nur Figuren, Feuerlicht und Nacht gezeichnet."
+    "text": "Ersetzt durch D-76. Historisch: Kachelkarte aus `assets/atlas` mit 16-px-Zelle und 32×20 Zellen; Gelände aus dem Seed; Stätten als Atlaszeichnungen; Bake der ruhenden Fläche. Die Welt ist tatsächlich 128×80 Felder groß; die alten Maße und die weiche Skalierung sind mit D-76 berichtigt."
   },
   {
     "id": "D-71",
@@ -420,9 +420,33 @@
     "text": "Raylib 5.5 ist der Desktop-Host für Gate 0 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt; der Host liest Views und schickt Commands, besitzt aber keine Simulationswahrheit. Fenster, Eingabe, UI und Darstellung liegen im Host. Raylib ist statisch mit OpenGL 2.1 gepinnt (Tag, Commit, Tarball-SHA). Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand liegen und werden nicht gelöscht; Android und Browser sind spätere, eigene Gates. D-34 und D-49 sind ersetzt."
   },
   {
+    "id": "D-72",
+    "status": "ENTSCHIEDEN",
+    "topic": "Geländequelle",
+    "text": "Der Kern erzeugt beim Weltstart das Gelände der Region (128×80 Felder) deterministisch aus Seed, Generator-Version und Siedlungsanker. Die Karte ist materialisierter Weltzustand: 1 Byte je Feld, in Save und Hash. Sie entscheidet über Baubarkeit; Darstellung und Preview lesen sie nur. Der Generator ist Festkomma und versioniert; eine Änderung der Erzeugung braucht eine neue Version."
+  },
+  {
     "id": "D-73",
     "status": "ENTSCHIEDEN",
     "topic": "Spielende",
     "text": "Die Sandbox endet nur, wenn kein Bewohner mehr lebt. Eroberung der Heimat ist Besatzung, kein Spielende; die Siedlung laeuft mit den verbliebenen Bewohnern weiter. Hunger, einzelne Tote und verlorene Regionen beenden nichts. Der Kern meldet das Ende als game_over."
+  },
+  {
+    "id": "D-74",
+    "status": "ENTSCHIEDEN",
+    "topic": "Stättenposition",
+    "text": "Stättenposition ist Inhalt. `content/site-instances.json` trägt einen Siedlungsanker und absolute Feldkoordinaten; der Kern prüft Grenzen, Überlappung und Gelände und stanzt die Footprints als baubaren Boden. `LAYOUT` in der Darstellung entfällt."
+  },
+  {
+    "id": "D-75",
+    "status": "ENTSCHIEDEN",
+    "topic": "Preview-Status",
+    "text": "Die Preview ist eingefroren: Referenz und Golden-Image-Orakel, kein Ziel und keine neue Feature-Arbeit. Sie liest Kern-Views (Gelände, Stätten, Räume). Löschung erst nach belegter Host-Parität."
+  },
+  {
+    "id": "D-76",
+    "status": "ENTSCHIEDEN",
+    "topic": "Darstellung",
+    "text": "128×80 Felder, 1 Feld = 32 Weltpunkte = 16 virtuelle Pixel bei 100 %, 480×270-Renderpuffer, ganzzahlige 2×/4×-Präsentation, Point-Filter ohne Weichzeichnen. UI im Bildschirmraum; Welt in 512×512-Chunks gebacken; Atlas als Build-Ausgabe. Ersetzt D-70."
   }
 ]
