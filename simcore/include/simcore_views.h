@@ -67,6 +67,11 @@ typedef struct {
     uint32_t workplace;
     /* Rezept, das an diesem Arbeitsplatz läuft; 0 heißt Rohstoffladung. */
     uint32_t work_recipe;
+    /* Physische Arbeitskraft des Bürgers (M0): maximal kraft die er aufwenden
+       darf, verbleibende Ausdauer und aktuelle Ermüdung in Milli-Einheiten. */
+    int32_t strength_milli;
+    int32_t stamina_milli;
+    int32_t fatigue_milli;
 } simcore_citizen_view_t;
 typedef struct {
     int32_t level;          /* 0 ruhig, 1 knapp, 2 Hunger, 3 Schwäche, 4 Sterben */
@@ -231,6 +236,16 @@ typedef struct {
     uint32_t requires;
     int32_t known;
 } simcore_discovery_view_t;
+
+/* Ressourcen-Physik (M0): Masse, Volumen und Dichte einer Ressource. Nicht
+   gespeichert, wird vom Host nach content/resources.json angemeldet, wie
+   Rezepte. Dichte ist abgeleitet (kgMilli / literMilli) und steht im View. */
+typedef struct {
+    uint32_t id;
+    int64_t mass_milli;     /* Masse in Milligramm (kgMilli * 1_000_000) */
+    int64_t volume_milli;   /* Volumen in Millilitern (literMilli * 1_000_000) */
+    int64_t density_milli;  /* Dichte in Milligramm pro Milliliter */
+} simcore_resource_phys_t;
 
 #ifdef __cplusplus
 }

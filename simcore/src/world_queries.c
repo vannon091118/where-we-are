@@ -126,3 +126,21 @@ simcore_result_t simcore_get_hash(const simcore_world_t *world, uint8_t out_hash
 
     return world_compute_hash(world, out_hash);
 }
+
+simcore_result_t simcore_get_resource_phys(
+    const simcore_world_t *world,
+    simcore_resource_t resource,
+    simcore_resource_phys_t *out_phys
+) {
+    if (!out_phys || (int)resource < 0 || (int)resource >= SIMCORE_RES_COUNT) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+
+    *out_phys = world->resource_phys[(int)resource];
+    return SIMCORE_OK;
+}

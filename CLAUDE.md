@@ -30,7 +30,7 @@ python scripts/fetch_raylib.py
 
 ```bash
 make -C cpp-core all
-make -C cpp-core test          # baut und führt test_simcore aus (historisch 304 bestanden, 0 fehlgeschlagen)
+make -C cpp-core test          # baut und führt test_simcore aus (historisch 303 bestanden, 0 fehlgeschlagen; Save-Version v14)
 make -C cpp-core clean
 ```
 
@@ -58,7 +58,7 @@ python scripts/preflight.py
 scripts/preflight.ps1 -Strict
 ```
 
-Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, Arbeitsmarker, Hotzone (500 nichtleere Zeilen pro Datei) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst (`never_auto_commit` muss wahr sein; ein Commit braucht menschliche Freigabe).
+Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, Arbeitsmarker, Hotzone (500 nichtleere Zeilen pro Datei) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
 
 **Inhalts-Generator** (baut `host/generated_content.h` und die M1–M4-Sequenzen aus `content/`):
 

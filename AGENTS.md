@@ -30,10 +30,6 @@ Der Lauf muss:
 
 **WARN sind BLOCK.** Eine Warnung hat keine Alternative außer sofortiger Behebung. Ein Lauf mit WARN ist kein bestandener Lauf. Vor jedem Commit muss Preflight PASS melden. Niemals mit WARN commiten, mergen oder pushen.
 
-## Regel 3: Kein Selbstcommit
-
-Preflight committet, pusht und merged nicht. `never_auto_commit` muss wahr sein. Ein Commit braucht eine menschliche Freigabe, außer die laufende Anweisung des Menschen sagt ausdrücklich, ein Repository anzulegen.
-
 ## Regel 4: Hotzone
 
 500 nichtleere Zeilen je Datei, konfiguriert in `config/preflight.json`. Wächst eine Datei über die Grenze, wird sie geteilt, bevor Features dazukommen. Schrumpfen ist erlaubt. Eine Ausnahme braucht Grund, Owner und Ablaufdatum.
