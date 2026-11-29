@@ -49,6 +49,8 @@ make -C host
 ./host/build/where-we-are-host.exe --sequence S2
 # S3/S4 (M3.3/M3.4): Belege archiviert, Runner entfernt
 ./host/build/where-we-are-host.exe --assets --map --world --hud  # M4-Belege
+# Statische Belege zeichnen mit HOST_EVIDENCE_SECONDS (host/evidence_time.h):
+# zwei Laeufe sind byte-identisch. --world-live bleibt bewusst an der Wanduhr.
 python scripts/verify_mutation.py                  # Rot/Grün-Matrix der sieben Belege
 make -C host clean
 ```
@@ -84,7 +86,7 @@ Vier Trennungen, die alles durchziehen:
 
 **Inhaltsdateien:** `content/*.json` und `content/recipes/*.json` sind die Quelle; sie werden durch `scripts/gen_host_content.py` in den C-Header `host/generated_content.h` übersetzt. Sätze in Dokumentation, die den JSON-Dateien widersprechen, sind falsch.
 
-**Belege:** M1–M4 sind für den Desktop-Host belegt; `--world-live` öffnet die native Weltansicht mit Echtzeit-Animation. Die Browser-Preview hat ein Asset-Lab unter `/asset-lab`, aber keinen abgenommenen Browser-Spielbuild; der nächste offene Schnitt ist M3.5 (Karte/Kamera). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
+**Belege:** M1–M4 sind für den Desktop-Host belegt; `--world-live` öffnet die native Weltansicht mit Echtzeit-Animation und bleibt an der Wanduhr. Die statischen Belege (`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus `host/evidence_time.h` und sind byte-reproduzierbar; `scripts/verify_m4.py` bindet alle zehn Belegbilder per Pixel-SHA und prüft den Takt gegen den Header. Die Browser-Preview hat ein Asset-Lab unter `/asset-lab`, aber keinen abgenommenen Browser-Spielbuild; der nächste offene Schnitt ist M3.5 (Karte/Kamera). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
 
 **State Machines:** Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`; der Owner führt sie aus, doppelt ankommende Events ändern den Zustand nicht zweimal.
 

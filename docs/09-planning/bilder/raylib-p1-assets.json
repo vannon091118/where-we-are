@@ -3,8 +3,11 @@
   "window": [960, 540],
   "target": [480, 270],
   "scale": 2,
+  "clock": [0.55, 1.03],
   "atlas": "build/assets/atlas.png",
   "index": "build/assets/atlas.bin",
-  "drawings": 125,
-  "proof": ["tree", "human-worker-walk", "raum-boden", "store-tent", "firepit", "field"]
+  "drawings": 130,
+  "proof": ["tree", "human-worker-walk", "raum-boden", "store-tent", "firepit", "field", "grass-wildflower", "forest-floor-roots", "sand-pebbles"],
+  "animated": ["water-shallow", "water-deep", "water-glint", "grass-wind"],
+  "animationCapture": "docs/09-planning/bilder/raylib-visual-foundation-anim.png"
 }

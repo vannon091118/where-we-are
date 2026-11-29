@@ -29,6 +29,7 @@ SEQUENCE = ROOT / "scripts/verify_sequence.py"
 M33 = ROOT / "scripts/verify_m33.py"
 M34 = ROOT / "scripts/verify_m34_visible.py"
 M4 = ROOT / "scripts/verify_m4.py"
+P4_JSON = ROOT / "docs/09-planning/bilder/raylib-p4-world.json"
 EVIDENCE = ROOT / "docs/08-validation/raylib-m3.2-evidence.md"
 
 P4_IMAGE = "raylib-p4-world-450.png"
@@ -67,16 +68,20 @@ def doc_row_hash() -> str:
     return match.group(1)
 
 
-def p4_pixel_hash() -> str:
-    match = re.search(rf'"{re.escape(P4_IMAGE)}":\s*\n\s*"([0-9a-f]{{64}})"',
-                      read(M4))
-    if not match:
-        raise SystemExit(f"BLOCK: P4_PIXEL_SHA fuer {P4_IMAGE} fehlt")
-    return match.group(1)
+def pixel_hash(image: str) -> str:
+    """Liest den Goldwert aus der Pixel-Tabelle des M4-Verifiers."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import verify_m4
+
+    entry = verify_m4.PIXEL_SHA.get(image)
+    if not entry:
+        raise SystemExit(f"BLOCK: Pixel-SHA fuer {image} fehlt")
+    return entry[1]
 
 
 def build_cases() -> list[dict]:
-    p4 = p4_pixel_hash()
+    p4 = pixel_hash(P4_IMAGE)
+    p1 = pixel_hash("raylib-p1-assets.png")
     row = doc_row_hash()
     return [
         baseline_case("m1", "m1"),
@@ -95,6 +100,11 @@ def build_cases() -> list[dict]:
          "cmd": ["verify_m4.py"]},
         {"check": "m4", "name": "P4-Bild Pixel-SHA", "path": M4,
          "old": p4, "new": flip(p4), "cmd": ["verify_m4.py"]},
+        {"check": "m4", "name": "P1-Bild Pixel-SHA", "path": M4,
+         "old": p1, "new": flip(p1), "cmd": ["verify_m4.py"]},
+        {"check": "m4", "name": "Beleg-Takt P4", "path": P4_JSON,
+         "old": '"clock": 0.55', "new": '"clock": 0.60',
+         "cmd": ["verify_m4.py"]},
         {"check": "sequence", "name": "START_HASH", "path": SEQUENCE,
          "old": "START_HASH = \"1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6\"",
          "new": "START_HASH = \"2e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6\"",

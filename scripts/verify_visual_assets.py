@@ -93,8 +93,16 @@ def main() -> int:
             "Header deklariert den dynamischen Terrain-Pass nicht")
     require("--world-live" in host_entry and "host_run_world_live()" in host_entry,
             "Raylib-Live-Ansicht ist nicht erreichbar")
-    require("GetTime()" in read("host/world_demo.c"),
-            "Raylib-Beleg verwendet keine fortlaufende Animationszeit")
+    require("HOST_EVIDENCE_SECONDS" in read("host/evidence_time.h"),
+            "Fester Beleg-Takt fehlt")
+    world_demo = read("host/world_demo.c")
+    require("host_world_view_draw(view, world, HOST_EVIDENCE_SECONDS)" in world_demo,
+            "P4-Beleg zeichnet nicht mit dem festen Beleg-Takt")
+    require("host_world_view_draw(&view, world, (float)GetTime())" in world_demo,
+            "Live-Ansicht nutzt nicht die Wanduhr")
+    for path, call in (("host/hud_demo.c", "host_world_view_draw(view, world, HOST_EVIDENCE_SECONDS)"),
+                       ("host/assets_demo.c", "HOST_EVIDENCE_ANIM_SECONDS")):
+        require(call in read(path), f"fester Beleg-Takt fehlt in {path}")
     for asset_id in REQUIRED:
         require(asset_id in host_demo, f"Nativer Asset-Beleg prüft {asset_id} nicht")
     require("/asset-lab" in server and "/asset-lab.js" in server,

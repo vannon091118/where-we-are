@@ -2,6 +2,7 @@
    Menschenlauf und Raumkachel bei 2x und exportiert das Fenster. */
 #include "assets.h"
 #include "assets_demo.h"
+#include "evidence_time.h"
 #include "view.h"
 
 #include <stdio.h>
@@ -119,6 +120,8 @@ static bool write_evidence(const host_assets_t *assets) {
     fprintf(file, "  \"window\": [%d, %d],\n", DEMO_W, DEMO_H);
     fprintf(file, "  \"target\": [%d, %d],\n", HOST_VIEW_W, HOST_VIEW_H);
     fprintf(file, "  \"scale\": 2,\n");
+    fprintf(file, "  \"clock\": [%.2f, %.2f],\n", (double)HOST_EVIDENCE_SECONDS,
+            (double)HOST_EVIDENCE_ANIM_SECONDS);
     fprintf(file, "  \"atlas\": \"build/assets/atlas.png\",\n");
     fprintf(file, "  \"index\": \"build/assets/atlas.bin\",\n");
     fprintf(file, "  \"drawings\": %d,\n", assets->count);
@@ -170,18 +173,24 @@ int host_run_asset_demo(void) {
     const char *captures[] = {DEMO_PNG, DEMO_ANIM_PNG};
     bool png_ok = true;
     for (int capture = 0; capture < 2; ++capture) {
-        float elapsed = capture == 0 ? 0.03f : 0.51f;
-        BeginTextureMode(target);
-        ClearBackground((Color){18, 24, 28, 255});
-        draw_ground(&assets);
-        draw_world(&assets);
-        draw_tile_samples(&assets, elapsed);
-        EndTextureMode();
+        float elapsed = capture == 0 ? HOST_EVIDENCE_SECONDS
+                                     : HOST_EVIDENCE_ANIM_SECONDS;
+        /* Drei Frames wie in --world/--hud: der erste Frame nach InitWindow
+           liegt sonst vor dem ersten Present und LoadImageFromScreen liest
+           ein leeres Bild. Die Zeit bleibt fest, die Frames sind gleich. */
+        for (int frame = 0; frame < 3; ++frame) {
+            BeginTextureMode(target);
+            ClearBackground((Color){18, 24, 28, 255});
+            draw_ground(&assets);
+            draw_world(&assets);
+            draw_tile_samples(&assets, elapsed);
+            EndTextureMode();
 
-        BeginDrawing();
-        ClearBackground(BLACK);
-        host_present(target, host_layout_for(DEMO_W, DEMO_H));
-        EndDrawing();
+            BeginDrawing();
+            ClearBackground(BLACK);
+            host_present(target, host_layout_for(DEMO_W, DEMO_H));
+            EndDrawing();
+        }
 
         if (!host_export_png(captures[capture])) png_ok = false;
         else printf("PNG: %s\n", captures[capture]);

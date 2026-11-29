@@ -37,8 +37,9 @@ make -C host
 ./host/build/where-we-are-host.exe --world-live
 python scripts/verify_m3.py
 python scripts/verify_sequence.py --repeat
-python scripts/verify_m33.py --repeat
-python scripts/verify_m34_visible.py --repeat
+# S3/S4: Runner archiviert; die Verifier pruefen die Artefakte, --repeat blockt
+python scripts/verify_m33.py
+python scripts/verify_m34_visible.py
 python scripts/verify_mutation.py
 ```
 
@@ -46,7 +47,10 @@ Ohne Argument öffnet der Host den interaktiven M3.3-Zustand; Figur, Site,
 Raum und Bauplatz sind per Klick wählbar. `--sequence S1`/`S2` schreiben die
 M3.2-Belege. Die M3.3-/M3.4-Belege (S3/S4) sind archiviert; ihre Runner
 wurden bei der Repo-Hygiene entfernt, `verify_m33.py` und
-`verify_m34_visible.py` prüfen die Belege. `--assets` rendert den gemeinsamen Atlas samt Animations-Samples; `--world-live` öffnet die native P4-Weltansicht mit fortlaufender Animationszeit: WASD oder Pfeiltasten verschieben die Kamera zoomabhängig, das Mausrad zoomt zwischen 20 und 450 % um den Zeiger, ein Klick wählt die Stätte unter dem Cursor, das HUD zeigt Zoom und Auswahl, Escape schließt. `--world` schreibt weiterhin P4-Screenshots. Der M3.1-`--demo`-Lauf ist ein
+`verify_m34_visible.py` prüfen die Belege. `--assets` rendert den gemeinsamen Atlas samt Animations-Samples; `--world-live` öffnet die native P4-Weltansicht mit fortlaufender Animationszeit: WASD oder Pfeiltasten verschieben die Kamera zoomabhängig, das Mausrad zoomt zwischen 20 und 450 % um den Zeiger, ein Klick wählt die Stätte unter dem Cursor, das HUD zeigt Zoom und Auswahl, Escape schließt. `--world` schreibt weiterhin P4-Screenshots. Die statischen Belegmodi
+(`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus
+`host/evidence_time.h` und sind byte-reproduzierbar; nur `--world-live` nutzt
+bewusst die Wanduhr. Der M3.1-`--demo`-Lauf ist ein
 archivierter historischer Beleg und wird nicht neu erzeugt.
 
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `libsimcore.a` und `libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.

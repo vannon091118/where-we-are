@@ -1,6 +1,7 @@
 /* P4-Beleg: Weltbild bei 20 %, 100 % und 450 %, Klick auf das Lager, gleicher
    Hash vor und nach Kamera/Auswahl. Alle Weltdaten kommen aus dem Kern. */
 #include "world_demo.h"
+#include "evidence_time.h"
 #include "world_view.h"
 #include "assets.h"
 #include "session.h"
@@ -28,7 +29,7 @@ static bool capture(host_world_view_t *view, simcore_world_t *world,
                     const world_shot_t *shot, host_layout_t layout) {
     host_camera_set(&view->camera, shot->center_x, shot->center_y, shot->zoom);
     for (int frame = 0; frame < 3; ++frame) {
-        host_world_view_draw(view, world, (float)GetTime());
+        host_world_view_draw(view, world, HOST_EVIDENCE_SECONDS);
         BeginDrawing();
         ClearBackground(BLACK);
         host_world_view_present(view, layout);
@@ -65,6 +66,8 @@ static bool write_evidence(const char *before, const char *after,
     fprintf(f, "  \"canvas\": \"480x270\",\n");
     fprintf(f, "  \"window\": \"%dx%d\",\n", WORLD_W, WORLD_H);
     fprintf(f, "  \"scale\": 2,\n");
+    fprintf(f, "  \"clock\": %.2f,\n", (double)HOST_EVIDENCE_SECONDS);
+    fprintf(f, "  \"clockSource\": \"HOST_EVIDENCE_SECONDS, kein GetTime\",\n");
     fprintf(f, "  \"filters\": \"POINT fuer Welt, Chunks und Figuren\",\n");
     fprintf(f, "  \"chunk\": \"16x16 Felder, 256x256 Texel\",\n");
     fprintf(f, "  \"views\": [\n");
@@ -178,7 +181,9 @@ int host_run_world_demo(void) {
 }
 
 /* Interaktiver Raylib-Live-Host für die echte P4-Weltansicht. Die gleiche
-   Atlas-/Chunk-Pipeline wie beim Beleg, aber mit fortlaufender Echtzeit. */
+   Atlas-/Chunk-Pipeline wie beim Beleg, aber mit fortlaufender Wanduhr
+   (GetTime). Diese Ansicht ist absichtlich nicht byte-reproduzierbar und
+   schreibt keine Belegbilder; Belege kommen aus --world/--hud/--assets/--map. */
 int host_run_world_live(void) {
     simcore_world_t *world = host_build_world();
     if (!world) return 1;

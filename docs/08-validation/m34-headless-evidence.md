@@ -11,7 +11,7 @@ und ihre PNGs bleiben unverändert.
 ## S5 — Hunger, Mahlzeit, Ruhe
 
 Start: fünf Personen, Lager 42.000 Milli Beeren, Tick 0/Tag 0,
-Starthash `221ebda24cef1a05cb4ed80feafcbcf136965b230433a7dc90c4d91d86724ddd`.
+Starthash `78f2dc9806a5f732ce4bf2cb605e658918185b66fdad36c176292ce2916496a3`.
 
 | Tick | Beobachtung | Beleg |
 |---:|---|---|
@@ -24,7 +24,7 @@ Hunger, bucht am Feuer eine Ration aus dem Lager und kehrt zur Arbeit zurück.
 `citizens_fed_milli` wird neu als `provisions.fed` gelesen; es ist dieselbe
 Buchung, die die Tagesration verrechnet, kein zweiter Speicher.
 
-Endhash S5: `04911823e3ab0a8b5b3b57497a46c2678c14ec749f0c9ebeca3cd3be8e2a3c91`.
+Endhash S5: `c5ca185729122198af1a733ecd6f2fa2f68a7629752d7e2eee992a999e833db2`.
 
 ## S6 — physische Kette Holz, Stein, Eisen
 
@@ -62,7 +62,12 @@ dann nimmt der Kern die Zuweisung an und verbraucht sechs Holz. Der Ertrag
 ist nicht fest: `9.680` statt `2.000` kommen aus der Regel „Ertrag ×
 (100 + Fähigkeit) / 100", hier Fähigkeit 384 (Können 4 + Pool 380); die Basis bleibt zwei Erze.
 
-Endhash S6: `424a6c62fed1554c8c05b20eaed1c743374e0b525d8e069ac67646ed16a4b5bb`.
+Endhash S6: `653b10cd900facdbc0b1e1f29c50c2a1f1d58e91efbbff3b44ef133cc3e15487`.
+
+Diese Werte stammen aus dem Lauf vom 29.11.2026 mit dem aktuellen Kern; beide
+Belege sind über `--repeat` byte-identisch. Die früheren Werte
+(`221ebda2…`/`04911823…`/`424a6c62…`) gehören zum Stand davor und stehen als
+Historie in Roadmap und Änderungsprotokoll.
 
 ## Verifikation
 

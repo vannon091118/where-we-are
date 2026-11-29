@@ -312,20 +312,13 @@ def repeat_paths() -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeat", action="store_true",
-                        help="S4 erneut fahren und Bytes vergleichen")
+                        help="nicht verfuegbar: der S4-Runner ist archiviert")
     args = parser.parse_args()
     errors: list[str] = []
-    before = digest(repeat_paths()) if args.repeat else {}
     if args.repeat:
-        result = subprocess.run([str(EXE), "--sequence", "S4"], cwd=ROOT,
-                                stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL)
-        if result.returncode != 0:
-            fail(errors, f"--repeat S4: Host-Rueckgabe {result.returncode}")
-        changed = [path.name for path, old in before.items()
-                   if hashlib.sha256(path.read_bytes()).hexdigest() != old]
-        if changed:
-            fail(errors, f"--repeat S4: geaenderte Dateien {', '.join(changed)}")
+        # Der S4-Runner wurde bei der Repo-Hygiene entfernt; S4 ist nur noch
+        # als Artefakt belegt. Ein stiller Vergleich waere eine falsche Zusage.
+        fail(errors, "--repeat S4: nicht verfuegbar, der S4-Runner ist archiviert")
     errors.extend(check())
     if errors:
         print("BLOCK:")
