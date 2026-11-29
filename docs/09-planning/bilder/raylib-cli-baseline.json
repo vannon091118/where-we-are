@@ -3,24 +3,9 @@
   "generatedAt": "2026-11-29",
   "generatedFromCommit": "3c60ee0",
   "generatedFrom": "simcore_cli des damaligen Kerns, nicht die archivierten Host-Werte",
-  "whatItProves": "Der heutige simcore_cli reproduziert die am Commit 3c60ee0 erzeugte Sequenz bitgleich. Jede kuenftige Kernaenderung, die eine M1-/M2-/M3-Sequenz verschiebt, laesst die Pruefung fehlschlagen.",
-  "whatItDoesNotProve": "Keine Host-Paritaet und keine Reproduktion der archivierten Host-Hashes. Die Host-Modi M1/M2/M3 wurden bei der Repo-Hygiene entfernt, und der Kern hat sich seither geaendert (Feldkarte immer aktiv, M3.2-Raum auf 61,38); die archivierten Host-Werte bleiben historisch.",
-  "archivedHostHashes": {
-    "m1": {
-      "startHash": "528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67",
-      "endHash": "19fdcd869ce048993a66972898168e8345dadd58cf6a5d41ed1f85e03e2010a6"
-    },
-    "m2": {
-      "startHash": "528ecc797ecb4382dbb4220cbc9e6911df717ac08bd63aca347a5b66e751cb67",
-      "midHash": "7c21bb56f46eb9bda08573ecd137997b1333e26679bcda2b0ecb0c5af1470abe",
-      "endHash": "007ad46e29e8322d6c5d320a87a8f4ab0919ef1a014b5263ef17d3d35a17b2f7"
-    },
-    "m3": {
-      "startHash": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
-      "midHash": "107e32289a684622bdba2235fbdd047935e82041ba945feb2a168e2ef6125206",
-      "endHash": "99138aeb26d5190103e5fb00c2ba154e6d93a78381737ddd6cf727f830707232"
-    }
-  },
+  "whatItProves": "Der heutige simcore_cli reproduziert die am Commit 3c60ee0 erzeugte Sequenz bitgleich. Jede künftige Kernänderung, die eine M1-/M2-/M3-Sequenz verschiebt, lässt die Prüfung fehlschlagen.",
+  "whatItDoesNotProve": "Keine Host-Parität und keine Reproduktion der archivierten Host-Hashes. Die Host-Modi M1/M2/M3 wurden bei der Repo-Hygiene entfernt, und der Kern hat sich seither geändert (Feldkarte immer aktiv, M3.2-Raum auf 61,38); die archivierten Host-Werte bleiben historisch.",
+  "archivedHostHashesSource": "unverändert in raylib-m1-run.json, raylib-m2-run.json und raylib-m3-run.json (docs/09-planning/bilder/)",
   "m1": [
     "029dadfcd6386d0321ff18f62803b1fdaf6df4457264576487df88993cbc5769",
     "43e7930fa48a9f64b0bc9c1f56b4353dbea74c9b5a2e78e75a019c69f1f047bb"

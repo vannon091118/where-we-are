@@ -3,7 +3,8 @@
 
 Prüft Sequenzdatei/Allowlist, Kernwerte und erwartete Diffs, alle neun
 Auswahlbilder je Sequenz, UI-Dumps, Trefferflächen, Textgrenzen sowie die
-dekodierten RGBA-Pixelhashes. `--repeat` fährt beide Sequenzen erneut und
+dekodierten RGBA-Pixelhashes und die Pixel-SHA-Tabelle im M3.2-Beleg.
+`--repeat` fährt beide Sequenzen erneut und
 verlangt byte-identische Belege.
 """
 from __future__ import annotations
@@ -190,17 +191,17 @@ def check_state_values(sequence: str, cfg: dict, state: dict, run: dict,
             fail(errors, f"{label}: Stauden-Diff nicht 1000")
 
 
-def check_sequence(sequence: str, cfg: dict, errors: list[str]) -> None:
+def check_sequence(sequence: str, cfg: dict, errors: list[str]) -> dict:
     run = load(cfg["run"], errors)
     state = load(cfg["state"], errors)
     if not run or not state:
-        return
+        return run
     check_state_values(sequence, cfg, state, run, errors)
 
     shots = run.get("shots", [])
     if len(shots) != 9:
         fail(errors, f"{sequence}: {len(shots)} Shots statt 9")
-        return
+        return run
     index = 0
     for view, kind, object_id in VIEWS:
         for width, height, scale, offset in RESOLUTIONS:
@@ -232,14 +233,15 @@ def check_sequence(sequence: str, cfg: dict, errors: list[str]) -> None:
             if ui:
                 check_ui(sequence, view, kind, object_id, ui, state, shot,
                          run.get("hash", ""), png.name, errors)
+    return run
 
 
-def check_evidence_table(errors: list[str]) -> None:
-    """Bindet die Pixel-SHA-Tabelle im Beleg an die echten PNGs.
+def check_evidence_table(runs: dict[str, dict], errors: list[str]) -> None:
+    """Bindet die Pixel-SHA-Tabelle im Beleg an die geprueften Belege.
 
-    Jede Zeile muss dem Hash entsprechen, den `check_sequence` aus dem
-    dekodierten RGBA des Belegbildes berechnet. Damit haengt die Tabelle an
-    den Bildern, nicht an einer frei gesetzten Zahl.
+    Jede Zeile muss dem `pixelSha` des Run-JSONs entsprechen; diesen Wert hat
+    `check_sequence` zuvor gegen das dekodierte RGBA des PNGs geprueft. So
+    haengt die Tabelle an den Bildern, ohne sie ein zweites Mal zu dekodieren.
     """
     try:
         text = EVIDENCE.read_text(encoding="utf-8")
@@ -250,8 +252,7 @@ def check_evidence_table(errors: list[str]) -> None:
             m.group(5) for m in TABLE_ROW.finditer(text)}
     if len(rows) != 18:
         fail(errors, f"{EVIDENCE.name}: {len(rows)} Pixel-Zeilen statt 18")
-    for sequence, cfg in SEQUENCES.items():
-        run = load(cfg["run"], errors)
+    for sequence, run in runs.items():
         for shot in run.get("shots", []):
             key = (sequence, shot.get("view"), shot.get("width"), shot.get("height"))
             if key not in rows:
@@ -272,7 +273,7 @@ def main() -> int:
     parser.add_argument("--repeat", action="store_true",
                         help="S1/S2 erneut fahren und Bytes vergleichen")
     parser.add_argument("--sequence", choices=("S1", "S2"),
-                        help="nur eine Sequenz prüfen")
+                        help="nur eine Sequenz prüfen; ihre Beleg-Zeilen werden mitgeprüft")
     args = parser.parse_args()
     errors: list[str] = []
     selected = [args.sequence] if args.sequence else ["S1", "S2"]
@@ -296,19 +297,19 @@ def main() -> int:
             if changed:
                 fail(errors, f"--repeat {sequence}: geänderte Dateien {', '.join(changed)}")
 
-    for sequence in selected:
-        check_sequence(sequence, SEQUENCES[sequence], errors)
-    if selected == ["S1", "S2"]:
-        check_evidence_table(errors)
+    runs = {sequence: check_sequence(sequence, SEQUENCES[sequence], errors)
+            for sequence in selected}
+    check_evidence_table(runs, errors)
 
     if errors:
         print("BLOCK:")
         for error in errors:
             print(" - " + error)
         return 1
-    print("PASS M3.2 " + "+".join(selected)
-          + ": 18 Shots, 3 Auswahlansichten, 9 UI-Dumps je Sequenz, "
-            "Pixel-SHA, Screen→Virtual, State-Diffs, Wiederholung byte-identisch")
+    repeat = ", Wiederholung byte-identisch" if args.repeat else ""
+    print(f"PASS M3.2 {'+'.join(selected)}: {9 * len(selected)} Shots, "
+          f"{3 * len(selected)} Auswahlansichten, 9 UI-Dumps je Sequenz, "
+          f"Pixel-SHA, Screen→Virtual, State-Diffs, Beleg-Tabelle{repeat}")
     return 0
 
 

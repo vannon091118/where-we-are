@@ -136,7 +136,7 @@ def run_case(case: dict) -> tuple[bool, str]:
     blocked = mutant_rc != 0 and "BLOCK" in mutant_out
     restored = restored_rc == 0
     detail = next((line for line in mutant_out.splitlines() if line.startswith("BLOCK")),
-                  restored_out.splitlines()[0] if restored_out and not restored else "")
+                  "kein BLOCK")
     return blocked and restored, f"rc={mutant_rc} -> rc={restored_rc} {detail[:80]}"
 
 
