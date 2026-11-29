@@ -1,0 +1,15 @@
+{
+  "slice": "P5",
+  "seed": 20261128,
+  "canvas": "480x270",
+  "windows": ["1280x720", "1920x1080"],
+  "scales": [2, 4],
+  "pngs": ["docs/09-planning/bilder/raylib-p5-hud-2x.png", "docs/09-planning/bilder/raylib-p5-hud-4x.png"],
+  "strings": "content/strings.json",
+  "font": "Raylib-Grundschrift, Umlaute als Grundbuchstabe mit zwei Punkten",
+  "selectedSite": 1,
+  "hashBefore": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
+  "hashAfter": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
+  "sameHash": true,
+  "devShell": "M3-Hash/Tick bleibt eigene Ansicht"
+}

@@ -1,0 +1,70 @@
+# Assetvertrag
+
+Quelle sind JSON-Zeichnungen und eine globale Palette. Laufzeit ist ein
+Build-Artefakt: eine Atlastextur, ein Binärindex und ein Manifest. Der Host
+liest zur Laufzeit kein JSON und löst keine Palette auf.
+
+## Globale Palette
+
+`assets/atlas/base-palette.json` ist die einzige Farbtabelle. Schlüssel sind
+`1`–`9` und `a`–`v`, `.` ist transparent. Eine Zeichnung nennt nur Indizes,
+niemals Hex-Werte. Schlüssel werden angehängt, nie umgedeutet; eine neue Farbe
+bekommt einen neuen Schlüssel.
+
+`assets/palettes/base-palette.json` ist eine Kompatibilitätskopie für den
+Preview-Prüfpfad. Beide Dateien müssen dieselbe Tabelle enthalten; der Preflight
+vergleicht sie. Eine dritte Palette gibt es nicht.
+
+## Zeichnungsschema
+
+Pflichtfelder je Zeichnung:
+
+- `id` eindeutig, `schemaVersion` ganzzahlig (aktuell 1)
+- `width`, `height` ganzzahlig und positiv
+- `palette` mit dem Wert `base`
+- `anchor` als Fußpunkt in Pixeln, innerhalb der Fläche
+- `frames[]` mit `durationMs` > 0 und `pixels`
+
+Jede Pixelzeile hat genau `width` Zeichen, jede Zeichnung genau `height` Zeilen.
+Ein unbekanntes Zeichen, eine fehlende Palette oder ein Frame ohne Dauer ist ein
+Buildfehler. Es gibt keinen stillen Platzhalter und kein Magenta.
+
+Animationen bleiben im Raster. Knochen oder freie Transformationen kommen erst
+mit einem eigenen Vertrag. Höchstens 16 Frames je Zeichnung.
+
+## Build-Artefakt
+
+`scripts/build_asset_atlas.py` liest alle Zeichnungen aus `assets/atlas/` und
+`assets/drawings/`, prüft das Schema und schreibt:
+
+- `build/assets/atlas.png` — RGBA, Farben bereits aufgelöst, transparente Pixel
+  mit Alpha 0
+- `build/assets/atlas.bin` — fester Index für den C-Loader
+- `build/assets/manifest.json` — lesbare Beschreibung für Prüfung und Werkzeuge
+
+Der Index hat einen Kopf `WWAT`, Version 1 und einen Datensatz je Zeichnung:
+Kennung, Rect im Atlas, Frame-Breite und -Höhe, Frame-Zahl, Anker und bis zu 16
+Frame-Dauern. Die Reihenfolge ist die Reihenfolge der Zeichnungen; der Loader
+sucht über die Kennung.
+
+Frames einer Zeichnung liegen nebeneinander. Der Anker ist der Fußpunkt der
+Zeichnung; der Host zieht ihn vor dem Zeichnen ab. Die Atlastextur wird einmal
+geladen und mit `TEXTURE_FILTER_POINT` gesetzt. Es gibt keine Allokation je Bild.
+
+## Validierung
+
+Der Build prüft Maße, Zeilenbreite, Palette, Anker, Frame-Dauer und die
+Abdeckung der Site-Regeln. Eine Zeichnung ohne gültigen Frame blockiert den
+Build. Der Preflight prüft zusätzlich, dass jede Site-Regel ihre Zeichnung hat
+und dass die Figurenanimationen vorhanden und in der Darstellung verdrahtet
+sind. Ein Vorkommen der Kennung als Zeichenkette allein ist kein Beleg für eine
+Zeichnung; der Host muss den Assetpfad wirklich benutzen.
+
+## Schrift
+
+Die UI benutzt eine Pixel-Schrift mit deutschen Umlauten. Bis eine projekt-
+eigene Schrift entschieden ist, zeichnet der Host die Grundbuchstaben der
+Raylib-Standardschrift und setzt Ä/Ö/Ü/ä/ö/ü als zwei Punkte darüber; ß wird als
+eigenes Zeichen geführt. Die Schrift wird mit Point-Filter und im
+Bildschirmraum gezeichnet. Spieltexte stehen in `content/strings.json`, nicht
+als Literale im Host.

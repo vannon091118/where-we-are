@@ -1,0 +1,178 @@
+/* P4-Beleg: Weltbild bei 20 %, 100 % und 450 %, Klick auf das Lager, gleicher
+   Hash vor und nach Kamera/Auswahl. Alle Weltdaten kommen aus dem Kern. */
+#include "world_demo.h"
+#include "world_view.h"
+#include "assets.h"
+#include "session.h"
+#include "view.h"
+#include "world.h"
+
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+#define WORLD_W 1280
+#define WORLD_H 720
+#define WORLD_OUT "docs/09-planning/bilder"
+#define WORLD_JSON WORLD_OUT "/raylib-p4-world.json"
+
+typedef struct {
+    float zoom;
+    float center_x;
+    float center_y;
+    const char *path;
+    const char *name;
+} world_shot_t;
+
+static bool capture(host_world_view_t *view, simcore_world_t *world,
+                    const world_shot_t *shot, host_layout_t layout) {
+    host_camera_set(&view->camera, shot->center_x, shot->center_y, shot->zoom);
+    for (int frame = 0; frame < 3; ++frame) {
+        host_world_view_draw(view, world, 0.55f);
+        BeginDrawing();
+        ClearBackground(BLACK);
+        host_world_view_present(view, layout);
+        EndDrawing();
+    }
+    bool ok = host_export_png(shot->path);
+    printf("P4 %s %s\n", shot->name, ok ? shot->path : "BLOCK");
+    return ok;
+}
+
+static void hex_digest(const uint8_t digest[32], char out[65]) {
+    static const char digits[] = "0123456789abcdef";
+    for (int i = 0; i < 32; ++i) {
+        out[i * 2] = digits[digest[i] >> 4];
+        out[i * 2 + 1] = digits[digest[i] & 0x0F];
+    }
+    out[64] = '\0';
+}
+
+static bool write_evidence(const char *before, const char *after,
+                           const char *digest,
+                           const world_shot_t shots[3], uint32_t selected,
+                           Vector2 click_world, Vector2 click_view) {
+    FILE *f = fopen(WORLD_JSON, "w");
+    if (!f) return false;
+    fprintf(f, "{\n");
+    fprintf(f, "  \"slice\": \"P4\",\n");
+    fprintf(f, "  \"seed\": 20261128,\n");
+    fprintf(f, "  \"hashBefore\": \"%s\",\n", before);
+    fprintf(f, "  \"hashAfter\": \"%s\",\n", after);
+    fprintf(f, "  \"sameHash\": %s,\n",
+            before && after && strcmp(before, after) == 0 ? "true" : "false");
+    fprintf(f, "  \"terrainDigest\": \"%s\",\n", digest);
+    fprintf(f, "  \"canvas\": \"480x270\",\n");
+    fprintf(f, "  \"window\": \"%dx%d\",\n", WORLD_W, WORLD_H);
+    fprintf(f, "  \"scale\": 2,\n");
+    fprintf(f, "  \"filters\": \"POINT fuer Welt, Chunks und Figuren\",\n");
+    fprintf(f, "  \"chunk\": \"16x16 Felder, 256x256 Texel\",\n");
+    fprintf(f, "  \"views\": [\n");
+    for (int i = 0; i < 3; ++i) {
+        fprintf(f, "    {\"name\": \"%s\", \"zoom\": %.2f, "
+                   "\"camera\": [%.1f, %.1f], \"path\": \"%s\"}%s\n",
+                shots[i].name, shots[i].zoom, shots[i].center_x,
+                shots[i].center_y, shots[i].path, i == 2 ? "" : ",");
+    }
+    fprintf(f, "  ],\n");
+    fprintf(f, "  \"click\": {\"world\": [%.1f, %.1f], \"view\": [%.1f, %.1f], "
+               "\"site\": %u},\n",
+            click_world.x, click_world.y, click_view.x, click_view.y, selected);
+    fprintf(f, "  \"selection\": \"Anzeigezustand, nicht im Hash\",\n");
+    fprintf(f, "  \"dusk\": \"%s/raylib-p4-dusk.png\",\n", WORLD_OUT);
+    fprintf(f, "  \"light\": \"Mittag und Abend, Anzeigezustand\"\n");
+    fprintf(f, "}\n");
+    fclose(f);
+    return true;
+}
+
+int host_run_world_demo(void) {
+    simcore_world_t *world = host_build_world();
+    if (!world) return 1;
+
+    SetConfigFlags(FLAG_VSYNC_HINT);
+    InitWindow(WORLD_W, WORLD_H, "Where We Are - P4 Weltbild");
+    if (!IsWindowReady()) {
+        simcore_destroy(world);
+        return 1;
+    }
+    SetWindowMinSize(HOST_VIEW_W, HOST_VIEW_H);
+    SetTargetFPS(60);
+
+    static host_assets_t assets;
+    if (!host_assets_load(&assets, "build/assets/atlas.bin",
+                          "build/assets/atlas.png")) {
+        CloseWindow();
+        simcore_destroy(world);
+        return 1;
+    }
+    host_world_view_t view;
+    if (!host_world_view_init(&view, &assets)) {
+        host_assets_unload(&assets);
+        CloseWindow();
+        simcore_destroy(world);
+        return 1;
+    }
+
+    char before[65], after[65];
+    if (!host_hash_now(world, before)) {
+        host_world_view_unload(&view);
+        host_assets_unload(&assets);
+        CloseWindow();
+        simcore_destroy(world);
+        return 1;
+    }
+
+    const world_shot_t shots[3] = {
+        { HOST_CAMERA_20, 2048.0f, 1280.0f,
+          WORLD_OUT "/raylib-p4-world-20.png", "20" },
+        { HOST_CAMERA_100, 2064.0f, 1296.0f,
+          WORLD_OUT "/raylib-p4-world-100.png", "100" },
+        { HOST_CAMERA_450, 2016.0f, 1280.0f,
+          WORLD_OUT "/raylib-p4-world-450.png", "450" },
+    };
+    host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
+    bool ok = true;
+    for (int i = 0; i < 3; ++i) {
+        if (!capture(&view, world, &shots[i], layout)) ok = false;
+    }
+
+    host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
+    Vector2 click_world = { 63.0f * 32.0f, 39.0f * 32.0f };
+    Vector2 click_view = host_camera_world_to_view(&view.camera,
+                                                   click_world.x, click_world.y);
+    uint32_t selected = host_world_view_pick(&view, world, click_view);
+    printf("P4 Klick Feld 63/39 -> Staette %u\n", selected);
+    if (selected != 1) ok = false;
+    const world_shot_t selected_shot = {
+        HOST_CAMERA_100, 2064.0f, 1296.0f,
+        WORLD_OUT "/raylib-p4-select.png", "select"
+    };
+    if (!capture(&view, world, &selected_shot, layout)) ok = false;
+    view.light_phase = 0.05f;
+    const world_shot_t dusk_shot = {
+        HOST_CAMERA_100, 2064.0f, 1296.0f,
+        WORLD_OUT "/raylib-p4-dusk.png", "dusk"
+    };
+    if (!capture(&view, world, &dusk_shot, layout)) ok = false;
+    view.light_phase = 0.5f;
+
+    if (!host_hash_now(world, after)) ok = false;
+    bool same = strcmp(before, after) == 0;
+    if (!same) ok = false;
+    uint8_t raw_digest[32] = { 0 };
+    char digest[65] = { 0 };
+    if (simcore_get_terrain_digest(world, raw_digest) != SIMCORE_OK) ok = false;
+    hex_digest(raw_digest, digest);
+    bool json = write_evidence(before, after, digest, shots, selected,
+                               click_world, click_view);
+    if (!json) ok = false;
+    printf("P4 hashBefore=%s\nP4 hashAfter=%s\nP4 sameHash=%s\nP4 digest=%s\n",
+           before, after, same ? "true" : "false", digest);
+
+    host_world_view_unload(&view);
+    host_assets_unload(&assets);
+    CloseWindow();
+    simcore_destroy(world);
+    return ok ? 0 : 1;
+}
