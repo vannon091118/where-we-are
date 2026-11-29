@@ -1,44 +1,33 @@
 ---
-name: user-profile
-description: Wer der Nutzer ist, welche Rolle er im Projekt hat und wie er arbeiten möchte
-metadata:
-  type: user
+name: where-we-are user profile
+description: Entwickler des Siedlungs-Simulationsspiels "Where We Are" (C11/raylib), hochautonom, governance-getrieben
+type: user
 ---
 
-# Benutzerprofil
+## Role & Focus
+- Baut ein deterministisches Siedlungs-Simulationsspiel ("Where We Are") mit C11-Kern und raylib 5.5 Desktop-Host
+- Fokus: Simulationskorrektheit, deterministischer SHA-256-Hash, visuelle Darstellung (M3.4 abgeschlossen, M3.5 Kamera/Karte in Planung)
+- Arbeitet primär auf Windows (FX-6300, NVIDIA GTX 1050), Android-S10 als geplantes Testgerät
 
-**Name:** Vannon (Git-User `Vannon`, Gateway-Anmeldung `vanno`)
-**Rolle:** Entwickler und Owner des Projekts „Where we are“ — ein Städtebau-/Gesellschaftssimulationsspiel in Pre-0.1, geschrieben in C unter `cpp-core/`, mit einer raylib-basierten Visualisierungs-Engine.
-**Projektpfad:** `D:\Where we are`
-**Aktueller Branch:** `integrate/m4-visual-systems` (fokusiert auf Zyklus 35, M4 Visual Systems)
+## Technical Strengths
+- C11 mit C-ABI, deterministische Simulations-Engines, Fixed-Point-Arithmetik
+- Raylib 5.5 (statisch, OpenGL 2.1, Point-Filter, Pixel-Art), GNU Make, CMake
+- Python 3.15 (Skripte, Preflight, Content-Generierung, Standardbibliothek nur)
+- Git-Workflows mit Worktrees, Merges auf main, Preflight-Gates vor jedem Commit
 
-## Arbeitsweise und Präferenzen
+## Work Style
+- Hochautonom: möchte nicht ständig gefragt werden, führt Aufgaben selbstständig aus
+- "Ohne Rückfragen"-Präferenz: legt los mit sinnvollen Defaults, korrigiert bei Feedback
+- Deliberate, nicht "ship fast": Governance-Dokumente, Belege, Hash-Verifikation sind zentral
+- Tiefes Research: liest vollständige Doku vor Entscheidungen (AGENTS.md, alle docs/07-engine-Dateien)
 
-- **Sprache:** Dokumentation, Kommentare und Berichte sind auf Deutsch (`AGENTS.md` Regel 1). Code-Bezeichner und APIs bleiben auf Englisch und werden nicht künstlich übersetzt.
-- **Preflight:** Vor und nach jeder Änderung `scripts/preflight.ps1` ausführen. Ein Lauf mit WARN gilt als BLOCK; niemals mit WARN commiten, mergen oder pushen. `never_auto_commit` ist wahr (`config/preflight.json`).
-- **Commits:** Kein Selbstcommit. Ein Commit braucht menschliche Freigabe, es sei denn, der Mensch weist ausdrücklich an, ein Repository anzulegen.
-- **Paketgröße:** Kleine Pakete — ein Task hat Owner, betroffene Zustände, Abhängigkeiten und ein Abnahmekriterium. Dateien über 500 nichtleere Zeilen (Hotzone) werden geteilt, bevor Features dazukommen.
-- **Entscheidungen:** Pre-0.1 hat keine offenen Produktentscheidungen. Unklarheiten werden als Eintrag mit Status `VORGESCHLAGEN` erfasst und blockieren nur das betroffene Feature. Geschlossene IDs werden ersetzt, nicht still umgedeutet.
-- **Werkzeugnutzung:** Nutzt Skills (z. B. `gamedev-raylib`, `run-raylib`), Plugins (Context7, Playwright, GitHub) und Subagenten für Recherche und Teilaufgaben. Fan-out parallel nur über das `Agent`-Tool, nicht über `start_session`.
-- **Modellpräferenz:** Hat im Verlauf mehrmals das Modell gewechselt (Claude 5.5 Super-VL 120B, dann Claude 3.0 Flash) — offen für leistungsfähigere Modelle bei komplexen Aufgaben.
-- **Drive-Layout (bekannte Inkonsistenz):** Skills, Plugins und globale `settings.json` liegen auf `C:\Users\vanno\.claude\`, das Projekt und die projektbezogene `settings.json` auf `D:\Where we are`. Der Read-Tool darf C:-Pfade nicht lesen (Admin-Workspace-Sperre), Bash schon. Projekt-Skills (`gamedev-raylib`, `run-raylib`) existieren als Kopie unter `D:\Where we are\.claude\skills\`.
+## Communication Preferences
+- Sprache: Deutsch für Dokumentation, Kommentare, Berichte; Englisch für Code-Bezeichner und APIs
+- Präzise, technisch, keine Floskeln; bevorzugt Fakten und Belege über Meinungen
+- Strukturiert: Pläne, Tabellen, Check-Status
 
-## Projekt-Kontext (kurz)
-
-- **Governance:** `docs/00-governance/` (Guardrails, Preflight-Kontrakt, Agent-Betriebsmodell, Definition of Done)
-- **Architektur:** `docs/04-architecture/` (Systeminventar mit Ownern pro System: Kernel, World, Population, Labor, Logistics, Production, Economy, Knowledge, Society, Law, Relations, Security, Persistence, Presentation, Input)
-- **Simulation:** `docs/05-simulation/` (Zustandsmaschinen-Katalog, Simulations-Modell, Bevölkerungs-Lebenszyklus)
-- **Daten/Inhalte:** `content/` (JSON: Rezepte, Ressourcen, Räume, Traits, Bedürfnisse, Start-Zustand etc.)
-- **Engine/Validierung:** `docs/07-engine/`, `docs/08-validation/` (raylib M1–M4 Evidenz), `cpp-core/acceptance/`
-
-## Offene / anstehende Arbeit
-
-- Unstaged Änderungen und neue Dateien liegen im Worktree (Skills `gamedev-raylib`, `run-raylib`, neue `docs/`-Dateien, `cpp-core/acceptance/state_json_rooms.c`, `config/preflight.json`).
-- Preflight muss vor dem nächsten Commit PASS melden.
-- `MEMORY.md` existiert als Index (verlinkt auf `memory/user-profile.md`).
-
----
-
-**Why:** Das Profil fasst zusammen, wer der Nutzer ist und wie er arbeiten möchte, damit zukünftige Sessions auf Deutsch antworten, Preflight respektieren, keine Selbstcommits machen und das Owner-/Zustandsmaschinen-Modell einhalten.
-
-**How to apply:** Bei jeder neuen Session dieses Memory laden (`MEMORY.md` liest den Index) und die aufgeführten Regeln als Arbeitsgrundlage behandeln. Verknüpft mit [[preflight-rules]], [[owner-model]], [[deutschsprachige-dokumentation]].
+## Current Interests
+- M3.5 Kamera/Scroll als nächstes Sichtbarkeitsgate (2026-11)
+- Android-APK auf Samsung S10 (Touch→virtuelle Koordinaten, Hash-Parität mit Desktop)
+- Visuelle Darstellung vervollständigen (Screenshots aus echtem Host + run.json Beleg)
+- Determinismus als Pflicht (kein Float im Zustand, kein globaler Zufall)
