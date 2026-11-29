@@ -4,6 +4,12 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## P5- und P2-Pixel-Hashes mutationsfest, 29.11.2026
+
+- **Bindung:** P5 HUD 2×/4× waren bereits in `PIXEL_SHA`; `verify_m4.py` prüft jetzt zusätzlich, dass jedes in P1, P2 und P5 genannte Belegbild einen Eintrag hat. P1 und P2 sind ebenfalls vollständig gebunden.
+- **Verfälschungsnachweis:** `verify_mutation.py` flippt je einen Goldwert von P2 und P5. Beide Fälle werden rot und nach Wiederherstellung wieder grün; P1 und P4 bleiben unverändert.
+- **Hashes:** Kern-Digest und alle zehn Pixel-SHAs bleiben unverändert. Belege: M4 PASS, Mutationsmatrix PASS.
+
 ## SSOT-Mehrquellenbeweis, 29.11.2026
 
 - **Zweites Lager ist kein Zustand:** `world_load_sites` weist einen Save mit mehr als einem Vorratszelt ab. Der neue Laufzeittest in `test_store.c` manipuliert den zweiten Stättentyp, berechnet die Prüfsumme neu und prüft, dass der Load mit `SIMCORE_ERR_SAVE_CORRUPT` endet.

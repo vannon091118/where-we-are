@@ -231,6 +231,11 @@ Bild mit weniger als drei Farben gilt als leer und blockiert ebenfalls.
 | P5 HUD 2× | `raylib-p5-hud-2x.png` | 1280×720 | `bbe6f201…` |
 | P5 HUD 4× | `raylib-p5-hud-4x.png` | 1920×1080 | `080a7daf…` |
 
+`verify_m4.py` prüft zusätzlich, dass jedes in P1, P2 und P5 genannte Belegbild
+einen Eintrag in `PIXEL_SHA` hat. Die Mutationsmatrix in
+`scripts/verify_mutation.py` verfälscht je einen Goldwert aus P1, P2, P4 und P5;
+jeder Fall muss rot werden und nach Wiederherstellung wieder grün.
+
 Erneuerung ist ein bewusster, eigener Schritt: Belege mit dem festen Takt neu
 erzeugen, zwei Läufe byte-gleich prüfen, dann die neuen Werte in `PIXEL_SHA`
 eintragen und den Beleg im selben Commit nachziehen. Ein Hash wird nie

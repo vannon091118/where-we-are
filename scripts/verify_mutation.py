@@ -33,6 +33,8 @@ P4_JSON = ROOT / "docs/09-planning/bilder/raylib-p4-world.json"
 EVIDENCE = ROOT / "docs/08-validation/raylib-m3.2-evidence.md"
 
 P4_IMAGE = "raylib-p4-world-450.png"
+P2_IMAGE = "raylib-p2-map.png"
+P5_IMAGE = "raylib-p5-hud-4x.png"
 
 
 def read(path: Path) -> str:
@@ -82,6 +84,8 @@ def pixel_hash(image: str) -> str:
 def build_cases() -> list[dict]:
     p4 = pixel_hash(P4_IMAGE)
     p1 = pixel_hash("raylib-p1-assets.png")
+    p2 = pixel_hash(P2_IMAGE)
+    p5 = pixel_hash(P5_IMAGE)
     row = doc_row_hash()
     return [
         baseline_case("m1", "m1"),
@@ -102,6 +106,10 @@ def build_cases() -> list[dict]:
          "old": p4, "new": flip(p4), "cmd": ["verify_m4.py"]},
         {"check": "m4", "name": "P1-Bild Pixel-SHA", "path": M4,
          "old": p1, "new": flip(p1), "cmd": ["verify_m4.py"]},
+        {"check": "m4", "name": "P2-Bild Pixel-SHA", "path": M4,
+         "old": p2, "new": flip(p2), "cmd": ["verify_m4.py"]},
+        {"check": "m4", "name": "P5-Bild Pixel-SHA", "path": M4,
+         "old": p5, "new": flip(p5), "cmd": ["verify_m4.py"]},
         {"check": "m4", "name": "Beleg-Takt P4", "path": P4_JSON,
          "old": '"clock": 0.55', "new": '"clock": 0.60',
          "cmd": ["verify_m4.py"]},
