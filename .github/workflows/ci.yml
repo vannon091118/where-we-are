@@ -34,3 +34,46 @@ jobs:
             --war artifacts/circleci-extreme/longterm-extreme-war.csv \
             --ledger artifacts/circleci-extreme/longterm-extreme-war-ledger.csv \
             --years 100000
+
+      - name: Build-Output paketieren
+        run: |
+          tar -czf artifacts/circleci-build.tar.gz cpp-core/build
+          test -s artifacts/circleci-build.tar.gz
+
+      - name: Test- und Langzeit-Report paketieren
+        run: |
+          tar -czf artifacts/circleci-test-reports.tar.gz \
+            test-results/simcore.xml \
+            artifacts/longterm-trace.csv \
+            artifacts/longterm-regions.csv \
+            artifacts/circleci-extreme
+          test -s artifacts/circleci-test-reports.tar.gz
+
+      - name: Build-Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: simcore-build
+          path: artifacts/circleci-build.tar.gz
+          if-no-files-found: error
+
+      - name: Test- und Langzeit-Report hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: simcore-test-reports
+          path: artifacts/circleci-test-reports.tar.gz
+          if-no-files-found: error
+
+      - name: Artefakte über CircleCI-API prüfen
+        run: |
+          for attempt in 1 2 3; do
+            circleci artifact "$CIRCLE_WORKFLOW_JOB_ID" --output downloaded && break
+            sleep 5
+          done
+          build_archive=$(find downloaded -name circleci-build.tar.gz -print -quit)
+          report_archive=$(find downloaded -name circleci-test-reports.tar.gz -print -quit)
+          test -s "$build_archive"
+          test -s "$report_archive"
+          tar -tzf "$build_archive" | grep -q 'cpp-core/build/test_simcore$'
+          tar -tzf "$report_archive" | grep -q 'test-results/simcore.xml$'
+          tar -tzf "$report_archive" | grep -q 'longterm-trace.csv$'
+          sha256sum "$build_archive" "$report_archive"
