@@ -5,6 +5,7 @@
 import { game, el } from "./state.js";
 import { pressureLine, threatLine } from "./pressure-ui.js";
 import { historyLine } from "./world-map.js";
+import { setPanelOpen } from "./panel-clock.js";
 
 const size = (value) => (Number(value || 0) / 1000).toLocaleString("de-DE", {
   minimumFractionDigits: 1, maximumFractionDigits: 3,
@@ -175,8 +176,9 @@ export function renderSystems() {
 
 function setOpen(open) {
   const panel = el("systemsPanel");
-  if (!panel) return;
+  if (!panel || panel.hidden === !open) return;
   panel.hidden = !open;
+  setPanelOpen("systems", open);
   el("systems").setAttribute("aria-pressed", String(open));
   if (open) renderSystems();
 }

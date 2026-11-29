@@ -3,6 +3,7 @@
    keine Kriege und keine Gründungen. Gezeichnet wird nur die Spur. */
 import { game, el } from "./state.js";
 import { controlNameOf, historyLine } from "./world-map.js";
+import { setPanelOpen } from "./panel-clock.js";
 
 const FACTION_LABELS = ["freies Land", "eigene Siedlung", "Krone", "Hafen", "Mark"];
 const FACTION_COLORS = ["#b8ae92", "#e8a33c", "#c2453f", "#7fc4a2", "#a58bd0"];
@@ -11,7 +12,10 @@ const SELECTED = 250;
 const num = (value) => Number(value || 0).toLocaleString("de-DE");
 
 function setOpen(open) {
-  el("agePanel").hidden = !open;
+  const panel = el("agePanel");
+  if (!panel || panel.hidden === !open) return;
+  panel.hidden = !open;
+  setPanelOpen("age", open);
   el("age").setAttribute("aria-pressed", String(open));
   if (open && !game.age) runAge(SELECTED);
 }

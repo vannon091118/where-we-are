@@ -26,7 +26,7 @@ export const ACTIONS = [
 ];
 
 export const game = {
-  seed: 20261128, commands: [], state: null, meta: null, atlas: null, paused: false, busy: false,
+  seed: 20261128, commands: [], state: null, meta: null, atlas: null, paused: false, panelPause: false, busy: false,
   images: new Map(), world: null, bake: null, camera: { x: 0, y: 0 },
   actors: new Map(), holdUntil: 0, lastDay: 0, spriteAt: {}, grid: false,
   mode: "region", selectedRegion: null, mapDrag: null,
