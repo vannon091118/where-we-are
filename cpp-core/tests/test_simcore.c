@@ -34,7 +34,7 @@ static int uninitialized_query_is_rejected(void) {
     return result;
 }
 
-int main(void) {
+int run_core_tests(void) {
     simcore_world_t *world = new_world(123);
     CHECK("world initializes", world != NULL);
     CHECK("uninitialized reads rejected", uninitialized_query_is_rejected());
@@ -228,26 +228,6 @@ int main(void) {
         tick_to(left, 288)
         && tick_to(right, 144) && tick_to(right, 144)
         && hashes_equal(left, right));
-
-    run_needs_tests();
-    run_world_tests();
-    run_build_tests();
-    run_population_tests();
-    run_work_tests();
-    run_select_tests();
-    run_recipe_tests();
-    run_store_tests();
-    run_perf_tests();
-    run_projectile_tests();
-    run_migration_tests();
-    run_pressure_tests();
-    run_knowledge_tests();
-    run_skill_tests();
-    run_raid_tests();
-    run_npc_tests();
-    run_longterm_tests();
-    run_longterm_world_tests();
-
 
     printf("\nResult: %d passed, %d failed\n", tests_passed, tests_failed);
     simcore_destroy(world);
