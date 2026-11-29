@@ -19,6 +19,9 @@ jobs:
       - name: Kern bauen
         run: make -C cpp-core clean all
 
+      - name: SSOT-Konstanten prüfen
+        run: python3 scripts/verify_ssot.py
+
       - name: Tests mit Smarter Testing
         run: circleci testsuite run "simcore"
 

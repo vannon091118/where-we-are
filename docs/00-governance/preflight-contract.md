@@ -39,12 +39,13 @@ Zusätzlich, jedes Mal, über den ganzen Baum:
 - Rezepte, Entdeckungen, Startzustand und die Beispielzeichnung passen zum Schema
 - Entscheidungsstatus gehören zum Vokabular
 - die verbotenen Restwörter der alten Fassung kommen nicht vor
+- SSOT-Konstanten: `scripts/verify_ssot.py` prüft eine Uhr, den Tages-Normalizer, den Zeitspiegel im Save und die Tagesration aus einem Lager
 
 ## Ergebnis
 
 - PASS: nichts Harte, keine Warnung
 - WARN: Bootstrap ohne Git, oder eine Datei über 70 Prozent der Zone
-- BLOCK: defektes JSON, toter Link, Marker, Konfliktmarker am Zeilenanfang (`<<<<<<<`), Scratch-Datei, Wachstum über der Zone, Kanonbruch, unlesbare Datei
+- BLOCK: defektes JSON, toter Link, Marker, Konfliktmarker am Zeilenanfang (`<<<<<<<`), Scratch-Datei, Wachstum über der Zone, Kanonbruch, SSOT-Verstoß, unlesbare Datei
 
 Konfliktmarker werden als sieben öffnende Winkel am Zeilenanfang erkannt. Diese Vertragsdatei enthält die Zeichenfolge nicht.
 

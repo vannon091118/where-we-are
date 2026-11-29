@@ -10,6 +10,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [definition-of-done](00-governance/definition-of-done.md)
 - [engineering-guardrails](00-governance/engineering-guardrails.md)
 - [preflight-contract](00-governance/preflight-contract.md)
+- [ssot-constants](00-governance/ssot-constants.md)
 - [style-contract](00-governance/style-contract.md)
 - [design-pillars](01-vision/design-pillars.md)
 - [game-vision](01-vision/game-vision.md)

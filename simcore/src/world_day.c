@@ -25,21 +25,18 @@ void world_step_day(simcore_world_t *world) {
             remainder = 0;
         }
         world->citizens_fed_milli = 0;
-        for (uint32_t i = 0; i < world->site_count; ++i) {
-            simcore_site_t *site = &world->sites[i];
-            if (site->type_id != (uint32_t)SIMCORE_SITE_STORE_TENT) {
-                continue;
-            }
-            if (remainder == 0) {
-                continue;
-            }
-            if (site->lots[food] < remainder) {
-                site->lots[food] = 0;
+        /* Genau ein Lager bucht die Ration. Ein zweites Zelt aus einem alten
+           oder manipulierten Stand wird nicht mitgegessen, sonst entstünde
+           derselbe Tagesbedarf aus zwei Quellen. */
+        simcore_site_t *store = settlement_store(world);
+        if (store && remainder > 0) {
+            if (store->lots[food] < remainder) {
+                store->lots[food] = 0;
                 world->hunger_events += 1;
                 /* An diesem Tag war die Ration der Siedlung nicht gedeckt. */
                 shortfall = 1;
             } else {
-                site->lots[food] -= remainder;
+                store->lots[food] -= remainder;
             }
         }
     }

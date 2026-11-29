@@ -26,6 +26,7 @@ Mauszeiger, Fenster, FPS, Thread-Zeitplan, Locale, Zeitzone der Maschine. Die Sp
 - C11 signed integer division rundet Richtung null. Mathematisches floor benötigt eine explizite floor_div-Funktion. Division durch null ist BLOCK.
 - Abbildung auf 0..999 verwendet Rejection Sampling, nicht modulo.
 - Counter-RNG: SHA-256(worldSeed || streamId || entityId || counter), mit persistiertem Counter je Stream und festgelegter Byte-Reihenfolge. Keine Ableitung aus Thread-ID oder Containeriteration.
+- Der Save-Slot 24 ist kein RNG-Counter, sondern der Zeitspiegel des Ticks; der Load verlangt Gleichheit. Ein Counter-RNG je Stream bleibt davon getrennt und ist kein Zeitstand.
 - std::sort ist zulässig, wenn der Comparator eine strikte totale Ordnung inklusive eindeutiger Tie-Break-ID herstellt. unordered_map/unordered_set sind nur Lookup-Strukturen; Schlüssel vor jeder Entscheidungs-, Event-, Hash- oder Persistenziteration sortieren.
 - Keine rohen Struct-Bytes hashen. Jedes Feld wird einzeln mit fester Breite und Little-Endian serialisiert; Strings UTF-8 mit u32-Längenpräfix; Collections nach stabiler ID sortiert.
 - COMMIT hasht nur dirty canonical sections. Root = SHA-256 über sortierte Section-ID/Section-Hash-Paare. Vollständige Reconciliation bei Snapshot (1440 Ticks), Save und Replay-Ende.

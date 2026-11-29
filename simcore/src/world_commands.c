@@ -97,7 +97,6 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         world->tribute = 0;
         memset(world->citizens, 0, sizeof(world->citizens));
         world->seed = (uint64_t)command->arg1;
-        world->rng_counter = 0;
         world->tick = 0;
         world->site_count = 0;
         memset(world->sites, 0, sizeof(world->sites));
@@ -166,8 +165,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
         }
 
         int64_t count = command->arg1;
-        if (world->tick > INT64_MAX - count
-            || world->rng_counter > UINT64_MAX - (uint64_t)count) {
+        if (world->tick > INT64_MAX - count) {
             return SIMCORE_ERR_OVERFLOW;
         }
 
@@ -175,7 +173,6 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
            Tagesregel genau einmal. */
         for (int64_t step = 0; step < count; ++step) {
             world->tick += 1;
-            world->rng_counter += 1;
             world_step_citizens(world);
             /* Geschosse nach den Bürgern, vor der Tagesregel: feste Reihenfolge,
                damit derselbe Tick immer dieselbe Trefferlage ergibt. */
@@ -313,7 +310,6 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             return SIMCORE_ERR_INVALID_ARG;
         }
         world->seed = (uint64_t)command->arg1;
-        world->rng_counter = 0;
         return SIMCORE_OK;
 
     case SIMCORE_CMD_DEFINE_RESOURCE: {

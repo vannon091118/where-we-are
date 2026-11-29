@@ -161,7 +161,6 @@ simcore_result_t simcore_init(simcore_world_t *world, const simcore_config_t *co
     world->hunger_events = 0;
     world->citizens_fed_milli = 0;
     world->seed = config->seed;
-    world->rng_counter = 0;
     world->tick = 0;
     world->site_count = 0;
     memset(world->sites, 0, sizeof(world->sites));
@@ -265,6 +264,15 @@ simcore_result_t simcore_get_tick(const simcore_world_t *world, int64_t *out_tic
     return SIMCORE_OK;
 }
 
+/* Einzige Umrechnung Tick -> Tag. ticks_per_day ist nach Init und Load positiv;
+   der Guard deckt nur halb aufgebaute Welten ab. */
+int64_t world_day_of_tick(const simcore_world_t *world) {
+    if (!world || world->ticks_per_day <= 0) {
+        return 0;
+    }
+    return world->tick / world->ticks_per_day;
+}
+
 simcore_result_t simcore_get_day(const simcore_world_t *world, int64_t *out_day) {
     if (!out_day) {
         return SIMCORE_ERR_INVALID_ARG;
@@ -275,7 +283,7 @@ simcore_result_t simcore_get_day(const simcore_world_t *world, int64_t *out_day)
         return ready;
     }
 
-    *out_day = world->tick / world->ticks_per_day;
+    *out_day = world_day_of_tick(world);
     return SIMCORE_OK;
 }
 

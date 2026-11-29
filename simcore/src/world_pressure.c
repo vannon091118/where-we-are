@@ -86,7 +86,7 @@ simcore_result_t simcore_get_pressure(const simcore_world_t *world,
     }
     memset(out_view, 0, sizeof(*out_view));
 
-    int64_t day = world->ticks_per_day > 0 ? world->tick / world->ticks_per_day : 0;
+    int64_t day = world_day_of_tick(world);
     int32_t claims = (int32_t)world->claim_count;
     int32_t defense = (int32_t)world->citizen_count + 2 * claims;
     if (defense <= 0) {
