@@ -8,8 +8,8 @@
   "strings": "content/strings.json",
   "font": "Raylib-Grundschrift, Umlaute als Grundbuchstabe mit zwei Punkten",
   "selectedSite": 1,
-  "hashBefore": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
-  "hashAfter": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
+  "hashBefore": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
+  "hashAfter": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
   "sameHash": true,
   "devShell": "M3-Hash/Tick bleibt eigene Ansicht"
 }

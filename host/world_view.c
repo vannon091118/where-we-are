@@ -3,6 +3,7 @@
    Fusslinie. Kamera, Auswahl und Tageslicht sind Anzeigezustand. */
 #include "world_view.h"
 #include "world_chunks.h"
+#include "font.h"
 #include "generated_content.h"
 
 #include <math.h>
@@ -23,12 +24,6 @@ typedef struct {
     uint32_t site_id;
 } world_entity_t;
 
-static uint32_t mix(uint32_t x, uint32_t y, uint32_t salt) {
-    uint32_t h = x * 374761393u + y * 668265263u + salt * 2246822519u;
-    h = (h ^ (h >> 13)) * 1274126177u;
-    return h ^ (h >> 16);
-}
-
 static void site_key(const char *type_key, char *out, size_t cap) {
     size_t index = 0;
     if (!cap) return;
@@ -36,35 +31,6 @@ static void site_key(const char *type_key, char *out, size_t cap) {
         out[index] = type_key[index] == '_' ? '-' : type_key[index];
     }
     out[index] = '\0';
-}
-
-static const char *scatter_asset(uint8_t type, int32_t x, int32_t y,
-                                 bool *shadow) {
-    uint32_t h = mix((uint32_t)x, (uint32_t)y, 91);
-    *shadow = false;
-    if (type == SIMCORE_FIELD_FOREST) {
-        if (h % 7u == 0u) {
-            *shadow = true;
-            return (h & 1u) ? "tree" : "tree-pine";
-        }
-        return NULL;
-    }
-    if (type == SIMCORE_FIELD_GRASS || type == SIMCORE_FIELD_GRASS_TUFT
-        || type == SIMCORE_FIELD_GRASS_DRY) {
-        if (h % 97u == 0u) {
-            *shadow = true;
-            return (h & 1u) ? "tree" : "tree-pine";
-        }
-        if (h % 83u == 0u) return "bush";
-        if (h % 151u == 0u) return "stone-scatter";
-        return NULL;
-    }
-    if (type == SIMCORE_FIELD_SAND || type == SIMCORE_FIELD_SHORE_N
-        || type == SIMCORE_FIELD_SHORE_E || type == SIMCORE_FIELD_SHORE_S
-        || type == SIMCORE_FIELD_SHORE_W) {
-        if (h % 61u == 0u) return "reed";
-    }
-    return NULL;
 }
 
 static int compare_entity(const void *left, const void *right) {
@@ -85,11 +51,6 @@ static bool add_entity(world_entity_t *entities, int *count,
     return true;
 }
 
-static void mark_sites(uint8_t mask[SIMCORE_REGION_FIELD_ROWS]
-                                [SIMCORE_REGION_FIELD_COLS]) {
-    memset(mask, 0, SIMCORE_REGION_FIELD_ROWS * SIMCORE_REGION_FIELD_COLS);
-}
-
 static const char *site_type_key(uint32_t type) {
     for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
         if ((uint32_t)HOST_SITES[i].type == type) return HOST_SITES[i].type_key;
@@ -98,10 +59,7 @@ static const char *site_type_key(uint32_t type) {
 }
 
 static void add_sites(host_world_view_t *view, simcore_world_t *world,
-                      world_entity_t *entities, int *count,
-                      uint8_t mask[SIMCORE_REGION_FIELD_ROWS]
-                                [SIMCORE_REGION_FIELD_COLS],
-                      float elapsed) {
+                      world_entity_t *entities, int *count, float elapsed) {
     for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
         uint32_t type = 0;
         int32_t sx = 0, sy = 0;
@@ -117,14 +75,6 @@ static void add_sites(host_world_view_t *view, simcore_world_t *world,
         if (!asset) continue;
         int span_x = asset->frame_w >= 32 ? 2 : 1;
         int span_y = asset->frame_h >= 32 ? 2 : 1;
-        for (int y = sy - 1; y <= sy + span_y; ++y) {
-            for (int x = sx - 1; x <= sx + span_x; ++x) {
-                if (x >= 0 && y >= 0 && x < SIMCORE_REGION_FIELD_COLS
-                    && y < SIMCORE_REGION_FIELD_ROWS) {
-                    mask[y][x] = 1;
-                }
-            }
-        }
         if (strcmp(key_name, "clear_ground") == 0) continue;
         world_entity_t entity = {
             asset,
@@ -153,9 +103,6 @@ static const char *citizen_asset(int action) {
 static void add_citizens(host_world_view_t *view, simcore_world_t *world,
                          world_entity_t *entities, int *count,
                          const simcore_field_view_t *field, float elapsed) {
-    static const float spots[][2] = {
-        {2.2f, 2.4f}, {0.9f, 2.9f}, {3.1f, 2.7f}, {1.5f, 1.4f}, {2.7f, 3.3f}
-    };
     uint32_t citizens = 0;
     if (simcore_get_citizen_count(world, &citizens) != SIMCORE_OK) return;
     for (uint32_t i = 0; i < citizens && i < 5; ++i) {
@@ -164,56 +111,29 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
         const host_asset_t *asset =
             host_asset_find(view->assets, citizen_asset(citizen.action));
         if (!asset) continue;
+        /* Die Figur steht am echten Arbeitsplatz aus der Kern-View; ohne
+           Arbeitsplatz am Siedlungsanker. Keine erfundenen Positionen. */
+        int32_t col = field->settlement_x;
+        int32_t row = field->settlement_y;
+        if (citizen.workplace != 0) {
+            uint32_t type = 0;
+            int32_t site_x = 0, site_y = 0;
+            if (simcore_get_site_info(world, citizen.workplace, &type,
+                                      &site_x, &site_y) == SIMCORE_OK) {
+                col = site_x;
+                row = site_y;
+            }
+        }
         world_entity_t entity = {
             asset,
             host_asset_frame(asset, elapsed + (float)i * 0.23f),
-            ((float)field->settlement_x + spots[i][0]) * FIELD_WORLD,
-            ((float)field->settlement_y + spots[i][1]) * FIELD_WORLD,
+            ((float)col + 0.5f) * FIELD_WORLD,
+            ((float)row + 1.0f) * FIELD_WORLD,
             true,
             false,
             0,
         };
         add_entity(entities, count, entity);
-    }
-}
-
-static void add_scatter(host_world_view_t *view, world_entity_t *entities,
-                        int *count,
-                        const uint8_t mask[SIMCORE_REGION_FIELD_ROWS]
-                                         [SIMCORE_REGION_FIELD_COLS],
-                        const simcore_field_view_t *field) {
-    Rectangle bounds = host_camera_world_bounds(&view->camera);
-    int x0 = (int)floorf(bounds.x / FIELD_WORLD) - 1;
-    int y0 = (int)floorf(bounds.y / FIELD_WORLD) - 1;
-    int x1 = (int)floorf((bounds.x + bounds.width) / FIELD_WORLD) + 1;
-    int y1 = (int)floorf((bounds.y + bounds.height) / FIELD_WORLD) + 1;
-    if (x0 < 0) x0 = 0;
-    if (y0 < 0) y0 = 0;
-    if (x1 >= field->width) x1 = field->width - 1;
-    if (y1 >= field->height) y1 = field->height - 1;
-    for (int y = y0; y <= y1; ++y) {
-        for (int x = x0; x <= x1; ++x) {
-            if (mask[y][x]) continue;
-            bool shadow = false;
-            const char *key = scatter_asset(
-                field->cells[y * field->width + x], x, y, &shadow);
-            if (!key) continue;
-            const host_asset_t *asset = host_asset_find(view->assets, key);
-            if (!asset) continue;
-            uint32_t h = mix((uint32_t)x, (uint32_t)y, 155);
-            float jitter_x = ((float)(h & 255u) / 255.0f - 0.5f) * 10.0f;
-            float jitter_y = ((float)((h >> 8) & 255u) / 255.0f - 0.5f) * 6.0f;
-            world_entity_t entity = {
-                asset,
-                0,
-                ((float)x + 0.5f) * FIELD_WORLD + jitter_x,
-                ((float)y + 0.95f) * FIELD_WORLD + jitter_y,
-                shadow,
-                false,
-                0,
-            };
-            if (!add_entity(entities, count, entity)) return;
-        }
     }
 }
 
@@ -274,7 +194,7 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
     if (!view || !world) return;
     simcore_field_view_t field = { 0 };
     if (simcore_get_field_terrain(world, &field) != SIMCORE_OK) return;
-    host_world_chunks_ensure(view, &field);
+    host_world_chunks_ensure(view, &field, world);
 
     BeginTextureMode(view->target);
     ClearBackground((Color){ 12, 18, 22, 255 });
@@ -282,12 +202,9 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
     host_world_chunks_draw_animated(view, &field, elapsed_seconds);
 
     static world_entity_t entities[WORLD_ENTITY_MAX];
-    static uint8_t mask[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     int count = 0;
-    mark_sites(mask);
-    add_sites(view, world, entities, &count, mask, elapsed_seconds);
+    add_sites(view, world, entities, &count, elapsed_seconds);
     add_citizens(view, world, entities, &count, &field, elapsed_seconds);
-    add_scatter(view, entities, &count, mask, &field);
     qsort(entities, (size_t)count, sizeof(entities[0]), compare_entity);
 
     float scale = view->camera.zoom;
@@ -319,6 +236,12 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
         DrawRectangle(0, 0, HOST_VIEW_W, HOST_VIEW_H,
                       (Color){ 10, 16, 38, (unsigned char)alpha });
     }
+    if (view->hud && host_font_ready()) {
+        char line[96];
+        snprintf(line, sizeof(line), "Zoom %3.0f%%  Stätte %u",
+                 view->camera.zoom * 100.0f, view->selected_site);
+        host_font_draw(line, 6.0f, 6.0f, 8, (Color){ 232, 196, 108, 255 });
+    }
     EndTextureMode();
 }
 
@@ -339,4 +262,28 @@ uint32_t host_world_view_pick(host_world_view_t *view, simcore_world_t *world,
         return site;
     }
     return 0;
+}
+
+void host_world_view_input(host_world_view_t *view, host_layout_t layout) {
+    if (!view) return;
+    float wheel = GetMouseWheelMove();
+    if (wheel != 0.0f) {
+        Vector2 virtual_mouse = { 0, 0 };
+        if (host_screen_to_virtual(GetMousePosition(), layout, &virtual_mouse)) {
+            Vector2 anchor =
+                host_camera_view_to_world(&view->camera, virtual_mouse);
+            float step = wheel > 0.0f ? 0.20f : -0.20f;
+            host_camera_zoom(&view->camera, step, anchor.x, anchor.y);
+        }
+    }
+
+    /* Pan in Weltpunkten, bezogen auf die sichtbare Breite: bei hohem Zoom
+       wird die Schrittweite kleiner, die Bewegung bleibt gleich schnell. */
+    float scale = host_camera_vpx_per_world(&view->camera);
+    if (scale <= 0.0f) return;
+    float step = (350.0f / scale) * GetFrameTime();
+    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) host_camera_pan(&view->camera, -step, 0.0f);
+    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) host_camera_pan(&view->camera, step, 0.0f);
+    if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) host_camera_pan(&view->camera, 0.0f, -step);
+    if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) host_camera_pan(&view->camera, 0.0f, step);
 }

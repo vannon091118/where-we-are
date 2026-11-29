@@ -44,6 +44,7 @@ python scripts/build_asset_atlas.py
 python scripts/verify_visual_assets.py
 make -C host
 ./host/build/where-we-are-host.exe                 # interaktiver M3.3-Zustand
+./host/build/where-we-are-host.exe --world-live    # bedienbare Weltansicht (Pan, Anker-Zoom, Stättenklick)
 ./host/build/where-we-are-host.exe --sequence S1   # M3.2-Belege
 ./host/build/where-we-are-host.exe --sequence S2
 ./host/build/where-we-are-host.exe --sequence S3   # M3.3-Belege
@@ -91,4 +92,4 @@ Vier Trennungen, die alles durchziehen:
 
 ## Was nicht existiert / noch offen ist
 
-Keine vollständige Spiel-UI im Raylib-Host (keine frei bedienbare Karte in der M3.3-Schale, kein SaveStore-Adapter, kein Android- oder Browser-Build, keine Plattformabnahme). Kamera, Chunks und Kartenansicht existieren nur im M4-Weltbild (P4), nicht als bedienbare Spielkarte. M3.3 bietet Auswahl/Lage sowie Arbeit und einen festen Bauplatz; M3.4 zeigt Bedürfnisse und Wissen aus echten Kern-Views. Die Welt ist noch keine frei bedienbare Karte; Raumtyp-Auswahl und freie Rezeptauswahl fehlen. Android und Browser sind spätere Gates ohne Build; Defold bleibt als Zwischenstand liegen (D-34 und D-49 ersetzt durch D-71). `legacy/` ist ein lokales Archiv, nicht im Scan und nicht versioniert.
+Keine vollständige Spiel-UI im Raylib-Host (kein SaveStore-Adapter, kein Android- oder Browser-Build, keine Plattformabnahme). Das Hauptfenster bleibt die M3.3-Schale mit Arbeit und festem Bauplatz; die Karte ist über `--world-live` bedienbar (WASD/Pfeile, Mausrad-Zoom 20–450 % um den Zeiger, Stättenklick, HUD), aber noch nicht mit Arbeit und Bauen verbunden. M3.4 zeigt Bedürfnisse und Wissen aus echten Kern-Views. Figuren stehen am Arbeitsplatz aus der Kern-View; Laufwege liefert der Kern nicht. Räume erscheinen nicht im Weltbild; Raumtyp-Auswahl und freie Rezeptauswahl fehlen. Android und Browser sind spätere Gates ohne Build; Defold bleibt als Zwischenstand liegen (D-34 und D-49 ersetzt durch D-71). `legacy/` ist ein lokales Archiv, nicht im Scan und nicht versioniert.

@@ -89,7 +89,7 @@ der Karte, stempelt den Hof und verbindet ihn mit dem Wasser.
 | 9 | Feld | 58/47 |
 
 Die M4-Welt hat den Hash
-`de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c`; Kamera,
+`bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`; Kamera,
 Zoom, Auswahl und Licht ändern ihn nicht. Die M3-Sequenzen behalten ihre
 eigenen Hashes: S1 `85fca85f…`, S2 `88af5503…`, S3 `c0f3e224…`, S4
 `1a6d02ea…` → `c8416f86…`. `simcore_get_site_at` liefert zu einem Feld die
@@ -98,12 +98,16 @@ Stätte; der Klick in P4 nutzt ihn statt einer geratenen Zeichnung.
 ## P4 — Weltbild
 
 `host/camera.c` hält Mittelpunkt und Zoom in Weltpunkten; `host/world_view.c`
-sammelt Entitäten, `host/world_chunks.c` backt 16 × 16-Feld-Chunks (512 × 512 Weltpunkte, 256 × 256 Texel), zeichnet
-sichtbare Chunks, sammelt Stätten, Figuren und Streuung und sortiert nach
-Fußlinie. Figurenframes kommen aus `simcore_citizen_view_t.action`; Stättenorte
-kommen aus `simcore_get_site_info`, nicht aus dem Host. Schatten sind dieselbe
-Zeichnung, getönt. Der Klickpfad fragt `simcore_get_site_at` und wählt die
-Kernstätte; die Auswahl bleibt Anzeigezustand.
+sammelt Entitäten, `host/world_chunks.c` backt Felder und statische Streuung in
+16 × 16-Feld-Chunks (512 × 512 Weltpunkte, 256 × 256 Texel), zeichnet sichtbare
+Chunks, sammelt Stätten und Figuren und sortiert nach Fußlinie. Wasser und Gras
+im Wind bleiben im dynamischen Pass. Figurenframes kommen aus
+`simcore_citizen_view_t.action`, Figuren stehen am Feld ihres Arbeitsplatzes
+(`workplace` → `simcore_get_site_info`); Stättenorte kommen aus
+`simcore_get_site_info`, nicht aus dem Host. Schatten sind dieselbe Zeichnung,
+getönt. Der Klickpfad fragt `simcore_get_site_at` und wählt die Kernstätte; die
+Auswahl bleibt Anzeigezustand. Dieselbe Pipeline läuft interaktiv in
+`--world-live` (Anker-Zoom, Pan, Stättenklick, HUD).
 
 | Beleg | Pfad | Aussage |
 |---|---|---|
@@ -120,7 +124,7 @@ Der Lauf bestätigt:
 - Klick auf Weltpunkt (2016, 1248), Feld 63/39 → Stätte #1; der CLI-Lauf über
   `simcore_get_site_at` liefert dieselbe Kennung
 - Hash vor und nach Kamera, Auswahl und Licht:
-  `de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c`
+  `bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`
 - Gelände-Digest `87f1e7fc…`, gleich dem Preview-Lauf mit Stätten
 - Point-Filter für Atlas, Chunks und Renderziel; Chunk-Bake ohne Allokation je Bild
 
@@ -141,21 +145,41 @@ keinen Hash und keinen Tick; die M3-Schale bleibt die getrennte Dev-UI.
 
 Daten: [`raylib-p5-hud.json`](../09-planning/bilder/raylib-p5-hud.json). Gewählt
 ist Stätte #1; der Hash ist vor und nach dem HUD-Lauf
-`de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c`.
+`bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`.
 Das 4×-Fenster ist rahmenlos, damit die Clientfläche wirklich 1920 × 1080 ist;
 mit Titelleiste wäre sie 1920 × 1071 und damit nur 3×.
 
+## Bedienbare Weltansicht (`--world-live`)
+
+Dieselbe Pipeline wie P4 läuft interaktiv: `host_world_view_input` zoomt mit dem
+Mausrad zwischen 20 und 450 % um den Zeiger (`host_camera_zoom`), verschiebt die
+Kamera mit WASD/Pfeiltasten zoomabhängig und wählt per Klick über
+`simcore_get_site_at`. Das HUD zeigt Zoom und Auswahl; `view.hud` ist nur im
+Live-Host gesetzt, die P4-Belegbilder bleiben ohne Overlay.
+
+Die statische Streuung (Bäume, Büsche, Steine, Schilf) backt
+`host/world_chunks.c` einmal je Chunk in die Textur; belegte Stättenfelder
+liegen über `simcore_get_site_at` außerhalb. Wasser und Gras im Wind bleiben im
+dynamischen Pass. Bürger stehen am Feld ihres Arbeitsplatzes
+(`simcore_citizen_view_t.workplace`); ohne Arbeitsplatz am Siedlungsanker.
+
+`host_build_world()` baut die Stätten auf den Kartenkoordinaten aus
+`content/site-instances.json`; `host_build_world_m32()` behält die
+Rasterkoordinaten der M3-Schale. `--map` nutzt denselben Aufbau wie `--world`,
+damit P2 und P4 denselben Gelände-Digest melden.
+
 ## Grenzen
 
-- P4 zeichnet Stätten, Figuren und dekorative Streuung; Räume aus
+- P4 zeichnet Stätten, Figuren und gebackene Streuung; Räume aus
   `simcore_get_room` sind noch nicht im Weltbild zusammengesetzt. Arbeit,
   Bauen und Inspektor bleiben in der M3.3-Schale; das M4-Weltbild ist eine
-  eigene Ansicht, keine zweite Spiel-UI.
+  eigene Ansicht, keine zweite Spiel-UI. Das Hauptfenster bleibt die
+  M3.3-Schale; die bedienbare Weltansicht ist `--world-live`.
 - Klick auf eine Stätte setzt die Host-Auswahl und prüft die Kernkennung; eine
   Spielhandlung (Arbeiten, Bauen, Inspektor) ist damit noch nicht verbunden.
-- Die Figurenpositionen sind Anzeigezustand; der Kern liefert Handlung und
-  Frame, keine Laufwege. Sobald Transport oder Erreichbarkeit davon abhängen,
-  muss die Position in den Kern.
+- Die Figuren stehen am Feld ihres Arbeitsplatzes aus der Kern-View; Laufwege
+  liefert der Kern nicht, die genaue Position im Feld bleibt Anzeige. Sobald
+  Transport oder Erreichbarkeit davon abhängen, muss die Position in den Kern.
 - P5 ist ein Belegbild, keine vollständige bedienbare Spiel-UI. Die
   M3-Dev-Schale bleibt für Arbeit, Auswahl und Ereignisse zuständig.
 - Kein SaveStore-Adapter, kein Android-/Browser-Build und keine

@@ -207,22 +207,19 @@ int host_run_world_live(void) {
         return 1;
     }
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
+    view.hud = true;
     host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
 
     while (!WindowShouldClose()) {
-        float dt = GetFrameTime();
-        float speed = 700.0f / view.camera.zoom;
-        if (IsKeyDown(KEY_LEFT)) view.camera.center_x -= speed * dt;
-        if (IsKeyDown(KEY_RIGHT)) view.camera.center_x += speed * dt;
-        if (IsKeyDown(KEY_UP)) view.camera.center_y -= speed * dt;
-        if (IsKeyDown(KEY_DOWN)) view.camera.center_y += speed * dt;
-
-        float wheel = GetMouseWheelMove();
-        if (wheel != 0.0f) {
-            float zoom = view.camera.zoom * (wheel > 0.0f ? 1.15f : 0.87f);
-            if (zoom < HOST_CAMERA_20) zoom = HOST_CAMERA_20;
-            if (zoom > HOST_CAMERA_450) zoom = HOST_CAMERA_450;
-            view.camera.zoom = zoom;
+        /* Eine Eingabe fuer beide Weltansichten: Anker-Zoom und Pan aus
+           host_world_view, dazu die Auswahl per Klick. */
+        host_world_view_input(&view, layout);
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            Vector2 virtual_mouse = { 0, 0 };
+            if (host_screen_to_virtual(GetMousePosition(), layout,
+                                       &virtual_mouse)) {
+                host_world_view_pick(&view, world, virtual_mouse);
+            }
         }
 
         host_world_view_draw(&view, world, (float)GetTime());

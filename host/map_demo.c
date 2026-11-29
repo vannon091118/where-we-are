@@ -3,6 +3,7 @@
    Die Karte kommt aus dem Kern, nicht aus einer zweiten Erzeugung. */
 #include "map_demo.h"
 #include "view.h"
+#include "world.h"
 #include "simcore.h"
 
 #include <stdio.h>
@@ -74,13 +75,11 @@ static int write_run(const simcore_field_view_t *field, const uint8_t digest[32]
 }
 
 int host_run_map_demo(void) {
-    simcore_world_t *world = NULL;
-    simcore_config_t config = {
-        20261128u, 10, 144, 42000, SIMCORE_RES_BERRY, 875, 1000, 400, 700, 300
-    };
-    if (simcore_create(&world) != SIMCORE_OK || simcore_init(world, &config) != SIMCORE_OK) {
+    /* Dieselbe M4-Welt wie P4: Stätten auf Kartenkoordinaten, Footprints im
+       Gelände. Nur so meldet P2 denselben Kern-Digest wie P4. */
+    simcore_world_t *world = host_build_world();
+    if (!world) {
         fprintf(stderr, "BLOCK: Welt\n");
-        simcore_destroy(world);
         return 1;
     }
     simcore_field_view_t field = { 0 };

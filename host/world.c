@@ -4,9 +4,12 @@
 #include "generated_content.h"
 #include "world.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 
-static simcore_world_t *build(void) {
+/* use_map: die Stätte steht auf ihren Kartenkoordinaten der 128x80-Region
+   (M4). Ohne use_map bleiben die Rasterkoordinaten der M3-Schale. */
+static simcore_world_t *build(bool use_map) {
     simcore_world_t *world = NULL;
     if (simcore_create(&world) != SIMCORE_OK) return NULL;
     simcore_config_t config = {
@@ -59,7 +62,9 @@ static simcore_world_t *build(void) {
     for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
         const host_site_def_t *s = &HOST_SITES[i];
         simcore_command_t_payload create = {
-            SIMCORE_CMD_CREATE_SITE, s->id, s->type, s->x, s->y
+            SIMCORE_CMD_CREATE_SITE, s->id, s->type,
+            use_map ? HOST_SITE_MAP_X[i] : s->x,
+            use_map ? HOST_SITE_MAP_Y[i] : s->y
         };
         if (simcore_dispatch(world, &create) != SIMCORE_OK) {
             fprintf(stderr, "BLOCK: create site\n");
@@ -112,14 +117,16 @@ static simcore_world_t *build(void) {
     return world;
 }
 
+/* M4: dieselbe Siedlung auf der 128x80-Region. Die Stätten stehen auf ihren
+   Kartenkoordinaten aus content/; der Kern stanzt Fußabdrücke und Gelände. */
 simcore_world_t *host_build_world(void) {
-    return build();
+    return build(true);
 }
 
 /* M3.2 zeigt einen gebauten Raum als echtes Kernobjekt. Der Weg kostet
 einen Ast und belegt ein freies Feld; die S0-Aufstellung bleibt unberuehrt. */
 simcore_world_t *host_build_world_m32(void) {
-    simcore_world_t *world = build();
+    simcore_world_t *world = build(false);
     if (!world) return NULL;
     simcore_command_t_payload room = {
         SIMCORE_CMD_BUILD_ROOM, 1, SIMCORE_ROOM_ROAD, 61, 38

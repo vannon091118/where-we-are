@@ -24,6 +24,7 @@ typedef struct {
     bool chunk_ready[HOST_CHUNK_ROWS][HOST_CHUNK_COLS];
     host_camera_t camera;
     float light_phase;      /* 0 Mitternacht, 0.5 Mittag; reine Anzeige */
+    bool hud;               /* Zoom- und Auswahlzeile; reine Anzeige */
     uint32_t selected_site; /* 0 keine; Anzeigezustand, nicht im Hash */
 } host_world_view_t;
 
@@ -39,5 +40,9 @@ void host_world_view_present(const host_world_view_t *view, host_layout_t layout
 /* Klick in virtuellen Pixeln. Liefert die Staette oder 0; setzt die Auswahl. */
 uint32_t host_world_view_pick(host_world_view_t *view, simcore_world_t *world,
                               Vector2 view_point);
+
+/* Mausrad-Zoom um den Zeiger und Tastatur-Pan. Das Layout rechnet den
+   Bildschirmpunkt auf virtuelle Pixel um; der Host haelt nur Anzeigezustand. */
+void host_world_view_input(host_world_view_t *view, host_layout_t layout);
 
 #endif /* HOST_WORLD_VIEW_H_INCLUDED */

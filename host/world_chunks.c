@@ -53,8 +53,47 @@ static const char *field_asset(uint8_t type, int32_t x, int32_t y) {
     return FIELD_ASSET[type];
 }
 
+/* Statische Streuung je Feld. Dieselbe Verteilung wie bisher, aber einmal je
+   Chunk gebacken statt als Entity je Frame sortiert. */
+static const char *scatter_asset(uint8_t type, int32_t x, int32_t y,
+                                 bool *shadow) {
+    uint32_t h = mix((uint32_t)x, (uint32_t)y, 91);
+    *shadow = false;
+    if (type == SIMCORE_FIELD_FOREST) {
+        if (h % 7u == 0u) {
+            *shadow = true;
+            return (h & 1u) ? "tree" : "tree-pine";
+        }
+        return NULL;
+    }
+    if (type == SIMCORE_FIELD_GRASS || type == SIMCORE_FIELD_GRASS_TUFT
+        || type == SIMCORE_FIELD_GRASS_DRY) {
+        if (h % 97u == 0u) {
+            *shadow = true;
+            return (h & 1u) ? "tree" : "tree-pine";
+        }
+        if (h % 83u == 0u) return "bush";
+        if (h % 151u == 0u) return "stone-scatter";
+        return NULL;
+    }
+    if (type == SIMCORE_FIELD_SAND || type == SIMCORE_FIELD_SHORE_N
+        || type == SIMCORE_FIELD_SHORE_E || type == SIMCORE_FIELD_SHORE_S
+        || type == SIMCORE_FIELD_SHORE_W) {
+        if (h % 61u == 0u) return "reed";
+    }
+    return NULL;
+}
+
+/* Der Footprint ist Kernregel: der Host fragt, statt ihn aus Zeichnungen zu
+   raten. Belegte Felder tragen keine Streuung. */
+static bool field_occupied(const simcore_world_t *world, int32_t gx,
+                           int32_t gy) {
+    uint32_t site = 0;
+    return simcore_get_site_at(world, gx, gy, &site) == SIMCORE_OK && site != 0;
+}
+
 static bool bake_chunk(host_world_view_t *view, const simcore_field_view_t *field,
-                       int cx, int cy) {
+                       int cx, int cy, simcore_world_t *world) {
     RenderTexture2D chunk = LoadRenderTexture(HOST_CHUNK_TEXELS, HOST_CHUNK_TEXELS);
     if (chunk.texture.id == 0) return false;
     SetTextureFilter(chunk.texture, TEXTURE_FILTER_POINT);
@@ -71,6 +110,38 @@ static bool bake_chunk(host_world_view_t *view, const simcore_field_view_t *fiel
             if (!tile) continue;
             host_asset_draw(view->assets, tile, 0, (float)(fx * 16),
                             (float)(fy * 16), 1, WHITE);
+        }
+    }
+    /* Ein Chunk-Texel ist ein halber Weltpunkt (ein Feld = 32 Weltpunkte =
+       16 Texel). Streuung steht am Fuss im Chunk-Raum, Massstab 1. */
+    const float texel_per_world =
+        (float)HOST_CHUNK_TEXELS / ((float)HOST_CHUNK_FIELDS * FIELD_WORLD);
+    for (int fy = 0; fy < HOST_CHUNK_FIELDS; ++fy) {
+        int32_t gy = cy * HOST_CHUNK_FIELDS + fy;
+        for (int fx = 0; fx < HOST_CHUNK_FIELDS; ++fx) {
+            int32_t gx = cx * HOST_CHUNK_FIELDS + fx;
+            if (field_occupied(world, gx, gy)) continue;
+            bool shadow = false;
+            const char *key = scatter_asset(field->cells[gy * field->width + gx],
+                                            gx, gy, &shadow);
+            if (!key) continue;
+            const host_asset_t *asset = host_asset_find(view->assets, key);
+            if (!asset) continue;
+            uint32_t h = mix((uint32_t)gx, (uint32_t)gy, 155);
+            float jitter_x = ((float)(h & 255u) / 255.0f - 0.5f) * 10.0f;
+            float jitter_y = ((float)((h >> 8) & 255u) / 255.0f - 0.5f) * 6.0f;
+            float world_x = ((float)gx + 0.5f) * FIELD_WORLD + jitter_x;
+            float world_y = ((float)gy + 0.95f) * FIELD_WORLD + jitter_y;
+            float lx = (world_x - (float)(cx * HOST_CHUNK_FIELDS) * FIELD_WORLD)
+                       * texel_per_world;
+            float ly = (world_y - (float)(cy * HOST_CHUNK_FIELDS) * FIELD_WORLD)
+                       * texel_per_world;
+            if (shadow) {
+                host_asset_draw_shadow_f(view->assets, asset, 0, lx, ly, 1.0f);
+            } else {
+                host_asset_draw_foot_f(view->assets, asset, 0, lx, ly, 1.0f,
+                                       WHITE);
+            }
         }
     }
     EndTextureMode();
@@ -140,7 +211,8 @@ void host_world_chunks_draw_animated(host_world_view_t *view,
 }
 
 void host_world_chunks_ensure(host_world_view_t *view,
-                              const simcore_field_view_t *field) {
+                              const simcore_field_view_t *field,
+                              simcore_world_t *world) {
     Rectangle bounds = host_camera_world_bounds(&view->camera);
     int cx0 = (int)floorf(bounds.x / 512.0f);
     int cy0 = (int)floorf(bounds.y / 512.0f);
@@ -152,7 +224,7 @@ void host_world_chunks_ensure(host_world_view_t *view,
     if (cy1 >= HOST_CHUNK_ROWS) cy1 = HOST_CHUNK_ROWS - 1;
     for (int cy = cy0; cy <= cy1; ++cy) {
         for (int cx = cx0; cx <= cx1; ++cx) {
-            if (!view->chunk_ready[cy][cx]) bake_chunk(view, field, cx, cy);
+            if (!view->chunk_ready[cy][cx]) bake_chunk(view, field, cx, cy, world);
         }
     }
 }

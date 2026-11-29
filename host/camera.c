@@ -43,3 +43,31 @@ Rectangle host_camera_world_bounds(const host_camera_t *camera) {
         half_h * 2.0f,
     };
 }
+
+void host_camera_zoom(host_camera_t *camera, float delta,
+                      float anchor_world_x, float anchor_world_y) {
+    if (!camera) return;
+    float old_zoom = camera->zoom > 0.0f ? camera->zoom : HOST_CAMERA_100;
+    float new_zoom = old_zoom + delta;
+    if (new_zoom < HOST_CAMERA_20) new_zoom = HOST_CAMERA_20;
+    if (new_zoom > HOST_CAMERA_450) new_zoom = HOST_CAMERA_450;
+    if (new_zoom == old_zoom) return;
+
+    /* Der Ankerpunkt liegt vor und nach dem Zoom an derselben Stelle im
+       virtuellen Puffer: Abstand in Pixeln bleibt, Weltabstand schrumpft
+       mit dem Verhaeltnis der Massstaebe. */
+    float old_scale = host_camera_vpx_per_world(camera);
+    float offset_x = anchor_world_x - camera->center_x;
+    float offset_y = anchor_world_y - camera->center_y;
+    camera->zoom = new_zoom;
+    float new_scale = host_camera_vpx_per_world(camera);
+    float ratio = old_scale / new_scale;
+    camera->center_x = anchor_world_x - offset_x * ratio;
+    camera->center_y = anchor_world_y - offset_y * ratio;
+}
+
+void host_camera_pan(host_camera_t *camera, float dx, float dy) {
+    if (!camera) return;
+    camera->center_x += dx;
+    camera->center_y += dy;
+}

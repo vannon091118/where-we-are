@@ -45,7 +45,7 @@ python scripts/verify_m34_visible.py --repeat
 Ohne Argument öffnet der Host den interaktiven M3.3-Zustand; Figur, Site,
 Raum und Bauplatz sind per Klick wählbar. `--sequence S1`/`S2` schreiben die
 M3.2-Belege, `--sequence S3` die neun M3.3-Belege in drei Auflösungen und
-`--sequence S4` die neun M3.4-Belege. `--assets` rendert den gemeinsamen Atlas samt Animations-Samples; `--world-live` öffnet die native P4-Weltansicht mit fortlaufender Animationszeit (Pfeiltasten bewegen die Kamera, Mausrad zoomt, Escape schließt). `--world` schreibt weiterhin P4-Screenshots. Der M3.1-`--demo`-Lauf ist ein
+`--sequence S4` die neun M3.4-Belege. `--assets` rendert den gemeinsamen Atlas samt Animations-Samples; `--world-live` öffnet die native P4-Weltansicht mit fortlaufender Animationszeit: WASD oder Pfeiltasten verschieben die Kamera zoomabhängig, das Mausrad zoomt zwischen 20 und 450 % um den Zeiger, ein Klick wählt die Stätte unter dem Cursor, das HUD zeigt Zoom und Auswahl, Escape schließt. `--world` schreibt weiterhin P4-Screenshots. Der M3.1-`--demo`-Lauf ist ein
 archivierter historischer Beleg und wird nicht neu erzeugt.
 
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `libsimcore.a` und `libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
@@ -78,7 +78,7 @@ Die M1-/M2-/M3-PNGs entstanden mit `ExportImage(LoadImageFromScreen(), ...)`; Ra
 
 ## Darstellung
 
-Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn per Kern-View → ganzzahliger Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. M3.1 ergänzt die commandfreie Grund-UI mit Pixel Operator; M3.2 macht Figur, Site und Raum klickbar und zeigt die Ursache am Objekt; M3.3 aktiviert Arbeit und Bauen am festen Bauplatz 7,0. M3.4 zeigt Bedürfnisse/Wissen in S4 und belegt die physische Kette zusätzlich headless in S5/S6. Kamera, Karte und Touch bleiben offen.
+Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn per Kern-View → ganzzahliger Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. M3.1 ergänzt die commandfreie Grund-UI mit Pixel Operator; M3.2 macht Figur, Site und Raum klickbar und zeigt die Ursache am Objekt; M3.3 aktiviert Arbeit und Bauen am festen Bauplatz 7,0. M3.4 zeigt Bedürfnisse/Wissen in S4 und belegt die physische Kette zusätzlich headless in S5/S6. Kamera und Karte sind in `--world-live` bedienbar; Arbeit und Bauen am Kartenklick, Räume im Weltbild, SaveStore und Touch bleiben offen.
 
 ## Defold als Zwischenstand
 

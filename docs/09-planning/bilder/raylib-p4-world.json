@@ -1,8 +1,8 @@
 {
   "slice": "P4",
   "seed": 20261128,
-  "hashBefore": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
-  "hashAfter": "de9fce0769bca8c01ccf04db59826dbe2a6d3432a56f28e8329c4d70d9ffc57c",
+  "hashBefore": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
+  "hashAfter": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
   "sameHash": true,
   "terrainDigest": "87f1e7fca9cd5a6ca70d9ec1034dc6482f5e442d2573b20b054b36d40f2c5981",
   "canvas": "480x270",

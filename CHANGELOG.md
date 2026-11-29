@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## Bedienbare Weltansicht und Stättenkoordinaten, 29.11.2026
+
+- **Host:** `host_build_world()` setzt die M4-Stätten wieder auf die Kartenkoordinaten; `--world-live` zoomt um den Zeiger, verschiebt die Kamera zoomabhängig, wählt Stätten per Klick und zeigt ein HUD. Streuung liegt gebacken im Chunk, Figuren stehen am Arbeitsplatz aus der Kern-View, P2 und P4 teilen eine Welt (Digest `87f1e7fc…`, P4-Hash `bea0b0df…`); `content/animations/` ergänzt die Clip-Registry. Belege: 335/0 Kern-Tests, `verify_m4.py` PASS, Preflight PASS; Details im [M4-Beleg](docs/08-validation/raylib-m4-evidence.md).
+
 ## M4 auf den M3.4-Stand portiert, 29.11.2026
 
 - **Merge statt Neubau:** `m4/visual-systems` ist in `main` gemergt. Die neun Konflikte lagen in Doku, `host/Makefile` und `host/sim_host.c`; die M3.1–M3.4-Dateien bleiben erhalten.

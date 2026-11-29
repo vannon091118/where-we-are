@@ -30,4 +30,11 @@ Vector2 host_camera_view_to_world(const host_camera_t *camera,
 /* Sichtbaren Weltbereich als Rechteck in Weltpunkten. */
 Rectangle host_camera_world_bounds(const host_camera_t *camera);
 
+/* Zoom um einen festen Welt-Punkt: der Punkt bleibt auf dem Bildschirm.
+   Der Zoom wird auf 20 bis 450 % begrenzt. */
+void host_camera_zoom(host_camera_t *camera, float delta,
+                      float anchor_world_x, float anchor_world_y);
+/* Kamera um den gegebenen Weltpunkt-Offset verschieben. */
+void host_camera_pan(host_camera_t *camera, float dx, float dy);
+
 #endif /* HOST_CAMERA_H_INCLUDED */
