@@ -22,6 +22,7 @@ import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
 import { SAVE_KEY, loadCommands, saveCommands } from "./lib/commands.js";
+import { syncClockButton } from "./lib/panel-clock.js";
 
 window.game = game; game.say = say;
 
@@ -151,13 +152,13 @@ async function refresh(announce) {
 }
 
 async function tick() {
-  if (game.paused || game.busy || game.restarting || !game.state || game.state.status !== "playing") return;
+  if (game.paused || game.panelPause || game.busy || game.restarting || !game.state || game.state.status !== "playing") return;
   game.commands.push(`tick ${game.speed || 3}`);
   await refresh();
 }
 
 async function advance(count) {
-  if (!game.state || game.state.status !== "playing" || game.busy || game.restarting) return;
+  if (!game.state || game.state.status !== "playing" || game.panelPause || game.busy || game.restarting) return;
   game.commands.push(`tick ${Math.max(1, count)}`);
   await refresh();
 }
@@ -422,8 +423,7 @@ window.addEventListener("keydown", (event) => {
 
 el("pause").addEventListener("click", () => {
   game.paused = !game.paused;
-  el("pause").textContent = game.paused ? "▶" : "❚❚";
-  el("pause").setAttribute("aria-label", game.paused ? "Zeit weiterlaufen lassen" : "Zeit anhalten");
+  syncClockButton();
   say(game.paused ? "Die Zeit steht." : "Die Zeit läuft.", game.paused ? "warn" : "good");
 });
 
