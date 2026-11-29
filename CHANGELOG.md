@@ -4,6 +4,14 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## SSOT-Mehrquellenbeweis, 29.11.2026
+
+- **Zweites Lager ist kein Zustand:** `world_load_sites` weist einen Save mit mehr als einem Vorratszelt ab. Der neue Laufzeittest in `test_store.c` manipuliert den zweiten Stättentyp, berechnet die Prüfsumme neu und prüft, dass der Load mit `SIMCORE_ERR_SAVE_CORRUPT` endet.
+- **Zwei Todesquellen, eine Bilanz:** `test_raid.c` lässt erst den Überfall und danach den Hunger schreiben; am Ende ist `deaths` genau `RAID_PEOPLE`, kein Bürger doppelt gezählt.
+- **Druck und Garnison sind definierte Summen:** `test_pressure.c` zählt die Garnison jeder fremden Nachbarregion einmal und prüft den Garnisonsschritt nach sechs Tagen exakt als `+1`.
+- **Wissen bucht einmal:** Der bestehende Wissenstest hält `known == events` und den einmaligen Materialabzug fest.
+- **Doku und Wache:** [SSOT-Konstanten](docs/00-governance/ssot-constants.md) und der Verifier nennen die Lade-Regel; die bestehenden Hashes und Pixel-SHAs bleiben unverändert.
+
 ## SSOT-Vertrag für Zeit und Zustand, 29.11.2026
 
 - **Eine Uhr, ein Normalizer:** `world_day_of_tick()` ist die einzige Umrechnung Tick zu Tag; Wissen, Druck, Garnison, Überfall und `simcore_get_day` rufen ihn auf. Keine Regel teilt mehr selbst durch `ticks_per_day`.

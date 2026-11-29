@@ -55,6 +55,43 @@ void run_store_tests(void) {
     CHECK("store rule: one store survives save and load",
         saved && loaded_ok && count_sites(loaded) == 3 && hashes_equal(world, loaded));
 
+    /* Ein manipulierter Save mit zwei Lagern wird abgewiesen. Die zweite
+       Stätte ist der Baum; ihr Typfeld liegt hinter Basissatz und erstem
+       Stättensatz. */
+    const size_t base = 92u + 12u;
+    const size_t site_record = 16u + 24u * SIMCORE_RES_COUNT;
+    const size_t second_type = base + site_record + 4u;
+    uint32_t encoded_type = 0;
+    uint8_t *tampered = NULL;
+    simcore_world_t *rejected = NULL;
+    int tamper_ready = saved && size > second_type + 4u
+        && (tampered = (uint8_t *)malloc(size)) != NULL;
+    if (tamper_ready) {
+        memcpy(tampered, buffer, size);
+        encoded_type = (uint32_t)tampered[second_type]
+            | ((uint32_t)tampered[second_type + 1] << 8)
+            | ((uint32_t)tampered[second_type + 2] << 16)
+            | ((uint32_t)tampered[second_type + 3] << 24);
+        tampered[second_type] = (uint8_t)SIMCORE_SITE_STORE_TENT;
+        tampered[second_type + 1] = 0;
+        tampered[second_type + 2] = 0;
+        tampered[second_type + 3] = 0;
+        uint8_t digest[32];
+        if (simcore_sha256(tampered, size - 8, digest) == SIMCORE_OK) {
+            memcpy(tampered + size - 8, digest, 8);
+        } else {
+            tamper_ready = 0;
+        }
+    }
+    int refused = tamper_ready && simcore_create(&rejected) == SIMCORE_OK
+        && simcore_load(rejected, tampered, size) == SIMCORE_ERR_SAVE_CORRUPT;
+    CHECK("store rule: a save with a second store is refused",
+        encoded_type == SIMCORE_SITE_TREE && refused);
+    free(tampered);
+    if (rejected) {
+        simcore_destroy(rejected);
+    }
+
     /* Die Reihenfolge der Sites entscheidet nichts: das Lager darf später kommen. */
     simcore_world_t *later = new_world(78);
     create(later, 5, SIMCORE_SITE_TREE, 0, 0);
