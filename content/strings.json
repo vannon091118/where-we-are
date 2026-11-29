@@ -141,7 +141,7 @@
     {
       "id": "ui.hud.pause",
       "context": "Spiel-HUD",
-      "text": "Pause",
+      "text": "Zeit anhalten",
       "placeholders": []
     },
     {

@@ -1,0 +1,92 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Arbeitsregeln (verbindlich, Reihenfolge bei Konflikt)
+
+1. `AGENTS.md` — diese Datei hat Vorrang im Repository.
+2. `docs/00-governance/engineering-guardrails.md`
+3. `docs/00-governance/preflight-contract.md`
+4. der eine Vertrag des betroffenen Systems
+5. die Taskbeschreibung
+
+Dokumentation, Kommentare und Berichte sind auf Deutsch. Code-Bezeichner dürfen Englisch sein; APIs werden nicht künstlich übersetzt. Zahlen, Rezepte, Pools und Takt stehen in `content/` — widerspricht ein Satz dort den JSON-Dateien, ist der Satz falsch.
+
+## Entwicklungsumgebung & Befehle
+
+Vor jedem Bauen unter Windows die lokale Toolchain ins PATH laden (nicht versioniert, liegt im Repo):
+
+```bash
+export PATH="$PWD/tools/w64devkit/bin:$PATH"
+```
+
+**Raylib abrufen und prüfen** (einmalig, SHA-256-geprüfter Pin in `scripts/raylib-pin.json`):
+
+```bash
+python scripts/fetch_raylib.py
+```
+
+**Kern bauen und testen** (`cpp-core/` kompiliert die gleichen C-Dateien wie die Defold-Extension und den Host):
+
+```bash
+make -C cpp-core all
+make -C cpp-core test          # baut und führt test_simcore aus (historisch 304 bestanden, 0 fehlgeschlagen)
+make -C cpp-core clean
+```
+
+Ein einzelner Test lässt sich nicht isoliert aufrufen — der Testbinary führt alle Tests in `cpp-core/tests/` aus.
+
+**Host bauen** (linkt gegen `cpp-core/build/libsimcore.a` und die gepinnte `libraylib.a`; `content/` wird vorher zu `host/generated_content.h` übersetzt):
+
+```bash
+python scripts/build_asset_atlas.py
+make -C host
+./host/build/where-we-are-host.exe                 # interaktiver M3.3-Zustand
+./host/build/where-we-are-host.exe --sequence S1   # M3.2-Belege
+./host/build/where-we-are-host.exe --sequence S2
+./host/build/where-we-are-host.exe --sequence S3   # M3.3-Belege
+./host/build/where-we-are-host.exe --sequence S4   # M3.4-Belege
+./host/build/where-we-are-host.exe --assets --map --world --hud  # M4-Belege
+make -C host clean
+```
+
+**Preflight** — muss vor jeder Änderung und vor jedem Commit laufen (`scripts/preflight.ps1` delegiert an `scripts/preflight.py`; unter PowerShell mit `-Strict`, unter bash direkt):
+
+```bash
+python scripts/preflight.py
+# oder PowerShell:
+scripts/preflight.ps1 -Strict
+```
+
+Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, Arbeitsmarker, Hotzone (500 nichtleere Zeilen pro Datei) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst (`never_auto_commit` muss wahr sein; ein Commit braucht menschliche Freigabe).
+
+**Inhalts-Generator** (baut `host/generated_content.h` und die M1–M4-Sequenzen aus `content/`):
+
+```bash
+python scripts/gen_host_content.py
+```
+
+## Architektur im Überblick
+
+Vier Trennungen, die alles durchziehen:
+
+1. **Simulation kennt keine Fenstergröße und keine Plattform-API.** Der C11-Kern (`simcore/`, gebaut via `cpp-core/`) ist engine-unabhängig mit einem stabilen C-ABI (`simcore/include/simcore.h`). Fenster, Eingabe, UI und Darstellung gehören dem Host (`host/`, Raylib 5.5, OpenGL 2.1), nicht dem Kern.
+2. **Jeder Zustand hat einen Owner.** Inhaber der Wahrheit sind in `docs/04-architecture/system-inventory.md` festgelegt (Kernel, World, Population, Labor, Logistics, Production, Economy, Knowledge, Society, Law, Relations, Security, Persistence, Presentation, Input). Andere lesen Snapshots, stellen Queries und schicken Commands — sie schreiben keinen fremden Zustand.
+3. **Commands bitten, Events berichten, Queries lesen.** Der Host schickt Commands über `simcore_dispatch` (z. B. `SIMCORE_CMD_SELECT`, `SIMCORE_CMD_ASSIGN_WORKPLACE`, `SIMCORE_CMD_ASSIGN_RECIPE`, `SIMCORE_CMD_CLAIM_REGION`, `SIMCORE_CMD_FIRE`). Ein Tick läuft durch die festen Phasen aus `docs/04-architecture/simulation-kernel.md`.
+4. **Darstellung führt keine Regeln ein.** Sie rastert Zeichnungen und zeigt Strings aus Read-Views. Auswahl, Kamera und Layout sind reiner Anzeigezustand und stehen weder im Save noch im Hash.
+
+**Determinismus:** SHA-256-Zustandshash über ganze Zahlen (little-endian int64), Festkomma (`simcore_fixed_t`, 1e6 je Kachel) statt Gleitkomma im kanonischen Zustand, kein globaler Zufall (per-Stream `nextU64` aus SHA-256). Derselbe Seed und dieselbe Command-Folge ergeben auf zwei Maschinen denselben Hash.
+
+**Dateigrenze (Hotzone):** 500 nichtleere Zeilen pro Datei (`.md`, `.py`, `.ps1`, `.java`, C/C++ `.c/.cc/.cpp/.cxx/.h/.hh/.hpp/.hxx`, `.lua`); Kommentarzeilen zählen, Leerzeilen nicht. Wachsen über 500 ist BLOCK; vor dem Hinzufügen von Features die Datei teilen.
+
+**Inhaltsdateien:** `content/*.json` und `content/recipes/*.json` sind die Quelle; sie werden durch `scripts/gen_host_content.py` in den C-Header `host/generated_content.h` übersetzt. Sätze in Dokumentation, die den JSON-Dateien widersprechen, sind falsch.
+
+**Belege:** M1–M4 sind für den Desktop-Host belegt; der nächste offene Schnitt ist M3.5 (Karte/Kamera). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
+
+**State Machines:** Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`; der Owner führt sie aus, doppelt ankommende Events ändern den Zustand nicht zweimal.
+
+**Kein Commit aus diesem Werkzeug heraus:** Preflight committet, pusht und merged nicht. Ein Commit braucht menschliche Freigabe.
+
+## Was nicht existiert / noch offen ist
+
+Keine vollständige Spiel-UI im Raylib-Host (keine frei bedienbare Karte in der M3.3-Schale, kein SaveStore-Adapter, kein Android- oder Browser-Build, keine Plattformabnahme). Kamera, Chunks und Kartenansicht existieren nur im M4-Weltbild (P4), nicht als bedienbare Spielkarte. M3.3 bietet Auswahl/Lage sowie Arbeit und einen festen Bauplatz; M3.4 zeigt Bedürfnisse und Wissen aus echten Kern-Views. Die Welt ist noch keine frei bedienbare Karte; Raumtyp-Auswahl und freie Rezeptauswahl fehlen. Android und Browser sind spätere Gates ohne Build; Defold bleibt als Zwischenstand liegen (D-34 und D-49 ersetzt durch D-71). `legacy/` ist ein lokales Archiv, nicht im Scan und nicht versioniert.
