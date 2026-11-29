@@ -39,7 +39,9 @@ Ein einzelner Test lässt sich nicht isoliert aufrufen — der Testbinary führt
 **Host bauen** (linkt gegen `cpp-core/build/libsimcore.a` und die gepinnte `libraylib.a`; `content/` wird vorher zu `host/generated_content.h` übersetzt):
 
 ```bash
+python scripts/build_gelaende_atlas.py
 python scripts/build_asset_atlas.py
+python scripts/verify_visual_assets.py
 make -C host
 ./host/build/where-we-are-host.exe                 # interaktiver M3.3-Zustand
 ./host/build/where-we-are-host.exe --sequence S1   # M3.2-Belege
@@ -81,7 +83,7 @@ Vier Trennungen, die alles durchziehen:
 
 **Inhaltsdateien:** `content/*.json` und `content/recipes/*.json` sind die Quelle; sie werden durch `scripts/gen_host_content.py` in den C-Header `host/generated_content.h` übersetzt. Sätze in Dokumentation, die den JSON-Dateien widersprechen, sind falsch.
 
-**Belege:** M1–M4 sind für den Desktop-Host belegt; der nächste offene Schnitt ist M3.5 (Karte/Kamera). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
+**Belege:** M1–M4 sind für den Desktop-Host belegt; `--world-live` öffnet die native Weltansicht mit Echtzeit-Animation. Die Browser-Preview hat ein Asset-Lab unter `/asset-lab`, aber keinen abgenommenen Browser-Spielbuild; der nächste offene Schnitt ist M3.5 (Karte/Kamera). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
 
 **State Machines:** Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`; der Owner führt sie aus, doppelt ankommende Events ändern den Zustand nicht zweimal.
 

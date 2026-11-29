@@ -28,7 +28,7 @@ static bool capture(host_world_view_t *view, simcore_world_t *world,
                     const world_shot_t *shot, host_layout_t layout) {
     host_camera_set(&view->camera, shot->center_x, shot->center_y, shot->zoom);
     for (int frame = 0; frame < 3; ++frame) {
-        host_world_view_draw(view, world, 0.55f);
+        host_world_view_draw(view, world, (float)GetTime());
         BeginDrawing();
         ClearBackground(BLACK);
         host_world_view_present(view, layout);
@@ -175,4 +175,66 @@ int host_run_world_demo(void) {
     CloseWindow();
     simcore_destroy(world);
     return ok ? 0 : 1;
+}
+
+/* Interaktiver Raylib-Live-Host für die echte P4-Weltansicht. Die gleiche
+   Atlas-/Chunk-Pipeline wie beim Beleg, aber mit fortlaufender Echtzeit. */
+int host_run_world_live(void) {
+    simcore_world_t *world = host_build_world();
+    if (!world) return 1;
+
+    SetConfigFlags(FLAG_VSYNC_HINT);
+    InitWindow(WORLD_W, WORLD_H, "Where We Are - Native Live World");
+    if (!IsWindowReady()) {
+        simcore_destroy(world);
+        return 1;
+    }
+    SetWindowMinSize(HOST_VIEW_W, HOST_VIEW_H);
+    SetTargetFPS(60);
+
+    static host_assets_t assets;
+    if (!host_assets_load(&assets, "build/assets/atlas.bin",
+                          "build/assets/atlas.png")) {
+        CloseWindow();
+        simcore_destroy(world);
+        return 1;
+    }
+    host_world_view_t view;
+    if (!host_world_view_init(&view, &assets)) {
+        host_assets_unload(&assets);
+        CloseWindow();
+        simcore_destroy(world);
+        return 1;
+    }
+    host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
+    host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
+
+    while (!WindowShouldClose()) {
+        float dt = GetFrameTime();
+        float speed = 700.0f / view.camera.zoom;
+        if (IsKeyDown(KEY_LEFT)) view.camera.center_x -= speed * dt;
+        if (IsKeyDown(KEY_RIGHT)) view.camera.center_x += speed * dt;
+        if (IsKeyDown(KEY_UP)) view.camera.center_y -= speed * dt;
+        if (IsKeyDown(KEY_DOWN)) view.camera.center_y += speed * dt;
+
+        float wheel = GetMouseWheelMove();
+        if (wheel != 0.0f) {
+            float zoom = view.camera.zoom * (wheel > 0.0f ? 1.15f : 0.87f);
+            if (zoom < HOST_CAMERA_20) zoom = HOST_CAMERA_20;
+            if (zoom > HOST_CAMERA_450) zoom = HOST_CAMERA_450;
+            view.camera.zoom = zoom;
+        }
+
+        host_world_view_draw(&view, world, (float)GetTime());
+        BeginDrawing();
+        ClearBackground(BLACK);
+        host_world_view_present(&view, layout);
+        EndDrawing();
+    }
+
+    host_world_view_unload(&view);
+    host_assets_unload(&assets);
+    CloseWindow();
+    simcore_destroy(world);
+    return 0;
 }

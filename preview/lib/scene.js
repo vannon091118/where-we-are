@@ -176,6 +176,8 @@ export function draw() {
     ctx.drawImage(game.bake, Math.round(cam.x), Math.round(cam.y), VIEW.w, VIEW.h, 0, 0, VIEW.w, VIEW.h);
   }
   ctx.imageSmoothingEnabled = false;
+  /* Wasser und einzelne Grashalme bleiben dynamisch statt in der Bake zu landen. */
+  drawAnimatedTerrain(ctx, performance.now());
   /* Erst nah tritt der Boden hervor: Halme, Scholle und Kiesel statt Fläche. */
   drawGroundDetail(ctx);
   /* Weit heraus deckt das Dach den Grundriss; nah tritt der Innenraum hervor. */

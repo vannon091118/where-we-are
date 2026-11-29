@@ -123,6 +123,11 @@
     {"display": "Tiefes Wasser, Wellen versetzt", "file": "gelaende/water-deep-b.json", "group": "gelaende", "id": "water-deep-b", "place": "nw", "siteId": null, "span": [1, 1]},
     {"display": "Tiefes Wasser, ruhig", "file": "gelaende/water-deep-c.json", "group": "gelaende", "id": "water-deep-c", "place": "nw", "siteId": null, "span": [1, 1]},
     {"display": "Flaches Wasser, offen", "file": "gelaende/water-shallow-d.json", "group": "gelaende", "id": "water-shallow-d", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Tiefes Wasser, offen", "file": "gelaende/water-deep-d.json", "group": "gelaende", "id": "water-deep-d", "place": "nw", "siteId": null, "span": [1, 1]}
+    {"display": "Tiefes Wasser, offen", "file": "gelaende/water-deep-d.json", "group": "gelaende", "id": "water-deep-d", "place": "nw", "siteId": null, "span": [1, 1]},
+    {"display":"Gras mit Wildblumen","file":"gelaende/grass-wildflower.json","group":"gelaende","id":"grass-wildflower","place":"nw","siteId":null,"span":[1,1]},
+    {"display":"Waldboden mit Wurzeln","file":"gelaende/forest-floor-roots.json","group":"gelaende","id":"forest-floor-roots","place":"nw","siteId":null,"span":[1,1]},
+    {"display":"Sand mit Kieseln","file":"gelaende/sand-pebbles.json","group":"gelaende","id":"sand-pebbles","place":"nw","siteId":null,"span":[1,1]},
+    {"display":"Gras im Wind, transparent animiert","file":"gelaende/grass-wind.json","group":"gelaende","id":"grass-wind","place":"nw","siteId":null,"span":[1,1]},
+    {"display":"Wasserreflexe, transparent animiert","file":"gelaende/water-glint.json","group":"gelaende","id":"water-glint","place":"nw","siteId":null,"span":[1,1]}
   ]
 }

@@ -85,6 +85,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/index.html"):
             self.send_payload(200, (ROOT / "preview" / "index.html").read_bytes(), "text/html; charset=utf-8")
             return
+        if self.path in ("/asset-lab", "/asset-lab.html"):
+            self.send_payload(200, (ROOT / "preview" / "asset-lab.html").read_bytes(), "text/html; charset=utf-8")
+            return
+        if self.path == "/asset-lab.js":
+            self.send_payload(200, (ROOT / "preview" / "asset-lab.js").read_bytes(), "text/javascript; charset=utf-8")
+            return
         if self.path == "/api/assets":
             self.send_json(200, load_assets())
             return

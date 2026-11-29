@@ -26,25 +26,30 @@ static const char *field_asset(uint8_t type, int32_t x, int32_t y) {
     if (type >= SIMCORE_FIELD_COUNT) type = SIMCORE_FIELD_GRASS;
     uint32_t h = mix((uint32_t)x, (uint32_t)y, 7);
     if (type == SIMCORE_FIELD_GRASS) {
-        if (h % 7u == 0u) return "grass-b";
-        if (h % 11u == 0u) return "grass-c";
-    } else if (type == SIMCORE_FIELD_GRASS_DRY) {
-        if (h % 9u == 0u) return "grass-dry-b";
-    } else if (type == SIMCORE_FIELD_GRASS_TUFT) {
-        if (h % 5u == 0u) return "grass-tuft-b";
-    } else if (type == SIMCORE_FIELD_SAND) {
-        if (h % 6u == 0u) return "sand-b";
-    } else if (type == SIMCORE_FIELD_WATER_DEEP) {
         static const char *const variants[] = {
-            "water-deep", "water-deep-b", "water-deep-c", "water-deep-d"
-        };
-        return variants[h % 4u];
-    } else if (type == SIMCORE_FIELD_WATER_SHALLOW) {
-        static const char *const variants[] = {
-            "water-shallow", "water-shallow-b", "water-shallow-c", "water-shallow-d"
+            "grass", "grass-b", "grass-c", "grass-wildflower"
         };
         return variants[h % 4u];
     }
+    if (type == SIMCORE_FIELD_GRASS_DRY) {
+        static const char *const variants[] = {"grass-dry", "grass-dry-b"};
+        return variants[h % 2u];
+    }
+    if (type == SIMCORE_FIELD_GRASS_TUFT) {
+        static const char *const variants[] = {"grass-tuft", "grass-tuft-b"};
+        return variants[h % 2u];
+    }
+    if (type == SIMCORE_FIELD_FOREST) {
+        static const char *const variants[] = {
+            "forest-floor", "forest-floor-b", "forest-floor-roots"
+        };
+        return variants[h % 3u];
+    }
+    if (type == SIMCORE_FIELD_SAND) {
+        static const char *const variants[] = {"sand", "sand-b", "sand-pebbles"};
+        return variants[h % 3u];
+    }
+    /* Wasser bekommt seine animierten Basisframes im dynamischen Pass. */
     return FIELD_ASSET[type];
 }
 
@@ -72,6 +77,66 @@ static bool bake_chunk(host_world_view_t *view, const simcore_field_view_t *fiel
     view->chunks[cy][cx] = chunk;
     view->chunk_ready[cy][cx] = true;
     return true;
+}
+
+/* Bewegte Felder werden nicht in die statischen Chunk-Texturen gebacken.
+   Alle Sprites kommen aus derselben Atlastextur; Raylib kann die Quads so
+   innerhalb seines normalen Texture-Batches gruppieren. */
+void host_world_chunks_draw_animated(host_world_view_t *view,
+                                     const simcore_field_view_t *field,
+                                     float elapsed_seconds) {
+    if (!view || !field || !view->assets) return;
+    Rectangle bounds = host_camera_world_bounds(&view->camera);
+    int x0 = (int)floorf(bounds.x / FIELD_WORLD) - 1;
+    int y0 = (int)floorf(bounds.y / FIELD_WORLD) - 1;
+    int x1 = (int)ceilf((bounds.x + bounds.width) / FIELD_WORLD) + 1;
+    int y1 = (int)ceilf((bounds.y + bounds.height) / FIELD_WORLD) + 1;
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 >= field->width) x1 = field->width - 1;
+    if (y1 >= field->height) y1 = field->height - 1;
+
+    const host_asset_t *shallow = host_asset_find(view->assets, "water-shallow");
+    const host_asset_t *deep = host_asset_find(view->assets, "water-deep");
+    const host_asset_t *glint = host_asset_find(view->assets, "water-glint");
+    const host_asset_t *wind = host_asset_find(view->assets, "grass-wind");
+    float scale = view->camera.zoom;
+
+    for (int y = y0; y <= y1; ++y) {
+        for (int x = x0; x <= x1; ++x) {
+            uint8_t type = field->cells[y * field->width + x];
+            uint32_t phase_hash = mix((uint32_t)x, (uint32_t)y, 607u);
+            float phase = (float)(phase_hash % 1000u) / 1000.0f;
+            Vector2 at = host_camera_world_to_view(
+                &view->camera, (float)x * FIELD_WORLD,
+                (float)y * FIELD_WORLD);
+            float px = floorf(at.x);
+            float py = floorf(at.y);
+
+            if (type == SIMCORE_FIELD_WATER_SHALLOW
+                || type == SIMCORE_FIELD_WATER_DEEP) {
+                const host_asset_t *water =
+                    type == SIMCORE_FIELD_WATER_SHALLOW ? shallow : deep;
+                if (water) {
+                    int frame = host_asset_frame(water, elapsed_seconds + phase);
+                    host_asset_draw_f(view->assets, water, frame, px, py,
+                                       scale, WHITE);
+                }
+                if (glint && phase_hash % 5u == 0u) {
+                    int frame = host_asset_frame(glint, elapsed_seconds + phase);
+                    host_asset_draw_f(view->assets, glint, frame, px, py,
+                                       scale, WHITE);
+                }
+            } else if ((type == SIMCORE_FIELD_GRASS
+                        || type == SIMCORE_FIELD_GRASS_TUFT
+                        || type == SIMCORE_FIELD_GRASS_DRY)
+                       && wind && phase_hash % 13u == 0u) {
+                int frame = host_asset_frame(wind, elapsed_seconds + phase);
+                host_asset_draw_f(view->assets, wind, frame, px, py,
+                                   scale, WHITE);
+            }
+        }
+    }
 }
 
 void host_world_chunks_ensure(host_world_view_t *view,

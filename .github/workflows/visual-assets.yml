@@ -1,0 +1,130 @@
+name: Visual Asset Foundation
+
+on:
+  pull_request:
+    paths:
+      - "assets/atlas/**"
+      - "scripts/gelaende_tiles.py"
+      - "scripts/build_gelaende_atlas.py"
+      - "scripts/build_asset_atlas.py"
+      - "scripts/verify_visual_assets.py"
+      - "scripts/verify_asset_lab_browser.py"
+      - "preview/**"
+      - "host/**"
+      - "docs/07-engine/**"
+      - "CLAUDE.md"
+      - ".github/workflows/visual-assets.yml"
+  push:
+    branches: [main]
+    paths:
+      - "assets/atlas/**"
+      - "scripts/gelaende_tiles.py"
+      - "scripts/build_gelaende_atlas.py"
+      - "scripts/build_asset_atlas.py"
+      - "scripts/verify_visual_assets.py"
+      - "scripts/verify_asset_lab_browser.py"
+      - "preview/**"
+      - "host/**"
+      - "docs/07-engine/**"
+      - "CLAUDE.md"
+      - ".github/workflows/visual-assets.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  visual-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Quellstand auschecken
+        uses: actions/checkout@v4
+
+      - name: Python und Node vorbereiten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Native Raylib-Abhängigkeiten installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config \
+            libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxi-dev libxcursor-dev libxxf86vm-dev libasound2-dev xvfb
+
+      - name: Generatoren reproduzierbar ausführen
+        run: |
+          mkdir -p artifacts
+          python scripts/build_gelaende_atlas.py --sheet artifacts/visual-assets-contact.png
+          git diff --exit-code -- assets/atlas
+          python scripts/build_asset_atlas.py
+          python scripts/verify_visual_assets.py
+          python -m compileall -q scripts preview
+
+      - name: Repository-Preflight
+        run: python scripts/preflight.py
+
+      - name: Raylib und C11-Host bauen
+        run: |
+          python scripts/fetch_raylib.py
+          make -C build/vendor/raylib-5.5/src PLATFORM=PLATFORM_DESKTOP \
+            RAYLIB_LIBTYPE=STATIC GRAPHICS=GRAPHICS_API_OPENGL_21
+          make -C cpp-core all
+          make -C cpp-core test
+          python scripts/gen_host_content.py
+          make -C host
+
+      - name: Native Atlas- und Welt-Renderer ausführen
+        run: |
+          xvfb-run -a ./host/build/where-we-are-host --assets
+          xvfb-run -a ./host/build/where-we-are-host --world
+          python - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          first = Path("docs/09-planning/bilder/raylib-p1-assets.png")
+          second = Path("docs/09-planning/bilder/raylib-visual-foundation-anim.png")
+          for path in (first, second):
+              if not path.is_file():
+                  raise SystemExit(f"BLOCK: Raylib-Bild fehlt: {path}")
+          if sha256(first.read_bytes()).digest() == sha256(second.read_bytes()).digest():
+              raise SystemExit("BLOCK: Animations-Samples unterscheiden sich nicht")
+          print("Raylib screenshots: PASS | statisch + animierter Zustand verschieden")
+          PY
+
+      - name: Browser mit Chromium prüfen
+        run: |
+          python -m pip install playwright pillow
+          python -m playwright install --with-deps chromium
+          PORT=3000 python preview/server.py > /tmp/where-we-are-preview.log 2>&1 &
+          echo $! > /tmp/where-we-are-preview.pid
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/asset-lab > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3000/api/atlas > /dev/null
+          python scripts/verify_asset_lab_browser.py \
+            --url http://127.0.0.1:3000/asset-lab \
+            --output artifacts/visual-asset-lab.png
+
+      - name: Laufzeitbilder und Prüfberichte sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-asset-foundation-evidence
+          if-no-files-found: warn
+          path: |
+            artifacts/visual-assets-contact.png
+            artifacts/visual-asset-lab.png
+            artifacts/preflight-report.md
+            build/assets/manifest.json
+            docs/09-planning/bilder/raylib-p1-assets.png
+            docs/09-planning/bilder/raylib-visual-foundation-anim.png
+            docs/09-planning/bilder/raylib-p4-world-20.png
+            docs/09-planning/bilder/raylib-p4-world-100.png
+            docs/09-planning/bilder/raylib-p4-world-450.png
+            docs/09-planning/bilder/raylib-p4-world.json

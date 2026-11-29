@@ -1,0 +1,34 @@
+{
+  "id": "sand-pebbles",
+  "display": "Sand mit Kieseln",
+  "width": 16,
+  "height": 16,
+  "palette": "base",
+  "anchor": {
+    "x": 8,
+    "y": 15
+  },
+  "frames": [
+    {
+      "durationMs": 1000,
+      "pixels": [
+        "bccccccbccccccbc",
+        "cccccscccccccccc",
+        "ccbacccccccccbac",
+        "ccsccccccccccscc",
+        "ccccccccbacccccc",
+        "cbccccccbccccccb",
+        "cccccccccccccccc",
+        "ccccccccccsccccc",
+        "cccccbacccccccsc",
+        "cscccscccccccccc",
+        "ccbccccccbcccccc",
+        "cccccccccccbaccc",
+        "cccccccccccscccc",
+        "cccccccscccccccc",
+        "ccbaccccccccccba",
+        "bcscsccbccccccbc"
+      ]
+    }
+  ]
+}

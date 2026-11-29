@@ -22,7 +22,7 @@ Pflichtfelder je Zeichnung:
 - `id` eindeutig, `schemaVersion` ganzzahlig (aktuell 1)
 - `width`, `height` ganzzahlig und positiv
 - `palette` mit dem Wert `base`
-- `anchor` als Fußpunkt in Pixeln, innerhalb der Fläche
+- `anchor` als Pixelpunkt innerhalb der Fläche. Figuren und größere Objekte nutzen den Fußpunkt; transparente Feld-Overlays nutzen den Zellursprung `0,0`.
 - `frames[]` mit `durationMs` > 0 und `pixels`
 
 Jede Pixelzeile hat genau `width` Zeichen, jede Zeichnung genau `height` Zeilen.
@@ -47,9 +47,27 @@ Kennung, Rect im Atlas, Frame-Breite und -Höhe, Frame-Zahl, Anker und bis zu 16
 Frame-Dauern. Die Reihenfolge ist die Reihenfolge der Zeichnungen; der Loader
 sucht über die Kennung.
 
-Frames einer Zeichnung liegen nebeneinander. Der Anker ist der Fußpunkt der
-Zeichnung; der Host zieht ihn vor dem Zeichnen ab. Die Atlastextur wird einmal
-geladen und mit `TEXTURE_FILTER_POINT` gesetzt. Es gibt keine Allokation je Bild.
+Frames einer Zeichnung liegen nebeneinander. Fußpunktorientierte Figuren und
+Objekte werden über die Foot-Draw-Funktionen an ihrem Anker gesetzt. Feld-
+Overlays mit Anker `0,0` werden am linken oberen Zellursprung gezeichnet. Die
+Atlastextur wird einmal geladen und mit `TEXTURE_FILTER_POINT` gesetzt. Es gibt
+keine Allokation je Bild.
+
+## Dynamische Feld-Overlays
+
+Statische Geländevarianten werden beim Chunk-/Canvas-Bake ausgewählt und
+bleiben danach unverändert. `water-shallow` und `water-deep` behalten ihre
+mehreren Quellframes; `grass-wind` und `water-glint` sind transparente,
+vierbildrige 16×16-Overlays. Sie werden nur für sichtbare Felder pro Frame
+gezeichnet und nicht in die statischen Chunks eingebrannt.
+
+Browser und Raylib verwenden denselben Koordinatenhash (32-Bit-Mix mit
+denselben Konstanten und Salts). Das hält Variantenwahl und Animationsphasen
+zwischen beiden Renderern reproduzierbar. Die Browser-Szene ruft
+`drawAnimatedTerrain` nach dem statischen Canvas-Bake auf; die native
+Weltansicht ruft `host_world_chunks_draw_animated` nach dem Chunk-Pass auf.
+Beide lesen dieselben Atlas-IDs. Raylib nutzt dafür weiterhin die einmal
+geladene Atlastextur; es wird keine Textur je Tile erzeugt.
 
 ## Validierung
 
