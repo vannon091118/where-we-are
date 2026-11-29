@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   build-and-test:
@@ -75,3 +76,25 @@ jobs:
           tar -tzf "$report_archive" | grep -q 'test-results/simcore.xml$'
           tar -tzf "$report_archive" | grep -q 'longterm-trace.csv$'
           sha256sum "$build_archive" "$report_archive"
+
+      - name: CI-Zustand protokollieren
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo 'pwd:' "$(pwd)"
+            echo 'artifacts:'
+            find artifacts -maxdepth 2 -type f -printf '%p %s\n' 2>&1 || true
+            echo 'test-results:'
+            find test-results -maxdepth 2 -type f -printf '%p %s\n' 2>&1 || true
+            echo 'downloaded:'
+            find downloaded -maxdepth 4 -type f -printf '%p %s\n' 2>&1 || true
+          } > ci-status.log
+          tail -c 50000 ci-status.log | jq -Rs '{body: ("```\\n" + . + "\\n```")}' > /tmp/status.json
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            --data @/tmp/status.json \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/43/comments" \
+            >/dev/null
