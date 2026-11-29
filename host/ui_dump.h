@@ -36,8 +36,6 @@ void host_ui_dump_mark_object(const char *kind, uint32_t id, bool selected);
 void host_ui_dump_set_context(const char *ui_version, const char *sequence,
                               const host_selection_t *selection,
                               const host_click_trace_t *click);
-struct host_action_state;
-void host_ui_dump_set_action(const struct host_action_state *state);
 bool host_ui_dump_write(const char *path, int64_t tick, const char *hash,
                         host_layout_t layout);
 

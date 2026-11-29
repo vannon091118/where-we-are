@@ -37,33 +37,19 @@ uint32_t host_selected_citizen(const simcore_world_t *world) {
     return selected;
 }
 
-void host_render_frame_mode(RenderTexture2D target, simcore_world_t *world,
-                            int ticks_done,
-                            const host_selection_t *selection,
-                            const char *start, const char *current,
-                            const char *notice, host_layout_t layout,
-                            const host_click_trace_t *click,
-                            const char *sequence,
-                            const struct host_action_state *actions,
-                            host_ui_mode_t mode) {
-    BeginTextureMode(target);
-    host_draw_scene_mode(world, ticks_done, selection, start, current, notice,
-                         layout, click, sequence, mode, actions);
-    EndTextureMode();
-    BeginDrawing();
-    host_present(target, layout);
-    EndDrawing();
-}
-
 void host_render_frame(RenderTexture2D target, simcore_world_t *world,
                        int ticks_done, const host_selection_t *selection,
                        const char *start, const char *current,
                        const char *notice, host_layout_t layout,
                        const host_click_trace_t *click,
                        const char *sequence) {
-    host_render_frame_mode(target, world, ticks_done, selection, start,
-                           current, notice, layout, click, sequence, NULL,
-                           HOST_UI_M3_2);
+    BeginTextureMode(target);
+    host_draw_scene(world, ticks_done, selection, start, current, notice,
+                    layout, click, sequence);
+    EndTextureMode();
+    BeginDrawing();
+    host_present(target, layout);
+    EndDrawing();
 }
 
 static Image scale_to_layout(Image source, host_layout_t layout) {
@@ -104,18 +90,16 @@ static Image scale_to_layout(Image source, host_layout_t layout) {
     return out;
 }
 
-bool host_capture_mode(RenderTexture2D target, simcore_world_t *world,
-                       int ticks_done, const host_selection_t *selection,
-                       const char *start, const char *current,
-                       const char *notice, host_layout_t layout,
-                       const host_click_trace_t *click, const char *sequence,
-                       const char *path, char pixel_sha[65],
-                       const struct host_action_state *actions,
-                       host_ui_mode_t mode) {
+bool host_capture(RenderTexture2D target, simcore_world_t *world,
+                  int ticks_done, const host_selection_t *selection,
+                  const char *start, const char *current, const char *notice,
+                  host_layout_t layout, const host_click_trace_t *click,
+                  const char *sequence, const char *path,
+                  char pixel_sha[65]) {
     for (int frame = 0; frame < 3; ++frame) {
         BeginTextureMode(target);
-        host_draw_scene_mode(world, ticks_done, selection, start, current,
-                             notice, layout, click, sequence, mode, actions);
+        host_draw_scene(world, ticks_done, selection, start, current, notice,
+                        layout, click, sequence);
         EndTextureMode();
     }
     Image source = LoadImageFromTexture(target.texture);
@@ -133,15 +117,4 @@ bool host_capture_mode(RenderTexture2D target, simcore_world_t *world,
     bool ok = ExportImage(image, path);
     UnloadImage(image);
     return ok;
-}
-
-bool host_capture(RenderTexture2D target, simcore_world_t *world,
-                  int ticks_done, const host_selection_t *selection,
-                  const char *start, const char *current, const char *notice,
-                  host_layout_t layout, const host_click_trace_t *click,
-                  const char *sequence, const char *path,
-                  char pixel_sha[65]) {
-    return host_capture_mode(target, world, ticks_done, selection, start,
-                             current, notice, layout, click, sequence, path,
-                             pixel_sha, NULL, HOST_UI_M3_2);
 }

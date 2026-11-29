@@ -1,22 +1,20 @@
 /* M3.2-Host: Fenster, 480×270-Renderpuffer, Auswahl per Klick.
-   Die Simulation bleibt beim Startstand; nur die Auswahl ist Anzeigezustand. */
+   Daneben schreiben --assets/--map/--world/--hud die M4-Belege; die
+   Simulation bleibt in beiden Pfaden beim Kern. */
 #include "raylib.h"
 #include "simcore.h"
-#include "actions.h"
 #include "generated_content.h"
 #include "assets_demo.h"
 #include "demo.h"
 #include "font.h"
-#include "map_demo.h"
-#include "m32.h"
-#include "m33.h"
-#include "m34.h"
 #include "hud_demo.h"
+#include "m32.h"
+#include "map_demo.h"
 #include "selection.h"
-#include "world_demo.h"
 #include "session.h"
 #include "view.h"
 #include "world.h"
+#include "world_demo.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -39,9 +37,28 @@ static bool ensure_dir(const char *path) {
     return HOST_MKDIR(path) == 0;
 }
 
+static bool is_m4_mode(const char *mode) {
+    return mode && (strcmp(mode, "--assets") == 0
+                    || strcmp(mode, "--map") == 0
+                    || strcmp(mode, "--world") == 0
+                    || strcmp(mode, "--hud") == 0);
+}
+
+static int run_m4(const char *mode) {
+    if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")
+        || !ensure_dir(HOST_OUT)) {
+        fprintf(stderr, "BLOCK: Ausgabeverzeichnis\n");
+        return 1;
+    }
+    if (strcmp(mode, "--assets") == 0) return host_run_asset_demo();
+    if (strcmp(mode, "--map") == 0) return host_run_map_demo();
+    if (strcmp(mode, "--world") == 0) return host_run_world_demo();
+    return host_run_hud_demo();
+}
+
 static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
     SetConfigFlags(FLAG_VSYNC_HINT);
-    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3.4");
+    InitWindow(HOST_WIDTH, HOST_HEIGHT, "Where We Are - M3.2");
     if (!IsWindowReady() || !host_font_init()) {
         fprintf(stderr, "BLOCK: Fenster oder Pixel-Operator-Schrift\n");
         if (IsWindowReady()) CloseWindow();
@@ -60,11 +77,7 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 
     int rc = 0;
     if (sequence) {
-        rc = host_m34_sequence_requested(sequence)
-            ? host_run_m34_sequence(target)
-            : host_m33_sequence_requested(sequence)
-                ? host_run_m33_sequence(target)
-                : host_run_sequence(sequence, target);
+        rc = host_run_sequence(sequence, target);
     } else if (demo) {
         rc = host_run_demo(world, target);
     } else {
@@ -72,22 +85,20 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
         if (!host_hash_now(world, hash)) {
             rc = 1;
         } else {
-            host_action_state_t actions;
-            host_action_init(&actions);
+            host_selection_t selection = { HOST_SELECT_NONE, 0 };
             host_click_trace_t click = { 0 };
             bool has_click = false;
             while (!WindowShouldClose()) {
                 host_layout_t layout = host_layout_for(GetScreenWidth(),
                                                        GetScreenHeight());
                 if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    host_action_click(world, layout, GetMousePosition(),
-                                      &actions, &click);
+                    host_click(world, layout, GetMousePosition(), &selection,
+                               &click);
                     has_click = true;
                 }
-                host_render_frame_mode(target, world, 0, &actions.selection,
-                                       hash, hash, actions.notice, layout,
-                                       has_click ? &click : NULL, "M3.3",
-                                       &actions, HOST_UI_M3_3);
+                host_render_frame(target, world, 0, &selection, hash, hash,
+                                  "M3.2 · Auswahl", layout,
+                                  has_click ? &click : NULL, "M3.2");
             }
         }
     }
@@ -98,13 +109,14 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 }
 
 int main(int argc, char **argv) {
-    bool demo = argc > 1 && strcmp(argv[1], "--demo") == 0;
+    const char *mode = argc > 1 ? argv[1] : NULL;
+    if (is_m4_mode(mode)) return run_m4(mode);
+
+    bool demo = mode && strcmp(mode, "--demo") == 0;
     const char *sequence = NULL;
     if (argc > 2 && strcmp(argv[1], "--sequence") == 0) {
-        if (!host_sequence_requested(argv[2])
-            && !host_m33_sequence_requested(argv[2])
-            && !host_m34_sequence_requested(argv[2])) {
-            fprintf(stderr, "BLOCK: Sequenz S1, S2, S3 oder S4 erwartet\n");
+        if (!host_sequence_requested(argv[2])) {
+            fprintf(stderr, "BLOCK: Sequenz S1 oder S2 erwartet\n");
             return 1;
         }
         sequence = argv[2];
@@ -112,7 +124,7 @@ int main(int argc, char **argv) {
     if (demo) {
         fprintf(stderr,
                 "HINWEIS: Der M3.1-S0-Beleg ist archiviert. Nutze das "
-                "interaktive Fenster oder --sequence S1/S2/S3/S4.\n");
+                "interaktive Fenster, --sequence S1/S2 oder --world/--hud.\n");
         return 2;
     }
     if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")
@@ -121,18 +133,6 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    if (argc > 1 && strcmp(argv[1], "--assets") == 0) {
-        return host_run_asset_demo();
-    }
-    if (argc > 1 && strcmp(argv[1], "--map") == 0) {
-        return host_run_map_demo();
-    }
-    if (argc > 1 && strcmp(argv[1], "--world") == 0) {
-        return host_run_world_demo();
-    }
-    if (argc > 1 && strcmp(argv[1], "--hud") == 0) {
-        return host_run_hud_demo();
-    }
     simcore_world_t *world = NULL;
     if (!sequence) {
         world = host_build_world_m32();

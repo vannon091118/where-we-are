@@ -19,9 +19,6 @@ extern const Color C_CARD;
 void panel(const char *id, Rectangle r);
 void label(const char *id, const char *text, float x, float y, float width,
            int size, Color color);
-void host_ui_cause_label(const char *id, const char *text, Rectangle card);
-void host_ui_object_card(const char *id, Rectangle r, const char *kind,
-                         uint32_t object_id, bool selected);
 
 const char *type_label(const char *key);
 const char *resource_label(int32_t id);

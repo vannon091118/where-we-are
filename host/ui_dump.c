@@ -2,7 +2,6 @@
    gezeichnet wurden. Der Dump wird nach dem Frame geschrieben, nie im Hash
    verwendet. */
 #include "ui_dump.h"
-#include "actions.h"
 #include "font.h"
 
 #include <stdbool.h>
@@ -17,21 +16,10 @@ static char context_sequence[16] = "S0";
 static host_selection_t context_selection;
 static host_click_trace_t context_click;
 static bool context_has_click;
-static bool context_has_action;
-static char context_tool[16];
-static char context_notice[96];
-static bool context_action_ok;
-static char context_action_key[24];
-static uint32_t context_action_citizen;
-static uint32_t context_action_site;
-static uint32_t context_action_room;
-static int32_t context_action_col;
-static int32_t context_action_row;
 
 void host_ui_dump_reset(void) {
     widget_count = 0;
     memset(widgets, 0, sizeof(widgets));
-    context_has_action = false;
 }
 
 void host_ui_dump_set_context(const char *ui_version, const char *sequence,
@@ -54,26 +42,6 @@ void host_ui_dump_set_context(const char *ui_version, const char *sequence,
         memset(&context_click, 0, sizeof(context_click));
         context_has_click = false;
     }
-    context_has_action = false;
-}
-
-void host_ui_dump_set_action(const struct host_action_state *state) {
-    if (!state) {
-        context_has_action = false;
-        return;
-    }
-    context_has_action = true;
-    snprintf(context_tool, sizeof(context_tool), "%s",
-             host_tool_key(state->tool));
-    snprintf(context_notice, sizeof(context_notice), "%s", state->notice);
-    context_action_ok = state->has_action && state->action_ok;
-    snprintf(context_action_key, sizeof(context_action_key), "%s",
-             state->has_action ? state->action_key : "");
-    context_action_citizen = state->has_action ? state->action_citizen : 0;
-    context_action_site = state->has_action ? state->action_site : 0;
-    context_action_room = state->has_action ? state->action_room : 0;
-    context_action_col = state->has_action ? state->action_col : 0;
-    context_action_row = state->has_action ? state->action_row : 0;
 }
 
 void host_ui_dump_add(const char *id, const char *role, Rectangle rect,
@@ -132,26 +100,6 @@ bool host_ui_dump_write(const char *path, int64_t tick, const char *hash,
     fputs(",\n  \"selection\": {\"kind\": ", f);
     json_string(f, host_select_kind_key(context_selection.kind));
     fprintf(f, ", \"id\": %u},\n", context_selection.id);
-    if (context_has_action) {
-        fputs("  \"tool\": ", f);
-        json_string(f, context_tool);
-        fputs(",\n  \"notice\": ", f);
-        json_string(f, context_notice);
-        fputs(",\n  \"lastAction\": ", f);
-        if (context_action_key[0]) {
-            fputs("{\"key\": ", f);
-            json_string(f, context_action_key);
-            fprintf(f, ", \"ok\": %s, \"citizen\": %u, \"site\": %u, "
-                    "\"room\": %u, \"col\": %d, \"row\": %d}",
-                    context_action_ok ? "true" : "false",
-                    context_action_citizen, context_action_site,
-                    context_action_room, context_action_col,
-                    context_action_row);
-        } else {
-            fputs("null", f);
-        }
-        fputs(",\n", f);
-    }
     if (context_has_click) {
         fputs("  \"interaction\": {\"type\": \"click\", \"screen\": [", f);
         fprintf(f, "%.2f, %.2f], \"virtual\": [%.2f, %.2f], \"hit\": %s",

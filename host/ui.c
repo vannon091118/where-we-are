@@ -2,16 +2,13 @@
    Alle fachlichen Werte kommen aus simcore_*; diese Datei zeichnet nur. */
 #include "raylib.h"
 #include "simcore.h"
-#include "actions.h"
 #include "generated_content.h"
 #include "font.h"
 #include "selection.h"
 #include "ui_shared.h"
 #include "ui_dump.h"
-#include "ui_build.h"
 #include "ui_inspector.h"
 #include "ui_chrome.h"
-#include "ui_m34.h"
 #include "view.h"
 
 #include <stdbool.h>
@@ -125,9 +122,27 @@ void label(const char *id, const char *text, float x, float y,
     host_ui_dump_add(id, "text", r, text, size, false, false, "", false, r);
 }
 
-static void draw_status(const simcore_world_t *world, const char *sequence,
-                        host_ui_mode_t mode,
-                        const host_action_state_t *actions) {
+static void cause_label(const char *id, const char *text, Rectangle card) {
+    Rectangle r = { card.x + 3, card.y + card.height - 10.0f,
+                    card.width - 6, 10 };
+    host_font_draw(text, r.x, r.y, 8, C_GOLD);
+    host_ui_dump_add(id, "cause", r, text, 8, false, false, "", false, r);
+}
+
+static void object_card(const char *id, Rectangle r, const char *kind,
+                        uint32_t object_id, bool selected) {
+    DrawRectangleRec(r, selected ? (Color){ 44, 54, 64, 255 } : C_CARD);
+    DrawRectangleLinesEx(r, 1, selected ? C_GOLD : (Color){ 45, 62, 78, 255 });
+    if (selected) {
+        DrawRectangleLinesEx((Rectangle){ r.x + 2, r.y + 2,
+                             r.width - 4, r.height - 4 }, 1,
+                             (Color){ 111, 92, 51, 255 });
+    }
+    host_ui_dump_add(id, "card", r, "", 0, selected, false, "", true, r);
+    host_ui_dump_mark_object(kind, object_id, selected);
+}
+
+static void draw_status(const simcore_world_t *world, const char *sequence) {
     int64_t tick = 0;
     int64_t day = 0;
     uint32_t citizens = 0;
@@ -139,9 +154,7 @@ static void draw_status(const simcore_world_t *world, const char *sequence,
 
     panel("status.bar", (Rectangle){ 0, 0, VIEW_W, 36 });
     label("status.title", "WHERE WE ARE", 8, 4, 100, 16, C_TEXT);
-    label("status.subtitle", mode == HOST_UI_M3_3
-          ? "M3.3 · WERKZEUG" : "M3.2 · AUSWAHL",
-          8, 23, 100, 8, C_MUTED);
+    label("status.subtitle", "M3.2 · AUSWAHL", 8, 23, 100, 8, C_MUTED);
     label("status.tick", TextFormat("TAG %lld · %lld",
           (long long)day, (long long)tick), 116, 5, 80, 8, C_MUTED);
     label("status.citizens", TextFormat("BÜRGER %u", citizens),
@@ -157,18 +170,11 @@ static void draw_status(const simcore_world_t *world, const char *sequence,
     label("status.level", level, 284, 16, 80, 16, C_TEXT);
     label("status.sequence", sequence ? sequence : "S0",
           368, 5, 80, 8, C_MUTED);
-    const char *phase = "AUSWAHL/LAGE";
-    if (mode == HOST_UI_M3_3) {
-        phase = actions && actions->tool == HOST_TOOL_WORK ? "ARBEIT"
-              : actions && actions->tool == HOST_TOOL_BUILD ? "BAUEN"
-              : "BEREIT";
-    }
-    label("status.phase", phase, 368, 16, 90, 16, C_TEXT);
+    label("status.phase", "AUSWAHL/LAGE", 368, 16, 90, 16, C_TEXT);
 }
 
 static void draw_world(const simcore_world_t *world,
-                       const host_selection_t *selection,
-                       host_ui_mode_t mode) {
+                       const host_selection_t *selection) {
     panel("world.panel", (Rectangle){ 8, 40, 300, 168 });
     label("world.title", "WELT · LAGE", 12, 44, 120, 8, C_MUTED);
     uint32_t sites = 0;
@@ -194,7 +200,7 @@ static void draw_world(const simcore_world_t *world,
             && selection->id == site->id;
         char id[32];
         snprintf(id, sizeof(id), "world.site.%u", site->id);
-        host_ui_object_card(id, r, "site", site->id, selected);
+        object_card(id, r, "site", site->id, selected);
         snprintf(id, sizeof(id), "world.site.%u.name", site->id);
         label(id, TextFormat("#%u %s", site->id, type_label(site->type_key)),
               r.x + 3, r.y + 2, r.width - 6, 8, C_TEXT);
@@ -226,15 +232,13 @@ static void draw_world(const simcore_world_t *world,
                     break;
                 }
             }
-            host_ui_cause_label(id, cause, r);
+            cause_label(id, cause, r);
         } else {
             snprintf(id, sizeof(id), "world.site.%u.pos", site->id);
             label(id, TextFormat("Feld %d,%d", sx, sy),
                   r.x + 3, r.y + 23, r.width - 6, 8, C_DIM);
         }
     }
-
-    if (mode == HOST_UI_M3_3) host_ui_draw_build_spot(world, selection);
 
     for (uint32_t i = 0; i < citizens && i < 5; ++i) {
         simcore_citizen_view_t view = { 0 };
@@ -244,7 +248,7 @@ static void draw_world(const simcore_world_t *world,
             && selection->id == view.id;
         char id[32];
         snprintf(id, sizeof(id), "world.person.%u", view.id);
-        host_ui_object_card(id, r, "person", view.id, selected);
+        object_card(id, r, "person", view.id, selected);
         snprintf(id, sizeof(id), "world.person.%u.name", view.id);
         label(id, TextFormat("P%u", view.id), r.x + 3, r.y,
               r.width - 6, 8, C_TEXT);
@@ -256,7 +260,7 @@ static void draw_world(const simcore_world_t *world,
             else if (view.action == SIMCORE_CITIZEN_RESTING
                      || view.action == SIMCORE_CITIZEN_TO_REST) cause = "ruht";
             snprintf(id, sizeof(id), "world.person.%u.cause", view.id);
-            host_ui_cause_label(id, cause, r);
+            cause_label(id, cause, r);
         } else {
             snprintf(id, sizeof(id), "world.person.%u.action", view.id);
             label(id, action_short(view.action), r.x + 3, r.y + 11,
@@ -272,14 +276,14 @@ static void draw_world(const simcore_world_t *world,
             && selection->id == room.id;
         char id[32];
         snprintf(id, sizeof(id), "world.room.%u", room.id);
-        host_ui_object_card(id, r, "room", room.id, selected);
+        object_card(id, r, "room", room.id, selected);
         snprintf(id, sizeof(id), "world.room.%u.name", room.id);
         label(id, TextFormat("Raum %u · %s", room.id, room_label(room.type)),
               r.x + 3, r.y, r.width - 6, 8, C_TEXT);
         snprintf(id, sizeof(id), "world.room.%u.status", room.id);
         if (selected) {
             snprintf(id, sizeof(id), "world.room.%u.cause", room.id);
-            host_ui_cause_label(id, "gebaut/frei", r);
+            cause_label(id, "gebaut/frei", r);
         } else {
             label(id, "gebaut", r.x + 3, r.y + 11, r.width - 6, 8, C_MUTED);
         }
@@ -333,40 +337,23 @@ bool worker_for_site(const simcore_world_t *world, uint32_t site_id,
     return false;
 }
 
-void host_draw_scene_mode(simcore_world_t *world, int ticks_done,
-                          const host_selection_t *selection,
-                          const char *start_hash, const char *current_hash,
-                          const char *notice, host_layout_t layout,
-                          const host_click_trace_t *click,
-                          const char *sequence, host_ui_mode_t mode,
-                          const host_action_state_t *actions) {
-    if (mode == HOST_UI_M3_4) { host_draw_scene_m34(world, ticks_done, selection, start_hash, current_hash, notice, layout, click, sequence); return; }
-    (void)ticks_done;
-    (void)notice;
-    host_ui_dump_reset();
-    host_ui_dump_set_context(mode == HOST_UI_M3_3 ? "M3.3" : "M3.2",
-                             sequence, selection, click);
-    if (mode == HOST_UI_M3_3) host_ui_dump_set_action(actions);
-    const host_selection_t none = { HOST_SELECT_NONE, 0 };
-    if (!selection) selection = &none;
-    ClearBackground(C_BG);
-    draw_status(world, sequence, mode, actions);
-    draw_world(world, selection, mode);
-    host_ui_draw_inspector_mode(world, selection, mode, actions);
-    host_ui_draw_toolbar(selection, mode, actions,
-                         host_build_spot_present(world));
-    const char *footer_hash = mode == HOST_UI_M3_3 && start_hash
-        ? start_hash : current_hash;
-    host_ui_draw_footer(world, footer_hash, layout, sequence, mode);
-}
-
 void host_draw_scene(simcore_world_t *world, int ticks_done,
                      const host_selection_t *selection,
                      const char *start_hash, const char *current_hash,
                      const char *notice, host_layout_t layout,
                      const host_click_trace_t *click,
                      const char *sequence) {
-    host_draw_scene_mode(world, ticks_done, selection, start_hash,
-                         current_hash, notice, layout, click, sequence,
-                         HOST_UI_M3_2, NULL);
+    (void)ticks_done;
+    (void)notice;
+    (void)start_hash;
+    host_ui_dump_reset();
+    host_ui_dump_set_context("M3.2", sequence, selection, click);
+    const host_selection_t none = { HOST_SELECT_NONE, 0 };
+    if (!selection) selection = &none;
+    ClearBackground(C_BG);
+    draw_status(world, sequence);
+    draw_world(world, selection);
+    host_ui_draw_inspector(world, selection);
+    host_ui_draw_toolbar(selection);
+    host_ui_draw_footer(world, current_hash, layout, sequence);
 }
