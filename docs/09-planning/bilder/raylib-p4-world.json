@@ -8,6 +8,8 @@
   "canvas": "480x270",
   "window": "1280x720",
   "scale": 2,
+  "clock": 0.55,
+  "clockSource": "HOST_EVIDENCE_SECONDS, kein GetTime",
   "filters": "POINT fuer Welt, Chunks und Figuren",
   "chunk": "16x16 Felder, 256x256 Texel",
   "views": [

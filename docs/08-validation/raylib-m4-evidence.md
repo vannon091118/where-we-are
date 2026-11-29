@@ -1,6 +1,6 @@
 # M4-Beleg: Gelände, Stätten, Weltbild und HUD
 
-Stand 28.11.2026. Der Beleg kommt aus dem echten Raylib-Host und aus
+Stand 29.11.2026. Der Beleg kommt aus dem echten Raylib-Host und aus
 `simcore_cli`, nicht aus einer Vorschau oder einem Mock. Grundlage sind D-72,
 D-74, D-75 und D-76 sowie der [Darstellungsvertrag](../07-engine/presentation-contract.md),
 der [Assetvertrag](../07-engine/asset-contract.md) und
@@ -10,6 +10,7 @@ der [Assetvertrag](../07-engine/asset-contract.md) und
 
 ```bash
 export PATH="$PWD/tools/w64devkit/bin:$PATH"
+python scripts/build_gelaende_atlas.py
 python scripts/build_asset_atlas.py
 python scripts/gen_host_content.py
 make -C cpp-core test
@@ -19,21 +20,25 @@ make -C host
 ./host/build/where-we-are-host.exe --world
 ./host/build/where-we-are-host.exe --hud
 python scripts/verify_sequence.py --repeat
-python scripts/verify_m33.py --repeat
-python scripts/verify_m34_visible.py --repeat
+python scripts/verify_m33.py
+python scripts/verify_m34_visible.py
 python scripts/verify_m34.py --repeat
 python scripts/verify_m4.py
 ```
 
-Der Kern meldet **314 bestanden, 0 fehlgeschlagen**: 304 Prüfungen aus M1–M3.4
-plus zehn neue Geländeprüfungen. `verify_sequence.py`, `verify_m33.py`,
+S3/S4 haben seit der Repo-Hygiene keinen Runner mehr; ihre Verifier prüfen die
+committeten Artefakte, und `--repeat` meldet die fehlende Reproduktion
+deshalb ausdrücklich als BLOCK statt sie vorzutäuschen.
+
+Der Kern meldet **335 bestanden, 0 fehlgeschlagen**. `verify_sequence.py`, `verify_m33.py`,
 `verify_m34_visible.py`, `verify_m34.py` und `verify_m4.py` enden mit PASS; der
 Preflight wird vor und nach der Änderung auf dem sauberen Baum ausgeführt.
 
 ## P1 — Atlas und C-Loader
 
-`scripts/build_asset_atlas.py` liest 125 Zeichnungen, prüft Anker, Frames,
-Dauer und Palette und schreibt:
+`scripts/build_asset_atlas.py` liest 130 Zeichnungen (124 Katalogzeichnungen
+plus sechs Clip-Zeichnungen), prüft Anker, Frames, Dauer und Palette und
+schreibt:
 
 - `build/assets/atlas.png` (512 × 462, Point-Filter beim Laden)
 - `build/assets/atlas.bin` (fester Index, 160 Byte je Datensatz)
@@ -44,7 +49,11 @@ den Frame aus den Dauern. Es gibt kein JSON-Parsing zur Laufzeit und keine
 Allokation je Bild. Der P1-Lauf zeichnet Baum, Menschenlauf, Raumkachel, Zelt,
 Feuerstelle und Feld bei 2× und schreibt
 [`raylib-p1-assets.png`](../09-planning/bilder/raylib-p1-assets.png) sowie
-[`raylib-p1-assets.json`](../09-planning/bilder/raylib-p1-assets.json).
+[`raylib-p1-assets.json`](../09-planning/bilder/raylib-p1-assets.json). Der
+zweite Durchlauf schreibt den Animationsvergleich
+[`raylib-visual-foundation-anim.png`](../09-planning/bilder/raylib-visual-foundation-anim.png)
+mit einer zweiten festen Phase (1,03 s). Beide Bilder entstehen mit dem festen
+Beleg-Takt und hängen am Pixel-SHA (siehe unten).
 
 ## P2 — Gelände im Kern
 
@@ -119,15 +128,15 @@ Auswahl bleibt Anzeigezustand. Dieselbe Pipeline läuft interaktiv in
 
 Daten: [`raylib-p4-world.json`](../09-planning/bilder/raylib-p4-world.json).
 
-Die Bilder sind Momentaufnahmen mit Wanduhr-Phase (`GetTime()` in
-`host/world_demo.c`); zwei Läufe erzeugen verschiedene PNG-Bytes (gemessen:
-0,35 % der Pixel, ausschließlich an den Figuren). Belegt sind Inhalt,
-Geometrie und Kernzustand, nicht Byte-Gleichheit der Bilder.
+Die Bilder entstehen mit dem festen Beleg-Takt (`HOST_EVIDENCE_SECONDS` aus
+`host/evidence_time.h`, nicht `GetTime()`): zwei Läufe erzeugen byte-gleiche
+PNGs. `--world-live` behält bewusst die Wanduhr, ist also nicht
+byte-reproduzierbar und schreibt keine Belege; der Live-Modus wird nicht
+"fixiert".
 
-Die fünf Bilder sind deshalb mit ihrem Pixel-SHA (dekodiertes RGBA) in
-`scripts/verify_m4.py` (`P4_PIXEL_SHA`) festgenagelt: ein abweichendes oder
-veraltetes Bild ist ein BLOCK, bis der Beleg bewusst erneuert wird.
-Der Lauf bestätigt:
+Die fünf Bilder hängen mit ihrem Pixel-SHA (dekodiertes RGBA) in
+`scripts/verify_m4.py` (`PIXEL_SHA`): ein abweichendes oder veraltetes Bild ist
+ein BLOCK, bis der Beleg bewusst erneuert wird. Der Lauf bestätigt:
 
 - Sichtleiter 0,20 / 1,00 / 4,50
 - Klick auf Weltpunkt (2016, 1248), Feld 63/39 → Stätte #1; der CLI-Lauf über
@@ -139,8 +148,42 @@ Der Lauf bestätigt:
 - Gelände-Digest `87f1e7fc…`, gleich dem Preview-Lauf mit Stätten
 - Point-Filter für Atlas, Chunks und Renderziel; Chunk-Bake ohne Allokation je Bild
 - Figuren-Frames kommen aus der Clip-Registry (`HOST_CLIPS`: idle, walk Süd/Nord,
-  carry, eat, rest); die Phase liefert die Wanduhr, die Bilder sind deshalb
-  nicht byte-reproduzierbar (siehe unten)
+  carry, eat, rest); die Phase liefert der feste Beleg-Takt, die Bilder sind
+  deshalb byte-reproduzierbar (siehe unten)
+
+## Reproduzierbarkeit und Pixel-Hashes
+
+Alle statischen Belegmodi zeichnen mit dem festen Takt aus
+`host/evidence_time.h` (`HOST_EVIDENCE_SECONDS` 0,55 s; der
+Animationsvergleich in `--assets` nutzt zusätzlich 1,03 s). Zwei
+direkt aufeinanderfolgende Läufe von `--assets`, `--map`, `--world`, `--hud`
+und `--sequence S1/S2` erzeugen byte-identische PNGs und Run-JSONs (34 Dateien
+verglichen). Der Takt ist reine Anzeige und geht weder in den Kern noch in den
+Hash ein; der Kernzustand bleibt `bea0b0df…`.
+
+`scripts/verify_m4.py` bindet jedes Belegbild dieser Suite über den SHA-256 des
+dekodierten RGBA (`PIXEL_SHA`) und prüft die Taktwerte in den Run-JSONs gegen
+den Header. Fail-closed: ein anderes Bild oder ein anderer Takt ist BLOCK; ein
+Bild mit weniger als drei Farben gilt als leer und blockiert ebenfalls.
+
+| Beleg | Datei | Maße | Pixel-SHA-256 |
+|---|---|---|---|
+| P1 Atlas | `raylib-p1-assets.png` | 960×540 | `ebe6fcc4…` |
+| P1 Animation | `raylib-visual-foundation-anim.png` | 960×540 | `09678f3d…` |
+| P2 Karte | `raylib-p2-map.png` | 960×540 | `70323d50…` |
+| P4 20 % | `raylib-p4-world-20.png` | 1280×720 | `f380543e…` |
+| P4 100 % | `raylib-p4-world-100.png` | 1280×720 | `c49ebfd0…` |
+| P4 450 % | `raylib-p4-world-450.png` | 1280×720 | `2864889d…` |
+| P4 Auswahl | `raylib-p4-select.png` | 1280×720 | `3b8c0b74…` |
+| P4 Abend | `raylib-p4-dusk.png` | 1280×720 | `22014d9f…` |
+| P5 HUD 2× | `raylib-p5-hud-2x.png` | 1280×720 | `bbe6f201…` |
+| P5 HUD 4× | `raylib-p5-hud-4x.png` | 1920×1080 | `080a7daf…` |
+
+Erneuerung ist ein bewusster, eigener Schritt: Belege mit dem festen Takt neu
+erzeugen, zwei Läufe byte-gleich prüfen, dann die neuen Werte in `PIXEL_SHA`
+eintragen und den Beleg im selben Commit nachziehen. Ein Hash wird nie
+abgeschwächt und die Prüfung nie übersprungen; die S1/S2-Run-JSONs tragen ihr
+`pixelSha` nach demselben Muster und werden von `verify_sequence.py` geprüft.
 
 ## P5 — HUD im Bildschirmraum
 
@@ -157,8 +200,9 @@ keinen Hash und keinen Tick; die M3-Schale bleibt die getrennte Dev-UI.
 | 2× | [`raylib-p5-hud-2x.png`](../09-planning/bilder/raylib-p5-hud-2x.png) | 1280×720, HUD in den Rändern, Welt 2× |
 | 4× | [`raylib-p5-hud-4x.png`](../09-planning/bilder/raylib-p5-hud-4x.png) | 1920×1080, HUD in Bildschirmauflösung, Welt 4× |
 
-Daten: [`raylib-p5-hud.json`](../09-planning/bilder/raylib-p5-hud.json). Gewählt
-ist Stätte #1; der Hash ist vor und nach dem HUD-Lauf
+Daten: [`raylib-p5-hud.json`](../09-planning/bilder/raylib-p5-hud.json). Beide
+Bilder entstehen mit dem festen Beleg-Takt 0,55 s und hängen am Pixel-SHA.
+Gewählt ist Stätte #1; der Hash ist vor und nach dem HUD-Lauf
 `bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`.
 Das 4×-Fenster ist rahmenlos, damit die Clientfläche wirklich 1920 × 1080 ist;
 mit Titelleiste wäre sie 1920 × 1071 und damit nur 3×.

@@ -350,20 +350,13 @@ def repeat_paths() -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeat", action="store_true",
-                        help="S3 erneut fahren und Bytes vergleichen")
+                        help="nicht verfuegbar: der S3-Runner ist archiviert")
     args = parser.parse_args()
     errors: list[str] = []
-    before = digest(repeat_paths()) if args.repeat else {}
     if args.repeat:
-        result = subprocess.run([str(EXE), "--sequence", "S3"], cwd=ROOT,
-                                stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL)
-        if result.returncode != 0:
-            fail(errors, f"--repeat S3: Host-Rückgabe {result.returncode}")
-        changed = [path.name for path, old in before.items()
-                   if hashlib.sha256(path.read_bytes()).hexdigest() != old]
-        if changed:
-            fail(errors, f"--repeat S3: geänderte Dateien {', '.join(changed)}")
+        # Der S3-Runner wurde bei der Repo-Hygiene entfernt; S3 ist nur noch
+        # als Artefakt belegt. Ein stiller Vergleich waere eine falsche Zusage.
+        fail(errors, "--repeat S3: nicht verfuegbar, der S3-Runner ist archiviert")
     errors.extend(check())
     if errors:
         print("BLOCK:")

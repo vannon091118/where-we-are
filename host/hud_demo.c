@@ -1,6 +1,7 @@
 /* P5-Beleg: dieselbe Welt im 480x270-Puffer, HUD danach im Bildschirmraum.
    Die zwei Fenster zeigen 2x und 4x; der Hash bleibt unveraendert. */
 #include "hud_demo.h"
+#include "evidence_time.h"
 #include "hud.h"
 #include "world_view.h"
 #include "assets.h"
@@ -18,7 +19,7 @@
 static bool capture(host_world_view_t *view, simcore_world_t *world,
                     host_layout_t layout, const char *path) {
     for (int frame = 0; frame < 3; ++frame) {
-        host_world_view_draw(view, world, 0.55f);
+        host_world_view_draw(view, world, HOST_EVIDENCE_SECONDS);
         BeginDrawing();
         ClearBackground(BLACK);
         host_world_view_present(view, layout);
@@ -41,6 +42,7 @@ static bool write_evidence(const char *before, const char *after,
     fprintf(f, "  \"canvas\": \"480x270\",\n");
     fprintf(f, "  \"windows\": [\"1280x720\", \"1920x1080\"],\n");
     fprintf(f, "  \"scales\": [2, 4],\n");
+    fprintf(f, "  \"clock\": %.2f,\n", (double)HOST_EVIDENCE_SECONDS);
     fprintf(f, "  \"pngs\": [\"%s/raylib-p5-hud-2x.png\", "
                "\"%s/raylib-p5-hud-4x.png\"],\n", HUD_OUT, HUD_OUT);
     fprintf(f, "  \"strings\": \"content/strings.json\",\n");
