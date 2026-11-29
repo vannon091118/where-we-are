@@ -41,6 +41,28 @@ static simcore_status_view_t status_of(simcore_world_t *world) {
     return view;
 }
 
+/* Druck ist eine Summe: jede fremde Nachbarregion trägt ihre Garnison genau
+   einmal bei. Die Regel steht im Kern, der Test zählt dieselben Quellen. */
+static int32_t neighbour_threat(simcore_world_t *world) {
+    uint32_t count = 0;
+    int32_t sum = 0;
+    if (simcore_get_region_count(world, &count) != SIMCORE_OK) {
+        return -1;
+    }
+    for (uint32_t i = 0; i < count; ++i) {
+        simcore_region_view_t view = { 0 };
+        if (simcore_get_region(world, i, &view) != SIMCORE_OK) {
+            return -1;
+        }
+        if (view.faction != SIMCORE_FACTION_PLAYER
+            && view.faction != SIMCORE_FACTION_NEUTRAL
+            && view.neighbour_of_player) {
+            sum += (int32_t)view.garrison;
+        }
+    }
+    return sum;
+}
+
 /* Der schwächste erreichbare Nachbar: der erste bezahlbare Anspruch. */
 static uint32_t weakest_neighbour(simcore_world_t *world) {
     for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
@@ -91,7 +113,7 @@ void run_pressure_tests(void) {
     CHECK("Nachbarn rüsten auf, solange die Siedlung steht",
         seen && tick_to(rearm, DAY * 6)
         && simcore_get_region(rearm, 0, &later) == SIMCORE_OK
-        && later.garrison > before.garrison
+        && later.garrison == before.garrison + 1
         && later.claim_cost > before.claim_cost);
 
     simcore_world_t *late = settlement(20261128, 5, STONES, BREAD);
@@ -108,6 +130,9 @@ void run_pressure_tests(void) {
         && pressure_of(expand).expansion_level >= 1
         && pressure_of(expand).defense == 7
         && pressure_of(expand).supply_milli == 875);
+    CHECK("Druck summiert jede Nachbarregion genau einmal",
+        fresh && pressure_of(fresh).threat == neighbour_threat(fresh)
+        && expand && pressure_of(expand).threat == neighbour_threat(expand));
 
     simcore_pressure_view_t narrow = pressure_of(expand);
     for (int id = 6; expand && id <= 10; ++id) {

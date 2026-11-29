@@ -110,6 +110,9 @@ def main() -> int:
           "Tag: die Ration bucht genau ein Lager")
     check("SIMCORE_SITE_STORE_TENT" not in day_rule,
           "Tag: keine Schleife ueber alle Vorratszelte")
+    records = source_text["world_load_records.c"]
+    check("stores > 1" in records and "SIMCORE_SITE_STORE_TENT" in records,
+          "Load: ein zweites Vorratszelt wird abgewiesen")
 
     migration = source_text["world_migration.c"]
     check("void world_bury_dead" in migration

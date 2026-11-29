@@ -7,6 +7,7 @@ simcore_result_t world_load_sites(const uint8_t *buffer, uint32_t site_count,
                                   size_t *position,
                                   simcore_site_t sites[SIMCORE_MAX_SITES]) {
     size_t pos = *position;
+    uint32_t stores = 0;
     for (uint32_t i = 0; i < site_count; ++i) {
         sites[i].id = read_u32_le(buffer + pos);
         pos += 4;
@@ -21,6 +22,14 @@ simcore_result_t world_load_sites(const uint8_t *buffer, uint32_t site_count,
             || sites[i].type_id >= SIMCORE_SITE_TYPE_COUNT
             || (i > 0 && sites[i - 1].id >= sites[i].id)) {
             return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+        /* Ein Lager je Siedlung: ein manipulierter Save mit zwei Zelten ist
+           kein zweiter Zustand, sondern ein defekter Stand. */
+        if (sites[i].type_id == (uint32_t)SIMCORE_SITE_STORE_TENT) {
+            stores += 1;
+            if (stores > 1) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
         }
 
         for (int resource = 0; resource < SIMCORE_RES_COUNT; ++resource) {

@@ -42,11 +42,16 @@ dieselbe Größe wird nie aus beiden addiert.
 ## Ein Zustand, eine Quelle
 
 - Die Tagesration bucht genau ein Lager (`settlement_store`). Ein zweites
-  Vorratszelt wird bei `create_site` abgewiesen; ein alter Stand mit zwei Zelten
-  isst nicht doppelt.
+  Vorratszelt wird bei `create_site` abgewiesen; auch `world_load_sites` weist
+  einen manipulierten Save mit zwei Zelten ab. Der Laufzeittest in
+  `cpp-core/tests/test_store.c` durchläuft diesen Save samt Prüfsumme.
 - Was Bürger seit dem letzten Tageswechsel gegessen haben, steht in
   `citizens_fed_milli` und wird gegen die Tagesration verrechnet. Der
   Tageswechsel bucht nur den Rest.
+- Wissen bucht eine Erkenntnis und ihr Experimentmaterial einmal;
+  `test_knowledge.c` prüft `known == events` und den einmaligen Materialabzug.
+- Garnison ist Basis plus ein Wachstumsschritt je sechs Tage; `test_pressure.c`
+  prüft den Schritt genau, nicht nur steigend.
 - Arbeit bucht eine Ladung genau einmal: am Ort weg, im Lager dazu. Bestände
   mehrerer Stätten werden für Anzeigen summiert, nicht als zwei Buchungen
   desselben Transfers.
@@ -55,6 +60,8 @@ dieselbe Größe wird nie aus beiden addiert.
 
 - Hunger und Überfall entfernen den Bürger aus dem Zustand; `deaths` zählt ihn
   genau einmal. Es gibt keine Wiederbelebung und keinen zweiten Tod.
+- `cpp-core/tests/test_raid.c` lässt erst den Überfall und danach den Hunger
+  schreiben: `deaths` entspricht genau der Zahl der entfernten Bürger.
 - Ein zweiter Tageswechsel findet den Toten nicht mehr. Das Spielende hängt an
   `citizen_count == 0`, nicht an einem zweiten Todesfeld.
 - `cpp-core/tests/test_migration.c` prüft Tod, Entfernung, Bilanz über Save und
@@ -66,6 +73,7 @@ dieselbe Größe wird nie aus beiden addiert.
 | --- | --- |
 | Zeitkonstanten und Quellregeln | `scripts/verify_ssot.py` |
 | Verhalten von Tag, Ration und Tod | `make -C cpp-core test` |
+| Mehrquellen-Laufzeit | `test_store.c` (zweiter Lager-Save), `test_raid.c` (Überfall und Hunger), `test_pressure.c` (Druck je Region, Garnisonsschritt) |
 | Pflicht vor jedem Commit | `scripts/preflight.py` ruft den SSOT-Verifier |
 | Dauerwache | CI-Schritt „SSOT-Konstanten prüfen“ |
 

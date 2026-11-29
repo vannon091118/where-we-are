@@ -51,6 +51,14 @@ static int64_t store_stone(simcore_world_t *world) {
     return amount;
 }
 
+static int64_t store_food(simcore_world_t *world) {
+    int64_t amount = 0;
+    if (simcore_get_site_resource(world, 1, SIMCORE_RES_BERRY, &amount) != SIMCORE_OK) {
+        return -1;
+    }
+    return amount;
+}
+
 /* Siedlung mit Vorrat und Bürgern; auf Wunsch mit dem ersten Stück Land, denn
    erst dann gibt es etwas zu nehmen. */
 static simcore_world_t *raid_world(uint64_t seed, int with_claim) {
@@ -299,6 +307,29 @@ void run_raid_tests(void) {
         && store_stone(poor) == poor_left && poor_view.paid == 0
         && poor_view.state == SIMCORE_THREAT_MARCH);
     simcore_destroy(poor);
+
+    /* Zwei Todesquellen, eine Bilanz: erst der Überfall, danach der Hunger.
+       Jeder entfernte Bürger zählt genau einmal, auch wenn beide Regeln im
+       selben Lauf schreiben. */
+    simcore_world_t *both = raid_world(20261128, 1);
+    simcore_threat_view_t both_plan = both ? threat_of(both) : (simcore_threat_view_t){ 0 };
+    int both_ready = both && tick_to(both, both_plan.arrives_day * DAY_TICKS);
+    int after_raid = both ? citizen_total(both) : -1;
+    int after_raid_deaths = both ? deaths_of(both) : -1;
+    int64_t food = both ? store_food(both) : -1;
+    if (both_ready && food > 0) {
+        simcore_command_t_payload drain = {
+            SIMCORE_CMD_CONSUME_LOT, 1, SIMCORE_RES_BERRY, (int)food, 0
+        };
+        both_ready = simcore_dispatch(both, &drain) == SIMCORE_OK;
+    }
+    int starved = both_ready && tick_to(both, DAY_TICKS * 2);
+    CHECK("Überfall und Hunger zählen jeden Toten genau einmal",
+        starved && citizen_total(both) == 0
+        && deaths_of(both) == RAID_PEOPLE
+        && after_raid == RAID_PEOPLE - both_plan.strength
+        && after_raid_deaths == both_plan.strength);
+    simcore_destroy(both);
 
     /* Nach der Ankunft gibt es nichts mehr zu kaufen. */
     simcore_world_t *late = raid_world(20261128, 1);

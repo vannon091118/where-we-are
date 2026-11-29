@@ -14,7 +14,7 @@ Schlaf ist die dort genannte Stundenzahl in Ticks. Ein Feuer, ein Angriff oder e
 
 Ein Tag hat die Tickzahl aus `content/kernel.json`. Beim Tageswechsel läuft die Tagesregel einmal, in fester Reihenfolge und passend zur Phasenliste: NEEDS vor PRODUCTION.
 
-- NEEDS: Die eine Vorratssite isst eine Tagesration aus `content/kernel.json`; ein zweites Lager wird abgewiesen. Reicht der Vorrat nicht, fällt der Bestand auf null und der Tag zählt als Hungertag. Der Bestand wird nie negativ.
+- NEEDS: Die eine Vorratssite isst eine Tagesration aus `content/kernel.json`; ein zweites Lager wird beim Anlegen und Laden abgewiesen. Reicht der Vorrat nicht, fällt der Bestand auf null und der Tag zählt als Hungertag. Der Bestand wird nie negativ.
 - PRODUCTION: Jede Naturstätte erzeugt ihren Tagesertrag aus `content/sites.json`, begrenzt durch die dort genannte Kappe. Der Zuwachs ist nie größer als der freie Platz.
 
 Beides ist ganzzahlig und gehört zum kanonischen Zustand: Hungertage und Ertragsregeln stehen im Save und im Hash. Ertragsregeln dürfen nur gesetzt werden, solange der erste Tick nicht gelaufen ist.
