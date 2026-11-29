@@ -120,6 +120,18 @@ def check_pixels() -> None:
             fail(f"Belegbild {name}: Pixel-SHA weicht ab (Bild veraltet oder geaendert)")
 
 
+def check_coverage(p1: dict, p5: dict) -> None:
+    """Jedes in P1/P2/P5 genannte Belegbild braucht einen Pixel-SHA."""
+    names = ["raylib-p1-assets.png", "raylib-p2-map.png"]
+    names.extend(Path(item).name for item in p5.get("pngs") or [])
+    capture = p1.get("animationCapture")
+    if capture:
+        names.append(Path(capture).name)
+    missing = [name for name in names if name not in PIXEL_SHA]
+    if missing:
+        fail(f"Belegbild ohne Pixel-SHA: {', '.join(missing)}")
+
+
 def main() -> int:
     clock, anim_clock = evidence_clock()
 
@@ -186,6 +198,7 @@ def main() -> int:
         if key not in header:
             fail(f"P5: String fehlt im generierten Header: {key}")
 
+    check_coverage(p1, p5)
     check_pixels()
 
     print("M4 PASS  P1 Atlas 130 Zeichnungen, PNG 960x540")
