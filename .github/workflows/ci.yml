@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   build-and-test:
@@ -60,10 +59,10 @@ jobs:
 
       - name: Artefakte über CircleCI-API prüfen
         run: |
-          if [ -z "$CIRCLE_TOKEN" ] && [ -f "$HOME/.circleci/cli.yml" ]; then
-            CIRCLE_TOKEN=$(sed -n 's/^token: *//p' "$HOME/.circleci/cli.yml" | head -1)
+          if [ -z "$CIRCLE_TOKEN" ]; then
+            echo "::error::CIRCLE_TOKEN fehlt; als Projekt-Environment-Variable in CircleCI setzen."
+            exit 1
           fi
-          test -n "$CIRCLE_TOKEN"
           mkdir -p downloaded
           curl -fsS \
             -H "Circle-Token: $CIRCLE_TOKEN" \
@@ -82,34 +81,3 @@ jobs:
           tar -tzf "$report_archive" | grep -qE 'test-results/simcore[^/]*\.xml$'
           tar -tzf "$report_archive" | grep -q 'longterm-trace.csv$'
           sha256sum "$build_archive" "$report_archive"
-
-      - name: CI-Zustand protokollieren
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo 'pwd:' "$(pwd)"
-            echo 'artifacts:'
-            find artifacts -maxdepth 2 -type f -printf '%p %s\n' 2>&1 || true
-            echo 'test-results:'
-            find test-results -maxdepth 2 -type f -printf '%p %s\n' 2>&1 || true
-            echo 'job id:' "${CIRCLE_WORKFLOW_JOB_ID:-<unset>}"
-            echo 'token:' "${CIRCLE_TOKEN:+set}"
-            echo 'circleci:'
-            command -v circleci 2>&1 || true
-            circleci --help 2>&1 | head -5 || true
-            echo 'cli config:'
-            ls -la "$HOME/.circleci" 2>&1 || true
-            echo 'api log:'
-            cat artifacts.json 2>&1 || true
-            echo 'downloaded:'
-            find downloaded -maxdepth 4 -type f -printf '%p %s\n' 2>&1 || true
-          } > ci-status.log
-          tail -c 50000 ci-status.log | jq -Rs '{body: ("```\\n" + . + "\\n```")}' > /tmp/status.json
-          curl -fsS -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            --data @/tmp/status.json \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/43/comments" \
-            >/dev/null
