@@ -1,6 +1,6 @@
 /* Gelände der Region: Welt aus Kernstand und Seed, einmal gebacken.
    Reine Darstellung; die Zahlen kommen aus dem Kern. */
-import { game, TILE, SITE_DRAWING, SPAN, SOLID } from "./state.js";
+import { game, TILE, VIEW, SITE_DRAWING, SPAN, SOLID } from "./state.js";
 import { paint, frameOf } from "./scene.js";
 import { CELL } from "./world-look.js";
 import { hash } from "./pixel-kit.js";
@@ -28,26 +28,77 @@ const CORE_BLOCKED = new Set([
   "cliff-n", "cliff-e", "cliff-s", "cliff-w",
 ]);
 
-/* Varianten je Geländeart. Die Wahl hängt an Seed und Feldposition, nicht am
-   Zufall: dieselbe Welt zeigt beim Neuladen dasselbe Bild, und große Flächen
-   bekommen kein wiederkehrendes Muster. */
+/* Varianten je Geländeart. Die Wahl hängt nur an der Feldposition, nicht am
+   Zufall oder am Renderer: Browser und Raylib treffen dieselbe Auswahl, und
+   große Flächen bekommen kein wiederkehrendes Zufallsmuster. */
 const TERRAIN_VARIANTS = {
-  grass: ["grass", "grass-b", "grass-c"],
+  grass: ["grass", "grass-b", "grass-c", "grass-wildflower"],
   "grass-tuft": ["grass-tuft", "grass-tuft-b"],
   "grass-dry": ["grass-dry", "grass-dry-b"],
-  "forest-floor": ["forest-floor", "forest-floor-b"],
-  sand: ["sand", "sand-b"],
-  /* Wasser nur aus gestreuten Varianten: die Grundkachel führt ihre Wellen in
-     langen Diagonalen, die sich über Seen als Linienraster fortsetzen. */
-  "water-shallow": ["water-shallow-b", "water-shallow-c", "water-shallow-d"],
-  "water-deep": ["water-deep-b", "water-deep-c", "water-deep-d"],
+  "forest-floor": ["forest-floor", "forest-floor-b", "forest-floor-roots"],
+  sand: ["sand", "sand-b", "sand-pebbles"],
+  /* Wasser bleibt auf den animierten Basiszeichnungen; statische Wellen-
+     Varianten sind weiterhin im Katalog, werden aber nicht mehr gebacken. */
+  "water-shallow": ["water-shallow"],
+  "water-deep": ["water-deep"],
 };
+
+/* Derselbe 32-Bit-Mix wie im Raylib-Host. Damit liegen Varianten und
+   Animationsphasen auf identischen Feldern, unabhängig von Plattform/Zufall. */
+function visualHash(x, y, salt) {
+  let value = (
+    Math.imul(x >>> 0, 374761393)
+    + Math.imul(y >>> 0, 668265263)
+    + Math.imul(salt >>> 0, 2246822519)
+  ) >>> 0;
+  value = Math.imul(value ^ (value >>> 13), 1274126177) >>> 0;
+  return (value ^ (value >>> 16)) >>> 0;
+}
 
 function terrainTile(id, col, row) {
   const list = TERRAIN_VARIANTS[id];
   if (!list) return id;
-  const roll = hash(col, row, game.seed + 903);
-  return list[Math.min(list.length - 1, Math.floor(roll * list.length))];
+  return list[visualHash(col, row, 7) % list.length];
+}
+
+/* Animation bleibt aus dem Chunk-/Canvas-Bake heraus. Nur sichtbare Felder
+   werden pro Bild über die statische Fläche gelegt. */
+export function drawAnimatedTerrain(ctx, elapsedMs) {
+  const world = game.world;
+  if (!world) return;
+  const waterGlint = game.images.get("water-glint");
+  const grassWind = game.images.get("grass-wind");
+  const camera = game.camera;
+  const x0 = Math.max(0, Math.floor(camera.x / TILE) - 1);
+  const y0 = Math.max(0, Math.floor(camera.y / TILE) - 1);
+  const x1 = Math.min(world.cols, Math.ceil((camera.x + VIEW.w) / TILE) + 1);
+  const y1 = Math.min(world.rows, Math.ceil((camera.y + VIEW.h) / TILE) + 1);
+
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const id = world.look.terrain[y][x];
+      const seed = visualHash(x, y, 607);
+      const px = Math.round(x * TILE - camera.x);
+      const py = Math.round(y * TILE - camera.y);
+      const phaseMs = seed % 1000;
+
+      if (id === "water-shallow" || id === "water-deep") {
+        const water = game.images.get(id);
+        if (water) {
+          const frame = frameOf(water, elapsedMs + phaseMs);
+          ctx.drawImage(frame.canvas, px, py, TILE, TILE);
+        }
+        if (waterGlint && seed % 5 === 0) {
+          const frame = frameOf(waterGlint, elapsedMs + phaseMs);
+          ctx.drawImage(frame.canvas, px, py, TILE, TILE);
+        }
+      } else if ((id === "grass" || id === "grass-tuft" || id === "grass-dry")
+          && !world.blocked[y][x] && grassWind && seed % 13 === 0) {
+        const frame = frameOf(grassWind, elapsedMs + phaseMs);
+        ctx.drawImage(frame.canvas, px, py, TILE, TILE);
+      }
+    }
+  }
 }
 
 /* ---------- Welt aus dem Kernstand ---------- */

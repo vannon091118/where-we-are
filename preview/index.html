@@ -93,6 +93,9 @@
   button:hover { border-color:#544f44; }
   button[aria-pressed="true"] { border-color:var(--warn); color:var(--warn); }
   button:disabled { opacity:.45; cursor:default; }
+  a.button { display:inline-block; text-decoration:none; font-size:13px; padding:7px 12px;
+    border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); }
+  a.button:hover { border-color:#544f44; }
 
   .bar { display:flex; align-items:center; justify-content:space-between; gap:14px;
     padding:9px 16px; border-top:1px solid var(--line); background:var(--panel); flex-wrap:wrap; }
@@ -211,6 +214,7 @@
       <button id="work" aria-pressed="false">Arbeit</button>
       <button id="bau" aria-pressed="false">Bauen</button>
       <button id="mode" aria-label="Weltkarte anzeigen" aria-pressed="false">Weltkarte</button>
+      <a class="button" href="/asset-lab">Tile-Labor</a>
       <button id="rail" aria-label="Lage und Auswahl zeigen" aria-pressed="false">Lage <span id="railCount" hidden></span></button>
     </div>
     <div class="group">

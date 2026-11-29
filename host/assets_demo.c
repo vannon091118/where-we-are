@@ -11,6 +11,7 @@
 #define DEMO_H 540
 #define DEMO_PNG "docs/09-planning/bilder/raylib-p1-assets.png"
 #define DEMO_JSON "docs/09-planning/bilder/raylib-p1-assets.json"
+#define DEMO_ANIM_PNG "docs/09-planning/bilder/raylib-visual-foundation-anim.png"
 
 static void draw_ground(const host_assets_t *assets) {
     const host_asset_t *grass = host_asset_find(assets, "grass");
@@ -70,6 +71,46 @@ static void draw_world(const host_assets_t *assets) {
     draw_room(assets, 48, 48);
 }
 
+static void draw_tile_samples(const host_assets_t *assets, float elapsed) {
+    const host_asset_t *shallow = host_asset_find(assets, "water-shallow");
+    const host_asset_t *deep = host_asset_find(assets, "water-deep");
+    const host_asset_t *glint = host_asset_find(assets, "water-glint");
+    const host_asset_t *grass = host_asset_find(assets, "grass");
+    const host_asset_t *wildflower = host_asset_find(assets, "grass-wildflower");
+    const host_asset_t *wind = host_asset_find(assets, "grass-wind");
+    const host_asset_t *forest = host_asset_find(assets, "forest-floor-roots");
+    const host_asset_t *sand = host_asset_find(assets, "sand-pebbles");
+    const int left = 286;
+    const int top = 150;
+
+    /* Wasserframes und Reflexe laufen unabhängig vom statischen Bodensample. */
+    for (int col = 0; col < 12; ++col) {
+        const host_asset_t *water = col < 6 ? shallow : deep;
+        if (!water) continue;
+        int frame = host_asset_frame(water, elapsed + (float)col * 0.13f);
+        host_asset_draw(assets, water, frame, (float)(left + col * 16),
+                        (float)top, 1, WHITE);
+        if (glint && col % 3 == 1) {
+            int shimmer = host_asset_frame(glint, elapsed + (float)col * 0.13f);
+            host_asset_draw(assets, glint, shimmer,
+                            (float)(left + col * 16), (float)top, 1, WHITE);
+        }
+    }
+
+    /* Statische Muster plus ein bewegtes Gras-Overlay zeigen die Schichtung. */
+    const host_asset_t *ground[] = { grass, wildflower, forest, sand };
+    for (int col = 0; col < 12; ++col) {
+        const host_asset_t *tile = ground[col % 4];
+        if (!tile) continue;
+        int x = left + col * 16;
+        int y = top + 18;
+        host_asset_draw(assets, tile, 0, (float)x, (float)y, 1, WHITE);
+        if (wind && (col % 3 == 0)) {
+            int sway = host_asset_frame(wind, elapsed + (float)col * 0.17f);
+            host_asset_draw(assets, wind, sway, (float)x, (float)y, 1, WHITE);
+        }
+    }
+}
 static bool write_evidence(const host_assets_t *assets) {
     FILE *file = fopen(DEMO_JSON, "w");
     if (!file) return false;
@@ -81,7 +122,9 @@ static bool write_evidence(const host_assets_t *assets) {
     fprintf(file, "  \"atlas\": \"build/assets/atlas.png\",\n");
     fprintf(file, "  \"index\": \"build/assets/atlas.bin\",\n");
     fprintf(file, "  \"drawings\": %d,\n", assets->count);
-    fprintf(file, "  \"proof\": [\"tree\", \"human-worker-walk\", \"raum-boden\", \"store-tent\", \"firepit\", \"field\"]\n");
+    fprintf(file, "  \"proof\": [\"tree\", \"human-worker-walk\", \"raum-boden\", \"store-tent\", \"firepit\", \"field\", \"grass-wildflower\", \"forest-floor-roots\", \"sand-pebbles\"],\n");
+    fprintf(file, "  \"animated\": [\"water-shallow\", \"water-deep\", \"water-glint\", \"grass-wind\"],\n");
+    fprintf(file, "  \"animationCapture\": \"docs/09-planning/bilder/raylib-visual-foundation-anim.png\"\n");
     fprintf(file, "}\n");
     fclose(file);
     return true;
@@ -109,7 +152,11 @@ int host_run_asset_demo(void) {
         CloseWindow();
         return 1;
     }
-    const char *required[] = {"tree", "human-worker-walk", "raum-boden", "store-tent", "firepit", "field"};
+    const char *required[] = {
+        "tree", "human-worker-walk", "raum-boden", "store-tent", "firepit", "field",
+        "water-shallow", "water-deep", "grass-wildflower", "forest-floor-roots",
+        "sand-pebbles", "grass-wind", "water-glint"
+    };
     for (size_t index = 0; index < sizeof(required) / sizeof(required[0]); ++index) {
         if (!host_asset_find(&assets, required[index])) {
             fprintf(stderr, "BLOCK: Atlaszeichnung fehlt: %s\n", required[index]);
@@ -120,22 +167,26 @@ int host_run_asset_demo(void) {
         }
     }
 
-    for (int frame = 0; frame < 3; ++frame) {
+    const char *captures[] = {DEMO_PNG, DEMO_ANIM_PNG};
+    bool png_ok = true;
+    for (int capture = 0; capture < 2; ++capture) {
+        float elapsed = capture == 0 ? 0.03f : 0.51f;
         BeginTextureMode(target);
         ClearBackground((Color){18, 24, 28, 255});
         draw_ground(&assets);
         draw_world(&assets);
+        draw_tile_samples(&assets, elapsed);
         EndTextureMode();
 
         BeginDrawing();
         ClearBackground(BLACK);
         host_present(target, host_layout_for(DEMO_W, DEMO_H));
         EndDrawing();
-    }
 
-    bool png_ok = host_export_png(DEMO_PNG);
+        if (!host_export_png(captures[capture])) png_ok = false;
+        else printf("PNG: %s\n", captures[capture]);
+    }
     bool json_ok = write_evidence(&assets);
-    if (png_ok) printf("PNG: %s\n", DEMO_PNG);
     if (json_ok) printf("JSON: %s\n", DEMO_JSON);
     printf("Atlas: %d Zeichnungen, %dx%d\n", assets.count,
            assets.texture.width, assets.texture.height);

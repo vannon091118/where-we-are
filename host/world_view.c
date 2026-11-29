@@ -279,6 +279,7 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
     BeginTextureMode(view->target);
     ClearBackground((Color){ 12, 18, 22, 255 });
     host_world_chunks_draw(view);
+    host_world_chunks_draw_animated(view, &field, elapsed_seconds);
 
     static world_entity_t entities[WORLD_ENTITY_MAX];
     static uint8_t mask[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];

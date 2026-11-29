@@ -122,6 +122,92 @@ def sand_alt() -> list[list[str]]:
     return g
 
 
+
+# ---------- Zusätzliche Bodentexturen und transparente Animationen ----------
+
+def grass_wildflower() -> list[list[str]]:
+    """Grasfläche mit kleinen, räumlich verteilten Wildblumen."""
+    g = grid("8")
+    for x, y in ((2, 3), (11, 2), (7, 8), (13, 12), (3, 14)):
+        put(g, x, y, "t")
+        put(g, x, y - 1, "m")
+        put(g, x - 1, y - 2, "s")
+        put(g, x + 1, y - 2, "s")
+        put(g, x, y - 3, "m")
+    for x, y in ((5, 1), (9, 5), (1, 10), (10, 14), (15, 7), (6, 12)):
+        put(g, x, y, "7")
+    return g
+
+
+def forest_roots() -> list[list[str]]:
+    """Dunkler Waldboden mit flachen Wurzeln und Laub."""
+    g = grid("7")
+    for x in range(16):
+        if 2 <= x <= 6:
+            put(g, x, 4 + (x // 3), "n")
+        if 8 <= x <= 14:
+            put(g, x, 11 - (x // 5), "n")
+    for x, y in ((2, 2), (4, 9), (8, 3), (12, 6), (14, 14), (6, 13)):
+        dots(g, [(x, y), (x + 1, y), (x, y + 1)], "5")
+        put(g, x + 1, y + 1, "o")
+    for x, y in ((1, 6), (10, 9), (5, 1), (13, 3), (8, 14)):
+        put(g, x, y, "i")
+    return g
+
+
+def sand_pebbles() -> list[list[str]]:
+    """Warmer Sand mit vereinzelten Kieseln und feinen Lichtpunkten."""
+    g = grid("c")
+    for x, y in ((2, 2), (8, 4), (13, 2), (5, 8), (11, 11), (2, 14), (14, 14)):
+        put(g, x, y, "b")
+        put(g, x + 1, y, "a")
+        put(g, x, y + 1, "s")
+    for x, y in ((5, 1), (10, 7), (1, 9), (7, 13), (14, 8), (4, 15)):
+        put(g, x, y, "s")
+    for y in range(0, 16, 5):
+        for x in range((y // 5) % 3, 16, 7):
+            put(g, x, y, "b")
+    return g
+
+
+def grass_wind_frames() -> list[list[list[str]]]:
+    """Vier transparente Frames: Grasbüschel neigen sich im Wind."""
+    frames = []
+    bends = (-1, 0, 1, 0)
+    for bend in bends:
+        g = grid(".")
+        for base_x, height, weight in ((3, 5, 0), (8, 7, 1), (13, 4, -1)):
+            for step in range(height):
+                y = 15 - step
+                drift = int(round(bend * step / 3.0))
+                x = base_x + drift + (weight if step > 3 else 0)
+                put(g, x, y, "t" if step < height - 2 else "9")
+            tip_x = base_x + int(round(bend * height / 3.0))
+            put(g, tip_x - 1, 15 - height + 1, "o")
+            put(g, tip_x + 1, 15 - height + 2, "o")
+        frames.append(g)
+    return frames
+
+
+def water_glint_frames() -> list[list[list[str]]]:
+    """Vier transparente Wasserreflexe, die über eine Kachel wandern."""
+    frames = []
+    patterns = (
+        ((1, 3, 3), (9, 6, 4), (4, 12, 3)),
+        ((3, 4, 3), (11, 5, 3), (6, 11, 4)),
+        ((5, 3, 4), (2, 8, 3), (10, 12, 4)),
+        ((3, 2, 3), (7, 7, 4), (12, 10, 3)),
+    )
+    for phase, streaks in enumerate(patterns):
+        g = grid(".")
+        for x, y, width in streaks:
+            for offset in range(width):
+                put(g, x + offset, y, "u" if offset != width // 2 else "s")
+            put(g, x + (phase % width), y + 1, "u")
+        frames.append(g)
+    return frames
+
+
 # ---------- Wasser: gleiche Fläche, andere Wellenlage ----------
 
 def water(deep: bool, phase: int) -> list[list[str]]:
@@ -180,19 +266,38 @@ TILES = [
     ("water-deep-c", "Tiefes Wasser, ruhig", water_deep_c),
     ("water-shallow-d", "Flaches Wasser, offen", water_shallow_d),
     ("water-deep-d", "Tiefes Wasser, offen", water_deep_d),
+    ("grass-wildflower", "Gras mit Wildblumen", grass_wildflower),
+    ("forest-floor-roots", "Waldboden mit Wurzeln", forest_roots),
+    ("sand-pebbles", "Sand mit Kieseln", sand_pebbles),
+    ("grass-wind", "Gras im Wind, transparent animiert", grass_wind_frames),
+    ("water-glint", "Wasserreflexe, transparent animiert", water_glint_frames),
 ]
 
 
 def drawings() -> list[dict]:
     out = []
+    animated = {
+        "grass-wind": (grass_wind_frames, 220),
+        "water-glint": (water_glint_frames, 240),
+    }
     for ident, display, build in TILES:
+        if ident in animated:
+            frame_builder, duration = animated[ident]
+            frames = [
+                {"durationMs": duration, "pixels": rows(frame)}
+                for frame in frame_builder()
+            ]
+            anchor = {"x": 0, "y": 0}
+        else:
+            frames = [{"durationMs": 1000, "pixels": rows(build())}]
+            anchor = {"x": 8, "y": 15}
         out.append({
             "id": ident,
             "display": display,
             "width": W,
             "height": H,
             "palette": "base",
-            "anchor": {"x": 8, "y": 15},
-            "frames": [{"durationMs": 1000, "pixels": rows(build())}],
+            "anchor": anchor,
+            "frames": frames,
         })
     return out
