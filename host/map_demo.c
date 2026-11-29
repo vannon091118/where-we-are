@@ -52,7 +52,7 @@ static void hex_digest(const uint8_t digest[32], char out[65]) {
 
 static int write_run(const simcore_field_view_t *field, const uint8_t digest[32],
                      const uint32_t counts[SIMCORE_FIELD_COUNT]) {
-    FILE *file = fopen(MAP_JSON, "w");
+    FILE *file = fopen(MAP_JSON, "wb");
     if (!file) return 0;
     char hex[65];
     hex_digest(digest, hex);

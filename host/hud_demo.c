@@ -34,7 +34,7 @@ static bool capture(host_world_view_t *view, simcore_world_t *world,
 
 static bool write_evidence(const char *before, const char *after,
                            uint32_t selected) {
-    FILE *f = fopen(HUD_JSON, "w");
+    FILE *f = fopen(HUD_JSON, "wb");
     if (!f) return false;
     fprintf(f, "{\n");
     fprintf(f, "  \"slice\": \"P5\",\n");

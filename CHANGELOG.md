@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## Sichtprüfung der P4-Weltansicht nach der Clip-Umstellung, 29.11.2026
+
+- **Sichtprüfung:** P4/P5 am echten Host-Bild geprüft (450-%-Figur am Zelthof, Figuren an Baum und Zelt, HUD-4×-Ausschnitt, 6× bis 10× vergrößert). Bürger 1 rendert an der Baumstätte mit Carry-Zeichnung, Sack und Schatten korrekt; die vier Bürger ohne Arbeitsplatz stehen wie bisher am Siedlungsanker (Kern-Aktion `WORK`, Default) und überlagern sich dort. Kein leerer oder falscher Frame. Gegenüber dem Beleg vor der Clip-Umstellung unterscheidet sich nur ein 8×8-Pixelfeld an Stiefel/Bein (64 Pixel) — der andere Frame derselben 2×220-ms-Carry-Schleife, kein Stilbruch.
+- **Belege:** Die neu erzeugten P4/P5-PNGs sind pixelgleich zu den festgenagelten Hashes; kein Nachziehen nötig. Die vier M4-Beleg-JSONs werden jetzt binär geschrieben (LF), damit Belegläufe unter Windows den Arbeitsbaum nicht mehr über CRLF verändern.
+
 ## Reproduzierbare Belegbilder und vollständige Pixel-Hashes, 29.11.2026
 
 - **Fester Beleg-Takt:** `host/evidence_time.h` setzt `HOST_EVIDENCE_SECONDS` 0,55 s und für den Animationsvergleich 1,03 s. `--assets`, `--map`, `--world` und `--hud` zeichnen damit statt mit `GetTime()`; `--world-live` behält bewusst die Wanduhr und schreibt keine Belege. Zwei direkt aufeinanderfolgende Läufe aller fünf Belegmodi (`--assets`, `--map`, `--world`, `--hud`, `--sequence S1/S2`) sind byte-identisch (34 Dateien). Der Kernhash bleibt `bea0b0df…`, der Gelände-Digest `87f1e7fc…`.

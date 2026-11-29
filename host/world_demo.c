@@ -53,7 +53,9 @@ static bool write_evidence(const char *before, const char *after,
                            const char *digest,
                            const world_shot_t shots[3], uint32_t selected,
                            Vector2 click_world, Vector2 click_view) {
-    FILE *f = fopen(WORLD_JSON, "w");
+    /* Binaer schreiben: .gitattributes haelt die Beleg-JSONs auf LF, damit
+       Windows und Linux dieselben Bytes erzeugen. */
+    FILE *f = fopen(WORLD_JSON, "wb");
     if (!f) return false;
     fprintf(f, "{\n");
     fprintf(f, "  \"slice\": \"P4\",\n");
