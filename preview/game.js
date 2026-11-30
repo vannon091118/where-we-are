@@ -21,7 +21,8 @@ import { renderOverlay, threatLine } from "./lib/pressure-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
-import { SAVE_KEY, loadCommands, saveCommands } from "./lib/commands.js";
+import { SAVE_KEY, loadCommands, saveCommands, compactCommands } from "./lib/commands.js";
+import { mountSaves } from "./lib/save-ui.js";
 import { syncClockButton } from "./lib/panel-clock.js";
 
 window.game = game; game.say = say;
@@ -148,6 +149,34 @@ async function refresh(announce) {
     return false;
   } finally {
     game.busy = false;
+  }
+}
+
+/* Ein Stand wird erst festgehalten, wenn Hash und Befehlsstrom zusammenpassen:
+   ein Tick, der noch unterwegs ist, darf nicht im Slot landen. Deshalb wird vor
+   dem Speichern genau der Befehlsstrom geschickt, der gespeichert wird. */
+async function captureStand() {
+  while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+  const commands = game.commands.slice();
+  const state = await post("/api/game", { seed: game.seed, commands });
+  return { seed: game.seed, commands, tick: state.tick, day: state.day, hash: state.hash };
+}
+
+/* Ein Slot ist der Befehlsstrom: derselbe Seed, dieselben Befehle, derselbe
+   Kern. Der Hash nach dem Laden muss der gespeicherte sein. */
+async function restoreStand(record) {
+  game.restarting = true;
+  try {
+    while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+    game.seed = Number(record.seed);
+    game.commands = compactCommands((record.commands || []).slice());
+    game.lastDay = 0;
+    game.actors.clear();
+    game.world = null;
+    await refresh({ text: `Stand geladen: Tag ${record.day}.`, tone: "good" });
+    return (game.state && game.state.hash) || "";
+  } finally {
+    game.restarting = false;
   }
 }
 
@@ -479,6 +508,18 @@ async function boot() {
   setShotVisible(game.mode);
   mountControls({ advance, say });
   mountInspector({ say });
+  mountSaves({
+    snapshot: () => ({
+      seed: game.seed,
+      commands: game.commands,
+      tick: (game.state && game.state.tick) || 0,
+      day: (game.state && game.state.day) || 1,
+      hash: (game.state && game.state.hash) || "",
+    }),
+    restore: restoreStand,
+    capture: captureStand,
+    say,
+  });
   await refresh();
   setZoom(1);
   centerCamera();

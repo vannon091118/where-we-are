@@ -5,7 +5,7 @@ const SAVE_KEY = "zehn-tage-commands";
 const MAX_TICK_CHUNK = 2000;
 const COMMAND_RE = /^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$/;
 
-export { SAVE_KEY };
+export { SAVE_KEY, COMMAND_RE };
 
 export function compactCommands(commands) {
   const out = [];

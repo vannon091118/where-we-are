@@ -201,6 +201,17 @@
     .bar { padding:8px 12px; gap:9px; }
     .group.time { margin-left:0; }
   }
+  .slots { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+  .slot { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:8px;
+    border:1px solid var(--line); border-radius:8px; }
+  .slot.empty { opacity:.6; }
+  .slot b { font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .slotMeta { flex:1 1 100%; color:var(--muted); font-size:11px; }
+  .slot button { padding:4px 8px; font-size:12px; }
+  .saveIntro { margin:8px 0 0; font-size:12px; color:var(--muted); }
+  .saveActions { display:flex; gap:8px; }
+  .saveNote { font-size:12px; color:var(--muted); min-height:16px; margin:8px 0 0; }
+  .saveHash { font:11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted); margin:4px 0 0; }
 </style>
 </head>
 <body>
@@ -265,6 +276,22 @@
       <div class="systemsGrid" id="systemsGrid"></div>
     </section>
 
+    <section class="panel" id="savePanel" hidden aria-label="Spielstände">
+      <div class="panelHead">
+        <h2>Spielstände · drei Slots</h2>
+        <button id="saveClose" aria-label="Spielstände schließen">×</button>
+      </div>
+      <p class="saveIntro">Der Stand ist der Befehlsstrom. Laden lässt den Kern neu rechnen und vergleicht den Hash.</p>
+      <div class="slots" id="slotList"></div>
+      <div class="saveActions">
+        <button id="saveExport">Export</button>
+        <label class="button" for="saveImport">Import</label>
+        <input id="saveImport" type="file" accept="application/json" hidden>
+      </div>
+      <p class="saveNote" id="saveNote" aria-live="polite"></p>
+      <p class="saveHash" id="saveHash"></p>
+    </section>
+
     <section class="panel" id="workPanel" hidden aria-label="Arbeit">
       <div class="panelHead">
         <h2>Arbeit</h2>
@@ -304,6 +331,7 @@
       <button id="mode" aria-label="Weltkarte anzeigen" aria-pressed="false">Weltkarte</button>
       <button id="age" aria-pressed="false">Weltalter</button>
       <button id="systems" aria-pressed="false">Systeme</button>
+      <button id="saves" aria-pressed="false">Stände</button>
       <a class="button" href="/asset-lab">Tile-Labor</a>
       <button id="rail" aria-label="Lage und Auswahl zeigen" aria-pressed="false">Lage <span id="railCount" hidden></span></button>
     </div>
