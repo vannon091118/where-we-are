@@ -32,7 +32,7 @@ vollständiges Spiel und wird nicht als solches ausgegeben.
 | Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 376 Tests grün |
 | Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel, Speichermenü (F5) mit drei Slots |
 | M5.0–M5.5 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, M5.3-Roof-LOD PASS, Ereignis bei Tick 288 |
-| M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel und `suppressed: 1`; `verify_m5.py` (M5.3) und `verify_roof_lod.py` PASS |
+| M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel, `suppressed: 1` und sichtbare First-/Traufenflächen; `verify_m5.py` (M5.3), `verify_roof_lod.py` und die negative Dachprobe PASS |
 | M6 | Route, 20 Agenten, Wear, Transport und LOD belegt; `verify_m6.py` PASS, Host-Hash `d43fac48…` |
 | SaveStore | **belegt:** Desktop-Adapter mit drei Slots, atomarem Ersatz, Korruptions-/Abbruchtest und Live-Menü; `verify_save_store.py` PASS |
 | M7, Browser, Mobile, Release | nicht gebaut; eigene spätere Gates |
@@ -64,6 +64,8 @@ make -C cpp-core test          # 376/0
 python scripts/verify_m50.py   # M5.0 PASS
 python scripts/verify_m5.py    # M5.1–M5.5 inkl. M5.3-Dach PASS
 python scripts/verify_roof_lod.py  # zusätzliche Dach-/M6-LOD-Abnahme PASS
+python scripts/verify_roof_negative.py --negative first  # Negativprobe PASS
+python scripts/verify_roof_negative.py --negative eave   # Negativprobe PASS
 python scripts/verify_m6.py    # M6 PASS
 python scripts/verify_save_store.py  # SaveStore PASS
 python scripts/preflight.py    # Repository-PASS
@@ -98,7 +100,7 @@ es gibt keinen globalen Zufall und keinen Wanduhr-Input im kanonischen Zustand.
 ## Belege statt Behauptungen
 
 - [M5-Beleg](docs/08-validation/m5-evidence.md) — Arbeit, Platzierung, Räume,
-  Panels, Dach-/LOD-Abnahme und Bildmatrix.
+  Panels, First/Traufe, Dach-/LOD-Abnahme und Bildmatrix.
 - [M6-Kernbeleg](docs/09-planning/bilder/m6-core.json) — Route, 20 Agenten,
   Wear, Transport und Save-Parität.
 - [M6-Livebeleg](docs/09-planning/bilder/m6-live.json) — LOD-Zahlen und vier

@@ -104,6 +104,6 @@ Sie enthält keine Portierung von Touch oder Mobile.
 
 Browser bleibt ein eigenes Gate und ist kein Produktpfad, bis die acht
 Abnahmekriterien belegt sind. M5.3 ist live PASS; M6 liefert Wege, Agenten,
-Transport und LOD, aber keinen Browser-Build. Die offene Dachkonstruktion hat
-Vorrang; der Desktop-SaveStore ist belegt. WebGL 2 wird nur gewählt, wenn ein
+Transport und LOD, aber keinen Browser-Build. Die Dachkonstruktion ist belegt;
+der Desktop-SaveStore ebenfalls. WebGL 2 wird nur gewählt, wenn ein
 konkreter Grund es verlangt; WebGL 1 genügt für den geplanten 2D-Host.

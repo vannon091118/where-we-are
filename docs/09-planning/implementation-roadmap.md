@@ -142,9 +142,11 @@ Ereignis (Art 3, Region 1). Die Bildmatrix Arbeit/Bau/Dach liegt in 480×270,
 960×540 und 1920×1080 vor. `scripts/verify_m50.py` und
 `scripts/preflight.py` melden PASS; `scripts/verify_m5.py` und
 `scripts/verify_roof_lod.py` melden PASS, der Kern meldet 376/0. Details und Grenzen:
-[M5-Beleg](../08-validation/m5-evidence.md). **Offen:** aufwändigere
-Dachkonstruktion (First/Traufe), Android-/Browser-Save, M7 und Touch. Der
-Desktop-SaveStore ist in Phase 6 umgesetzt und belegt.
+[M5-Beleg](../08-validation/m5-evidence.md). Die First-/Traufenkonstruktion
+ist in `host/world_roof_view.c` umgesetzt und mit Bildkoordinaten,
+`verify_roof_lod.py` und der negativen Probe belegt. **Offen:**
+Android-/Browser-Save, M7 und Touch. Der Desktop-SaveStore ist in Phase 6
+umgesetzt und belegt.
 M5.0 bleibt der Hash-Beleg für den Live-Tick.
 
 ## M6 — Wege, Agenten, Transport, LOD (bestanden)

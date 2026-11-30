@@ -69,6 +69,7 @@ typedef struct {
     int32_t actor_y;
     Color roof_color;
     Color control_color;
+    host_roof_evidence_t roof;
 } roof_probe_t;
 
 static Vector2 to_view(const host_camera_t *camera, int32_t col, int32_t row) {
@@ -152,6 +153,7 @@ static bool write_evidence(const char *start, const char *end,
             probe->roof_color.r, probe->roof_color.g, probe->roof_color.b,
             probe->control_color.r, probe->control_color.g,
             probe->control_color.b);
+    host_roof_evidence_write(f, &probe->roof);
     fprintf(f, "  \"matrix\": [\n");
     for (int i = 0; i < 3; ++i) {
         fprintf(f, "    {\"width\": %d, \"height\": %d, \"path\": \"%s\"}%s\n",
@@ -217,13 +219,12 @@ static bool render_images(simcore_world_t *world,
                                    M52_SIZES[i][0], M52_SIZES[i][1], 0.5f,
                                    2048.0f, 1280.0f, M52_ROOF_PATHS[i]);
     }
-    probe->suppressed = view.roof_suppressed;
-    probe->roofs_after_actors = view.roofs_after_actors;
+    ok = ok && host_world_rooms_roof_evidence(world, &view.camera, host_layout_for(480, 270), &probe->roof);
+    probe->suppressed = view.roof_suppressed; probe->roofs_after_actors = view.roofs_after_actors;
     if (probe->available) {
         Vector2 roof_point = host_camera_world_to_view(
             &view.camera, probe->world.x, probe->world.y - 8.0f);
-        probe->roof_x = (int32_t)roof_point.x; probe->roof_y = (int32_t)roof_point.y;
-        probe->roof_ok = host_m5_sample(roof_point, &probe->roof_color);
+        probe->roof_x = (int32_t)roof_point.x; probe->roof_y = (int32_t)roof_point.y; probe->roof_ok = host_m5_sample(roof_point, &probe->roof_color);
     }
     ok = ok && host_m5_capture(&view, world, &roof_state, 480, 270,
                                HOST_CAMERA_100, 2064.0f, 1296.0f,

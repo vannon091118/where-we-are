@@ -4,6 +4,12 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## First-/Traufenkonstruktion im Dachbild, 30.11.2026
+
+- **Darstellung:** `host/world_roof_view.c` leitet aus den Kern-Raum-Views ein Satteldach für Wohnung und Werkstatt (First mittig, Traufe beidseitig) und ein Pultdach für das Lager (eine Traufe) ab. Die vorhandenen Atlas-Kacheln werden gedreht, nicht neu gezeichnet; eine feine First-/Traufenmarke hält die Konstruktion auch bei 50 % lesbar.
+- **Beleg:** `--m52-check` schreibt `roofConstruction` mit Bildrechtecken und Farben. `scripts/verify_roof_lod.py` zählt die Pixel in genau diesen Flächen fail-closed; `scripts/verify_roof_negative.py --negative first|eave` entfernt sie und muss fehlschlagen. Die Screenshots liegen in 480×270, 960×540 und 1920×1080 vor, zusätzlich als markierte 960×540-Fassung.
+- **Geprüft:** `verify_m5.py` PASS inklusive Ereignisbild, `verify_roof_lod.py` PASS, beide Negativproben PASS, Kern 376/0, Preflight PASS; M5.1-Hash unverändert `267a11f7…`, keine Assertion gelockert.
+
 ## Desktop-SaveStore mit drei Slots und Menü, 30.11.2026
 
 - **Adapter:** `host/save_store.c` schreibt die kanonischen Kern-Saves in drei Slots. Jeder Save läuft über eine Temp-Datei mit `fflush`/`fsync` und einem atomaren Ersatz; ein Abbruch lässt den vorherigen Slot unverändert. Beschädigte Slots werden vom Kern abgewiesen, ohne den laufenden Zustand zu ändern.
