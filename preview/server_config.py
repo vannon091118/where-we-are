@@ -53,6 +53,12 @@ def work_site(item: dict) -> dict:
 
 
 WORK_SITES = [work_site(item) for item in SITES if item["type"] in WORK_TYPES]
+# Kartenkoordinaten der Stätten: `x`/`y` im Kern sind das M3-Raster, `mapX`/
+# `mapY` ist die Stelle in der 128 x 80-Region. Der Host zeichnet auf den
+# Kartenwerten (M4, eine Stättenposition). Ohne sie steht die Siedlung im
+# Browser am Kartenrand auf Wasser und der Bauplan des Kerns hat rundherum
+# kein freies Feld.
+SITE_MAP = {item["id"]: [int(item["mapX"]), int(item["mapY"])] for item in SITES}
 # Wissen: Domänen in der Reihenfolge von content/practice.json; die Kennung ist
 # der Index plus eins, damit 0 „keine Domäne" bleiben kann.
 PRACTICE = load_json("content/practice.json")

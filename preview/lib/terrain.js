@@ -125,10 +125,15 @@ export function buildWorld(state) {
     const rank = (site) => (SPAN[site.type] ? 0 : site.type === "firepit" ? 1 : site.type === "clear_ground" ? 2 : 3);
     return rank(a) - rank(b) || a.id - b.id;
   });
+  /* Die Stätte steht auf ihrer Kartenstelle, nicht auf dem M3-Raster: `x`/`y`
+     im Kern sind Rasterkoordinaten, `siteMap` ist die Region (M4). Sonst liegt
+     die Siedlung am Kartenrand, und der Bauplan des Kerns hat dort kein Feld. */
+  const siteMap = (game.meta && game.meta.siteMap) || {};
   for (const site of ordered) {
     const span = SPAN[site.type] || [1, 1];
-    const col = Number(site.x);
-    const row = Number(site.y);
+    const at = siteMap[site.id];
+    const col = Number(at ? at[0] : site.x);
+    const row = Number(at ? at[1] : site.y);
     if (!Number.isInteger(col) || !Number.isInteger(row)) continue;
     if (col < 0 || row < 0 || col + span[0] > WORLD_COLS || row + span[1] > WORLD_ROWS) continue;
     if (SOLID.has(site.type)) {
