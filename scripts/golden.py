@@ -27,7 +27,7 @@ KERNEL = "simcore"
 SAME_START = "goldener Startzustand veraendert"
 NO_EFFECT = "Kernaenderung ohne Wirkung: gleicher Ergebnis-Hash wie die Vorgaengerversion, kein Beleg"
 NO_CAUSE = "Golden geaendert ohne Kernaenderung"
-DRAW_DUMP = ROOT / "cpp-core" / "build" / "draw_dump"
+DRAW_DUMP = ROOT / "cpp-core" / "build" / "host_headless"
 STALE_DRAW = "Draw-Liste ungebaut"
 
 
@@ -53,7 +53,7 @@ def kernel_changed() -> bool:
 
 
 def draw_hash_once() -> str:
-    result = subprocess.run([str(DRAW_DUMP)], cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run([str(DRAW_DUMP), "--dump-draw"], cwd=ROOT, capture_output=True, text=True)
     if result.returncode != 0:
         raise SystemExit(f"BLOCK: --dump-draw Exit {result.returncode}")
     entries = json.loads(result.stdout.strip().splitlines()[-1])["entries"]
@@ -63,7 +63,7 @@ def draw_hash_once() -> str:
 def draw_digest() -> str:
     """Digest der Zeichenentscheidungen: eine Kernanderung muss auch hier wirken."""
     if not DRAW_DUMP.exists():
-        built = subprocess.run(["make", "-C", str(ROOT / "cpp-core"), "build/draw_dump"],
+        built = subprocess.run(["make", "-C", str(ROOT / "cpp-core"), "build/host_headless"],
                                capture_output=True, text=True)
         if built.returncode != 0:
             raise SystemExit(f"BLOCK: {STALE_DRAW}: {built.stderr.strip()[-200:]}")

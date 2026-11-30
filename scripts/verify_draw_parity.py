@@ -14,14 +14,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DUMP = ROOT / "cpp-core" / "build" / "draw_dump"
+DUMP = ROOT / "cpp-core" / "build" / "host_headless"
 RUNNER = ROOT / "scripts" / "draw_list.mjs"
 FIELDS = ("id", "x", "y", "frame", "layer")
 MISMATCH = "Draw-Entscheidung weicht ab"
 
 
 def build(blocking: list[str]) -> None:
-    result = subprocess.run(["make", "-C", str(ROOT / "cpp-core"), str(DUMP)],
+    result = subprocess.run(["make", "-C", str(ROOT / "cpp-core"), "build/host_headless"],
                             capture_output=True, text=True)
     if result.returncode != 0:
         tail = (result.stderr or result.stdout).strip().splitlines()[-3:]
@@ -32,7 +32,7 @@ def host_dump(blocking: list[str]) -> dict | None:
     if not DUMP.exists():
         blocking.append(f"BLOCK: {DUMP.relative_to(ROOT).as_posix()} fehlt")
         return None
-    result = subprocess.run([str(DUMP)], capture_output=True, text=True)
+    result = subprocess.run([str(DUMP), "--dump-draw"], capture_output=True, text=True)
     if result.returncode != 0:
         blocking.append(f"BLOCK: --dump-draw Exit {result.returncode}: {result.stderr.strip()[:200]}")
         return None
