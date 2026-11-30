@@ -14,6 +14,8 @@ BUILD_DIR := build
 SRCS := $(wildcard $(SRC_DIR)/*.c)
 OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 TEST := $(BUILD_DIR)/test_simcore
+M6_PROBE := $(BUILD_DIR)/m6_probe
+M6_PROBE_SRC := acceptance/m6_probe.c
 TEST_SRC := $(TEST_DIR)/test_runner.c $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
 	$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \
 	$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \
@@ -32,7 +34,7 @@ LONGTERM := $(BUILD_DIR)/longterm_bench
 LONGTERM_SRC := bench/longterm_bench.c bench/longterm_support.c bench/longterm_regions.c
 WAR_SCENARIO := $(BUILD_DIR)/longterm_war_scenario
 WAR_SCENARIO_SRC := bench/longterm_war_scenario.c bench/longterm_support.c bench/longterm_regions.c
-.PHONY: all clean test run bench npc-bench history longterm war-scenario
+.PHONY: all clean test run bench npc-bench history longterm war-scenario m6-probe verify-m6
 all: $(TEST) $(LIB) $(STATIC) $(CLI) $(BENCH) $(NPC_BENCH) $(LONGTERM) $(WAR_SCENARIO)
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
@@ -74,6 +76,12 @@ war-scenario: $(WAR_SCENARIO)
 	@./$(WAR_SCENARIO)$(EXE) 16 100000
 test: $(TEST)
 	@./$(TEST)$(EXE)
+$(M6_PROBE): $(M6_PROBE_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -I $(TEST_DIR) $(M6_PROBE_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+m6-probe: $(M6_PROBE)
+# Ein frischer Checkout führt den M6-Kernblock plus Host-LOD über den Verifier aus.
+verify-m6: $(TEST) $(M6_PROBE)
+	@python ../scripts/verify_m6.py
 run: test
 clean:
 	@rm -rf $(BUILD_DIR)
