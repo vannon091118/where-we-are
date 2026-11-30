@@ -10,10 +10,16 @@ das Weltmodell in [`docs/03-world/world-model.md`](../03-world/world-model.md).
 | 1 — Siedlung überlebt | Bürger zugewiesen, Hunger frisst Lager, Tod ist permanent | **fertig** (Zyklus 32): `world_kill_citizens`, dieselbe Bilanz wie der Hunger |
 | 2 — Weltkarte bekommt einen Akteur | Fremd-Fraktion als Kern-Datenpunkt, Zug ab Tag 3, Ankunft tötet Y, Wachen halten ab | **fertig** (Zyklus 32): `simcore_get_threat`, `SET_WATCH`, Belegbild `batch10-1-ueberfall.png` |
 | 3 — Diplomatie als Alternative | Anschluss per Befehl, Tribut aus dem Lager, kein Toter, ein Aufschub | **fertig** (Zyklus 33); alle fünf Zustände belegt in Zyklus 34 (`batch12-1` … `batch12-5`) |
-| 4 — Territorial-Ressourcen | jede Region liefert täglich eine Ressource, die der Heimat fehlt | offen |
+| 4 — Territorial-Ressourcen | jede Region liefert täglich eine Ressource, die der Heimat fehlt | **fertig**: `world_region_yield_at_day`, `simcore_get_territory`; Beleg: `claim 3` → 5,0 Holz je Tag |
 | 5 — Kampfmechanik | Schlachtfeld als temporärer Zustand, Schützen gegen Einheiten in Echtzeit | offen; ersetzt die Zahl am Ankunftstag |
 | 6 — Zeitalter | Rezeptbaum Stein → Eisen → Stahl → Elektronik → autonom | offen; nur mehr Content im bestehenden Rezeptsystem |
 | 7 — Multi-Fraktion | mehrere gleichzeitige Akteure als System | offen; bis dahin genau ein Feind |
+
+## Was Phase 4 im Kern ist
+
+- **Regel:** `world_region_yield_at_day` läuft im Tageswechsel nach dem Ertrag der Stätten und vor der Arbeitssuche. Jede eigene Region außer der Heimat legt ihren reichsten Rohstoff ins Lager, `2 + Wert / 20` Lagereinheiten, ohne Wurf.
+- **Lesart:** `simcore_get_territory_count` und `simcore_get_territory` nennen je Region Rohstoff und Menge; der Snapshot reicht beides durch, die Lage summiert nur.
+- **Gegenleistung:** Die Ration derselben Region bleibt gebucht (`supply_milli`), der Ertrag ist ihr Preis. Die Heimat liefert nichts, weil ihre Stätten selbst erzeugen.
 
 ## Was Phase 3 im Kern ist
 

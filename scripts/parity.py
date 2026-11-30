@@ -106,6 +106,7 @@ def build_commands() -> tuple[dict, list[dict]]:
     for person in range(1, workers + 1):
         commands.append({"op": "work", "person": person, "site": workplaces[(person - 1) % len(workplaces)]})
     commands.append({"op": "watch", "archers": 1})
+    commands.append({"op": "claim", "region": 8})
     commands.append({"op": "tick", "count": int(kernel["ticksPerDay"]) * 3})
     return config, commands
 

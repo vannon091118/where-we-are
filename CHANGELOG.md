@@ -4,6 +4,12 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## Territoriale Ressourcen: die eigene Region liefert täglich, 30.11.2026
+
+- **Regel:** `world_region_yield_at_day` legt im Tageswechsel je eigener Region außer der Heimat ihren reichsten Rohstoff ins Lager — `2 + Wert / 20` Lagereinheiten, ohne Wurf. Die Ration derselben Region bleibt gebucht; der Ertrag ist ihre Gegenleistung. Die Heimat liefert nichts, weil ihre Stätten selbst erzeugen.
+- **Lesart:** `simcore_get_territory_count` und `simcore_get_territory` nennen je Region Rohstoff und Menge; der Snapshot reicht beides durch, die Lage summiert nur und nennt den Tag.
+- **Beleg:** Seed 20261128, `claim 3` (Holz 79) → Lager Holz 0 auf 5.000 nach Tag 1, 10.000 nach Tag 2; Kern-Test in der Druck-Suite; Gates grün.
+
 ## First-/Traufenkonstruktion im Dachbild, 30.11.2026
 
 - **Darstellung:** `host/world_roof_view.c` leitet aus den Kern-Raum-Views ein Satteldach für Wohnung und Werkstatt (First mittig, Traufe beidseitig) und ein Pultdach für das Lager (eine Traufe) ab. Die vorhandenen Atlas-Kacheln werden gedreht, nicht neu gezeichnet; eine feine First-/Traufenmarke hält die Konstruktion auch bei 50 % lesbar.

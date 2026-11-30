@@ -59,6 +59,11 @@ void world_step_day(simcore_world_t *world) {
         }
     }
 
+    /* DOC-014: TERRITORIUM — jede eigene Region ausser der Heimat liefert ihren reichsten
+       Rohstoff ins Lager. Die Ration derselben Region ist oben schon gebucht;
+       der Ertrag ist ihre Gegenleistung. */
+    world_region_yield_at_day(world);
+
     /* LABOR: eigenständige Arbeitssuche nach dem Ertrag des Tages, damit die
        Wahl den frischen Bestand sieht. Ohne Autonomie ändert sich kein Byte. */
     if (world->npc_autonomy) {

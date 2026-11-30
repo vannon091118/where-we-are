@@ -12,7 +12,8 @@ from pathlib import Path
 
 from seed import seed_script
 from server_config import (
-    BUSH_ID, KERNEL, NEEDS, RESOURCE_NAMES, ROOM_NAMES, SITE_NAMES, STORE_ID,
+    BUSH_ID, KERNEL, NEEDS, RESOURCE_DISPLAY, RESOURCE_NAMES, ROOM_NAMES,
+    SITE_NAMES, STORE_ID,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -109,6 +110,16 @@ def replay(seed: int, commands: list[str]) -> dict:
         "threat": 0, "defense": 1, "idle": 0, "supply": 0,
     }
     conquest = raw_state.get("status") or {"state": 0, "faction": 0, "gameOver": 0}
+    territory = []
+    for entry in raw_state.get("territory") or []:
+        resource = int(entry.get("resource", -1))
+        key = RESOURCE_NAMES[resource] if 0 <= resource < len(RESOURCE_NAMES) else ""
+        territory.append({
+            "region": int(entry.get("region", 0)),
+            "resource": key,
+            "name": RESOURCE_DISPLAY.get(key, key),
+            "amount": int(entry.get("amount", 0)),
+        })
     # Sandbox: kein Sieg, keine Niederlage. Vorrat, Hunger und einzelne Tote
     # bleiben Zustände. Eroberung ist Besatzung, kein Spielende. Das einzige
     # Ende ist eine Siedlung ohne Bewohner; der Kern meldet es als gameOver.
@@ -163,6 +174,7 @@ def replay(seed: int, commands: list[str]) -> dict:
         "shot": raw_state.get("shot", {}),
         "world": raw_state.get("world", {}),
         "threat": raw_state.get("threat", {}),
+        "territory": territory,
         "needs": {
             "eatAtHunger": int(NEEDS["eatAtHunger"]),
             "restAtRest": int(NEEDS["restAtRest"]),

@@ -111,7 +111,7 @@ void emit_state(simcore_world_t *world) {
            threat.from, threat.target, threat.distance, threat.travelled,
            threat.arrives_day, threat.strength, threat.archers, threat.losses,
            threat.price, threat.paid, threat.period_days);
-    printf(",\"recipes\":[");
+    print_territory_json(world); printf(",\"recipes\":[");
     uint32_t recipes = 0;
     simcore_get_recipe_count(world, &recipes);
     for (uint32_t i = 0; i < recipes; ++i) {

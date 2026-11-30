@@ -87,6 +87,8 @@ simcore_result_t simcore_get_region_count(const simcore_world_t *world, uint32_t
 simcore_result_t simcore_get_region(const simcore_world_t *world, uint32_t index, simcore_region_view_t *out_view);
 simcore_result_t simcore_get_home_region(const simcore_world_t *world, uint32_t *out_region);
 simcore_result_t simcore_get_claim_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_territory_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_territory(const simcore_world_t *world, uint32_t index, simcore_territory_view_t *out_view);
 simcore_result_t simcore_get_caravan_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_caravan(const simcore_world_t *world, uint32_t index, simcore_caravan_view_t *out_view);
 simcore_result_t simcore_get_event_count(const simcore_world_t *world, uint32_t *out_count);
