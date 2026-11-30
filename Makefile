@@ -20,5 +20,8 @@ golden: core
 golden-check: core
 	$(PYTHON) scripts/golden.py --check
 
+redteam:
+	$(PYTHON) scripts/redteam.py
+
 preflight:
 	$(PYTHON) scripts/preflight.py
