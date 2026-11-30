@@ -29,7 +29,7 @@ Der Lauf muss:
 7. einen Bericht mit PASS, WARN oder BLOCK schreiben, außerhalb des Scans
 8. genannte `host/`-Dateien in Doku und Kommentaren gegen den Baum prüfen; Changelog sowie Zeilen mit `historisch` oder `geplant` sind ausgenommen
 
-**WARN sind BLOCK.** Eine Warnung hat keine Alternative außer sofortiger Behebung. Ein Lauf mit WARN ist kein bestandener Lauf. Vor jedem Commit muss Preflight PASS melden. Niemals mit WARN commiten, mergen oder pushen.
+**WARN sind BLOCK.** Eine Warnung hat keine Alternative außer sofortiger Behebung oder einer vorher eingetragenen Freigabe in `config/accepted-warnings.json` mit Owner, Grund und Ablaufdatum; dann meldet der Lauf WARN_ACCEPTED statt WARN_OPEN. Ein Lauf mit WARN_OPEN ist kein bestandener Lauf. Vor jedem Commit muss Preflight PASS oder WARN_ACCEPTED melden. Niemals mit WARN_OPEN commiten, mergen oder pushen.
 
 ## Regel 4: Hotzone
 

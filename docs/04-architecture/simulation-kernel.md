@@ -1,6 +1,6 @@
 # Simulationskern
 
-Einzige Phasenliste. Kanon-Reihenfolge: INTAKE, TIME, WORLD, NEEDS, SOCIETY, LABOR, LOGISTICS, PRODUCTION, ECONOMY, SECURITY, KNOWLEDGE, COMMIT
+Einzige Phasenliste als Zielvertrag; der Tickpfad führt heute keinen Zwölf-Phasen-Dispatcher aus. Kanon-Reihenfolge: INTAKE, TIME, WORLD, NEEDS, SOCIETY, LABOR, LOGISTICS, PRODUCTION, ECONOMY, SECURITY, KNOWLEDGE, COMMIT
 
 ## Zeit
 
@@ -57,7 +57,7 @@ Der Kern hält 192 Personen (`SIMCORE_MAX_CITIZENS`). Das ist die größere der 
 
 ## Karte und Darstellung
 
-Die Karte liegt in `preview/lib/world-look.js` und rechnet nur aus dem Seed: Höhe, Feuchte, Flüsse, Ufer, Wege. Der Kern kennt keine Kacheln. Die Stätten aus dem Kern bekommen Plätze auf der Karte, die blockieren; Bürger laufen mit A* um sie herum. Gelände, Streuung und Stätten werden einmal gebacken, Figuren und Licht je Bild gezeichnet.
+Die Geländefelder liegen im Kern (`simcore_get_field_terrain`, `simcore_get_terrain_digest` in `simcore/include/simcore.h`); `generateLook` in `preview/lib/world-look.js` hat keinen Aufrufer und ist kein Teil der Anzeige. Der Kern kennt keine Kacheln. Die Stätten aus dem Kern bekommen Plätze auf der Karte, die blockieren; Bürger laufen mit A* um sie herum. Gelände, Streuung und Stätten werden einmal gebacken, Figuren und Licht je Bild gezeichnet.
 
 ## Phasen
 
@@ -99,7 +99,7 @@ Ein Pfeil ist Weltzustand, nicht Anzeige. `SIMCORE_CMD_FIRE` (im Spiel `fire <Sc
 
 Gerechnet wird ausschließlich in Festkomma-Kacheln (`simcore_fixed_t`, 1e6 je Kachel): waagerecht gleichmäßig mit `PROJECTILE_SPEED`, senkrecht mit der Schwerkraft `PROJECTILE_GRAVITY` je Tick. Die Steiggeschwindigkeit wird beim Abschuss aus der Ballistik gelöst (`h0 + n*v - g*n*(n-1)/2 = Zielhöhe`), die Entfernung über eine ganzzahlige Wurzel. Mehr als `PROJECTILE_LIFT_MAX` hebt der Bogen nicht; dann fliegt der Pfeil zu flach und kommt vor dem Ziel herunter. Die Reichweite ist damit keine zweite Regel, sondern folgt aus Tempo, Schwerkraft und Bogenkraft.
 
-Ein Schuss ändert den Hash. Welten ohne Schuss bleiben unverändert: der Geschossblock (Zahl der Geschosse, Bilanz, zuletzt getroffene Stätte, je Geschoss 40 Byte) steht optional hinter dem Weltblock und fehlt, solange nie geschossen wurde. Save-Version ist 13; der Geschossblock bleibt optional, die Feldkarte ist Pflicht. Ein Save ohne Block lädt wie bisher, ein Save mit Block wird größen­geprüft und danach geladen. Abgeleitet ist nichts davon — Position und Flug gehören zum Zustand, sonst wäre ein Schuss nicht reproduzierbar.
+Ein Schuss ändert den Hash. Welten ohne Schuss bleiben unverändert: der Geschossblock (Zahl der Geschosse, Bilanz, zuletzt getroffene Stätte, je Geschoss 40 Byte) steht optional hinter dem Weltblock und fehlt, solange nie geschossen wurde. Save-Version ist 15 (`SAVE_VERSION` in `simcore/src/world_save_internal.h`); der Geschossblock bleibt optional, die Feldkarte ist Pflicht. Ein Save ohne Block lädt wie bisher, ein Save mit Block wird größen­geprüft und danach geladen. Abgeleitet ist nichts davon — Position und Flug gehören zum Zustand, sonst wäre ein Schuss nicht reproduzierbar.
 
 Höchstens `SIMCORE_MAX_PROJECTILES` (acht) Geschosse gleichzeitig; das nächste wird mit `SIMCORE_ERR_PROJECTILE_LIMIT` abgewiesen, ohne den Zustand anzufassen. Die Anzeige liest Position und Höhe über `simcore_get_projectile` und zeichnet daraus die Bahn.
 

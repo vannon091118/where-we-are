@@ -9,12 +9,14 @@ Ein gleicher Ergebnis-Hash nach einer Kernanderung belegt keine Wirkung.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
+import authorizations
 import parity
 import parity_core
 
@@ -25,6 +27,8 @@ KERNEL = "simcore"
 SAME_START = "goldener Startzustand veraendert"
 NO_EFFECT = "Kernaenderung ohne Wirkung: gleicher Ergebnis-Hash wie die Vorgaengerversion, kein Beleg"
 NO_CAUSE = "Golden geaendert ohne Kernaenderung"
+DRAW_DUMP = ROOT / "cpp-core" / "build" / "host_headless"
+STALE_DRAW = "Draw-Liste ungebaut"
 
 
 def git(*args: str) -> str:
@@ -48,6 +52,27 @@ def kernel_changed() -> bool:
     return bool(tracked or untracked)
 
 
+def draw_hash_once() -> str:
+    result = subprocess.run([str(DRAW_DUMP), "--dump-draw"], cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit(f"BLOCK: --dump-draw Exit {result.returncode}")
+    entries = json.loads(result.stdout.strip().splitlines()[-1])["entries"]
+    return hashlib.sha256(json.dumps(entries, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def draw_digest() -> str:
+    """Digest der Zeichenentscheidungen: eine Kernanderung muss auch hier wirken."""
+    if not DRAW_DUMP.exists():
+        built = subprocess.run(["make", "-C", str(ROOT / "cpp-core"), "build/host_headless"],
+                               capture_output=True, text=True)
+        if built.returncode != 0:
+            raise SystemExit(f"BLOCK: {STALE_DRAW}: {built.stderr.strip()[-200:]}")
+    first = draw_hash_once()
+    if first != draw_hash_once():
+        raise SystemExit("BLOCK: Draw-Liste nicht deterministisch, zwei Laeufe liefern verschiedene Digests")
+    return first
+
+
 def measure() -> dict:
     config, commands = parity.build_commands()
     first = parity_core.run_vector(config, commands)
@@ -56,6 +81,7 @@ def measure() -> dict:
     if first["coreHash"] != second["coreHash"] or starts[0] != starts[1]:
         raise SystemExit("BLOCK: Kern nicht deterministisch, zwei Laeufe liefern verschiedene Hashes")
     return {
+        "drawHash": draw_digest(),
         "startHash": starts[0],
         "coreHash": first["coreHash"],
         "saveSize": first["saveSize"],
@@ -64,8 +90,9 @@ def measure() -> dict:
     }
 
 
-def write_register(start_change: str | None) -> int:
+def write_register(start_change: str | None, authorization: str | None = None) -> int:
     live = measure()
+    previous = head_payload(REGISTER) or {}
     payload = {
         "schemaVersion": 1,
         "generatedAt": date.today().isoformat(),
@@ -74,14 +101,16 @@ def write_register(start_change: str | None) -> int:
         **live,
     }
     if start_change:
-        payload["startChange"] = start_change
+        ident = authorizations.require(ROOT, authorization, "start")
+        payload["startChange"] = f"{ident} {start_change}"
+    if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
+        payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
     REGISTER.write_text(parity.dump(payload), encoding="utf-8")
     print(f"GOLDEN geschrieben: start={live['startHash']} result={live['coreHash']} saveSize={live['saveSize']}")
     return 0
 
 
 def check_register(root: Path, blocking: list[str]) -> None:
-    del root
     live = measure()
     vector = parity.load(VECTOR)["expected"]
     if live["coreHash"] != vector["coreHash"]:
@@ -91,24 +120,26 @@ def check_register(root: Path, blocking: list[str]) -> None:
     if current is None:
         blocking.append(f"Golden-Register fehlt: {REGISTER.relative_to(ROOT).as_posix()}; 'make golden' ausfuehren")
         return
-    for key in ("startHash", "coreHash", "saveSize", "saveSha256", "contentDigest"):
+    for key in ("drawHash", "startHash", "coreHash", "saveSize", "saveSha256", "contentDigest"):
         if current.get(key) != live[key]:
             blocking.append(f"Golden-Register veraltet ({key}): {current.get(key)} != heute {live[key]}; 'make golden' ausfuehren")
     changed = kernel_changed()
     vector_head = head_payload(VECTOR) or {}
     baseline = (previous or {}).get("coreHash") or vector_head.get("expected", {}).get("coreHash")
-    if changed and baseline and live["coreHash"] == baseline:
+    if changed and baseline and live["coreHash"] == baseline and live.get("drawHash") == (previous or {}).get("drawHash"):
         blocking.append(f"{NO_EFFECT}: {baseline}")
     if previous and previous.get("startHash") and previous["startHash"] != live["startHash"]:
         if current.get("startChange"):
-            print(f"HINWEIS: Startzustand bewusst veraendert: {current['startChange']}")
+            authorizations.check_used(root, str(current["startChange"]).split(" ", 1)[0], "start", blocking)
         else:
             blocking.append(f"{SAME_START}: {previous['startHash']} != heute {live['startHash']}")
     if previous is None and changed:
         blocking.append(f"{NO_CAUSE}: Register ist neu, Kernaenderung aber schon im Arbeitsbaum")
+    if current.get("contractAuthorization"):
+        authorizations.check_used(root, str(current["contractAuthorization"]).split(" ", 1)[0], "contract", blocking)
     if previous and not changed:
         moved = [key for key in ("startHash", "coreHash", "startChange") if previous.get(key) != current.get(key)]
-        if moved:
+        if moved and not current.get("contractAuthorization"):
             blocking.append(f"{NO_CAUSE}: {', '.join(moved)}")
 
 
@@ -123,10 +154,11 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="Register aus der heutigen Messung schreiben")
     parser.add_argument("--check", action="store_true", help="Register gegen HEAD und Messung pruefen")
     parser.add_argument("--start-change", default=None, help="Grund fuer eine bewusste Aenderung des Startzustands")
+    parser.add_argument("--authorization", default=None, help="Freigabe-ID aus config/change-authorizations.json (HEAD)")
     args = parser.parse_args()
     self_test()
     if args.write:
-        return write_register(args.start_change)
+        return write_register(args.start_change, args.authorization)
     blocking: list[str] = []
     check_register(ROOT, blocking)
     for item in blocking:

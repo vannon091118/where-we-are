@@ -16,6 +16,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import authorizations
 from parity_core import ROOT, run_vector
 
 VECTOR = ROOT / "content" / "parity.json"
@@ -99,8 +100,9 @@ def build_commands() -> tuple[dict, list[dict]]:
     if not workplaces:
         raise SystemExit("BLOCK: content/site-instances.json enthaelt keine natuerliche Arbeitsstaette")
     workers = int(needs["modeledCitizens"])
+    hungry = min(1000, config["eatThreshold"] + 50)
     for person in range(1, workers + 1):
-        commands.append({"op": "citizen", "id": person, "hunger": 0, "rest": 1000})
+        commands.append({"op": "citizen", "id": person, "hunger": hungry, "rest": 1000})
     for person in range(1, workers + 1):
         commands.append({"op": "work", "person": person, "site": workplaces[(person - 1) % len(workplaces)]})
     commands.append({"op": "watch", "archers": 1})
@@ -167,17 +169,34 @@ def check_evidence(vector: dict, evidence_path: Path = EVIDENCE) -> list[str]:
     return problems
 
 
+def head_vector() -> dict:
+    shown = subprocess.run(["git", "show", f"HEAD:{VECTOR.relative_to(ROOT).as_posix()}"], cwd=ROOT, capture_output=True, text=True)
+    return json.loads(shown.stdout) if shown.returncode == 0 and shown.stdout.strip() else {}
+
+
 def check_contract(root: Path, blocking: list[str]) -> None:
-    del root
     problems = check_vector()
     if problems:
         blocking.extend(problems)
         return
     blocking.extend(check_evidence(load(VECTOR)))
+    stored = load(VECTOR)
+    head = head_vector()
+    moved = head.get("expected", {}).get("coreHash") not in (None, stored["expected"]["coreHash"])
+    ident = str(stored.get("authorization") or "").split(" ", 1)[0]
+    if moved or ident:
+        if not ident:
+            blocking.append("Vertrag ohne Freigabe geaendert: content/parity.json braucht eine contract-Freigabe aus HEAD")
+        else:
+            authorizations.check_used(root, ident, "contract", blocking)
 
 
-def write_vector() -> int:
-    VECTOR.write_text(dump(compute()), encoding="utf-8")
+def write_vector(authorization: str | None = None) -> int:
+    fresh = compute()
+    head = head_vector().get("expected", {}).get("coreHash")
+    if head and head != fresh["expected"]["coreHash"]:
+        fresh["authorization"] = authorizations.require(ROOT, authorization, "contract")
+    VECTOR.write_text(dump(fresh), encoding="utf-8")
     expected = load(VECTOR)["expected"]
     print(f"PARITY geschrieben: hash={expected['coreHash']} saveSize={expected['saveSize']} "
           f"saveSha={expected['saveSha256']} content={load(VECTOR)['contentDigest']}")
@@ -213,6 +232,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true", help="Vertrag neu erzeugen")
+    parser.add_argument("--authorization", default=None, help="Freigabe-ID aus config/change-authorizations.json (HEAD)")
     parser.add_argument("--check", action="store_true", help="Vertrag und Belege pruefen")
     parser.add_argument("--write-evidence", action="store_true", help="Render-Belege neu binden")
     args = parser.parse_args()
@@ -220,7 +240,7 @@ def main() -> int:
     if args.write_evidence:
         return write_evidence()
     if args.write:
-        return write_vector()
+        return write_vector(args.authorization)
     problems = check_vector()
     for problem in problems:
         print(f"BLOCK: {problem}")

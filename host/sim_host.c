@@ -6,6 +6,7 @@
 #include "generated_content.h"
 #include "assets_demo.h"
 #include "demo.h"
+#include "draw_dump.h"
 #include "font.h"
 #include "hud_demo.h"
 #include "m32.h"
@@ -37,8 +38,7 @@
 #define HOST_OUT "docs/09-planning/bilder"
 
 static bool ensure_dir(const char *path) {
-    if (DirectoryExists(path)) return true;
-    return HOST_MKDIR(path) == 0;
+    return DirectoryExists(path) || HOST_MKDIR(path) == 0;
 }
 
 static bool is_m4_mode(const char *mode) {
@@ -51,20 +51,21 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--m52-check") == 0
                     || strcmp(mode, "--m6-check") == 0
                     || strcmp(mode, "--save-check") == 0
+                    || strcmp(mode, "--dump-draw") == 0
                     || strcmp(mode, "--hud") == 0);
 }
 
 static int run_m4(const char *mode) {
     if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")
         || !ensure_dir(HOST_OUT)) {
-        fprintf(stderr, "BLOCK: Ausgabeverzeichnis\n");
-        return 1;
+        fprintf(stderr, "BLOCK: Ausgabeverzeichnis\n"); return 1;
     }
     if (strcmp(mode, "--assets") == 0) return host_run_asset_demo();
     if (strcmp(mode, "--map") == 0) return host_run_map_demo();
     if (strcmp(mode, "--world") == 0) return host_run_world_demo();
     if (strcmp(mode, "--world-live") == 0) return host_run_world_live();
     if (strcmp(mode, "--world-live-check") == 0) return host_run_world_live_check();
+    if (strcmp(mode, "--dump-draw") == 0) return host_run_dump_draw();
     if (strcmp(mode, "--m51-check") == 0) return host_run_m51_check();
     if (strcmp(mode, "--m52-check") == 0) return host_run_m52_check();
     if (strcmp(mode, "--m6-check") == 0) return host_run_m6_check();
@@ -138,8 +139,7 @@ int main(int argc, char **argv) {
         sequence = argv[2];
     }
     if (demo) {
-        fprintf(stderr,
-                "HINWEIS: Der M3.1-S0-Beleg ist archiviert. Nutze das "
+        fprintf(stderr, "HINWEIS: Der M3.1-S0-Beleg ist archiviert. Nutze das "
                 "interaktive Fenster, --sequence S1/S2 oder --world/--hud.\n");
         return 2;
     }

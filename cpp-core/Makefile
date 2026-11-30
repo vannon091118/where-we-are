@@ -82,6 +82,21 @@ m6-probe: $(M6_PROBE)
 # Ein frischer Checkout führt den M6-Kernblock plus Host-LOD über den Verifier aus.
 verify-m6: $(TEST) $(M6_PROBE)
 	@python ../scripts/verify_m6.py
+# Headless-Host: die echte sim_host.c mit Fassade statt Raylib.
+# Der Fensterzweig wird nicht erreicht; --dump-draw kehrt vorher zurueck.
+HOST_HEADLESS := $(BUILD_DIR)/host_headless
+HEADLESS_OBJS := $(BUILD_DIR)/sim_host_headless.o $(BUILD_DIR)/draw_dump_host.o $(BUILD_DIR)/raylib_stub.o
+HEADLESS_FLAGS := -ffunction-sections -fdata-sections -I ../host -I ../host/headless
+$(BUILD_DIR)/sim_host_headless.o: ../host/sim_host.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
+$(BUILD_DIR)/draw_dump_host.o: ../host/draw_dump.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
+$(BUILD_DIR)/raylib_stub.o: ../host/headless/raylib_stub.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
+$(HOST_HEADLESS): $(HEADLESS_OBJS) $(OBJS)
+	$(CC) -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all $(HEADLESS_OBJS) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+host-headless: $(HOST_HEADLESS)
+	@./$(HOST_HEADLESS)$(EXE) --dump-draw
 run: test
 clean:
 	@rm -rf $(BUILD_DIR)

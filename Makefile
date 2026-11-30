@@ -23,5 +23,17 @@ golden-check: core
 redteam:
 	$(PYTHON) scripts/redteam.py
 
+redteam-part:
+	$(PYTHON) scripts/redteam.py --part $(PART)
+
+redteam-mutation:
+	$(PYTHON) scripts/redteam.py --mutation-only
+
+draw-parity:
+	$(PYTHON) scripts/verify_draw_parity.py
+
+draw-parity-tamper:
+	$(PYTHON) scripts/verify_draw_parity.py --tamper
+
 preflight:
 	$(PYTHON) scripts/preflight.py

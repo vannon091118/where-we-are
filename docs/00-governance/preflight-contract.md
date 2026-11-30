@@ -92,7 +92,7 @@ Zusätzlich, jedes Mal, über den ganzen Baum:
 ## Ergebnis
 
 - PASS: nichts Harte, keine Warnung
-- WARN: Bootstrap ohne Git
+- WARN_OPEN blockt (auch Bootstrap ohne Git); eine Freigabe in `config/accepted-warnings.json` mit Owner, Grund und Ablaufdatum macht daraus WARN_ACCEPTED, nach Ablauf blockt sie wieder
 - BLOCK: defektes JSON, toter Link, Marker, Konfliktmarker am Zeilenanfang (`<<<<<<<`), Scratch-Datei, harte Kategorie-Grenze überschritten, Hotzone-Wachstum, neue Datei in der Hotzone, Ausnahme abgelaufen, keine Kategorie, Scannerfehler, fehlende, leere oder kaputte Dateibaseline, `hard_cap` überschritten, Kanonbruch, SSOT-Verstoß, unlesbare Datei
 
 Konfliktmarker werden als sieben öffnende Winkel am Zeilenanfang erkannt. Diese Vertragsdatei enthält die Zeichenfolge nicht.

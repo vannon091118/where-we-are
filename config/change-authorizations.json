@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Einmal-Freigaben fuer Vertrags- und Startzustands-Aenderungen. Nur aus HEAD gelesen.",
+  "regel": "Je Aenderung ein eigener Commit mit Grund, authorizedBy und date. Die ID wird beim Binden in content/parity.json oder docs/08-validation/golden-register.json eingetragen und ist damit verbraucht.",
+  "authorizations": [
+    {
+      "id": "CHG-1",
+      "kind": "contract",
+      "reason": "Ration und Hunger im Paritaetsvektor wirklich durchlaufen lassen (Auftrag: Vektor erreicht den Essenspfad nicht); Neubindung von Vertrag und Golden-Register.",
+      "authorizedBy": "owner",
+      "date": "2026-11-30"
+    }
+  ]
+}

@@ -49,13 +49,19 @@ def build_cases() -> list[dict]:
     return [
         {
             "check": "preflight", "name": "Warnung ist Blockade",
-            "cmd": ["scripts/preflight.py"], "marker": "WARN ist BLOCK",
+            "cmd": ["scripts/preflight.py"], "marker": "kein Git-Repository",
             "path": ".git", "old": None, "new": None, "remove": True,
         },
         {
             "check": "parity", "name": "Content-Drift",
             "cmd": ["scripts/parity.py", "--check"], "marker": "Paritaet contentDigest",
             "path": "content/site-instances.json", "old": '"berry": 42000', "new": '"berry": 42001',
+        },
+        {
+            "check": "golden", "name": "Freigabe im selben Lauf",
+            "cmd": ["scripts/golden.py", "--write"], "marker": "Freigabe (contract)",
+            "path": "content/site-instances.json", "old": '"berry": 42000', "new": '"berry": 42001',
+
         },
         {
             "check": "golden", "name": "Kernaenderung ohne Wirkung",
@@ -66,6 +72,11 @@ def build_cases() -> list[dict]:
             "check": "m4", "name": "Pixel-SHA verfaelscht",
             "cmd": ["scripts/verify_m4.py"], "marker": "Pixel-SHA weicht ab",
             "path": "scripts/verify_m4.py", "old": sha, "new": flip(sha),
+        },
+        {
+            "check": "draw", "name": "Draw-Entscheidung verdreht",
+            "cmd": ["scripts/verify_draw_parity.py"], "marker": "Draw-Entscheidung weicht ab",
+            "path": "preview/lib/draw-list.js", "old": "const LAYER_ACTOR = 2;", "new": "const LAYER_ACTOR = 3;",
         },
         {
             "check": "sequence", "name": "StartHash verfaelscht",
@@ -159,16 +170,42 @@ def summary(rows: list[tuple[str, str, bool, str]], extra: str = "") -> int:
     return 0 if not failed else 1
 
 
+def run_mutation() -> int:
+    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_mutation.py")],
+                            cwd=ROOT, capture_output=True, text=True)
+    print(result.stdout.strip().splitlines()[-1] if result.stdout.strip() else "keine Ausgabe")
+    return result.returncode
+
+
+def select(cases: list[dict], part: str | None, size: int) -> list[dict]:
+    """Teilt die Gegenproben in getrennt laufbare Stuecke; jeder Lauf bleibt zeitlich beherrschbar."""
+    if not part:
+        return cases
+    index = max(1, int(part)) - 1
+    return cases[index * size:(index + 1) * size]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--list", action="store_true", help="Faelle auflisten")
     parser.add_argument("--skip-mutation", action="store_true", help="Mutationsmatrix nicht mitfahren")
+    parser.add_argument("--part", default=None, help="Nur dieses Stueck der Gegenproben fahren (1, 2, ...)")
+    parser.add_argument("--size", type=int, default=3, help="Faelle je Stueck")
+    parser.add_argument("--only", action="append", default=None, help="Nur Faelle mit diesem Text im Namen")
+    parser.add_argument("--mutation-only", action="store_true", help="Nur die 16 Mutationsfaelle")
     args = parser.parse_args()
+    if args.mutation_only:
+        return run_mutation()
     cases = build_cases()
     if args.list:
         for index, case in enumerate(cases):
             print(f"{index:2}  {case['check']:10} {case['name']}")
         return 0
+    if args.only:
+        cases = [c for c in cases if any(t.lower() in f"{c['check']} {c['name']}".lower() for t in args.only)]
+    cases = select(cases, args.part, max(1, args.size))
+    if not cases:
+        raise SystemExit("BLOCK: keine Gegenprobe ausgewaehlt")
     sandbox = make_sandbox()
     rows: list[tuple[str, str, bool, str]] = []
     try:
@@ -178,13 +215,9 @@ def main() -> int:
     finally:
         drop_sandbox(sandbox)
     code = summary(rows)
-    if args.skip_mutation:
+    if args.skip_mutation or args.part or args.only:
         return code
-    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_mutation.py")],
-                            cwd=ROOT, capture_output=True, text=True)
-    tail = result.stdout.strip().splitlines()[-1] if result.stdout.strip() else "keine Ausgabe"
-    print(tail)
-    return code if result.returncode == 0 else 1
+    return code if run_mutation() == 0 else 1
 
 
 if __name__ == "__main__":
