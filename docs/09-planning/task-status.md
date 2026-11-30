@@ -48,8 +48,11 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
   liest jetzt dieselbe `simcore_get_agent`-Position wie die Zeichnung. Der Kern
   trennt Bau-Sperre (`occupied`) und Begehbarkeit
   (`world_room_cell_walkable`): Innenraum und Südtür sind begehbar, eine Person
-  in `IDLE` bleibt an ihrer Heimatzelle. Keine Assertion wurde
-  entfernt, übersprungen oder in der Toleranz geweitet.
+  in `IDLE` bleibt an ihrer Heimatzelle. Die Alternative einer gespeicherten
+  Heimatposition je Bürger ist mit D-80 ABGELEHNT: Sie braucht dieselbe
+  Walkability-Regel und würde sonst eine Figur ohne Weg zeigen; die Prüfung
+  steht in [m5-home-position-alternative](../08-validation/m5-home-position-alternative.md).
+  Keine Assertion wurde entfernt, übersprungen oder in der Toleranz geweitet.
 - [x] **A5.1/A5.2 — Inspektor und Panels.** HUD, Inspektor, Ereignis- und
   Rezeptpanel lesen Kern-Views. Der Ereignisbeleg tickt eine getrennte
   Kernwelt bis Tick 288 und zeigt Ereignisart 3 in Region 1; der M5.1-Hauptlauf

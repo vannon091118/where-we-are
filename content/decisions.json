@@ -466,5 +466,11 @@
     "status": "ENTSCHIEDEN",
     "topic": "Defold-Archiv",
     "text": "Defold, Lua und die C++-Native-Extension sind Archiv, kein Zwischenstand und keine Plattformoption. Sie bleiben aus jedem Build, werden nicht gepflegt und nicht als Android- oder Browser-Pfad geführt. Die sieben Dateien liegen seit 30.11.2026 unter legacy/defold/; legacy/ ist lokal, nicht versioniert und nicht im Scan. Die drei gestagten Löschungen unter simcore/ sind dieser Archivschritt; ihre HEAD-Blobs sind nach CRLF-Normalisierung byte-gleich mit den Archivdateien, der Index enthält für sie nur Löschungen. Der LOC-Baseline-Eintrag der Extension wurde entfernt; Konfiguration, Skripte und CI enthalten keinen Verweis mehr auf die sieben Dateien. Damit ist Defold für den PC-first-Pfad geschlossen. Eine Reaktivierung wäre eine neue Entscheidung mit eigenem Beleg."
+  },
+  {
+    "id": "D-80",
+    "status": "ABGELEHNT",
+    "topic": "Heimatposition",
+    "text": "Eine stabile, gespeicherte Heimatposition je Buerger ersetzt M5.3 nicht. Sie braucht dieselbe Walkability-Regel wie der aktuelle Fix; ohne sie entsteht eine Figur unter Dach ohne Weg (zweite Wahrheit). Mit ihr ist sie redundant und kostet Formatversion, Migration, Rebinding und einen neuen M5.2-Hash. Details: docs/08-validation/m5-home-position-alternative.md."
   }
 ]
