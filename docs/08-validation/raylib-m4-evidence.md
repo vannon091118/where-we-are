@@ -30,7 +30,7 @@ S3/S4 haben seit der Repo-Hygiene keinen Runner mehr; ihre Verifier prüfen die
 committeten Artefakte, und `--repeat` meldet die fehlende Reproduktion
 deshalb ausdrücklich als BLOCK statt sie vorzutäuschen.
 
-Der Kern meldete im M4-Stand **335 bestanden, 0 fehlgeschlagen**; der aktuelle Lauf meldet **375 bestanden, 0 fehlgeschlagen**. `verify_sequence.py`, `verify_m33.py`,
+Der Kern meldete im M4-Stand **335 bestanden, 0 fehlgeschlagen**; der aktuelle Lauf meldet **376 bestanden, 0 fehlgeschlagen**. `verify_sequence.py`, `verify_m33.py`,
 `verify_m34_visible.py`, `verify_m34.py` und `verify_m4.py` enden mit PASS; der
 Preflight wird vor und nach der Änderung auf dem sauberen Baum ausgeführt.
 

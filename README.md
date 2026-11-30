@@ -24,12 +24,12 @@ schickt Commands, keine eigene Spielregel.
 ## Aktueller Stand
 
 **Pre-0.1 — eine belegte Desktop-Slice, kein Release.** Der Host baut und läuft
-auf Windows; die Kern-Tests melden **375/0**. Die aktuelle Slice ist kein
+auf Windows; die Kern-Tests melden **376/0**. Die aktuelle Slice ist kein
 vollständiges Spiel und wird nicht als solches ausgegeben.
 
 | Bereich | Stand |
 |---|---|
-| Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 375 Tests grün |
+| Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 376 Tests grün |
 | Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel |
 | M5.0–M5.5 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, M5.3-Dachprobe PASS, Ereignis bei Tick 288 |
 | M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel und `suppressed: 1`; `verify_m5.py` PASS |
@@ -59,7 +59,7 @@ make -C host
 Die wichtigsten Prüfungen:
 
 ```bash
-make -C cpp-core test          # 375/0
+make -C cpp-core test          # 376/0
 python scripts/verify_m50.py   # M5.0 PASS
 python scripts/verify_m5.py    # M5.1-M5.5 inkl. M5.3 PASS
 python scripts/verify_m6.py    # M6 PASS

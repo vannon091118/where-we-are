@@ -40,6 +40,30 @@ void run_agent_tests(void) {
     }
     CHECK("the twenty home cells are distinct", distinct);
 
+    simcore_world_t *housed = new_world(20261128);
+    int housed_ready = housed
+        && add_site(housed, 1, SIMCORE_SITE_STORE_TENT, 0, 0)
+        && add_lot(housed, 1, SIMCORE_RES_BRANCH, 40)
+        && add_lot(housed, 1, SIMCORE_RES_STONE, 40);
+    simcore_command_t_payload house = {
+        SIMCORE_CMD_BUILD_ROOM, 1, SIMCORE_ROOM_HOUSE, 64, 40
+    };
+    int house_built = housed_ready
+        && simcore_dispatch(housed, &house) == SIMCORE_OK;
+    simcore_agent_view_t resident = { 0 };
+    int resident_ok = house_built && add_citizen(housed, 1, 950, 900)
+        && simcore_get_agent(housed, 0, &resident) == SIMCORE_OK
+        && resident.col == 65 && resident.row == 41;
+    int32_t cols[4] = { 0 };
+    int32_t rows[4] = { 0 };
+    uint32_t steps = 0;
+    CHECK("a housed idle agent stays inside and reaches the door",
+          resident_ok
+          && simcore_walk_route(housed, resident.col, resident.row,
+                                65, 42, cols, rows, 4, &steps) == SIMCORE_OK
+          && steps >= 2);
+    if (housed) simcore_destroy(housed);
+
     simcore_agent_view_t again = { 0 };
     CHECK("agent position is deterministic",
           queried && simcore_get_agent(world, 0, &again) == SIMCORE_OK

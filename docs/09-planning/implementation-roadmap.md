@@ -36,7 +36,7 @@ Status, Auswahl, Arbeit und Ereignisse kommen aus Kern-Views; die Oberfläche tr
 
 P0 legt die Verträge und Entscheidungen D-72, D-74, D-75 und D-76 fest. P1 baut den Assetatlas und den C-Loader, P2 holt das Gelände in den Kern, P3 macht Content-Koordinaten und Kern-Footprints zur einzigen Stättenposition, P4 baut Weltbild, Kamera, Chunks und Figuren, P5 trennt Weltpuffer und Bildschirm-UI. Die Preview bleibt eingefroren und liest Kern-Views. Belege: [Darstellungsvertrag](../07-engine/presentation-contract.md), [Assetvertrag](../07-engine/asset-contract.md), [Gelände und Stättenposition](../03-world/terrain-and-placement.md), [M4-Beleg](../08-validation/raylib-m4-evidence.md).
 
-**Ausgang (belegt):** Atlas 130 Zeichnungen; Kernkarte 128×80, Digest mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 335/0 (M4-Stand; aktueller Lauf 375/0). Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
+**Ausgang (belegt):** Atlas 130 Zeichnungen; Kernkarte 128×80, Digest mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 335/0 (M4-Stand; aktueller Lauf 376/0). Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
 
 ## M3.1 — Grund-UI in S0 (bestanden)
 
@@ -141,7 +141,7 @@ Der Ereignisbeleg tickt eine getrennte Welt bis Tick 288 und zeigt ein echtes
 Ereignis (Art 3, Region 1). Die Bildmatrix Arbeit/Bau/Dach liegt in 480×270,
 960×540 und 1920×1080 vor. `scripts/verify_m50.py` und
 `scripts/preflight.py` melden PASS; `scripts/verify_m5.py` meldet PASS, der
-Kern meldet 375/0. Details und Grenzen:
+Kern meldet 376/0. Details und Grenzen:
 [M5-Beleg](../08-validation/m5-evidence.md). **Offen:** aufwändigere
 Dachkonstruktion (First/Traufe), der SaveStore (Phase 6), M7 und Touch.
 M5.0 bleibt der Hash-Beleg für den Live-Tick.
