@@ -26,7 +26,7 @@ archivierten M3.1-Stands, und `scripts/verify_sequence.py` prüft S1/S2.
    Ticks über das C-ABI aus; `host/demo.c` schreibt die Belege.
 3. `host/view.c` bleibt der M2-Renderpfad: 480×270-`RenderTexture2D`,
    Nearest-Neighbor, ganzzahlige Skalierung und Letterbox. `host/ui.c` und
-   `host/ui_events.c` zeichnen die M3-Schale: Status, Auswahl, Arbeit und
+   `host/ui_events.c` (historisch) zeichnen die M3-Schale: Status, Auswahl, Arbeit und
    Ereignisse.
 4. Jede Anzeige liest eine Kern-View: `simcore_get_provisions`,
    `simcore_get_status`, `simcore_get_citizen`, `simcore_get_event_count` und

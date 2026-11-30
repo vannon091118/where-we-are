@@ -417,7 +417,7 @@
     "id": "D-71",
     "status": "ENTSCHIEDEN",
     "topic": "Host und Plattform",
-    "text": "Raylib 5.5 ist der Desktop-Host für Gate 0 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt; der Host liest Views und schickt Commands, besitzt aber keine Simulationswahrheit. Fenster, Eingabe, UI und Darstellung liegen im Host. Raylib ist statisch mit OpenGL 2.1 gepinnt (Tag, Commit, Tarball-SHA). Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand liegen und werden nicht gelöscht; Android und Browser sind spätere, eigene Gates. D-34 und D-49 sind ersetzt."
+    "text": "Raylib 5.5 ist der Desktop-Host für Gate 0 und die Entwicklung. Der C11-Kern wird direkt über sein C-ABI gelinkt; der Host liest Views und schickt Commands, besitzt aber keine Simulationswahrheit. Fenster, Eingabe, UI und Darstellung liegen im Host. Raylib ist statisch mit OpenGL 2.1 gepinnt (Tag, Commit, Tarball-SHA). Defold, Lua und die C++-Native-Extension sind mit D-79 archiviert und liegen unter legacy/defold/; sie sind kein Zwischenstand, nicht im Build und werden nicht gepflegt. Android und Browser sind spätere, eigene Gates. D-34 und D-49 sind ersetzt."
   },
   {
     "id": "D-72",
@@ -465,6 +465,6 @@
     "id": "D-79",
     "status": "ENTSCHIEDEN",
     "topic": "Defold-Archiv",
-    "text": "Defold, Lua und die C++-Native-Extension sind Archiv, kein Zwischenstand und keine Plattformoption. Sie bleiben aus jedem Build, werden nicht gepflegt und nicht als Android- oder Browser-Pfad geführt. D-71 gilt weiter: Die Dateien werden in diesem Schritt nicht gelöscht; eine physische Verschiebung nach legacy/defold/ oder Löschung ist ein eigener Schritt mit eigenem Beleg. Damit ist Defold für den PC-first-Pfad geschlossen."
+    "text": "Defold, Lua und die C++-Native-Extension sind Archiv, kein Zwischenstand und keine Plattformoption. Sie bleiben aus jedem Build, werden nicht gepflegt und nicht als Android- oder Browser-Pfad geführt. Die sieben Dateien liegen seit 30.11.2026 unter legacy/defold/; legacy/ ist lokal, nicht versioniert und nicht im Scan. Die drei gestagten Löschungen unter simcore/ sind dieser Archivschritt; ihre HEAD-Blobs sind nach CRLF-Normalisierung byte-gleich mit den Archivdateien, der Index enthält für sie nur Löschungen. Der LOC-Baseline-Eintrag der Extension wurde entfernt; Konfiguration, Skripte und CI enthalten keinen Verweis mehr auf die sieben Dateien. Damit ist Defold für den PC-first-Pfad geschlossen. Eine Reaktivierung wäre eine neue Entscheidung mit eigenem Beleg."
   }
 ]

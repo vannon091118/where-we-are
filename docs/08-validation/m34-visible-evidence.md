@@ -14,7 +14,7 @@ Pools und keine direkte Änderung am Weltzustand.
 
 Die M3.1–M3.3-PNGs, UI-Dumps, `run.json`/`state.json`-Belege und ihre
 Renderpfade bleiben unverändert. M3.4 ist ein eigener Modus mit eigener
-Fläche (`host/ui_m34.c`), eigener Sequenzdatei und eigenem Verifier.
+Fläche (`host/ui_m34.c`, historisch), eigener Sequenzdatei und eigenem Verifier.
 
 ## S4 — eine echte Sequenz
 

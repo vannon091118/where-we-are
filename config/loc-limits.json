@@ -1271,11 +1271,6 @@
       "comments": 8,
       "nonblank": 142
     },
-    "simcore/src/simcore_extension.cpp": {
-      "code": 271,
-      "comments": 9,
-      "nonblank": 280
-    },
     "simcore/src/world_actor_internal.h": {
       "code": 23,
       "comments": 6,

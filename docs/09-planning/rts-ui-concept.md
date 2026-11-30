@@ -6,12 +6,11 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
 
 ## 1. Befund: was wirklich da ist
 
-- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 335
+- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 340
   Kernprüfungen, `simcore_cli` als Host. Bürger, Bedürfnisse, Arbeit an Stätten,
   Rezepte, Räume, Lager, Regionen, Geschosse — alles im Kern, nicht in der UI.
-- **Defold:** `game.project`, `main/main.collection`, `main/main.script` und die
-  Native Extension sind Archiv (D-79). Ein nativer Build (bob/Editor,
-  Android oder HTML5) ist kein Ziel mehr; D-34/D-49
+- **Defold:** Projekt, Collection, Lua-Host und Native Extension liegen unter
+  `legacy/defold/` (D-79). Ein nativer Build (bob/Editor, Android oder HTML5) ist kein Ziel mehr; D-34/D-49
   sind durch D-71 ersetzt. Die Oberfläche entsteht im Raylib-Host ([M5](m5-scope.md)).
 - **Raylib-Host:** Seit M3.3 öffnet `host/build/where-we-are-host.exe` ein
   Fenster mit 480×270-Renderpuffer und ganzzahliger Letterbox. Die UI zeigt
@@ -100,8 +99,8 @@ Die drei Bilder stammen aus der laufenden `preview/` gegen den echten Kern
 
 ## 6. Offene Punkte, klar benannt
 
-- **Native Defold-GUI fehlt.** `main/main.script` führt Ticks und Touch aus, hat
-  aber noch keine GUI-Szenen. D-79 erklärt Defold zum Archiv; die fehlende
+- **Native Defold-GUI fehlt.** Das archivierte Lua-Skript führt Ticks und Touch aus, hat
+  aber noch keine GUI-Szenen. D-79 hat Defold nach `legacy/defold/` archiviert; die fehlende
   Spiel-UI ist M5 im Raylib-Host ([m5-scope.md](m5-scope.md)), nicht ein
   Defold-Batch.
 - **Bauen ist da, Belegung je Raum noch nicht:** Seit Zyklus 23 liefern

@@ -30,7 +30,7 @@ python scripts/fetch_raylib.py
 
 ```bash
 make -C cpp-core all
-make -C cpp-core test          # baut und führt test_simcore aus (aktuell 335/0; Gate 0 historisch 308, M1–M3.4 historisch 304; Save-Version v15)
+make -C cpp-core test          # baut und führt test_simcore aus (aktuell 340/0; M1–M3.4 historisch 304; Save-Version v15)
 make -C cpp-core clean
 ```
 
@@ -63,7 +63,7 @@ python scripts/preflight.py
 scripts/preflight.ps1 -Strict
 ```
 
-Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, Arbeitsmarker, die Hotzone (Code- und Kommentarzeilen je Kategorie gegen berechnete harte Grenzen und Hotzones; harte Obergrenze 500 nichtleere Zeilen) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
+Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, genannte `host/`-Dateien, Arbeitsmarker, die Hotzone (Code- und Kommentarzeilen je Kategorie gegen berechnete harte Grenzen und Hotzones; harte Obergrenze 500 nichtleere Zeilen) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
 
 **Inhalts-Generator** (baut `host/generated_content.h` und die M1–M4-Sequenzen aus `content/`):
 
@@ -98,4 +98,4 @@ Vier Trennungen, die alles durchziehen:
 
 ## Was nicht existiert / noch offen ist
 
-Keine vollständige Spiel-UI im Raylib-Host (kein SaveStore-Adapter, kein Android- oder Browser-Build, keine Plattformabnahme). Das Hauptfenster baut die M3.2-Welt (`host_build_world_m32`) und zeigt Status, Auswahl, Inspektor und Werkzeugleiste; die M3.3-Command-Pfade liegen nur in `host/actions.c`, das nicht im Makefile steht und von keiner Datei aufgerufen wird — Arbeit und Bauen sind im laufenden Host nicht verdrahtet. Die Karte ist über `--world-live` bedienbar (WASD/Pfeile, Mausrad-Zoom 20–450 % um den Zeiger, Stättenklick, HUD), aber der Live-Host ruft `simcore_tick` nicht auf und bleibt auf Tick 0. M5 verbindet Loop, Weltklick, Bauen und Räume (`docs/09-planning/m5-scope.md`). M3.4 zeigt Bedürfnisse und Wissen aus echten Kern-Views. Figuren stehen am Arbeitsplatz aus der Kern-View; Laufwege liefert der Kern nicht. Räume erscheinen nicht im Weltbild; Raumtyp-Auswahl und freie Rezeptauswahl fehlen. Android und Browser sind spätere Gates ohne Build; den Browseraufwand bewertet `docs/07-engine/browser-gate.md`. Defold ist Archiv (D-79). `legacy/` ist ein lokales Archiv, nicht im Scan und nicht versioniert.
+Keine vollständige Spiel-UI im Raylib-Host (kein SaveStore-Adapter, kein Android- oder Browser-Build, keine Plattformabnahme). Das Hauptfenster baut die M3.2-Welt (`host_build_world_m32`) und zeigt Status, Auswahl, Inspektor und Werkzeugleiste; die M3.3-Command-Pfade liegen nur in `host/actions.c`, das nicht im Makefile steht und von keiner Datei aufgerufen wird — Arbeit und Bauen sind im laufenden Host nicht verdrahtet. Die Karte ist über `--world-live` bedienbar (WASD/Pfeile, Mausrad-Zoom 20–450 % um den Zeiger, Stättenklick, HUD); der Live-Host tickt den Kern seit M5.0 in fester Taktung. M5.1–M5.5 verbinden Weltklick, Bauen und Räume (`docs/09-planning/m5-scope.md`); der M5.0-Beleg steht in `docs/09-planning/bilder/m5-live-tick.json`. M3.4 zeigt Bedürfnisse und Wissen aus echten Kern-Views. Figuren stehen am Arbeitsplatz aus der Kern-View; Laufwege liefert der Kern nicht. Räume erscheinen nicht im Weltbild; Raumtyp-Auswahl und freie Rezeptauswahl fehlen. Android und Browser sind spätere Gates ohne Build; den Browseraufwand bewertet `docs/07-engine/browser-gate.md`. Defold liegt als Archiv unter `legacy/defold/` (D-79). `legacy/` ist ein lokales Archiv, nicht im Scan und nicht versioniert.

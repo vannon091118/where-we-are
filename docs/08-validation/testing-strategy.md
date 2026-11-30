@@ -11,7 +11,7 @@ Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht 
 3. `artifacts/evidence/M0/window.png` ist ein echtes 1280×720-PNG aus dem Fensterpuffer; die Sichtprüfung ist erfolgt.
 4. `artifacts/evidence/M0/run.json` nennt Raylib 5.5, OpenGL 2.1, Fenstergröße und `core: linked`.
 
-Der Kern-Testlauf meldet **335 bestanden, 0 fehlgeschlagen** (M4-Stand); Gate 0 meldete historisch 308, M1–M3.4 historisch 304. Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
+Der Kern-Testlauf meldet **340 bestanden, 0 fehlgeschlagen** (Lauf vom 30.11.2026); M1–M3.4 meldeten historisch 304 (Changelog 2026-11-28). Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
 
 ## M1: Host-Sequenz über das C-ABI
 
@@ -225,4 +225,4 @@ Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde im Gate-0- und im
 - Ein PASS des Preflights belegt keine Spielbarkeit.
 - Ein Fensterbild belegt keinen Tick und keine Wirtschaft.
 - Ein Preview-Check belegt keinen Android- oder Browser-Build.
-- „335/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.
+- „340/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.

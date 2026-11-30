@@ -15,7 +15,7 @@
 
 - **Dateien:** `assets/fonts/PixelOperator8.ttf` (8 px), `assets/fonts/PixelOperator.ttf` (16 px), `assets/fonts/LICENSE.txt`.
 - **Quelle:** Pixel Operator von Jayvee Enaguas (HarvettFox96), CC0 1.0; die Dateien stammen aus dem veröffentlichten Pixel-Operator-Paket. Ablage und Lizenz liegen im Projekt.
-- **SHA-256:** `PixelOperator8.ttf` `5cccb9ef6cf18977b6e5721d49a1a6e78dd6a6f1c4f69537470f7dc1dc829ffc`; `PixelOperator.ttf` `8d805274eaf227855147153182a96a86ff395ddbc7d2d378095af8831b764a3e`; `LICENSE.txt` `a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499`.
+- **SHA-256:** `PixelOperator8.ttf` `5cccb9ef6cf18977b6e5721d49a1a6e78dd6a6f1c4f69537470f7dc1dc829ffc`; `PixelOperator.ttf` `8d805274eaf227855147153182a96a86ff395ddbc7d2d378095af8831b764a3e`; `LICENSE.txt` `f4e7f373b9b996950337e8d41a4a2939c2d90b7725e9baf3d5084a22717ad328` (mit CRLF; ohne CRLF `a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499`).
 - **Nutzung:** Der Host lädt U+0020–U+00FF (224 Codepunkte) mit `TEXTURE_FILTER_POINT`; Umlaute und `·`/`×` sind echte Glyphen. Die Binärdateien sind von der Preflight-UTF-8-Prüfung ausgenommen, nicht von der Lizenzpflicht.
 
 ## w64devkit 2.11.0
@@ -24,7 +24,7 @@ Die Windows-Toolchain (GCC 16.2.0, Make 4.4.1, windres, ar) liegt portabel unter
 
 ## Defold
 
-Defold, Lua und die C++-Native-Extension sind Archiv (D-79) im Repository. Sie sind nicht der aktuelle Host, werden nicht gebaut und nicht ausgeliefert. Eine Reaktivierung wäre eine neue Entscheidung; dann sind Lizenz- und Copyright-Hinweise erneut zu prüfen. Die Defold-Lizenz ist von Apache 2.0 abgeleitet, aber keine Apache-2.0-Lizenz.
+Defold, Lua und die C++-Native-Extension liegen als Archiv unter `legacy/defold/` (D-79), außerhalb des versionierten Baums. Sie sind nicht der aktuelle Host, werden nicht gebaut und nicht ausgeliefert. Eine Reaktivierung wäre eine neue Entscheidung; dann sind Lizenz- und Copyright-Hinweise erneut zu prüfen. Die Defold-Lizenz ist von Apache 2.0 abgeleitet, aber keine Apache-2.0-Lizenz.
 
 ## Python und Build-Skripte
 
