@@ -4,6 +4,12 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## LOC-Baseline nutzt gemeinsame Config-Prüfung, 30.11.2026
+
+- **Eine Auslegung:** `loc_limits` und `loc_baseline` laden und prüfen die Konfiguration jetzt über dieselbe Funktion `preflight_config.load_validated_config`. Die Belegdatei hat keinen eigenen Lade- oder Validierungspfad mehr.
+- **Test:** Der Selbsttest von `preflight_config` prüft die gemeinsame Funktion mit einer temporären Konfiguration; die Grenzdatei- und Baseline-Prüfungen bleiben unverändert.
+- **Geprüft:** `preflight_config`-Selbsttest und vollständiger Preflight PASS. Commit in diesem PR.
+
 ## Globale LOC-Grenze in dynamische Grenzdatei übernommen, 30.11.2026
 
 - **Eine Quelle:** `hard_cap` in `config/loc-limits.json` ist die einzige globale Obergrenze. Der separate `loc_threshold` in `config/preflight.json` und die 500er-Prüfungen in `preflight.py`, `loc_limits.py` und `loc_baseline.py` sind entfernt.
