@@ -14,7 +14,7 @@ static int walk_cell_blocked(const simcore_world_t *world, int32_t col, int32_t 
     if (!world_field_buildable(world, col, row)) {
         return 1;
     }
-    if (world->occupied[row][col]) {
+    if (!world_room_cell_walkable(world, col, row)) {
         return 1;
     }
     for (uint32_t i = 0; i < world->site_count; ++i) {

@@ -1,7 +1,7 @@
 # M5-Beleg: Arbeit, Platzierung, Räume, Panels und Dachordnung
 
 Stand 30.11.2026. Dieser Beleg beschreibt M5.0 bis M5.5 im echten Raylib-Host.
-M5.1, M5.2 und M5.4 sind belegt; der Live-Teil von M5.3 ist im Verifier offen.
+M5.0 bis M5.5 sind belegt; der Live-Teil von M5.3 ist nach dem Kern-Fix grün.
 Grundlage sind D-71, D-75, D-76 und D-79. Die fachlichen Grenzen stehen am
 Ende; sie werden nicht als erledigt ausgegeben.
 
@@ -23,12 +23,12 @@ Ergebnis am 30.11.2026:
 - `make -C cpp-core test`: **375 bestanden, 0 fehlgeschlagen**.
 - `make -C host`: Exit 0.
 - `--m51-check` und `--m52-check`: Exit 0, Belege und Bildmatrix geschrieben.
-- `scripts/verify_m5.py`: **FAIL**, ausschliesslich M5.3; M5.1, M5.2 und M5.4
-  bestehen. Der isolierte `--m52-check` bleibt fuer die M5.3-Zeichenprobe
-  gruen, prueft aber nicht die Heimpositionen der Live-Agenten.
+- `scripts/verify_m5.py`: **PASS** fuer M5.1, M5.2, M5.3, M5.4 und M5.5.
+  Der Verifier prueft dieselbe Agentenposition fuer Probe und Zeichnung.
 - `scripts/verify_m50.py`: **PASS**.
 - `scripts/preflight.py`: **PASS**, keine Blockaden; `config/loc-limits.json`
   wurde für diesen Lauf nicht neu kalibriert.
+- `scripts/verify_m6.py`: **PASS** (M6 bleibt unberuehrt).
 
 ## M5.0 — Live-Loop und HUD
 
@@ -90,20 +90,23 @@ da86f357a12694592fa05a79b83c9b21dc3f5316c4eee5e7aa1058bbd01939bc
 Räume werden aus `simcore_get_room` gezeichnet: Boden, Wände und Tür sind
 sichtbar; bei Zoom ≤ 55 % liegt ein solides Dach darüber. Die Zeichenreihenfolge
 ist Grundriss → Figuren → Dächer. Im Fern-LOD werden Figuren unter einem Dach
-nicht gezeichnet; `--m52-check` misst im isolierten Lauf **4 unterdrückte
-Figuren**. Eine Pixelprobe auf derselben Weltposition liefert im 50-%-Dachbild
+nicht gezeichnet; `--m52-check` misst **eine unterdrückte Figur** im Haus. Eine
+Pixelprobe auf derselben Weltposition liefert im 50-%-Dachbild
 `[230,210,160]` (Dach) und im 100-%-Kontrollbild `[140,74,50]` (Figur); die
 Probe ist damit getrennt. `roofsAfterActors` ist im Beleg wahr. Der Verifier
 liest die beiden Messpunkte zusätzlich direkt aus den PNGs und vergleicht sie
 mit den Belegwerten; er verlässt sich nicht nur auf das JSON.
 
-Der Live-Verifier M5.3 ist davon getrennt und derzeit **rot**
-(`FAIL M5.3 keine Figur unter solide Fern-Dach`). `host/m52_live.c` sucht die
-Figur ueber `host_live_actions_citizen_point` (Arbeitsplatzposition), waehrend
-die gezeichnete Figur aus `simcore_get_agent` ihre Heimatposition erhaelt. Der
-Kern blockiert Raumzellen ueber `world->occupied`; deshalb steht in diesem
-Beleg keine Figur auf einer Raumzelle. Eine Host-Zeichenregel oder eine
-abgeschwaechte Schwelle wuerde das Gate umgehen und ist nicht Teil des Belegs.
+Der Live-Teil von M5.3 ist **PASS**. Die Ursache war eine falsche Beobachtung
+und eine zu grobe Kernregel: `host/m52_live.c` fragte die Arbeitsplatzposition
+ab, während die Zeichnung die `simcore_get_agent`-Position verwendet; außerdem
+blockierte `world->occupied` jede Bewegung auf einer Raumzelle. Der Kern trennt
+jetzt Bau-Sperre und Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und
+Lager sind begehbar, die Außenwände bleiben es nicht; ein Weg ist begehbar, ein
+Acker bleibt gesperrt. Ein Bewohner ohne laufende Arbeit bleibt an seiner
+Heimatzelle. Die Probe liest jetzt dieselbe Agentenposition wie die Zeichnung;
+`suppressed: 1`, `available: true` und `different: true` sind belegt. Keine
+Assertion wurde entfernt oder geweitet.
 
 Bilder bei 100 %: [480×270](../09-planning/bilder/m5-live-build-480x270.png),
 [960×540](../09-planning/bilder/m5-live-build-960x540.png),

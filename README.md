@@ -31,8 +31,8 @@ vollständiges Spiel und wird nicht als solches ausgegeben.
 |---|---|
 | Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 375 Tests grün |
 | Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel |
-| M5.0–M5.2/M5.4 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, Ereignis bei Tick 288 |
-| M5.3 | Darstellung und getrennte Dachprobe vorhanden; der **Live-Verifier für eine Figur unter dem Fern-Dach ist offen** |
+| M5.0–M5.5 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, M5.3-Dachprobe PASS, Ereignis bei Tick 288 |
+| M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel und `suppressed: 1`; `verify_m5.py` PASS |
 | M6 | Route, 20 Agenten, Wear, Transport und LOD belegt; `verify_m6.py` PASS, Host-Hash `d43fac48…` |
 | SaveStore | Kern-Save/Load vorhanden, Desktop-Adapter und atomare Dateispeicherung fehlen |
 | M7, Browser, Mobile, Release | nicht gebaut; eigene spätere Gates |
@@ -61,15 +61,16 @@ Die wichtigsten Prüfungen:
 ```bash
 make -C cpp-core test          # 375/0
 python scripts/verify_m50.py   # M5.0 PASS
+python scripts/verify_m5.py    # M5.1-M5.5 inkl. M5.3 PASS
 python scripts/verify_m6.py    # M6 PASS
 python scripts/preflight.py    # Repository-PASS
 ```
 
-`scripts/verify_m5.py` ist derzeit **nicht** grün: Nur der Live-Teil von M5.3
-scheitert (`FAIL M5.3 keine Figur unter solide Fern-Dach`). Der isolierte
-M5.2/M5.3-Zeichenbeleg ist davon getrennt; die Ursache und die Grenzen stehen
-im M5-Beleg. Der Fehler wird nicht durch eine abgeschwächte Prüfung oder eine
-zweite Host-Regel verdeckt.
+`scripts/verify_m5.py` ist **grün**: M5.1 bis M5.5 inklusive M5.3 sind PASS.
+Die Probe liest dieselbe Agentenposition wie die Zeichnung; der Kern trennt
+Bau-Sperre und Begehbarkeit, sodass eine Person im Haus stehen kann. Die
+Dachprobe bleibt getrennt und wird zusätzlich direkt aus den PNGs geprüft; die
+Ursache und die Grenzen stehen im M5-Beleg.
 
 ## Architektur in einem Blick
 
@@ -122,7 +123,7 @@ Rezepte gehören nach `content/`, nicht in Prosa.
 
 | Version | Bedeutung |
 |---|---|
-| **0.0.1** (aktuell) | Pre-0.1: Desktop-Host, M0–M4, M5-Slice, M6; M5.3/SaveStore/M7 offen |
+| **0.0.1** (aktuell) | Pre-0.1: Desktop-Host, M0–M4, M5 abgenommen, M6; SaveStore/M7 offen |
 | **0.1.0** | Vollständiger Loop bis zum ersten Krieg inklusive Schlachten |
 | 0.2.0+ | Erst nach 0.1.0 |
 

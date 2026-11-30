@@ -62,6 +62,22 @@ Die Seite prüft vor dem Klick zusätzlich das Gelände (Wasser, Fels, Wald) —
 kennt nur die Darstellung, nicht der Kern. Diese Vorprüfung erspart einen
 abgelehnten Befehl, sie ersetzt ihn nicht.
 
+## Begehbare Innenraeume
+
+Die Belegung ist eine **Bau-Sperre**, keine pauschale Lauf-Sperre. Ein Haus,
+eine Werkstatt und ein Lager sind für die Wegfindung begehbare Orte: Die
+Innenfläche und die südliche Tür (`col + width / 2`, `row + height - 1`) sind
+frei, die Außenwände und die übrigen Randzellen bleiben blockiert. Ein Weg ist
+vollständig begehbar; ein Acker bleibt als eingezäunte Fläche gesperrt. Die
+Regel steht im Kern (`world_room_cell_walkable`) und gilt für die Route und die
+Agentenposition; sie ändert weder die Bauprüfung noch den Hash.
+
+Bei der Heimatsuche werden zuerst die Innenflächen der Häuser belegt. Eine
+Person ohne laufende Arbeit bleibt an ihrer Heimatzelle; erst die Arbeit
+verlässt das Haus. Im M5.2-Beleg steht dadurch eine Figur im Haus, während die
+Fern-LOD-Darstellung ihr Dach darüberzeichnet und die Figur unter dem soliden
+Dach ausblendet.
+
 ## Trockenlauf statt geratener Regel
 
 `simcore_plan_room(world, type, col, row, &view)` prüft eine Stelle, ohne den

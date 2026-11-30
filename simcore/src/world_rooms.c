@@ -57,6 +57,56 @@ static void room_mark(simcore_world_t *world, int32_t col, int32_t row,
     }
 }
 
+// DOC-010: Innenraum und Tuer sind begehbar; occupied bleibt Bau-Sperre.
+static int room_cell_inside(const simcore_room_t *room, int32_t col,
+                            int32_t row) {
+    return col >= room->col && col < room->col + room->w
+        && row >= room->row && row < room->row + room->h;
+}
+
+static int room_cell_interior(const simcore_room_t *room, int32_t col,
+                              int32_t row) {
+    return col > room->col && col < room->col + room->w - 1
+        && row > room->row && row < room->row + room->h - 1;
+}
+
+static int room_cell_door(const simcore_room_t *room, int32_t col,
+                          int32_t row) {
+    return col == room->col + room->w / 2
+        && row == room->row + room->h - 1;
+}
+
+int world_room_cell_walkable(const simcore_world_t *world, int32_t col,
+                             int32_t row) {
+    if (!world || col < 0 || row < 0
+        || col >= SIMCORE_REGION_FIELD_COLS || row >= SIMCORE_REGION_FIELD_ROWS) {
+        return 0;
+    }
+    if (!world->occupied[row][col]) return 1;
+    for (uint32_t i = 0; i < world->room_count; ++i) {
+        const simcore_room_t *room = &world->rooms[i];
+        if (!room_cell_inside(room, col, row)) continue;
+        if (room->type == SIMCORE_ROOM_ROAD) return 1;
+        if (room->type == SIMCORE_ROOM_FIELD) return 0;
+        return room_cell_interior(room, col, row)
+            || room_cell_door(room, col, row);
+    }
+    return 0;
+}
+
+int world_room_house_interior(const simcore_world_t *world, int32_t col,
+                              int32_t row) {
+    if (!world) return 0;
+    for (uint32_t i = 0; i < world->room_count; ++i) {
+        const simcore_room_t *room = &world->rooms[i];
+        if (room->type == SIMCORE_ROOM_HOUSE
+            && room_cell_interior(room, col, row)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void world_clear_rooms(simcore_world_t *world) {
     world->room_count = 0;
     memset(world->rooms, 0, sizeof(world->rooms));

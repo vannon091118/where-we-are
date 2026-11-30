@@ -104,15 +104,12 @@ static void find_roofed_citizen(const simcore_world_t *world,
     uint32_t count = 0;
     if (simcore_get_citizen_count(world, &count) != SIMCORE_OK) return;
     for (uint32_t i = 0; i < count; ++i) {
-        simcore_citizen_view_t citizen = { 0 };
-        if (simcore_get_citizen(world, i, &citizen) != SIMCORE_OK) continue;
-        Vector2 foot = { 0, 0 };
-        if (!host_live_actions_citizen_point(world, citizen.id, &foot)) continue;
-        int32_t col = (int32_t)floorf(foot.x / 32.0f);
-        int32_t row = (int32_t)floorf(foot.y / 32.0f);
-        if (!host_world_rooms_roof_at(world, col, row)) continue;
+        simcore_agent_view_t agent = { 0 };
+        if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
+        if (!host_world_rooms_roof_at(world, agent.col, agent.row)) continue;
         probe->available = true;
-        probe->world = foot;
+        probe->world.x = ((float)agent.col + 0.5f) * 32.0f;
+        probe->world.y = ((float)agent.row + 1.0f) * 32.0f;
         return;
     }
 }

@@ -12,10 +12,10 @@ python scripts/preflight.py                         # PASS
 make -C cpp-core test                               # 375/0
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
-python scripts/verify_m5.py                         # FAIL, nur M5.3
+python scripts/verify_m5.py                         # PASS, M5.1-M5.5 inkl. M5.3
 ```
 
-Audit-Basis war `5219624`; der Remote-Stand war zu diesem Zeitpunkt frisch.
+Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
 CI ist aktiv; die PR-Prüfungen `build-and-test` und `Devin Review` liefen
 zuletzt für Pull Request #59 und #60 erfolgreich.
 
@@ -41,25 +41,27 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
 - [x] **A4.2 — Raum-Pass.** Räume, Böden, Wände und Türen kommen aus
   `simcore_get_room`; die M5.2-Bildmatrix liegt in 480×270, 960×540 und
   1920×1080 vor.
-- [ ] **A4.3 — Dächer und Fern-LOD.** Die Zeichenreihenfolge
+- [x] **A4.3 — Dächer und Fern-LOD.** Die Zeichenreihenfolge
   `actors->roofs`, die getrennte Dach-/Akteurpixelprobe und der solide
-  Dach-Pass sind vorhanden. Der **Live-Verifier ist rot**:
-  `FAIL M5.3 keine Figur unter solide Fern-Dach`. `host/m52_live.c` sucht über
-  `host_live_actions_citizen_point` (Arbeitsplatzposition), während die
-  gezeichnete Figur aus `simcore_get_agent` ihre Heimatposition erhält.
-  Raumzellen sind im Kern über `world->occupied` blockiert; dadurch steht in
-  dieser Probe keine Figur auf einer Raumzelle. Eine Host-Zeichenregel oder
-  eine abgeschwächte Schwelle ist keine zulässige Lösung.
+  Dach-Pass sind vorhanden. `scripts/verify_m5.py` meldet **PASS**; der Beleg
+  nennt `suppressed: 1`, `available: true` und `different: true`. Die Probe
+  liest jetzt dieselbe `simcore_get_agent`-Position wie die Zeichnung. Der Kern
+  trennt Bau-Sperre (`occupied`) und Begehbarkeit
+  (`world_room_cell_walkable`): Innenraum und Südtür sind begehbar, eine Person
+  ohne laufende Arbeit bleibt an ihrer Heimatzelle. Keine Assertion wurde
+  entfernt, übersprungen oder in der Toleranz geweitet.
 - [x] **A5.1/A5.2 — Inspektor und Panels.** HUD, Inspektor, Ereignis- und
   Rezeptpanel lesen Kern-Views. Der Ereignisbeleg tickt eine getrennte
   Kernwelt bis Tick 288 und zeigt Ereignisart 3 in Region 1; der M5.1-Hauptlauf
   bleibt für den stabilen Hash bei Tick 0. Die Bildmatrix ist vollständig.
-- [ ] **A6.1 — M5-Verifier.** `scripts/verify_m5.py` existiert und prüft
-  M5.1, M5.2, M5.4 und die Matrix fail-closed. Wegen A4.3 endet der Lauf
-  weiterhin mit Exit 1; das ist kein bestandener Verifier.
-- [ ] **A6.2 — M5-Beleg und Preflight.** Preflight ist PASS, und der
-  Ereignisbeleg ist nachgezogen; der Gesamtbeleg kann M5.3 nicht als PASS
-  ausgeben, solange A4.3 rot ist.
+- [x] **A6.1 — M5-Verifier.** `scripts/verify_m5.py` prüft M5.1, M5.2,
+  M5.3, M5.4 und die Matrix fail-closed und meldet **PASS**. Die Prüfschärfe
+  blieb unverändert: keine Assertion wurde entfernt, übersprungen oder
+  kommentiert; der Diff an `scripts/verify_m5.py` enthält keine Prüfänderung.
+- [x] **A6.2 — M5-Beleg und Preflight.** Preflight ist PASS; der
+  [M5-Beleg](../08-validation/m5-evidence.md) beschreibt M5.3 als belegt.
+  `make -C cpp-core test` meldet 375/0, `verify_m50.py` und `verify_m6.py`
+  bleiben PASS, `verify_m5.py` endet mit Exit 0.
 - [x] **A7.1–A7.6 — M6.** `scripts/verify_m6.py` meldet PASS für Route,
   20 Agenten, Wear, Transport, LOD und Save-Parität; Host-Hash
   `d43fac48f6f8…`. Die vier LOD-Bilder liegen unter
@@ -70,9 +72,6 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
 
 ## Offene MVP-Punkte
 
-- [ ] **M5.3-Live-Heimposition.** Nächster fachlicher Blocker; er blockiert
-  A6.1/A6.2 und damit die saubere M5-Abnahme. Der Kern blockiert Raumzellen;
-  eine Lösung braucht eine Owner-Entscheidung im Kern, keine Anzeige-Regel.
 - [ ] **SaveStore (Phase 6).** Kern-Save/Load und Hash-Roundtrip sind getestet;
   ein Desktop-Adapter mit atomarem Schreiben, Menü, Slot und
   Korruptionstest fehlt.
@@ -83,7 +82,6 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
 
 ## Sequenz
 
-A4.3 ist der nächste offene Task. A6.1 und A6.2 folgen erst nach einem
-echten M5.3-PASS; A8 beginnt erst nach M7-Gate. SaveStore, Lizenz/Release und
-Playtest sind eigene MVP-Pakete und werden nicht als erledigt gezählt, weil
-der Host bereits baut.
+A4.3, A6.1 und A6.2 sind erledigt. A8 beginnt erst nach dem M7-Gate;
+SaveStore, Lizenz/Release und Playtest sind eigene MVP-Pakete und werden nicht
+als erledigt gezählt, weil der Host bereits baut.

@@ -74,7 +74,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 sowie M1–M4, M5.0–M5.2/M5.4 und M6 belegt; der Live-M5.3-Verifier ist offen (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 375/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan, Stättenklick, Arbeit, freier Platzierung, Räumen, Panels und Dachordnung in 480×270/2×/4×. Android/Browser: **kein Build**; Defold ist Archiv (D-79) | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `docs/08-validation/m5-evidence.md`, `preview/` | SaveStore; aufwändigere Dachkonstruktion; M5.3-Live-Heimposition; Android/Browser als eigene Gates |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 sowie M1–M4, M5.0–M5.5 und M6 belegt; `verify_m5.py` ist inklusive M5.3 PASS (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 375/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan, Stättenklick, Arbeit, freier Platzierung, Räumen, Panels und Dachordnung in 480×270/2×/4×. Android/Browser: **kein Build**; Defold ist Archiv (D-79) | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `docs/08-validation/m5-evidence.md`, `preview/` | SaveStore; aufwändigere Dachkonstruktion; Android/Browser als eigene Gates |
 | Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
@@ -83,15 +83,15 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 Die nächste Scheibe passt zur Vision und zur Roadmap; sie ist klein genug für
 einen Zyklus mit Kern, Test und Beleg.
 
-1. **M5 — Spielbarkeit im Weltbild (M5.3 live offen).** Arbeit und Bauen am
+1. **M5 — Spielbarkeit im Weltbild (belegt).** Arbeit und Bauen am
    Stättenklick, freie Platzierung, Auswahl-/Inspektoransicht, Räume und Panels
-   sind belegt; der Live-Nachweis einer Figur unter dem Fern-Dach fehlt noch.
-   Beleg: bedienbare Karte mit Bildmatrix und Hash,
+   sind belegt; der Live-Nachweis einer Figur unter dem Fern-Dach ist in
+   `verify_m5.py` PASS. Beleg: bedienbare Karte mit Bildmatrix und Hash,
    [M5-Beleg](../08-validation/m5-evidence.md). Scope, Dateien und Abnahme:
    [m5-scope.md](../09-planning/m5-scope.md).
 2. **M6 — Wege, Agenten, Transport, LOD (belegt).** Der Kern liefert Route,
    Agentenposition, Wear, Cargo und LOD; `verify_m6.py` ist PASS. M6 bleibt
-   post-MVP und schließt den offenen M5.3-Nachweis nicht.
+   post-MVP; M5.3 ist separat belegt.
 3. **SaveStore (Phase 6).** Nächste Produktscheibe: Kern-Save und -Load über
    einen Host-Adapter, ohne den Hashpfad zu umgehen.
 

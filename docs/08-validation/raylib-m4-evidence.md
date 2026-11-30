@@ -111,8 +111,8 @@ sammelt Entitäten, `host/world_chunks.c` backt Felder und statische Streuung in
 16 × 16-Feld-Chunks (512 × 512 Weltpunkte, 256 × 256 Texel), zeichnet sichtbare
 Chunks, sammelt Stätten und Figuren und sortiert nach Fußlinie. Wasser und Gras
 im Wind bleiben im dynamischen Pass. Figurenframes kommen aus
-`simcore_citizen_view_t.action`, Figuren stehen am Feld ihres Arbeitsplatzes
-(`workplace` → `simcore_get_site_info`); Stättenorte kommen aus
+`simcore_citizen_view_t.action`, Figuren folgen seit M6 der
+`simcore_get_agent`-Position; Stättenorte kommen aus
 `simcore_get_site_info`, nicht aus dem Host. Schatten sind dieselbe Zeichnung,
 getönt. Der Klickpfad fragt `simcore_get_site_at` und wählt die Kernstätte; die
 Auswahl bleibt Anzeigezustand. Dieselbe Pipeline läuft interaktiv in
@@ -275,8 +275,8 @@ Live-Host gesetzt, die P4-Belegbilder bleiben ohne Overlay.
 Die statische Streuung (Bäume, Büsche, Steine, Schilf) backt
 `host/world_chunks.c` einmal je Chunk in die Textur; belegte Stättenfelder
 liegen über `simcore_get_site_at` außerhalb. Wasser und Gras im Wind bleiben im
-dynamischen Pass. Bürger stehen am Feld ihres Arbeitsplatzes
-(`simcore_citizen_view_t.workplace`); ohne Arbeitsplatz am Siedlungsanker.
+dynamischen Pass. Bürger folgen seit M6 der `simcore_get_agent`-Position; die M4-Bilder
+bleiben der archivierte Stand.
 
 `host_build_world()` baut die Stätten auf den Kartenkoordinaten aus
 `content/site-instances.json`; `host_build_world_m32()` behält die
@@ -285,11 +285,11 @@ damit P2 und P4 denselben Gelände-Digest melden.
 
 ## Grenzen
 
-> Dieser Abschnitt beschreibt den datierten M4-Stand. M5.1–M5.4 schließen
+> Dieser Abschnitt beschreibt den datierten M4-Stand. M5.1–M5.5 schließen
 > Arbeit, freie Platzierung, Räume, Panels und die Dachordnung im Live-Host an;
-> M5.3 ist live noch rot, M6 ergänzt Wege/Agenten/Transport/LOD. Der aktuelle
-> Stand und die offenen Punkte stehen im [M5-Beleg](m5-evidence.md) und
-> [Taskstatus](../09-planning/task-status.md).
+> M5.3 ist inklusive Live-Probe PASS, M6 ergänzt Wege/Agenten/Transport/LOD.
+> Der aktuelle Stand und die offenen Punkte stehen im [M5-Beleg](m5-evidence.md)
+> und [Taskstatus](../09-planning/task-status.md).
 
 - P4 zeichnet Stätten, Figuren und gebackene Streuung; Räume aus
   `simcore_get_room` sind noch nicht im M4-Weltbild zusammengesetzt. Arbeit,

@@ -177,8 +177,7 @@ Beleg: [raylib-m4-evidence.md](raylib-m4-evidence.md).
 ## M5: Arbeit, Platzierung, Räume und Inspektor
 
 M5 ist belegt, wenn die Live-Pfade echte Kern-Commands senden und der eigene
-Verifier die Belege fail-closed prüft. Der Live-Teil von M5.3 ist derzeit rot;
-die übrigen M5-Pfade sind belegt:
+Verifier die Belege fail-closed prüft. M5.1 bis M5.5 sind belegt:
 
 1. `make -C host` baut gegen `libsimcore.a`; `--m51-check` und
    `--m52-check` schreiben die M5-Belege.
@@ -192,10 +191,10 @@ die übrigen M5-Pfade sind belegt:
    Panels, Dachordnung und die Bildmatrix 480×270/960×540/1920×1080;
    `python scripts/verify_m50.py` prüft den M5.0-Tick gegen `simcore_cli`.
 5. `python scripts/preflight.py` meldet PASS; der Kern meldet 375/0.
-   `python scripts/verify_m5.py` endet ausschliesslich wegen M5.3 mit Exit 1.
+   `python scripts/verify_m5.py` endet mit Exit 0, einschliesslich M5.3.
 
-Offen sind der Live-M5.3-Nachweis, eine aufwändigere Dachkonstruktion
-(First/Traufe), SaveStore und M7. Details und Grenzen:
+Offen sind eine aufwändigere Dachkonstruktion (First/Traufe), SaveStore und
+M7. Details und Grenzen:
 [m5-evidence.md](m5-evidence.md).
 
 ## M6: Wege, Agenten, Transport und LOD
@@ -204,8 +203,8 @@ Offen sind der Live-M5.3-Nachweis, eine aufwändigere Dachkonstruktion
 fail-closed: Route und 20 Agenten, Wear-Kosten, Trägerkapazität/Cargo,
 Save-Parität und die vier Zoomstufen 20/45/100/450 %. Der Host-Hash ist
 `d43fac48f6f8…`; die Bilder liegen unter
-`docs/09-planning/bilder/m6-agents-*.png`. Ein grüner M6-Lauf ist kein Ersatz
-für den offenen M5.3-Nachweis.
+`docs/09-planning/bilder/m6-agents-*.png`. M5.3 ist separat in
+`scripts/verify_m5.py` belegt und blockiert M6 nicht mehr.
 
 ## Android und Browser
 

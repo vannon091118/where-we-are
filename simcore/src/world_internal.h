@@ -255,6 +255,10 @@ void world_terrain_generate(simcore_world_t *world);
 void world_terrain_stamp_site(simcore_world_t *world, int32_t x, int32_t y,
                               int32_t w, int32_t h);
 int world_field_buildable(const simcore_world_t *world, int32_t col, int32_t row);
+int world_room_cell_walkable(const simcore_world_t *world, int32_t col,
+                             int32_t row);
+int world_room_house_interior(const simcore_world_t *world, int32_t col,
+                              int32_t row);
 int world_has_wear(const simcore_world_t *world);
 void world_site_span(uint32_t site_type_id, int32_t *out_w, int32_t *out_h);
 simcore_result_t world_validate_site_footprint(const simcore_world_t *world,

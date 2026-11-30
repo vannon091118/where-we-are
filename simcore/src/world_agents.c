@@ -14,8 +14,33 @@ static int agent_open(const simcore_world_t *world, int32_t col, int32_t row) {
         == SIMCORE_OK && count == 1;
 }
 
+static int agent_house_home(const simcore_world_t *world, uint32_t id,
+                            int32_t *out_col, int32_t *out_row) {
+    uint32_t slot = id > 1 ? id - 1 : 0;
+    for (uint32_t i = 0; i < world->room_count; ++i) {
+        const simcore_room_t *room = &world->rooms[i];
+        if (room->type != SIMCORE_ROOM_HOUSE
+            || room->w < 3 || room->h < 3) continue;
+        uint32_t width = (uint32_t)(room->w - 2);
+        uint32_t height = (uint32_t)(room->h - 2);
+        uint32_t capacity = width * height;
+        if (slot >= capacity) {
+            slot -= capacity;
+            continue;
+        }
+        int32_t col = room->col + 1 + (int32_t)(slot % width);
+        int32_t row = room->row + 1 + (int32_t)(slot / width);
+        if (!agent_open(world, col, row)) return 0;
+        *out_col = col;
+        *out_row = row;
+        return 1;
+    }
+    return 0;
+}
+
 static int agent_home(const simcore_world_t *world, uint32_t id,
                       int32_t *out_col, int32_t *out_row) {
+    if (agent_house_home(world, id, out_col, out_row)) return 1;
     simcore_field_view_t field = { 0 };
     if (simcore_get_field_terrain(world, &field) != SIMCORE_OK) return 0;
     uint32_t slot = id > 1 ? id - 1 : 0;
@@ -25,6 +50,7 @@ static int agent_home(const simcore_world_t *world, uint32_t id,
             int32_t col = field.settlement_x + dx;
             int32_t row = field.settlement_y + dy;
             if (!agent_open(world, col, row)) continue;
+            if (world_room_house_interior(world, col, row)) continue;
             if (seen++ != slot) continue;
             *out_col = col;
             *out_row = row;
@@ -72,9 +98,9 @@ static void agent_destination(const simcore_world_t *world,
         }
         return;
     }
+    /* Nur die laufende Arbeit verlaesst das Haus; untätig bleibt zu Hause. */
     if (citizen->workplace != 0
-        && citizen->action != SIMCORE_CITIZEN_TO_REST
-        && citizen->action != SIMCORE_CITIZEN_RESTING) {
+        && citizen->action == SIMCORE_CITIZEN_WORK) {
         agent_near_site(world, citizen->workplace, out_col, out_row);
     }
 }

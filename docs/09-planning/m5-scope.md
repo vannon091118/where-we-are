@@ -5,12 +5,12 @@ umsetzbaren Schnitt. Es ändert keinen Code und enthält keine Zusage über Zeit
 Grundlage sind D-71, D-75, D-76 und D-79 sowie die M5-Definition im
 [Abgleich](../01-vision/vision-gap-analysis.md).
 
-**Stand der Umsetzung:** M5.0–M5.5 sind im Host verdrahtet. Die Bildmatrix
-480×270/2×/4×, die Dachordnung, das Ereignispanel und die Rezeptauswahl sind
-belegt; der Live-Verifier M5.3 ist jedoch offen, weil keine Figur auf einer
-Raumzelle steht (siehe [M5-Beleg](../08-validation/m5-evidence.md)). Offen
-bleiben ausserdem eine aufwändigere Dachkonstruktion (First/Traufe) und der
-SaveStore; diese Punkte sind unten als Grenzen genannt.
+**Stand der Umsetzung:** M5.0–M5.5 sind im Host verdrahtet und belegt. Die
+Bildmatrix 480×270/2×/4×, die Dachordnung, das Ereignispanel, die
+Rezeptauswahl und der Live-Nachweis einer Figur unter dem Fern-Dach sind grün
+(siehe [M5-Beleg](../08-validation/m5-evidence.md)). Offen bleiben ausserdem
+eine aufwändigere Dachkonstruktion (First/Traufe) und der SaveStore; diese
+Punkte sind unten als Grenzen genannt.
 
 ## Ziel
 
@@ -152,15 +152,17 @@ Feld und Belegung aus Kern-Views; keine Raumregel liegt im Host.
 `simcore_get_room` und liefert die Trefferfläche. Die Reihenfolge ist Grundriss
 → Figuren → Dächer; bei Zoom ≤ 55 % ist das Dach solide und Figuren unter Dach
 werden ausgeblendet (`roofSuppressed`). `--m52-check` misst im isolierten Lauf
-4 unterdrückte Figuren und getrennte Dach-/Akteurpixel. Bilder:
+eine unterdrückte Figur und getrennte Dach-/Akteurpixel. Bilder:
 [100 %](../09-planning/bilder/m5-live-build-1920x1080.png) und
 [50 %](../09-planning/bilder/m5-live-roof-50-1920x1080.png).
 
-Der Live-Verifier M5.3 ist **rot**: `host/m52_live.c` sucht die Figur über die
-Arbeitsplatzposition (`host_live_actions_citizen_point`), während die Live-Figur
-aus `simcore_get_agent` ihre Heimatposition erhält. Raumzellen sind im Kern
-blockiert; ohne Host-Zeichenregel oder abgeschwächte Schwelle steht dort keine
-Figur. Eine First-/Traufenkonstruktion ist nicht umgesetzt.
+Der Live-Verifier M5.3 ist **PASS**. Die Probe liest dieselbe
+`simcore_get_agent`-Position wie die Zeichnung. Der Kern trennt Bau-Sperre und
+Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und Lager sind begehbar,
+die Außenwände nicht; der Bewohner ohne laufende Arbeit bleibt an seiner
+Heimatzelle. Die Regel steht in
+[Bauen und Räume](../02-gameplay/building-and-rooms.md#begehbare-innenraeume).
+Eine First-/Traufenkonstruktion ist nicht umgesetzt.
 
 ### M5.4 — Inspektor und Panels im Live-Host
 
@@ -195,9 +197,9 @@ ein M5-Beleg unter `docs/08-validation/`, `docs/INDEX.md`.
 **Abnahme:** der M5-Verifier meldet PASS; `scripts/preflight.py` meldet PASS; die Bilder
 zeigen Arbeit, Platzierung, Raum und Inspektor in 480×270, 2× und 4×.
 
-**Stand 30.11.2026:** `scripts/verify_m5.py` meldet **FAIL**, ausschliesslich
-wegen M5.3; M5.1, M5.2 und M5.4 bestehen. `scripts/verify_m50.py` und
-`scripts/preflight.py` sind PASS, der Kern meldet 375/0. Arbeit, Bau und
+**Stand 30.11.2026:** `scripts/verify_m5.py` meldet **PASS** fuer M5.1 bis
+M5.5. `scripts/verify_m50.py` und `scripts/preflight.py` sind PASS, der Kern
+meldet 375/0. Arbeit, Bau und
 50-%-Dach liegen als echte Raylib-Matrix in 480×270, 960×540 und 1920×1080
 vor; zusätzlich prüft der Verifier die Panels, Kosten und die drei
 `-15`-Fehlerfälle. Details und Grenzen:
