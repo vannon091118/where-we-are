@@ -96,6 +96,22 @@ Zivilisation, in der du lebst, deren Entwicklung du beeinflussen kannst und die
 dich gelegentlich ignoriert, überrascht, belohnt oder für deine Entscheidungen zur
 Kasse bittet.
 
+## Städtebau, Wuselfaktor und Krieg in einer Welt
+
+Die Spielwelt verbindet drei unterschiedliche Stärken, ohne daraus getrennte Spielmodi zu machen:
+
+- **Dwarf Fortress:** eine Welt mit Vorgeschichte, Zivilisationen, Familien, Aufstieg, Konflikten, Zerfall und fortdauernder Geschichte.
+- **Songs of Syx:** dichte, sichtbare Bevölkerung, große Städte, Räume, Produktion, Versorgung und Verkehrsströme.
+- **Total War:** Armeen, Marschwege, Umgehungsmanöver, Formationen und Schlachten, die autonom weiterlaufen und beobachtet werden können.
+
+Das Ergebnis ist ein selbst gestaltbarer Festungs- und Städtebau in einer kontinuierlichen 2D-Draufsicht. Während der Spieler baut, leben die Bewohner weiter, Transporte finden statt, Armeen marschieren und Schlachten entwickeln sich. Eine Schlacht ist kein separater Spielmodus und hält die Stadt nicht an. Eine zweite Armee kann gleichzeitig einen anderen Weg nehmen, während der Spieler die Stadt weiterentwickelt.
+
+Die Systeme teilen dieselbe Welt, Uhr, Positionen, Ressourcen und Kausalität. Die Kamera entscheidet nur, welchen Ausschnitt und welchen Detailgrad der Spieler sieht. Die visuelle Zielrichtung und ihre machbare Umsetzung stehen ausschließlich im [visuellen Stil- und Lesbarkeitsvertrag](visual-style-contract.md).
+
+## Bildsprache
+
+Die Welt nutzt eine helle, naturalistische Comic-Pixeloptik: glaubwürdige Materialien und Objekte, klare Konturen, ausdrucksstarke kleine Bewohner und eine freundliche, leicht kindliche Note ohne Kawaii-/Chibi-Design. Wetter und Weltzustand verändern die Stimmung sichtbar. Die Grafik ist bewusst klein und für hohe Sichtweite sowie LOD ausgelegt; sie ist kein Ersatz für die physische Simulation.
+
 ## Leitsätze für die Umsetzung
 
 Echtzeit mit Pause. Der Spieler ist die Führung: er setzt Räume, Prioritäten und

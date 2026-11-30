@@ -38,6 +38,18 @@ Der Zug lässt sich abkaufen, solange er unterwegs ist. `SIMCORE_CMD_MAKE_PEACE`
 
 Bis Phase 5 bleibt die Auflösung eine Zahl am Ankunftstag. Das Schlachtfeld als temporärer Zustand und Bogen als Ausrüstung sind die nächsten Stufen; sie ersetzen die Auflösung, nicht den Zug.
 
+## Ziel: autonome Schlachten im laufenden Weltbild
+
+Die militärische Zielrichtung ist ein gleichzeitig laufender Weltvorgang, kein separater Kampfmodus. Während der Spieler Räume setzt und die Stadt weiterarbeitet, marschieren Verbände, suchen Routen, umgehen Gegner, kämpfen, ziehen sich zurück und werden versorgt. Eine Schlacht hält weder Stadt noch Weltzeit an.
+
+Ein Verband braucht reale Zugehörigkeit zu Menschen, Ausrüstung, Vorräten, Position und Route. Formationen behalten eine räumliche Ausdehnung und Ausrichtung. Eine zweite Armee kann einen anderen Weg nehmen, während die erste den Gegner bindet. Befehle ändern Ziele und Prioritäten; sie teleportieren keine Einheiten. Die Kampfauflösung entsteht aus den tatsächlichen Positionen, Fähigkeiten, Ausrüstungen, Versorgung, Gelände und Ereignissen am Ort.
+
+Die Darstellung bleibt in der 90°-Draufsicht. Bei großer Entfernung werden Figuren und Formationen stark vereinfacht, aber Marschrichtung, Verband, Banner, Kontakt und Schlachtverlauf bleiben sichtbar. Beim Heranzoomen werden dieselben Einheiten detaillierter dargestellt. Es gibt keinen separaten 3D-/Schlacht-Renderer und keine Szene, die den restlichen Spielzustand pausiert.
+
+**Stand heute:** Die aktuelle Implementierung besitzt regionale Langzeitkriege, Wachen, Angriffsereignisse und Geschosse. Sie besitzt noch keine vollständig laufende taktische Schlacht mit Formationen und physischen Marschrouten. Der obige Abschnitt beschreibt das Ziel, nicht einen bereits abgenommenen Funktionsstand.
+
+Der Stil und die LOD-Regeln stehen im [visuellen Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md). Die militärischen Zustände und ihre Owner bleiben bei Security.
+
 ## Eroberung: Besatzung, kein Spielende
 
 Der Ring um die Heimat schließt sich, wenn die Siedlung ihn nicht mehr hält: mindestens eine eigene Region, mindestens ein Bewohner, Heimat noch in eigener Hand und `threat ≥ 3 × defense`. Dann geht die Heimatregion an die stärkste angrenzende Macht (bei Gleichstand entscheidet die feste Nachbarreihenfolge), und `simcore_get_status` meldet `status 1` (Besatzung) mit `game_over 0`.

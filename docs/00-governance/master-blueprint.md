@@ -6,7 +6,7 @@ Kanon-Reihenfolge der Phasen steht ausschließlich in `docs/04-architecture/simu
 
 ## Spiel
 
-Der Spieler führt eine Siedlung indirekt. Menschen haben eine Id, einen Körper und eine Arbeit. Die Welt läuft weiter, wenn niemand hinsieht, aber das Hinsehen verändert sie nicht. Auswahl schon: das ist ein Befehl und steht im Log.
+Der Spieler lebt in und führt eine Zivilisation indirekt. Er baut Städte und Festungen selbst in einer fortlaufenden 2D-Draufsicht. Bevölkerung, Objekte, Transport, Armeen und Schlachten teilen dieselbe Welt und laufen gleichzeitig; Kämpfe halten den Stadtbetrieb nicht an. Die Welt läuft weiter, wenn niemand hinsieht, aber Hinsehen oder Zoomen verändert sie nicht.
 
 Pfeiler: [docs/01-vision/design-pillars.md](../01-vision/design-pillars.md). Start: [docs/02-gameplay/start-slice.md](../02-gameplay/start-slice.md).
 
@@ -34,7 +34,7 @@ Die Simulation bleibt offline spielbar. Cloudflare Pages ist als statische Web-A
 
 ## Darstellung
 
-Agenten liefern Pixel als Text. Ein Build-Schritt wird daraus Engine-Texturen/Atlanten erzeugen. Gepflegt werden die JSON-Quellen und die zentrale Palette. Vertrag: [agent-drawing-system.md](../07-engine/agent-drawing-system.md) und [asset-pipeline.md](../07-engine/asset-pipeline.md).
+Die verbindliche Art Direction ist eine helle, naturalistische Comic-Pixelwelt mit 90°-Draufsicht, offenen eingerichteten Räumen ohne Dächer, gut lesbaren Figuren und klaren physischen Handlungen. Sie passt sich Wetter und Zustand der Welt an. Agents zeichnen weiter als JSON-Pixelquellen mit der vorhandenen base-Palette; der bestehende Atlas-Build und Raylib-Renderpfad bleiben bestehen. Die zentrale Spezifikation ist der [visuelle Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md). Technik: [agent-drawing-system.md](../07-engine/agent-drawing-system.md), [asset-pipeline.md](../07-engine/asset-pipeline.md).
 
 ## Wer schreibt
 

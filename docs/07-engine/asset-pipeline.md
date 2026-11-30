@@ -60,3 +60,12 @@ Jede Kachel nennt nur Palettenindizes, hat einen Anker in der Mitte und genau ei
 `assets/atlas/gebaeude/raum-*.json` ist der Bausatz der Siedlung: 17 gezeichnete 16 × 16-Kacheln für Wände als Kantenbänder, Dielen- und Steinboden, Tür, Einrichtung, Zaun, Weg mit Saum, Gerüst und zwei Marken. Quelle ist `scripts/gebaeude_tiles.py`; `scripts/build_bau_atlas.py` schreibt die Dateien, trägt sie in `assets/atlas/catalog.json` ein (Gruppe `gebaeude`) und zeichnet ein Kontaktblatt mit Schachbrett, damit durchscheinende Teile sichtbar sind (`--sheet artifacts/gebaeude-tiles.png`). Zeichnungen, die das Skript nicht mehr erzeugt, fallen aus Katalog und Verzeichnis; der Satz hat keine toten Einträge.
 
 Die Kacheln werden nicht als fertige Gebäude gebacken, sondern zur Laufzeit zusammengesetzt (`preview/lib/rooms.js`): Boden je Feld, Wände nur auf den Außenkanten des Komplexes, Tür in der Südwand, Einrichtung innen. So bleibt jede Wand automatisch fugenlos, egal wie Räume aneinanderstoßen.
+
+
+## Art Direction ohne Pipeline-Wechsel
+
+Die gewünschte helle Comic-Pixeloptik ist ein Qualitätsvertrag für die Inhalte, kein Anlass für einen neuen Build- oder Renderpfad. Die gepflegten JSON-Zeichnungen, zentrale base-Palette, vorhandenen Generatoren, Atlastextur, Binärindex, Manifest, Chunk-Bakes und Animationsclips bleiben die einzige Quelle und Ausführungskette.
+
+Für die Darstellung werden zuerst bestehende Mittel verwendet: bessere Pixelzeichnungen, zusätzliche Frames im vorhandenen Schema, deterministische Terrainvarianten, vorhandene transparente Overlays und einfache Tints auf vorhandenen Render-Pässen. Keine Bones, kein per-Objekt-Materialsystem, kein Runtime-JSON, keine zusätzliche Engine und keine zweite Atlaspipeline.
+
+Die gestalterischen Anforderungen – 90°-Draufsicht, offene Räume ohne Dächer, helle natürliche Comic-Farben, physisch lesbare Tätigkeiten und LOD – stehen ausschließlich im [visuellen Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md).

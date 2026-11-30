@@ -8,10 +8,13 @@ Grundlage sind D-71, D-75, D-76 und D-79 sowie die M5-Definition im
 ## Ziel
 
 Der Spieler bedient die echte 128×80-Welt: Er wählt eine Person, weist Arbeit an
-einer Stätte zu, platziert einen Raum frei, sieht Räume mit Wänden, Böden und
-Dächern und liest den Inspektor aus Kern-Views. Der Live-Host tickt dabei den
+einer Stätte zu, platziert einen Raum frei, sieht offene Räume mit Wänden, Böden, Türen und Einrichtung ohne Dach-Overlay und liest den Inspektor aus Kern-Views. Der Live-Host tickt dabei den
 Kern. Die Oberfläche trifft keine fachliche Entscheidung; sie sendet Commands
 und zeigt Snapshots.
+
+## Visuelle Zielvorgabe
+
+M5 übernimmt keine alte Dachüberlagerung. Offene Räume, lesbare Einrichtung und 90°-Draufsicht sind verbindlich. Ziel ist die helle naturalistische Comic-Pixeloptik aus dem [visuellen Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md). Die bestehende JSON-/base-Palette-/Atlas-Pipeline bleibt unverändert; M5 führt keine neue Grafiktechnik ein.
 
 ## Ausgangslage (belegt)
 
@@ -100,7 +103,7 @@ begründet.
 
 ### M5.3 — Räume im Weltbild
 
-**Ziel:** Räume erscheinen als Wände, Böden, Türen und Dächer im Chunk-Bild.
+**Ziel:** Räume erscheinen als offene Wände, Böden, Türen und Einrichtung im Chunk-Bild. Ein Dach-Pass wird nicht gebaut.
 Die Darstellung übernimmt das Verhalten aus `preview/lib/rooms.js`, nicht deren
 Zahlen: Art, Größe, Feld und Belegung kommen aus `simcore_get_room`.
 
@@ -108,7 +111,7 @@ Zahlen: Art, Größe, Feld und Belegung kommen aus `simcore_get_room`.
 (Trefferfläche), `host/assets.c` (vorhandene Atlas-IDs), `preview/lib/rooms.js`
 (nur als Verhaltensreferenz).
 
-**Abnahme:** Räume sind sichtbar und anklickbar; der Inspektor zeigt Art, Größe,
+**Abnahme:** Räume sind offen, ohne Dach, sichtbar und anklickbar; der Inspektor zeigt Art, Größe,
 Feld und Belegung aus Kern-Views; keine Raumregel liegt im Host.
 
 ### M5.4 — Inspektor und Panels im Live-Host

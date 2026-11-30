@@ -86,3 +86,12 @@ Raylib-Standardschrift und setzt Ä/Ö/Ü/ä/ö/ü als zwei Punkte darüber; ß 
 eigenes Zeichen geführt. Die Schrift wird mit Point-Filter und im
 Bildschirmraum gezeichnet. Spieltexte stehen in `content/strings.json`, nicht
 als Literale im Host.
+
+
+## Visueller Vertrag
+
+Die visuelle Zielrichtung ist verbindlich in [visual-style-contract.md](../01-vision/visual-style-contract.md) festgelegt. Dieser Assetvertrag bleibt die technische Quelle für das vorhandene JSON-/Palette-/Atlasformat.
+
+Daraus folgen für das bestehende Schema: 90°-Draufsicht, offene Räume ohne Dächer, klare Silhouetten, natürliche Materialmuster, warmer Konturton und lesbare Anker. Assets behalten ihre Funktion über alle Zoomstufen. LOD darf Animationen und Details reduzieren, aber keine Weltidentität oder Objektfunktion verändern.
+
+Es gibt keine neue Grafikpipeline. JSON-Zeichnungen, base-Palette, Atlas-PNG, Binärindex, Manifest, Point-Filter und vorhandene Raylib-Render-Pässe bleiben unverändert. Comic-Stimmung und Wetter werden mit den bestehenden Zeichnungen, Farb-Tints, Alpha-Overlays und Frames erzielt; ein neues Shader- oder Animationsformat ist nicht Teil dieser Art Direction.

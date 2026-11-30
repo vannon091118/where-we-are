@@ -18,6 +18,14 @@ Ressource liegt bei Logistics. Logistics bewegt sie. Production verbraucht nur l
 
 Zuordnung: `PLANNED` und `ASSIGNED` halten das Lot `RESERVED`. `TRAVELING` hält es `IN_TRANSIT`. `FAILED` legt es am letzten bekannten Ort als `AVAILABLE`, `LOST`, `PLUNDERED` oder `DAMAGED` ab, je nach Grund im Payload.
 
+## Physisch sichtbarer Transport
+
+Ein Transportauftrag ist ein räumlicher Vorgang und keine sofortige Umbuchung. Ein Träger oder Transportmittel bewegt sich vom tatsächlichen Quellort zum tatsächlichen Ziel. Die Ladung ist währenddessen sichtbar und bleibt als Lot in IN_TRANSIT; sie steht Production am Ziel erst nach TransportDelivered zur Verfügung.
+
+Die Darstellung muss mindestens Quelle, Träger, Ladung, Route und Ziel verständlich machen. Beim Laden wird der sichtbare Bestand am Quellort geringer; beim Abladen erscheint er im Zielbestand. Ein fehlgeschlagener, unterbrochener, geplünderter oder beschädigter Transport bleibt in der Welt nachvollziehbar. Kein LOD darf die Ladung teleportieren oder eine Lieferung vor dem Event anzeigen.
+
+Bei großer Sichtweite dürfen mehrere Transporte als kompakter Verkehrsfluss dargestellt werden. Das ist nur eine visuelle Verdichtung: tatsächliche Träger, Lots, Kapazitäten, Wege und Lieferzustände bleiben in der Simulation erhalten. Der visuelle Vertrag regelt die Detailstufe.
+
 ## Geld
 
 Jede Mark ist ein `coin`-Lot und eine Buchung. Summe der Konten gleich Summe der Münz-Lots. Quellen und Senken sind nur: Startbestand, Lohn, Steuer, Gebühr, Diebstahl als Umbuchung. Die Oberfläche druckt kein Geld.

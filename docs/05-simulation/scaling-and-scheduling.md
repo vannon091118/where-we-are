@@ -53,3 +53,14 @@ Befund aus der Zerlegung: die Stättensuche ist **nicht** der heiße Pfad. 32 St
 Ergebnis: rund **halbe Tickzeit** bei unverändertem Zustand. Der Hash der gesättigten Welt nach 20000 Ticks ist vor und nach dem Umbau identisch (`e1fc86b9…` mit Arbeit, `bd778f01…` ohne); `cpp-core/tests/test_perf.c` hält beide Werte fest und prüft den Zuwachs zusätzlich gegen die alte Schleife sowie über Save/Load. Eine Mutationsprobe (Rest verworfen) macht drei dieser Prüfungen rot.
 
 Offen: Messung auf der Referenzmaschine, Profile 500/10000/100000 nach dem Kohortenpfad, und die Zerlegung der verbleibenden ~6,7 ns je Bürger (Handlungswechsel, Mahlzeit, Arbeit). Bei 10 Ticks/s, wie `content/kernel.json` sie für 1x nennt, sind 192 Bürger 0,013 ms je Sekunde Rechenzeit.
+
+
+## Visuelles LOD und physische Kontinuität
+
+Render-LOD ist unabhängig von HOT, PERIODIC, EVENT, RARE und vom Modus INDIVIDUAL/AGGREGATED. LOD darf Spritegröße, Animationsfrequenz, Schatten, Partikel und Detailzeichnung reduzieren. Es darf keine Bewohneridentität, Weltposition, Route, Fracht, Objektbelegung, Formation oder Simulationswirkung entfernen.
+
+Die sichtbare Szene wird nach Sichtbarkeit und Detailbedarf budgetiert. Bei großer Entfernung dürfen Figuren im Bild zu Clustern/Dichteformen zusammenfallen; diese Gruppierung ist keine neue Simulationskohorte und keine neue Quelle für Ressourcen oder Ereignisse. Beim Heranzoomen werden dieselben Weltentitäten aus ihren gespeicherten Zuständen wieder einzeln dargestellt.
+
+Physische Arbeit, Transport und Kampf bleiben ortsgebunden. Ein Hintergrund-Batch darf dieselben Rezept-, Site-, Lot- und Erhaltungsregeln effizient ausführen, aber keinen sichtbaren Einzelvorgang vortäuschen oder Güter an einen entfernten Ort teleportieren. Wird ein Vorgang individuell sichtbar oder spielrelevant, muss der zugehörige Akteur mit stabiler Identität, Position und tatsächlichem Interaktionsziel verfügbar sein.
+
+Die Art-, Wetter- und Zoomregeln stehen ausschließlich im [visuellen Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md). Diese Datei definiert die Rechenbudgets, nicht die Farbgestaltung.

@@ -466,5 +466,17 @@
     "status": "ENTSCHIEDEN",
     "topic": "Defold-Archiv",
     "text": "Defold, Lua und die C++-Native-Extension sind Archiv, kein Zwischenstand und keine Plattformoption. Sie bleiben aus jedem Build, werden nicht gepflegt und nicht als Android- oder Browser-Pfad geführt. D-71 gilt weiter: Die Dateien werden in diesem Schritt nicht gelöscht; eine physische Verschiebung nach legacy/defold/ oder Löschung ist ein eigener Schritt mit eigenem Beleg. Damit ist Defold für den PC-first-Pfad geschlossen."
+  },
+  {
+    "id": "D-80",
+    "status": "ENTSCHIEDEN",
+    "topic": "Visuelle Identität und Asset-Pipeline",
+    "text": "Die verbindliche Bildsprache ist eine helle, naturalistische Comic-Pixelwelt mit glaubwürdigen Materialien, klaren Konturen und Silhouetten sowie einer leicht kindlichen, aber nicht Kawaii-/Chibi-artigen Note. Kamera ausschließlich orthografisch 90° von oben. Räume bleiben in jeder Zoomstufe offen und eingerichtet sichtbar; Dächer und verdeckende Dach-Overlays entfallen. Grundkachel 16×16, Bewohner-Zielgröße zunächst 16×24. Die bestehende JSON-Zeichenquelle, base-Palette, vorhandenen Frames, Atlasgeneratoren, Chunk-Bakes und Raylib-Render-Pässe bleiben die einzige Grafikpipeline. Wetterstimmung wird zuerst mit vorhandenen Tints, Overlays und Assetvarianten umgesetzt. Keine neue Engine, kein neues Assetformat, keine Knochenanimation und keine Pflicht zu einem neuen Shader-System. Der vollständige Art-, LOD- und Lesbarkeitsvertrag steht in docs/01-vision/visual-style-contract.md."
+  },
+  {
+    "id": "D-81",
+    "status": "ENTSCHIEDEN",
+    "topic": "Darstellungs-LOD und gleichzeitige Welt",
+    "text": "Render-LOD ist ausschließlich Präsentation und unabhängig von INDIVIDUAL/AGGREGATED, Updateklasse oder Simulationswahrheit. Zoom darf Animationsdetail und Sprite-Komplexität reduzieren sowie mehrere Figuren im Bild zu Gruppen-/Dichteformen zusammenfassen; Identitäten, Positionen, Routen, Ladungen, Objektbelegungen und kanonische Zustände bleiben unverändert und werden beim Heranzoomen wieder als dieselben Entitäten dargestellt. Sichtbare objektgebundene Arbeit benötigt einen tatsächlichen Akteur, Ort, Interaktionspunkt und Gegenstand. Transport bleibt räumlich nachvollziehbar und wird nicht teleportiert. Stadtbau, Bewohneralltag, Logistik, Armeen und Schlachten laufen gleichzeitig auf derselben Weltuhr; Schlachten sind keine separaten Szenen und halten den Stadtbetrieb nicht an. Hintergrundverdichtung nutzt dieselben Ressourcen-, Rezept-, Site- und Lot-Verträge und erzeugt keine zweite Wirtschaft."
   }
 ]

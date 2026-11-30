@@ -28,3 +28,10 @@ bleibt Byte für Byte dieselbe. Die Regel steht in
 `docs/02-gameplay/security-and-conflict.md`.
 
 Andere Dokumente, die Großregion oder eine zweite Leiter erfinden, sind veraltet. Es gibt sie in dieser Fassung nicht.
+
+
+## Eine räumliche Welt für Alltag und Krieg
+
+World, Region, Settlement, Site und Cell bleiben die fachlichen Ebenen. Stadt, Festung, Verkehrsnetz, Armee und Schlacht sind keine separaten Szenen oder Simulationswelten. Sie verwenden dieselben Zellkoordinaten, Wege, Gelände- und Objektzustände sowie dieselbe Weltuhr. Ein Marschverband kann sich durch Regionen bewegen und in einer lokalen Region in detaillierterer Darstellung weiterlaufen; ein Schlachtfeld ist der aktuelle Ort eines Konflikts, keine neue Welt.
+
+Kamera, Zoom und LOD sind reine Präsentation. Ein Wechsel zwischen Welt-, Regions- und Siedlungssicht darf keine Position, Route, Belegung, Ladung oder Besitzlage verändern. Der visuelle Vertrag regelt, wie dieselbe Geografie und dieselben Akteure auf den unterschiedlichen Sichtstufen erkennbar bleiben.

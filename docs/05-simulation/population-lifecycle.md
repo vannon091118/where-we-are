@@ -57,3 +57,12 @@ Am Ende jedes Ticks gilt die Gleichheit aus dem Kern. Tests, die das nicht prüf
 ## Haushalte und Wege
 
 Ein Mensch kann in Haushalt, Beruf und Interessengruppe gleichzeitig sein. Die Gruppen ersetzen die Person nicht. Wanderung wird vom Haushalt koordiniert, einzelne Ziele bleiben Felder der Person. Ein abgerissener Betrieb ist ein Event: die Arbeit ist weg, die Leute suchen, fordern oder gehen. Keine kosmetische Sprechblase ohne Zustandsänderung.
+
+
+## Darstellung und LOD sind nicht der Personenmodus
+
+Render-LOD und Simulationsmodus sind zwei getrennte Dinge. Eine Person wird nicht zu AGGREGATED, nur weil sie weit entfernt oder klein gezeichnet wird; INDIVIDUAL darf auf jeder Sichtstufe dieselbe Identität und denselben Weltzustand behalten. AGGREGATED bleibt eine rechnerische Verdichtung für Hintergrundpopulation, nicht ein Render-Schalter.
+
+Sobald eine Person als konkreter Akteur an sichtbarer Arbeit, Transport, einem Kampf, einer Pflicht oder einer anderen individuellen Handlung beteiligt ist, muss ihr individueller Zustand mit stabiler PersonId verfügbar sein. Der Vorgang braucht einen tatsächlichen Ort, ein erreichbares Ziel und – soweit die Tätigkeit objektgebunden ist – das konkrete Objekt. Beim Aufklappen darf weder eine neue Identität vergeben noch eine Orts- oder Ressourcenänderung teleportiert werden.
+
+Bei großer Sichtweite dürfen mehrere Individuen im Bild zu einer Dichte- oder Gruppenform zusammenfallen. Das ändert keine Identität, Position oder Kausalität. Beim Heranzoomen werden dieselben Personen wieder einzeln gezeichnet. Kamera und Zoom sind keine Auslöser für Individualisierung.

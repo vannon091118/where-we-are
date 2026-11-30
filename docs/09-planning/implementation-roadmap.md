@@ -5,6 +5,20 @@ Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Was die
 liegt, steht im [Abgleich](../01-vision/vision-gap-analysis.md); die Reihenfolge
 bleibt hier. Desktop-Gate 0 ist belegt; Android und Browser werden als eigene Gates verifiziert, nicht als End-of-project-Schritt.
 
+## Produktziel nach M5: eine gleichzeitig laufende Welt
+
+M5 macht den vorhandenen Raylib-Host spielbar; es ist nicht die Abnahme der Gesamtvision. Der spätere Produktzustand verbindet in derselben Welt und Weltuhr:
+
+- selbst gestaltete offene Städte und Festungen in 90°-Draufsicht;
+- physisch handelnde Bewohner, Objekte, Arbeit und Transporte;
+- Wege, die aus Nutzung entstehen und ihre Bewegungskosten beeinflussen;
+- autonome Armeen mit tatsächlichen Positionen, Routen, Versorgung und Umgehungsmanövern;
+- laufende Schlachten, die beobachtet werden können, während Stadt und Bevölkerung weiterarbeiten.
+
+Diese Systeme bekommen keine voneinander getrennten Spielmodi. Detail und Rechenaufwand dürfen mit Relevanz und Sichtweite variieren; Weltzustand und Kausalität bleiben dieselben. Die vollständige Bildsprache und die Grenzen des LOD stehen im [visuellen Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md).
+
+**Kein neuer Grafik-Stack:** Alle weiteren visuellen Arbeiten verwenden die vorhandenen JSON-Zeichnungen, base-Palette, Atlasgeneratoren, Frames, Chunk-Bakes und Raylib-Render-Pässe. Das Ziel ist bessere Inhalte und bessere Nutzung der bestehenden Pipeline, nicht ein paralleler Renderer.
+
 ## Phase 0 — Desktop-Host (Gate, bestanden)
 
 Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg. Defold ist Archiv (D-79). Android und Browser sind eigene spätere Gates.

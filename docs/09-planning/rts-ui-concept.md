@@ -148,3 +148,18 @@ die Lage nennt beide Drücke in einer Zeile.
 ![Vorrat leer, fünf Tote, Tag 5 — kein Spielende: Status bleibt „playing", das Overlay bleibt aus](bilder/batch4-3-vorrat-leer.png)
 
 ![Historischer Beleg vor D-73: Besatzung als Overlay. Seit D-73 ist Besatzung kein Spielende; das Overlay erscheint nur noch bei null Bewohnern.](bilder/batch4-4-eroberung.png)
+
+
+## Weltbild: Systemzustände ohne Verwaltungsmenü erklären
+
+Die RTS-Oberfläche bleibt weltzentriert. Die Karte ist nicht nur ein Hintergrund für Panels: Bewohner, Arbeitsplätze, Möbel, Lager, Waren, Wege, Transporte und Armeen sind direkt auswählbare und verständliche Weltobjekte.
+
+- Eine Arbeitsmeldung führt zum Arbeitsplatz und zeigt den tatsächlichen Engpass.
+- Eine Transportmeldung führt zu Lot, Träger, Quelle oder Ziel.
+- Ein militärischer Hinweis führt zur Formation oder zum Ort der Schlacht.
+- Auswahl und Inspektor erklären Zustand, Ursache und mögliche Befehle; sie ersetzen nicht die sichtbare Handlung.
+- Stadtbau, Produktion, Marsch und Kampf bleiben gleichzeitig im Weltbild aktiv. Ein Panel darf die Simulation nicht in einen separaten Modus schalten.
+
+Kleine Sprites und niedrige LOD-Stufen sind Teil des Konzepts. Auf weiter Sicht dürfen Details vereinfacht und viele Figuren visuell verdichtet werden; wichtige Bewegungsrichtungen, Formationen, Ladungen und Engpässe müssen erkennbar bleiben. Beim Heranzoomen werden dieselben Weltentitäten aufgelöst. Die Regeln dafür stehen im [visuellen Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md).
+
+Die UI führt keine Regeln ein. Sie liest Kern-Snapshots und sendet Commands. Ein sichtbarer Zustand muss aus denselben Weltzuständen stammen wie seine Buchung und sein Event.

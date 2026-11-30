@@ -90,3 +90,10 @@ einen Zyklus mit Kern, Test und Beleg.
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein
 Test es schließt.
+
+
+## Visueller Produktvertrag – Ziel, noch kein Implementierungsnachweis
+
+Die Bildsprache ist jetzt zentral in [visual-style-contract.md](visual-style-contract.md) festgelegt: helle naturalistische Comic-Pixeloptik, strikt senkrechte 90°-Draufsicht, offene eingerichtete Räume ohne Dächer, gut lesbare Figuren und Objekte sowie wetterabhängige Stimmung. Diese Zielvorgabe ist keine Behauptung, dass der aktuelle Raylib-Host sie bereits vollständig erreicht.
+
+Der aktuelle technische Stand nutzt die bestehende JSON-Zeichenquelle, 32-Farben-base-Palette, Atlas und Raylib-Chunk-Pässe. Der nächste visuelle Ausbau verbessert diese Assets und ihre Einbindung. Es wird keine neue Grafikpipeline vorausgesetzt.

@@ -102,3 +102,18 @@ Gate 0 ist für den Desktop-Host bestanden (Fenster, PNG, `run.json`, Kern 308/0
 Der kanonische Render-Zustand wird durch docs/08-validation/render-snapshot.md definiert. Für den Desktop-Host sind die M1-, M2-, M3-, M3.1-, M3.2-, M3.3- und M3.4-Ansichten vorhanden; der 480×270-Puffer ist mit M2 verbindlich. Android und Browser bleiben ohne kanonische Ansicht, bis ihr Gate bestanden ist.
 
 Zielzustand: Screenshots und Frames stammen ausschließlich aus dem echten Host. Der kanonische Nachweis bleibt Replay-Hash über gleichen Seed und gleiche Command-Folge; das Bild prüft Darstellung und Bedienbarkeit.
+
+
+## Visuelle Abnahme der Comic-Bildsprache
+
+Ein visuelles Artefakt muss nicht nur syntaktisch korrekt sein. Es muss die festgelegte helle, naturalistische Comic-Pixeloptik im echten Raylib-Host unterstützen. Verbindlich ist der [visuelle Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md).
+
+Für jeden neuen Welt-/Asset-Slice sind mindestens diese Ansichten zu prüfen:
+
+- Nahsicht: Figuren, Werkzeuge, Ladung, Möbel und Interaktionspunkte sind klar unterscheidbar.
+- Siedlungssicht: Räume sind offen, ohne Dächer, und ihre Einrichtung bleibt lesbar; Arbeit und Transport haben erkennbare physische Träger.
+- Regionssicht: Wege, Stadtstruktur, Trägerströme und militärische Formationen bleiben anhand von Form, Position und Bewegung unterscheidbar.
+- Wetterzustand: Regen/Bewölkung dunkeln die Welt sichtbar ab, ohne Figuren, Routen, Objekte oder UI unlesbar zu machen.
+- Gleichzeitigkeit: Eine sichtbare Arbeits-/Transportaktion und ein militärischer Vorgang können im selben Weltzustand dargestellt werden. Ein Mockup mit pausierter Stadt ersetzt diesen Nachweis nicht.
+
+Der Nachweis muss aus dem echten Raylib-Build stammen. Ein Kontaktblatt beweist die Form eines Assets; ein Laufbild beweist seine Einbindung. Beides ersetzt keinen Simulations- oder Replay-Beleg.

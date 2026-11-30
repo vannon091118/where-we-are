@@ -111,27 +111,24 @@ Der Zustand „Bauplatz" ist die Vorschau: der Kern baut sofort, das Gerüst zei
 den Zwischenzustand vor dem Klick. Ein belegtes Feld trägt auf Wunsch die
 Belegungsmarke, damit sichtbar ist, warum dort nichts entsteht.
 
-## Darstellung
+## Darstellung und tatsächliche Nutzung
 
-Ein Raum wird aus 16 × 16-Kacheln zusammengesetzt (`preview/lib/rooms.js`):
+Räume werden in der senkrechten 90°-Draufsicht immer offen dargestellt. **Dächer werden weder im Nahbereich noch beim Herauszoomen gezeichnet.** Boden, Außenwände, Innenwände, Türen, Durchgänge und Einrichtung bleiben sichtbar. Kein Dach-LOD darf Möbel oder Bewohner verdecken.
 
-- Boden über die ganze Fläche: Dielen im Wohnraum und Lager, Steinplatten in der
-  Werkstatt, Furchen im Acker.
-- Wände als Bänder auf den **Außenkanten des ganzen Komplexes**, damit zwei Räume
-  ohne Fuge aneinanderschließen. Die Südwand trägt die Tür, Ecken einen Pfeiler.
-- Acker: Zaun auf dem Rand, Furchen innen.
-- Weg: fester Erdebelag; der Saum wird nur dort gezeichnet, wo der Weg auf
-  Gelände trifft, damit eine Wegfläche durchläuft.
-- Einrichtung: Bett, Amboss, Kisten — ein Feld je Teil, innen.
-- Hoheitsrand in der Kontrollfarbe der Macht, der die Region gehört, um die
-  gebaute Siedlung. Nur ein Rand, die Kacheln bleiben sichtbar.
+Ein Raum ist nicht nur ein Rechteck mit Typkennung. Seine Funktion entsteht aus tatsächlicher Begehbarkeit und Einrichtung:
 
-Kacheln und Regeln: [Bildsprache](../01-vision/visual-style-contract.md), Katalog:
-[Asset-Pipeline](../07-engine/asset-pipeline.md).
+- Ein Eingang verbindet den Raum mit dem Wegenetz.
+- Zugangsfelder und Interaktionspunkte der Möbel müssen über begehbare Flächen erreichbar sein.
+- Ein Lager braucht nutzbare Lagerplätze; eine Werkstatt braucht die passenden Arbeitsobjekte.
+- Inseln aus unerreichbaren Bodenfeldern machen einen Raumteil unbenutzbar.
+- Bewohner müssen einen freien Interaktionsplatz erreichen, bevor sie das Möbel oder Arbeitsobjekt benutzen.
 
-## Prüfungen
+Die Raumkacheln bleiben einfache, kombinierbare Bestandteile: Boden, Wandsegment, Ecke, Tür, Möbel, Gerüst, Weg und Statusmarkierung. Es gibt kein fertiges Haus-Sprite, das die Innenwelt ersetzt.
 
-- `cpp-core/tests/test_build.c`: Kosten, Belegung, Grenzen, doppelte Kennung,
-  unbekannte Art, fehlendes Material, fehlendes Lager, Save/Load.
-- `preview/checks.py`: gebauter Raum wird bezahlt, belegtes Feld nimmt keinen
-  zweiten Raum, Regionsrand, fehlendes Material, Räume überleben Save/Load.
+Material, Konturen und Farben folgen dem [visuellen Stil- und Lesbarkeitsvertrag](../01-vision/visual-style-contract.md). Der bestehende JSON-Zeichnungs- und Atlas-Build bleibt die einzige Assetpipeline; neue Gebäudeformen sind zusätzliche Zeichnungen im bestehenden Schema, keine neue Rendertechnik.
+
+## Sichtbare Bau- und Nutzungskette
+
+Bauplanung, Materialanlieferung, Baufortschritt und fertiger Raum müssen im Weltbild unterscheidbar sein. Ein Raum wird nicht sofort als fertig eingerichtet dargestellt, wenn Material oder Bauleistung fehlen. Arbeiter erscheinen am tatsächlichen Bauplatz; angelieferte Materialien erreichen den Ort physisch. Ein abgelehnter Bau zeigt den Grund am betroffenen Feld.
+
+Möbel und Arbeitsobjekte werden nicht als UI-Icons an den Raum geheftet, wenn sie physisch benutzt werden sollen. Sie haben eine Position, einen Footprint, Zugangsfelder und einen sichtbaren Zustand.

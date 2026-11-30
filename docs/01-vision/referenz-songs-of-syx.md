@@ -105,15 +105,11 @@ und bei Feldern ein `INDOORS`-Kennzeichen (nur mit Wänden gültig).
 
 SoS-Spieler nennen den wichtigsten Grafikmangel selbst: die weiteste **detaillierte** Sicht passt kaum auf einen Tempel, zwei große Felder oder eine Werkstattkette — man kann die eigene Stadt beim Herauszoomen nicht mehr als Ganzes sehen. Die weiteste Stufe ist in SoS inzwischen eine vollwertige Baumansicht. Genau daraus folgt unsere Regel: die kleinste Stufe (20 %) zeigt die **ganze** Region, und ab 45 % bleibt die Kamera stehen, wo der Spieler plant.
 
-Dächer sind in SoS Teil der Struktur (`walls and roof`, `ceiling`): ein Raum ist eine Hülle, kein offener Boden. Im weiten Blick liest man die Stadt deshalb als Baukörper. Wir übernehmen die Lesart, nicht die Bauregel: bei uns deckt das Dach nur die Darstellung, Wände, Tür und Einrichtung bleiben Sache des Kerns.
+Für where we are übernehmen wir die räumliche Lesbarkeit von Räumen, nicht die Dachdarstellung. Die Kamera bleibt senkrecht von oben. Räume bleiben offen und eingerichtet sichtbar; Dächer oder verdeckende Dach-Overlays gibt es in keiner Zoomstufe. Wände, Türen, begehbare Flächen und Möbel erklären die Funktion eines Gebäudes.
 
-## Dächer, Materialien und Geländevarianten
+## Materialien und Geländevarianten
 
-SoS trennt Struktur (`walls and roof`) vom Material: Stein, Holz und „Fine" haben je eigene Wand- und Dachzeichnungen, Mods ergänzen weitere Materialsätze — etwa Ziegeldächer auf Lehmbasis („Bricks & Paving"). Spieler berichten zugleich, dass sich Dächer nicht über bestehende Räume bauen lassen: Dach und Raum sind zwei Schichten. Für uns folgt daraus ein Material- und Formensatz **je Raumart** (Stroh, Ziegel, Schindel), und die Dachschicht bleibt reine Darstellung über dem Grundriss, die jederzeit weichen kann.
-
-Gegen Kachelwiederholung ist der belegte Weg nicht „mehr Kacheln", sondern **Auswahl je Feld**: pro Position eine von mehreren Varianten, deterministisch aus dem Seed. Inigo Quilez beschreibt genau das für Texturen — jedem Wiederholungsfeld einen pseudozufälligen Versatz geben —, und der TileGenerator sampelt Gelände aus einem großen Blatt statt aus einer Kachel. Wir wählen je Feld eine Variante und legen zwei weiche Fleckschichten darüber; Rechtecke über dem Raster ergäben auf weiter Sicht wieder ein Muster.
-
-Die SoS-Kartengenerierung arbeitet mit einem 3 × 3-Ausschnitt der Weltkarte als Vorlage und zielt auf wiedererkennbare Landmarken (Devlog „Technology, Awe, and Localization"). Das bestätigt unsere Regel, dass Region und Weltkarte dieselbe Welt zeigen und die Karte aus Seed und Befehlsstrom reproduzierbar bleibt.
+SoS zeigt, wie wichtig Materialunterschiede, zusammenhängende Räume und abwechslungsreiches Gelände sind. Für where we are werden Holz, Stein, Metall, Erde, Vegetation und Stoff mit wenigen, klaren Pixelmustern unterschieden. Varianten pro Feld werden deterministisch aus Seed und Koordinate gewählt, damit große Flächen nicht kachelig oder zufällig flimmernd wirken. Die Umsetzung bleibt in der vorhandenen JSON-Zeichenquelle, der base-Palette und dem Atlas-Build; siehe [visuellen Stil- und Lesbarkeitsvertrag](visual-style-contract.md).
 
 ## Was wir übernehmen
 
@@ -124,7 +120,7 @@ Die SoS-Kartengenerierung arbeitet mit einem 3 × 3-Ausschnitt der Weltkarte als
 | Vier Raumregeln | Prüfung im Kern, Meldung in der Ansicht |
 | Effizienz je Raum | ein Wert je Raum, sichtbar im Panel, nicht neu erfunden |
 | Baufläche im weiten Blick | neun Sichtstufen bis 20 %: die ganze Region, Bauraster als Umschalter |
-| Dächer als Baukörper | im weiten Blick gedeckt, nah der Innenraum |
+| Offene Räume | in jeder Zoomstufe ohne Dach sichtbar; Boden, Wand, Tür und Einrichtung bleiben lesbar |
 | Material je Raum | Wohnung Stroh, Werkstatt Ziegel mit Schornstein, Lager Schindel mit Ladeluke — je eigene Form |
 | Geländevarianten | mehrere Zeichnungen je Fläche, Wahl je Feld aus dem Seed statt Zufall zur Laufzeit |
 | Regionen mit Grenzen | persistente Weltkarte, ein Datensatz je Region |
@@ -136,6 +132,8 @@ Die SoS-Kartengenerierung arbeitet mit einem 3 × 3-Ausschnitt der Weltkarte als
   dem Kern, die Ansicht liest sie nur.
 - Keine SoS-Zahlen. Rezepte, Pools und Takte bleiben in `content/`.
 - Keine feste Zoomstufe. Die weite Sicht ist Pflicht, weil Bauen Platz braucht.
+- Keine Dächer oder Dach-Overlays, die Räume bei kleiner Sicht verdecken.
+- Keine Kopie der SoS-Bildsprache: SoS ist eine Referenz für Dichte und Raumlogik; die eigene helle Comic-Bildsprache steht im [visuellen Stil-Vertrag](visual-style-contract.md).
 
 ## Offene Punkte
 

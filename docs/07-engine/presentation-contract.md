@@ -51,7 +51,7 @@ Pixel gerundet.
 Von hinten nach vorn:
 
 1. Geländebake, chunkweise (512 × 512 Weltpunkte je Chunk).
-2. Böden von Räumen und Wegen.
+2. Böden von Räumen und Wegen (Räume bleiben offen; es gibt keinen Dach-Pass).
 3. Stätten und Streuung, nach Fußpunkt sortiert.
 4. Schatten der Figuren und Stätten, aus derselben Zeichnung getönt.
 5. Figuren, nach Fußpunkt sortiert; Frame aus der Kernhandlung.
@@ -62,6 +62,17 @@ Von hinten nach vorn:
 Ein Chunk wird einmal aus dem Kern-Gelände gebacken. Sichtbare Chunks werden je
 Bild gezeichnet; unsichtbare kosten nichts. Die Bake-Grenze ist eine
 Darstellungsentscheidung, keine Weltregel.
+
+
+## Offene Räume, Wetter und LOD
+
+Räume werden in jeder Sichtstufe als offene Grundrisse gezeichnet. Ein Dach-Pass ist nicht vorgesehen; die frühere Dachüberlagerung der Preview ist kein Ziel für den Raylib-Host. Boden, Wandkanten, Tür, Einrichtung und Bewohner bleiben aus 90°-Draufsicht lesbar.
+
+Wetterdarstellung verwendet vorhandene Render-Pässe: ein Welt-Tint oder ein einfaches Overlay kann die Welt abdunkeln und abkühlen; Wasser-/Bodenvarianten und bestehende transparente Overlays ergänzen den Zustand. Das Wetter-Overlay liegt unter der UI. Es darf nicht durch zu starke Abdunklung Figuren, Routen, Transporte oder Interaktionspunkte unlesbar machen. Ein neuer Shader ist keine Voraussetzung.
+
+LOD gehört ausschließlich zur Präsentation. Es verändert Spritedetail, Animationsfrequenz, Schatten und gegebenenfalls das visuelle Zusammenfassen von Figuren oder Transportströmen. Identitäten, Positionen, Routen, Ladung, Objektbelegung und kanonische Zustände bleiben unangetastet. Beim Heranzoomen werden dieselben Entitäten aus denselben Kern-Views wieder einzeln dargestellt.
+
+Die Welt nutzt eine helle naturalistische Comic-Pixeloptik mit klaren Konturen und warmen Materialfarben. Die verbindliche Stilbeschreibung und Agenten-Abnahme steht in [visual-style-contract.md](../01-vision/visual-style-contract.md).
 
 ## Renderdaten
 
