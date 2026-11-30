@@ -2,6 +2,7 @@
    Weit herausgezoomt sieht man die ganze Baufläche, nah heran die Figuren.
    Nur Darstellung: der Sim-Kern kennt weder Zoom noch Kamera. */
 import { game, el, TILE, VIEW } from "./state.js";
+import { frameMap } from "./world-map.js";
 
 /* Stufen von weit nach nah. 1 ist die Übersicht, 4.5 die größte Nahsicht.
    0.2 zeigt die ganze Region samt Rand: Bauflächen und Wege auf einen Blick.
@@ -15,14 +16,20 @@ export function zoomIndex() {
   return index < 0 ? 3 : index;
 }
 
+/* DOC-011: Sichtmitte halten, erst danach an die Grenzen der Ansicht klemmen. */
 export function setZoom(zoom) {
   const canvas = el("world");
   const step = ZOOM_STEPS.reduce((best, value) =>
     Math.abs(value - zoom) < Math.abs(best - zoom) ? value : best, ZOOM_STEPS[0]);
+  const cx = game.camera.x + VIEW.w / 2;
+  const cy = game.camera.y + VIEW.h / 2;
   VIEW.zoom = step;
   VIEW.w = canvas.width / step;
   VIEW.h = canvas.height / step;
-  clampCamera();
+  game.camera.x = cx - VIEW.w / 2;
+  game.camera.y = cy - VIEW.h / 2;
+  if (game.mode === "map") frameMap();
+  else clampCamera();
   announce();
 }
 
