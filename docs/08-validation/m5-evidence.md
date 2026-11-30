@@ -15,6 +15,8 @@ make -C host
 ./host/build/where-we-are-host.exe --m52-check
 python scripts/verify_m5.py
 python scripts/verify_roof_lod.py
+python scripts/verify_roof_negative.py --negative first
+python scripts/verify_roof_negative.py --negative eave
 python scripts/verify_m50.py
 python scripts/preflight.py
 ```
@@ -27,9 +29,13 @@ Ergebnis am 30.11.2026:
 - `scripts/verify_m5.py`: **PASS** fuer M5.1 bis M5.5 einschliesslich der
   M5.3-Dachokklusion; das verbleibende
   M5.2-Gate prueft weiter Raeume, Kosten, Fehlerfaelle und Bildmatrix.
-- `scripts/verify_roof_lod.py`: **PASS** fuer die Dachokklusion und die
-  aktuellen M6-LOD-Stufen 20/45/100/450. Die Probe liest dieselbe
-  Agentenposition fuer Probe und Zeichnung; sie ergaenzt den M5-Verifier.
+- `scripts/verify_roof_lod.py`: **PASS** fuer die Dachokklusion, die
+  First-/Traufenflächen und die aktuellen M6-LOD-Stufen 20/45/100/450. Die
+  Probe liest dieselbe Agentenposition fuer Probe und Zeichnung; sie ergaenzt
+  den M5-Verifier.
+- `scripts/verify_roof_negative.py --negative first` und `--negative eave`:
+  **NEGATIV PASS**, jeweils mit erkanntem Fehler nach dem Entfernen der
+  First- beziehungsweise Traufenflächen.
 - `scripts/verify_m50.py`: **PASS**.
 - `scripts/preflight.py`: **PASS**, keine Blockaden; `config/loc-limits.json`
   wurde für diesen Lauf nicht neu kalibriert.
@@ -123,6 +129,36 @@ Bilder bei 100 %: [480×270](../09-planning/bilder/m5-live-build-480x270.png),
 [1920×1080](../09-planning/bilder/m5-live-roof-50-1920x1080.png). Daten:
 [m5-live-build.json](../09-planning/bilder/m5-live-build.json).
 
+## First und Traufe im Dachbild
+
+Die Dachansicht zeigt die Konstruktion bei 50 % für Wohnung und Werkstatt als
+Satteldach: First auf der Mittellinie, Traufe an beiden Längsseiten. Der
+M5.2-Beleg baut Feld, Wohnung und Werkstatt; das Lager wird im selben Stilpfad
+als Pultdach mit einer Traufe an Süd- beziehungsweise Ostseite abgeleitet und
+ist nicht Teil dieses drei Räume umfassenden Bildbelegs. Die Flächen werden aus
+den Kern-Raum-Views abgeleitet, nicht im Host geraten.
+
+- [Dachbild 960×540](../09-planning/bilder/m5-live-roof-50-960x540.png),
+  [1920×1080](../09-planning/bilder/m5-live-roof-50-1920x1080.png) und
+  [480×270](../09-planning/bilder/m5-live-roof-50-480x270.png); Dateigrößen
+  rund 72 KiB, 130 KiB und 50 KiB.
+- [Markierte Fassung 960×540](../09-planning/bilder/m5-live-roof-construction-marked-960x540.png)
+  (38 KiB): Rot umrandet sind `firstRects`, Cyan umrandet `eaveRects` aus dem
+  Beleg. Die Markierung ist aus dem echten Engine-Bild abgeleitet, kein Mock.
+- `roofConstruction` in [m5-live-build.json](../09-planning/bilder/m5-live-build.json)
+  nennt für jede Fläche Bildrechteck und erwartete Pixelfarbe. Der Verifier
+  zählt die Farbpixel in genau diesen Rechtecken; fehlt ein Eintrag, ist die
+  Liste zu kurz oder unterschreitet die Pixelzahl die Schwelle, endet der Lauf
+  mit **FAIL** und Exit 1.
+- Die negative Probe entfernt `firstRects` beziehungsweise `eaveRects` im
+  geladenen Bild und ruft dieselbe Prüfung erneut auf. Ausgabe der
+  durchgeführten Läufe: `NEGATIV PASS: first-Rechtecke entfernt, 2 Fehler
+  erkannt` und `NEGATIV PASS: eave-Rechtecke entfernt, 4 Fehler erkannt`.
+
+Die First-/Traufenprüfung ist Teil von `check_roof()` und damit auch im
+M5-Verifier aktiv. Der M5.1-Hash bleibt unverändert
+`267a11f7c9b5a56a6ff4ba85fc7113ae107cfcc5e54bea24aa647b92036e2f55`.
+
 ## M5.4 — Inspektor und Panels
 
 Der Live-Host zeigt Tag, Bürgerzahl, Lagerbestand, Versorgungslage und
@@ -191,9 +227,12 @@ M5.2-Hash. Die vollstaendige Begruendung und die Save-/Hash-Folgen stehen in
 
 ## Grenzen
 
-- **Dachkonstruktion:** Bei Zoom ≤ 55 % liegt eine einfache solide Dachfläche
-  über dem Raum, keine First-/Traufenkonstruktion und keine Dachgauben. Die
-  Anforderung „Figur zuerst, Dach danach; im Fern-LOD solid“ ist belegt.
+- **Dachkonstruktion:** Bei Zoom ≤ 55 % liegt das Dach solide über dem Raum;
+  First und Traufe sind für Wohnung und Werkstatt im M5.2-Bild belegt. Das
+  Lager nutzt denselben Stilpfad als Pultdach, liegt aber nicht im
+  Drei-Raum-Beleg. Dachgauben und eine darüber hinausgehende Dachgeometrie
+  bleiben ausserhalb dieses Schnitts. Die Anforderung „Figur zuerst, Dach
+  danach; im Fern-LOD solid“ ist belegt.
 - **Ereignispanel:** Es liest den echten Kernzustand. Der M5.1-Hauptlauf zeigt
   bei Tick 0 keine Ereignisse; der getrennte Ereignisbeleg zeigt das erste
   Kernereignis bei Tick 288. Eine Filterung oder ein Ereignisverlauf ist nicht
