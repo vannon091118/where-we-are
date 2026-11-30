@@ -40,16 +40,19 @@ WORK_TYPES = {"tree": "Wald", "bush": "Staude", "stone_scatter": "Stein",
               "ore_node": "Erz", "coal_node": "Kohle"}
 def work_site(item: dict) -> dict:
     """Eine Sammelstätte mit dem, was sie hergibt. Der Name ist Anzeige, die
-    Zahl kommt aus dem Kern."""
+    Zahl kommt aus dem Kern. `yields` sagt, ob der Kern dort überhaupt etwas
+    bucht (Tagesertrag aus content/sites.json); ohne Ertrag ist die Stätte kein
+    Arbeitsplatz, sondern nur über ihr Rezept erreichbar."""
     rule = next((entry for entry in SITE_RULES if entry["id"] == item["type"]), {})
-    resource = next(iter(rule.get("dailyYield") or {}), None) or \
-        next(iter(item.get("stockpile") or {}), None)
+    yields = rule.get("dailyYield") or {}
+    resource = next(iter(yields), None) or next(iter(item.get("stockpile") or {}), None)
     return {
         "id": item["id"],
         "type": item["type"],
         "display": WORK_TYPES[item["type"]],
         "resource": resource,
         "resourceDisplay": RESOURCE_DISPLAY.get(resource, resource),
+        "yields": bool(yields),
     }
 
 

@@ -218,7 +218,9 @@ export function mountWork({ refresh, say }) {
   note.className = "note";
   bar.appendChild(note);
 
-  for (const site of (game.meta && game.meta.workSites) || []) {
+  /* Nur Stätten mit Tagesertrag im Kern sind Sammelplätze. Erz und Kohle
+     liefert der Kern nur über das Rezept — dort steht die Taste. */
+  for (const site of ((game.meta && game.meta.workSites) || []).filter((entry) => entry.yields)) {
     const button = document.createElement("button");
     button.dataset.site = site.id;
     button.dataset.label = site.display;

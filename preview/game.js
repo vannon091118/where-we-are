@@ -122,6 +122,11 @@ function applyState(state, announce) {
   const dayReport = trackDay(state);
 
   if (announce) { say(announce.text, announce.tone); game.holdUntil = Date.now() + 2600; }
+  else if (dayReport && dayReport.balance) {
+    say(`${dayReport.text} ${dayReport.balance}. ${dayReport.balanceVerdict}`,
+      dayReport.balanceTone);
+    game.holdUntil = Date.now() + 3200;
+  }
   else if (dayReport) { say(`${dayReport.text} ${dayReport.verdict}`, dayReport.tone); game.holdUntil = Date.now() + 2600; }
   else if (Date.now() < game.holdUntil) { /* Meldung bleibt kurz stehen */ }
   else if (startedEating > 0) say("Hunger: es wird am Feuer gegessen.", "good");

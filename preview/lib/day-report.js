@@ -16,6 +16,9 @@ const short = (hash) => (hash ? `${String(hash).slice(0, 10)}…` : "—");
    zählt er nur den letzten Tick statt des ganzen Tages. */
 let last = null;
 let anchor = null;
+/* Die Schleife hat zehn Tage: ab dem zehnten Tag steht die Bilanz. */
+const TEN_DAYS = 10;
+let balanceSaid = false;
 
 function snapshotOf(state) {
   const provisions = state.provisions || {};
@@ -105,6 +108,60 @@ function buildReport(before, now) {
   };
 }
 
+/* Bilanz nach zehn Tagen: alle Zeilen sind Felder aus dem Kern-Snapshot,
+   keine eigene Regel. Das Urteil nennt nur den Kern-Status (0 Bürger = zu Ende)
+   und "haelt" sonst — ein Sieg wird nicht erfunden. */
+function buildBalance(state) {
+  const provisions = state.provisions || {};
+  const knowledge = state.knowledge || {};
+  const over = Number((state.status || {}).gameOver || 0);
+  return {
+    tone: over ? "bad" : "good",
+    lines: [
+      `Tage ${num(state.day || 0)}`,
+      `${num(provisions.citizens || 0)} Bewohner`,
+      `${num(provisions.deaths || 0)} Tote`,
+      `${num(provisions.arrivals || 0)} zugewandert`,
+      `Vorrat ${size(foodOf(state))}`,
+      `${num(knowledge.known || 0)} Erkenntnisse`,
+      `${num((state.rooms || []).length)} Räume`,
+    ],
+    verdict: over
+      ? "Die Siedlung ist ausgestorben; die Sandbox ist zu Ende."
+      : "Die Siedlung hält nach zehn Tagen.",
+  };
+}
+
+function renderBalance(state) {
+  const box = el("dayBalance");
+  if (!box) return null;
+  if (Number((state || {}).day || 0) < TEN_DAYS) {
+    box.hidden = true;
+    box.textContent = "";
+    /* Ein alter Snapshot kann nach dem zehnten Tag eintreffen; dann muss der
+       Merker weg, sonst bleibt die Bilanz beim naechsten Tag leer. */
+    delete box.dataset.key;
+    return null;
+  }
+  const balance = buildBalance(state);
+  box.hidden = false;
+  /* Jeder Snapshot ruft hier an; neu geschrieben wird nur, wenn sich die
+     Zeile wirklich geaendert hat. */
+  const key = `${balance.tone}|${balance.lines.join(" · ")}|${balance.verdict}`;
+  if (box.dataset.key === key) return balance;
+  box.dataset.key = key;
+  box.className = `balance ${balance.tone}`;
+  box.textContent = "";
+  const head = document.createElement("b");
+  head.textContent = "Bilanz nach zehn Tagen";
+  const rows = document.createElement("span");
+  rows.textContent = balance.lines.join(" · ");
+  const verdict = document.createElement("u");
+  verdict.textContent = balance.verdict;
+  box.append(head, rows, verdict);
+  return balance;
+}
+
 function entry(report) {
   const item = document.createElement("li");
   item.className = `dayEntry ${report.tone}`;
@@ -124,7 +181,13 @@ function entry(report) {
 
 function render(report) {
   const log = el("dayLog");
-  if (log) log.prepend(entry(report));
+  if (log) {
+    /* Der Platzhalter gilt nur fuer den leeren Tag; mit einem Bericht ist er
+       eine Luege und fliegt raus. */
+    const quiet = log.querySelector(".quiet");
+    if (quiet) quiet.remove();
+    log.prepend(entry(report));
+  }
   const foot = el("dayFoot");
   if (foot) {
     foot.textContent = `Hash ${short(report.hash)} · Der Bericht ist die Differenz zweier Kern-Snapshots; `
@@ -172,13 +235,28 @@ export function trackDay(state, { say } = {}) {
     if (log) log.textContent = "";
     const foot = el("dayFoot");
     if (foot) foot.textContent = "";
+    balanceSaid = false;
+    renderBalance(state);
     anchor = last;
     return null;
   }
-  if (Number(state.day || 0) === before.day) { anchor = anchor || last; return null; }
+  if (Number(state.day || 0) === before.day) {
+    anchor = anchor || last;
+    renderBalance(state);
+    return null;
+  }
   const report = buildReport(anchor || before, state);
   anchor = last;
   render(report);
   if (say) say(`${report.text} ${report.verdict}`, report.tone);
+  /* Ab dem zehnten Tag steht die Bilanz im Tagebuch; die Meldung nennt sie
+     einmal. Die Zeile selbst kommt aus dem Kern-Snapshot, nicht aus dem JS. */
+  const balance = renderBalance(state);
+  if (balance && !balanceSaid) {
+    balanceSaid = true;
+    report.balance = balance.lines.join(" · ");
+    report.balanceVerdict = balance.verdict;
+    report.balanceTone = balance.tone;
+  }
   return report;
 }
