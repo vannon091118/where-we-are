@@ -3,8 +3,10 @@
    Fusslinie. Kamera, Auswahl und Tageslicht sind Anzeigezustand. */
 #include "world_view.h"
 #include "world_chunks.h"
-#include "font.h"
+#include "world_rooms_view.h"
+#include "world_hud.h"
 #include "generated_content.h"
+#include "view.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -73,8 +75,9 @@ static void add_sites(host_world_view_t *view, simcore_world_t *world,
         site_key(key_name, key, sizeof(key));
         const host_asset_t *asset = host_asset_find(view->assets, key);
         if (!asset) continue;
-        int span_x = asset->frame_w >= 32 ? 2 : 1;
-        int span_y = asset->frame_h >= 32 ? 2 : 1;
+        int32_t span_x = 0, span_y = 0;
+        if (simcore_get_site_span(world, HOST_SITES[i].id, &span_x, &span_y)
+            != SIMCORE_OK) continue;
         if (strcmp(key_name, "clear_ground") == 0) continue;
         world_entity_t entity = {
             asset,
@@ -126,6 +129,13 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
                 row = site_y;
             }
         }
+        /* Im Fern-LOD ist das Dach solid: die Figur darunter wird nicht
+           gezeichnet. Das ist Anzeige, keine Simpositionsänderung. */
+        if (view->camera.zoom <= HOST_ROOF_ZOOM
+            && host_world_rooms_roof_at(world, col, row)) {
+            view->roof_suppressed++;
+            continue;
+        }
         world_entity_t entity = {
             asset,
             host_clip_frame(clip, elapsed + (float)i * 0.23f),
@@ -153,8 +163,10 @@ static void draw_selection(const host_world_view_t *view,
         char key[40];
         site_key(key_name, key, sizeof(key));
         const host_asset_t *asset = host_asset_find(view->assets, key);
-        int span_x = asset && asset->frame_w >= 32 ? 2 : 1;
-        int span_y = asset && asset->frame_h >= 32 ? 2 : 1;
+        if (!asset) return;
+        int32_t span_x = 0, span_y = 0;
+        if (simcore_get_site_span(world, HOST_SITES[i].id, &span_x, &span_y)
+            != SIMCORE_OK) return;
         Vector2 a = host_camera_world_to_view(
             &view->camera, (float)sx * FIELD_WORLD,
             (float)sy * FIELD_WORLD);
@@ -197,12 +209,17 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
     if (!view || !world) return;
     simcore_field_view_t field = { 0 };
     if (simcore_get_field_terrain(world, &field) != SIMCORE_OK) return;
+    view->roof_suppressed = 0;
+    view->roofs_after_actors = true;
     host_world_chunks_ensure(view, &field, world);
 
     BeginTextureMode(view->target);
     ClearBackground((Color){ 12, 18, 22, 255 });
     host_world_chunks_draw(view);
     host_world_chunks_draw_animated(view, &field, elapsed_seconds);
+    /* Reihenfolge M5.3: Grundriss, Figuren, danach das Dach. Die Preview
+       zeichnet Dächer vor Actors; das ist der Fehler, nicht die Regel. */
+    host_world_rooms_draw(view, world);
 
     static world_entity_t entities[WORLD_ENTITY_MAX];
     int count = 0;
@@ -228,6 +245,7 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
                                entities[i].frame, floorf(at.x), floorf(at.y),
                                scale, WHITE);
     }
+    host_world_rooms_draw_roofs(view, world);
     draw_selection(view, world);
 
     float phase = view->light_phase;
@@ -239,12 +257,7 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
         DrawRectangle(0, 0, HOST_VIEW_W, HOST_VIEW_H,
                       (Color){ 10, 16, 38, (unsigned char)alpha });
     }
-    if (view->hud && host_font_ready()) {
-        char line[96];
-        snprintf(line, sizeof(line), "Zoom %3.0f%%  Stätte %u",
-                 view->camera.zoom * 100.0f, view->selected_site);
-        host_font_draw(line, 6.0f, 6.0f, 8, (Color){ 232, 196, 108, 255 });
-    }
+    host_world_hud_draw(view, world);
     EndTextureMode();
 }
 

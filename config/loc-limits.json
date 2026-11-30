@@ -43,7 +43,7 @@
     },
     "scripts": {
       "metric": "code",
-      "files": 44,
+      "files": 47,
       "min": 18,
       "max": 338,
       "hard": 338,
@@ -55,7 +55,7 @@
     },
     "docs": {
       "metric": "lines",
-      "files": 88,
+      "files": 92,
       "min": 1,
       "max": 338,
       "hard": 338,
@@ -67,7 +67,7 @@
     },
     "host": {
       "metric": "code",
-      "files": 64,
+      "files": 83,
       "min": 4,
       "max": 337,
       "hard": 337,
@@ -79,27 +79,27 @@
     },
     "core": {
       "metric": "code",
-      "files": 53,
+      "files": 52,
       "min": 7,
       "max": 327,
       "hard": 327,
       "hot": 279,
       "comment_min": 1,
-      "comment_max": 70,
-      "comment_hard": 70,
-      "comment_hot": 67
+      "comment_max": 71,
+      "comment_hard": 71,
+      "comment_hot": 68
     }
   },
   "files": {
     "AGENTS.md": {
-      "code": 37,
+      "code": 38,
       "comments": 0,
-      "nonblank": 37
+      "nonblank": 38
     },
     "CHANGELOG.md": {
-      "code": 82,
+      "code": 86,
       "comments": 0,
-      "nonblank": 82
+      "nonblank": 86
     },
     "CLAUDE.md": {
       "code": 69,
@@ -317,9 +317,9 @@
       "nonblank": 10
     },
     "docs/00-governance/doc-id-contract.md": {
-      "code": 55,
+      "code": 56,
       "comments": 0,
-      "nonblank": 55
+      "nonblank": 56
     },
     "docs/00-governance/engineering-guardrails.md": {
       "code": 22,
@@ -332,9 +332,9 @@
       "nonblank": 22
     },
     "docs/00-governance/preflight-contract.md": {
-      "code": 58,
+      "code": 67,
       "comments": 0,
-      "nonblank": 58
+      "nonblank": 67
     },
     "docs/00-governance/ssot-constants.md": {
       "code": 67,
@@ -362,9 +362,9 @@
       "nonblank": 117
     },
     "docs/01-vision/vision-gap-analysis.md": {
-      "code": 71,
+      "code": 77,
       "comments": 0,
-      "nonblank": 71
+      "nonblank": 77
     },
     "docs/01-vision/visual-style-contract.md": {
       "code": 99,
@@ -526,6 +526,11 @@
       "comments": 0,
       "nonblank": 40
     },
+    "docs/07-engine/browser-gate.md": {
+      "code": 90,
+      "comments": 0,
+      "nonblank": 90
+    },
     "docs/07-engine/native-engine.md": {
       "code": 88,
       "comments": 0,
@@ -551,6 +556,11 @@
       "comments": 0,
       "nonblank": 26
     },
+    "docs/08-validation/defold-archive.md": {
+      "code": 73,
+      "comments": 0,
+      "nonblank": 73
+    },
     "docs/08-validation/longterm-evidence.md": {
       "code": 338,
       "comments": 0,
@@ -565,6 +575,11 @@
       "code": 80,
       "comments": 0,
       "nonblank": 80
+    },
+    "docs/08-validation/m5-evidence.md": {
+      "code": 101,
+      "comments": 0,
+      "nonblank": 101
     },
     "docs/08-validation/raylib-m1-evidence.md": {
       "code": 66,
@@ -597,9 +612,9 @@
       "nonblank": 126
     },
     "docs/08-validation/raylib-m4-evidence.md": {
-      "code": 256,
+      "code": 259,
       "comments": 0,
-      "nonblank": 256
+      "nonblank": 259
     },
     "docs/08-validation/render-snapshot.md": {
       "code": 16,
@@ -607,9 +622,9 @@
       "nonblank": 16
     },
     "docs/08-validation/testing-strategy.md": {
-      "code": 172,
+      "code": 190,
       "comments": 0,
-      "nonblank": 172
+      "nonblank": 190
     },
     "docs/08-validation/visual-truth.md": {
       "code": 78,
@@ -617,14 +632,19 @@
       "nonblank": 78
     },
     "docs/09-planning/decision-register.md": {
-      "code": 83,
+      "code": 84,
       "comments": 0,
-      "nonblank": 83
+      "nonblank": 84
     },
     "docs/09-planning/implementation-roadmap.md": {
-      "code": 122,
+      "code": 134,
       "comments": 0,
-      "nonblank": 122
+      "nonblank": 134
+    },
+    "docs/09-planning/m5-scope.md": {
+      "code": 207,
+      "comments": 0,
+      "nonblank": 207
     },
     "docs/09-planning/open-decisions.md": {
       "code": 3,
@@ -642,9 +662,9 @@
       "nonblank": 34
     },
     "docs/09-planning/rts-ui-concept.md": {
-      "code": 121,
+      "code": 120,
       "comments": 0,
-      "nonblank": 121
+      "nonblank": 120
     },
     "docs/10-templates/adr-template.md": {
       "code": 8,
@@ -692,9 +712,9 @@
       "nonblank": 94
     },
     "docs/INDEX.md": {
-      "code": 85,
+      "code": 89,
       "comments": 0,
-      "nonblank": 85
+      "nonblank": 89
     },
     "docs/changelog/2026-11-28-zyklen-21-41.md": {
       "code": 191,
@@ -811,6 +831,46 @@
       "comments": 0,
       "nonblank": 4
     },
+    "host/live_actions.c": {
+      "code": 212,
+      "comments": 4,
+      "nonblank": 216
+    },
+    "host/live_actions.h": {
+      "code": 39,
+      "comments": 3,
+      "nonblank": 42
+    },
+    "host/live_build.c": {
+      "code": 151,
+      "comments": 2,
+      "nonblank": 153
+    },
+    "host/live_build.h": {
+      "code": 15,
+      "comments": 0,
+      "nonblank": 15
+    },
+    "host/live_draw.c": {
+      "code": 89,
+      "comments": 2,
+      "nonblank": 91
+    },
+    "host/live_draw.h": {
+      "code": 4,
+      "comments": 0,
+      "nonblank": 4
+    },
+    "host/live_panels.c": {
+      "code": 171,
+      "comments": 2,
+      "nonblank": 173
+    },
+    "host/live_panels.h": {
+      "code": 12,
+      "comments": 2,
+      "nonblank": 14
+    },
     "host/m32.c": {
       "code": 337,
       "comments": 3,
@@ -830,6 +890,41 @@
       "code": 8,
       "comments": 1,
       "nonblank": 9
+    },
+    "host/m51_live.c": {
+      "code": 258,
+      "comments": 3,
+      "nonblank": 261
+    },
+    "host/m51_live.h": {
+      "code": 4,
+      "comments": 0,
+      "nonblank": 4
+    },
+    "host/m52_live.c": {
+      "code": 306,
+      "comments": 2,
+      "nonblank": 308
+    },
+    "host/m52_live.h": {
+      "code": 4,
+      "comments": 0,
+      "nonblank": 4
+    },
+    "host/m5_capture.c": {
+      "code": 52,
+      "comments": 3,
+      "nonblank": 55
+    },
+    "host/m5_capture.h": {
+      "code": 9,
+      "comments": 4,
+      "nonblank": 13
+    },
+    "host/m5_live.c": {
+      "code": 116,
+      "comments": 2,
+      "nonblank": 118
     },
     "host/map_demo.c": {
       "code": 140,
@@ -852,19 +947,19 @@
       "nonblank": 37
     },
     "host/session.c": {
-      "code": 110,
+      "code": 123,
       "comments": 1,
-      "nonblank": 111
+      "nonblank": 124
     },
     "host/session.h": {
-      "code": 25,
-      "comments": 0,
-      "nonblank": 25
+      "code": 28,
+      "comments": 1,
+      "nonblank": 29
     },
     "host/sim_host.c": {
-      "code": 132,
+      "code": 140,
       "comments": 3,
-      "nonblank": 135
+      "nonblank": 143
     },
     "host/state_dump.c": {
       "code": 192,
@@ -902,9 +997,9 @@
       "nonblank": 36
     },
     "host/ui_inspector.c": {
-      "code": 133,
+      "code": 136,
       "comments": 2,
-      "nonblank": 135
+      "nonblank": 138
     },
     "host/ui_inspector.h": {
       "code": 7,
@@ -947,24 +1042,44 @@
       "nonblank": 16
     },
     "host/world_demo.c": {
-      "code": 214,
-      "comments": 10,
-      "nonblank": 224
+      "code": 268,
+      "comments": 9,
+      "nonblank": 277
     },
     "host/world_demo.h": {
-      "code": 5,
+      "code": 8,
       "comments": 0,
-      "nonblank": 5
+      "nonblank": 8
+    },
+    "host/world_hud.c": {
+      "code": 37,
+      "comments": 2,
+      "nonblank": 39
+    },
+    "host/world_hud.h": {
+      "code": 7,
+      "comments": 0,
+      "nonblank": 7
+    },
+    "host/world_rooms_view.c": {
+      "code": 131,
+      "comments": 2,
+      "nonblank": 133
+    },
+    "host/world_rooms_view.h": {
+      "code": 13,
+      "comments": 4,
+      "nonblank": 17
     },
     "host/world_view.c": {
-      "code": 263,
-      "comments": 7,
-      "nonblank": 270
+      "code": 272,
+      "comments": 11,
+      "nonblank": 283
     },
     "host/world_view.h": {
-      "code": 32,
+      "code": 35,
       "comments": 7,
-      "nonblank": 39
+      "nonblank": 42
     },
     "preview/atlas.py": {
       "code": 24,
@@ -1082,14 +1197,14 @@
       "nonblank": 294
     },
     "scripts/loc_baseline.py": {
-      "code": 144,
+      "code": 139,
       "comments": 1,
-      "nonblank": 144
+      "nonblank": 139
     },
     "scripts/loc_limits.py": {
-      "code": 173,
+      "code": 168,
       "comments": 1,
-      "nonblank": 173
+      "nonblank": 168
     },
     "scripts/m32_geometry.py": {
       "code": 76,
@@ -1117,9 +1232,9 @@
       "nonblank": 18
     },
     "scripts/preflight.py": {
-      "code": 221,
+      "code": 224,
       "comments": 1,
-      "nonblank": 222
+      "nonblank": 225
     },
     "scripts/preflight_budget.py": {
       "code": 225,
@@ -1132,9 +1247,9 @@
       "nonblank": 69
     },
     "scripts/preflight_config.py": {
-      "code": 230,
+      "code": 241,
       "comments": 1,
-      "nonblank": 231
+      "nonblank": 242
     },
     "scripts/preflight_contracts.py": {
       "code": 337,
@@ -1145,6 +1260,11 @@
       "code": 188,
       "comments": 1,
       "nonblank": 188
+    },
+    "scripts/preflight_docpaths.py": {
+      "code": 74,
+      "comments": 2,
+      "nonblank": 75
     },
     "scripts/preflight_files.py": {
       "code": 67,
@@ -1226,6 +1346,16 @@
       "comments": 5,
       "nonblank": 188
     },
+    "scripts/verify_m5.py": {
+      "code": 192,
+      "comments": 1,
+      "nonblank": 192
+    },
+    "scripts/verify_m50.py": {
+      "code": 169,
+      "comments": 1,
+      "nonblank": 169
+    },
     "scripts/verify_mutation.py": {
       "code": 218,
       "comments": 2,
@@ -1247,9 +1377,9 @@
       "nonblank": 112
     },
     "simcore/include/simcore.h": {
-      "code": 120,
-      "comments": 70,
-      "nonblank": 190
+      "code": 122,
+      "comments": 71,
+      "nonblank": 193
     },
     "simcore/include/simcore_projectile.h": {
       "code": 32,
@@ -1427,9 +1557,9 @@
       "nonblank": 312
     },
     "simcore/src/world_queries.c": {
-      "code": 123,
+      "code": 139,
       "comments": 1,
-      "nonblank": 124
+      "nonblank": 140
     },
     "simcore/src/world_recipes.c": {
       "code": 150,

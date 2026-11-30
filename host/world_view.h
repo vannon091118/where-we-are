@@ -25,8 +25,11 @@ typedef struct {
     bool chunk_ready[HOST_CHUNK_ROWS][HOST_CHUNK_COLS];
     host_camera_t camera;
     float light_phase;      /* 0 Mitternacht, 0.5 Mittag; reine Anzeige */
-    bool hud;               /* Zoom- und Auswahlzeile; reine Anzeige */
+    bool hud;               /* Tick-, Zoom- und Auswahlzeile; reine Anzeige */
     uint32_t selected_site; /* 0 keine; Anzeigezustand, nicht im Hash */
+    char m5_hash[65];       /* fester M5.0-Referenzhash; reine Anzeige */
+    uint32_t roof_suppressed; /* M5.3: Figuren unter solidem Fern-Dach */
+    bool roofs_after_actors;  /* M5.3: Zeichenreihenfolge, reine Anzeige */
 } host_world_view_t;
 
 bool host_world_view_init(host_world_view_t *view, const host_assets_t *assets);

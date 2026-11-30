@@ -43,8 +43,9 @@ static void draw_inspector_site(const simcore_world_t *world, uint32_t id) {
     const host_site_def_t *site = site_def(id);
     if (!site) return;
     uint32_t type = 0;
-    int32_t sx = 0, sy = 0;
+    int32_t sx = 0, sy = 0, span_w = 0, span_h = 0;
     simcore_get_site_info(world, id, &type, &sx, &sy);
+    simcore_get_site_span(world, id, &span_w, &span_h);
     (void)type;
     bool work = site_is_workplace(site);
     simcore_citizen_view_t worker = { 0 };
@@ -83,8 +84,8 @@ static void draw_inspector_site(const simcore_world_t *world, uint32_t id) {
                        worker.work_recipe ? "gesetzt" : "frei",
                        worker.work_progress)
           : "Rezept: —", 316, 128, 150, 8, C_MUTED);
-    label("inspector.position", TextFormat("Lage: Feld %d,%d", sx, sy),
-          316, 140, 150, 8, C_MUTED);
+    label("inspector.position", TextFormat("Lage: Feld %d,%d · %d×%d",
+          sx, sy, span_w, span_h), 316, 140, 150, 8, C_MUTED);
     label("inspector.cause.label", "URSACHE", 316, 164, 150, 8, C_MUTED);
     label("inspector.cause", cause, 316, 176, 150, 8, C_GOLD);
 }
@@ -119,9 +120,11 @@ static void draw_inspector_room(const simcore_world_t *world, uint32_t id) {
           type.cost_branch, type.cost_stone), 316, 128, 150, 8, C_MUTED);
     label("inspector.size", TextFormat("Fläche: %d×%d", room.width, room.height),
           316, 140, 150, 8, C_MUTED);
+    char cause[64];
+    snprintf(cause, sizeof(cause), "gebaut · frei · %d×%d",
+             room.width, room.height);
     label("inspector.cause.label", "URSACHE", 316, 164, 150, 8, C_MUTED);
-    label("inspector.cause", "gebaut · frei · 1×1",
-          316, 176, 150, 8, C_GOLD);
+    label("inspector.cause", cause, 316, 176, 150, 8, C_GOLD);
 }
 
 void host_ui_draw_inspector(const simcore_world_t *world,

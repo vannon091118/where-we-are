@@ -4,6 +4,9 @@
 #include "evidence_time.h"
 #include "world_view.h"
 #include "assets.h"
+#include "font.h"
+#include "live_actions.h"
+#include "live_panels.h"
 #include "session.h"
 #include "view.h"
 #include "world.h"
@@ -197,10 +200,17 @@ int host_run_world_live(void) {
     }
     SetWindowMinSize(HOST_VIEW_W, HOST_VIEW_H);
     SetTargetFPS(60);
+    if (!host_font_init()) {
+        fprintf(stderr, "BLOCK: Pixel-Operator-Schrift\n");
+        CloseWindow();
+        simcore_destroy(world);
+        return 1;
+    }
 
     static host_assets_t assets;
     if (!host_assets_load(&assets, "build/assets/atlas.bin",
                           "build/assets/atlas.png")) {
+        host_font_unload();
         CloseWindow();
         simcore_destroy(world);
         return 1;
@@ -208,13 +218,27 @@ int host_run_world_live(void) {
     host_world_view_t view;
     if (!host_world_view_init(&view, &assets)) {
         host_assets_unload(&assets);
+        host_font_unload();
         CloseWindow();
         simcore_destroy(world);
         return 1;
     }
+    char m5_hash[65] = { 0 };
+    if (!host_m5_reference_hash(m5_hash)) {
+        fprintf(stderr, "BLOCK: M5-Referenzhash\n");
+        host_world_view_unload(&view);
+        host_assets_unload(&assets);
+        host_font_unload();
+        CloseWindow();
+        simcore_destroy(world);
+        return 1;
+    }
+    snprintf(view.m5_hash, sizeof(view.m5_hash), "%s", m5_hash);
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
     view.hud = true;
     host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
+    host_live_actions_t actions;
+    host_live_actions_init(&actions);
     int ticks_done = 0;
     double tick_accumulator = 0.0;
     int rc = 0;
@@ -232,16 +256,32 @@ int host_run_world_live(void) {
             /* Eine Eingabe fuer beide Weltansichten: Anker-Zoom und Pan aus
                host_world_view, dazu die Auswahl per Klick. */
             host_world_view_input(&view, layout);
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                Vector2 virtual_mouse = { 0, 0 };
-                if (host_screen_to_virtual(GetMousePosition(), layout,
-                                           &virtual_mouse)) {
-                    host_world_view_pick(&view, world, virtual_mouse);
+            Vector2 virtual_mouse = { 0, 0 };
+            if (host_screen_to_virtual(GetMousePosition(), layout,
+                                       &virtual_mouse)) {
+                host_live_actions_hover(&actions, world, &view.camera,
+                                        virtual_mouse);
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
+                    && !host_live_panels_click(&actions, world, virtual_mouse)) {
+                    host_live_actions_click(&actions, world, &view.camera,
+                                            virtual_mouse);
+                    view.selected_site =
+                        actions.selection.kind == HOST_SELECT_SITE
+                            ? actions.selection.id : 0;
                 }
+            }
+            bool panel_key = host_live_panels_key(&actions, world);
+            if (!panel_key && (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)
+                || IsKeyPressed(KEY_ESCAPE))) {
+                host_live_actions_cancel(&actions);
             }
         }
 
         host_world_view_draw(&view, world, (float)GetTime());
+        BeginTextureMode(view.target);
+        host_live_actions_draw(&view, world, &actions);
+        host_live_panels_draw(&view, world, &actions);
+        EndTextureMode();
         BeginDrawing();
         ClearBackground(BLACK);
         host_world_view_present(&view, layout);
@@ -250,6 +290,7 @@ int host_run_world_live(void) {
 
     host_world_view_unload(&view);
     host_assets_unload(&assets);
+    host_font_unload();
     CloseWindow();
     simcore_destroy(world);
     return rc;

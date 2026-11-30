@@ -37,8 +37,24 @@ static bool execute_command(simcore_world_t *world, const char *command,
     return false;
 }
 
+bool host_m5_reference_hash(char out[65]) {
+    simcore_world_t *world = host_build_world();
+    if (!world) return false;
+    char commands[8][64] = { { 0 } };
+    int command_count = 0;
+    int ticks_done = 0;
+    double accumulator = 0.0;
+    bool ok = host_m32_read_commands(M5_COMMANDS, commands, &command_count);
+    for (int i = 0; ok && i < command_count; ++i) {
+        ok = execute_command(world, commands[i], &ticks_done, &accumulator);
+    }
+    if (ok) ok = host_hash_now(world, out);
+    simcore_destroy(world);
+    return ok;
+}
+
 static bool write_evidence(const char *start, const char *end,
-                           const char *display, bool same,
+                           const char *display, const char *hud, bool same,
                            char commands[][64], int command_count,
                            int64_t tick) {
     FILE *f = fopen(M5_EVIDENCE, "wb");
@@ -54,6 +70,7 @@ static bool write_evidence(const char *start, const char *end,
     fprintf(f, "  \"startHash\": \"%s\",\n", start);
     fprintf(f, "  \"hash\": \"%s\",\n", end);
     fprintf(f, "  \"displayHash\": \"%s\",\n", display);
+    fprintf(f, "  \"hudHash\": \"%s\",\n", hud);
     fprintf(f, "  \"sameDisplayHash\": %s\n", same ? "true" : "false");
     fprintf(f, "}\n");
     fclose(f);
@@ -66,6 +83,7 @@ int host_run_world_live_check(void) {
 
     int rc = 1;
     char start[65] = { 0 }, end[65] = { 0 }, display[65] = { 0 };
+    char hud[65] = { 0 };
     char commands[8][64] = { { 0 } };
     int command_count = 0;
     int ticks_done = 0;
@@ -94,14 +112,15 @@ int host_run_world_live_check(void) {
     view.light_phase = 0.05f;
     if (!host_hash_now(world, display)) goto done;
     same = strcmp(end, display) == 0;
+    if (!host_m5_reference_hash(hud)) goto done;
 
-    if (!write_evidence(start, end, display, same, commands, command_count,
+    if (!write_evidence(start, end, display, hud, same, commands, command_count,
                         tick)) {
         fprintf(stderr, "BLOCK: M5-Beleg %s\n", M5_EVIDENCE);
         goto done;
     }
-    printf("M5.0 tick=%lld start=%s hash=%s display=%s same=%s\n",
-           (long long)tick, start, end, display, same ? "true" : "false");
+    printf("M5.0 tick=%lld start=%s hash=%s hud=%s display=%s same=%s\n",
+           (long long)tick, start, end, hud, display, same ? "true" : "false");
     rc = same ? 0 : 1;
 
 done:
