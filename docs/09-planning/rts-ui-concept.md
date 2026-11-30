@@ -6,7 +6,7 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
 
 ## 1. Befund: was wirklich da ist
 
-- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 375
+- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 376
   Kernprüfungen, `simcore_cli` als Host. Bürger, Bedürfnisse, Arbeit an Stätten,
   Rezepte, Räume, Lager, Regionen, Geschosse — alles im Kern, nicht in der UI.
 - **Defold:** Projekt, Collection, Lua-Host und Native Extension liegen unter

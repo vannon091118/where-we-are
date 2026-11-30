@@ -198,7 +198,7 @@ zeigen Arbeit, Platzierung, Raum und Inspektor in 480×270, 2× und 4×.
 
 **Stand 30.11.2026:** `scripts/verify_m5.py` meldet **PASS** fuer M5.1 bis
 M5.5. `scripts/verify_m50.py` und `scripts/preflight.py` sind PASS, der Kern
-meldet 375/0. Arbeit, Bau und
+meldet 376/0. Arbeit, Bau und
 50-%-Dach liegen als echte Raylib-Matrix in 480×270, 960×540 und 1920×1080
 vor; zusätzlich prüft der Verifier die Panels, Kosten und die drei
 `-15`-Fehlerfälle. Details und Grenzen:

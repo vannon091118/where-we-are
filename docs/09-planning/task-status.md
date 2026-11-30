@@ -9,7 +9,7 @@ committeten Beleg; angekündigte Arbeit ist kein Haken.
 
 ```bash
 python scripts/preflight.py                         # PASS
-make -C cpp-core test                               # 375/0
+make -C cpp-core test                               # 376/0
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
 python scripts/verify_m5.py                         # PASS, M5.1-M5.5 inkl. M5.3
@@ -60,7 +60,7 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
   kommentiert; der Diff an `scripts/verify_m5.py` enthält keine Prüfänderung.
 - [x] **A6.2 — M5-Beleg und Preflight.** Preflight ist PASS; der
   [M5-Beleg](../08-validation/m5-evidence.md) beschreibt M5.3 als belegt.
-  `make -C cpp-core test` meldet 375/0, `verify_m50.py` und `verify_m6.py`
+  `make -C cpp-core test` meldet 376/0, `verify_m50.py` und `verify_m6.py`
   bleiben PASS, `verify_m5.py` endet mit Exit 0.
 - [x] **A7.1–A7.6 — M6.** `scripts/verify_m6.py` meldet PASS für Route,
   20 Agenten, Wear, Transport, LOD und Save-Parität; Host-Hash
