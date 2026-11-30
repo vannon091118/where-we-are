@@ -61,14 +61,12 @@ async function send(id, { refresh, say }) {
   return true;
 }
 
-/* Ein Griff wählt aus, ein zweiter auf dieselbe Person hebt auf. Der Boden
-   bleibt den alten Klickwegen vorbehalten (Staude ernten, Bauen setzen). */
-export async function selectAt(worldX, worldY, ctx) {
+/* Dieselbe Auswahl für Figur und Bewohnerzeile: ein Griff wählt aus, ein
+   zweiter auf dieselbe Person hebt auf. */
+export async function selectCitizen(id, ctx) {
   if (!game.state || game.state.status !== "playing") return false;
-  const actor = actorAt(worldX, worldY);
-  if (!actor) return false;
   const current = Number(game.state.selected || 0);
-  const next = actor.id === current ? 0 : actor.id;
+  const next = id === current ? 0 : id;
   const ok = await send(next, ctx);
   if (ok && next) {
     game.follow = true;
@@ -76,4 +74,12 @@ export async function selectAt(worldX, worldY, ctx) {
     ctx.say(`Person ${next} gewählt${citizen ? ` · ${ACTIONS[citizen.action] || "unterwegs"}` : ""}.`, "good");
   }
   return ok;
+}
+
+/* Der Boden bleibt den alten Klickwegen vorbehalten (Staude ernten, Bauen setzen). */
+export async function selectAt(worldX, worldY, ctx) {
+  if (!game.state || game.state.status !== "playing") return false;
+  const actor = actorAt(worldX, worldY);
+  if (!actor) return false;
+  return selectCitizen(actor.id, ctx);
 }
