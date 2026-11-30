@@ -13,6 +13,7 @@ import os
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,11 +32,13 @@ def fail(errors: list[str], message: str) -> None:
     errors.append(message)
 
 
-def run(command: list[str]) -> subprocess.CompletedProcess[str]:
+def run(command: list[str], extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     tools = ROOT / "tools" / "w64devkit" / "bin"
     if tools.exists():
         env["PATH"] = str(tools) + os.pathsep + env.get("PATH", "")
+    if extra_env:
+        env.update(extra_env)
     return subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
                           env=env)
 
@@ -64,7 +67,8 @@ def load(path: Path, errors: list[str]) -> dict:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        fail(errors, f"Beleg {path.relative_to(ROOT)}: {exc}")
+        label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        fail(errors, f"Beleg {label}: {exc}")
         return {}
     return value if isinstance(value, dict) else {}
 
@@ -119,7 +123,7 @@ def check_core(core: dict, errors: list[str]) -> None:
         fail(errors, "Save/Load ist nicht hashgleich")
 
 
-def check_host(live: dict, errors: list[str]) -> None:
+def check_host(live: dict, base: Path, errors: list[str]) -> None:
     if live.get("slice") != "M6.5" or live.get("citizenCount") != 20:
         fail(errors, "Host-Beleg nennt nicht 20 Buerger")
     if not is_hash(live.get("hash")):
@@ -134,7 +138,8 @@ def check_host(live: dict, errors: list[str]) -> None:
             continue
         if abs(float(row.get("zoom", -1)) - zoom) > 1e-9:
             fail(errors, f"LOD-Zoom {row.get('zoom')} statt {zoom}")
-        if row.get("path") != f"docs/09-planning/bilder/{name}":
+        path = Path(str(row.get("path")))
+        if path.resolve() != (base / name).resolve():
             fail(errors, f"LOD-Pfad {row.get('path')!r} statt {name}")
         if row.get("stride") != stride:
             fail(errors, f"LOD-Stride bei {zoom}: {row.get('stride')} statt {stride}")
@@ -147,9 +152,31 @@ def check_host(live: dict, errors: list[str]) -> None:
             fail(errors, f"Fern-LOD bei {zoom} zeichnet nicht ausgeduennt")
         if zoom >= 1.0 and drawn != visible:
             fail(errors, f"Nah-LOD bei {zoom} zeichnet nicht alle sichtbaren")
-        path = ROOT / "docs" / "09-planning" / "bilder" / name
         if png_size(path) != (1920, 1080):
             fail(errors, f"Bild {name} fehlt oder ist nicht 1920x1080")
+
+
+def check_committed(core: dict, live: dict, errors: list[str]) -> None:
+    committed_core = load(CORE_JSON, errors)
+    committed_live = load(LIVE_JSON, errors)
+    if committed_core and committed_core != core:
+        fail(errors, "committed Kernbeleg weicht vom frischen Lauf ab")
+    if committed_live and committed_live.get("hash") != live.get("hash"):
+        fail(errors, "committed Hostbeleg hat einen anderen Hash")
+    fresh_lod = live.get("lod", [])
+    if len(committed_live.get("lod", [])) != 4 or len(fresh_lod) != 4:
+        fail(errors, "committed Hostbeleg hat nicht vier LOD-Zeilen")
+    for row, fresh, (zoom, name, stride) in zip(committed_live.get("lod", []),
+                                                  fresh_lod, PNG):
+        if row.get("path") != f"docs/09-planning/bilder/{name}":
+            fail(errors, f"committed LOD-Pfad {row.get('path')!r} statt {name}")
+        if row.get("stride") != stride or abs(float(row.get("zoom", -1)) - zoom) > 1e-9:
+            fail(errors, f"committed LOD-Metadaten bei {name} falsch")
+        if (row.get("visible"), row.get("drawn")) != (fresh.get("visible"),
+                                                       fresh.get("drawn")):
+            fail(errors, f"committed LOD-Zaehler bei {name} veraltet")
+        if png_size(ROOT / "docs" / "09-planning" / "bilder" / name) != (1920, 1080):
+            fail(errors, f"committed Bild {name} fehlt")
 
 
 def main() -> int:
@@ -159,22 +186,29 @@ def main() -> int:
         for error in errors:
             print("BLOCK: " + error)
         return 1
-    probe = run([str(PROBE), str(CORE_JSON)])
-    if probe.returncode != 0:
-        fail(errors, f"Kernprobe Exit {probe.returncode}: "
-                     f"{(probe.stderr or probe.stdout).strip()}")
-    live_run = run([str(HOST), "--m6-check"])
-    if live_run.returncode != 0:
-        fail(errors, f"Host Exit {live_run.returncode}: "
-                     f"{(live_run.stderr or live_run.stdout).strip()[-500:]}")
-    if "M6 PASS 20 Agenten" not in live_run.stdout:
-        fail(errors, "Host meldet keinen M6-PASS")
-    core = load(CORE_JSON, errors)
-    live = load(LIVE_JSON, errors)
-    if core:
-        check_core(core, errors)
-    if live:
-        check_host(live, errors)
+    with tempfile.TemporaryDirectory(prefix="m6-evidence-") as temp:
+        base = Path(temp)
+        core_path = base / "m6-core.json"
+        live_path = base / "m6-live.json"
+        probe = run([str(PROBE), str(core_path)])
+        if probe.returncode != 0:
+            fail(errors, f"Kernprobe Exit {probe.returncode}: "
+                         f"{(probe.stderr or probe.stdout).strip()}")
+        live_run = run([str(HOST), "--m6-check"],
+                       {"M6_OUT_DIR": base.as_posix()})
+        if live_run.returncode != 0:
+            fail(errors, f"Host Exit {live_run.returncode}: "
+                         f"{(live_run.stderr or live_run.stdout).strip()[-500:]}")
+        if "M6 PASS 20 Agenten" not in live_run.stdout:
+            fail(errors, "Host meldet keinen M6-PASS")
+        core = load(core_path, errors)
+        live = load(live_path, errors)
+        if core:
+            check_core(core, errors)
+        if live:
+            check_host(live, base, errors)
+        if core and live:
+            check_committed(core, live, errors)
     if errors:
         for error in errors:
             print("BLOCK: " + error)
