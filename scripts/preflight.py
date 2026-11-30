@@ -16,6 +16,8 @@ from preflight_budget import (
     self_test as budget_self_test,
     summary_rows,
 )
+import warnings_model
+
 from preflight_config import (
     load_config,
     load_limits,
@@ -79,7 +81,6 @@ def repo_root() -> Path:
 def main() -> int:
     self_test()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--strict", action="store_true", help="Warnungen ebenfalls als Blockade behandeln")
     args = parser.parse_args()
     root = repo_root()
     cfg = load_config(root)
@@ -218,7 +219,9 @@ def main() -> int:
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
 
-    blocking.extend(f"WARN ist BLOCK: {item}" for item in warnings); warnings.clear(); status_name = "BLOCK" if blocking else "PASS"
+    open_warns, released, expired = warnings_model.split(root, warnings)
+    blocking.extend(expired); warnings = open_warns
+    status_name = warnings_model.status(blocking, open_warns, released)
     change_rows = [f"- `{state}` {path}" for path, state in sorted(changes.items())]
     report_lines = [
         "# Preflight-Bericht", "", f"- Ergebnis: {status_name}",
@@ -244,7 +247,7 @@ def main() -> int:
         print(f"BLOCK: Bericht kann nicht geschrieben werden: {exc}")
         return 1
     sys.stdout.write(report)
-    return 1 if blocking or (args.strict and warnings) else 0
+    return 1 if blocking or warnings else 0
 
 
 if __name__ == "__main__":

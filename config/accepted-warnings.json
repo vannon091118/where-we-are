@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Angenommene Warnungen des Preflights. WARN ist BLOCK; nur ein hier eingetragener Eintrag mit Owner, Grund und Ablaufdatum gibt eine Warnung frei.",
+  "regeln": [
+    "match ist ein Teilstring der Warnung und muss eindeutig sein.",
+    "until ist ein ISO-Datum; nach dem Datum blockt die Warnung wieder.",
+    "Owner und Grund sind Pflicht; fehlt eines, bleibt die Warnung offen."
+  ],
+  "accepted": []
+}
