@@ -79,6 +79,26 @@ simcore_result_t simcore_get_site_info(
     return SIMCORE_OK;
 }
 
+simcore_result_t simcore_get_site_span(const simcore_world_t *world, uint32_t site_id,
+                                       int32_t *out_width, int32_t *out_height) {
+    if (!out_width || !out_height) {
+        return SIMCORE_ERR_INVALID_ARG;
+    }
+
+    simcore_result_t ready = require_world(world);
+    if (ready != SIMCORE_OK) {
+        return ready;
+    }
+
+    const simcore_site_t *site = find_site_const(world, site_id);
+    if (!site) {
+        return SIMCORE_ERR_SITE_NOT_FOUND;
+    }
+
+    world_site_span(site->type_id, out_width, out_height);
+    return SIMCORE_OK;
+}
+
 simcore_result_t simcore_get_site_at(const simcore_world_t *world, int32_t col,
                                      int32_t row, uint32_t *out_site_id) {
     if (!out_site_id || col < 0 || row < 0
