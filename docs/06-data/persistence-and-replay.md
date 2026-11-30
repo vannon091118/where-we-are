@@ -16,7 +16,7 @@ Lokale Spielstände sind die primäre und jederzeit verfügbare Speicherform. De
 - Android: app-interner Speicher; transaktionales/temporäres Schreiben, Validierung und Ersatz. Erst mit dem Android-Gate.
 - Browser: IndexedDB, nicht nur flüchtiger Arbeitsspeicher oder localStorage. Snapshot und Command-Log werden konsistent gespeichert. Erst mit dem Browser-Gate.
 
-Die atomare Schreibgarantie ist noch nicht implementiert und muss praktisch getestet werden. Ein Speichervorgang muss bei Abbruch den vorherigen gültigen Stand oder den neuen vollständigen Stand hinterlassen, niemals einen halb geschriebenen Save. Defold ist nicht mehr der aktuelle Host; ein Defold-Adapter ist Zwischenstand und kein Beleg.
+Die atomare Schreibgarantie ist noch nicht implementiert und muss praktisch getestet werden. Ein Speichervorgang muss bei Abbruch den vorherigen gültigen Stand oder den neuen vollständigen Stand hinterlassen, niemals einen halb geschriebenen Save. Defold ist Archiv (D-79) und kein Host; ein Defold-Adapter wäre kein Beleg.
 
 ## Cloud-Synchronisierung
 

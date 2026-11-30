@@ -11,7 +11,7 @@ Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht 
 3. `artifacts/evidence/M0/window.png` ist ein echtes 1280×720-PNG aus dem Fensterpuffer; die Sichtprüfung ist erfolgt.
 4. `artifacts/evidence/M0/run.json` nennt Raylib 5.5, OpenGL 2.1, Fenstergröße und `core: linked`.
 
-Der Kern-Testlauf meldet **304 bestanden, 0 fehlgeschlagen**. Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
+Der Kern-Testlauf meldet **335 bestanden, 0 fehlgeschlagen** (M4-Stand); Gate 0 meldete historisch 308, M1–M3.4 historisch 304. Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
 
 ## M1: Host-Sequenz über das C-ABI
 
@@ -85,7 +85,7 @@ inklusive Wiederholung belegt sind:
 
 Beleg: [raylib-m3.2-evidence.md](raylib-m3.2-evidence.md). S1 belegt Tag 1
 und die Tagesration, S2 den 100-Punkte-Arbeitszyklus mit Transfer und
-Mahlzeit. Karte, Kamera, Save und Touch bleiben M3.5 ff.
+Mahlzeit. Karte und Kamera liefert M4; Save und Touch bleiben offen.
 
 ## M3.3: Arbeit und Bauen mit S3
 
@@ -176,7 +176,7 @@ Beleg: [raylib-m4-evidence.md](raylib-m4-evidence.md).
 
 ## Android und Browser
 
-Android und Browser sind **nicht** gebaut und nicht abgenommen. Ein Defold-Build mit echtem SDK/Build-Server ist nicht nachgewiesen. Wenn diese Ziele wieder aufgenommen werden, brauchen sie ein eigenes Gate:
+Android und Browser sind **nicht** gebaut und nicht abgenommen. Defold ist Archiv (D-79); ein Defold-Build ist kein Ziel mehr. Wenn diese Ziele wieder aufgenommen werden, brauchen sie ein eigenes Gate:
 
 1. Build und Start auf einem Android-ARM64-Ziel.
 2. HTML5-Build in einem echten Browser, nicht-threaded als Pflichtpfad.
@@ -225,4 +225,4 @@ Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde im Gate-0- und im
 - Ein PASS des Preflights belegt keine Spielbarkeit.
 - Ein Fensterbild belegt keinen Tick und keine Wirtschaft.
 - Ein Preview-Check belegt keinen Android- oder Browser-Build.
-- „304/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.
+- „335/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.

@@ -24,7 +24,7 @@ Die Windows-Toolchain (GCC 16.2.0, Make 4.4.1, windres, ar) liegt portabel unter
 
 ## Defold
 
-Defold, Lua und die C++-Native-Extension bleiben als Zwischenstand im Repository. Sie sind nicht der aktuelle Host und werden nicht ausgeliefert. Falls sie später wieder aufgenommen werden, sind ihre Lizenz- und Copyright-Hinweise erneut zu prüfen; die Defold-Lizenz ist von Apache 2.0 abgeleitet, aber keine Apache-2.0-Lizenz.
+Defold, Lua und die C++-Native-Extension sind Archiv (D-79) im Repository. Sie sind nicht der aktuelle Host, werden nicht gebaut und nicht ausgeliefert. Eine Reaktivierung wäre eine neue Entscheidung; dann sind Lizenz- und Copyright-Hinweise erneut zu prüfen. Die Defold-Lizenz ist von Apache 2.0 abgeleitet, aber keine Apache-2.0-Lizenz.
 
 ## Python und Build-Skripte
 

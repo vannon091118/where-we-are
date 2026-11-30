@@ -7,9 +7,9 @@ bleibt hier. Desktop-Gate 0 ist belegt; Android und Browser werden als eigene Ga
 
 ## Phase 0 — Desktop-Host (Gate, bestanden)
 
-Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg. Defold bleibt als Zwischenstand liegen. Android und Browser sind eigene spätere Gates.
+Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg. Defold ist Archiv (D-79). Android und Browser sind eigene spätere Gates.
 
-**Ausgang (belegt):** Fenster 1280×720, Raylib 5.5, OpenGL 2.1, Kern gelinkt, PNG 1280×720, Kern 308/0. Android/Browser: kein Build, keine Abnahme.
+**Ausgang (belegt):** Fenster 1280×720, Raylib 5.5, OpenGL 2.1, Kern gelinkt, PNG 1280×720, Kern 308/0 (historisch). Android/Browser: kein Build, keine Abnahme.
 
 ## M1 — Host-Simulationsstart (bestanden)
 
@@ -33,7 +33,7 @@ Status, Auswahl, Arbeit und Ereignisse kommen aus Kern-Views; die Oberfläche tr
 
 P0 legt die Verträge und Entscheidungen D-72, D-74, D-75 und D-76 fest. P1 baut den Assetatlas und den C-Loader, P2 holt das Gelände in den Kern, P3 macht Content-Koordinaten und Kern-Footprints zur einzigen Stättenposition, P4 baut Weltbild, Kamera, Chunks und Figuren, P5 trennt Weltpuffer und Bildschirm-UI. Die Preview bleibt eingefroren und liest Kern-Views. Belege: [Darstellungsvertrag](../07-engine/presentation-contract.md), [Assetvertrag](../07-engine/asset-contract.md), [Gelände und Stättenposition](../03-world/terrain-and-placement.md), [M4-Beleg](../08-validation/raylib-m4-evidence.md).
 
-**Ausgang (belegt):** Atlas 125 Zeichnungen; Kernkarte 128×80, Digest-Basis `f471a9e4…`, mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 308/0. Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
+**Ausgang (belegt):** Atlas 130 Zeichnungen; Kernkarte 128×80, Digest mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 335/0. Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
 
 ## M3.1 — Grund-UI in S0 (bestanden)
 
@@ -77,8 +77,7 @@ gewählte Person und weist sie per Klick an einer Arbeits-Site zu
 (`SIMCORE_CMD_ASSIGN_WORK`). „Bauen“ baut den ausgewiesenen Bauplatz 7,0
 als Weg (`SIMCORE_CMD_BUILD_ROOM`, Raum 2, 1 Ast). Der Bauplatz ist ein
 sichtbares Weltobjekt mit Kern-Trockenlauf; nach dem Bau verschwindet er,
-und das Werkzeug wird gesperrt. Es gibt keine Karte, keine Kamera und keine
-freie Raumtyp-Auswahl — das bleibt M3.5+.
+und das Werkzeug wird gesperrt. Damals gab es keine Karte, keine Kamera und keine freie Raumtyp-Auswahl. Karte und Kamera liefert M4; freie Platzierung und Arbeit am Weltklick bleiben M5.
 
 **Ausgang (belegt):** M3.3 startet auf dem M3.2-Zustand `6df07a3a…`. S3
 setzt Person 1 von Baum #2 an Staude #4 (Arbeitsplatz 2 → 4) und baut Weg
@@ -122,11 +121,22 @@ Rezept 14. Neun PNGs/UI-Dumps in 960×540, 1280×720 und 1920×1080 sowie
 identisch. Details im [M3.4-Beleg sichtbar](../08-validation/m34-visible-evidence.md)
 und [headless](../08-validation/m34-headless-evidence.md).
 
-## Phase 1 — Boden (M3.2/M3.3 bestanden, Karte/Handsammlung offen)
+## M5 — Spielbarkeit im Weltbild (offen)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit und ein fester Bauplatz (M3.3) sind belegt; Karte, Zellen, freie Platzierung und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+Arbeit und Bauen am Stättenklick, freie Platzierung über `simcore_plan_room`,
+Räume im Weltbild und der Inspektor laufen im Live-Host. Der Live-Loop tickt den
+Kern; Arbeit und Bauen senden echte Commands; die Oberfläche führt keine Regel.
+Parity-Matrix, Dateien und Abnahmekriterien: [m5-scope.md](m5-scope.md).
 
-**Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. M3.2 liefert dafür bisher nur Auswahl/Lage, keine Karte.
+**Ausgang (offen):** Derselbe Command-Strom ergibt im Host denselben Hash wie in
+`simcore_cli`; drei Raumtypen sind baubar; Arbeit ist im Weltbild zuweisbar;
+Räume sind sichtbar und klickbar.
+
+## Phase 1 — Boden (M3.2/M3.3/M4 bestanden, freie Platzierung/Handsammlung offen)
+
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3) und Karte/Weltbild (M4) sind belegt; Zellen, freie Platzierung und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+
+**Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. Die Karte liefert M4, die Auswahl M3.2.
 
 ## MVP-Meilenstein (D-29)
 

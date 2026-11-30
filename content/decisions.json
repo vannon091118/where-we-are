@@ -460,5 +460,11 @@
     "status": "ENTSCHIEDEN",
     "topic": "Weltkarte",
     "text": "12 Regionen im 4×3-Raster. SIMCORE_MAX_REGIONS, content/kernel.json (regionCap, regionsAtStart) und Dokumentation nennen denselben Wert. 100000 Menschen Entwurfskappe und 500 Individuen je Siedlung aus D-25 bleiben."
+  },
+  {
+    "id": "D-79",
+    "status": "ENTSCHIEDEN",
+    "topic": "Defold-Archiv",
+    "text": "Defold, Lua und die C++-Native-Extension sind Archiv, kein Zwischenstand und keine Plattformoption. Sie bleiben aus jedem Build, werden nicht gepflegt und nicht als Android- oder Browser-Pfad geführt. D-71 gilt weiter: Die Dateien werden in diesem Schritt nicht gelöscht; eine physische Verschiebung nach legacy/defold/ oder Löschung ist ein eigener Schritt mit eigenem Beleg. Damit ist Defold für den PC-first-Pfad geschlossen."
   }
 ]

@@ -33,4 +33,4 @@
 | Preview wächst weiter als zweiter Client | D-75: eingefroren, liest Kern-Views, keine Feature-Arbeit; Löschung erst nach Host-Parität |
 | `host/` wächst über die Hotzone | bei `hard_cap` 500 aus `config/loc-limits.json` oder dem Host-Vorschlag teilen: Fenster, Darstellung, Eingabe |
 
-Die Defold-Zeilen oben sind historisch: D-34 und D-49 sind durch D-71 ersetzt, die Dateien bleiben als Zwischenstand liegen.
+Die Defold-Zeilen oben sind historisch: D-34 und D-49 sind durch D-71 ersetzt, D-79 erklärt Defold zum Archiv; die Dateien bleiben unverändert im Baum.

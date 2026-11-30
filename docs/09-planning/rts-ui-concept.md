@@ -6,13 +6,13 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
 
 ## 1. Befund: was wirklich da ist
 
-- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 304
+- **Simulation:** C11-Kern in `simcore/`, C++-Brücke in `cpp-core/`, 335
   Kernprüfungen, `simcore_cli` als Host. Bürger, Bedürfnisse, Arbeit an Stätten,
   Rezepte, Räume, Lager, Regionen, Geschosse — alles im Kern, nicht in der UI.
 - **Defold:** `game.project`, `main/main.collection`, `main/main.script` und die
-  Native Extension bleiben als Zwischenstand liegen. Ein nativer Build (bob/Editor,
-  Android oder HTML5) ist in dieser Umgebung **nicht** nachweisbar; D-34/D-49
-  sind durch D-71 ersetzt. Die native Oberfläche ist Ziel, nicht Beleg.
+  Native Extension sind Archiv (D-79). Ein nativer Build (bob/Editor,
+  Android oder HTML5) ist kein Ziel mehr; D-34/D-49
+  sind durch D-71 ersetzt. Die Oberfläche entsteht im Raylib-Host ([M5](m5-scope.md)).
 - **Raylib-Host:** Seit M3.3 öffnet `host/build/where-we-are-host.exe` ein
   Fenster mit 480×270-Renderpuffer und ganzzahliger Letterbox. Die UI zeigt
   Status, Welt, Inspektor und Werkzeugleiste aus Kern-Views in Pixel Operator
@@ -20,10 +20,10 @@ jeder Zahl. Kein Satz hier ist eine Behauptung über ungeprüften Code.
   direkt am Objekt. „Arbeit“ weist Person 1 an Site #4 zu, „Bauen“ baut den
   ausgewiesenen Bauplatz 7,0 als Weg; beide Aktionen laufen über
   `SIMCORE_CMD_ASSIGN_WORK` und `SIMCORE_CMD_BUILD_ROOM`. S1/S2 bleiben
-  byte-identisch, S3 ist mit drei Zielbildern belegt. Kamera und Karte folgen
-  in M3.5 ff.
+  byte-identisch, S3 ist mit drei Zielbildern belegt. Kamera und Karte liefert
+  M4; freie Platzierung und Arbeit am Weltklick bleiben M5.
 - **Laufende Oberfläche:** `preview/` (Canvas, HTML, ES-Module) über denselben
-  Kern. Das ist weiterhin die vollständige Bedienoberfläche; der Raylib-Host
+  Kern. Das ist weiterhin die vollständige Bedienoberfläche (eingefroren, D-75); der Raylib-Host
   liefert belegte M1-/M2-/M3.1-/M3.2-/M3.3-Sequenzbilder, Auswahl/Lage sowie
   Arbeit und einen festen Bauplatz.
 - **Bedienstruktur vor diesem Batch:** Welt in der Mitte, Arbeit als Panel,
@@ -85,7 +85,7 @@ im Telefonformat.
 | 4 | Wirtschaft: Lagerkapazität, Transporte, Engpässe als Kette | offen |
 | 5 | Fenster und Tastatur: andockbare Panels, Mehrfachauswahl, Kürzel | offen |
 | 6 | Grafik und Qualität: Geländeübergänge, Silhouetten, Kontrast, Regressionen | offen |
-| 7 | Native Defold-Oberfläche auf denselben Snapshots | blockiert: kein Defold-Build in dieser Umgebung |
+| 7 | Native Oberfläche auf denselben Snapshots | entfällt für Defold (D-79); Raylib-Host ist M5 |
 
 ## 5. Belege zu Batch 2
 
@@ -101,9 +101,9 @@ Die drei Bilder stammen aus der laufenden `preview/` gegen den echten Kern
 ## 6. Offene Punkte, klar benannt
 
 - **Native Defold-GUI fehlt.** `main/main.script` führt Ticks und Touch aus, hat
-  aber noch keine GUI-Szenen. Ohne Editor/`bob.jar` ist hier kein Build und
-  damit kein nativer Screenshot möglich. Der Batch-Plan führt das als eigenen
-  Batch, nicht als erledigt.
+  aber noch keine GUI-Szenen. D-79 erklärt Defold zum Archiv; die fehlende
+  Spiel-UI ist M5 im Raylib-Host ([m5-scope.md](m5-scope.md)), nicht ein
+  Defold-Batch.
 - **Bauen ist da, Belegung je Raum noch nicht:** Seit Zyklus 23 liefern
   `simcore_get_room_type` und `simcore_plan_room` Maße, Preis und Zellbelegung.
   Was weiter fehlt, sind Arbeiter je Raum und laufende Produktion je Werkstatt —

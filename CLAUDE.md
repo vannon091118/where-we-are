@@ -30,7 +30,7 @@ python scripts/fetch_raylib.py
 
 ```bash
 make -C cpp-core all
-make -C cpp-core test          # baut und führt test_simcore aus (historisch 303 bestanden, 0 fehlgeschlagen; Save-Version v15)
+make -C cpp-core test          # baut und führt test_simcore aus (aktuell 335/0; Gate 0 historisch 308, M1–M3.4 historisch 304; Save-Version v15)
 make -C cpp-core clean
 ```
 
@@ -86,7 +86,7 @@ Vier Trennungen, die alles durchziehen:
 
 **Inhaltsdateien:** `content/*.json` und `content/recipes/*.json` sind die Quelle; sie werden durch `scripts/gen_host_content.py` in den C-Header `host/generated_content.h` übersetzt. Sätze in Dokumentation, die den JSON-Dateien widersprechen, sind falsch.
 
-**Belege:** M1–M4 sind für den Desktop-Host belegt; `--world-live` öffnet die native Weltansicht mit Echtzeit-Animation und bleibt an der Wanduhr. Die statischen Belege (`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus `host/evidence_time.h` und sind byte-reproduzierbar; `scripts/verify_m4.py` bindet alle zehn Belegbilder per Pixel-SHA und prüft den Takt gegen den Header. Die Browser-Preview hat ein Asset-Lab unter `/asset-lab`, aber keinen abgenommenen Browser-Spielbuild; der nächste offene Schnitt ist M3.5 (Karte/Kamera). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
+**Belege:** M1–M4 sind für den Desktop-Host belegt; `--world-live` öffnet die native Weltansicht mit Echtzeit-Animation und bleibt an der Wanduhr. Die statischen Belege (`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus `host/evidence_time.h` und sind byte-reproduzierbar; `scripts/verify_m4.py` bindet alle zehn Belegbilder per Pixel-SHA und prüft den Takt gegen den Header. Die Browser-Preview hat ein Asset-Lab unter `/asset-lab`, aber keinen abgenommenen Browser-Spielbuild; der nächste offene Schnitt ist M5 (Spielbarkeit im Weltbild, `docs/09-planning/m5-scope.md`). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
 
 **State Machines:** Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`; der Owner führt sie aus, doppelt ankommende Events ändern den Zustand nicht zweimal. Die 50-Zeilen-Grenze gilt nur für Definition/Transitionstabelle; der gemeinsame Runner ist Kern-Code.
 
@@ -98,4 +98,4 @@ Vier Trennungen, die alles durchziehen:
 
 ## Was nicht existiert / noch offen ist
 
-Keine vollständige Spiel-UI im Raylib-Host (kein SaveStore-Adapter, kein Android- oder Browser-Build, keine Plattformabnahme). Das Hauptfenster bleibt die M3.3-Schale mit Arbeit und festem Bauplatz; die Karte ist über `--world-live` bedienbar (WASD/Pfeile, Mausrad-Zoom 20–450 % um den Zeiger, Stättenklick, HUD), aber noch nicht mit Arbeit und Bauen verbunden. M3.4 zeigt Bedürfnisse und Wissen aus echten Kern-Views. Figuren stehen am Arbeitsplatz aus der Kern-View; Laufwege liefert der Kern nicht. Räume erscheinen nicht im Weltbild; Raumtyp-Auswahl und freie Rezeptauswahl fehlen. Android und Browser sind spätere Gates ohne Build; Defold bleibt als Zwischenstand liegen (D-34 und D-49 ersetzt durch D-71). `legacy/` ist ein lokales Archiv, nicht im Scan und nicht versioniert.
+Keine vollständige Spiel-UI im Raylib-Host (kein SaveStore-Adapter, kein Android- oder Browser-Build, keine Plattformabnahme). Das Hauptfenster baut die M3.2-Welt (`host_build_world_m32`) und zeigt Status, Auswahl, Inspektor und Werkzeugleiste; die M3.3-Command-Pfade liegen nur in `host/actions.c`, das nicht im Makefile steht und von keiner Datei aufgerufen wird — Arbeit und Bauen sind im laufenden Host nicht verdrahtet. Die Karte ist über `--world-live` bedienbar (WASD/Pfeile, Mausrad-Zoom 20–450 % um den Zeiger, Stättenklick, HUD), aber der Live-Host ruft `simcore_tick` nicht auf und bleibt auf Tick 0. M5 verbindet Loop, Weltklick, Bauen und Räume (`docs/09-planning/m5-scope.md`). M3.4 zeigt Bedürfnisse und Wissen aus echten Kern-Views. Figuren stehen am Arbeitsplatz aus der Kern-View; Laufwege liefert der Kern nicht. Räume erscheinen nicht im Weltbild; Raumtyp-Auswahl und freie Rezeptauswahl fehlen. Android und Browser sind spätere Gates ohne Build; den Browseraufwand bewertet `docs/07-engine/browser-gate.md`. Defold ist Archiv (D-79). `legacy/` ist ein lokales Archiv, nicht im Scan und nicht versioniert.

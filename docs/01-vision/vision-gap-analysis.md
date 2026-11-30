@@ -74,7 +74,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 und M1–M4 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 335/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan und Stättenklick. Android/Browser: **kein Build**, Defold bleibt Zwischenstand | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `preview/` | Spielbarkeit im Weltbild (Arbeit/Bauen am Klick), SaveStore; Android/Browser als eigene Gates |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 und M1–M4 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 335/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan und Stättenklick. Android/Browser: **kein Build**; Defold ist Archiv (D-79) | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `preview/` | Spielbarkeit im Weltbild (Arbeit/Bauen am Klick), SaveStore; Android/Browser als eigene Gates |
 | Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
@@ -83,9 +83,10 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 Die nächste Scheibe passt zur Vision und zur Roadmap; sie ist klein genug für
 einen Zyklus mit Kern, Test und Beleg.
 
-1. **M5 — Spielbarkeit im Weltbild.** Arbeit und Bauen am Stättenklick,
+1. **M5 — Spielbarkeit im Weltbild (offen).** Arbeit und Bauen am Stättenklick,
    Auswahl-/Inspektoransicht, Räume im Weltbild; keine Regel in der Oberfläche.
-   Beleg: bedienbare Karte mit Bild und Hash.
+   Beleg: bedienbare Karte mit Bild und Hash. Scope, Dateien und Abnahme:
+   [m5-scope.md](../09-planning/m5-scope.md).
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein
 Test es schließt.
