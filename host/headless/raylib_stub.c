@@ -12,6 +12,7 @@
 #include "hud_demo.h"
 #include "m51_live.h"
 #include "m52_live.h"
+#include "m32.h"
 #include "m6_live.h"
 #include "map_demo.h"
 #include "save_check.h"
@@ -90,6 +91,12 @@ int host_run_m51_check(void) { headless_block("--m51-check"); return 1; }
 int host_run_m52_check(void) { headless_block("--m52-check"); return 1; }
 int host_run_m6_check(void) { headless_block("--m6-check"); return 1; }
 int host_run_save_check(void) { headless_block("--save-check"); return 1; }
+
+/* Sequenzen sind Belege aus dem Fensterlauf: ohne Fenster gibt es sie nicht. */
+bool host_sequence_requested(const char *sequence) {
+    (void)sequence;
+    return false;
+}
 
 /* Ohne Fenster gibt es keine Sitzungswelt: der Host beendet sich mit Exit 1,
    statt in einen halb gebauten Darstellungszweig zu laufen. */
