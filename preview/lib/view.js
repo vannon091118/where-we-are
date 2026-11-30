@@ -11,6 +11,9 @@ import { frameMap } from "./world-map.js";
    groß, statt zur Briefmarke zu schrumpfen. */
 export const ZOOM_STEPS = [0.2, 0.3, 0.45, 0.6, 0.8, 1, 1.5, 2, 3, 4.5];
 
+/* DOC-011: Standard-Sichtstufe je Ansicht; der Modus-Wechsel setzt sie. */
+export const HOME_ZOOM = { map: 0.45, region: 1 };
+
 export function zoomIndex() {
   const index = ZOOM_STEPS.indexOf(VIEW.zoom);
   return index < 0 ? 3 : index;

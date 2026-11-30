@@ -6,7 +6,7 @@ import { buildWorld, bakeWorld, WORLD_COLS, WORLD_ROWS } from "./lib/terrain.js"
 import { findPath, nearestOpen } from "./lib/pathing.js";
 import { figureSet } from "./lib/figures.js";
 import { syncActors, stepActors } from "./lib/actors.js";
-import { setZoom, zoomBy, clampCamera, centerOn, announce as announceView } from "./lib/view.js";
+import { setZoom, zoomBy, clampCamera, centerOn, HOME_ZOOM, announce as announceView } from "./lib/view.js";
 import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
   describeRegion, mapBounds, regions, historyLine } from "./lib/world-map.js";
 import { roomSignature } from "./lib/rooms.js";
@@ -410,10 +410,11 @@ function setMode(mode) {
   el("mode").setAttribute("aria-pressed", mode === "map" ? "true" : "false");
   if (mode === "map") {
     /* Die ganze Karte im Blick: die halbe Sicht zeigt alle zwölf Regionen. */
-    setZoom(0.5);
+    setZoom(HOME_ZOOM.map);
     centerOnHome();
     say("Weltkarte: Regionen antippen, Nachbarregion beanspruchen.", "good");
   } else {
+    setZoom(HOME_ZOOM.region);
     centerCamera();
     clampCamera();
     say("Zurück in der Region.", "good");
@@ -545,7 +546,7 @@ async function boot() {
     say,
   });
   await refresh();
-  setZoom(1);
+  setZoom(HOME_ZOOM.region);
   centerCamera();
   clampCamera();
   loadCheckLine();
