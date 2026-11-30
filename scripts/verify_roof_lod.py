@@ -78,11 +78,8 @@ def png_size(path: Path, errors: list[str]) -> tuple[int, int] | None:
     return struct.unpack(">II", raw[16:24])
 
 
-def png_pixel(path: Path, point: object, errors: list[str]) -> tuple | None:
-    if (not isinstance(point, list) or len(point) != 2
-            or not all(isinstance(value, int) for value in point)):
-        fail(errors, f"Messpunkt fehlt: {path}")
-        return None
+def read_png(path: Path, errors: list[str]) \
+        -> tuple[int, int, int, list[bytearray]] | None:
     try:
         data = path.read_bytes()
     except OSError:
@@ -104,10 +101,6 @@ def png_pixel(path: Path, point: object, errors: list[str]) -> tuple | None:
             idat += body
         elif kind == b"IEND":
             break
-    x, y = point
-    if not (0 <= x < width and 0 <= y < height):
-        fail(errors, f"Messpunkt ausserhalb {x},{y}: {path}")
-        return None
     bpp = 4 if color_type == 6 else 3
     stride = width * bpp
     try:
@@ -115,10 +108,10 @@ def png_pixel(path: Path, point: object, errors: list[str]) -> tuple | None:
     except zlib.error as exc:
         fail(errors, f"PNG-Daten unlesbar {path}: {exc}")
         return None
+    rows: list[bytearray] = []
     previous = bytearray(stride)
     offset = 0
-    row = bytearray(stride)
-    for _ in range(y + 1):
+    for _ in range(height):
         filter_type = raw[offset]
         offset += 1
         row = bytearray(raw[offset:offset + stride])
@@ -144,8 +137,25 @@ def png_pixel(path: Path, point: object, errors: list[str]) -> tuple | None:
             elif filter_type != 0:
                 fail(errors, f"PNG-Filter {filter_type}: {path}")
                 return None
+        rows.append(row)
         previous = row
-    return tuple(row[x * bpp:x * bpp + 3])
+    return width, height, bpp, rows
+
+
+def png_pixel(path: Path, point: object, errors: list[str]) -> tuple | None:
+    if (not isinstance(point, list) or len(point) != 2
+            or not all(isinstance(value, int) for value in point)):
+        fail(errors, f"Messpunkt fehlt: {path}")
+        return None
+    image = read_png(path, errors)
+    if image is None:
+        return None
+    width, height, bpp, rows = image
+    x, y = point
+    if not (0 <= x < width and 0 <= y < height):
+        fail(errors, f"Messpunkt ausserhalb {x},{y}: {path}")
+        return None
+    return tuple(rows[y][x * bpp:x * bpp + 3])
 
 
 def check_png(path: Path, expected: tuple[int, int],

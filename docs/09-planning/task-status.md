@@ -59,7 +59,11 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
 - [x] **A5.1/A5.2 — Inspektor und Panels.** HUD, Inspektor, Ereignis- und
   Rezeptpanel lesen Kern-Views. Der Ereignisbeleg tickt eine getrennte
   Kernwelt bis Tick 288 und zeigt Ereignisart 3 in Region 1; der M5.1-Hauptlauf
-  bleibt für den stabilen Hash bei Tick 0. Die Bildmatrix ist vollständig.
+  bleibt für den stabilen Hash bei Tick 0. Der Verifier prüft das
+  Ereignisbild zusätzlich auf geschlossene Panelfläche und mindestens
+  `Fläche/2000` Textpixel der Ereigniszeile; ein leeres Panel besteht damit
+  nicht. Die Bildmatrix ist
+  vollständig.
 - [x] **A6.1 — M5-Verifier.** `scripts/verify_m5.py` prüft M5.1 bis M5.5
   einschließlich Dachprobe und Bau-Matrix fail-closed und meldet **PASS**.
   Zusätzlich prüft `scripts/verify_roof_lod.py` den Dachbeleg und die
