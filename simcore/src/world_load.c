@@ -321,8 +321,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     world->tribute = blocks.tribute;
     /* Feldkarte: Version 13 lädt sie; ältere Stände erzeugen sie aus dem Seed
        und stanzen die geladenen Stätten als Constraint. */
-    world->terrain_version = terrain_version;
-    world->terrain_anchor_x = terrain_anchor_x; world->terrain_anchor_y = terrain_anchor_y;
+    world->terrain_version = terrain_version; world->terrain_anchor_x = terrain_anchor_x; world->terrain_anchor_y = terrain_anchor_y;
     if (version == SAVE_VERSION) {
         memcpy(world->terrain, terrain, sizeof(world->terrain));
     } else {
@@ -335,8 +334,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
         world->regions[i].faction = (int32_t)factions[i];
     }
-    world->home_region = home_region;
-    world->claim_count = claim_count;
+    world->home_region = home_region; world->claim_count = claim_count;
     /* Wissen gehört zum Stand: Pools und erkannte Verfahren kommen aus dem
        Save, nicht aus dem Seed. Welche Kennung welcher Kandidat ist, meldet der
        Host nach dem Laden erneut an. */
@@ -359,6 +357,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         }
     }
     world_load_wear(world, buffer, &blocks);
+    simcore_result_t cargo_ready = world_load_cargo(world, buffer, &blocks);
+    if (cargo_ready != SIMCORE_OK) return cargo_ready;
     world->initialized = 1;
     return SIMCORE_OK;
 }

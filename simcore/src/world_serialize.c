@@ -242,6 +242,11 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
     }
 
+    /* Cargo nur, wenn ein Träger beladen ist. */
+    if (world_has_cargo(world)) {
+        pos += serialize_cargo(world, out + pos);
+    }
+
     /* Wegeverschleiß nur, wenn er entstanden ist: sonst bleibt der Stand (und
        der Hash) einer Welt ohne Wear bytegleich. */
     if (world_has_wear(world)) {
@@ -287,6 +292,7 @@ size_t serialized_size_world(const simcore_world_t *world) {
     if (world_has_wear(world)) {
         size += WEAR_BLOCK_SIZE;
     }
+    size += world_cargo_block_size(world);
     return size;
 }
 

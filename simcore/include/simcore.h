@@ -172,6 +172,16 @@ simcore_result_t simcore_walk_cost(const simcore_world_t *world,
                                    int32_t from_col, int32_t from_row,
                                    int32_t to_col, int32_t to_row,
                                    uint32_t *out_cost);
+simcore_result_t simcore_transport_pickup(simcore_world_t *world,
+                                          uint32_t citizen_id, uint32_t site_id,
+                                          int32_t resource, int64_t amount,
+                                          int64_t *out_loaded);
+simcore_result_t simcore_transport_dropoff(simcore_world_t *world,
+                                           uint32_t citizen_id, uint32_t site_id,
+                                           int64_t *out_dropped);
+simcore_result_t simcore_get_cargo(const simcore_world_t *world,
+                                   uint32_t citizen_id, int32_t *out_resource,
+                                   int64_t *out_amount, int64_t *out_capacity);
 simcore_result_t simcore_get_terrain_digest(const simcore_world_t *world,
                                             uint8_t out_hash[32]);
 /* Prüfhaken: ist das Feld belegt? OK heißt belegt, ROOM_BLOCKED heißt frei. */

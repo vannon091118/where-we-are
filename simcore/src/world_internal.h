@@ -225,7 +225,7 @@ struct simcore_world {
     simcore_projectile_t projectiles[SIMCORE_MAX_PROJECTILES];
     /* Auftrieb und schwimmende Objekte (M4): Dichte, verdrängtes Volumen,
        Schwimm-/Sink-/Treibzustände, Strömung beeinflusst Objekte. Nicht im Save. */
-    simcore_buoyancy_t buoyancy;
+    simcore_buoyancy_t buoyancy; simcore_cargo_t cargo[SIMCORE_MAX_CITIZENS];
 };
 
 /* Serialization helpers */

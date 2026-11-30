@@ -66,6 +66,23 @@ simcore_result_t world_parse_blocks(
             blocks_end -= (size_t)WEAR_BLOCK_SIZE;
         }
     }
+    /* Der Cargo-Block steht vor dem Wear-Block; seine Anzahl steht am Ende. */
+    if (rest >= (size_t)CARGO_BLOCK_HEAD) {
+        uint32_t count = read_u32_le(buffer + blocks_end - 4);
+        size_t cargo_size = (size_t)CARGO_BLOCK_HEAD
+            + (size_t)count * (size_t)CARGO_RECORD_SIZE;
+        if (count <= SIMCORE_MAX_CITIZENS && rest >= cargo_size) {
+            const uint8_t *head = buffer + blocks_end - cargo_size;
+            if (read_u32_le(head) == CARGO_BLOCK_TAG) {
+                out->has_cargo = 1;
+                out->cargo_offset = (size_t)(head - buffer);
+                out->cargo_size = cargo_size;
+                rest -= cargo_size;
+                expected += cargo_size;
+                blocks_end -= cargo_size;
+            }
+        }
+    }
     if (rest > 0) {
         if (rest == (size_t)POPULATION_BLOCK_SIZE) {
             out->population_offset = blocks_end - POPULATION_BLOCK_SIZE;

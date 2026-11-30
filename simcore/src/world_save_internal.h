@@ -68,5 +68,9 @@
 /* Wegeverschleiß (M6.3): Kennung plus ein Byte je Feld, optional. */
 #define WEAR_BLOCK_TAG UINT32_C(0x52414557)
 #define WEAR_BLOCK_SIZE (4u + SIMCORE_REGION_FIELD_COLS * SIMCORE_REGION_FIELD_ROWS)
+/* Transport (M6.4): Kennung, Anzahl und je Träger Ressource und Menge. */
+#define CARGO_BLOCK_TAG UINT32_C(0x4f474152)
+#define CARGO_BLOCK_HEAD 8u
+#define CARGO_RECORD_SIZE 16u
 
 #endif /* WORLD_SAVE_INTERNAL_H */

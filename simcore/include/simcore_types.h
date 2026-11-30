@@ -76,6 +76,12 @@ typedef enum {
 typedef struct simcore_world simcore_world_t;
 typedef int64_t simcore_fixed_t;
 
+typedef struct {
+    uint32_t citizen_id;
+    int32_t resource;
+    int64_t amount;
+} simcore_cargo_t;
+
 typedef enum {
     SIMCORE_CMD_INIT_WORLD = 0,
     SIMCORE_CMD_TICK = 3,
