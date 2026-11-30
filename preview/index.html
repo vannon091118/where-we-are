@@ -44,6 +44,8 @@
   .railHead { display:flex; align-items:center; justify-content:space-between; }
   .railHead button { padding:0 6px; border:none; background:none; color:var(--muted); font-size:15px; }
   .list { margin:0; padding:0; list-style:none; display:grid; gap:6px; }
+  #roster { max-height:230px; overflow:auto; }
+  #roster .event { padding:6px 8px; font-size:11px; }
   .event { width:100%; text-align:left; padding:8px 10px; font-size:12px; }
   .event.warn { border-color:#8a6a35; color:var(--warn); }
   .event.bad { border-color:#8a4b44; color:var(--bad); }
@@ -356,6 +358,10 @@
     <section class="railBlock">
       <div class="railHead"><h2>Lage</h2></div>
       <ul class="list" id="situation"></ul>
+    </section>
+    <section class="railBlock" id="rosterBlock">
+      <div class="railHead"><h2>Bewohner · <span id="rosterCount">0</span></h2></div>
+      <ul class="list" id="roster"></ul>
     </section>
     <section class="railBlock">
       <div class="railHead">

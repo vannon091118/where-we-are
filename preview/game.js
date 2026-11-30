@@ -19,6 +19,7 @@ import { mountMigration, renderMigration, setMigrationVisible } from "./lib/migr
 import { nextGoal } from "./lib/status-bar.js";
 import { renderOverlay, threatLine } from "./lib/pressure-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
+import { mountRoster, renderRoster, setRosterVisible } from "./lib/roster.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
 import { SAVE_KEY, loadCommands, saveCommands, compactCommands } from "./lib/commands.js";
@@ -155,6 +156,7 @@ async function refresh(announce) {
   renderMigration();
     renderShot();
     renderSelection();
+    renderRoster();
     saveCommands(game.commands);
     return true;
   } catch (error) {
@@ -422,6 +424,7 @@ function setMode(mode) {
     say("Zurück in der Region.", "good");
   }
   updateWorldPanel();
+  setRosterVisible(mode);
   setBuildVisible(mode);
   setWorkVisible(mode);
   setMigrationVisible(mode);
@@ -534,6 +537,7 @@ async function boot() {
   setShotVisible(game.mode);
   mountControls({ advance, say });
   mountInspector({ say });
+  mountRoster({ refresh, say });
   mountDayReport();
   mountSaves({
     snapshot: () => ({
