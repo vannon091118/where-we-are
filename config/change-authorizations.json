@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Einmal-Freigaben fuer Vertrags- und Startzustands-Aenderungen. Nur aus HEAD gelesen.",
+  "regel": "Je Aenderung ein eigener Commit mit Grund, authorizedBy und date. Die ID wird beim Binden in content/parity.json oder docs/08-validation/golden-register.json eingetragen und ist damit verbraucht.",
+  "authorizations": []
+}

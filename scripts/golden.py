@@ -15,6 +15,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import authorizations
 import parity
 import parity_core
 
@@ -64,8 +65,9 @@ def measure() -> dict:
     }
 
 
-def write_register(start_change: str | None) -> int:
+def write_register(start_change: str | None, authorization: str | None = None) -> int:
     live = measure()
+    previous = head_payload(REGISTER) or {}
     payload = {
         "schemaVersion": 1,
         "generatedAt": date.today().isoformat(),
@@ -74,14 +76,16 @@ def write_register(start_change: str | None) -> int:
         **live,
     }
     if start_change:
-        payload["startChange"] = start_change
+        ident = authorizations.require(ROOT, authorization, "start")
+        payload["startChange"] = f"{ident} {start_change}"
+    if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
+        payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
     REGISTER.write_text(parity.dump(payload), encoding="utf-8")
     print(f"GOLDEN geschrieben: start={live['startHash']} result={live['coreHash']} saveSize={live['saveSize']}")
     return 0
 
 
 def check_register(root: Path, blocking: list[str]) -> None:
-    del root
     live = measure()
     vector = parity.load(VECTOR)["expected"]
     if live["coreHash"] != vector["coreHash"]:
@@ -101,14 +105,16 @@ def check_register(root: Path, blocking: list[str]) -> None:
         blocking.append(f"{NO_EFFECT}: {baseline}")
     if previous and previous.get("startHash") and previous["startHash"] != live["startHash"]:
         if current.get("startChange"):
-            print(f"HINWEIS: Startzustand bewusst veraendert: {current['startChange']}")
+            authorizations.check_used(root, str(current["startChange"]).split(" ", 1)[0], "start", blocking)
         else:
             blocking.append(f"{SAME_START}: {previous['startHash']} != heute {live['startHash']}")
     if previous is None and changed:
         blocking.append(f"{NO_CAUSE}: Register ist neu, Kernaenderung aber schon im Arbeitsbaum")
+    if current.get("contractAuthorization"):
+        authorizations.check_used(root, str(current["contractAuthorization"]).split(" ", 1)[0], "contract", blocking)
     if previous and not changed:
         moved = [key for key in ("startHash", "coreHash", "startChange") if previous.get(key) != current.get(key)]
-        if moved:
+        if moved and not current.get("contractAuthorization"):
             blocking.append(f"{NO_CAUSE}: {', '.join(moved)}")
 
 
@@ -123,10 +129,11 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="Register aus der heutigen Messung schreiben")
     parser.add_argument("--check", action="store_true", help="Register gegen HEAD und Messung pruefen")
     parser.add_argument("--start-change", default=None, help="Grund fuer eine bewusste Aenderung des Startzustands")
+    parser.add_argument("--authorization", default=None, help="Freigabe-ID aus config/change-authorizations.json (HEAD)")
     args = parser.parse_args()
     self_test()
     if args.write:
-        return write_register(args.start_change)
+        return write_register(args.start_change, args.authorization)
     blocking: list[str] = []
     check_register(ROOT, blocking)
     for item in blocking:

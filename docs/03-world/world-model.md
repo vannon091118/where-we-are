@@ -22,7 +22,7 @@ Der Überfall ist kein gespeicherter Akteur, sondern eine Lesart: Startregion (d
 fernste Macht), Weg (erst Spalten, dann Zeilen), Ankunftstag und Stärke folgen aus
 Karte, Seed und Tag. Gespeichert sind nur die Entscheidungen der Siedlung — die Zahl
 der Wachen und die Welle, für die Tribut gezahlt wurde, samt Tributsumme. Beides
-steht im Wehr- und Friedensblock ab Save-Version 12 (20 Byte, Kennung `RAID`); der
+steht im Wehr- und Friedensblock (20 Byte, Kennung `RAID`; Schema und Versionsgrenze in `docs/06-data/persistence-and-replay.md`); der
 Block fehlt, solange weder Wache noch Anschluss gebucht ist, und eine solche Welt
 bleibt Byte für Byte dieselbe. Die Regel steht in
 `docs/02-gameplay/security-and-conflict.md`.
