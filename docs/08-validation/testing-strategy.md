@@ -188,9 +188,9 @@ Verifier die Belege fail-closed prüft. M5.1 bis M5.5 sind belegt:
    `SIMCORE_CMD_BUILD_ROOM`, bucht die Kosten, prüft die drei `-15`-Fälle
    und belegt Hash `da86f357…`.
 4. `python scripts/verify_m5.py` prüft Klickpfade, Hashes, Raumfelder,
-   Panels und die Bau-Bildmatrix 480×270/960×540/1920×1080.
-   `python scripts/verify_roof_lod.py` prüft die ausgelagerte
-   M5.3-Dachokklusion und die aktuellen M6-LOD-Stufen 20/45/100/450;
+   Panels, die M5.3-Dachokklusion und die Bau-Bildmatrix
+   480×270/960×540/1920×1080. `python scripts/verify_roof_lod.py` prüft
+   zusätzlich Dachokklusion und die aktuellen M6-LOD-Stufen 20/45/100/450;
    `python scripts/verify_m50.py` prüft den M5.0-Tick gegen `simcore_cli`.
 5. `python scripts/preflight.py` meldet PASS; der Kern meldet 376/0.
    `python scripts/verify_m5.py` und `python scripts/verify_roof_lod.py`
@@ -208,8 +208,8 @@ Save-Parität und die vier Zoomstufen 20/45/100/450 %. Der Host-Hash ist
 `d43fac48f6f8…`; die Bilder liegen unter
 `docs/09-planning/bilder/m6-agents-*.png`. Die M6-LOD-Welt hat keine Haeuser;
 sie belegt Agenten-LOD, nicht Dachokklusion. Deshalb bleibt die M5.3-Dachpruefung
-als eigene `scripts/verify_roof_lod.py`-Abnahme erhalten und prueft Dach plus die
-aktuellen M6-Zoomstufen. M5.3 blockiert M6 nicht mehr.
+im M5-Verifier und zusaetzlich als eigene `scripts/verify_roof_lod.py`-Abnahme
+erhalten; die Zusatzabnahme prueft Dach plus die aktuellen M6-Zoomstufen. M5.3 blockiert M6 nicht mehr.
 
 ## Android und Browser
 

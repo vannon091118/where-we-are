@@ -132,7 +132,7 @@ Kern; Arbeit und Bauen senden echte Commands; die Oberfläche führt keine Regel
 Parity-Matrix, Dateien und Abnahmekriterien: [m5-scope.md](m5-scope.md).
 
 **Stand 30.11.2026:** M5.0–M5.5 sind im Host verdrahtet und belegt; die
-M5.3-Dachprüfung ist als eigene `scripts/verify_roof_lod.py`-Abnahme PASS.
+M5.3-Dachprüfung ist Teil des `scripts/verify_m5.py`-Gates und zusätzlich in `scripts/verify_roof_lod.py` PASS.
 `--m51-check` belegt den sichtbaren Kernfehler `-18` und Person 2 an Stätte 4
 (`267a11f7…`), `--m52-check` baut Haus, Feld und Werkstatt (`da86f357…`) und
 misst Kosten, belegte Felder sowie die Dachordnung. Räume sind sichtbar und
@@ -155,8 +155,8 @@ Fern-LOD nur sichtbare Agenten. `scripts/verify_m6.py` meldet PASS für Route,
 Agenten, Wear, Transport, LOD und Save-Parität; der Host-Hash ist
 `d43fac48f6f8…`. Belege: [M6-Kern](bilder/m6-core.json),
 [M6-Live](bilder/m6-live.json) und vier LOD-Bilder
-`m6-agents-20/45/100/450.png`. M6 ist post-MVP; die M5.3-Dachprüfung ist in
-der eigenen `scripts/verify_roof_lod.py`-Abnahme belegt.
+`m6-agents-20/45/100/450.png`. M6 ist post-MVP; die M5.3-Dachprüfung ist im
+M5-Verifier und zusätzlich in der eigenen `scripts/verify_roof_lod.py`-Abnahme belegt.
 
 ## Phase 1 — Boden (M3.2/M3.3/M4/M5/M6 bestanden, Zellen/Handsammlung offen)
 
