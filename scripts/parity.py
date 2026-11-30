@@ -100,8 +100,9 @@ def build_commands() -> tuple[dict, list[dict]]:
     if not workplaces:
         raise SystemExit("BLOCK: content/site-instances.json enthaelt keine natuerliche Arbeitsstaette")
     workers = int(needs["modeledCitizens"])
+    hungry = min(1000, config["eatThreshold"] + 50)
     for person in range(1, workers + 1):
-        commands.append({"op": "citizen", "id": person, "hunger": 0, "rest": 1000})
+        commands.append({"op": "citizen", "id": person, "hunger": hungry, "rest": 1000})
     for person in range(1, workers + 1):
         commands.append({"op": "work", "person": person, "site": workplaces[(person - 1) % len(workplaces)]})
     commands.append({"op": "watch", "archers": 1})
