@@ -50,7 +50,7 @@ M5 übernimmt keine alte Dachüberlagerung. Offene Räume, lesbare Einrichtung u
 | Arbeit am Weltklick | ja | fehlt im Build | `ASSIGN_WORK` an Stätte | Kern-Command |
 | Freie Platzierung | `/api/plan`, Ghost | nur Bauplatz 7,0 | Cursor-Feld, Ghost, Abbruch | `simcore_plan_room` |
 | Raumtyp-Auswahl | ja | nur Weg | drei Typen aus dem Kern-Enum | Kern-Enum |
-| Räume im Weltbild | `rooms.js` | fehlt | Wände, Böden, Türen, Dächer | `simcore_get_room` |
+| Räume im Weltbild | `rooms.js` | fehlt | offene Wände, Böden, Türen, Einrichtung; keine Dächer | `simcore_get_room` |
 | Raum anklickbar | ja | fehlt | Trefferfläche, Inspektor | Kern-View |
 | Panels und Ereignisse | vollständig | Teil der M3.2-Schale | im Live-Host | Kern-Views |
 | SaveStore | Command-Log | fehlt | nicht M5 | Phase 6 |
