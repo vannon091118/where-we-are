@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Rot/Gruen-Matrix: erkennt jede Pruefung einen verfaelschten Goldwert?
 
-Fuer jeden Fall wird eine Datei byte-genau gesichert, genau ein Goldwert
-veraendert, die Pruefung gefahren (muss mit BLOCK rot werden), die Datei
-zurueckgeschrieben und die Pruefung erneut gefahren (muss gruen werden).
+Jeder Fall laeuft in einer Wegwerf-Kopie des Arbeitsbaums. Die Quelle wird nie
+in-place veraendert; ein harter Abbruch kann hoechstens die Temp-Kopie treffen,
+nie den Arbeitsbaum. Nach dem Lauf wird die Kopie geloescht.
+
+Fuer jeden Fall wird eine Datei in der Kopie byte-genau gesichert, genau ein
+Goldwert veraendert, die Pruefung gefahren (muss mit BLOCK rot werden), die
+Datei zurueckgeschrieben und die Pruefung erneut gefahren (muss gruen werden).
 
 Ohne `--only` laufen alle Faelle; das dauert einige Minuten. `--only 0,1,2`
 beschraenkt den Lauf, `--list` zeigt die Nummern. Rueckgabe 0 nur, wenn jeder
@@ -19,8 +23,10 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +42,10 @@ P4_IMAGE = "raylib-p4-world-450.png"
 P2_IMAGE = "raylib-p2-map.png"
 P5_IMAGE = "raylib-p5-hud-4x.png"
 
+# Verifier brauchen diese Teile des Arbeitsbaums; alles andere bleibt draussen.
+SANDBOX_PARTS = ("config", "content", "docs", "scripts", "simcore", "host",
+                 "cpp-core/build")
+
 
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
@@ -47,6 +57,12 @@ def flip(value: str) -> str:
     return first + value[1:]
 
 
+def gold_case(check: str, name: str, path: Path, old: str, new: str,
+              cmd: list[str]) -> dict:
+    return {"check": check, "name": name, "path": path, "old": old, "new": new,
+            "cmd": cmd}
+
+
 def baseline_case(check: str, key: str) -> dict:
     """Erster Hash des angegebenen Baseline-Blocks, am Block verankert.
 
@@ -56,10 +72,29 @@ def baseline_case(check: str, key: str) -> dict:
     match = re.search(rf'("{key}": \[\s*")([0-9a-f]{{64}})"', read(BASELINE))
     if not match:
         raise SystemExit(f"BLOCK: Baseline-Eintrag {key} fehlt")
-    return {"check": check, "name": f"Baseline {key}[0]", "path": BASELINE,
-            "old": match.group(1) + match.group(2),
-            "new": match.group(1) + flip(match.group(2)),
-            "cmd": [f"verify_{check}.py"]}
+    return gold_case(check, f"Baseline {key}[0]", BASELINE,
+                     match.group(1) + match.group(2),
+                     match.group(1) + flip(match.group(2)),
+                     [f"verify_{check}.py"])
+
+
+def end_hash_case(check: str, path: Path, cmd: str) -> dict:
+    """END_HASH aus dem Verifier lesen, nicht im Mutationsskript duplizieren."""
+    match = re.search(r'^END_HASH = "([0-9a-f]{64})"$', read(path), re.MULTILINE)
+    if not match:
+        raise SystemExit(f"BLOCK: END_HASH in {path.name} fehlt")
+    value = match.group(1)
+    return gold_case(check, "END_HASH", path,
+                     f'END_HASH = "{value}"', f'END_HASH = "{flip(value)}"',
+                     [cmd])
+
+
+def sequence_start_hash() -> str:
+    match = re.search(r'^START_HASH = "([0-9a-f]{64})"$', read(SEQUENCE),
+                      re.MULTILINE)
+    if not match:
+        raise SystemExit("BLOCK: START_HASH im Sequenz-Verifier fehlt")
+    return match.group(1)
 
 
 def doc_row_hash() -> str:
@@ -81,65 +116,82 @@ def pixel_hash(image: str) -> str:
     return entry[1]
 
 
+def pixel_case(label: str, image: str) -> dict:
+    value = pixel_hash(image)
+    return gold_case("m4", f"{label}-Bild Pixel-SHA", M4,
+                     value, flip(value), ["verify_m4.py"])
+
+
 def build_cases() -> list[dict]:
-    p4 = pixel_hash(P4_IMAGE)
-    p1 = pixel_hash("raylib-p1-assets.png")
-    p2 = pixel_hash(P2_IMAGE)
-    p5 = pixel_hash(P5_IMAGE)
     row = doc_row_hash()
+    start = sequence_start_hash()
     return [
         baseline_case("m1", "m1"),
         baseline_case("m2", "m2"),
         baseline_case("m3", "m3"),
-        {"check": "m3.3", "name": "END_HASH", "path": M33,
-         "old": "c0f3e224eeed5a6bf5e4cb37e4effcb1b24fcc2ba84a2d38809806e71fe08dae",
-         "new": "d0f3e224eeed5a6bf5e4cb37e4effcb1b24fcc2ba84a2d38809806e71fe08dae",
-         "cmd": ["verify_m33.py"]},
-        {"check": "m3.4", "name": "END_HASH", "path": M34,
-         "old": "c8416f86c03e6531d310adf728ba37c55cb77f1cd83cd17a30e03bdec3f29064",
-         "new": "d8416f86c03e6531d310adf728ba37c55cb77f1cd83cd17a30e03bdec3f29064",
-         "cmd": ["verify_m34_visible.py"]},
-        {"check": "m4", "name": "Siedlungsanker", "path": M4,
-         "old": "ANCHOR = (64, 40)", "new": "ANCHOR = (65, 40)",
-         "cmd": ["verify_m4.py"]},
-        {"check": "m4", "name": "P4-Bild Pixel-SHA", "path": M4,
-         "old": p4, "new": flip(p4), "cmd": ["verify_m4.py"]},
-        {"check": "m4", "name": "P1-Bild Pixel-SHA", "path": M4,
-         "old": p1, "new": flip(p1), "cmd": ["verify_m4.py"]},
-        {"check": "m4", "name": "P2-Bild Pixel-SHA", "path": M4,
-         "old": p2, "new": flip(p2), "cmd": ["verify_m4.py"]},
-        {"check": "m4", "name": "P5-Bild Pixel-SHA", "path": M4,
-         "old": p5, "new": flip(p5), "cmd": ["verify_m4.py"]},
-        {"check": "m4", "name": "Beleg-Takt P4", "path": P4_JSON,
-         "old": '"clock": 0.55', "new": '"clock": 0.60',
-         "cmd": ["verify_m4.py"]},
-        {"check": "sequence", "name": "START_HASH", "path": SEQUENCE,
-         "old": "START_HASH = \"1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6\"",
-         "new": "START_HASH = \"2e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6\"",
-         "cmd": ["verify_sequence.py"]},
-        {"check": "sequence", "name": "S1-Kernhash", "path": SEQUENCE,
-         "old": "\"hash\": \"33a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde\"",
-         "new": "\"hash\": \"43a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde\"",
-         "cmd": ["verify_sequence.py"]},
-        {"check": "sequence", "name": "Raum 61,38", "path": SEQUENCE,
-         "old": "(4, 61, 38, 1, 1, 1, 0)", "new": "(4, 8, 0, 1, 1, 1, 0)",
-         "cmd": ["verify_sequence.py"]},
-        {"check": "sequence", "name": "Pixel-Zeile im Beleg", "path": EVIDENCE,
-         "old": row, "new": flip(row), "cmd": ["verify_sequence.py"]},
-        {"check": "sequence", "name": "START_HASH mit --repeat", "path": SEQUENCE,
-         "old": "START_HASH = \"1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6\"",
-         "new": "START_HASH = \"2e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6\"",
-         "cmd": ["verify_sequence.py", "--repeat"]},
+        end_hash_case("m3.3", M33, "verify_m33.py"),
+        end_hash_case("m3.4", M34, "verify_m34_visible.py"),
+        gold_case("m4", "Siedlungsanker", M4,
+                  "ANCHOR = (64, 40)", "ANCHOR = (65, 40)", ["verify_m4.py"]),
+        pixel_case("P4", P4_IMAGE),
+        pixel_case("P1", "raylib-p1-assets.png"),
+        pixel_case("P2", P2_IMAGE),
+        pixel_case("P5", P5_IMAGE),
+        gold_case("m4", "Beleg-Takt P4", P4_JSON,
+                  '"clock": 0.55', '"clock": 0.60', ["verify_m4.py"]),
+        gold_case("sequence", "START_HASH", SEQUENCE,
+                  f'START_HASH = "{start}"', f'START_HASH = "{flip(start)}"',
+                  ["verify_sequence.py"]),
+        gold_case("sequence", "S1-Kernhash", SEQUENCE,
+                  '"hash": "33a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde"',
+                  '"hash": "43a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde"',
+                  ["verify_sequence.py"]),
+        gold_case("sequence", "Raum 61,38", SEQUENCE,
+                  "(4, 61, 38, 1, 1, 1, 0)", "(4, 8, 0, 1, 1, 1, 0)",
+                  ["verify_sequence.py"]),
+        gold_case("sequence", "Pixel-Zeile im Beleg", EVIDENCE,
+                  row, flip(row), ["verify_sequence.py"]),
+        gold_case("sequence", "START_HASH mit --repeat", SEQUENCE,
+                  f'START_HASH = "{start}"', f'START_HASH = "{flip(start)}"',
+                  ["verify_sequence.py", "--repeat"]),
     ]
 
 
-def run(cmd: list[str]) -> tuple[int, str]:
-    result = subprocess.run([sys.executable, *(str(ROOT / "scripts" / cmd[0]), *cmd[1:])],
-                            cwd=ROOT, capture_output=True, text=True)
+def make_sandbox() -> Path:
+    """Kopie des Arbeitsbaums; Mutationen treffen nie die Quelle."""
+    sandbox = Path(tempfile.mkdtemp(prefix="wwa-mutation-"))
+    try:
+        for part in SANDBOX_PARTS:
+            source = ROOT / part
+            if not source.exists():
+                raise SystemExit(f"BLOCK: Sandbox-Quelle fehlt: {part}")
+            destination = sandbox / part
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(
+                source, destination,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            )
+    except BaseException:
+        shutil.rmtree(sandbox, ignore_errors=True)
+        raise
+    return sandbox
+
+
+def remap_case(case: dict, sandbox: Path) -> dict:
+    mapped = dict(case)
+    mapped["path"] = sandbox / case["path"].relative_to(ROOT)
+    return mapped
+
+
+def run(cmd: list[str], sandbox: Path) -> tuple[int, str]:
+    result = subprocess.run(
+        [sys.executable, str(sandbox / "scripts" / cmd[0]), *cmd[1:]],
+        cwd=sandbox, capture_output=True, text=True,
+    )
     return result.returncode, (result.stdout + result.stderr).strip()
 
 
-def run_case(case: dict) -> tuple[bool, str]:
+def run_case(case: dict, sandbox: Path) -> tuple[bool, str]:
     path: Path = case["path"]
     original = path.read_bytes()
     try:
@@ -147,10 +199,10 @@ def run_case(case: dict) -> tuple[bool, str]:
         if case["old"] not in text:
             return False, f"Anker fehlt in {path.name}"
         path.write_bytes(text.replace(case["old"], case["new"], 1).encode("utf-8"))
-        mutant_rc, mutant_out = run(case["cmd"])
+        mutant_rc, mutant_out = run(case["cmd"], sandbox)
     finally:
         path.write_bytes(original)
-    restored_rc, restored_out = run(case["cmd"])
+    restored_rc, restored_out = run(case["cmd"], sandbox)
     blocked = mutant_rc != 0 and "BLOCK" in mutant_out
     restored = restored_rc == 0
     detail = next((line for line in mutant_out.splitlines() if line.startswith("BLOCK")),
@@ -185,18 +237,25 @@ def main() -> int:
         return 0
     selected = parse_only(args.only, len(cases)) if args.only else list(range(len(cases)))
 
-    print(f"{'Check':9} {'Fall':24} {'Ergebnis'}", flush=True)
-    failed = 0
-    for index in selected:
-        case = cases[index]
-        ok, detail = run_case(case)
-        if not ok:
-            failed += 1
-        print(f"{case['check']:9} {case['name']:24} {'OK  ' if ok else 'BAD '} {detail}", flush=True)
+    sandbox = make_sandbox()
+    try:
+        cases = [remap_case(case, sandbox) for case in cases]
+        print(f"{'Check':9} {'Fall':24} {'Ergebnis'}", flush=True)
+        failed = 0
+        for index in selected:
+            case = cases[index]
+            ok, detail = run_case(case, sandbox)
+            if not ok:
+                failed += 1
+            print(f"{case['check']:9} {case['name']:24} "
+                  f"{'OK  ' if ok else 'BAD '} {detail}", flush=True)
 
-    total = len(selected)
-    print(f"GESAMT: {'PASS' if not failed else 'BLOCK'} ({total - failed}/{total} Faelle rot -> gruen)", flush=True)
-    return 0 if not failed else 1
+        total = len(selected)
+        print(f"GESAMT: {'PASS' if not failed else 'BLOCK'} "
+              f"({total - failed}/{total} Faelle rot -> gruen)", flush=True)
+        return 0 if not failed else 1
+    finally:
+        shutil.rmtree(sandbox, ignore_errors=True)
 
 
 if __name__ == "__main__":
