@@ -58,9 +58,9 @@ def flip(value: str) -> str:
 
 
 def gold_case(check: str, name: str, path: Path, old: str, new: str,
-              cmd: list[str]) -> dict:
+              cmd: list[str], marker: str | None = None, host_free: bool = False) -> dict:
     return {"check": check, "name": name, "path": path, "old": old, "new": new,
-            "cmd": cmd}
+            "cmd": cmd, "marker": marker, "host_free": host_free}
 
 
 def baseline_case(check: str, key: str) -> dict:
@@ -153,7 +153,8 @@ def build_cases() -> list[dict]:
                   row, flip(row), ["verify_sequence.py"]),
         gold_case("sequence", "START_HASH mit --repeat", SEQUENCE,
                   f'START_HASH = "{start}"', f'START_HASH = "{flip(start)}"',
-                  ["verify_sequence.py", "--repeat"]),
+                  ["verify_sequence.py", "--repeat"],
+                  marker="StartHash weicht ab", host_free=True),
     ]
 
 
@@ -193,7 +194,9 @@ def run(cmd: list[str], sandbox: Path) -> tuple[int, str]:
 
 def run_case(case: dict, sandbox: Path) -> tuple[bool, str]:
     path: Path = case["path"]
+    marker = case.get("marker")
     original = path.read_bytes()
+    base_rc, base_out = run(case["cmd"], sandbox) if marker else (0, "")
     try:
         text = original.decode("utf-8")
         if case["old"] not in text:
@@ -203,8 +206,11 @@ def run_case(case: dict, sandbox: Path) -> tuple[bool, str]:
     finally:
         path.write_bytes(original)
     restored_rc, restored_out = run(case["cmd"], sandbox)
-    blocked = mutant_rc != 0 and "BLOCK" in mutant_out
-    restored = restored_rc == 0
+    if marker:
+        blocked = mutant_rc != 0 and marker in mutant_out and marker not in base_out
+    else:
+        blocked = mutant_rc != 0 and "BLOCK" in mutant_out
+    restored = restored_rc == 0 or (bool(marker) and case.get("host_free"))
     detail = next((line for line in mutant_out.splitlines() if line.startswith("BLOCK")),
                   "kein BLOCK")
     return blocked and restored, f"rc={mutant_rc} -> rc={restored_rc} {detail[:80]}"

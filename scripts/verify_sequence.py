@@ -262,10 +262,9 @@ def check_evidence_table(runs: dict[str, dict], errors: list[str]) -> None:
 
 
 def repeat_run(sequence: str, errors: list[str]) -> None:
-    result = subprocess.run([str(EXE), "--sequence", sequence], cwd=ROOT,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if result.returncode != 0:
-        fail(errors, f"--repeat {sequence}: Host-Rückgabe {result.returncode}")
+    result = subprocess.run([str(EXE), "--sequence", sequence], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if EXE.exists() else None
+    if result is None or result.returncode != 0:
+        fail(errors, f"--repeat {sequence}: Host-Binary fehlt" if result is None else f"--repeat {sequence}: Host-Rückgabe {result.returncode}")
 
 
 def main() -> int:

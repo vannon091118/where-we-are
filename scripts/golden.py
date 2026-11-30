@@ -95,7 +95,8 @@ def check_register(root: Path, blocking: list[str]) -> None:
         if current.get(key) != live[key]:
             blocking.append(f"Golden-Register veraltet ({key}): {current.get(key)} != heute {live[key]}; 'make golden' ausfuehren")
     changed = kernel_changed()
-    baseline = previous.get("coreHash") if previous else head_payload(VECTOR).get("expected", {}).get("coreHash")
+    vector_head = head_payload(VECTOR) or {}
+    baseline = (previous or {}).get("coreHash") or vector_head.get("expected", {}).get("coreHash")
     if changed and baseline and live["coreHash"] == baseline:
         blocking.append(f"{NO_EFFECT}: {baseline}")
     if previous and previous.get("startHash") and previous["startHash"] != live["startHash"]:

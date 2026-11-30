@@ -218,7 +218,7 @@ def main() -> int:
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
 
-    status_name = "BLOCK" if blocking else ("WARN" if warnings else "PASS")
+    blocking.extend(f"WARN ist BLOCK: {item}" for item in warnings); warnings.clear(); status_name = "BLOCK" if blocking else "PASS"
     change_rows = [f"- `{state}` {path}" for path, state in sorted(changes.items())]
     report_lines = [
         "# Preflight-Bericht", "", f"- Ergebnis: {status_name}",

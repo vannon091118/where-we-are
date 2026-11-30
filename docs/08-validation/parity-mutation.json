@@ -48,5 +48,58 @@
   "nicht_beweisbar_hier": [
     "Die 116 Belegbilder unter docs/09-planning/bilder/ entstehen nur auf der Referenzmaschine mit OpenGL; hier laeuft kein Renderer.",
     "Pixel-SHA-Bindungen in verify_m4 bleiben unangetastet; sie werden von dieser Aenderung weder geprueft noch verschoben."
-  ]
+  ],
+  "stand": {
+    "datum": "2026-11-30",
+    "commits_bis_hier": [
+      "145749a",
+      "07629fa",
+      "7c7359f",
+      "08f28ef"
+    ],
+    "dieser_stand": "Pruefschaerfe und Kettenvollstaendigkeit; WARN blockt, Mutationsmatrix vollstaendig",
+    "eingefroren": {
+      "coreHash": "d433ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab",
+      "startHash": "3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa",
+      "saveSize": 67166,
+      "saveSha256": "5a423c9df37abdd5a5cae53067ec04543935a45c61314e71bf38674f80cdec4a",
+      "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+      "parityJsonSha256": "fee56bd5c1198affc2abb43098eb581ef56c2d69a089ebe1a3ad62cc3ae0a472",
+      "pixelShas": "116 Belegbilder in scripts/verify_m4.py unveraendert"
+    },
+    "warn_semantik": {
+      "regel": "WARN ist BLOCK: jede Warnung wandert vor der Bewertung in die Blockadeliste; es gibt keinen Exit 0 mit Warnung.",
+      "beleg_injektion": "gitlose Kopie aus git archive HEAD: Ergebnis BLOCK, Blockade '- WARN ist BLOCK: Bootstrap: kein Git-Repository, Dateisystem-Scan; Hotzone nur als Warnung', Exit 1",
+      "beleg_gegenprobe": "Arbeitsbaum mit Git: Ergebnis PASS, Exit 0",
+      "ruecknahme": "Injektion war eine Kopie unter /tmp; der Arbeitsbaum wurde nicht veraendert"
+    },
+    "mutation": {
+      "ergebnis": "GESAMT: PASS (16/16 Faelle rot -> gruen), Exit 0",
+      "fall16": "START_HASH mit --repeat: Pruefung ueber die Meldung 'StartHash weicht ab' statt ueber den Exitcode; die Meldung fehlt vor der Mutation und steht nach der Mutation im Bericht",
+      "host_binary": "Die Host-Binary ist hier nicht baubar: kein Root, keine X11-/GL-Header, und ein Software-Renderer waere eine zweite Bildwahrheit. Der wiederholte Hostlauf bleibt deshalb Aufgabe der Referenzmaschine; der Fall prueft, dass --repeat die Goldbindung nicht umgeht."
+    },
+    "deckung": {
+      "kern-identitaet": "content/parity.json plus docs/08-validation/golden-register.json, geprueft von make parity-check und make golden-check, verdrahtet in Preflight",
+      "startzustand": "golden-register.json startHash gegen HEAD; Aenderung nur mit --start-change und Grund",
+      "aenderungswirkung": "Kernaenderung ohne abweichenden Ergebnis-Hash blockt (Kernaenderung ohne Wirkung)",
+      "bildbelege": "verify_m4 Pixel-SHA, 116 Bilder, unveraendert",
+      "sequenz": "verify_sequence Start-/Endhash, Auswahl, State-Diffs, Beleg-Tabelle",
+      "goldmanipulation": "verify_mutation 16 Verfaelschungsfaelle, alle rot -> gruen",
+      "budget_und_form": "Preflight: LOC, Marker, JSON, Links, Doc-IDs, SSOT, Build und C-Tests"
+    },
+    "offene_luecken": [
+      {
+        "punkt": "citizen_ration_milli wird vom Paritaetsvektor nicht erreicht",
+        "beleg": "Aenderung world_citizens.c:191 (/2) ergab denselben Ergebnis-Hash d433ef74...; das Gate meldete 'Kernaenderung ohne Wirkung'",
+        "status": "bewusst nicht repariert, kein Re-Baseline ohne Freigabe",
+        "entscheidung": "Nutzer: Vektor um eine Essensstation erweitern (dann make parity und make golden) oder Luecke dokumentiert lassen"
+      }
+    ],
+    "offene_entscheidungen": [
+      "Rationspfad im Vektor: erweitern mit neuem Belegstand oder als bekannte Luecke stehen lassen",
+      "WARN-Modell: dauerhaft hart blocken (heute) oder WARN_ACCEPTED mit config/accepted-warnings.json und Ablaufdatum einfuehren",
+      "Host-/Bildkette: bleibt auf der Referenzmaschine; eine Linux-Renderreferenz wird nicht eingefuehrt",
+      "Doku: Paritaets- und Golden-Vertrag stehen nur in JSON und Modul-Docstrings, weil docs/INDEX.md und der Preflight-Vertrag eingefroren sind"
+    ]
+  }
 }
