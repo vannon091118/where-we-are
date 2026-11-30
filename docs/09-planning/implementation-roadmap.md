@@ -33,7 +33,7 @@ Status, Auswahl, Arbeit und Ereignisse kommen aus Kern-Views; die Oberfläche tr
 
 P0 legt die Verträge und Entscheidungen D-72, D-74, D-75 und D-76 fest. P1 baut den Assetatlas und den C-Loader, P2 holt das Gelände in den Kern, P3 macht Content-Koordinaten und Kern-Footprints zur einzigen Stättenposition, P4 baut Weltbild, Kamera, Chunks und Figuren, P5 trennt Weltpuffer und Bildschirm-UI. Die Preview bleibt eingefroren und liest Kern-Views. Belege: [Darstellungsvertrag](../07-engine/presentation-contract.md), [Assetvertrag](../07-engine/asset-contract.md), [Gelände und Stättenposition](../03-world/terrain-and-placement.md), [M4-Beleg](../08-validation/raylib-m4-evidence.md).
 
-**Ausgang (belegt):** Atlas 130 Zeichnungen; Kernkarte 128×80, Digest mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 335/0 (M4-Stand; aktueller Lauf 340/0). Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
+**Ausgang (belegt):** Atlas 130 Zeichnungen; Kernkarte 128×80, Digest mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 335/0 (M4-Stand; aktueller Lauf 375/0). Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
 
 ## M3.1 — Grund-UI in S0 (bestanden)
 
@@ -121,24 +121,27 @@ Rezept 14. Neun PNGs/UI-Dumps in 960×540, 1280×720 und 1920×1080 sowie
 identisch. Details im [M3.4-Beleg sichtbar](../08-validation/m34-visible-evidence.md)
 und [headless](../08-validation/m34-headless-evidence.md).
 
-## M5 — Spielbarkeit im Weltbild (M5.0–M5.5 vollständig belegt)
+## M5 — Spielbarkeit im Weltbild (M5.0–M5.4 belegt, M5.3 live offen)
 
 Arbeit und Bauen am Stättenklick, freie Platzierung über `simcore_plan_room`,
 Räume im Weltbild und der Inspektor laufen im Live-Host. Der Live-Loop tickt den
 Kern; Arbeit und Bauen senden echte Commands; die Oberfläche führt keine Regel.
 Parity-Matrix, Dateien und Abnahmekriterien: [m5-scope.md](m5-scope.md).
 
-**Stand 30.11.2026:** M5.1–M5.5 sind als vollständige Scheibe umgesetzt.
+**Stand 30.11.2026:** M5.0–M5.5 sind im Host verdrahtet. M5.1, M5.2 und M5.4
+sind belegt; der Live-Verifier M5.3 ist offen.
 `--m51-check` belegt den sichtbaren Kernfehler `-18` und Person 2 an Stätte 4
 (`267a11f7…`), `--m52-check` baut Haus, Feld und Werkstatt (`da86f357…`) und
 misst Kosten, belegte Felder sowie die Dachordnung. Räume sind sichtbar und
 anklickbar; HUD, Inspektor, Ereignispanel und Rezeptauswahl lesen Kern-Views.
-Die Bildmatrix Arbeit/Bau/Dach liegt in 480×270, 960×540 und 1920×1080 vor.
-`scripts/verify_m5.py`, `scripts/verify_m50.py` und `scripts/preflight.py`
-melden PASS, der Kern 340/0. Details und Grenzen:
+Der Ereignisbeleg tickt eine getrennte Welt bis Tick 288 und zeigt ein echtes
+Ereignis (Art 3, Region 1). Die Bildmatrix Arbeit/Bau/Dach liegt in 480×270,
+960×540 und 1920×1080 vor. `scripts/verify_m50.py` und
+`scripts/preflight.py` melden PASS; `scripts/verify_m5.py` ist ausschliesslich
+wegen M5.3 rot, der Kern meldet 375/0. Details und Grenzen:
 [M5-Beleg](../08-validation/m5-evidence.md). **Offen:** aufwändigere
-Dachkonstruktion (First/Traufe) und SaveStore (Phase 6). M5.0 bleibt der
-Hash-Beleg für den Live-Tick.
+Dachkonstruktion (First/Traufe), die Live-Heimposition unter Dach und der
+SaveStore (Phase 6). M5.0 bleibt der Hash-Beleg für den Live-Tick.
 
 ## Phase 1 — Boden (M3.2/M3.3/M4/M5 bestanden, Zellen/Handsammlung offen)
 

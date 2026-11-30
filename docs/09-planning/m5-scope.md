@@ -5,12 +5,12 @@ umsetzbaren Schnitt. Es ändert keinen Code und enthält keine Zusage über Zeit
 Grundlage sind D-71, D-75, D-76 und D-79 sowie die M5-Definition im
 [Abgleich](../01-vision/vision-gap-analysis.md).
 
-**Stand der Umsetzung:** M5.0–M5.5 sind als vollständige geplante Scheibe
-umgesetzt und im [M5-Beleg](../08-validation/m5-evidence.md) belegt. Die
-Bildmatrix 480×270/2×/4×, die Dachordnung mit ausgeblendeten Figuren im
-Fern-LOD, das Ereignispanel und die Rezeptauswahl sind enthalten. Offen bleibt
-nur eine aufwändigere Dachkonstruktion (First/Traufe) und der SaveStore; diese
-Punkte sind unten als Grenzen genannt.
+**Stand der Umsetzung:** M5.0–M5.5 sind im Host verdrahtet. Die Bildmatrix
+480×270/2×/4×, die Dachordnung, das Ereignispanel und die Rezeptauswahl sind
+belegt; der Live-Verifier M5.3 ist jedoch offen, weil keine Figur auf einer
+Raumzelle steht (siehe [M5-Beleg](../08-validation/m5-evidence.md)). Offen
+bleiben ausserdem eine aufwändigere Dachkonstruktion (First/Traufe) und der
+SaveStore; diese Punkte sind unten als Grenzen genannt.
 
 ## Ziel
 
@@ -147,14 +147,20 @@ Zahlen: Art, Größe, Feld und Belegung kommen aus `simcore_get_room`.
 **Abnahme:** Räume sind sichtbar und anklickbar; der Inspektor zeigt Art, Größe,
 Feld und Belegung aus Kern-Views; keine Raumregel liegt im Host.
 
-**Stand 30.11.2026:** umgesetzt. `host/world_rooms_view.c` zeichnet Boden,
-Wände und Tür aus `simcore_get_room` und liefert die Trefferfläche. Die
-Reihenfolge ist Grundriss → Figuren → Dächer; bei Zoom ≤ 55 % ist das Dach
-solide und Figuren unter Dach werden ausgeblendet (`roofSuppressed`).
-`--m52-check` misst 4 unterdrückte Figuren und getrennte Dach-/Akteurpixel.
-Bilder: [100 %](../09-planning/bilder/m5-live-build-1920x1080.png) und
-[50 %](../09-planning/bilder/m5-live-roof-50-1920x1080.png). Eine
-First-/Traufenkonstruktion ist nicht umgesetzt.
+**Stand 30.11.2026:** Die Raumdarstellung ist umgesetzt:
+`host/world_rooms_view.c` zeichnet Boden, Wände und Tür aus
+`simcore_get_room` und liefert die Trefferfläche. Die Reihenfolge ist Grundriss
+→ Figuren → Dächer; bei Zoom ≤ 55 % ist das Dach solide und Figuren unter Dach
+werden ausgeblendet (`roofSuppressed`). `--m52-check` misst im isolierten Lauf
+4 unterdrückte Figuren und getrennte Dach-/Akteurpixel. Bilder:
+[100 %](../09-planning/bilder/m5-live-build-1920x1080.png) und
+[50 %](../09-planning/bilder/m5-live-roof-50-1920x1080.png).
+
+Der Live-Verifier M5.3 ist **rot**: `host/m52_live.c` sucht die Figur über die
+Arbeitsplatzposition (`host_live_actions_citizen_point`), während die Live-Figur
+aus `simcore_get_agent` ihre Heimatposition erhält. Raumzellen sind im Kern
+blockiert; ohne Host-Zeichenregel oder abgeschwächte Schwelle steht dort keine
+Figur. Eine First-/Traufenkonstruktion ist nicht umgesetzt.
 
 ### M5.4 — Inspektor und Panels im Live-Host
 
@@ -174,7 +180,9 @@ Lager, Versorgungslage und Ereigniszahl; die Werkzeugleiste bietet Arbeit,
 Bauen und drei Raumtypen; `host/ui_inspector.c` liest die echte Raumgröße und
 den Site-Span aus Kern-Views. `host/live_panels.c` liefert Ereignis- und
 Rezeptpanel; die Rezeptwahl sendet `SIMCORE_CMD_ASSIGN_RECIPE` und zeigt den
-Kernstatus. Die Belege decken 480×270, 960×540 und 1920×1080 ab.
+Kernstatus. Der Ereignisbeleg tickt eine getrennte Kernwelt bis Tick 288 und
+zeigt ein echtes Ereignis (Art 3, Region 1); der M5.1-Hauptlauf bleibt bei
+Tick 0. Die Belege decken 480×270, 960×540 und 1920×1080 ab.
 
 ### M5.5 — Beleg
 
@@ -187,11 +195,12 @@ ein M5-Beleg unter `docs/08-validation/`, `docs/INDEX.md`.
 **Abnahme:** der M5-Verifier meldet PASS; `scripts/preflight.py` meldet PASS; die Bilder
 zeigen Arbeit, Platzierung, Raum und Inspektor in 480×270, 2× und 4×.
 
-**Stand 30.11.2026:** Der Verifier `scripts/verify_m5.py` meldet PASS für M5.1
-bis M5.5; `scripts/verify_m50.py` und `scripts/preflight.py` sind PASS, der Kern
-meldet 340/0. Arbeit, Bau und 50-%-Dach liegen als echte Raylib-Matrix in
-480×270, 960×540 und 1920×1080 vor; zusätzlich prüft der Verifier die Panels,
-Kosten, die drei `-15`-Fehlerfälle und die Dachordnung. Details und Grenzen:
+**Stand 30.11.2026:** `scripts/verify_m5.py` meldet **FAIL**, ausschliesslich
+wegen M5.3; M5.1, M5.2 und M5.4 bestehen. `scripts/verify_m50.py` und
+`scripts/preflight.py` sind PASS, der Kern meldet 375/0. Arbeit, Bau und
+50-%-Dach liegen als echte Raylib-Matrix in 480×270, 960×540 und 1920×1080
+vor; zusätzlich prüft der Verifier die Panels, Kosten und die drei
+`-15`-Fehlerfälle. Details und Grenzen:
 [M5-Beleg](../08-validation/m5-evidence.md).
 
 ## Betroffene Dateien und Grenzen
