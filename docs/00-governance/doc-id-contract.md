@@ -52,6 +52,7 @@ Regeln:
 | DOC-009 | docs/00-governance/preflight-contract.md | doc-pfade | Kernel | Genannte host/-Dateien müssen existieren. |
 | DOC-010 | docs/02-gameplay/building-and-rooms.md | begehbare-innenraeume | World | Innenraum und Tür sind begehbar; occupied bleibt Bau-Sperre. |
 | DOC-011 | docs/02-gameplay/building-and-rooms.md | darstellung | World | Nach dem Bau zeigt der Ausschnitt den neuen Raum; die Karte laesst sich ziehen. |
+| DOC-012 | docs/02-gameplay/security-and-conflict.md | der-erste-zug-überfall-und-wache | Security | Der Zug steht in der Statusleiste, bevor er ankommt. |
 | INV-001 | docs/06-data/determinism.md | festkomma | Persistence | Kein Gleitkomma im kanonischen Zustand. |
 | INV-002 | docs/04-architecture/system-inventory.md | systeminventar | Kernel | Kein Schreiben in fremden Zustand. |
 | INV-003 | docs/00-governance/ssot-constants.md | eine-uhr | Kernel | Tick nur im Kernel erhöhen. |
