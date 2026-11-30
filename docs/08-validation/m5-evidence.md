@@ -24,12 +24,12 @@ Ergebnis am 30.11.2026:
 - `make -C cpp-core test`: **376 bestanden, 0 fehlgeschlagen**.
 - `make -C host`: Exit 0.
 - `--m51-check` und `--m52-check`: Exit 0, Belege und Bildmatrix geschrieben.
-- `scripts/verify_m5.py`: **PASS** fuer M5.1, M5.2, M5.4 und M5.5.
-  Die alte M5.3-Dachpruefung ist aus diesem Gate entfernt; das verbleibende
+- `scripts/verify_m5.py`: **PASS** fuer M5.1 bis M5.5 einschliesslich der
+  M5.3-Dachokklusion; das verbleibende
   M5.2-Gate prueft weiter Raeume, Kosten, Fehlerfaelle und Bildmatrix.
-- `scripts/verify_roof_lod.py`: **PASS** fuer die M5.3-Dachokklusion und die
+- `scripts/verify_roof_lod.py`: **PASS** fuer die Dachokklusion und die
   aktuellen M6-LOD-Stufen 20/45/100/450. Die Probe liest dieselbe
-  Agentenposition fuer Probe und Zeichnung.
+  Agentenposition fuer Probe und Zeichnung; sie ergaenzt den M5-Verifier.
 - `scripts/verify_m50.py`: **PASS**.
 - `scripts/preflight.py`: **PASS**, keine Blockaden; `config/loc-limits.json`
   wurde für diesen Lauf nicht neu kalibriert.
@@ -109,10 +109,9 @@ ab, während die Zeichnung die `simcore_get_agent`-Position verwendet; außerdem
 blockierte `world->occupied` jede Bewegung auf einer Raumzelle. Der Kern trennt
 jetzt Bau-Sperre und Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und
 Lager sind begehbar, die Außenwände bleiben es nicht; ein Weg ist begehbar, ein
-Acker bleibt gesperrt. Ein Bewohner in `IDLE` bleibt an seiner Heimatzelle. Die
-Dachpruefung wird seit der Abloesung der alten M5.3-Probe als eigene
-`scripts/verify_roof_lod.py`-Abnahme gefuehrt; sie liest dieselbe
-Agentenposition wie die Zeichnung und bindet die aktuellen M6-LOD-Stufen ein.
+Acker bleibt gesperrt. Ein Bewohner in `IDLE` bleibt an seiner Heimatzelle. Die Dachpruefung laeuft wieder im M5-Verifier `scripts/verify_m5.py` und
+zusaetzlich als eigene `scripts/verify_roof_lod.py`-Abnahme; beide lesen dieselbe
+Agentenposition wie die Zeichnung, die Zusatzabnahme bindet die aktuellen M6-LOD-Stufen ein.
 `suppressed: 1`, `available: true` und `different: true` sind belegt. Keine
 Assertion wurde entfernt oder geweitet.
 
@@ -161,14 +160,14 @@ verbleibenden M5-Gates fail-closed:
    Feldern und die Bau-Bildmatrix.
 3. M5.4: Ereignis- und Rezeptpanel, ein echtes Ereignis bei Tick 288
    (Art 3, Region 1), vier Rezepte, erfolgreiche Zuweisung `#10`.
-4. Bildmatrix: Arbeit und Bau jeweils exakt **480×270, 960×540 und
-   1920×1080**; jede Datei wird über ihre PNG-Dimension geprüft.
+4. M5.3 und Bildmatrix: Dachreihenfolge, unterdrückte Figur und getrennte
+   Dach-/Akteurpixel aus den PNGs; Arbeit und Bau exakt **480×270, 960×540 und 1920×1080**; jede Datei wird über ihre PNG-Dimension geprüft.
 
-`scripts/verify_roof_lod.py` führt die ausgelagerte M5.3-Dachprüfung und die
-aktuellen M6-LOD-Stufen 20/45/100/450 getrennt. Es prüft Dachreihenfolge,
-unterdrückte Figuren, getrennte Dach-/Akteurpixel direkt aus den PNGs sowie die
-LOD-Zähler der vier Zoomstufen. Damit bleibt die Abdeckung erhalten, obwohl die
-alte Dachprobe nicht mehr im M5-Gate steckt.
+`scripts/verify_m5.py` prüft die M5.3-Dachokklusion jetzt wieder im M5-Gate:
+Dachreihenfolge, unterdrückte Figur und getrennte Dach-/Akteurpixel direkt
+aus den PNGs. `scripts/verify_roof_lod.py` führt dieselbe Dachprüfung
+zusätzlich mit den aktuellen M6-LOD-Stufen 20/45/100/450 und deren
+LOD-Zählern. Damit bleibt die Abdeckung im M5-Gate und in der getrennten Dach-/LOD-Abnahme erhalten.
 
 Die Verifier führen keine zweite Simulation und keine UI-Regel ein. Die
 Matrix entsteht aus dem echten Raylib-Canvas; unter Windows wird der

@@ -12,6 +12,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from verify_roof_lod import check_roof
+
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "host" / "build" / "where-we-are-host.exe"
 WORK_JSON = ROOT / "docs" / "09-planning" / "bilder" / "m5-live-work.json"
@@ -187,6 +190,7 @@ def main() -> int:
         return 1
     check_work(errors)
     check_build(errors)
+    check_roof(errors)
     if errors:
         for error in errors:
             print(f"FAIL {error}")
@@ -195,6 +199,8 @@ def main() -> int:
           "Kernfehler -18 sichtbar")
     print("PASS M5.2 Raeume: Haus, Feld, Werkstatt; Kosten, belegte "
           "Felder, Bildmatrix")
+    print("PASS M5.3 Dach: Figur unter solide Fern-Dach, getrennte "
+          "Dach-/Akteurpixel")
     print("PASS M5.4 Panels: Ereignisse und Rezepte aus Kern-Views")
     print("PASS M5.5 Belege: Bildmatrix 480x270, 960x540, 1920x1080")
     return 0

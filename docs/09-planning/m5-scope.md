@@ -156,9 +156,9 @@ eine unterdrückte Figur und getrennte Dach-/Akteurpixel. Bilder:
 [100 %](../09-planning/bilder/m5-live-build-1920x1080.png) und
 [50 %](../09-planning/bilder/m5-live-roof-50-1920x1080.png).
 
-Die Dachprüfung ist als eigene **Roof-LOD-Abnahme** in
-`scripts/verify_roof_lod.py` **PASS**; sie ist aus dem M5-Verifier gelöst und
-prüft den Dachbeleg plus die aktuellen M6-LOD-Stufen 20/45/100/450. Die Probe
+Die Dachprüfung ist wieder fester Teil des **M5-Verifiers** und zusätzlich als
+eigene **Roof-LOD-Abnahme** in `scripts/verify_roof_lod.py` **PASS**; die
+Zusatzabnahme prüft den Dachbeleg plus die aktuellen M6-LOD-Stufen 20/45/100/450. Die Probe
 liest dieselbe `simcore_get_agent`-Position wie die Zeichnung. Der Kern trennt
 Bau-Sperre und Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und Lager
 sind begehbar, die Außenwände nicht; der Bewohner in `IDLE` bleibt an seiner
@@ -199,9 +199,9 @@ ein M5-Beleg unter `docs/08-validation/`, `docs/INDEX.md`.
 **Abnahme:** der M5-Verifier meldet PASS; `scripts/preflight.py` meldet PASS; die Bilder
 zeigen Arbeit, Platzierung, Raum und Inspektor in 480×270, 2× und 4×.
 
-**Stand 30.11.2026:** `scripts/verify_m5.py` meldet **PASS** fuer M5.1, M5.2,
-M5.4 und M5.5; die M5.3-Dachprüfung liegt als eigene
-`scripts/verify_roof_lod.py`-Abnahme daneben. `scripts/verify_m50.py` und
+**Stand 30.11.2026:** `scripts/verify_m5.py` meldet **PASS** fuer M5.1 bis M5.5
+einschliesslich der M5.3-Dachprüfung; zusaetzlich prueft die eigene
+`scripts/verify_roof_lod.py`-Abnahme Dach und M6-LOD. `scripts/verify_m50.py` und
 `scripts/preflight.py` sind PASS, der Kern meldet 376/0. Arbeit und Bau liegen
 als echte Raylib-Matrix in 480×270, 960×540 und 1920×1080 vor; zusätzlich
 prüft der M5-Verifier die Panels, Kosten und die drei `-15`-Fehlerfälle;
@@ -232,8 +232,8 @@ prüft der M5-Verifier die Panels, Kosten und die drei `-15`-Fehlerfälle;
 Angelegt sind `host/live_actions.c`, `host/live_build.c`, `host/live_draw.c`,
 `host/live_panels.c`, `host/m5_capture.c`, `host/world_rooms_view.c` und
 `host/world_hud.c` (jeweils unter 288 Code-Zeilen), der M5-Verifier
-`scripts/verify_m5.py`, die Dach-/LOD-Abnahme `scripts/verify_roof_lod.py`
-(beide unter 290) und der [M5-Beleg](../08-validation/m5-evidence.md). Die harten Grenzen stehen in
+`scripts/verify_m5.py` (inklusive Dachprüfung) und die zusaetzliche
+Dach-/LOD-Abnahme `scripts/verify_roof_lod.py` (beide unter 290) und der [M5-Beleg](../08-validation/m5-evidence.md). Die harten Grenzen stehen in
 `config/loc-limits.json`; `config/loc-limits.json` wurde für M5 nicht neu
 kalibriert.
 
