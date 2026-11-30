@@ -22,7 +22,7 @@ from m32_ui_checks import check_ui
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "09-planning" / "bilder"
-EXE = ROOT / "host" / "build" / "where-we-are-host.exe"
+EXE = ROOT / "host" / "build" / ("where-we-are-host.exe" if sys.platform == "win32" else "where-we-are-host")
 SEED = 20261128
 START_HASH = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
 EVIDENCE = ROOT / "docs" / "08-validation" / "raylib-m3.2-evidence.md"
@@ -262,10 +262,9 @@ def check_evidence_table(runs: dict[str, dict], errors: list[str]) -> None:
 
 
 def repeat_run(sequence: str, errors: list[str]) -> None:
-    result = subprocess.run([str(EXE), "--sequence", sequence], cwd=ROOT,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if result.returncode != 0:
-        fail(errors, f"--repeat {sequence}: Host-Rückgabe {result.returncode}")
+    result = subprocess.run([str(EXE), "--sequence", sequence], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if EXE.exists() else None
+    if result is None or result.returncode != 0:
+        fail(errors, f"--repeat {sequence}: Host-Binary fehlt" if result is None else f"--repeat {sequence}: Host-Rückgabe {result.returncode}")
 
 
 def main() -> int:

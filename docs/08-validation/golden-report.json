@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Wo Golden-Hashes liegen, wer sie setzen darf und was ein gleicher Hash nach einer Aenderung bedeutet.",
+  "datum": "2026-11-30",
+  "basis": "7c7359f",
+  "befund_vorher": {
+    "traeger": [
+      { "ort": "scripts/verify_sequence.py:27", "wert": "START_HASH = 1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6", "rolle": "Startzustand der Sequenzkette" },
+      { "ort": "scripts/verify_m4.py:40", "wert": "PIXEL_SHA (116 Belegbilder, Groesse plus SHA)", "rolle": "Bildbeleg der Referenzmaschine" },
+      { "ort": "scripts/verify_m33.py / verify_m34_visible.py / verify_mutation.py", "wert": "verweisen auf dieselben Goldwerte", "rolle": "Artefakt- und Mutationspruefer" },
+      { "ort": "content/parity.json", "wert": "coreHash d433ef74..., saveSize 67166, saveSha 5a423c9d...", "rolle": "Kern-Identitaet, erzeugt von make parity" }
+    ],
+    "schreiber": "Kein Pruefer schreibt Goldwerte; verify_m34.py schreibt nur JSON aus dem Kern, keine Erwartungswerte. Der einzige Generator ist make parity beziehungsweise make golden.",
+    "luecke": "Ein Agent konnte content/parity.json jederzeit neu erzeugen und damit einen roten Lauf gruen schreiben; gleicher Hash nach einer Kernaenderung galt als bestanden.",
+    "mutationstest": "scripts/verify_mutation.py faehrt 16 Verfaelschungsfaelle, 15 werden rot, der 16. (START_HASH mit --repeat) braucht die Host-Binary."
+  },
+  "regeln_jetzt": [
+    "Ohne Aenderung an simcore/ darf sich weder Startzustand noch Ergebnis-Hash bewegen (Meldung: Golden geaendert ohne Kernaenderung).",
+    "Mit Aenderung an simcore/ muss der Ergebnis-Hash von der Vorgaengerversion abweichen; Gleichstand ist kein Beleg, sondern eine Blockade (Kernaenderung ohne Wirkung).",
+    "Der Startzustand bleibt identisch; eine bewusste Aenderung braucht make golden mit --start-change und Grund, sonst Blockade (goldener Startzustand veraendert).",
+    "Zwei Laeufe hintereinander muessen denselben Start- und Ergebnis-Hash liefern; Abweichung ist eine Determinismus-Blockade.",
+    "Vergleichsmassstab ist HEAD, nicht der Arbeitsbaum: der Wert ist damit nicht mehr frei drehbar, jede Bewegung steht im Diff."
+  ],
+  "befehle": {
+    "neu_binden": "make golden",
+    "pruefen": "make golden-check",
+    "startaenderung": "python3 scripts/golden.py --write --start-change \"Grund\""
+  },
+  "belege": {
+    "ohne_wirkung": {
+      "eingriff": "nur ein Kommentar in simcore/src/world_citizens.c",
+      "parity_check": "Exit 0, coreHash unveraendert d433ef74...",
+      "golden_check": "BLOCK: Kernaenderung ohne Wirkung: gleicher Ergebnis-Hash wie die Vorgaengerversion, kein Beleg: d433ef74..."
+    },
+    "startzustand": {
+      "eingriff": "world_compute_hash: out_hash[0] ^= 0x01u",
+      "golden_check": "BLOCK: goldener Startzustand veraendert: 3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa != heute 3a488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa",
+      "mit_begruendung": "make golden --start-change gesetzt -> HINWEIS statt Blockade, Exit 0"
+    },
+    "wirkende_aenderung": {
+      "eingriff": "citizen->hunger += (int32_t)hunger_steps * 2 in simcore/src/world_citizens.c:223",
+      "start_hash": "3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa (unveraendert)",
+      "ergebnis_hash_neu": "3d77b0169007795c6eb1641afc92561485bdcc73bc532de66834382ebc9bfbee",
+      "golden_check": "Exit 0 nach make parity und make golden; erst danach ist der neue Wert belegt"
+    },
+    "wirkungslose_stelle_gefunden": {
+      "eingriff": "citizen_ration_milli / 2 in simcore/src/world_citizens.c:191",
+      "ergebnis": "Ergebnis-Hash blieb d433ef74..., Gate meldete Kernaenderung ohne Wirkung",
+      "bedeutung": "Der Vektor erreicht den Essenspfad nicht; die Zeile ist im Paritaetsvektor ungetestet. Offene Luecke, nicht behoben, weil eine Vektoraenderung den Vertrag und damit den Belegstand verschieben wuerde."
+    }
+  },
+  "wiederherstellung": {
+    "coreHash": "d433ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab",
+    "saveSize": 67166,
+    "saveSha256": "5a423c9df37abdd5a5cae53067ec04543935a45c61314e71bf38674f80cdec4a",
+    "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+    "startHash": "3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa",
+    "vektor_sha256": "fee56bd5c1198affc2abb43098eb581ef56c2d69a089ebe1a3ad62cc3ae0a472",
+    "kern_clean": "git status zeigt keine Aenderung unter simcore/"
+  },
+  "grenze": "Ein Wert im Repository ist nicht kryptografisch gegen Schreibzugriff geschuetzt. Das Gate macht Manipulation sichtbar (Diff gegen HEAD) und verhindert die zwei billigen Tricks: Golden ohne Kernaenderung und Kernaenderung ohne Wirkung."
+}

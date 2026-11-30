@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Abrechnung der fuenf Portabilitaetsaenderungen, die vor dem Commit uncommittet im Arbeitsbaum lagen.",
+  "datum": "2026-11-30",
+  "basis": "d6583e8",
+  "commit": "145749a",
+  "ergebnis": "alle fuenf committet, keine verworfen",
+  "nachweis": "git show 145749a -- <pfad>",
+  "pfade": [
+    {
+      "pfad": "host/Makefile",
+      "status": "committet",
+      "rolle": "Interpreter-Erkennung: python3 vor python, damit der Host-Build unter Linux und Windows denselben Python nimmt statt auf Windows anzunehmen.",
+      "diff": "-PYTHON ?= python | +PYTHON ?= $(shell command -v python3 >/dev/null 2>&1 && echo python3 || echo python)"
+    },
+    {
+      "pfad": "scripts/verify_m5.py",
+      "status": "committet",
+      "rolle": "Host-Binary ohne .exe auf Nicht-Windows suchen; bei Abbruch die letzte Fehlerzeile ausgeben statt still mit Exit 1 zu enden.",
+      "diff": "-HOST = ROOT / \"host\" / \"build\" / \"where-we-are-host.exe\" | +HOST = ... (\"where-we-are-host.exe\" if sys.platform == \"win32\" else \"where-we-are-host\") | -return 1 | +print(errors[-1] if errors else \"BLOCK: Host-Lauf\"); return 1 (zweimal)"
+    },
+    {
+      "pfad": "scripts/verify_m33.py",
+      "status": "committet",
+      "rolle": "Host-Binary ohne .exe auf Nicht-Windows suchen, damit der Artefaktpruefer nicht am falschen Dateinamen scheitert.",
+      "diff": "-EXE = ROOT / \"host\" / \"build\" / \"where-we-are-host.exe\" | +EXE = ... (\"where-we-are-host.exe\" if sys.platform == \"win32\" else \"where-we-are-host\")"
+    },
+    {
+      "pfad": "scripts/verify_m34_visible.py",
+      "status": "committet",
+      "rolle": "Host-Binary ohne .exe auf Nicht-Windows suchen, gleiche Ursache wie verify_m33.",
+      "diff": "-EXE = ROOT / \"host\" / \"build\" / \"where-we-are-host.exe\" | +EXE = ... (\"where-we-are-host.exe\" if sys.platform == \"win32\" else \"where-we-are-host\")"
+    },
+    {
+      "pfad": "scripts/verify_sequence.py",
+      "status": "committet",
+      "rolle": "Host-Binary ohne .exe auf Nicht-Windows suchen, damit die Sequenzkette plattformunabhaengig denselben Pfad prueft.",
+      "diff": "-EXE = ROOT / \"host\" / \"build\" / \"where-we-are-host.exe\" | +EXE = ... (\"where-we-are-host.exe\" if sys.platform == \"win32\" else \"where-we-are-host\")"
+    }
+  ],
+  "verworfen": [],
+  "nicht_teil_dieser_liste": {
+    "scripts/preflight.py": "Aenderung aus 145749a selbst (Paritaets-Gate), keine vorbestehende Portabilitaetsaenderung."
+  }
+}

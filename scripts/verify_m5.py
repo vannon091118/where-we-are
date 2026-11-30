@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_roof_lod import check_roof, read_png
 
 ROOT = Path(__file__).resolve().parent.parent
-HOST = ROOT / "host" / "build" / "where-we-are-host.exe"
+HOST = ROOT / "host" / "build" / ("where-we-are-host.exe" if sys.platform == "win32" else "where-we-are-host")
 WORK_JSON = ROOT / "docs" / "09-planning" / "bilder" / "m5-live-work.json"
 BUILD_JSON = ROOT / "docs" / "09-planning" / "bilder" / "m5-live-build.json"
 TYPES = {"Haus", "Feld", "Werkstatt"}
@@ -255,9 +255,9 @@ def check_build(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     if not run_host("--m51-check", errors):
-        return 1
+        print(errors[-1] if errors else "BLOCK: Host-Lauf"); return 1
     if not run_host("--m52-check", errors):
-        return 1
+        print(errors[-1] if errors else "BLOCK: Host-Lauf"); return 1
     check_work(errors)
     check_build(errors)
     check_roof(errors)

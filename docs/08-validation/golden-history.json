@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Jeder Goldwert mit Herkunft, Ort und Aenderungsregel; Anpassungen brauchen einen eigenen Commit mit Grund.",
+  "datum": "2026-11-30",
+  "regeln": [
+    "Schreiben duerfen nur make parity (Vertrag) und make golden (Register). Kein Pruefer schreibt Goldwerte.",
+    "Jede Anpassung ist ein eigener Commit mit Grund im Text; ein Goldwechsel im Sammelcommit ist ein Befund.",
+    "Vor jeder Anpassung muss der Gegenbeweis stehen: make redteam zeigt, dass die Pruefung den alten Wert faengt.",
+    "Ohne Aenderung am Kern darf sich kein Wert bewegen; mit Aenderung muss der Ergebnis-Hash abweichen (golden-check).",
+    "Der Startzustand bleibt Pflicht-invariante; Aenderung nur mit scripts/golden.py --write --start-change \"Grund\"."
+  ],
+  "werte": [
+    {
+      "ort": "content/parity.json",
+      "feld": "expected.coreHash",
+      "wert": "d433ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab",
+      "herkunft": "145749a (Paritaetsvertrag), seitdem unveraendert",
+      "schreiber": "make parity"
+    },
+    {
+      "ort": "content/parity.json",
+      "feld": "expected.startHash",
+      "wert": "nicht im Vertrag; gefuehrt in docs/08-validation/golden-register.json",
+      "herkunft": "7c7359f (Golden-Register)",
+      "schreiber": "make golden"
+    },
+    {
+      "ort": "content/parity.json",
+      "feld": "expected.saveSha256",
+      "wert": "5a423c9df37abdd5a5cae53067ec04543935a45c61314e71bf38674f80cdec4a",
+      "herkunft": "145749a, seitdem unveraendert",
+      "schreiber": "make parity"
+    },
+    {
+      "ort": "content/parity.json",
+      "feld": "contentDigest",
+      "wert": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+      "herkunft": "145749a, seitdem unveraendert",
+      "schreiber": "make parity"
+    },
+    {
+      "ort": "docs/08-validation/golden-register.json",
+      "feld": "startHash",
+      "wert": "3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa",
+      "herkunft": "7c7359f, seitdem unveraendert",
+      "schreiber": "make golden"
+    },
+    {
+      "ort": "scripts/verify_sequence.py",
+      "feld": "START_HASH",
+      "wert": "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6",
+      "herkunft": "eingefuehrt mit 77ee3ee (M3.1/M3.2), Wert zuletzt in cf7994a geaendert (git log -S ausgewertet)",
+      "schreiber": "kein Generator; Handarbeit mit Beleg auf der Referenzmaschine"
+    },
+    {
+      "ort": "scripts/verify_m4.py",
+      "feld": "PIXEL_SHA",
+      "wert": "10 Bilder in der Tabelle; 116 Belegbilder insgesamt unter docs/09-planning/bilder",
+      "herkunft": "dddc5e8 (verify_m4 bindet die P4-Belegbilder)",
+      "schreiber": "Referenzmaschine; hier nicht reproduzierbar"
+    },
+    {
+      "ort": "scripts/verify_m33.py",
+      "feld": "END_HASH",
+      "wert": "Kette M3.3, Wert aus dem Hostlauf der Referenzmaschine",
+      "herkunft": "cf7994a (M3.3/M3.4)",
+      "schreiber": "Referenzmaschine"
+    },
+    {
+      "ort": "scripts/verify_m34_visible.py",
+      "feld": "END_HASH",
+      "wert": "Kette M3.4, Wert aus dem Hostlauf der Referenzmaschine",
+      "herkunft": "9e5c5f4 (M3.4 sichtbare Beduerfnis- und Wissensflaeche)",
+      "schreiber": "Referenzmaschine"
+    }
+  ],
+  "gegenproben": {
+    "befehl": "make redteam",
+    "faelle": [
+      "preflight: Warnung ist Blockade (Fehler: .git entfernt, Marker 'WARN ist BLOCK')",
+      "parity: Content-Drift (Fehler: berry 42000 -> 42001, Marker 'Paritaet contentDigest')",
+      "golden: Kernaenderung ohne Wirkung (Fehler: Kommentarzeile im Kern, Marker 'Kernaenderung ohne Wirkung')",
+      "m4: Pixel-SHA verfaelscht (Fehler: erster Pixel-SHA geflippt, Marker 'Pixel-SHA weicht ab')",
+      "sequence: StartHash verfaelscht (Fehler: START_HASH geflippt, Marker 'StartHash weicht ab')",
+      "danach die volle Mutationsmatrix verify_mutation (16/16)"
+    ],
+    "regel": "Jeder Fall fuehrt happy (rc 0), Fehler (rc != 0 mit Marker) und Ruecknahme (rc 0) aus; der Marker darf im Happy Path nicht vorkommen.",
+    "umgebung": "eigener git-Worktree auf HEAD, Arbeitsbaum bleibt unberuehrt, lokal, ohne CI"
+  },
+  "offen": "citizen_ration_milli wird vom Paritaetsvektor nicht erreicht (belegt in parity-mutation.json); kein Re-Baseline ohne Freigabe."
+}

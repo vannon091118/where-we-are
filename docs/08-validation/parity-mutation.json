@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Rot/Gruen-Beleg fuer den Paritaetsvertrag: absichtliche Mutationen, echte Ausgaben, Ruecknahme.",
+  "datum": "2026-11-30",
+  "basis": "d6583e8",
+  "vertrag": {
+    "datei": "content/parity.json",
+    "erzeugen": "make parity",
+    "pruefen": "make parity-check",
+    "vektor_sha256": "fee56bd5c1198affc2abb43098eb581ef56c2d69a089ebe1a3ad62cc3ae0a472",
+    "kern": "libsimcore.so ueber ctypes, ohne Host, ohne Fenster, ohne Grafikbibliotheken",
+    "gehasht": "simcore_get_hash nach 30 Vektorschritten (init, create, add, yield, citizen, work, watch, tick 432) plus die Bytes aus simcore_save"
+  },
+  "gruen": {
+    "coreHash": "d433ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab",
+    "saveSize": 67166,
+    "saveSha256": "5a423c9df37abdd5a5cae53067ec04543935a45c61314e71bf38674f80cdec4a",
+    "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+    "zweiter_lauf": "byte-identisch (cmp ohne Abweichung)"
+  },
+  "mutation_a_kern": {
+    "eingriff": "simcore/src/world_serialize.c: out_hash[0] ^= 0x01u vor dem Rueckgabewert von world_compute_hash",
+    "parity_check": "BLOCK: Paritaet coreHash: Vertrag d433ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab != heute d533ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab",
+    "parity_exit": 1,
+    "preflight": "BLOCK, Exit 1; Blockaden enthalten sowohl 'Test-Ausfuehrung fehlgeschlagen' als auch die Paritaets-Zeile",
+    "ruecknahme": "Datei zurueck, libsimcore.so neu gebaut, parity-check wieder Exit 0 mit d433ef74..."
+  },
+  "mutation_b_content": {
+    "eingriff": "content/site-instances.json: berry 42000 -> 42001 (nur Content, Kern unberuehrt)",
+    "parity_check": [
+      "BLOCK: Paritaet contentDigest: Vertrag 4a1b23b2... != heute 2bdd2fd25da41048d09f1c66e0043fb04406a3c9cd213f360b46915fa1d73aaf",
+      "BLOCK: Paritaet Befehlsstrom driftet: content/ hat sich geaendert, Vertrag veraltet",
+      "BLOCK: Paritaet coreHash: Vertrag d433ef74... != heute 350dad6ea4051c8d5295ecc27b8a0c29dbacfffff67e4f20bb7a2d71ef73ae67",
+      "BLOCK: Paritaet saveSha256: Vertrag 5a423c9d... != heute 428bf5ceec98b472cd148160427e2d1d9b1e1af0d2b26427c13ab2d5bc439f58"
+    ],
+    "preflight": "BLOCK, Exit 1, ausschliesslich mit den vier Paritaets-Zeilen; kein Testausfall, weil der Kern unveraendert blieb",
+    "ruecknahme": "Datei zurueck, parity-check wieder Exit 0"
+  },
+  "frische_bindung": {
+    "eingriff": "Kern mutiert und Vertrag mit --write neu geschrieben: Vektor ist dann gruen, die Belege sind alt",
+    "parity_check": [
+      "BLOCK: Beleg vom alten Kern, neu rendern auf der Referenzmaschine: coreHash d433ef74... != heute d533ef74...",
+      "BLOCK: Render-Gates BLOCK: verify_m4, verify_m5, verify_m6, verify_m33, verify_m34_visible, verify_m50, verify_sequence, verify_roof_lod, verify_save_store, verify_visual_assets"
+    ],
+    "exit": 1,
+    "bedeutung": "Ein gruener Vektor allein genuegt nicht; ohne passenden Render-Beleg bleiben die Bild-Gates blockiert statt still zu passen."
+  },
+  "nicht_beweisbar_hier": [
+    "Die 116 Belegbilder unter docs/09-planning/bilder/ entstehen nur auf der Referenzmaschine mit OpenGL; hier laeuft kein Renderer.",
+    "Pixel-SHA-Bindungen in verify_m4 bleiben unangetastet; sie werden von dieser Aenderung weder geprueft noch verschoben."
+  ],
+  "stand": {
+    "datum": "2026-11-30",
+    "commits_bis_hier": [
+      "145749a",
+      "07629fa",
+      "7c7359f",
+      "08f28ef"
+    ],
+    "dieser_stand": "Pruefschaerfe und Kettenvollstaendigkeit; WARN blockt, Mutationsmatrix vollstaendig",
+    "eingefroren": {
+      "coreHash": "d433ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab",
+      "startHash": "3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa",
+      "saveSize": 67166,
+      "saveSha256": "5a423c9df37abdd5a5cae53067ec04543935a45c61314e71bf38674f80cdec4a",
+      "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+      "parityJsonSha256": "fee56bd5c1198affc2abb43098eb581ef56c2d69a089ebe1a3ad62cc3ae0a472",
+      "pixelShas": "116 Belegbilder in scripts/verify_m4.py unveraendert"
+    },
+    "warn_semantik": {
+      "regel": "WARN ist BLOCK: jede Warnung wandert vor der Bewertung in die Blockadeliste; es gibt keinen Exit 0 mit Warnung.",
+      "beleg_injektion": "gitlose Kopie aus git archive HEAD: Ergebnis BLOCK, Blockade '- WARN ist BLOCK: Bootstrap: kein Git-Repository, Dateisystem-Scan; Hotzone nur als Warnung', Exit 1",
+      "beleg_gegenprobe": "Arbeitsbaum mit Git: Ergebnis PASS, Exit 0",
+      "ruecknahme": "Injektion war eine Kopie unter /tmp; der Arbeitsbaum wurde nicht veraendert"
+    },
+    "mutation": {
+      "ergebnis": "GESAMT: PASS (16/16 Faelle rot -> gruen), Exit 0",
+      "fall16": "START_HASH mit --repeat: Pruefung ueber die Meldung 'StartHash weicht ab' statt ueber den Exitcode; die Meldung fehlt vor der Mutation und steht nach der Mutation im Bericht",
+      "host_binary": "Die Host-Binary ist hier nicht baubar: kein Root, keine X11-/GL-Header, und ein Software-Renderer waere eine zweite Bildwahrheit. Der wiederholte Hostlauf bleibt deshalb Aufgabe der Referenzmaschine; der Fall prueft, dass --repeat die Goldbindung nicht umgeht."
+    },
+    "deckung": {
+      "kern-identitaet": "content/parity.json plus docs/08-validation/golden-register.json, geprueft von make parity-check und make golden-check, verdrahtet in Preflight",
+      "startzustand": "golden-register.json startHash gegen HEAD; Aenderung nur mit --start-change und Grund",
+      "aenderungswirkung": "Kernaenderung ohne abweichenden Ergebnis-Hash blockt (Kernaenderung ohne Wirkung)",
+      "bildbelege": "verify_m4 Pixel-SHA, 116 Bilder, unveraendert",
+      "sequenz": "verify_sequence Start-/Endhash, Auswahl, State-Diffs, Beleg-Tabelle",
+      "goldmanipulation": "verify_mutation 16 Verfaelschungsfaelle, alle rot -> gruen",
+      "budget_und_form": "Preflight: LOC, Marker, JSON, Links, Doc-IDs, SSOT, Build und C-Tests"
+    },
+    "offene_luecken": [
+      {
+        "punkt": "citizen_ration_milli wird vom Paritaetsvektor nicht erreicht",
+        "beleg": "Aenderung world_citizens.c:191 (/2) ergab denselben Ergebnis-Hash d433ef74...; das Gate meldete 'Kernaenderung ohne Wirkung'",
+        "status": "bewusst nicht repariert, kein Re-Baseline ohne Freigabe",
+        "entscheidung": "Nutzer: Vektor um eine Essensstation erweitern (dann make parity und make golden) oder Luecke dokumentiert lassen"
+      }
+    ],
+    "offene_entscheidungen": [
+      "Rationspfad im Vektor: erweitern mit neuem Belegstand oder als bekannte Luecke stehen lassen",
+      "WARN-Modell: dauerhaft hart blocken (heute) oder WARN_ACCEPTED mit config/accepted-warnings.json und Ablaufdatum einfuehren",
+      "Host-/Bildkette: bleibt auf der Referenzmaschine; eine Linux-Renderreferenz wird nicht eingefuehrt",
+      "Doku: Paritaets- und Golden-Vertrag stehen nur in JSON und Modul-Docstrings, weil docs/INDEX.md und der Preflight-Vertrag eingefroren sind"
+    ]
+  }
+}

@@ -18,7 +18,7 @@ from m32_geometry import decode_rgba, inside, overlap, text_bounds
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "09-planning" / "bilder"
-EXE = ROOT / "host" / "build" / "where-we-are-host.exe"
+EXE = ROOT / "host" / "build" / ("where-we-are-host.exe" if sys.platform == "win32" else "where-we-are-host")
 COMMAND_FILE = ROOT / "host" / "s3_commands.txt"
 RUN = OUT / "raylib-m3.3-s3-run.json"
 STATE = OUT / "raylib-m3.3-s3-state.json"
