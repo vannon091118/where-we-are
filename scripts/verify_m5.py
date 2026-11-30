@@ -179,6 +179,14 @@ def check_work(errors: list[str]) -> None:
     if invalid.get("hashUnchanged") is not True:
         fail(errors, "M5.1 ungueltige Arbeit hat den Hash veraendert")
     panels = data.get("panels") or {}
+    if panels.get("events") != 1:
+        fail(errors, "M5.4 Ereignispanel ohne Kern-Ereignis")
+    if panels.get("eventTick") != 288:
+        fail(errors, f"M5.4 Ereignis-Tick {panels.get('eventTick')} statt 288")
+    if not isinstance(panels.get("eventKind"), int) or not 0 <= panels["eventKind"] <= 3:
+        fail(errors, "M5.4 Ereignisart ungueltig")
+    if not isinstance(panels.get("eventRegion"), int) or not 1 <= panels["eventRegion"] <= 12:
+        fail(errors, "M5.4 Ereignisregion ungueltig")
     if not isinstance(panels.get("recipes"), int) or panels["recipes"] < 4:
         fail(errors, "M5.4 Rezeptpanel leer")
     if not isinstance(panels.get("recipeId"), int) or panels["recipeId"] <= 0:
