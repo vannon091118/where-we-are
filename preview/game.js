@@ -24,6 +24,7 @@ import { mountInspector, renderInspector, renderSituation, inspectSite, inspectR
 import { SAVE_KEY, loadCommands, saveCommands, compactCommands } from "./lib/commands.js";
 import { mountSaves } from "./lib/save-ui.js";
 import { syncClockButton } from "./lib/panel-clock.js";
+import { mountDayReport, trackDay } from "./lib/day-report.js";
 
 window.game = game; game.say = say;
 
@@ -116,7 +117,12 @@ function applyState(state, announce) {
   const store = state.store[game.meta.foodResource] || 0;
   const bush = state.bush[game.meta.foodResource] || 0;
 
+  /* Tageswechsel als Ereignis: der Bericht liest zwei Kern-Snapshots und
+     schickt keinen Befehl. Er ändert weder Zustand noch Hash. */
+  const dayReport = trackDay(state);
+
   if (announce) { say(announce.text, announce.tone); game.holdUntil = Date.now() + 2600; }
+  else if (dayReport) { say(`${dayReport.text} ${dayReport.verdict}`, dayReport.tone); game.holdUntil = Date.now() + 2600; }
   else if (Date.now() < game.holdUntil) { /* Meldung bleibt kurz stehen */ }
   else if (startedEating > 0) say("Hunger: es wird am Feuer gegessen.", "good");
   else if (blocked > 0) say("Im Lager ist nichts. Sie bleiben hungrig und arbeiten langsamer.", "bad");
@@ -508,6 +514,7 @@ async function boot() {
   setShotVisible(game.mode);
   mountControls({ advance, say });
   mountInspector({ say });
+  mountDayReport();
   mountSaves({
     snapshot: () => ({
       seed: game.seed,
