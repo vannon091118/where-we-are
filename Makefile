@@ -23,5 +23,11 @@ golden-check: core
 redteam:
 	$(PYTHON) scripts/redteam.py
 
+redteam-part:
+	$(PYTHON) scripts/redteam.py --part $(PART)
+
+redteam-mutation:
+	$(PYTHON) scripts/redteam.py --mutation-only
+
 preflight:
 	$(PYTHON) scripts/preflight.py
