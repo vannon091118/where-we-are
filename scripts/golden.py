@@ -85,8 +85,7 @@ def check_register(root: Path, blocking: list[str]) -> None:
     live = measure()
     vector = parity.load(VECTOR)["expected"]
     if live["coreHash"] != vector["coreHash"]:
-        blocking.append(f"Vertrag und Messung widersprechen sich: Vertrag {vector['coreHash']} != heute {live['coreHash']}")
-        return
+        blocking.append(f"Vertrag und Messung widersprechen sich: Vertrag {vector['coreHash']} != heute {live['coreHash']}; 'make parity' ausfuehren")
     current = parity.load(REGISTER) if REGISTER.exists() else None
     previous = head_payload(REGISTER)
     if current is None:
