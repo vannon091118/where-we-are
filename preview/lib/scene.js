@@ -7,6 +7,7 @@ import { drawWorldMap } from "./world-map.js";
 import { drawBuildOverlay } from "./rooms.js";
 import { castSilhouette, castFigureShadow } from "./light.js";
 import { drawGroundDetail } from "./ground-detail.js";
+import { drawAnimatedTerrain } from "./terrain.js";
 
 /* ---------- Atlas zu Bildern ---------- */
 export function decode(drawing, palette) {
