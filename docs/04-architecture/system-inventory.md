@@ -20,6 +20,6 @@ OWNER-KANON
 | Presentation | liest nur Snapshots, schreibt keine Simulationswahrheit |
 | Input | legt Spielercommands in die Warteschlange, schreibt keinen Weltzustand |
 
-Build-Status aller Zeilen in Pre-0.1: spezifiziert, nicht gebaut. Das ist kein Entscheidungsstatus. Entscheidungsstatus stehen im Register.
+Build-Stand in Pre-0.1: Kernel, World, Population, Labor, Logistics, Production, Knowledge, Persistence, Presentation und Input sind im aktuellen Desktop-Pfad gebaut und getestet. Economy, Society und Relations sind noch spezifiziert, nicht gebaut; Security hat Bedrohung, Raid und Wachen, aber keine Armee/Formation. Das ist kein Entscheidungsstatus. Entscheidungsstatus stehen im Register.
 
 `InstitutionState` gehört Law, wenn es ein Gericht oder eine Kanzlei ist, und Security, wenn es Wache oder Heer ist. Es gibt keinen Owner namens „jeweilig“.

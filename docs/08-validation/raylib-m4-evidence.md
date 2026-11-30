@@ -30,7 +30,7 @@ S3/S4 haben seit der Repo-Hygiene keinen Runner mehr; ihre Verifier prüfen die
 committeten Artefakte, und `--repeat` meldet die fehlende Reproduktion
 deshalb ausdrücklich als BLOCK statt sie vorzutäuschen.
 
-Der Kern meldete im M4-Stand **335 bestanden, 0 fehlgeschlagen**; der aktuelle Lauf meldet **340 bestanden, 0 fehlgeschlagen**. `verify_sequence.py`, `verify_m33.py`,
+Der Kern meldete im M4-Stand **335 bestanden, 0 fehlgeschlagen**; der aktuelle Lauf meldet **375 bestanden, 0 fehlgeschlagen**. `verify_sequence.py`, `verify_m33.py`,
 `verify_m34_visible.py`, `verify_m34.py` und `verify_m4.py` enden mit PASS; der
 Preflight wird vor und nach der Änderung auf dem sauberen Baum ausgeführt.
 
@@ -285,10 +285,11 @@ damit P2 und P4 denselben Gelände-Digest melden.
 
 ## Grenzen
 
-> Dieser Abschnitt beschreibt den datierten M4-Stand. M5.1–M5.5 schließen
+> Dieser Abschnitt beschreibt den datierten M4-Stand. M5.1–M5.4 schließen
 > Arbeit, freie Platzierung, Räume, Panels und die Dachordnung im Live-Host an;
-> der aktuelle Stand und die offenen Punkte stehen im
-> [M5-Beleg](m5-evidence.md).
+> M5.3 ist live noch rot, M6 ergänzt Wege/Agenten/Transport/LOD. Der aktuelle
+> Stand und die offenen Punkte stehen im [M5-Beleg](m5-evidence.md) und
+> [Taskstatus](../09-planning/task-status.md).
 
 - P4 zeichnet Stätten, Figuren und gebackene Streuung; Räume aus
   `simcore_get_room` sind noch nicht im M4-Weltbild zusammengesetzt. Arbeit,

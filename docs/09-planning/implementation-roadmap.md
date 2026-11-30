@@ -5,6 +5,9 @@ Jedes Stück endet in einem headless Beleg oder es ist nicht fertig. Was die
 liegt, steht im [Abgleich](../01-vision/vision-gap-analysis.md); die Reihenfolge
 bleibt hier. Desktop-Gate 0 ist belegt; Android und Browser werden als eigene Gates verifiziert, nicht als End-of-project-Schritt.
 
+Der aktuelle, gegen den Code geprüfte Aufgabenstand A0–A8.4 steht in
+[task-status.md](task-status.md); offene Tasks werden dort mit Beleg geführt.
+
 ## Phase 0 — Desktop-Host (Gate, bestanden)
 
 Raylib 5.5 als Desktop-Host, direkt am C11-Kern mit C-ABI. Fenster, Testframe, PNG und `run.json` sind der Beleg. Defold ist Archiv (D-79). Android und Browser sind eigene spätere Gates.
@@ -77,7 +80,7 @@ gewählte Person und weist sie per Klick an einer Arbeits-Site zu
 (`SIMCORE_CMD_ASSIGN_WORK`). „Bauen“ baut den ausgewiesenen Bauplatz 7,0
 als Weg (`SIMCORE_CMD_BUILD_ROOM`, Raum 2, 1 Ast). Der Bauplatz ist ein
 sichtbares Weltobjekt mit Kern-Trockenlauf; nach dem Bau verschwindet er,
-und das Werkzeug wird gesperrt. Damals gab es keine Karte, keine Kamera und keine freie Raumtyp-Auswahl. Karte und Kamera liefert M4; freie Platzierung und Arbeit am Weltklick folgten in M5 und sind dort vollständig belegt.
+und das Werkzeug wird gesperrt. Damals gab es keine Karte, keine Kamera und keine freie Raumtyp-Auswahl. Karte und Kamera liefert M4; freie Platzierung und Arbeit am Weltklick folgten in M5 und sind dort belegt; der M5.3-Live-Nachweis bleibt offen.
 
 **Ausgang (belegt):** M3.3 startet auf dem M3.2-Zustand `6df07a3a…`. S3
 setzt Person 1 von Baum #2 an Staude #4 (Arbeitsplatz 2 → 4) und baut Weg
@@ -143,9 +146,21 @@ wegen M5.3 rot, der Kern meldet 375/0. Details und Grenzen:
 Dachkonstruktion (First/Traufe), die Live-Heimposition unter Dach und der
 SaveStore (Phase 6). M5.0 bleibt der Hash-Beleg für den Live-Tick.
 
-## Phase 1 — Boden (M3.2/M3.3/M4/M5 bestanden, Zellen/Handsammlung offen)
+## M6 — Wege, Agenten, Transport, LOD (bestanden)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3), Karte/Weltbild (M4) und die vollständige M5-Scheibe (Arbeit am Weltklick, freie Platzierung, Räume, Panels, HUD) sind belegt; Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+Der Kern liefert seit M6 einen begehbaren Weg, 20 Agentenpositionen mit
+Richtung und Fortschritt, vier Wear-Stufen, Trägerkapazität und Cargo sowie
+einen Save-Roundtrip. Der Host interpoliert die Kernroute nur und zeichnet im
+Fern-LOD nur sichtbare Agenten. `scripts/verify_m6.py` meldet PASS für Route,
+Agenten, Wear, Transport, LOD und Save-Parität; der Host-Hash ist
+`d43fac48f6f8…`. Belege: [M6-Kern](bilder/m6-core.json),
+[M6-Live](bilder/m6-live.json) und vier LOD-Bilder
+`m6-agents-20/45/100/450.png`. M6 ist post-MVP und ersetzt keine offene
+M5.3-Abnahme.
+
+## Phase 1 — Boden (M3.2/M3.3/M4/M5/M6 bestanden, Zellen/Handsammlung offen)
+
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3), Karte/Weltbild (M4), die M5-Scheibe (Arbeit am Weltklick, freie Platzierung, Räume, Panels, HUD; M5.3 live offen) und M6 (Wege, Agenten, Transport, LOD) sind belegt; Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
 
 **Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. Die Karte liefert M4, die Auswahl M3.2.
 

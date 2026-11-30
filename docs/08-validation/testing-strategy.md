@@ -11,7 +11,7 @@ Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht 
 3. `artifacts/evidence/M0/window.png` ist ein echtes 1280×720-PNG aus dem Fensterpuffer; die Sichtprüfung ist erfolgt.
 4. `artifacts/evidence/M0/run.json` nennt Raylib 5.5, OpenGL 2.1, Fenstergröße und `core: linked`.
 
-Der Kern-Testlauf meldet **340 bestanden, 0 fehlgeschlagen** (Lauf vom 30.11.2026); M1–M3.4 meldeten historisch 304 (Changelog 2026-11-28). Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
+Der Kern-Testlauf meldet **375 bestanden, 0 fehlgeschlagen** (Lauf vom 30.11.2026); M1–M3.4 meldeten historisch 304 (Changelog 2026-11-28). Gate 0 belegt nur Fenster und Link; den ersten Simulationsframe liefert M1.
 
 ## M1: Host-Sequenz über das C-ABI
 
@@ -176,8 +176,9 @@ Beleg: [raylib-m4-evidence.md](raylib-m4-evidence.md).
 
 ## M5: Arbeit, Platzierung, Räume und Inspektor
 
-M5 ist als vollständige Scheibe belegt, wenn die Live-Pfade echte Kern-Commands
-senden und der eigene Verifier die Belege fail-closed prüft:
+M5 ist belegt, wenn die Live-Pfade echte Kern-Commands senden und der eigene
+Verifier die Belege fail-closed prüft. Der Live-Teil von M5.3 ist derzeit rot;
+die übrigen M5-Pfade sind belegt:
 
 1. `make -C host` baut gegen `libsimcore.a`; `--m51-check` und
    `--m52-check` schreiben die M5-Belege.
@@ -190,10 +191,21 @@ senden und der eigene Verifier die Belege fail-closed prüft:
 4. `python scripts/verify_m5.py` prüft Klickpfade, Hashes, Raumfelder,
    Panels, Dachordnung und die Bildmatrix 480×270/960×540/1920×1080;
    `python scripts/verify_m50.py` prüft den M5.0-Tick gegen `simcore_cli`.
-5. `python scripts/preflight.py` meldet PASS; der Kern meldet 340/0.
+5. `python scripts/preflight.py` meldet PASS; der Kern meldet 375/0.
+   `python scripts/verify_m5.py` endet ausschliesslich wegen M5.3 mit Exit 1.
 
-Offen sind eine aufwändigere Dachkonstruktion (First/Traufe) und der SaveStore.
-Details und Grenzen: [m5-evidence.md](m5-evidence.md).
+Offen sind der Live-M5.3-Nachweis, eine aufwändigere Dachkonstruktion
+(First/Traufe), SaveStore und M7. Details und Grenzen:
+[m5-evidence.md](m5-evidence.md).
+
+## M6: Wege, Agenten, Transport und LOD
+
+`scripts/verify_m6.py` prüft den M6-Kernbeleg und den Host-LOD-Beleg
+fail-closed: Route und 20 Agenten, Wear-Kosten, Trägerkapazität/Cargo,
+Save-Parität und die vier Zoomstufen 20/45/100/450 %. Der Host-Hash ist
+`d43fac48f6f8…`; die Bilder liegen unter
+`docs/09-planning/bilder/m6-agents-*.png`. Ein grüner M6-Lauf ist kein Ersatz
+für den offenen M5.3-Nachweis.
 
 ## Android und Browser
 
@@ -246,4 +258,4 @@ Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde im Gate-0- und im
 - Ein PASS des Preflights belegt keine Spielbarkeit.
 - Ein Fensterbild belegt keinen Tick und keine Wirtschaft.
 - Ein Preview-Check belegt keinen Android- oder Browser-Build.
-- „340/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.
+- „375/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.
