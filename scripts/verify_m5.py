@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify_roof_lod import check_roof
+from verify_roof_lod import check_roof, read_png
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "host" / "build" / "where-we-are-host.exe"
@@ -21,6 +21,8 @@ WORK_JSON = ROOT / "docs" / "09-planning" / "bilder" / "m5-live-work.json"
 BUILD_JSON = ROOT / "docs" / "09-planning" / "bilder" / "m5-live-build.json"
 TYPES = {"Haus", "Feld", "Werkstatt"}
 MATRIX = [(480, 270), (960, 540), (1920, 1080)]
+PANEL_COLOR = (25, 32, 43)
+PANEL_TEXT = (232, 226, 208)
 
 
 def fail(errors: list[str], text: str) -> None:
@@ -90,6 +92,72 @@ def check_matrix(data: dict, key: str, errors: list[str]) -> None:
         expect_png(path_text, expected, errors)
 
 
+def panel_text_pixels(path: Path, errors: list[str]) -> int:
+    image = read_png(path, errors)
+    if image is None:
+        return 0
+    width, height, bpp, rows = image
+    seed = None
+    for y in range(height):
+        row = rows[y]
+        run = 0
+        for x in range(width):
+            if tuple(row[x * bpp:x * bpp + 3]) == PANEL_COLOR:
+                run += 1
+                if (run >= 120 and x < width // 2
+                        and y > height // 8):
+                    seed = (x - run // 2, y)
+                    break
+            else:
+                run = 0
+        if seed is not None:
+            break
+    if seed is None:
+        fail(errors, "M5.4 Ereignisbild ohne Panelhintergrund")
+        return 0
+    visited = bytearray(width * height)
+    stack = [seed[1] * width + seed[0]]
+    visited[stack[0]] = 1
+    min_x = max_x = seed[0]
+    min_y = max_y = seed[1]
+    area = 0
+    while stack:
+        index = stack.pop()
+        y, x = divmod(index, width)
+        area += 1
+        if x < min_x:
+            min_x = x
+        if x > max_x:
+            max_x = x
+        if y < min_y:
+            min_y = y
+        if y > max_y:
+            max_y = y
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= nx < width and 0 <= ny < height:
+                neighbour = ny * width + nx
+                if visited[neighbour]:
+                    continue
+                row = rows[ny]
+                if tuple(row[nx * bpp:nx * bpp + 3]) == PANEL_COLOR:
+                    visited[neighbour] = 1
+                    stack.append(neighbour)
+    if area < 10000:
+        fail(errors, f"M5.4 Ereignisbild ohne geschlossenes Panel ({area} px)")
+        return 0
+    text = 0
+    for y in range(min_y, max_y + 1):
+        row = rows[y]
+        for x in range(min_x, max_x + 1):
+            if tuple(row[x * bpp:x * bpp + 3]) == PANEL_TEXT:
+                text += 1
+    required = max(50, area // 2000)
+    if text < required:
+        fail(errors, f"M5.4 Ereignisbild leer: {text} Textpixel "
+                     f"in {area} Panelpixeln")
+    return text
+
+
 def check_work(errors: list[str]) -> None:
     data = load(WORK_JSON, errors)
     if not data:
@@ -137,6 +205,8 @@ def check_work(errors: list[str]) -> None:
     expect_png(str(data.get("image")), (1920, 1080), errors)
     expect_png(str(panels.get("image")), (1920, 1080), errors)
     expect_png(str(panels.get("eventImage")), (1920, 1080), errors)
+    event_image = ROOT / str(panels.get("eventImage"))
+    panel_text_pixels(event_image, errors)
     check_matrix(data, "matrix", errors)
 
 
@@ -201,7 +271,8 @@ def main() -> int:
           "Felder, Bildmatrix")
     print("PASS M5.3 Dach: Figur unter solide Fern-Dach, getrennte "
           "Dach-/Akteurpixel")
-    print("PASS M5.4 Panels: Ereignisse und Rezepte aus Kern-Views")
+    print("PASS M5.4 Panels: Ereignisse und Rezepte aus Kern-Views; "
+          "Ereignisbild mit Textzeile")
     print("PASS M5.5 Belege: Bildmatrix 480x270, 960x540, 1920x1080")
     return 0
 

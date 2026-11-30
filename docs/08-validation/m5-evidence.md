@@ -138,7 +138,10 @@ Site-Span aus `simcore_get_site_span`.
   Tick 0 (0 Ereignisse); der Ereignisbeleg tickt eine getrennte Kernwelt bis
   Tick 288. Dort liefert der Kern ein echtes Ereignis (Art 3, Region 1), das
   Panel zeigt „Tick 288 · Art 3“. Die Werte stehen als `eventTick`,
-  `eventKind` und `eventRegion` in `m5-live-work.json`.
+  `eventKind` und `eventRegion` in `m5-live-work.json`. `scripts/verify_m5.py`
+  prüft zusätzlich das gerenderte Bild: geschlossene Panelfläche und
+  mindestens `Fläche/2000` `C_TEXT`-Pixel (im aktuellen Beleg über 2000); ein
+  leeres Panel besteht damit nicht.
 - **Rezepte** (Taste R, Hoch/Runter, Enter): liest
   `simcore_get_recipe_count`, `simcore_get_recipe_id` und `simcore_get_recipe`.
   Die Auswahl sendet `SIMCORE_CMD_ASSIGN_RECIPE`; im Beleg sind 4 Rezepte
@@ -159,7 +162,9 @@ verbleibenden M5-Gates fail-closed:
 2. M5.2: drei Räume mit Typ und Feld, gebuchte Kosten, `-15` auf belegten
    Feldern und die Bau-Bildmatrix.
 3. M5.4: Ereignis- und Rezeptpanel, ein echtes Ereignis bei Tick 288
-   (Art 3, Region 1), vier Rezepte, erfolgreiche Zuweisung `#10`.
+   (Art 3, Region 1), vier Rezepte, erfolgreiche Zuweisung `#10`; das
+   Ereignisbild muss eine geschlossene Panelfläche und mindestens
+   `Fläche/2000` Textpixel der Ereigniszeile enthalten.
 4. M5.3 und Bildmatrix: Dachreihenfolge, unterdrückte Figur und getrennte
    Dach-/Akteurpixel aus den PNGs; Arbeit und Bau exakt **480×270, 960×540 und 1920×1080**; jede Datei wird über ihre PNG-Dimension geprüft.
 

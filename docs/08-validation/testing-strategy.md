@@ -188,7 +188,7 @@ Verifier die Belege fail-closed prüft. M5.1 bis M5.5 sind belegt:
    `SIMCORE_CMD_BUILD_ROOM`, bucht die Kosten, prüft die drei `-15`-Fälle
    und belegt Hash `da86f357…`.
 4. `python scripts/verify_m5.py` prüft Klickpfade, Hashes, Raumfelder,
-   Panels, die M5.3-Dachokklusion und die Bau-Bildmatrix
+   Panels (inklusive gefüllter Ereigniszeile im PNG), die M5.3-Dachokklusion
    480×270/960×540/1920×1080. `python scripts/verify_roof_lod.py` prüft
    zusätzlich Dachokklusion und die aktuellen M6-LOD-Stufen 20/45/100/450;
    `python scripts/verify_m50.py` prüft den M5.0-Tick gegen `simcore_cli`.
