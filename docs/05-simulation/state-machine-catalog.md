@@ -2,6 +2,10 @@
 
 Eine Liste. Abweichende Schreibweisen in anderen Dateien sind falsch.
 
+## Cap und gemeinsamer Runner
+
+Die 50-Zeilen-Regel aus `config/preflight.json` gilt je Datei für die Maschinendefinition bzw. Transitionstabelle, nicht für den gemeinsamen Runner. Definitionen liegen unter `simcore/src/machines/definitions/**`, Transitionstabellen unter `simcore/src/machines/tables/**`; nur diese Pfade fallen in die Kategorie `state_machine` mit 50 Code- und 10 Kommentarzeilen. Der gemeinsame Runner ist Kern-Code (`core`) und darf die Tabelle ausführen, aber keine Zustandsübergänge selbst definieren oder fremden Zustand schreiben. Der fachliche Owner bleibt der Owner der Maschine; der Runner ist nur Mechanik.
+
 ## PersonModus
 
 `AGGREGATED` ↔ `INDIVIDUAL`. Ereignisse: `PersonIndividualized`, `PersonAggregated`. Kein dritter Zustand.

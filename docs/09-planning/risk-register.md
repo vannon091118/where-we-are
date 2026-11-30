@@ -31,6 +31,6 @@
 | Wechsel der Generatorversion verschiebt alte Spielstände | Geländekarte und Version stehen im Save; Änderung nur als neue Version mit eigenem Beleg |
 | 480×270 wird von Welt und UI gleichzeitig belegt | Welt im Puffer, UI im Bildschirmraum; M3-Schale bleibt Dev-UI |
 | Preview wächst weiter als zweiter Client | D-75: eingefroren, liest Kern-Views, keine Feature-Arbeit; Löschung erst nach Host-Parität |
-| `host/` wächst über die Hotzone | bei 500 nichtleeren Zeilen teilen: Fenster, Darstellung, Eingabe |
+| `host/` wächst über die Hotzone | bei `hard_cap` 500 aus `config/loc-limits.json` oder dem Host-Vorschlag teilen: Fenster, Darstellung, Eingabe |
 
 Die Defold-Zeilen oben sind historisch: D-34 und D-49 sind durch D-71 ersetzt, die Dateien bleiben als Zwischenstand liegen.

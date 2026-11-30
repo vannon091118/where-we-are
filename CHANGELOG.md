@@ -4,6 +4,64 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## Globale LOC-Grenze in dynamische Grenzdatei übernommen, 30.11.2026
+
+- **Eine Quelle:** `hard_cap` in `config/loc-limits.json` ist die einzige globale Obergrenze. Der separate `loc_threshold` in `config/preflight.json` und die 500er-Prüfungen in `preflight.py`, `loc_limits.py` und `loc_baseline.py` sind entfernt.
+- **Klare Regeln:** `hard_cap` gilt für nichtleere Zeilen jeder Hotzone-Datei unabhängig von der Kategorie; Kategorie-`hard`/`hot` bleiben darunter; über `hard_cap` blockiert auch Schrumpfen. `loc_limits` übernimmt den bestehenden `hard_cap` und setzt nur beim ersten Anlegen 500.
+- **Baseline:** `preflight.py` und `loc_baseline.py` lesen `hard_cap` aus der Grenzdatei; `loc_baseline` nutzt außerdem die gemeinsame Konfigurations- und Grenzvalidierung. Eine ungültige Grenzdatei blockiert einmal; alte Fallbacks gibt es nicht.
+- **Geprüft:** Kalibrierung 284 Dateien, 32.438 Code-Zeilen, 1.558 Kommentarzeilen; Preflight PASS, 586 Dateien, keine Warnungen/Blockaden. Commit in diesem PR.
+
+## Budgetprüfung vereinfacht, Baseline-Vergleich geschärft, 30.11.2026
+
+- **Budget:** `check_budget` liefert nur noch Blockaden und Hinweise; der unbenutzte Git-Änderungsstatus, die leere Warnliste und der nicht erreichbare „nicht aktiv“-Zweig sind entfernt. Grenzwerte werden direkt aus `config/loc-limits.json` gelesen.
+- **Baseline:** Bei ungültiger Grenzdatei blockiert Preflight einmal und überspringt die Dateivergleiche; es gibt keine Folgeblockaden „neue Datei“. Eine gültige Baseline wird direkt als `Measure` gelesen.
+- **Schrumpfen:** Nur strikt unter dem eingefrorenen Wert; Gleichstand ist kein Schrumpfen und bleibt über einer engeren Ausnahme eine Blockade. Neue Selbsttests decken Code und Kommentare ab.
+- **Werkzeuge:** `loc_limits` validiert die Konfiguration über `preflight_config`; `loc_limits` und `loc_baseline` teilen `collect_hotzone_files`.
+- **Geprüft:** Kalibrierung 284 Dateien, 32.406 Code-Zeilen, 1.558 Kommentarzeilen; Preflight PASS, 586 Dateien, keine Warnungen/Blockaden. Kein Commit.
+
+## Preflight-Prüfteile ausgelagert, 29.11.2026
+
+- **Module:** `scripts/preflight_files.py` sammelt Dateien und normalisiert Pfade, `scripts/preflight_syntax.py` prüft Syntax und lokale Links, `scripts/preflight_build.py` führt Build, SSOT und C-Tests aus. `scripts/preflight.py` orchestriert nur noch.
+- **Hotzone:** `preflight.py` fällt von 339 auf 226 Codezeilen; die drei neuen Module liegen bei 55, 60 und 60 Zeilen und damit unter der Hotzone von 291. Keine Ausnahme nötig.
+- **Geprüft:** Modul-Selbsttests, vollständiger Preflight PASS, 586 Dateien, keine Warnungen oder Blockaden. Kein Commit.
+
+## Selbsttests für Dateibaseline und Ausnahme-Schrumpfen, 29.11.2026
+
+- **`load_limits`:** Selbsttests mit temporären Grenzdateien decken fehlende Datei, gültige Baseline, fehlende `files`, leere `files`, falschen `files`-Typ und unvollständige Messwerte ab. Fehlende, leere oder kaputte Baselines liefern keine Nutzlast und blockieren mit Meldung.
+- **Schrumpfen:** `check_budget` erkennt echtes Schrumpfen jetzt an der eingefrorenen Dateibaseline, nicht am Git-Status. Ein Selbsttest schrumpft Code- und Kommentarzeilen über einer engeren Ausnahme-Grenze mit `changed=False`; beides bleibt erlaubt.
+- **Geprüft:** `preflight_config`- und `preflight_budget`-Selbsttest bestanden; Preflight PASS. Kein Commit.
+
+## Berechnete LOC-Grenzen und Dateibaseline, 29.11.2026
+
+- **Harte Grenzen statt Vorschläge:** `config/loc-limits.json` enthält je Kategorie `hart` (gemessener Maximalwert, bei `cap` der kleinere Wert) und `hot` (`ceil(min + (max - min) * Ratio)`); Kommentare rechnen analog. `enforce_limits` ist `true`. Die harte 500er-Grenze bleibt unabhängig davon aktiv.
+- **Dateibaseline:** Die Grenzdatei speichert unter `files` die Messwerte jeder Hotzone-Datei. Preflight vergleicht gegen diesen eingefrorenen Stand, nicht gegen Git-HEAD; dadurch funktioniert die Wachstumsprüfung auch ohne Repository, und bestehende Dateien in der Hotzone blockieren nicht als „neu“.
+- **Durchsetzung:** Über `hart` blockiert; in der Hotzone blockiert Wachstum gegenüber der Baseline; ein neuer Pfad darf nicht in der Hotzone starten. Schrumpfen bleibt erlaubt. `python scripts/loc_limits.py` kalibriert bewusst neu, `python scripts/loc_baseline.py` schreibt den Beleg.
+- **Werkzeuge:** Konfigurationsprüfung und Grenzdatei-Lesen liegen in `scripts/preflight_config.py`, der Git-Status in `scripts/preflight_git.py`; `scripts/preflight.py` bleibt dadurch unter seiner Hotzone.
+- **Geprüft:** Kalibrierung 281 Dateien, 32.261 Code-Zeilen, 1.555 Kommentarzeilen; Skripte hart 339/hot 291, Tests 340/291, Doku 338/288, Host 337/288, Kern 327/279. Preflight PASS ohne Warnung. Kein Commit.
+
+## Maschinen- und Fassaden-Cap, 29.11.2026
+
+- **Zustandsmaschine:** Die 50-Zeilen-Regel gilt je Definitions-/Tabellendatei, nicht für den gemeinsamen Runner. Die Kategorie `state_machine` umfasst nur `simcore/src/machines/definitions/**` und `simcore/src/machines/tables/**`; der Runner fällt unter `core` und darf keine Übergänge selbst definieren.
+- **Fassade:** Eigener Vertrag in `config/preflight.json` und `docs/04-architecture/system-contracts.md`: kein Zustand, keine Regeln, keine I/O, nur Verdrahtung zum Owner; eigener Cap 120 Code-/20 Kommentarzeilen.
+- **Cap-Berechnung:** `cap` und `comment_cap` begrenzen den berechneten Maximalwert auch nach einer Kalibrierung; `loc_limits.py` blockiert eine Messung über dem Cap. Die Kategorien Fassade und Zustandsmaschine tragen ihre Caps direkt in `config/preflight.json`.
+- **Geprüft:** Konfiguration und Preflight PASS; beide Kategorien bleiben ohne Dateien, die Kalibrierung ändert sich dadurch nicht. Kein Commit.
+
+## Doc-ID-Registry und Kommentar-Syntax, 30.11.2026
+
+- **Syntax:** Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `DOC-…` für Erklärungen, `INV-…` für Invarianten; eine Zeile, höchstens 120 Zeichen.
+- **Registry:** `docs/00-governance/doc-id-contract.md` enthält Pfad, Anker, Owner und Kurzsatz; der Vertrag ist im Hauptindex und im Governance-Index verlinkt.
+- **Prüfung:** `scripts/preflight_docids.py` prüft IDs, Pfade, Anker, Owner, Index-Link und Code-Referenzen; unbekannte oder mehrzeilige Referenzen blockieren.
+- **Grandfathering:** Bestehende Kommentare ohne Doc-ID bleiben unverändert; der Scanner prüft nur vorhandene Referenzen.
+
+## LOC-Doppelmetrik und Kategorien, 29.11.2026
+
+- **Metrik:** `config/preflight.json` zählt Code- und Kommentarzeilen getrennt. Die Primärmetrik ist Code; Markdown bleibt Zeilenmetrik. Die harte Obergrenze bleibt 500 nichtleere Zeilen je Datei und ist aktiv.
+- **Kategorien:** Kern, Host, Tests, Skripte, Fassade, Zustandsmaschine und Doku haben je Owner, Zweck, Limit und Kommentar-Limit. Jede Hotzone-Datei muss genau eine Kategorie treffen. Bis zur Baseline-Abnahme sind die Limits Vorschläge (`enforce_limits: false`); sie blockieren noch nicht.
+- **Baseline:** `python scripts/loc_baseline.py` schreibt `artifacts/loc-baseline.md` mit Code, Kommentar, Kommentaranteil und Abweichung zum Vorschlag je Datei; der Lauf blockiert bei unlesbaren Dateien, fehlender Kategorie und Überschreitung der 500er-Grenze.
+- **Ausnahmen:** `hot_zone.exceptions` verlangt Pfad, Owner, Grund und Ablaufdatum; abgelaufene Ausnahmen blockieren. Ein aktives Budget ist kein Warnfall.
+- **Scanner:** `scripts/preflight_loc.py` misst C/C++/Java, Python, PowerShell, Lua und Markdown; `scripts/preflight_budget.py` prüft Kategorien, Ausnahmen und Schrumpfen. Beide haben Selbsttests.
+- **Geprüft:** Preflight PASS ohne Warnung; Baseline PASS; Budgettabelle im Bericht. Der Kern-Build und die C-Tests liefen im Preflight.
+
 ## P5- und P2-Pixel-Hashes mutationsfest, 29.11.2026
 
 - **Bindung:** P5 HUD 2×/4× waren bereits in `PIXEL_SHA`; `verify_m4.py` prüft jetzt zusätzlich, dass jedes in P1, P2 und P5 genannte Belegbild einen Eintrag hat. P1 und P2 sind ebenfalls vollständig gebunden.

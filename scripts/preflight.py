@@ -3,16 +3,39 @@
 from __future__ import annotations
 
 import argparse
-import fnmatch
-import json
-import os
 import re
-import subprocess
 import sys
+from datetime import date
 from pathlib import Path
-from typing import Any
 
+from preflight_budget import (
+    check_budget,
+    check_hard_cap,
+    empty_stats,
+    record_stat,
+    self_test as budget_self_test,
+    summary_rows,
+)
+from preflight_config import (
+    load_config,
+    load_limits,
+    self_test as config_self_test,
+    validate_config,
+)
+from preflight_build import run_build_checks
 from preflight_contracts import BANNED, check_content_contracts, check_decision_register, self_test as contracts_self_test
+from preflight_docids import check_doc_registry, self_test as docids_self_test
+from preflight_files import (
+    collect_files,
+    excluded,
+    markdown_files,
+    normalize,
+    scratch_match,
+    self_test as files_self_test,
+)
+from preflight_git import git_status
+from preflight_loc import Measure, category_for, exception_for, measure_text, read_source, self_test as loc_self_test
+from preflight_syntax import resolve_local_link, self_test as syntax_self_test, validate_syntax
 
 CONFLICT_RE = re.compile(r"^<{7}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
@@ -35,15 +58,13 @@ def self_test() -> None:
     assert pattern.search("ÄTODO") is None
     assert pattern.search("TODOüber") is None
     assert markdown_files([("README.md", Path("README.md")), ("docs/guide.md", Path("docs/guide.md")), ("scripts/preflight.py", Path("scripts/preflight.py"))]) == ["README.md", "docs/guide.md"]
+    files_self_test()
+    syntax_self_test()
+    config_self_test()
     contracts_self_test()
-    assert nonblank_lines("a\n\n b \n") == 2
-    previous = "\n".join(f"line {i}" for i in range(500))
-    assert not hotzone_growth_blocked("src/a.py", 500, 500, True, {"src/a.py": " M"}, previous)
-    assert hotzone_growth_blocked("src/a.py", 501, 500, True, {"src/a.py": " M"}, previous)
-    assert not hotzone_growth_blocked("src/a.py", 480, 500, True, {"src/a.py": " M"}, previous)
-    assert not hotzone_growth_blocked("src/a.py", 501, 500, False, {}, None)
-    assert not hotzone_growth_blocked("src/new.py", 500, 500, True, {"src/new.py": "??"}, None)
-    assert hotzone_growth_blocked("src/new.py", 501, 500, True, {"src/new.py": "??"}, None)
+    loc_self_test()
+    budget_self_test()
+    docids_self_test()
 
 
 def repo_root() -> Path:
@@ -51,155 +72,6 @@ def repo_root() -> Path:
     if (here / "config" / "preflight.json").exists():
         return here
     raise SystemExit("BLOCK: config/preflight.json fehlt")
-
-
-def normalize(path: str) -> str:
-    value = path.replace("\\", "/")
-    return value[2:] if value.startswith("./") else value
-
-
-def load_config(root: Path) -> dict[str, Any]:
-    path = root / "config" / "preflight.json"
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise SystemExit(f"BLOCK: Preflight-Konfiguration unlesbar: {exc}") from exc
-
-
-def excluded(path: str, cfg: dict[str, Any]) -> bool:
-    rel = normalize(path)
-    ext = Path(rel).suffix.lower()
-    if ext in {item.lower() for item in cfg["loc"]["exclude_extensions"]}:
-        return True
-    parts = rel.split("/")
-    return any(part in cfg["loc"]["exclude_directories"] for part in parts)
-
-
-def nonblank_lines(text: str) -> int:
-    return sum(1 for line in text.splitlines() if line.strip())
-
-
-def markdown_files(files: list[tuple[str, Path]]) -> list[str]:
-    return [rel for rel, _ in files if Path(rel).suffix.lower() == ".md"]
-
-
-def collect_files(root: Path, cfg: dict[str, Any]) -> list[tuple[str, Path]]:
-    result: list[tuple[str, Path]] = []
-    excluded_dirs = set(cfg["loc"]["exclude_directories"])
-    for current, dirs, names in os.walk(root, followlinks=False):
-        current_path = Path(current)
-        dirs[:] = [d for d in dirs if d not in excluded_dirs and not (current_path / d).is_symlink()]
-        for name in names:
-            path = current_path / name
-            rel = normalize(path.relative_to(root).as_posix())
-            if path.is_symlink():
-                continue
-            if not excluded(rel, cfg):
-                result.append((rel, path))
-    result.sort(key=lambda item: item[0])
-    return result
-
-
-def git_status(root: Path) -> tuple[bool, dict[str, str], str | None]:
-    try:
-        probe = subprocess.run(
-            ["git", "rev-parse", "--is-inside-work-tree"],
-            cwd=root, text=True, capture_output=True, check=True,
-        )
-        if probe.stdout.strip() != "true":
-            return False, {}, None
-        status = subprocess.run(
-            ["git", "status", "--short", "--untracked-files=all"],
-            cwd=root, text=True, capture_output=True, check=True,
-        )
-    except FileNotFoundError:
-        return False, {}, None
-    except subprocess.CalledProcessError as exc:
-        error = exc.stderr.strip()
-        if "not a git repository" in error.lower() or "not a git repository" in exc.stdout.lower():
-            return False, {}, None
-        return False, {}, error or "git status fehlgeschlagen"
-
-    changes: dict[str, str] = {}
-    for line in status.stdout.splitlines():
-        if len(line) < 4:
-            continue
-        state = line[:2]
-        path = line[3:]
-        if " -> " in path:
-            path = path.rsplit(" -> ", 1)[-1]
-        changes[normalize(path)] = state
-    return True, changes, None
-
-
-def head_text(root: Path, rel: str) -> str | None:
-    try:
-        result = subprocess.run(
-            ["git", "show", f"HEAD:{rel}"], cwd=root,
-            capture_output=True, check=True,
-        )
-        return result.stdout.decode("utf-8")
-    except (FileNotFoundError, subprocess.CalledProcessError, UnicodeDecodeError):
-        return None
-
-
-def hotzone_growth_blocked(
-    rel: str,
-    loc: int,
-    block_at: float,
-    has_git: bool,
-    changes: dict[str, str],
-    previous_text: str | None,
-) -> bool:
-    if loc <= block_at or not has_git or rel not in changes:
-        return False
-    return previous_text is None or loc > nonblank_lines(previous_text)
-
-
-def scratch_match(rel: str, cfg: dict[str, Any]) -> bool:
-    name = Path(rel).name
-    return any(
-        fnmatch.fnmatch(name, pattern) or fnmatch.fnmatch(rel, pattern)
-        for pattern in cfg.get("scratch_globs", [])
-    )
-
-
-def validate_syntax(rel: str, text: str, cfg: dict[str, Any]) -> list[str]:
-    validator = cfg["syntax_validators"].get(Path(rel).suffix.lower())
-    if not validator:
-        return []
-    try:
-        if validator == "builtin:json":
-            json.loads(text)
-        elif validator == "builtin:py-compile":
-            compile(text, rel, "exec")
-        elif validator == "builtin:markdown-links":
-            if not rel.endswith(".md"):
-                return [f"Validator {validator} passt nicht zu {rel}"]
-        else:
-            return [f"unbekannter Syntaxvalidator für {rel}: {validator}"]
-    except json.JSONDecodeError as exc:
-        return [f"JSON {rel}: {exc}"]
-    except SyntaxError as exc:
-        return [f"Python-Syntax {rel}:{exc.lineno}: {exc.msg}"]
-    return []
-
-
-def resolve_local_link(root: Path, source: Path, target: str) -> Path | None:
-    clean = target.split("#", 1)[0].split("?", 1)[0].strip()
-    if not clean or clean.startswith("#"):
-        return None
-    lower = clean.lower()
-    if lower.startswith(("http://", "https://", "mailto:", "data:")):
-        return None
-    candidate = (root / clean.lstrip("/")) if clean.startswith("/") else (source.parent / clean)
-    resolved = candidate.resolve()
-    try:
-        if os.path.commonpath([str(root.resolve()), str(resolved)]) != str(root.resolve()):
-            return Path("__outside_repo__")
-    except ValueError:
-        return Path("__outside_repo__")
-    return resolved
 
 
 def main() -> int:
@@ -224,9 +96,18 @@ def main() -> int:
     if cfg["hot_zone"].get("policy") != "block_growth_past_threshold_allow_shrink":
         print("BLOCK: unbekannte Hotzone-Politik")
         return 1
-
+    budget_issues = validate_config(cfg["hot_zone"], cfg["hot_zone"].get("extensions", []))
+    if budget_issues:
+        for issue in budget_issues:
+            print(f"BLOCK: {issue}")
+        return 1
     blocking: list[str] = []
     warnings: list[str] = []
+    limits_payload, limit_issues = load_limits(root, cfg)
+    hard_cap = limits_payload["hard_cap"] if limits_payload else None
+    limits = limits_payload["categories"] if limits_payload else {}
+    baseline_files = limits_payload["files"] if limits_payload else {}
+    blocking.extend(limit_issues)
     has_git, changes, git_error = git_status(root)
     changes = {rel: state for rel, state in changes.items() if not excluded(rel, cfg)}
     if git_error:
@@ -236,31 +117,49 @@ def main() -> int:
 
     excludes = {normalize(path) for path in cfg["wip_exclude_files"]}
     markers = marker_pattern(cfg["wip_markers"])
-    threshold = int(cfg["hot_zone"]["loc_threshold"])
-    warn_at = threshold * float(cfg["hot_zone"]["warning_ratio"])
-    block_at = threshold * float(cfg["hot_zone"].get("block_ratio", 1.0))
+    hot_zone = cfg["hot_zone"]
+    extensions = {suffix.lower() for suffix in hot_zone["extensions"]}
+    categories = hot_zone["categories"]
+    exceptions = hot_zone.get("exceptions", [])
+    stats = empty_stats(categories)
+    today = date.today()
 
     files = collect_files(root, cfg)
     contents: dict[str, str] = {}
-    hot_warnings: list[str] = []
+    budget_notes: list[str] = []
     for rel, path in files:
         try:
-            source = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
-            blocking.append(f"unlesbar: {rel}: {exc}")
+            source = read_source(path)
+        except ValueError as exc:
+            blocking.append(f"{rel}: {exc}")
             continue
         contents[rel] = source
 
-        loc = nonblank_lines(source)
-        hotzone_file = path.suffix.lower() in {
-            ".md", ".py", ".ps1", ".java", ".c", ".cc", ".cpp", ".cxx",
-            ".h", ".hh", ".hpp", ".hxx", ".lua",
-        }
-        if hotzone_file and loc >= warn_at:
-            hot_warnings.append(f"{rel}: {loc} nichtleere Zeilen")
-        previous = head_text(root, rel) if hotzone_file and rel in changes else None
-        if hotzone_growth_blocked(rel, loc, block_at, has_git, changes, previous):
-            blocking.append(f"Hotzone-Wachstum: {rel} hat {loc} nichtleere Zeilen")
+        if path.suffix.lower() in extensions:
+            try:
+                measure = measure_text(rel, source)
+            except ValueError as exc:
+                blocking.append(f"LOC-Scanner: {rel}: {exc}")
+                measure = None
+            if measure is not None:
+                if hard_cap is not None:
+                    blocking.extend(check_hard_cap(rel, measure, hard_cap))
+                category = category_for(rel, categories)
+                if category is None:
+                    blocking.append(f"Keine LOC-Kategorie für {rel}")
+                else:
+                    record_stat(stats, category, measure)
+                    if limits_payload is not None:
+                        baseline = baseline_files.get(rel)
+                        previous_measure = Measure(
+                            baseline["code"], baseline["comments"], baseline["nonblank"]
+                        ) if baseline else None
+                        blocks, notes = check_budget(
+                            rel, measure, category, exception_for(rel, exceptions),
+                            hot_zone, previous_measure, today, limits[category["id"]],
+                        )
+                        blocking.extend(blocks)
+                        budget_notes.extend(notes)
 
         if scratch_match(rel, cfg):
             blocking.append(f"Scratch-Datei: {rel}")
@@ -277,6 +176,10 @@ def main() -> int:
                     blocking.append(f"Konfliktmarker {rel}:{line_number}")
 
         blocking.extend(validate_syntax(rel, source, cfg))
+
+    hotzone_paths = {rel for rel, path in files if path.suffix.lower() in extensions}
+    for path in sorted({normalize(item["path"]) for item in exceptions} - hotzone_paths):
+        blocking.append(f"Ausnahme zeigt auf keine Hotzone-Datei: {path}")
 
     index_rel = normalize(cfg["index_file"])
     index_text = contents.get(index_rel, "")
@@ -305,83 +208,27 @@ def main() -> int:
 
     check_content_contracts(root, files, contents, blocking)
     check_decision_register(contents, blocking)
+    check_doc_registry(contents, blocking)
 
-    # Build & Test-Check (F-12): Preflight baut den SimCore-Kern (inklusive
-    # libsimcore.so) und fuehrt die C-Tests aus. Ein Test-Ausfall blockiert,
-    # statt still PASS zu melden.
-    # Nur versionierte Artefakte blockieren. Der Ordner ist ignoriert; dieser
-    # Lauf baut selbst hinein und darf sich nicht als Baustelle melden.
-    tracked = subprocess.run(
-        ["git", "ls-files", "cpp-core/build"], cwd=root, capture_output=True, text=True,
-    )
-    if tracked.returncode == 0 and tracked.stdout.strip():
-        blocking.append(
-            "cpp-core/build/ enthaelt versionierte Build-Artefakte; 'make clean' vor Commit ausfuehren"
-        )
-
-    try:
-        compile_result = subprocess.run(
-            ["make", "-C", str(root / "cpp-core"), "clean",
-             "build/test_simcore", "build/libsimcore.so", "build/libsimcore.a",
-             "build/simcore_cli"],
-            capture_output=True, text=True, timeout=120,
-        )
-        if compile_result.returncode != 0:
-            blocking.append(
-                "make clean build/test_simcore build/libsimcore.so fehlgeschlagen: "
-                f"{compile_result.stderr.strip() or compile_result.stdout.strip()}"
-            )
-        else:
-            print("Build-Test: Kompilierung erfolgreich")
-            ssot = subprocess.run([sys.executable, str(root / "scripts" / "verify_ssot.py")], capture_output=True, text=True, timeout=60, cwd=root)
-            if ssot.returncode:
-                blocking.append(f"SSOT-Konstanten verletzt: {ssot.stdout.strip() or ssot.stderr.strip()}")
-            else:
-                print("SSOT: Konstanten und Quellregeln bestanden")
-            test_bin = root / "cpp-core" / "build" / "test_simcore"
-            if not test_bin.exists():
-                test_bin = root / "cpp-core" / "build" / "test_simcore.exe"
-            if not test_bin.exists():
-                blocking.append(
-                    "Testbinary fehlt: weder build/test_simcore noch build/test_simcore.exe"
-                )
-            else:
-                try:
-                    run_result = subprocess.run(
-                        [str(test_bin)],
-                        capture_output=True, text=True, timeout=60,
-                    )
-                    if run_result.returncode != 0:
-                        blocking.append(
-                            f"Test-Ausfuehrung fehlgeschlagen: "
-                            f"{run_result.stderr.strip() or run_result.stdout.strip()}"
-                        )
-                    else:
-                        for line in run_result.stdout.splitlines():
-                            if "Ergebnis:" in line or "Tests bestanden" in line:
-                                print(f"Tests: {line.strip()}")
-                                break
-                except (OSError, PermissionError) as exc:
-                    # noexec auf Android-Dateisystem: natives Binary kann hier
-                    # nicht ausgeführt werden. Kompilierung war erfolgreich;
-                    # das ist eine Infrastruktur-Grenze, kein Code-Problem.
-                    print(f"Hinweis: Test-Ausfuehrung auf noexec-Dateisystem nicht moeglich: {exc}")
-                    print("Kompilierung erfolgreich, Test-Binary erstellt aber nicht ausfuehrbar.")
-    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
-        blocking.append(f"Build-Test nicht ausfuehrbar: {exc}")
+    run_build_checks(root, blocking)
 
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
 
-    warnings.extend(f"Hotzone-Warnung: {item}" for item in hot_warnings)
     status_name = "BLOCK" if blocking else ("WARN" if warnings else "PASS")
     change_rows = [f"- `{state}` {path}" for path, state in sorted(changes.items())]
     report_lines = [
         "# Preflight-Bericht", "", f"- Ergebnis: {status_name}",
-        f"- Sprache: {cfg['language']}", f"- Hotzone: {threshold} nichtleere Zeilen",
+        f"- Sprache: {cfg['language']}",
+        f"- Harte Obergrenze: {hard_cap if hard_cap is not None else 'nicht verfügbar'} nichtleere Zeilen",
+        "- Primärmetrik: Code-Zeilen je Kategorie; Kommentarzeilen separat",
+        f"- Kategorie-Limits: {'berechnet und aktiv' if limits_payload is not None else 'nicht verfügbar'}",
+        f"- Grenzquelle: {hot_zone.get('limits_file', 'config/loc-limits.json')}",
         "- Commit aus diesem Lauf: nein", "",
         "## Git-Änderungen", *(change_rows or ["- keine erkannten Änderungen"]), "",
         "## Dateien", f"- geprüft: {len(files)}", "",
+        "## Hotzone-Budgets", *summary_rows(stats, limits), "",
+        "## Budget-Hinweise", *([f"- {item}" for item in budget_notes] or ["- keine"]), "",
         "## Hinweise", *([f"- {item}" for item in warnings] or ["- keine"]), "",
         "## Blockaden", *([f"- {item}" for item in blocking] or ["- keine"]), "",
     ]

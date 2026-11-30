@@ -30,7 +30,7 @@ python scripts/fetch_raylib.py
 
 ```bash
 make -C cpp-core all
-make -C cpp-core test          # baut und führt test_simcore aus (historisch 303 bestanden, 0 fehlgeschlagen; Save-Version v14)
+make -C cpp-core test          # baut und führt test_simcore aus (historisch 303 bestanden, 0 fehlgeschlagen; Save-Version v15)
 make -C cpp-core clean
 ```
 
@@ -63,7 +63,7 @@ python scripts/preflight.py
 scripts/preflight.ps1 -Strict
 ```
 
-Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, Arbeitsmarker, Hotzone (500 nichtleere Zeilen pro Datei) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
+Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, Arbeitsmarker, die Hotzone (Code- und Kommentarzeilen je Kategorie gegen berechnete harte Grenzen und Hotzones; harte Obergrenze 500 nichtleere Zeilen) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
 
 **Inhalts-Generator** (baut `host/generated_content.h` und die M1–M4-Sequenzen aus `content/`):
 
@@ -82,13 +82,17 @@ Vier Trennungen, die alles durchziehen:
 
 **Determinismus:** SHA-256-Zustandshash über ganze Zahlen (little-endian int64), Festkomma (`simcore_fixed_t`, 1e6 je Kachel) statt Gleitkomma im kanonischen Zustand, kein globaler Zufall (per-Stream `nextU64` aus SHA-256). Derselbe Seed und dieselbe Command-Folge ergeben auf zwei Maschinen denselben Hash.
 
-**Dateigrenze (Hotzone):** 500 nichtleere Zeilen pro Datei (`.md`, `.py`, `.ps1`, `.java`, C/C++ `.c/.cc/.cpp/.cxx/.h/.hh/.hpp/.hxx`, `.lua`); Kommentarzeilen zählen, Leerzeilen nicht. Wachsen über 500 ist BLOCK; vor dem Hinzufügen von Features die Datei teilen.
+**Dateigrenze (Hotzone):** `hard_cap` in `config/loc-limits.json` ist die einzige harte Obergrenze: 500 nichtleere Zeilen pro Datei, unabhängig von der Kategorie. Darunter misst die LOC-Baseline Code- und Kommentarzeilen je Kategorie (Kern, Host, Tests, Skripte, Fassade, Zustandsmaschine, Doku). Die Grenzen stehen berechnet in `config/loc-limits.json`: `hart` ist der gemessene Maximalwert, bei Kategorien mit `cap` der kleinere Wert aus Messung und Cap; `hot` ist `ceil(min + (max - min) * Ratio)` je Metrik; Kommentare rechnen analog mit `comment_cap`. `enforce_limits` ist `true`; über `hart` blockiert, in der Hotzone darf eine Datei gegenüber ihrer eingefrorenen Baseline in `config/loc-limits.json` nicht wachsen, neue Dateien dürfen nicht in der Hotzone starten, Schrumpfen ist nur strikt unter dem eingefrorenen Wert erlaubt (Gleichstand zählt nicht), auch über einer Ausnahme-Grenze und ohne Git. Eine ungültige Grenzdatei blockiert einmal; die Dateivergleiche entfallen. `python scripts/loc_limits.py` kalibriert bewusst neu; `python scripts/loc_baseline.py` schreibt `artifacts/loc-baseline.md`. Über `hard_cap` blockiert auch Schrumpfen; `config/preflight.json` trägt keine globale Obergrenze mehr.
 
 **Inhaltsdateien:** `content/*.json` und `content/recipes/*.json` sind die Quelle; sie werden durch `scripts/gen_host_content.py` in den C-Header `host/generated_content.h` übersetzt. Sätze in Dokumentation, die den JSON-Dateien widersprechen, sind falsch.
 
 **Belege:** M1–M4 sind für den Desktop-Host belegt; `--world-live` öffnet die native Weltansicht mit Echtzeit-Animation und bleibt an der Wanduhr. Die statischen Belege (`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus `host/evidence_time.h` und sind byte-reproduzierbar; `scripts/verify_m4.py` bindet alle zehn Belegbilder per Pixel-SHA und prüft den Takt gegen den Header. Die Browser-Preview hat ein Asset-Lab unter `/asset-lab`, aber keinen abgenommenen Browser-Spielbuild; der nächste offene Schnitt ist M3.5 (Karte/Kamera). Visuelle Änderungen brauchen ein Bild aus der Engine, sobald eine Engine existiert — vorher wird das nicht behauptet. Jeder Anspruch, eine Prüfung sei gelaufen, braucht den Bericht (AGENTS.md Regel 8).
 
-**State Machines:** Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`; der Owner führt sie aus, doppelt ankommende Events ändern den Zustand nicht zweimal.
+**State Machines:** Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`; der Owner führt sie aus, doppelt ankommende Events ändern den Zustand nicht zweimal. Die 50-Zeilen-Grenze gilt nur für Definition/Transitionstabelle; der gemeinsame Runner ist Kern-Code.
+
+**Fassaden:** Kein Zustand, keine Regeln, keine I/O; nur Verdrahtung zum Owner. Der eigene LOC-Cap steht in `config/preflight.json` unter `facade` (120/20).
+
+**Doc-IDs:** Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` bzw. `// INV-001: Kurzsatz.` (Python `#`, Lua `--`). Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner. Bestehende Kommentare bleiben vorerst unangetastet.
 
 **Kein Commit aus diesem Werkzeug heraus:** Preflight committet, pusht und merged nicht. Ein Commit braucht menschliche Freigabe.
 
