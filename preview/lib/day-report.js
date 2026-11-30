@@ -11,7 +11,11 @@ const signed = (delta) => `${delta > 0 ? "+" : "−"}${size(Math.abs(delta))}`;
 const num = (value) => Number(value || 0).toLocaleString("de-DE");
 const short = (hash) => (hash ? `${String(hash).slice(0, 10)}…` : "—");
 
+/* `last` ist der Snapshot davor, `anchor` der erste Snapshot des laufenden
+   Tages. Ein Bericht vergleicht den Tagesanfang mit dem Tageswechsel: sonst
+   zählt er nur den letzten Tick statt des ganzen Tages. */
 let last = null;
+let anchor = null;
 
 function snapshotOf(state) {
   const provisions = state.provisions || {};
@@ -60,7 +64,8 @@ function buildReport(before, now) {
 
   const knowledgeDelta = ((now.knowledge || {}).pools || [])
     .reduce((sum, value) => sum + Number(value || 0), 0) - (before.pools || 0);
-  if (knowledgeDelta > 0) parts.push(`Wissen ${signed(knowledgeDelta)}`);
+  /* Pools sind Zählungen aus dem Kern, keine Milli-Einheiten: keine Kommastelle. */
+  if (knowledgeDelta > 0) parts.push(`Wissen +${num(knowledgeDelta)}`);
   if (deaths > 0) parts.push(`${deaths} tot`);
   else parts.push("keine Toten");
   if (arrivals > 0) parts.push(`${arrivals} zugewandert`);
@@ -149,7 +154,8 @@ export function mountDayReport() {
   };
   knob.addEventListener("click", () => toggle(panel.hidden));
   el("dayClose").addEventListener("click", () => toggle(false));
-  window.dayReport = { get last() { return last; } };
+  /* Prüfhaken für den Durchklick: nur lesen, nichts setzen. */
+  window.dayReport = { get last() { return last; }, get anchor() { return anchor; } };
 }
 
 /* Wird nach jedem Snapshot gerufen. Läuft der Tag zurück (Neustart, geladener
@@ -158,9 +164,20 @@ export function trackDay(state, { say } = {}) {
   if (!state) return null;
   const before = last;
   last = snapshotOf(state);
-  if (!before) return null;
-  if (Number(state.day || 0) <= before.day) return null;
-  const report = buildReport(before, state);
+  if (!before) { anchor = last; return null; }
+  if (Number(state.day || 0) < before.day) {
+    /* Neustart oder ein älterer Stand: die alten Einträge gehören zu einer
+       anderen Welt und zu anderen Hashes. Weg damit, statt zu mischen. */
+    const log = el("dayLog");
+    if (log) log.textContent = "";
+    const foot = el("dayFoot");
+    if (foot) foot.textContent = "";
+    anchor = last;
+    return null;
+  }
+  if (Number(state.day || 0) === before.day) { anchor = anchor || last; return null; }
+  const report = buildReport(anchor || before, state);
+  anchor = last;
   render(report);
   if (say) say(`${report.text} ${report.verdict}`, report.tone);
   return report;
