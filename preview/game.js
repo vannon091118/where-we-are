@@ -102,6 +102,9 @@ function applyState(state, announce) {
   const goal = nextGoal({ state, meta: game.meta, working, citizens });
   el("goal").textContent = goal.text;
   el("goal").className = `goal${goal.tone ? " " + goal.tone : ""}`;
+  el("goalWrap").className = `goalWrap${goal.tone ? " " + goal.tone : ""}`;
+  /* Der Knopf gehoert zum Zug: er zeigt auf die Karte, wo er steht. */
+  el("threatMap").hidden = !goal.threat;
   const hungry = citizens.filter((citizen) => citizen.hunger >= state.needs.eatAtHunger).length;
   el("hungryChip").textContent = hungry;
   el("hungryStat").className = `metric${hungry > 0 ? " alert" : ""}`;
@@ -345,6 +348,16 @@ el("world").addEventListener("pointerup", () => { game.mapDrag = null; });
 el("world").addEventListener("pointerleave", () => { game.mapDrag = null; });
 
 el("mode").addEventListener("click", () => setMode(game.mode === "map" ? "region" : "map"));
+
+/* Aus der Statusleiste zur Karte: derselbe Wechsel wie der Fussknopf, nur mit
+   der Region des Zuges ausgewaehlt. Kein Befehl, keine eigene Rechnung. */
+el("threatMap").addEventListener("click", () => {
+  const threat = game.state && game.state.threat;
+  if (!threat) return;
+  if (game.mode !== "map") setMode("map");
+  game.selectedRegion = regions().find((entry) => entry.id === threat.region) || null;
+  updateWorldPanel();
+});
 el("claim").addEventListener("click", () => claim(game.selectedRegion));
 
 /* ---------- Weltkarte ---------- */
