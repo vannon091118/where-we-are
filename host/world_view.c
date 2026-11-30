@@ -103,11 +103,19 @@ static const char *citizen_clip_action(int action) {
     }
 }
 
+/* M6.4: LOD ist reine Anzeige; nah jede Figur, mittel jede zweite, fern jede achte. */
+static int agent_lod_stride(float zoom) {
+    if (zoom >= 1.0f) return 1;
+    if (zoom >= 0.5f) return 2;
+    return 8;
+}
+
 static void add_citizens(host_world_view_t *view, simcore_world_t *world,
                          world_entity_t *entities, int *count, float elapsed) {
     uint32_t citizens = 0;
     if (simcore_get_citizen_count(world, &citizens) != SIMCORE_OK) return;
-    for (uint32_t i = 0; i < citizens && i < 20; ++i) {
+    int stride = agent_lod_stride(view->camera.zoom);
+    for (uint32_t i = 0; i < citizens && i < 20; i += (uint32_t)stride) {
         simcore_agent_view_t agent = { 0 };
         if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
         const host_clip_t *clip = host_clip_find(
@@ -123,6 +131,13 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
             + (float)(agent.next_col - agent.col) * fraction;
         float row = (float)agent.row
             + (float)(agent.next_row - agent.row) * fraction;
+        Vector2 screen = host_camera_world_to_view(
+            &view->camera, (col + 0.5f) * FIELD_WORLD,
+            (row + 1.0f) * FIELD_WORLD);
+        if (screen.x < -32.0f || screen.x > (float)HOST_VIEW_W + 32.0f
+            || screen.y < -48.0f || screen.y > (float)HOST_VIEW_H + 48.0f) {
+            continue;
+        }
         /* Im Fern-LOD ist das Dach solid: die Figur darunter wird nicht
            gezeichnet. Das ist Anzeige, keine Simpositionsänderung. */
         if (view->camera.zoom <= HOST_ROOF_ZOOM

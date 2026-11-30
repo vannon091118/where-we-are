@@ -11,7 +11,11 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#define M6_PNG "build/m6-agents-1920x1080.png"
+static const float M6_ZOOMS[4] = { 0.2f, 0.45f, 1.0f, 4.5f };
+static const char *M6_PATHS[4] = {
+    "build/m6-agents-20.png", "build/m6-agents-45.png",
+    "build/m6-agents-100.png", "build/m6-agents-450.png"
+};
 
 int host_run_m6_check(void) {
     simcore_world_t *world = host_build_world_m6();
@@ -51,13 +55,15 @@ int host_run_m6_check(void) {
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
     view.light_phase = 0.5f;
     view.hud = true;
-    ok = ok && host_m5_capture(&view, world, NULL, 1920, 1080,
-                               HOST_CAMERA_100, 2064.0f, 1296.0f, M6_PNG);
+    for (int i = 0; i < 4 && ok; ++i) {
+        ok = host_m5_capture(&view, world, NULL, 1920, 1080, M6_ZOOMS[i],
+                             2064.0f, 1296.0f, M6_PATHS[i]);
+    }
     host_world_view_unload(&view);
     host_assets_unload(&assets);
     host_font_unload();
     CloseWindow();
-    if (ok) printf("M6 PASS %u Agenten, Bild %s\n", citizens, M6_PNG);
+    if (ok) printf("M6 PASS %u Agenten, LOD 20/45/100/450 %%\n", citizens);
     else fprintf(stderr, "BLOCK: M6 Agentenbeleg\n");
     simcore_destroy(world);
     return ok ? 0 : 1;
