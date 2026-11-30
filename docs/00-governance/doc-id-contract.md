@@ -49,6 +49,7 @@ Regeln:
 | DOC-006 | docs/06-data/determinism.md | festkomma | Persistence | Deterministischer Hash und RNG-Regeln. |
 | DOC-007 | docs/00-governance/ssot-constants.md | eine-uhr | Kernel | Eine Uhr und ein Normalizer. |
 | DOC-008 | docs/04-architecture/simulation-kernel.md | tag | World | Tageswechsel bucht Ration und Ertrag einmal. |
+| DOC-009 | docs/00-governance/preflight-contract.md | doc-pfade | Kernel | Genannte host/-Dateien müssen existieren. |
 | INV-001 | docs/06-data/determinism.md | festkomma | Persistence | Kein Gleitkomma im kanonischen Zustand. |
 | INV-002 | docs/04-architecture/system-inventory.md | systeminventar | Kernel | Kein Schreiben in fremden Zustand. |
 | INV-003 | docs/00-governance/ssot-constants.md | eine-uhr | Kernel | Tick nur im Kernel erhöhen. |

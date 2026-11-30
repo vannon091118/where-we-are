@@ -44,7 +44,7 @@ P5_IMAGE = "raylib-p5-hud-4x.png"
 
 # Verifier brauchen diese Teile des Arbeitsbaums; alles andere bleibt draussen.
 SANDBOX_PARTS = ("config", "content", "docs", "scripts", "simcore", "host",
-                 "cpp-core/build")
+                 "cpp-core/build", "assets", "build/assets")
 
 
 def read(path: Path) -> str:

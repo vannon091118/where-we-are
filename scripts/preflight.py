@@ -25,6 +25,7 @@ from preflight_config import (
 from preflight_build import run_build_checks
 from preflight_contracts import BANNED, check_content_contracts, check_decision_register, self_test as contracts_self_test
 from preflight_docids import check_doc_registry, self_test as docids_self_test
+from preflight_docpaths import check_host_paths, self_test as docpaths_self_test
 from preflight_files import (
     collect_files,
     excluded,
@@ -65,6 +66,7 @@ def self_test() -> None:
     loc_self_test()
     budget_self_test()
     docids_self_test()
+    docpaths_self_test()
 
 
 def repo_root() -> Path:
@@ -209,6 +211,7 @@ def main() -> int:
     check_content_contracts(root, files, contents, blocking)
     check_decision_register(contents, blocking)
     check_doc_registry(contents, blocking)
+    check_host_paths(root, contents, blocking)
 
     run_build_checks(root, blocking)
 

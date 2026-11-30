@@ -27,6 +27,7 @@ Der Lauf muss:
 5. JSON, Markdown-Links und die Kanonprüfung wirklich ausführen
 6. eine unlesbare Datei als Block melden, nicht als sauber
 7. einen Bericht mit PASS, WARN oder BLOCK schreiben, außerhalb des Scans
+8. genannte `host/`-Dateien in Doku und Kommentaren gegen den Baum prüfen; Changelog sowie Zeilen mit `historisch` oder `geplant` sind ausgenommen
 
 **WARN sind BLOCK.** Eine Warnung hat keine Alternative außer sofortiger Behebung. Ein Lauf mit WARN ist kein bestandener Lauf. Vor jedem Commit muss Preflight PASS melden. Niemals mit WARN commiten, mergen oder pushen.
 

@@ -64,6 +64,16 @@ Schrumpfen ist innerhalb der berechneten Grenzen gegenüber der eingefrorenen Da
 
 Er liegt unter `artifacts/` und dieses Verzeichnis ist vom Scan ausgeschlossen. Die Überschriften des Berichts enthalten die Markerwörter nicht. Der zweite Lauf auf einem sonst sauberen Baum bleibt frei von Treffern, die der erste Lauf selbst erzeugt hat.
 
+## Doc-Pfade
+
+Doku und Kommentare dürfen `host/`-Dateien nur nennen, wenn sie im Baum
+existieren. Geprüft werden Markdown-Dateien sowie Kommentarzeilen in C, C++,
+Headern, Python, JavaScript, Lua und PowerShell. `docs/changelog/` ist vom
+Vergleich ausgenommen, weil es vergangene Stände festhält. Eine Zeile mit dem
+Wort `historisch` beschreibt einen früheren Stand, eine Zeile mit `geplant`
+eine ausdrücklich geplante Datei; beide blockieren nicht. Ein genannter Pfad
+ohne Datei ist BLOCK.
+
 ## Kanon
 
 Zusätzlich, jedes Mal, über den ganzen Baum:
@@ -74,6 +84,7 @@ Zusätzlich, jedes Mal, über den ganzen Baum:
 - die Phasenreihenfolge als Satz kommt genau einmal vor
 - Rezepte, Entdeckungen, Startzustand und die Beispielzeichnung passen zum Schema
 - Entscheidungsstatus gehören zum Vokabular
+- genannte `host/`-Dateien existieren in Doku und Kommentaren; Changelog, `historisch` und `geplant` sind ausgenommen
 - Doc-ID-Registry: IDs, Pfade, Anker und Owner existieren; Code-Referenzen zeigen auf registrierte IDs
 - die verbotenen Restwörter der alten Fassung kommen nicht vor
 - SSOT-Konstanten: `scripts/verify_ssot.py` prüft eine Uhr, den Tages-Normalizer, den Zeitspiegel im Save und die Tagesration aus einem Lager
