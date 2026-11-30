@@ -2,7 +2,7 @@
 
    Dieselben Zahlen wie content/; der Kern führt sie aus. Keine Zufallszahl,
    damit Hash und Replay über Läufe gleich bleiben."""
-from server_config import SITES, SITE_RULES, RECIPES, DISCOVERIES, RESOURCE_IDS, NEEDS, TICKS_PER_DAY, FOOD_PER_DAY, FOOD_RESOURCE, SITE_IDS, START
+from server_config import SITES, SITE_RULES, RECIPES, CRAFT_RECIPE_LINES, DISCOVERIES, RESOURCE_IDS, NEEDS, TICKS_PER_DAY, FOOD_PER_DAY, FOOD_RESOURCE, SITE_IDS, START
 
 
 def seed_script(seed: int) -> list[str]:
@@ -21,6 +21,9 @@ def seed_script(seed: int) -> list[str]:
                 domain=recipe.get("domain", 0), requires=recipe.get("requires", 0),
             )
         )
+    # Werkzeuge vom Lagerplatz: dieselbe Rezeptfamilie ohne Werkzeug, die
+    # Zusatzmaterialien gehen als `recipe_input` hinterher.
+    lines.extend(CRAFT_RECIPE_LINES)
     # Wissenskandidaten vor den Stätten: der Kern prüft am Tageswechsel nur, was
     # angemeldet ist. Kennung, Domäne, Schwelle, Halbwert, Bedarf und Material
     # kommen aus content/discoveries.json.

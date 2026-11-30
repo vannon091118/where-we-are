@@ -28,6 +28,16 @@ function freeCitizen() {
   return (game.state && (game.state.citizens || []).find((citizen) => !citizen.workplace)) || null;
 }
 
+/* Wen der Griff trifft: die im Kern ausgewaehlte Person zuerst, sonst die erste
+   ohne Arbeitsplatz. Ohne diesen Weg bliebe eine besetzte Person fuer immer an
+   ihrem Rezept — der Kern kann sie laengst umsetzen (`craft <person> <rezept>`). */
+function targetCitizen() {
+  const selected = Number((game.state && game.state.selected) || 0);
+  const citizen = ((game.state && game.state.citizens) || [])
+    .find((entry) => entry.id === selected);
+  return citizen || freeCitizen();
+}
+
 function workersAt(siteId) {
   return ((game.state && game.state.citizens) || []).filter((citizen) => citizen.workplace === siteId).length;
 }
@@ -41,7 +51,7 @@ export function renderWork() {
   if (!bar) return;
   const citizens = (game.state && game.state.citizens) || [];
   const assigned = citizens.filter((citizen) => citizen.workplace).length;
-  const free = freeCitizen();
+  const free = targetCitizen();
   for (const button of bar.querySelectorAll("button")) {
     const siteId = Number(button.dataset.site);
     const count = workersAt(siteId);
@@ -94,11 +104,51 @@ export function renderWork() {
       ].join(" ");
     }
   }
+  /* Herstellen am Lagerplatz: Material aus dem Lager ergibt ein Werkzeug,
+     ohne dass ein Werkzeug dafuer noetig waere. Der Kern bucht, die Seite liest. */
+  const craftBar = el("craftBar");
+  if (craftBar) {
+    const store = (game.state && game.state.store) || {};
+    for (const button of craftBar.querySelectorAll("button[data-craft]")) {
+      const recipe = (game.meta.craftRecipes || [])
+        .find((item) => item.id === Number(button.dataset.craft));
+      if (!recipe) continue;
+      const info = recipeState(recipe.id);
+      const locked = Boolean(info && info.unlocked === 0);
+      const missing = recipe.inputs
+        .filter((part) => (store[part.key] || 0) < part.amount);
+      const count = recipeWorkers(recipe.id);
+      button.textContent = locked
+        ? `${recipe.display} · gesperrt`
+        : (count ? `${recipe.display} · ${count}` : recipe.display);
+      button.disabled = locked || !free || missing.length > 0;
+      const cost = recipe.inputs
+        .map((part) => `${part.amount} ${part.display}`).join(", ");
+      button.title = locked
+        ? `Erst die Erkenntnis ${recipe.requiresDisplay || "des Verfahrens"} macht das herstellbar`
+        : (missing.length
+          ? `Es fehlt: ${missing.map((part) => `${part.amount - (store[part.key] || 0)} ${part.display}`).join(", ")}`
+          : `${cost} → ${recipe.outputDisplay}`)
+          + ` · ${recipe.siteDisplay} · ${recipe.ticks} Takte`;
+    }
+    const note = craftBar.querySelector(".note");
+    if (note) {
+      /* Gebaute Werkzeuge stehen als ganze Stuecke im Lager, nicht in Milli. */
+      const held = (game.meta.craftRecipes || [])
+        .map((recipe) => [recipe.outputDisplay, store[recipe.outputKey] || 0])
+        .filter((entry) => entry[1] > 0)
+        .map((entry) => `${entry[0]} ${entry[1]}`);
+      note.textContent = [
+        "Herstellen am Lagerplatz:",
+        held.length ? `im Lager ${held.join(", ")}` : "noch kein Werkzeug gebaut",
+      ].join(" ");
+    }
+  }
 }
 
 async function assign(siteId, { refresh, say }) {
   if (!game.state || game.state.status !== "playing") return false;
-  const person = freeCitizen();
+  const person = targetCitizen();
   if (!person) {
     say("Alle Personen haben eine Arbeit.", "warn");
     return false;
@@ -120,7 +170,7 @@ async function assign(siteId, { refresh, say }) {
 
 async function craftRecipe(recipe, { refresh, say }) {
   if (!game.state || game.state.status !== "playing") return false;
-  const person = freeCitizen();
+  const person = targetCitizen();
   if (!person) {
     say("Alle Personen haben eine Arbeit.", "warn");
     return false;
@@ -144,6 +194,32 @@ async function craftRecipe(recipe, { refresh, say }) {
   return true;
 }
 
+/* Werkzeug herstellen: dieselbe Zuweisung wie ein Rezept, nur mit Ansage. */
+async function buildTool(recipe, { refresh, say }) {
+  if (!game.state || game.state.status !== "playing") return false;
+  const person = targetCitizen();
+  if (!person) {
+    say("Alle Personen haben eine Arbeit.", "warn");
+    return false;
+  }
+  while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+  game.commands.push(`craft ${person.id} ${recipe.id}`);
+  const ok = await refresh();
+  const answer = ((game.state && game.state.events) || []).slice(-1)[0];
+  if (!ok || !answer || answer.status !== 0) {
+    game.commands.pop();
+    await refresh();
+    if (answer && answer.status === -29) {
+      say(`Erst die Erkenntnis ${recipe.requiresDisplay || "des Verfahrens"} schaltet ${recipe.display} frei.`, "warn");
+    } else {
+      say(REFUSAL[answer && answer.status] || "Das Herstellen wurde abgelehnt.", "bad");
+    }
+    return false;
+  }
+  say(`Person ${person.id} stellt her: ${recipe.outputDisplay}.`, "good");
+  return true;
+}
+
 export function mountWork({ refresh, say }) {
   const bar = el("arbeitBar");
   if (!bar) return;
@@ -152,7 +228,9 @@ export function mountWork({ refresh, say }) {
   note.className = "note";
   bar.appendChild(note);
 
-  for (const site of (game.meta && game.meta.workSites) || []) {
+  /* Nur Stätten mit Tagesertrag im Kern sind Sammelplätze. Erz und Kohle
+     liefert der Kern nur über das Rezept — dort steht die Taste. */
+  for (const site of ((game.meta && game.meta.workSites) || []).filter((entry) => entry.yields)) {
     const button = document.createElement("button");
     button.dataset.site = site.id;
     button.dataset.label = site.display;
@@ -177,6 +255,22 @@ export function mountWork({ refresh, say }) {
       recipeBar.appendChild(button);
     }
   }
+
+  const craftBar = el("craftBar");
+  if (craftBar) {
+    craftBar.textContent = "";
+    const note = document.createElement("span");
+    note.className = "note";
+    craftBar.appendChild(note);
+    for (const recipe of (game.meta && game.meta.craftRecipes) || []) {
+      const button = document.createElement("button");
+      button.dataset.craft = recipe.id;
+      button.textContent = recipe.display;
+      button.setAttribute("aria-label", `${recipe.display}: am Lagerplatz herstellen`);
+      button.addEventListener("click", () => buildTool(recipe, { refresh, say }));
+      craftBar.appendChild(button);
+    }
+  }
   renderWork();
 }
 
@@ -185,4 +279,6 @@ export function setWorkVisible(mode) {
   if (bar) bar.hidden = mode === "map";
   const recipes = el("recipeBar");
   if (recipes) recipes.hidden = mode === "map";
+  const craft = el("craftBar");
+  if (craft) craft.hidden = mode === "map";
 }

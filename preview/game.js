@@ -6,7 +6,7 @@ import { buildWorld, bakeWorld, WORLD_COLS, WORLD_ROWS } from "./lib/terrain.js"
 import { findPath, nearestOpen } from "./lib/pathing.js";
 import { figureSet } from "./lib/figures.js";
 import { syncActors, stepActors } from "./lib/actors.js";
-import { setZoom, zoomBy, clampCamera, announce as announceView } from "./lib/view.js";
+import { setZoom, zoomBy, clampCamera, centerOn, HOME_ZOOM, announce as announceView } from "./lib/view.js";
 import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
   describeRegion, mapBounds, regions, historyLine } from "./lib/world-map.js";
 import { roomSignature } from "./lib/rooms.js";
@@ -21,8 +21,10 @@ import { renderOverlay, threatLine } from "./lib/pressure-ui.js";
 import { renderSelection, selectAt } from "./lib/selection.js";
 import { mountControls, setWorkOpen } from "./lib/controls.js";
 import { mountInspector, renderInspector, renderSituation, inspectSite, inspectRoom, roomAt, clearInspect } from "./lib/inspector.js";
-import { SAVE_KEY, loadCommands, saveCommands } from "./lib/commands.js";
+import { SAVE_KEY, loadCommands, saveCommands, compactCommands } from "./lib/commands.js";
+import { mountSaves } from "./lib/save-ui.js";
 import { syncClockButton } from "./lib/panel-clock.js";
+import { mountDayReport, trackDay } from "./lib/day-report.js";
 
 window.game = game; game.say = say;
 
@@ -115,7 +117,17 @@ function applyState(state, announce) {
   const store = state.store[game.meta.foodResource] || 0;
   const bush = state.bush[game.meta.foodResource] || 0;
 
+  /* Tageswechsel als Ereignis: der Bericht liest zwei Kern-Snapshots und
+     schickt keinen Befehl. Er ändert weder Zustand noch Hash. */
+  const dayReport = trackDay(state);
+
   if (announce) { say(announce.text, announce.tone); game.holdUntil = Date.now() + 2600; }
+  else if (dayReport && dayReport.balance) {
+    say(`${dayReport.text} ${dayReport.balance}. ${dayReport.balanceVerdict}`,
+      dayReport.balanceTone);
+    game.holdUntil = Date.now() + 3200;
+  }
+  else if (dayReport) { say(`${dayReport.text} ${dayReport.verdict}`, dayReport.tone); game.holdUntil = Date.now() + 2600; }
   else if (Date.now() < game.holdUntil) { /* Meldung bleibt kurz stehen */ }
   else if (startedEating > 0) say("Hunger: es wird am Feuer gegessen.", "good");
   else if (blocked > 0) say("Im Lager ist nichts. Sie bleiben hungrig und arbeiten langsamer.", "bad");
@@ -148,6 +160,34 @@ async function refresh(announce) {
     return false;
   } finally {
     game.busy = false;
+  }
+}
+
+/* Ein Stand wird erst festgehalten, wenn Hash und Befehlsstrom zusammenpassen:
+   ein Tick, der noch unterwegs ist, darf nicht im Slot landen. Deshalb wird vor
+   dem Speichern genau der Befehlsstrom geschickt, der gespeichert wird. */
+async function captureStand() {
+  while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+  const commands = game.commands.slice();
+  const state = await post("/api/game", { seed: game.seed, commands });
+  return { seed: game.seed, commands, tick: state.tick, day: state.day, hash: state.hash };
+}
+
+/* Ein Slot ist der Befehlsstrom: derselbe Seed, dieselben Befehle, derselbe
+   Kern. Der Hash nach dem Laden muss der gespeicherte sein. */
+async function restoreStand(record) {
+  game.restarting = true;
+  try {
+    while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+    game.seed = Number(record.seed);
+    game.commands = compactCommands((record.commands || []).slice());
+    game.lastDay = 0;
+    game.actors.clear();
+    game.world = null;
+    await refresh({ text: `Stand geladen: Tag ${record.day}.`, tone: "good" });
+    return (game.state && game.state.hash) || "";
+  } finally {
+    game.restarting = false;
   }
 }
 
@@ -234,6 +274,7 @@ async function harvest() {
 }
 
 el("world").addEventListener("click", async (event) => {
+  if (game.panned) { game.panned = false; return; }
   if (!game.state) return;
   const rect = el("world").getBoundingClientRect();
   const viewX = ((event.clientX - rect.left) / rect.width) * VIEW.w;
@@ -274,16 +315,27 @@ el("world").addEventListener("click", async (event) => {
 
 /* Ziehen verschiebt die Karte, damit die 200-%-Sicht brauchbar bleibt. */
 el("world").addEventListener("pointerdown", (event) => {
-  if (game.mode !== "map") return;
+  game.panned = false;
   game.mapDrag = { x: event.clientX, y: event.clientY, camX: game.camera.x, camY: game.camera.y };
 });
 el("world").addEventListener("pointermove", (event) => {
   if (!game.mapDrag) return;
+  const dx = event.clientX - game.mapDrag.x;
+  const dy = event.clientY - game.mapDrag.y;
+  if (!game.panned) {
+    if (Math.abs(dx) + Math.abs(dy) < 4) return;
+    game.panned = true;
+    game.mapDrag = { x: event.clientX, y: event.clientY, camX: game.camera.x, camY: game.camera.y };
+    return;
+  }
+  /* DOC-011: Die Nachfuehrung gehoert zur Siedlung, nicht zur Weltkarte. */
+  if (game.mode !== "map") game.follow = false;
   const rect = el("world").getBoundingClientRect();
   const scale = VIEW.w / rect.width;
-  game.camera.x = game.mapDrag.camX - (event.clientX - game.mapDrag.x) * scale;
-  game.camera.y = game.mapDrag.camY - (event.clientY - game.mapDrag.y) * scale;
-  frameMap();
+  game.camera.x = game.mapDrag.camX - dx * scale;
+  game.camera.y = game.mapDrag.camY - dy * scale;
+  clampCamera();
+  if (game.mode === "map") frameMap();
 });
 el("world").addEventListener("pointerup", () => { game.mapDrag = null; });
 el("world").addEventListener("pointerleave", () => { game.mapDrag = null; });
@@ -358,10 +410,11 @@ function setMode(mode) {
   el("mode").setAttribute("aria-pressed", mode === "map" ? "true" : "false");
   if (mode === "map") {
     /* Die ganze Karte im Blick: die halbe Sicht zeigt alle zwölf Regionen. */
-    setZoom(0.5);
+    setZoom(HOME_ZOOM.map);
     centerOnHome();
     say("Weltkarte: Regionen antippen, Nachbarregion beanspruchen.", "good");
   } else {
+    setZoom(HOME_ZOOM.region);
     centerCamera();
     clampCamera();
     say("Zurück in der Region.", "good");
@@ -479,8 +532,21 @@ async function boot() {
   setShotVisible(game.mode);
   mountControls({ advance, say });
   mountInspector({ say });
+  mountDayReport();
+  mountSaves({
+    snapshot: () => ({
+      seed: game.seed,
+      commands: game.commands,
+      tick: (game.state && game.state.tick) || 0,
+      day: (game.state && game.state.day) || 1,
+      hash: (game.state && game.state.hash) || "",
+    }),
+    restore: restoreStand,
+    capture: captureStand,
+    say,
+  });
   await refresh();
-  setZoom(1);
+  setZoom(HOME_ZOOM.region);
   centerCamera();
   clampCamera();
   loadCheckLine();
@@ -493,6 +559,7 @@ game.siteAt = siteAt;
 game.setZoom = setZoom;   /* Prüfhaken für die Sicht */
 game.setMode = setMode;   /* Prüfhaken für die Weltkarte */
 game.claim = claim;
+game.centerOn = centerOn;
 game.placeBuild = () => placeBuild({ refresh, say });   /* Prüfhaken für das Bauen */
 game.workInfo = () => ((game.state && game.state.citizens) || [])
   .map((citizen) => ({ id: citizen.id, workplace: citizen.workplace, cycles: citizen.cycles }));

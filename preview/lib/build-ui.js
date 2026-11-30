@@ -106,7 +106,13 @@ export async function placeBuild({ refresh, say }) {
   const built = (game.state.rooms || []).find((room) => room.col === hover.col && room.row === hover.row);
   say(`${build.type.display} steht. ${label(build.type)} verbaut.`, "good");
   el("buildHint").textContent = hintText(build.type, null);
-  if (built) inspectRoom(built.id);
+  if (built) {
+    inspectRoom(built.id);
+    if (game.centerOn) {
+      game.follow = false;
+      game.centerOn(built.col + built.w / 2 - 0.5, built.row + built.h / 2 - 0.5);
+    }
+  }
   await loadPlan(build.type).catch(() => {});
   return true;
 }

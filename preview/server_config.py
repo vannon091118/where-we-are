@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from craft_recipes import build_craft_recipes, recipe_budget, recipe_lines
 from recipes import build_recipes
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,20 +40,29 @@ WORK_TYPES = {"tree": "Wald", "bush": "Staude", "stone_scatter": "Stein",
               "ore_node": "Erz", "coal_node": "Kohle"}
 def work_site(item: dict) -> dict:
     """Eine Sammelstätte mit dem, was sie hergibt. Der Name ist Anzeige, die
-    Zahl kommt aus dem Kern."""
+    Zahl kommt aus dem Kern. `yields` sagt, ob der Kern dort überhaupt etwas
+    bucht (Tagesertrag aus content/sites.json); ohne Ertrag ist die Stätte kein
+    Arbeitsplatz, sondern nur über ihr Rezept erreichbar."""
     rule = next((entry for entry in SITE_RULES if entry["id"] == item["type"]), {})
-    resource = next(iter(rule.get("dailyYield") or {}), None) or \
-        next(iter(item.get("stockpile") or {}), None)
+    yields = rule.get("dailyYield") or {}
+    resource = next(iter(yields), None) or next(iter(item.get("stockpile") or {}), None)
     return {
         "id": item["id"],
         "type": item["type"],
         "display": WORK_TYPES[item["type"]],
         "resource": resource,
         "resourceDisplay": RESOURCE_DISPLAY.get(resource, resource),
+        "yields": bool(yields),
     }
 
 
 WORK_SITES = [work_site(item) for item in SITES if item["type"] in WORK_TYPES]
+# Kartenkoordinaten der Stätten: `x`/`y` im Kern sind das M3-Raster, `mapX`/
+# `mapY` ist die Stelle in der 128 x 80-Region. Der Host zeichnet auf den
+# Kartenwerten (M4, eine Stättenposition). Ohne sie steht die Siedlung im
+# Browser am Kartenrand auf Wasser und der Bauplan des Kerns hat rundherum
+# kein freies Feld.
+SITE_MAP = {item["id"]: [int(item["mapX"]), int(item["mapY"])] for item in SITES}
 # Wissen: Domänen in der Reihenfolge von content/practice.json; die Kennung ist
 # der Index plus eins, damit 0 „keine Domäne" bleiben kann.
 PRACTICE = load_json("content/practice.json")
@@ -92,16 +102,29 @@ def build_discoveries() -> list[dict]:
 
 DISCOVERIES = build_discoveries()
 SITE_TYPE_IDS = {rule["id"]: rule["numericId"] for rule in SITE_RULES}
+DISCOVERY_IDS = {item["contentId"]: item["id"] for item in DISCOVERIES}
+DISCOVERY_DISPLAY = {item["contentId"]: item["display"] for item in DISCOVERIES}
 RECIPES = build_recipes(
     work_types=WORK_TYPES,
     site_type_ids=SITE_TYPE_IDS,
     resource_ids=RESOURCE_IDS,
     resource_display=RESOURCE_DISPLAY,
     domains=DOMAIN_IDS,
-    discovery_ids={item["contentId"]: item["id"] for item in DISCOVERIES},
-    discovery_display={item["contentId"]: item["display"] for item in DISCOVERIES},
+    discovery_ids=DISCOVERY_IDS,
+    discovery_display=DISCOVERY_DISPLAY,
 )
 RECIPE_BY_CONTENT = {recipe["contentId"]: recipe for recipe in RECIPES}
+# Werkzeugrezepte vom Lagerplatz: derselbe Kern, nur ohne Werkzeug im Rezept.
+CRAFT_RECIPES = build_craft_recipes(
+    site_type_ids=SITE_TYPE_IDS,
+    resource_ids=RESOURCE_IDS,
+    resource_display=RESOURCE_DISPLAY,
+    domains=DOMAIN_IDS,
+    discovery_ids=DISCOVERY_IDS,
+    discovery_display=DISCOVERY_DISPLAY,
+    limit=recipe_budget() - len(RECIPES),
+)
+CRAFT_RECIPE_LINES = recipe_lines(CRAFT_RECIPES)
 FIRE_ID = next(item["id"] for item in SITES if item["type"] == "firepit")
 STORE_ID = next(item["id"] for item in SITES if item["type"] == "store_tent")
 BUSH_ID = next(item["id"] for item in SITES if item["type"] == "bush")

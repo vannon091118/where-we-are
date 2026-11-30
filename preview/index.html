@@ -201,6 +201,46 @@
     .bar { padding:8px 12px; gap:9px; }
     .group.time { margin-left:0; }
   }
+  .slots { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+  .slot { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:8px;
+    border:1px solid var(--line); border-radius:8px; }
+  .slot.empty { opacity:.6; }
+  .slot b { font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .slotMeta { flex:1 1 100%; color:var(--muted); font-size:11px; }
+  .slot button { padding:4px 8px; font-size:12px; }
+  .saveIntro { margin:8px 0 0; font-size:12px; color:var(--muted); }
+  .saveActions { display:flex; gap:8px; }
+  .saveNote { font-size:12px; color:var(--muted); min-height:16px; margin:8px 0 0; }
+  .saveHash { font:11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted); margin:4px 0 0; }
+  .balance { display:grid; gap:3px; margin:8px 0 0; padding:8px 10px; border:1px solid var(--line);
+    border-left:3px solid var(--ok); border-radius:8px; background:#191813; font-size:12px; }
+  .balance[hidden] { display:none; }
+  .balance b { font:600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted); }
+  .balance span { color:var(--ink); }
+  .balance u { text-decoration:none; font-size:11px; color:var(--ok); }
+  .balance.warn { border-left-color:var(--warn); }
+  .balance.warn u { color:var(--warn); }
+  .balance.bad { border-left-color:var(--bad); }
+  .balance.bad u { color:var(--bad); }
+  .dayLog { margin:8px 0 0; padding:0; list-style:none; display:grid; gap:6px; flex:0 0 auto;
+    min-height:132px; max-height:210px; overflow:auto; }
+  .dayEntry { display:grid; gap:2px; padding:7px 9px; border-left:2px solid var(--line);
+    background:#161510; border-radius:0 6px 6px 0; font-size:12px; }
+  .dayEntry b { font:600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--ink); }
+  .dayEntry b i { font-style:normal; color:var(--muted); font-weight:400; }
+  .dayEntry span { color:var(--muted); }
+  .dayEntry u { text-decoration:none; font-size:11px; color:var(--muted); }
+  .dayEntry.good { border-left-color:var(--ok); }
+  .dayEntry.warn { border-left-color:var(--warn); }
+  .dayEntry.bad { border-left-color:var(--bad); }
+  .dayEntry.good u { color:var(--ok); }
+  .dayEntry.warn u { color:var(--warn); }
+  .dayEntry.bad u { color:var(--bad); }
+  .dayEntry.quiet { border-left-color:var(--line); color:var(--muted); font-size:11px; }
+  .dayFoot { margin:8px 0 0; font:11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted); }
+  #days[data-fresh] { border-color:var(--warn); color:var(--warn); }
+  #days[data-fresh]::after { content:"•"; margin-left:5px; }
 </style>
 </head>
 <body>
@@ -265,6 +305,33 @@
       <div class="systemsGrid" id="systemsGrid"></div>
     </section>
 
+    <section class="panel" id="dayPanel" hidden aria-label="Tagebuch">
+      <div class="panelHead">
+        <h2>Tagebuch · Tag für Tag</h2>
+        <button id="dayClose" aria-label="Tagebuch schließen">×</button>
+      </div>
+      <p class="saveIntro">Jeder Eintrag ist die Differenz zweier Kern-Snapshots am Tageswechsel. Der Kern rechnet, die Seite liest.</p>
+      <div class="balance" id="dayBalance" hidden></div>
+      <ol class="dayLog" id="dayLog"></ol>
+      <p class="dayFoot" id="dayFoot"></p>
+    </section>
+
+    <section class="panel" id="savePanel" hidden aria-label="Spielstände">
+      <div class="panelHead">
+        <h2>Spielstände · drei Slots</h2>
+        <button id="saveClose" aria-label="Spielstände schließen">×</button>
+      </div>
+      <p class="saveIntro">Der Stand ist der Befehlsstrom. Laden lässt den Kern neu rechnen und vergleicht den Hash.</p>
+      <div class="slots" id="slotList"></div>
+      <div class="saveActions">
+        <button id="saveExport">Export</button>
+        <label class="button" for="saveImport">Import</label>
+        <input id="saveImport" type="file" accept="application/json" hidden>
+      </div>
+      <p class="saveNote" id="saveNote" aria-live="polite"></p>
+      <p class="saveHash" id="saveHash"></p>
+    </section>
+
     <section class="panel" id="workPanel" hidden aria-label="Arbeit">
       <div class="panelHead">
         <h2>Arbeit</h2>
@@ -277,6 +344,7 @@
       <div class="bau" id="migrationBar"></div>
       <div class="bau" id="arbeitBar"></div>
       <div class="bau" id="recipeBar"></div>
+      <div class="bau" id="craftBar"></div>
       <div class="bau" id="shotBar"></div>
       <p class="auswahl" id="auswahl" hidden aria-live="polite"></p>
     </section>
@@ -304,6 +372,8 @@
       <button id="mode" aria-label="Weltkarte anzeigen" aria-pressed="false">Weltkarte</button>
       <button id="age" aria-pressed="false">Weltalter</button>
       <button id="systems" aria-pressed="false">Systeme</button>
+      <button id="saves" aria-pressed="false">Stände</button>
+      <button id="days" aria-pressed="false">Tagebuch</button>
       <a class="button" href="/asset-lab">Tile-Labor</a>
       <button id="rail" aria-label="Lage und Auswahl zeigen" aria-pressed="false">Lage <span id="railCount" hidden></span></button>
     </div>
