@@ -43,6 +43,7 @@ void run_npc_tests(void);
 void run_longterm_tests(void);
 void run_longterm_world_tests(void);
 void run_walk_tests(void);
+void run_agent_tests(void);
 
 
 #define CHECK(name, expression) do { \

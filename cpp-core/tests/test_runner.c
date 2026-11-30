@@ -36,6 +36,7 @@ static const test_suite_t suites[] = {
     { "longterm", run_longterm_tests },
     { "longterm_world", run_longterm_world_tests },
     { "walk", run_walk_tests },
+    { "agent", run_agent_tests },
 };
 
 #define SUITE_COUNT ((int)(sizeof(suites) / sizeof(suites[0])))

@@ -138,3 +138,21 @@ simcore_world_t *host_build_world_m32(void) {
     }
     return world;
 }
+
+/* M6: dieselbe Siedlung mit zwanzig Bürgern; die zusätzlichen Personen stehen
+   ohne Arbeitsplatz an ihren Kern-Hauszellen. Der M5-Aufbau bleibt unberührt. */
+simcore_world_t *host_build_world_m6(void) {
+    simcore_world_t *world = build(true);
+    if (!world) return NULL;
+    for (uint32_t id = (uint32_t)HOST_CITIZEN_COUNT + 1; id <= 20; ++id) {
+        simcore_command_t_payload citizen = {
+            SIMCORE_CMD_CREATE_CITIZEN, id, 850, 900, 0
+        };
+        if (simcore_dispatch(world, &citizen) != SIMCORE_OK) {
+            fprintf(stderr, "BLOCK: M6 citizen\n");
+            simcore_destroy(world);
+            return NULL;
+        }
+    }
+    return world;
+}

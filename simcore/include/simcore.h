@@ -4,6 +4,7 @@
 extern "C" {
 #endif
 #include "simcore_views.h"
+#include "simcore_agent_view.h"
 
 /* Platz für den Prüfbestand von 150 Individuen, die 48 Startpersonen und
    Reserve für Geburten. Die Siedlung und der Prüfbestand stehen nie zusammen. */
@@ -57,6 +58,8 @@ simcore_result_t simcore_make_peace(simcore_world_t *world);
 simcore_result_t simcore_get_status(const simcore_world_t *world, simcore_status_view_t *out_view);
 simcore_result_t simcore_get_citizen_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_citizen(const simcore_world_t *world, uint32_t index, simcore_citizen_view_t *out_view);
+simcore_result_t simcore_get_agent(const simcore_world_t *world, uint32_t index,
+                                   simcore_agent_view_t *out_view);
 simcore_result_t simcore_get_resource(const simcore_world_t *world, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_resource(const simcore_world_t *world, uint32_t site_id, simcore_resource_t res, int64_t *out_amount);
 simcore_result_t simcore_get_site_info(const simcore_world_t *world, uint32_t site_id, uint32_t *out_type, int32_t *out_x, int32_t *out_y);

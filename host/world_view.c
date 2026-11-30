@@ -104,43 +104,37 @@ static const char *citizen_clip_action(int action) {
 }
 
 static void add_citizens(host_world_view_t *view, simcore_world_t *world,
-                         world_entity_t *entities, int *count,
-                         const simcore_field_view_t *field, float elapsed) {
+                         world_entity_t *entities, int *count, float elapsed) {
     uint32_t citizens = 0;
     if (simcore_get_citizen_count(world, &citizens) != SIMCORE_OK) return;
-    for (uint32_t i = 0; i < citizens && i < 5; ++i) {
-        simcore_citizen_view_t citizen = { 0 };
-        if (simcore_get_citizen(world, i, &citizen) != SIMCORE_OK) continue;
+    for (uint32_t i = 0; i < citizens && i < 20; ++i) {
+        simcore_agent_view_t agent = { 0 };
+        if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
         const host_clip_t *clip = host_clip_find(
-            &view->clips, citizen_clip_action(citizen.action), "south");
+            &view->clips, citizen_clip_action(agent.action),
+            agent.dir == 1 ? "north" : "south");
         if (!clip) continue;
         const host_asset_t *asset = host_asset_find(view->assets, clip->asset);
         if (!asset) continue;
-        /* Die Figur steht am echten Arbeitsplatz aus der Kern-View; ohne
-           Arbeitsplatz am Siedlungsanker. Keine erfundenen Positionen. */
-        int32_t col = field->settlement_x;
-        int32_t row = field->settlement_y;
-        if (citizen.workplace != 0) {
-            uint32_t type = 0;
-            int32_t site_x = 0, site_y = 0;
-            if (simcore_get_site_info(world, citizen.workplace, &type,
-                                      &site_x, &site_y) == SIMCORE_OK) {
-                col = site_x;
-                row = site_y;
-            }
-        }
+        /* Position kommt aus der Kernroute; der Host interpoliert nur den
+           Bruchteil zwischen zwei Kernfeldern. */
+        float fraction = (float)agent.segment_milli / 1000.0f;
+        float col = (float)agent.col
+            + (float)(agent.next_col - agent.col) * fraction;
+        float row = (float)agent.row
+            + (float)(agent.next_row - agent.row) * fraction;
         /* Im Fern-LOD ist das Dach solid: die Figur darunter wird nicht
            gezeichnet. Das ist Anzeige, keine Simpositionsänderung. */
         if (view->camera.zoom <= HOST_ROOF_ZOOM
-            && host_world_rooms_roof_at(world, col, row)) {
+            && host_world_rooms_roof_at(world, agent.col, agent.row)) {
             view->roof_suppressed++;
             continue;
         }
         world_entity_t entity = {
             asset,
             host_clip_frame(clip, elapsed + (float)i * 0.23f),
-            ((float)col + 0.5f) * FIELD_WORLD,
-            ((float)row + 1.0f) * FIELD_WORLD,
+            (col + 0.5f) * FIELD_WORLD,
+            (row + 1.0f) * FIELD_WORLD,
             true,
             false,
             0,
@@ -224,7 +218,7 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
     static world_entity_t entities[WORLD_ENTITY_MAX];
     int count = 0;
     add_sites(view, world, entities, &count, elapsed_seconds);
-    add_citizens(view, world, entities, &count, &field, elapsed_seconds);
+    add_citizens(view, world, entities, &count, elapsed_seconds);
     qsort(entities, (size_t)count, sizeof(entities[0]), compare_entity);
 
     float scale = view->camera.zoom;
