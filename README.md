@@ -1,44 +1,131 @@
 # where we are
 
-Eine Siedlung ohne Ziel. Sie endet, wenn kein Bewohner mehr lebt. Bis dahin pflanzen Sie Kartoffeln.
+> Eine Siedlung ohne Ziel. Sie endet, wenn kein Bewohner mehr lebt. Bis dahin
+> pflanzen Sie Kartoffeln.
 
-Der Spieler ersetzt niemanden. Er setzt Räume, Prioritäten und Gesetze — er führt nicht den Arm des Holzfällers. Die Menschen arbeiten, hungern, ruhen und sterben von selbst. Die Welt war schon da, bevor Sie ankamen, und sie kümmert sich nicht um Ihren Fortschrittsbalken.
+Der Spieler ersetzt niemanden. Er setzt Räume, Prioritäten und Gesetze — er
+führt nicht den Arm des Holzfällers. Die Menschen arbeiten, hungern, ruhen und
+sterben von selbst. Die Welt war schon da, bevor Sie ankamen, und sie kümmert
+sich nicht um Ihren Fortschrittsbalken.
 
-Niemand gewinnt hier. Das ist das Design. Eroberung ist Besatzung, kein Spielende. Hunger, einzelne Tote und verlorene Regionen beenden nichts.
+![Die Siedlung mit zwanzig Agenten im nativen Raylib-Host](docs/09-planning/bilder/m6-agents-100.png)
 
-## Was ist das
+## Was hier entsteht
 
-Ein Siedlungsaufbau, bei dem Sie indirekt führen. Fünf Leute starten mit einem Vorrat an Nahrung, einer Axt und dem Versprechen, dass ein Pflug erst entsteht, wenn Wissen, Schmied, Material und Arbeit zusammenkommen. Die Siedlung wächst oder stirbt, ohne dass Sie jeden Schritt befehligen.
+Ein Siedlungsaufbau, bei dem Sie indirekt führen. Fünf Leute starten mit einem
+Vorrat an Nahrung, einer Axt und dem Versprechen, dass ein Pflug erst entsteht,
+wenn Wissen, Schmied, Material und Arbeit zusammenkommen. Die Siedlung wächst
+oder stirbt, ohne dass Sie jeden Schritt befehligen.
 
-## Wie es sich anfühlt
+Der Kern ist eine deterministische C11-Simulation. Der Desktop-Host zeichnet
+eine echte, bedienbare Karte mit Raylib 5.5; die Oberfläche liest Kern-Views und
+schickt Commands, keine eigene Spielregel.
 
-Sie schauen zu. Ein Rauchfang raucht noch. Der Rest ist Schweigen. Ein Bewohner kaut an einem leeren Brotsack. Das Feuer kehrt pünktlich zum Abendessen zurück. Das ist kein Bug, das ist der Wochenplan.
+## Aktueller Stand
 
-## Entwickeln
+**Pre-0.1 — eine belegte Desktop-Slice, kein Release.** Der Host baut und läuft
+auf Windows; die Kern-Tests melden **375/0**. Die aktuelle Slice ist kein
+vollständiges Spiel und wird nicht als solches ausgegeben.
 
-Die technischen Regeln — wie gebaut, getestet und vorgeprüft wird — stehen in `CLAUDE.md`. Die verbindliche Arbeitsreihenfolge steht in `AGENTS.md`. Dort finden Sie auch den Preflight, der vor jeder Änderung und vor jedem Commit laufen muss. Ein Lauf mit Warnung gilt nicht als bestanden.
+| Bereich | Stand |
+|---|---|
+| Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 375 Tests grün |
+| Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel |
+| M5.0–M5.2/M5.4 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, Ereignis bei Tick 288 |
+| M5.3 | Darstellung und getrennte Dachprobe vorhanden; der **Live-Verifier für eine Figur unter dem Fern-Dach ist offen** |
+| M6 | Route, 20 Agenten, Wear, Transport und LOD belegt; `verify_m6.py` PASS, Host-Hash `d43fac48…` |
+| SaveStore | Kern-Save/Load vorhanden, Desktop-Adapter und atomare Dateispeicherung fehlen |
+| M7, Browser, Mobile, Release | nicht gebaut; eigene spätere Gates |
 
-**Kurzer Einstieg unter Windows:**
+Die vollständige, gegen den Code geprüfte Aufgabenliste steht in
+[docs/09-planning/task-status.md](docs/09-planning/task-status.md). Der
+M5-Beleg mit Bildmatrix und Grenzen steht in
+[docs/08-validation/m5-evidence.md](docs/08-validation/m5-evidence.md).
+
+## Selbst ausprobieren
+
+Unter Windows die lokale Toolchain in den Pfad laden; Raylib wird über den
+gepinnten Fetcher bezogen.
 
 ```bash
 export PATH="$PWD/tools/w64devkit/bin:$PATH"
 python scripts/fetch_raylib.py
+python scripts/gen_host_content.py
 make -C cpp-core all
 make -C host
-./host/build/where-we-are-host.exe
-python scripts/preflight.py
+./host/build/where-we-are-host.exe --world-live
 ```
+
+Die wichtigsten Prüfungen:
+
+```bash
+make -C cpp-core test          # 375/0
+python scripts/verify_m50.py   # M5.0 PASS
+python scripts/verify_m6.py    # M6 PASS
+python scripts/preflight.py    # Repository-PASS
+```
+
+`scripts/verify_m5.py` ist derzeit **nicht** grün: Nur der Live-Teil von M5.3
+scheitert (`FAIL M5.3 keine Figur unter solide Fern-Dach`). Der isolierte
+M5.2/M5.3-Zeichenbeleg ist davon getrennt; die Ursache und die Grenzen stehen
+im M5-Beleg. Der Fehler wird nicht durch eine abgeschwächte Prüfung oder eine
+zweite Host-Regel verdeckt.
+
+## Architektur in einem Blick
+
+- **`simcore/`** besitzt den Zustand: Welt, Personen, Arbeit, Rezepte, Wissen,
+  Wege, Transport, Persistenz und den kanonischen Hash.
+- **`cpp-core/`** baut den C11-Kern als Bibliothek, CLI und Testbinary.
+- **`host/`** ist die Raylib-5.5-Präsentation. Sie liest Snapshots, zeichnet
+  den 480×270-Puffer skaliert und schickt Commands; Kamera, Auswahl und Layout
+  sind Anzeigezustand.
+- **`content/`** ist die Quelle für Zahlen, Rezepte, Entdeckungen und
+  Startzustand. `scripts/gen_host_content.py` erzeugt daraus die Host-Header.
+- **`docs/`** enthält die Verträge, Belege und Entscheidungen. Jede Datei muss
+  im [Index](docs/INDEX.md) stehen.
+
+Die Simulation kennt keine Fenstergröße und keine Plattform-API. Ein Tick ist
+fest geordnet, der Hash läuft über ganze Zahlen und definierte Festkommawerte;
+es gibt keinen globalen Zufall und keinen Wanduhr-Input im kanonischen Zustand.
+
+## Belege statt Behauptungen
+
+- [M5-Beleg](docs/08-validation/m5-evidence.md) — Arbeit, Platzierung, Räume,
+  Panels, Dachprobe und Bildmatrix.
+- [M6-Kernbeleg](docs/09-planning/bilder/m6-core.json) — Route, 20 Agenten,
+  Wear, Transport und Save-Parität.
+- [M6-Livebeleg](docs/09-planning/bilder/m6-live.json) — LOD-Zahlen und vier
+  Zoom-Bilder.
+- [Taskstatus](docs/09-planning/task-status.md) — A0–A8.4, erledigt/offen,
+  Blocker und nächste Reihenfolge.
+- [Teststrategie](docs/08-validation/testing-strategy.md) — was ein grüner
+  Lauf belegt und was nicht.
+
+Visuelle Änderungen brauchen ein Bild aus der Engine. Ein grüner Parser ist
+kein Fenster; ein gebauter Host ist noch kein Playtest.
+
+## Entwickeln
+
+Die verbindlichen Arbeitsregeln stehen in [AGENTS.md](AGENTS.md), die
+technische Anleitung in [CLAUDE.md](CLAUDE.md). Vor jeder Änderung und vor
+jedem Commit muss der Preflight laufen:
+
+```bash
+scripts/preflight.ps1
+```
+
+Ein Lauf mit `WARN` ist ein Block. Die Dokumentation, Kommentare und Berichte
+sind Deutsch; Code-Bezeichner und APIs dürfen Englisch bleiben. Zahlen und
+Rezepte gehören nach `content/`, nicht in Prosa.
 
 ## Versionierung
 
 | Version | Bedeutung |
-|---------|-----------|
-| **0.0.1** (aktuell) | Pre-0.1: Desktop-Host, Gate 0–M4, kein vollständiger Spielbuild |
+|---|---|
+| **0.0.1** (aktuell) | Pre-0.1: Desktop-Host, M0–M4, M5-Slice, M6; M5.3/SaveStore/M7 offen |
 | **0.1.0** | Vollständiger Loop bis zum ersten Krieg inklusive Schlachten |
 | 0.2.0+ | Erst nach 0.1.0 |
 
-Eine Versionsänderung folgt dem erreichten Loop, sie ist keine Produktentscheidung.
-
-## Was hier nicht steht
-
-Technische Architektur, Simulationsverträge, Hotzone-Regeln und Owner-Zuständigkeiten leben in `CLAUDE.md` und `AGENTS.md`. Sie erscheinen hier nicht ein zweites Mal. Entscheidungen stehen im Register unter `docs/09-planning/decision-register.md`.
+Eine Versionsänderung folgt dem erreichten Loop, sie ist keine
+Produktentscheidung. Es gibt noch keine Lizenzdatei und kein verteilbares
+Release; beides wird vor einer Veröffentlichung als eigenes Paket entschieden.

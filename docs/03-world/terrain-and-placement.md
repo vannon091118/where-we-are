@@ -63,8 +63,8 @@ dekorativen Fußweg.
 
 ## Save und Hash
 
-Save-Version 13 trägt einen Geländeblock: Kennung, Version, Maße, Anker und
-10.240 Felder. Der Block steht im festen Teil des Saves und damit in der
+Save-Version 15 trägt einen Geländeblock: Kennung, Version, Maße, Anker und
+10.240 Felder; der Block ist seit Version 13 unverändert. Der Block steht im festen Teil des Saves und damit in der
 Prüfsumme. Der Hash läuft über dieselbe kanonische Bytefolge. Ältere Saves
 (Version 12 und davor) werden geladen und erhalten Version 1 mit dem
 Standardanker; sie werden nicht still umgedeutet.

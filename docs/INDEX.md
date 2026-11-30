@@ -73,6 +73,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [decision-register](09-planning/decision-register.md)
 - [open-decisions](09-planning/open-decisions.md)
 - [implementation-roadmap](09-planning/implementation-roadmap.md)
+- [task-status](09-planning/task-status.md)
 - [phasen-der-weltbedrohung](09-planning/phasen-der-weltbedrohung.md)
 - [risk-register](09-planning/risk-register.md)
 - [rts-ui-concept](09-planning/rts-ui-concept.md)
