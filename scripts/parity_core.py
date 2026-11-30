@@ -95,17 +95,37 @@ def apply_command(library: ctypes.CDLL, world: ctypes.c_void_p, step: dict) -> i
     return library.simcore_dispatch(world, ctypes.byref(payload))
 
 
+def config_struct(config: dict) -> Config:
+    return Config(
+        config["seed"], config["tickLength"], config["ticksPerDay"], config["foodPerDayMilli"],
+        config["foodResource"], config["citizenRationMilli"], config["hungerPerDay"],
+        config["restPerDay"], config["eatThreshold"], config["restThreshold"],
+    )
+
+
+def start_hash(config: dict) -> str:
+    library = load_library()
+    describe(library)
+    world = ctypes.c_void_p()
+    if library.simcore_create(ctypes.byref(world)) != 0:
+        raise SystemExit("BLOCK: simcore_create fehlgeschlagen")
+    status = library.simcore_init(world, ctypes.byref(config_struct(config)))
+    if status != 0:
+        raise SystemExit(f"BLOCK: simcore_init Status {status}")
+    value = (ctypes.c_uint8 * 32)()
+    if library.simcore_get_hash(world, ctypes.byref(value)) != 0:
+        raise SystemExit("BLOCK: simcore_get_hash fehlgeschlagen")
+    library.simcore_destroy(world)
+    return bytes(value).hex()
+
+
 def run_vector(config: dict, commands: list[dict]) -> dict:
     library = load_library()
     describe(library)
     world = ctypes.c_void_p()
     if library.simcore_create(ctypes.byref(world)) != 0:
         raise SystemExit("BLOCK: simcore_create fehlgeschlagen")
-    structure = Config(
-        config["seed"], config["tickLength"], config["ticksPerDay"], config["foodPerDayMilli"],
-        config["foodResource"], config["citizenRationMilli"], config["hungerPerDay"],
-        config["restPerDay"], config["eatThreshold"], config["restThreshold"],
-    )
+    structure = config_struct(config)
     status = library.simcore_init(world, ctypes.byref(structure))
     if status != 0:
         raise SystemExit(f"BLOCK: simcore_init Status {status}")

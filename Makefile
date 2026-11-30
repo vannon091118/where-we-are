@@ -14,5 +14,11 @@ parity-check: core
 parity-evidence: core
 	$(PYTHON) scripts/parity.py --write-evidence
 
+golden: core
+	$(PYTHON) scripts/golden.py --write
+
+golden-check: core
+	$(PYTHON) scripts/golden.py --check
+
 preflight:
 	$(PYTHON) scripts/preflight.py

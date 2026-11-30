@@ -34,7 +34,7 @@ from preflight_files import (
     scratch_match,
     self_test as files_self_test,
 )
-from preflight_git import git_status; from parity import check_contract as parity_gate
+from preflight_git import git_status; from parity import check_contract as parity_gate; from golden import check_register as golden_gate
 from preflight_loc import Measure, category_for, exception_for, measure_text, read_source, self_test as loc_self_test
 from preflight_syntax import resolve_local_link, self_test as syntax_self_test, validate_syntax
 
@@ -213,7 +213,7 @@ def main() -> int:
     check_doc_registry(contents, blocking)
     check_host_paths(root, contents, blocking)
 
-    run_build_checks(root, blocking); parity_gate(root, blocking)
+    run_build_checks(root, blocking); parity_gate(root, blocking); golden_gate(root, blocking)
 
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")

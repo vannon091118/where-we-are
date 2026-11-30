@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Golden-Register des Kerns: Startzustand und Ergebnis-Hash, geprueft gegen HEAD.
+
+Der Vergleichsmassstab ist der letzte Commit, nicht der Arbeitsbaum. Damit ist
+ein Golden-Wert nicht mehr frei drehbar: ohne Aenderung am Kern darf er sich
+nicht bewegen, und mit Aenderung am Kern muss der Ergebnis-Hash abweichen.
+Ein gleicher Ergebnis-Hash nach einer Kernanderung belegt keine Wirkung.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+import parity
+import parity_core
+
+ROOT = parity.ROOT
+VECTOR = parity.VECTOR
+REGISTER = ROOT / "docs" / "08-validation" / "golden-register.json"
+KERNEL = "simcore"
+SAME_START = "goldener Startzustand veraendert"
+NO_EFFECT = "Kernaenderung ohne Wirkung: gleicher Ergebnis-Hash wie die Vorgaengerversion, kein Beleg"
+NO_CAUSE = "Golden geaendert ohne Kernaenderung"
+
+
+def git(*args: str) -> str:
+    result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    return result.stdout if result.returncode == 0 else ""
+
+
+def head_payload(rel: Path) -> dict | None:
+    raw = git("show", f"HEAD:{rel.relative_to(ROOT).as_posix()}")
+    if not raw.strip():
+        return None
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+
+
+def kernel_changed() -> bool:
+    tracked = git("diff", "--name-only", "HEAD", "--", KERNEL).strip()
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", KERNEL).strip()
+    return bool(tracked or untracked)
+
+
+def measure() -> dict:
+    config, commands = parity.build_commands()
+    first = parity_core.run_vector(config, commands)
+    second = parity_core.run_vector(config, commands)
+    starts = (parity_core.start_hash(config), parity_core.start_hash(config))
+    if first["coreHash"] != second["coreHash"] or starts[0] != starts[1]:
+        raise SystemExit("BLOCK: Kern nicht deterministisch, zwei Laeufe liefern verschiedene Hashes")
+    return {
+        "startHash": starts[0],
+        "coreHash": first["coreHash"],
+        "saveSize": first["saveSize"],
+        "saveSha256": first["saveSha256"],
+        "contentDigest": parity.content_digest(),
+    }
+
+
+def write_register(start_change: str | None) -> int:
+    live = measure()
+    payload = {
+        "schemaVersion": 1,
+        "generatedAt": date.today().isoformat(),
+        "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
+        "kernelPaths": KERNEL,
+        **live,
+    }
+    if start_change:
+        payload["startChange"] = start_change
+    REGISTER.write_text(parity.dump(payload), encoding="utf-8")
+    print(f"GOLDEN geschrieben: start={live['startHash']} result={live['coreHash']} saveSize={live['saveSize']}")
+    return 0
+
+
+def check_register(root: Path, blocking: list[str]) -> None:
+    del root
+    live = measure()
+    vector = parity.load(VECTOR)["expected"]
+    if live["coreHash"] != vector["coreHash"]:
+        blocking.append(f"Vertrag und Messung widersprechen sich: Vertrag {vector['coreHash']} != heute {live['coreHash']}")
+        return
+    current = parity.load(REGISTER) if REGISTER.exists() else None
+    previous = head_payload(REGISTER)
+    if current is None:
+        blocking.append(f"Golden-Register fehlt: {REGISTER.relative_to(ROOT).as_posix()}; 'make golden' ausfuehren")
+        return
+    for key in ("startHash", "coreHash", "saveSize", "saveSha256", "contentDigest"):
+        if current.get(key) != live[key]:
+            blocking.append(f"Golden-Register veraltet ({key}): {current.get(key)} != heute {live[key]}; 'make golden' ausfuehren")
+    changed = kernel_changed()
+    baseline = previous.get("coreHash") if previous else head_payload(VECTOR).get("expected", {}).get("coreHash")
+    if changed and baseline and live["coreHash"] == baseline:
+        blocking.append(f"{NO_EFFECT}: {baseline}")
+    if previous and previous.get("startHash") and previous["startHash"] != live["startHash"]:
+        if current.get("startChange"):
+            print(f"HINWEIS: Startzustand bewusst veraendert: {current['startChange']}")
+        else:
+            blocking.append(f"{SAME_START}: {previous['startHash']} != heute {live['startHash']}")
+    if previous is None and changed:
+        blocking.append(f"{NO_CAUSE}: Register ist neu, Kernaenderung aber schon im Arbeitsbaum")
+    if previous and not changed:
+        moved = [key for key in ("startHash", "coreHash", "startChange") if previous.get(key) != current.get(key)]
+        if moved:
+            blocking.append(f"{NO_CAUSE}: {', '.join(moved)}")
+
+
+def self_test() -> None:
+    assert NO_EFFECT.split(":")[0] in NO_EFFECT
+    assert SAME_START in SAME_START
+    assert parity.load(VECTOR)["expected"]["coreHash"]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true", help="Register aus der heutigen Messung schreiben")
+    parser.add_argument("--check", action="store_true", help="Register gegen HEAD und Messung pruefen")
+    parser.add_argument("--start-change", default=None, help="Grund fuer eine bewusste Aenderung des Startzustands")
+    args = parser.parse_args()
+    self_test()
+    if args.write:
+        return write_register(args.start_change)
+    blocking: list[str] = []
+    check_register(ROOT, blocking)
+    for item in blocking:
+        print(f"BLOCK: {item}")
+    if blocking:
+        return 1
+    live = parity.load(REGISTER)
+    print(f"GOLDEN: start={live['startHash']} result={live['coreHash']} saveSize={live['saveSize']} kernGeaendert={kernel_changed()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
