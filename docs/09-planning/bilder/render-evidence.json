@@ -119,9 +119,9 @@
     "docs/09-planning/bilder/save-store-menu-1920x1080.png": "40b3c68bc18347e49d68b679e08875e9d573e6eba186690be606ce6e5b90ede2"
   },
   "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
-  "coreHash": "985f683e9782c5b09d55de49720b979448577a4b118b4280ed782d9daac7bda4",
+  "coreHash": "f61341bc355ed0097d77314f78a0d7eeb2c169b9ed5bfe78fcdf97b436b09f37",
   "generatedAt": "2026-11-30",
-  "gitSha": "f2835fed35b60432bc8c5cd019e05d7057bfaccb",
+  "gitSha": "1d785317412410f83d4275fbd7f00dc9fbced5a8",
   "renderer": "Referenzmaschine (Windows, OpenGL) - hier nicht reproduzierbar",
   "schemaVersion": 1
 }

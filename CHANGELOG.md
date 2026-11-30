@@ -6,9 +6,9 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 
 ## Territoriale Ressourcen: die eigene Region liefert täglich, 30.11.2026
 
-- **Regel:** `world_region_yield_at_day` legt im Tageswechsel je eigener Region außer der Heimat ihren reichsten Rohstoff ins Lager — `2 + Wert / 20` Lagereinheiten, ohne Wurf. Die Ration derselben Region bleibt gebucht; der Ertrag ist ihre Gegenleistung. Die Heimat liefert nichts, weil ihre Stätten selbst erzeugen.
+- **Regel:** `world_region_yield_at_day` legt im Tageswechsel je eigener Region außer der Heimat den Rohstoff ins Lager, den die Heimat nicht selbst nachzieht: Holz, Stein und Nahrung decken die eigenen Stätten, Erz wächst nicht nach — `2 + Wert / 20` Lagereinheiten, ohne Wurf. Die Ration derselben Region bleibt gebucht; der Ertrag ist ihre Gegenleistung. Die Heimat liefert nichts, weil ihre Stätten selbst erzeugen.
 - **Lesart:** `simcore_get_territory_count` und `simcore_get_territory` nennen je Region Rohstoff und Menge; der Snapshot reicht beides durch, die Lage summiert nur und nennt den Tag.
-- **Beleg:** Seed 20261128, `claim 3` (Holz 79) → Lager Holz 0 auf 5.000 nach Tag 1, 10.000 nach Tag 2; Kern-Test in der Druck-Suite; Gates grün.
+- **Beleg:** Seed 20261128, `claim 3` (Erz 39) → Lager Eisenerz 0 auf 3.000 nach Tag 1, 6.000 nach Tag 2; Kern-Test in der Druck-Suite; Gates grün.
 
 ## First-/Traufenkonstruktion im Dachbild, 30.11.2026
 

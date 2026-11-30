@@ -18,7 +18,7 @@ Beide Drücke eskalieren in Stufen 0–3 wie die Vorratslage und beenden nie das
 
 ## Territoriale Ressourcen
 
-Jede eigene Region außer der Heimat liefert einmal je Tag einen Rohstoff ins Lager: den, dessen Regionswert aus dem Seed am höchsten ist — Holz, Stein, Erz oder Nahrung. Die Menge folgt dem Wert (`2 + Wert / 20`, in Lagereinheiten), würfelt nicht und ist an jedem Tag dieselbe. Der Ertrag ist die Gegenleistung für die Ration, die dieselbe Region täglich kostet (`simcore_get_territory`); die Heimat ist ausgenommen, weil ihre Stätten selbst erzeugen. Die Lage nennt Summe und Rohstoff, die Weltkarte zeigt die Region.
+Jede eigene Region außer der Heimat liefert einmal je Tag einen Rohstoff ins Lager, den die Heimat nicht selbst nachzieht. Gedeckt ist, was eine Heimatstätte täglich erzeugt: Holz über den Baum (Ast), Stein über den Stein-Haufen, Nahrung über den Busch (Beeren). Erz wächst nicht nach — der Erzgang ist endlich —, deshalb zählt von den vier Regionswerten (Nahrung, Holz, Stein, Erz) der höchste ungedeckte; deckt die Heimat alle vier, gilt wieder der höchste Wert. Die Menge folgt dem Wert (`2 + Wert / 20`, in Lagereinheiten), würfelt nicht und ist an jedem Tag dieselbe. Der Ertrag ist die Gegenleistung für die Ration, die dieselbe Region täglich kostet (`simcore_get_territory`); die Heimat ist ausgenommen, weil ihre Stätten selbst erzeugen. Die Lage nennt Summe und Rohstoff, die Weltkarte zeigt die Region.
 
 ## Der erste Zug: Überfall und Wache
 
