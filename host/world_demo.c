@@ -7,6 +7,7 @@
 #include "font.h"
 #include "live_actions.h"
 #include "live_panels.h"
+#include "save_menu.h"
 #include "session.h"
 #include "view.h"
 #include "world.h"
@@ -239,6 +240,8 @@ int host_run_world_live(void) {
     host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
     host_live_actions_t actions;
     host_live_actions_init(&actions);
+    host_save_menu_t save_menu;
+    host_save_menu_init(&save_menu);
     int ticks_done = 0;
     double tick_accumulator = 0.0;
     int rc = 0;
@@ -253,15 +256,16 @@ int host_run_world_live(void) {
             break;
         }
         if (focused) {
-            /* Eine Eingabe fuer beide Weltansichten: Anker-Zoom und Pan aus
-               host_world_view, dazu die Auswahl per Klick. */
-            host_world_view_input(&view, layout);
+            /* F5 oeffnet das Save-Menue und konsumiert dessen Tasten; sonst
+               gilt die gemeinsame Weltansicht-Eingabe. */
+            bool menu_key = host_save_menu_key(&save_menu, world, &ticks_done);
+            if (!menu_key) host_world_view_input(&view, layout);
             Vector2 virtual_mouse = { 0, 0 };
             if (host_screen_to_virtual(GetMousePosition(), layout,
                                        &virtual_mouse)) {
                 host_live_actions_hover(&actions, world, &view.camera,
                                         virtual_mouse);
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
+                if (!menu_key && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
                     && !host_live_panels_click(&actions, world, virtual_mouse)) {
                     host_live_actions_click(&actions, world, &view.camera,
                                             virtual_mouse);
@@ -270,8 +274,8 @@ int host_run_world_live(void) {
                             ? actions.selection.id : 0;
                 }
             }
-            bool panel_key = host_live_panels_key(&actions, world);
-            if (!panel_key && (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)
+            bool panel_key = !menu_key && host_live_panels_key(&actions, world);
+            if (!panel_key && !menu_key && (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)
                 || IsKeyPressed(KEY_ESCAPE))) {
                 host_live_actions_cancel(&actions);
             }
@@ -281,6 +285,7 @@ int host_run_world_live(void) {
         BeginTextureMode(view.target);
         host_live_actions_draw(&view, world, &actions);
         host_live_panels_draw(&view, world, &actions);
+        if (save_menu.open) host_save_menu_draw(&save_menu);
         EndTextureMode();
         BeginDrawing();
         ClearBackground(BLACK);

@@ -15,8 +15,9 @@ gibt heute keinen WASM-Build, keine Browser-Abnahme und keinen CI-Job dafür.
   à 256×256 Texel (rund 10,5 MB RGBA), keine Threads im Kern.
 - **Der Aufwand liegt nicht im Rendern.** Er liegt in Build-Ziel, Main-Loop,
   Asset-Paket, Eingabe, Canvas und Save.
-- **Ohne SaveStore kein Produkt-Save.** IDBFS ist ein Dateisystem, kein Ersatz
-  für den SaveStore-Vertrag aus Phase 6.
+- **SaveStore ist Desktop, nicht Browser.** Der Desktop-Adapter aus Phase 6
+  ist belegt; IDBFS ist ein Dateisystem, kein Ersatz für einen eigenen
+  Browser-SaveStore.
 
 ## Was Raylib 5.5 liefert
 
@@ -50,7 +51,7 @@ Quellen: [Raylib-Wiki „Working for Web"](https://github.com/raysan5/raylib/wik
 5. **Determinismus.** Der Kern bleibt derselbe; der Hash ist ganzzahlig. Solange
    keine Threads und keine Gleitkommazahlen in den kanonischen Zustand gelangen,
    ist WebAssembly für denselben Command-Strom deterministisch.
-6. **Speichern.** Erst nach dem SaveStore (Phase 6). Dann IDBFS mit
+6. **Speichern.** Erst nach dem Browser-SaveStore (Desktop-Adapter steht). Dann IDBFS mit
    `FS.syncfs`, nicht `localStorage`. Ein Save-Roundtrip ist Teil des Gates.
 7. **Kein Audio, kein Multiplayer, kein Server-Tick.** Alles davon ist nicht
    Browser-Gate, sondern ein eigenes Feature.
@@ -80,7 +81,7 @@ Sie enthält keine Portierung von Touch oder Mobile.
 3. Maus, Mausrad und Tastatur erzeugen dieselben Commands wie der Desktop-Host.
 4. Derselbe Command-Strom ergibt nach N Ticks denselben Hash wie `simcore_cli`.
 5. Ladezeit, WASM-Größe und Speicherbedarf sind protokolliert, nicht behauptet.
-6. Ein Save-Roundtrip funktioniert, sobald der SaveStore existiert.
+6. Ein Save-Roundtrip funktioniert, sobald der Browser-SaveStore existiert.
 7. Der Build braucht keine Threads und keine COOP/COEP-Header.
 8. Zwei Browser sind geprüft, darunter ein Safari-Lauf.
 
@@ -94,8 +95,8 @@ Sie enthält keine Portierung von Touch oder Mobile.
   ein schwarzes Canvas ohne Meldung.
 - **Safari** und WebGL-1-Grenzen sind ein eigener Prüfpunkt; ES3/WebGL 2 darf
   keine stille Voraussetzung werden.
-- **Save** ist ohne Phase 6 nicht ehrlich prüfbar; ein Browser-Save vor dem
-  SaveStore wäre ein zweiter Speicherpfad.
+- **Save** ist ohne Browser-Adapter nicht ehrlich prüfbar; ein Browser-Save
+  vor dem Browser-SaveStore wäre ein zweiter Speicherpfad.
 - **Kein CI-Beleg:** Es gibt heute keinen Browser-Job; das Gate braucht einen
   eigenen, reproduzierbaren Lauf.
 
@@ -103,6 +104,6 @@ Sie enthält keine Portierung von Touch oder Mobile.
 
 Browser bleibt ein eigenes Gate und ist kein Produktpfad, bis die acht
 Abnahmekriterien belegt sind. M5.3 ist live PASS; M6 liefert Wege, Agenten,
-Transport und LOD, aber keinen Browser-Build. SaveStore und die offene
-Dachkonstruktion haben Vorrang. WebGL 2 wird nur gewählt, wenn ein
+Transport und LOD, aber keinen Browser-Build. Die offene Dachkonstruktion hat
+Vorrang; der Desktop-SaveStore ist belegt. WebGL 2 wird nur gewählt, wenn ein
 konkreter Grund es verlangt; WebGL 1 genügt für den geplanten 2D-Host.

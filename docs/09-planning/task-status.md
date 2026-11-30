@@ -14,11 +14,12 @@ python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
 python scripts/verify_m5.py                         # PASS, M5.1–M5.5 inkl. M5.3-Dach
 python scripts/verify_roof_lod.py                   # PASS, M5.3-Dach + M6-LOD
+python scripts/verify_save_store.py                 # PASS, SaveStore-Beleg
 ```
 
 Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
 CI ist aktiv; die PR-Prüfungen `build-and-test` und `Devin Review` liefen
-zuletzt für Pull Request #59 und #60 erfolgreich.
+zuletzt für Pull Request #66 erfolgreich.
 
 ## Aufgaben
 
@@ -78,15 +79,19 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
   20 Agenten, Wear, Transport, LOD und Save-Parität; Host-Hash
   `d43fac48f6f8…`. Die vier LOD-Bilder liegen unter
   `docs/09-planning/bilder/m6-agents-*.png`.
+- [x] **SaveStore (Phase 6).** `host/save_store.c` schreibt drei Slots über
+  Temp-Datei plus atomaren Ersatz; `host/save_menu.c` öffnet das Menü mit F5
+  und speichert/lädt mit S/L. `--save-check` belegt Hash-Roundtrip, zweiten
+  Save ohne Verdopplung, Korruptionsabweisung, Abbruch mit erhaltenem alten
+  Stand und das Menübild `docs/09-planning/bilder/save-store-menu-1920x1080.png`;
+  `scripts/verify_save_store.py` meldet PASS. Beleg:
+  [save-store-check.json](../09-planning/bilder/save-store-check.json).
 - [ ] **A8.1–A8.4 — M7.** Armee-/Formations-API, Versorgung und Begegnung
   existieren nicht. M7 bleibt laut Plan post-MVP und beginnt erst nach einem
   eigenen Beleg.
 
 ## Offene MVP-Punkte
 
-- [ ] **SaveStore (Phase 6).** Kern-Save/Load und Hash-Roundtrip sind getestet;
-  ein Desktop-Adapter mit atomarem Schreiben, Menü, Slot und
-  Korruptionstest fehlt.
 - [ ] **Lizenz/Notices und Release-Artefakt.** Es gibt keine Lizenzdatei und
   kein verteilbares Release; beides bleibt eine eigene Entscheidung.
 - [ ] **Playtest.** Ein echter Desktop-Playtest mit der aktuellen Slice ist
@@ -94,6 +99,7 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
 
 ## Sequenz
 
-A4.3, A6.1 und A6.2 sind erledigt. A8 beginnt erst nach dem M7-Gate;
-SaveStore, Lizenz/Release und Playtest sind eigene MVP-Pakete und werden nicht
+A4.3, A6.1 und A6.2 sind erledigt; der SaveStore ist als eigenes MVP-Paket
+belegt. A8 beginnt erst nach dem M7-Gate; Lizenz/Release und Playtest bleiben
+eigene MVP-Pakete und werden nicht
 als erledigt gezählt, weil der Host bereits baut.

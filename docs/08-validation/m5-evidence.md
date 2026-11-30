@@ -201,8 +201,10 @@ M5.2-Hash. Die vollstaendige Begruendung und die Save-/Hash-Folgen stehen in
 - **Rezeptauswahl:** Sie liest alle vom M5-Host angemeldeten Rezepte (4) und
   weist sie über den Kern zu. Die M3.4-Rezeptkataloge sind ein separater
   Host-Pfad und nicht in diesen Live-Lauf gemischt.
-- **Kein SaveStore, kein Touch, kein Browser-/Android-Build.** Diese Punkte
-  bleiben Phase 6 bzw. eigenen Gates vorbehalten.
+- **Kein SaveStore in M5, kein Touch, kein Browser-/Android-Build.** Der
+  Desktop-SaveStore ist separat in Phase 6 belegt
+  ([save-store-check.json](../09-planning/bilder/save-store-check.json)); M5
+  selbst bleibt beim Weltbild. Touch und Plattform-Builds bleiben eigene Gates.
 - `host/actions.c` bleibt der historische, nicht gebaute M3.3-Pfad; die
   Live-Pfade liegen in `host/live_actions.c`, `host/live_build.c`,
   `host/live_draw.c`, `host/live_panels.c`, `host/world_rooms_view.c`,

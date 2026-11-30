@@ -143,7 +143,8 @@ Ereignis (Art 3, Region 1). Die Bildmatrix Arbeit/Bau/Dach liegt in 480×270,
 `scripts/preflight.py` melden PASS; `scripts/verify_m5.py` und
 `scripts/verify_roof_lod.py` melden PASS, der Kern meldet 376/0. Details und Grenzen:
 [M5-Beleg](../08-validation/m5-evidence.md). **Offen:** aufwändigere
-Dachkonstruktion (First/Traufe), der SaveStore (Phase 6), M7 und Touch.
+Dachkonstruktion (First/Traufe), Android-/Browser-Save, M7 und Touch. Der
+Desktop-SaveStore ist in Phase 6 umgesetzt und belegt.
 M5.0 bleibt der Hash-Beleg für den Live-Tick.
 
 ## M6 — Wege, Agenten, Transport, LOD (bestanden)
@@ -200,7 +201,7 @@ Gesetze, Fallliste, Wache, fremde Fraktion mit denselben Regeln, Krieg als Comma
 
 ## Phase 6 — Lokale Saves
 
-Desktop-SaveStore zuerst; Android-Dateispeicher und Browser-IndexedDB folgen mit ihren Gates. Save-Roundtrip, Absturztests und Replay. Export/Import zuerst, danach optionale Cloud-Transport-Schnittstelle mit Zweig-/Konfliktverhalten.
+Desktop-SaveStore zuerst; Android-Dateispeicher und Browser-IndexedDB folgen mit ihren Gates. Der Desktop-Adapter steht mit drei Slots, Live-Menü (F5), atomarem Ersatz und Korruptions-/Abbruchtest (`--save-check`, `scripts/verify_save_store.py`). Save-Roundtrip und Replay sind belegt; Export/Import und die optionale Cloud-Transport-Schnittstelle mit Zweig-/Konfliktverhalten bleiben offen.
 
 **Ausgang:** offline spielbar auf allen Zielen. Divergierter Spielstand wird nicht still überschrieben oder zusammengeführt.
 

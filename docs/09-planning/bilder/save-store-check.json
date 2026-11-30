@@ -1,0 +1,23 @@
+{
+  "slice": "Phase6",
+  "adapter": "Desktop",
+  "slotCount": 3,
+  "slot": 1,
+  "hash": "983e18de8e533ff905a9a646c4d4a7b5dc3baf80c83c59b60c6aea8e86da9909",
+  "saved": true,
+  "roundtripHash": true,
+  "citizenCountStable": true,
+  "secondSaveStable": true,
+  "corruptRejected": true,
+  "corruptHashStable": true,
+  "abortRejected": true,
+  "previousKept": true,
+  "tempRemoved": true,
+  "missingRejected": true,
+  "missingHashStable": true,
+  "staleTempIgnored": true,
+  "menuSave": true,
+  "menuLoad": true,
+  "menuTickSynced": true,
+  "menuImage": "docs/09-planning/bilder/save-store-menu-1920x1080.png"
+}

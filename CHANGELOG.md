@@ -4,6 +4,13 @@ Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## Desktop-SaveStore mit drei Slots und Menü, 30.11.2026
+
+- **Adapter:** `host/save_store.c` schreibt die kanonischen Kern-Saves in drei Slots. Jeder Save läuft über eine Temp-Datei mit `fflush`/`fsync` und einem atomaren Ersatz; ein Abbruch lässt den vorherigen Slot unverändert. Beschädigte Slots werden vom Kern abgewiesen, ohne den laufenden Zustand zu ändern.
+- **Menü:** F5 öffnet das Speichermenü, 1–3 wählt den Slot, S speichert, L lädt und Esc schließt. Das Menü liest nur den SaveStore; der Kern bleibt die Quelle des Zustands.
+- **Beleg:** `--save-check` prüft Hash-Roundtrip, zweiten Save ohne Verdopplung, Korruption, Abbruch, fehlenden Slot und die Menüaktion samt Tick-Sync. `scripts/verify_save_store.py` wiederholt den Lauf gegen dasselbe Verzeichnis und prüft den eingecheckten Beleg sowie das Menübild fail-closed.
+- **Geprüft:** `verify_save_store.py` PASS, Menübild 1920×1080 mit 3728 Textpixeln; M5.1-Hash unverändert `267a11f7…`; `verify_m5.py`, `verify_roof_lod.py` und Preflight PASS.
+
 ## LOC-Baseline nutzt gemeinsame Config-Prüfung, 30.11.2026
 
 - **Eine Auslegung:** `loc_limits` und `loc_baseline` laden und prüfen die Konfiguration jetzt über dieselbe Funktion `preflight_config.load_validated_config`. Die Belegdatei hat keinen eigenen Lade- oder Validierungspfad mehr.

@@ -13,6 +13,7 @@
 #include "m52_live.h"
 #include "m6_live.h"
 #include "map_demo.h"
+#include "save_check.h"
 #include "selection.h"
 #include "session.h"
 #include "view.h"
@@ -49,6 +50,7 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--m51-check") == 0
                     || strcmp(mode, "--m52-check") == 0
                     || strcmp(mode, "--m6-check") == 0
+                    || strcmp(mode, "--save-check") == 0
                     || strcmp(mode, "--hud") == 0);
 }
 
@@ -66,6 +68,7 @@ static int run_m4(const char *mode) {
     if (strcmp(mode, "--m51-check") == 0) return host_run_m51_check();
     if (strcmp(mode, "--m52-check") == 0) return host_run_m52_check();
     if (strcmp(mode, "--m6-check") == 0) return host_run_m6_check();
+    if (strcmp(mode, "--save-check") == 0) return host_run_save_check();
     return host_run_hud_demo();
 }
 

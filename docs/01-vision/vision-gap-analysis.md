@@ -74,8 +74,8 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 sowie M1–M4, M5.0–M5.5 und M6 belegt; `verify_m5.py` ist für M5.1–M5.5 inklusive M5.3-Dach PASS, `verify_roof_lod.py` zusätzlich für die Dachprüfung plus M6-LOD (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 376/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan, Stättenklick, Arbeit, freier Platzierung, Räumen, Panels und Dachordnung in 480×270/2×/4×. Android/Browser: **kein Build**; Defold ist Archiv (D-79) | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `docs/08-validation/m5-evidence.md`, `preview/` | SaveStore; aufwändigere Dachkonstruktion; Android/Browser als eigene Gates |
-| Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 sowie M1–M4, M5.0–M5.5 und M6 belegt; `verify_m5.py` ist für M5.1–M5.5 inklusive M5.3-Dach PASS, `verify_roof_lod.py` zusätzlich für die Dachprüfung plus M6-LOD (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 376/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan, Stättenklick, Arbeit, freier Platzierung, Räumen, Panels und Dachordnung in 480×270/2×/4×. Android/Browser: **kein Build**; Defold ist Archiv (D-79) | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `docs/08-validation/m5-evidence.md`, `docs/09-planning/bilder/save-store-check.json`, `preview/` | aufwändigere Dachkonstruktion; Android/Browser als eigene Gates |
+| Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, Desktop-SaveStore mit drei Slots belegt; Browser-IndexedDB, Export und Cloud fehlen | `world_persistence.c`, `host/save_store.c`, `preview/game.js` | Browser-Gate und Export/Cloud |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
 ## Nächste Scheiben
@@ -92,8 +92,10 @@ einen Zyklus mit Kern, Test und Beleg.
 2. **M6 — Wege, Agenten, Transport, LOD (belegt).** Der Kern liefert Route,
    Agentenposition, Wear, Cargo und LOD; `verify_m6.py` ist PASS. M6 bleibt
    post-MVP; die M5.3-Dachprüfung ist im M5-Verifier und zusätzlich in `verify_roof_lod.py` belegt.
-3. **SaveStore (Phase 6).** Nächste Produktscheibe: Kern-Save und -Load über
-   einen Host-Adapter, ohne den Hashpfad zu umgehen.
+3. **SaveStore (Phase 6, Desktop belegt).** Der Desktop-Adapter speichert drei
+   Slots atomar, lädt hashgleich und hat ein Live-Menü; `--save-check` und
+   `verify_save_store.py` sind PASS. Offen sind Android-/Browser-Save,
+   Export/Import und Cloud-Sync.
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein
 Test es schließt.
