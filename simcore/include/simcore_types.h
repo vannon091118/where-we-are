@@ -68,7 +68,9 @@ typedef enum {
     /* Die Last ist zu schwer für die Kraft der Person: die Order schlägt fehl. */
     SIMCORE_ERR_TOO_HEAVY = -33,
     /* Die Ausdauer reicht nicht für die Anstrengung: die Order schlägt fehl. */
-    SIMCORE_ERR_TOO_TIRED = -34
+    SIMCORE_ERR_TOO_TIRED = -34,
+    /* Zwischen Start und Ziel gibt es keinen begehbaren Weg. */
+    SIMCORE_ERR_NO_PATH = -35
 } simcore_result_t;
 
 typedef struct simcore_world simcore_world_t;

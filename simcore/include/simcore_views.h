@@ -227,6 +227,7 @@ typedef struct {
     int32_t height;
 } simcore_room_view_t;
 
+
 /* Maße und Kosten je Raumtyp. Die Preise stehen im Kern, nicht in der Anzeige. */
 typedef struct {
     int32_t type;

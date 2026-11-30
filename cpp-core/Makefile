@@ -17,7 +17,7 @@ TEST := $(BUILD_DIR)/test_simcore
 TEST_SRC := $(TEST_DIR)/test_runner.c $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
 	$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \
 	$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \
-	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c
+	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c $(TEST_DIR)/test_walk.c
 LIB := $(BUILD_DIR)/libsimcore.so
 STATIC := $(BUILD_DIR)/libsimcore.a
 CLI := $(BUILD_DIR)/simcore_cli

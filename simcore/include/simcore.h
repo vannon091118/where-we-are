@@ -152,6 +152,12 @@ simcore_result_t simcore_get_field_terrain(const simcore_world_t *world,
                                            simcore_field_view_t *out_view);
 simcore_result_t simcore_get_field_cell(const simcore_world_t *world,
                                         int32_t col, int32_t row, uint8_t *out_cell);
+simcore_result_t simcore_walk_route(const simcore_world_t *world,
+                                    int32_t from_col, int32_t from_row,
+                                    int32_t to_col, int32_t to_row,
+                                    int32_t *out_cols, int32_t *out_rows,
+                                    uint32_t step_capacity,
+                                    uint32_t *out_count);
 simcore_result_t simcore_get_terrain_digest(const simcore_world_t *world,
                                             uint8_t out_hash[32]);
 /* Prüfhaken: ist das Feld belegt? OK heißt belegt, ROOM_BLOCKED heißt frei. */
