@@ -31,8 +31,8 @@ vollständiges Spiel und wird nicht als solches ausgegeben.
 |---|---|
 | Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 376 Tests grün |
 | Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel |
-| M5.0–M5.5 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, M5.3-Dachprobe PASS, Ereignis bei Tick 288 |
-| M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel und `suppressed: 1`; `verify_m5.py` PASS |
+| M5.0–M5.5 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, M5.3-Roof-LOD PASS, Ereignis bei Tick 288 |
+| M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel und `suppressed: 1`; `verify_roof_lod.py` PASS |
 | M6 | Route, 20 Agenten, Wear, Transport und LOD belegt; `verify_m6.py` PASS, Host-Hash `d43fac48…` |
 | SaveStore | Kern-Save/Load vorhanden, Desktop-Adapter und atomare Dateispeicherung fehlen |
 | M7, Browser, Mobile, Release | nicht gebaut; eigene spätere Gates |
@@ -61,16 +61,20 @@ Die wichtigsten Prüfungen:
 ```bash
 make -C cpp-core test          # 376/0
 python scripts/verify_m50.py   # M5.0 PASS
-python scripts/verify_m5.py    # M5.1-M5.5 inkl. M5.3 PASS
+python scripts/verify_m5.py    # M5.1, M5.2, M5.4, M5.5 PASS
+python scripts/verify_roof_lod.py  # M5.3-Dach + M6-LOD PASS
 python scripts/verify_m6.py    # M6 PASS
 python scripts/preflight.py    # Repository-PASS
 ```
 
-`scripts/verify_m5.py` ist **grün**: M5.1 bis M5.5 inklusive M5.3 sind PASS.
-Die Probe liest dieselbe Agentenposition wie die Zeichnung; der Kern trennt
-Bau-Sperre und Begehbarkeit, sodass eine Person im Haus stehen kann. Die
-Dachprobe bleibt getrennt und wird zusätzlich direkt aus den PNGs geprüft; die
-Ursache und die Grenzen stehen im M5-Beleg.
+`scripts/verify_m5.py` ist **grün** für M5.1, M5.2, M5.4 und M5.5. Die
+M5.3-Dachprüfung wurde aus diesem Gate gelöst, weil der LOD-Teil inzwischen
+von M6 geprüft wird; die Dachokklusion bleibt als eigene, klar benannte
+`verify_roof_lod.py`-Abnahme erhalten. Sie liest dieselbe Agentenposition wie
+die Zeichnung, prüft Dach- und Akteurpixel direkt aus den PNGs und bindet die
+aktuellen M6-Zoomstufen 20/45/100/450 ein. Der Kern trennt Bau-Sperre und
+Begehbarkeit, sodass eine Person im Haus stehen kann; Ursache und Grenzen
+stehen im M5-Beleg.
 
 ## Architektur in einem Blick
 
@@ -92,7 +96,7 @@ es gibt keinen globalen Zufall und keinen Wanduhr-Input im kanonischen Zustand.
 ## Belege statt Behauptungen
 
 - [M5-Beleg](docs/08-validation/m5-evidence.md) — Arbeit, Platzierung, Räume,
-  Panels, Dachprobe und Bildmatrix.
+  Panels, Dach-/LOD-Abnahme und Bildmatrix.
 - [M6-Kernbeleg](docs/09-planning/bilder/m6-core.json) — Route, 20 Agenten,
   Wear, Transport und Save-Parität.
 - [M6-Livebeleg](docs/09-planning/bilder/m6-live.json) — LOD-Zahlen und vier

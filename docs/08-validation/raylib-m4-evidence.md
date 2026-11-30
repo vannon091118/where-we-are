@@ -287,7 +287,7 @@ damit P2 und P4 denselben Gelände-Digest melden.
 
 > Dieser Abschnitt beschreibt den datierten M4-Stand. M5.1–M5.5 schließen
 > Arbeit, freie Platzierung, Räume, Panels und die Dachordnung im Live-Host an;
-> M5.3 ist inklusive Live-Probe PASS, M6 ergänzt Wege/Agenten/Transport/LOD.
+> M5.3 ist als eigene Roof-LOD-Abnahme PASS, M6 ergänzt Wege/Agenten/Transport/LOD.
 > Der aktuelle Stand und die offenen Punkte stehen im [M5-Beleg](m5-evidence.md)
 > und [Taskstatus](../09-planning/task-status.md).
 

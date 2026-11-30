@@ -10,7 +10,6 @@ import json
 import struct
 import subprocess
 import sys
-import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,69 +48,6 @@ def png_size(path: Path, errors: list[str]) -> tuple[int, int] | None:
         fail(errors, f"kein PNG: {path.relative_to(ROOT)}")
         return None
     return struct.unpack(">II", data[16:24])
-
-
-def png_pixel(path_text: str, point: list, errors: list[str]) -> tuple | None:
-    path = ROOT / path_text
-    if (not isinstance(point, list) or len(point) != 2
-            or not all(isinstance(v, int) for v in point)):
-        fail(errors, f"Messpunkt fehlt: {path_text}")
-        return None
-    data = path.read_bytes()
-    pos, width, height, color_type, idat = 8, 0, 0, 0, b""
-    while pos + 12 <= len(data):
-        length = struct.unpack(">I", data[pos:pos + 4])[0]
-        kind = data[pos + 4:pos + 8]
-        body = data[pos + 8:pos + 8 + length]
-        pos += 12 + length
-        if kind == b"IHDR":
-            width, height, depth, color_type, _, _, interlace = \
-                struct.unpack(">IIBBBBB", body)
-            if depth != 8 or color_type not in (2, 6) or interlace != 0:
-                fail(errors, f"PNG-Format nicht lesbar: {path_text}")
-                return None
-        elif kind == b"IDAT":
-            idat += body
-        elif kind == b"IEND":
-            break
-    x, y = point
-    if not (0 <= x < width and 0 <= y < height):
-        fail(errors, f"Messpunkt ausserhalb {x},{y}: {path_text}")
-        return None
-    bpp = 4 if color_type == 6 else 3
-    stride = width * bpp
-    raw = zlib.decompress(idat)
-    previous = bytearray(stride)
-    offset = 0
-    row = bytearray(stride)
-    for row_index in range(y + 1):
-        filter_type = raw[offset]
-        offset += 1
-        row = bytearray(raw[offset:offset + stride])
-        offset += stride
-        for i in range(stride):
-            left = row[i - bpp] if i >= bpp else 0
-            above = previous[i]
-            upper_left = previous[i - bpp] if i >= bpp else 0
-            if filter_type == 1:
-                row[i] = (row[i] + left) & 255
-            elif filter_type == 2:
-                row[i] = (row[i] + above) & 255
-            elif filter_type == 3:
-                row[i] = (row[i] + (left + above) // 2) & 255
-            elif filter_type == 4:
-                estimate = left + above - upper_left
-                pa = abs(estimate - left)
-                pb = abs(estimate - above)
-                pc = abs(estimate - upper_left)
-                predictor = left if pa <= pb and pa <= pc else (
-                    above if pb <= pc else upper_left)
-                row[i] = (row[i] + predictor) & 255
-            elif filter_type != 0:
-                fail(errors, f"PNG-Filter {filter_type}: {path_text}")
-                return None
-        previous = row
-    return tuple(row[x * bpp:x * bpp + 3])
 
 
 def expect_png(path_text: str, expected: tuple[int, int],
@@ -239,39 +175,8 @@ def check_build(errors: list[str]) -> None:
             fail(errors, f"M5.2 Kosten {key} nicht gebucht: {before} -> {after}")
     if not data.get("startHash") or data.get("startHash") == data.get("hash"):
         fail(errors, "M5.2 Hash unveraendert")
-    roof = data.get("roofOrder") or {}
-    if roof.get("order") != "actors->roofs":
-        fail(errors, "M5.3 Zeichenreihenfolge nicht actors->roofs")
-    if roof.get("roofsAfterActors") is not True:
-        fail(errors, "M5.3 Dach wird nicht nach den Akteuren gezeichnet")
-    if not isinstance(roof.get("suppressed"), int) or roof["suppressed"] <= 0:
-        fail(errors, "M5.3 keine Figur unter solide Fern-Dach")
-    if roof.get("available") is not True or roof.get("different") is not True:
-        fail(errors, "M5.3 Dach/Akteur-Probe nicht getrennt")
-    roof_pixel = roof.get("roofPixel")
-    actor_pixel = roof.get("actorPixel")
-    if (not isinstance(roof_pixel, list) or len(roof_pixel) != 3
-            or not isinstance(actor_pixel, list) or len(actor_pixel) != 3):
-        fail(errors, "M5.3 Pixelfarben fehlen")
-    elif roof_pixel == actor_pixel:
-        fail(errors, "M5.3 Dachpixel gleich Akteurpixel")
     expect_png(str(data.get("image")), (1920, 1080), errors)
-    expect_png(str(data.get("roofImage")), (1920, 1080), errors)
-    expect_png(str(data.get("roofControl")), (480, 270), errors)
     check_matrix(data, "matrix", errors)
-    check_matrix(data, "roofMatrix", errors)
-    roof_matrix = data.get("roofMatrix") or []
-    if len(roof_matrix) == 3 and isinstance(roof.get("roofPoint"), list):
-        actual_roof = png_pixel(roof_matrix[0].get("path", ""),
-                                roof.get("roofPoint"), errors)
-        actual_actor = png_pixel(str(data.get("roofControl")),
-                                roof.get("actorPoint"), errors)
-        expected_roof = tuple(roof_pixel) if isinstance(roof_pixel, list) else None
-        expected_actor = tuple(actor_pixel) if isinstance(actor_pixel, list) else None
-        if actual_roof is not None and actual_roof != expected_roof:
-            fail(errors, f"Dachpixel im PNG {actual_roof} statt {expected_roof}")
-        if actual_actor is not None and actual_actor != expected_actor:
-            fail(errors, f"Akteurpixel im PNG {actual_actor} statt {expected_actor}")
 
 
 def main() -> int:
@@ -288,8 +193,8 @@ def main() -> int:
         return 1
     print("PASS M5.1 Arbeit: world.person.2 -> toolbar.work -> world.site.4; "
           "Kernfehler -18 sichtbar")
-    print("PASS M5.2/M5.3 Raeume: Haus, Feld, Werkstatt; Kosten, belegte "
-          "Felder, Dach actors->roofs")
+    print("PASS M5.2 Raeume: Haus, Feld, Werkstatt; Kosten, belegte "
+          "Felder, Bildmatrix")
     print("PASS M5.4 Panels: Ereignisse und Rezepte aus Kern-Views")
     print("PASS M5.5 Belege: Bildmatrix 480x270, 960x540, 1920x1080")
     return 0

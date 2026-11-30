@@ -131,8 +131,8 @@ Räume im Weltbild und der Inspektor laufen im Live-Host. Der Live-Loop tickt de
 Kern; Arbeit und Bauen senden echte Commands; die Oberfläche führt keine Regel.
 Parity-Matrix, Dateien und Abnahmekriterien: [m5-scope.md](m5-scope.md).
 
-**Stand 30.11.2026:** M5.0–M5.5 sind im Host verdrahtet und belegt; der
-Live-Verifier M5.3 ist PASS.
+**Stand 30.11.2026:** M5.0–M5.5 sind im Host verdrahtet und belegt; die
+M5.3-Dachprüfung ist als eigene `scripts/verify_roof_lod.py`-Abnahme PASS.
 `--m51-check` belegt den sichtbaren Kernfehler `-18` und Person 2 an Stätte 4
 (`267a11f7…`), `--m52-check` baut Haus, Feld und Werkstatt (`da86f357…`) und
 misst Kosten, belegte Felder sowie die Dachordnung. Räume sind sichtbar und
@@ -140,8 +140,8 @@ anklickbar; HUD, Inspektor, Ereignispanel und Rezeptauswahl lesen Kern-Views.
 Der Ereignisbeleg tickt eine getrennte Welt bis Tick 288 und zeigt ein echtes
 Ereignis (Art 3, Region 1). Die Bildmatrix Arbeit/Bau/Dach liegt in 480×270,
 960×540 und 1920×1080 vor. `scripts/verify_m50.py` und
-`scripts/preflight.py` melden PASS; `scripts/verify_m5.py` meldet PASS, der
-Kern meldet 376/0. Details und Grenzen:
+`scripts/preflight.py` melden PASS; `scripts/verify_m5.py` und
+`scripts/verify_roof_lod.py` melden PASS, der Kern meldet 376/0. Details und Grenzen:
 [M5-Beleg](../08-validation/m5-evidence.md). **Offen:** aufwändigere
 Dachkonstruktion (First/Traufe), der SaveStore (Phase 6), M7 und Touch.
 M5.0 bleibt der Hash-Beleg für den Live-Tick.
@@ -155,8 +155,8 @@ Fern-LOD nur sichtbare Agenten. `scripts/verify_m6.py` meldet PASS für Route,
 Agenten, Wear, Transport, LOD und Save-Parität; der Host-Hash ist
 `d43fac48f6f8…`. Belege: [M6-Kern](bilder/m6-core.json),
 [M6-Live](bilder/m6-live.json) und vier LOD-Bilder
-`m6-agents-20/45/100/450.png`. M6 ist post-MVP; M5.3 ist separat in
-`scripts/verify_m5.py` belegt.
+`m6-agents-20/45/100/450.png`. M6 ist post-MVP; die M5.3-Dachprüfung ist in
+der eigenen `scripts/verify_roof_lod.py`-Abnahme belegt.
 
 ## Phase 1 — Boden (M3.2/M3.3/M4/M5/M6 bestanden, Zellen/Handsammlung offen)
 

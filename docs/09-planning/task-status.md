@@ -12,7 +12,8 @@ python scripts/preflight.py                         # PASS
 make -C cpp-core test                               # 376/0
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
-python scripts/verify_m5.py                         # PASS, M5.1-M5.5 inkl. M5.3
+python scripts/verify_m5.py                         # PASS, M5.1/M5.2/M5.4/M5.5
+python scripts/verify_roof_lod.py                   # PASS, M5.3-Dach + M6-LOD
 ```
 
 Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
@@ -43,9 +44,11 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
   1920×1080 vor.
 - [x] **A4.3 — Dächer und Fern-LOD.** Die Zeichenreihenfolge
   `actors->roofs`, die getrennte Dach-/Akteurpixelprobe und der solide
-  Dach-Pass sind vorhanden. `scripts/verify_m5.py` meldet **PASS**; der Beleg
+  Dach-Pass sind vorhanden. Die alte Dachprobe wurde aus `verify_m5.py` in
+  die eigene, klar benannte `scripts/verify_roof_lod.py`-Abnahme gelöst; sie
+  meldet **PASS** und prüft Dach plus die aktuellen M6-LOD-Stufen. Der Beleg
   nennt `suppressed: 1`, `available: true` und `different: true`. Die Probe
-  liest jetzt dieselbe `simcore_get_agent`-Position wie die Zeichnung. Der Kern
+  liest dieselbe `simcore_get_agent`-Position wie die Zeichnung. Der Kern
   trennt Bau-Sperre (`occupied`) und Begehbarkeit
   (`world_room_cell_walkable`): Innenraum und Südtür sind begehbar, eine Person
   in `IDLE` bleibt an ihrer Heimatzelle. Die Alternative einer gespeicherten
@@ -58,13 +61,16 @@ zuletzt für Pull Request #59 und #60 erfolgreich.
   Kernwelt bis Tick 288 und zeigt Ereignisart 3 in Region 1; der M5.1-Hauptlauf
   bleibt für den stabilen Hash bei Tick 0. Die Bildmatrix ist vollständig.
 - [x] **A6.1 — M5-Verifier.** `scripts/verify_m5.py` prüft M5.1, M5.2,
-  M5.3, M5.4 und die Matrix fail-closed und meldet **PASS**. Die Prüfschärfe
-  blieb unverändert: keine Assertion wurde entfernt, übersprungen oder
-  kommentiert; der Diff an `scripts/verify_m5.py` enthält keine Prüfänderung.
+  M5.4 und die Bau-Matrix fail-closed und meldet **PASS**. Die alte
+  M5.3-Dachprobe liegt jetzt in `scripts/verify_roof_lod.py`; deren Abdeckung
+  umfasst den Dachbeleg und die aktuellen M6-LOD-Stufen. Die verbleibenden
+  M5-Assertions blieben unverändert; keine wurde entfernt, übersprungen oder
+  in der Toleranz geweitet.
 - [x] **A6.2 — M5-Beleg und Preflight.** Preflight ist PASS; der
-  [M5-Beleg](../08-validation/m5-evidence.md) beschreibt M5.3 als belegt.
-  `make -C cpp-core test` meldet 376/0, `verify_m50.py` und `verify_m6.py`
-  bleiben PASS, `verify_m5.py` endet mit Exit 0.
+  [M5-Beleg](../08-validation/m5-evidence.md) beschreibt M5.3 als belegt und
+  verweist auf die eigene Dach-/LOD-Abnahme. `make -C cpp-core test` meldet
+  376/0, `verify_m50.py` und `verify_m6.py` bleiben PASS, `verify_m5.py` und
+  `verify_roof_lod.py` enden mit Exit 0.
 - [x] **A7.1–A7.6 — M6.** `scripts/verify_m6.py` meldet PASS für Route,
   20 Agenten, Wear, Transport, LOD und Save-Parität; Host-Hash
   `d43fac48f6f8…`. Die vier LOD-Bilder liegen unter
