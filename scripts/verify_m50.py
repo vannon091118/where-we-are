@@ -170,6 +170,8 @@ def main() -> int:
         fail(errors, f"StartHash Host {evidence.get('startHash')} != CLI {cli_start}")
     if evidence.get("hash") != cli_end:
         fail(errors, f"EndHash Host {evidence.get('hash')} != CLI {cli_end}")
+    if evidence.get("hudHash") != cli_end:
+        fail(errors, f"HUD-Hash {evidence.get('hudHash')} != CLI {cli_end}")
     if not evidence.get("sameDisplayHash"):
         fail(errors, "Kamera/Auswahl haben den Hash veraendert")
     if evidence.get("displayHash") != evidence.get("hash"):
