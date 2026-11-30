@@ -26,6 +26,7 @@
 #define M51_CITIZEN 2u
 #define M51_SITE 4u
 #define M51_INVALID_SITE 1u
+#define M51_EVENT_TICKS 288
 
 static const int M51_SIZES[3][2] = {
     { 480, 270 }, { 960, 540 }, { 1920, 1080 }
@@ -42,6 +43,9 @@ typedef struct {
     int32_t status;
     char notice[96];
     uint32_t event_count;
+    int32_t event_tick;
+    int32_t event_kind;
+    int32_t event_region;
     uint32_t recipe_count;
 } panel_probe_t;
 
@@ -82,7 +86,16 @@ static void probe_panels(panel_probe_t *probe) {
     if (host_live_actions_citizen_point(world, M51_CITIZEN, &foot)) {
         host_live_actions_click(&state, world, &camera, to_view(&camera, foot));
     }
+    if (simcore_tick(world, M51_EVENT_TICKS) != SIMCORE_OK) return;
     simcore_get_event_count(world, &probe->event_count);
+    if (probe->event_count > 0) {
+        simcore_event_view_t event = { 0 };
+        if (simcore_get_event(world, 0, &event) == SIMCORE_OK) {
+            probe->event_tick = (int32_t)event.tick;
+            probe->event_kind = event.kind;
+            probe->event_region = event.region;
+        }
+    }
     simcore_get_recipe_count(world, &probe->recipe_count);
     state.panel = 2;
     uint32_t count = 0;
@@ -126,10 +139,12 @@ static bool write_evidence(const char *start, const char *end,
             "\"notice\": \"%s\", \"hashUnchanged\": %s},\n",
             M51_INVALID_SITE, invalid_status, invalid_notice,
             invalid_hash_same ? "true" : "false");
-    fprintf(f, "  \"panels\": {\"events\": %u, \"recipes\": %u, "
+    fprintf(f, "  \"panels\": {\"events\": %u, \"eventTick\": %d, "
+            "\"eventKind\": %d, \"eventRegion\": %d, \"recipes\": %u, "
             "\"recipeId\": %u, \"assigned\": %s, \"status\": %d, "
             "\"notice\": \"%s\", \"image\": \"%s\", \"eventImage\": \"%s\"},\n",
-            panels->event_count, panels->recipe_count, panels->recipe_id,
+            panels->event_count, panels->event_tick, panels->event_kind,
+            panels->event_region, panels->recipe_count, panels->recipe_id,
             panels->assigned ? "true" : "false", panels->status,
             panels->notice, M51_PANEL_PNG, M51_EVENT_PNG);
     fprintf(f, "  \"clickPath\": [\"world.person.%u\", \"toolbar.work\", "
@@ -189,9 +204,14 @@ static bool render_images(simcore_world_t *world,
                                 HOST_CAMERA_100, 2064.0f, 1296.0f,
                                 M51_PANEL_PNG);
     panels.panel = 1;
-    ok = ok && host_m5_capture(&view, world, &panels, 1920, 1080,
-                                HOST_CAMERA_100, 2064.0f, 1296.0f,
-                                M51_EVENT_PNG);
+    simcore_world_t *events = host_build_world();
+    bool event_ok = events && simcore_tick(events, M51_EVENT_TICKS)
+        == SIMCORE_OK;
+    event_ok = event_ok && host_m5_capture(&view, events, &panels, 1920, 1080,
+                                           HOST_CAMERA_100, 2064.0f, 1296.0f,
+                                           M51_EVENT_PNG);
+    ok = ok && event_ok;
+    if (events) simcore_destroy(events);
     host_world_view_unload(&view);
     host_assets_unload(&assets);
     host_font_unload();
