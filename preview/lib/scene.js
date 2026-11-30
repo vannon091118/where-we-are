@@ -61,6 +61,8 @@ export function paint(ctx, id, x, y, elapsed, scale = TILE / CELL, bottom = true
 export function frameActors() {
   if (!game.world || !game.actors.size) return;
   const cam = game.camera;
+  /* DOC-011: Nach Ziehen oder Bau fuehrt die Kamera nicht mehr nach. */
+  if (game.follow === false) return;
   const list = [...game.actors.values()];
   let head = Infinity;
   let foot = -Infinity;

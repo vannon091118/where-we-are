@@ -6,7 +6,7 @@ import { buildWorld, bakeWorld, WORLD_COLS, WORLD_ROWS } from "./lib/terrain.js"
 import { findPath, nearestOpen } from "./lib/pathing.js";
 import { figureSet } from "./lib/figures.js";
 import { syncActors, stepActors } from "./lib/actors.js";
-import { setZoom, zoomBy, clampCamera, announce as announceView } from "./lib/view.js";
+import { setZoom, zoomBy, clampCamera, centerOn, announce as announceView } from "./lib/view.js";
 import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
   describeRegion, mapBounds, regions, historyLine } from "./lib/world-map.js";
 import { roomSignature } from "./lib/rooms.js";
@@ -274,6 +274,7 @@ async function harvest() {
 }
 
 el("world").addEventListener("click", async (event) => {
+  if (game.panned) { game.panned = false; return; }
   if (!game.state) return;
   const rect = el("world").getBoundingClientRect();
   const viewX = ((event.clientX - rect.left) / rect.width) * VIEW.w;
@@ -314,16 +315,26 @@ el("world").addEventListener("click", async (event) => {
 
 /* Ziehen verschiebt die Karte, damit die 200-%-Sicht brauchbar bleibt. */
 el("world").addEventListener("pointerdown", (event) => {
-  if (game.mode !== "map") return;
+  game.panned = false;
   game.mapDrag = { x: event.clientX, y: event.clientY, camX: game.camera.x, camY: game.camera.y };
 });
 el("world").addEventListener("pointermove", (event) => {
   if (!game.mapDrag) return;
+  const dx = event.clientX - game.mapDrag.x;
+  const dy = event.clientY - game.mapDrag.y;
+  if (!game.panned) {
+    if (Math.abs(dx) + Math.abs(dy) < 4) return;
+    game.panned = true;
+    game.mapDrag = { x: event.clientX, y: event.clientY, camX: game.camera.x, camY: game.camera.y };
+    return;
+  }
+  game.follow = false;
   const rect = el("world").getBoundingClientRect();
   const scale = VIEW.w / rect.width;
-  game.camera.x = game.mapDrag.camX - (event.clientX - game.mapDrag.x) * scale;
-  game.camera.y = game.mapDrag.camY - (event.clientY - game.mapDrag.y) * scale;
-  frameMap();
+  game.camera.x = game.mapDrag.camX - dx * scale;
+  game.camera.y = game.mapDrag.camY - dy * scale;
+  clampCamera();
+  if (game.mode === "map") frameMap();
 });
 el("world").addEventListener("pointerup", () => { game.mapDrag = null; });
 el("world").addEventListener("pointerleave", () => { game.mapDrag = null; });
@@ -546,6 +557,7 @@ game.siteAt = siteAt;
 game.setZoom = setZoom;   /* Prüfhaken für die Sicht */
 game.setMode = setMode;   /* Prüfhaken für die Weltkarte */
 game.claim = claim;
+game.centerOn = centerOn;
 game.placeBuild = () => placeBuild({ refresh, say });   /* Prüfhaken für das Bauen */
 game.workInfo = () => ((game.state && game.state.citizens) || [])
   .map((citizen) => ({ id: citizen.id, workplace: citizen.workplace, cycles: citizen.cycles }));

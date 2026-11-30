@@ -40,6 +40,13 @@ export function clampCamera() {
   game.camera.y = Math.max(0, Math.min(maxY, game.camera.y));
 }
 
+/* DOC-011: Ausschnitt auf ein Feld legen, damit Gebautes im Bild steht. */
+export function centerOn(col, row) {
+  game.camera.x = (col + 0.5) * TILE - VIEW.w / 2;
+  game.camera.y = (row + 0.5) * TILE - VIEW.h / 2;
+  clampCamera();
+}
+
 /* Sicht in Prozent, damit die Stufe im Bild lesbar ist. */
 export function announce() {
   const label = el("zoomChip");

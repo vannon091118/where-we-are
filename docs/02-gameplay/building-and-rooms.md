@@ -142,6 +142,12 @@ Ein Raum wird aus 16 × 16-Kacheln zusammengesetzt (`preview/lib/rooms.js`):
 - Hoheitsrand in der Kontrollfarbe der Macht, der die Region gehört, um die
   gebaute Siedlung. Nur ein Rand, die Kacheln bleiben sichtbar.
 
+Nach einem angenommenen Bau legt die Seite den Ausschnitt auf den neuen Raum
+(`centerOn` in `preview/lib/view.js`); die Karte lässt sich in jeder Ansicht mit
+der Maus ziehen. Danach führt die Kamera nicht mehr nach, bis ein Klick auf eine
+Person die Verfolgung wieder aufnimmt. Der Ausschnitt ist reine Darstellung: er
+liest den Kern-Zustand und schickt keinen Befehl.
+
 Kacheln und Regeln: [Bildsprache](../01-vision/visual-style-contract.md), Katalog:
 [Asset-Pipeline](../07-engine/asset-pipeline.md).
 

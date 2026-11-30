@@ -71,6 +71,7 @@ export async function selectAt(worldX, worldY, ctx) {
   const next = actor.id === current ? 0 : actor.id;
   const ok = await send(next, ctx);
   if (ok && next) {
+    game.follow = true;
     const citizen = (game.state.citizens || []).find((entry) => entry.id === next);
     ctx.say(`Person ${next} gewählt${citizen ? ` · ${ACTIONS[citizen.action] || "unterwegs"}` : ""}.`, "good");
   }

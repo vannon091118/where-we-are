@@ -51,7 +51,7 @@ export function renderWork() {
   if (!bar) return;
   const citizens = (game.state && game.state.citizens) || [];
   const assigned = citizens.filter((citizen) => citizen.workplace).length;
-  const free = freeCitizen();
+  const free = targetCitizen();
   for (const button of bar.querySelectorAll("button")) {
     const siteId = Number(button.dataset.site);
     const count = workersAt(siteId);
