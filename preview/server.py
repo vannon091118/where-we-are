@@ -19,7 +19,7 @@ from atlas import load_atlas
 from recipes import build_recipes
 from seed import seed_script
 from server_config import (
-    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, SITE_MAP, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, DISCOVERIES, DOMAIN_DISPLAY, DOMAIN_NAMES, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
+    SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, SITE_MAP, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, CRAFT_RECIPES, DISCOVERIES, DOMAIN_DISPLAY, DOMAIN_NAMES, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
 )
 from checks import edge_cases
 from longterm import MAX_YEARS, world_age
@@ -126,6 +126,7 @@ class Handler(BaseHTTPRequestHandler):
                 "workSites": WORK_SITES,
                 "siteMap": SITE_MAP,
                 "recipes": RECIPES,
+                "craftRecipes": CRAFT_RECIPES,
                 "discoveries": DISCOVERIES,
                 # In Kennungsreihenfolge: Index 0 ist Domäne 1.
                 "domains": [DOMAIN_DISPLAY[name] for name in DOMAIN_NAMES],

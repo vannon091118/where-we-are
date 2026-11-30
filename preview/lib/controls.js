@@ -11,7 +11,7 @@ export function setWorkOpen(open) {
 /* Suche filtert die Tasten, ohne den Zustand zu ändern. */
 function filterWork(term) {
   const query = term.trim().toLowerCase();
-  for (const id of ["arbeitBar", "recipeBar", "shotBar"]) {
+  for (const id of ["arbeitBar", "recipeBar", "craftBar", "shotBar"]) {
     const bar = el(id);
     if (!bar) continue;
     for (const button of bar.querySelectorAll("button")) {
