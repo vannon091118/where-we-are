@@ -193,11 +193,10 @@ Verifier die Belege fail-closed prüft. M5.1 bis M5.5 sind belegt:
    zusätzlich Dachokklusion und die aktuellen M6-LOD-Stufen 20/45/100/450;
    `python scripts/verify_m50.py` prüft den M5.0-Tick gegen `simcore_cli`.
 5. `python scripts/preflight.py` meldet PASS; der Kern meldet 376/0.
-   `python scripts/verify_m5.py` und `python scripts/verify_roof_lod.py`
-   enden mit Exit 0.
+   `python scripts/verify_m5.py`, `python scripts/verify_roof_lod.py` und
+   `python scripts/verify_save_store.py` enden mit Exit 0.
 
-Offen sind eine aufwändigere Dachkonstruktion (First/Traufe), SaveStore und
-M7. Details und Grenzen:
+Offen sind eine aufwändigere Dachkonstruktion (First/Traufe) und M7. Details und Grenzen:
 [m5-evidence.md](m5-evidence.md).
 
 ## M6: Wege, Agenten, Transport und LOD
@@ -210,6 +209,21 @@ Save-Parität und die vier Zoomstufen 20/45/100/450 %. Der Host-Hash ist
 sie belegt Agenten-LOD, nicht Dachokklusion. Deshalb bleibt die M5.3-Dachpruefung
 im M5-Verifier und zusaetzlich als eigene `scripts/verify_roof_lod.py`-Abnahme
 erhalten; die Zusatzabnahme prueft Dach plus die aktuellen M6-Zoomstufen. M5.3 blockiert M6 nicht mehr.
+
+## SaveStore (Phase 6)
+
+`host/save_store.c` schreibt den kanonischen Kern-Save in drei Slots. Jeder
+Schreibvorgang geht in eine Temp-Datei, wird gespuelt und erst dann atomar
+ersetzt; ein Abbruch vor dem Ersatz laesst den alten Slot stehen, und eine
+liegengebliebene Temp-Datei aendert den Slot nicht. `--save-check`
+prueft den Hash-Roundtrip, einen zweiten Save ohne Verdopplung, einen
+beschaedigten Slot, den Abbruch und das Live-Menue (F5, Slot 1-3, S/L).
+`python scripts/verify_save_store.py` wiederholt den Lauf gegen dasselbe
+Datenverzeichnis, prueft alle Flags, die Slot-Dateien, das Fehlen von
+Temp-Dateien und mindestens 200 Textpixel im Menuebild. Beleg:
+[save-store-check.json](../09-planning/bilder/save-store-check.json) und
+`docs/09-planning/bilder/save-store-menu-1920x1080.png`. Der M5.1-Hash bleibt
+unberuehrt; Android, Browser und Cloud sind nicht Teil dieses Belegs.
 
 ## Android und Browser
 
@@ -262,4 +276,6 @@ Der Preview-Prüflauf aus Zyklus 35 meldet **66/66**. Er wurde im Gate-0- und im
 - Ein PASS des Preflights belegt keine Spielbarkeit.
 - Ein Fensterbild belegt keinen Tick und keine Wirtschaft.
 - Ein Preview-Check belegt keinen Android- oder Browser-Build.
+- Der SaveStore-Beleg gilt fuer den Desktop-Adapter, nicht fuer Android- oder
+  Browser-Speicher.
 - „376/0" belegt die geprüften Kernregeln, nicht die noch fehlenden Personen-, Kohorten- und Produktionsketten.

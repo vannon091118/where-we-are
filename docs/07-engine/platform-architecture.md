@@ -31,7 +31,7 @@ Der Kern importiert keine Raylib-, Windows-, UI-, Grafik-, Netzwerk- oder Dateis
 
 - **C11-Kern:** Weltzustand, Simulation, Phasen, Commands, Events, RNG, Hash, Scheduler, Snapshot und plattformneutrale Save-/Replay-Daten.
 - **Raylib-Host:** Fenster, Eingabe, UI, Darstellung, Animation, Audio und Lebenszyklus. Keine fachlichen Regeln.
-- **Plattformadapter:** lokale SaveStore, Export/Import, Lifecycle und Input. Der Desktop-Adapter ist der erste.
+- **Plattformadapter:** lokale SaveStore, Export/Import, Lifecycle und Input. Der Desktop-Adapter ist belegt; Android und Browser folgen mit ihren Gates.
 - **Cloud:** Account-/Sync-/Community-API nur bei Bedarf. Cloud ist niemals Tick-Owner oder Simulationsautorität.
 
 ## Determinismus

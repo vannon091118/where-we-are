@@ -9,8 +9,8 @@ Grundlage sind D-71, D-75, D-76 und D-79 sowie die M5-Definition im
 Bildmatrix 480×270/2×/4×, die Dachordnung, das Ereignispanel, die
 Rezeptauswahl und der Live-Nachweis einer Figur unter dem Fern-Dach sind grün
 (siehe [M5-Beleg](../08-validation/m5-evidence.md)). Offen bleiben ausserdem
-eine aufwändigere Dachkonstruktion (First/Traufe) und der SaveStore; diese
-Punkte sind unten als Grenzen genannt.
+eine aufwändigere Dachkonstruktion (First/Traufe); der SaveStore ist inzwischen
+separat in Phase 6 belegt. Diese Punkte sind unten als Grenzen genannt.
 
 ## Ziel
 
@@ -37,9 +37,9 @@ und zeigt Snapshots.
   `host/ui.c` zeichnet nur `host_ui_draw_toolbar(selection)`.
 - **Räume fehlen im Weltbild.** Der M4-Beleg nennt das ausdrücklich als Grenze
   ([M4-Beleg](../08-validation/raylib-m4-evidence.md)).
-- **Kein SaveStore.** Der Vertrag steht in
-  [persistence-and-replay.md](../06-data/persistence-and-replay.md); ein Adapter
-  existiert nicht.
+- **Kein SaveStore in M5.** Der Vertrag steht in
+  [persistence-and-replay.md](../06-data/persistence-and-replay.md); der
+  Desktop-Adapter ist separat in Phase 6 belegt, nicht Teil dieses M5-Scopes.
 - **Die Preview ist eingefroren** (D-75) und liest Kern-Views. Sie ist Referenz,
   nicht Ziel.
 
@@ -64,7 +64,7 @@ gegen `build/assets/manifest.json`.
 | Räume im Weltbild | `preview/lib/rooms.js` | `host/world_rooms_view.c` | Wände, Böden, Türen, Dächer | `simcore_get_room` | `scripts/verify_m5.py`, `scripts/verify_roof_lod.py` |
 | Raum anklickbar | ja | `host/world_rooms_view.c` | Trefferfläche, Inspektor | Kern-View | `scripts/verify_m5.py` |
 | Panels und Ereignisse | vollständig | `host/live_panels.c` | im Live-Host | Kern-Views | `scripts/verify_m5.py` (Ereignis/Rezept) |
-| SaveStore | Command-Log | fehlt | nicht M5 | Phase 6 | `docs/06-data/persistence-and-replay.md` |
+| SaveStore | Command-Log | Desktop belegt, Android/Browser offen | nicht M5 | Phase 6 | `docs/06-data/persistence-and-replay.md` |
 | Browser-Build | JS-Preview | fehlt | nicht M5 | [Browser-Gate](../07-engine/browser-gate.md) | `docs/07-engine/browser-gate.md` |
 | Mobile | Telefon-Drawer | fehlt | nicht M5 | eigenes Gate | `docs/07-engine/platform-architecture.md` |
 | Defold | nein | nein | nicht M5 | Archiv (D-79) | `docs/08-validation/defold-archive.md` |
@@ -244,7 +244,7 @@ eigene Datei.
 
 ## Nicht im Scope
 
-- SaveStore, Replay-UI und Export: Phase 6.
+- SaveStore (Desktop belegt), Replay-UI und Export: Phase 6.
 - Browser- und WASM-Build: [Browser-Gate](../07-engine/browser-gate.md).
 - Android, Touch, Safe Areas: eigenes mobiles Gate.
 - Änderungen an der eingefrorenen Preview (D-75).

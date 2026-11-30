@@ -303,5 +303,5 @@ damit P2 und P4 denselben Gelände-Digest melden.
   M4-P4-Bilder bleiben der datierte Stand.
 - P5 ist ein Belegbild, keine vollständige bedienbare Spiel-UI. Die
   M3-Dev-Schale bleibt für Arbeit, Auswahl und Ereignisse zuständig.
-- Kein SaveStore-Adapter, kein Android-/Browser-Build und keine
-  Plattformabnahme in diesem Slice.
+- Kein SaveStore-Adapter in diesem M4-Slice, kein Android-/Browser-Build und
+  keine Plattformabnahme. Der Desktop-SaveStore ist separat in Phase 6 belegt.

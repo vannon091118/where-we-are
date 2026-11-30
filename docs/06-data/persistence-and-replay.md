@@ -16,7 +16,7 @@ Lokale Spielstände sind die primäre und jederzeit verfügbare Speicherform. De
 - Android: app-interner Speicher; transaktionales/temporäres Schreiben, Validierung und Ersatz. Erst mit dem Android-Gate.
 - Browser: IndexedDB, nicht nur flüchtiger Arbeitsspeicher oder localStorage. Snapshot und Command-Log werden konsistent gespeichert. Erst mit dem Browser-Gate.
 
-Die atomare Schreibgarantie ist noch nicht implementiert und muss praktisch getestet werden. Ein Speichervorgang muss bei Abbruch den vorherigen gültigen Stand oder den neuen vollständigen Stand hinterlassen, niemals einen halb geschriebenen Save. Defold ist Archiv (D-79) und kein Host; ein Defold-Adapter wäre kein Beleg.
+Der Desktop-Adapter ist umgesetzt: `host/save_store.c` schreibt den kanonischen Kern-Save in eine Temp-Datei, spült sie auf den Datenträger und ersetzt erst dann atomar `slot-1.sav` bis `slot-3.sav`. Ein Abbruch vor dem Ersatz lässt den vorherigen Slot unverändert; eine liegengelassene Temp-Datei wird ignoriert, und ein beschädigter Slot wird vom Kern abgewiesen, ohne den laufenden Zustand zu ändern. Das Live-Menü öffnet mit F5, wählt Slot 1–3 und speichert/lädt mit S/L. `--save-check` und `scripts/verify_save_store.py` belegen Roundtrip, zweiten Save ohne Verdopplung, Korruptionsabweisung, Abbruch und Menübild; der Beleg liegt in `docs/09-planning/bilder/save-store-check.json`. Android-Dateispeicher, Browser-IndexedDB und Cloud-Sync bleiben offen. Defold ist Archiv (D-79) und kein Host; ein Defold-Adapter wäre kein Beleg.
 
 ## Cloud-Synchronisierung
 
@@ -34,13 +34,13 @@ Seed, Snapshot, Command-Folge und RNG-Indizes werden gespeichert. Kamera und UI 
 
 ## Tests
 
-- Save/Load ohne Commands erhält Hash.
-- Desktop-Save laden und fortsetzen erhält Hash.
+- Save/Load ohne Commands erhält Hash (Kern und Desktop belegt).
+- Desktop-Save laden und fortsetzen erhält Hash (belegt).
 - Android-Save im Browser und umgekehrt: Zieltest, erst nach den Plattformgates.
 - Save mitten in Zustandswechseln behält offene Vorgänge.
-- Zweiter Save verdoppelt keine Person und keine Münze.
-- beschädigtes Segment wird erkannt.
-- Abbruch während Schreibens erhält letzten vollständigen Stand.
+- Zweiter Save verdoppelt keine Person und keine Münze (Desktop belegt).
+- beschädigtes Segment wird erkannt (Desktop belegt).
+- Abbruch während Schreibens erhält letzten vollständigen Stand (Desktop belegt).
 - zwei offline divergierte Geräte überschreiben einander nicht.
 - Browser-Storage-Quota und verweigerter Speicherzugriff erzeugen sichtbare Fehler und Export-/Recovery-Weg.
 - Cloud-Sync ist ohne Netz nicht nötig.

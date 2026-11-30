@@ -30,11 +30,11 @@ vollständiges Spiel und wird nicht als solches ausgegeben.
 | Bereich | Stand |
 |---|---|
 | Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 376 Tests grün |
-| Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel |
+| Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel, Speichermenü (F5) mit drei Slots |
 | M5.0–M5.5 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, M5.3-Roof-LOD PASS, Ereignis bei Tick 288 |
 | M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel und `suppressed: 1`; `verify_m5.py` (M5.3) und `verify_roof_lod.py` PASS |
 | M6 | Route, 20 Agenten, Wear, Transport und LOD belegt; `verify_m6.py` PASS, Host-Hash `d43fac48…` |
-| SaveStore | Kern-Save/Load vorhanden, Desktop-Adapter und atomare Dateispeicherung fehlen |
+| SaveStore | **belegt:** Desktop-Adapter mit drei Slots, atomarem Ersatz, Korruptions-/Abbruchtest und Live-Menü; `verify_save_store.py` PASS |
 | M7, Browser, Mobile, Release | nicht gebaut; eigene spätere Gates |
 
 Die vollständige, gegen den Code geprüfte Aufgabenliste steht in
@@ -53,6 +53,7 @@ python scripts/fetch_raylib.py
 python scripts/gen_host_content.py
 make -C cpp-core all
 make -C host
+./host/build/where-we-are-host.exe --save-check
 ./host/build/where-we-are-host.exe --world-live
 ```
 
@@ -64,6 +65,7 @@ python scripts/verify_m50.py   # M5.0 PASS
 python scripts/verify_m5.py    # M5.1–M5.5 inkl. M5.3-Dach PASS
 python scripts/verify_roof_lod.py  # zusätzliche Dach-/M6-LOD-Abnahme PASS
 python scripts/verify_m6.py    # M6 PASS
+python scripts/verify_save_store.py  # SaveStore PASS
 python scripts/preflight.py    # Repository-PASS
 ```
 
@@ -101,6 +103,8 @@ es gibt keinen globalen Zufall und keinen Wanduhr-Input im kanonischen Zustand.
   Wear, Transport und Save-Parität.
 - [M6-Livebeleg](docs/09-planning/bilder/m6-live.json) — LOD-Zahlen und vier
   Zoom-Bilder.
+- [SaveStore-Beleg](docs/09-planning/bilder/save-store-check.json) — drei
+  Slots, atomarer Ersatz, Korruption, Abbruch und Menübild.
 - [Taskstatus](docs/09-planning/task-status.md) — A0–A8.4, erledigt/offen,
   Blocker und nächste Reihenfolge.
 - [Teststrategie](docs/08-validation/testing-strategy.md) — was ein grüner
@@ -127,7 +131,7 @@ Rezepte gehören nach `content/`, nicht in Prosa.
 
 | Version | Bedeutung |
 |---|---|
-| **0.0.1** (aktuell) | Pre-0.1: Desktop-Host, M0–M4, M5 abgenommen, M6; SaveStore/M7 offen |
+| **0.0.1** (aktuell) | Pre-0.1: Desktop-Host, M0–M4, M5 abgenommen, M6, SaveStore belegt; M7 offen |
 | **0.1.0** | Vollständiger Loop bis zum ersten Krieg inklusive Schlachten |
 | 0.2.0+ | Erst nach 0.1.0 |
 
