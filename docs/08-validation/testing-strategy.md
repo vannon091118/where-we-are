@@ -189,14 +189,17 @@ Verifier die Belege fail-closed prüft. M5.1 bis M5.5 sind belegt:
    und belegt Hash `da86f357…`.
 4. `python scripts/verify_m5.py` prüft Klickpfade, Hashes, Raumfelder,
    Panels (inklusive gefüllter Ereigniszeile im PNG), die M5.3-Dachokklusion
-   480×270/960×540/1920×1080. `python scripts/verify_roof_lod.py` prüft
-   zusätzlich Dachokklusion und die aktuellen M6-LOD-Stufen 20/45/100/450;
+   und die First-/Traufenflächen in 480×270/960×540/1920×1080.
+   `python scripts/verify_roof_lod.py` prüft zusätzlich Dachokklusion und die
+   aktuellen M6-LOD-Stufen 20/45/100/450;
+   `python scripts/verify_roof_negative.py --negative first|eave` entfernt
+   First oder Traufe und muss fehlschlagen;
    `python scripts/verify_m50.py` prüft den M5.0-Tick gegen `simcore_cli`.
 5. `python scripts/preflight.py` meldet PASS; der Kern meldet 376/0.
    `python scripts/verify_m5.py`, `python scripts/verify_roof_lod.py` und
    `python scripts/verify_save_store.py` enden mit Exit 0.
 
-Offen sind eine aufwändigere Dachkonstruktion (First/Traufe) und M7. Details und Grenzen:
+First und Traufe sind belegt; offen ist M7. Details und Grenzen:
 [m5-evidence.md](m5-evidence.md).
 
 ## M6: Wege, Agenten, Transport und LOD

@@ -1,4 +1,4 @@
-/* M5.3: Räume aus simcore_get_room als Boden, Wand, Tür und Dach zeichnen.
+/* M5.3: Räume aus simcore_get_room als Boden, Wand und Tür zeichnen.
    Das Verhalten folgt preview/lib/rooms.js; Größe, Feld und Typ kommen aus dem Kern. */
 #include "world_rooms_view.h"
 #include "assets.h"
@@ -14,13 +14,6 @@ static const char *floor_asset(int32_t type, int32_t x, int32_t y) {
     }
     if (type == SIMCORE_ROOM_WORKSHOP) return "raum-boden-stein";
     return "raum-boden";
-}
-
-static const char *roof_asset(int32_t type) {
-    if (type == SIMCORE_ROOM_HOUSE) return "dach-stroh";
-    if (type == SIMCORE_ROOM_WORKSHOP) return "dach-ziegel";
-    if (type == SIMCORE_ROOM_STORAGE) return "dach-schindel";
-    return NULL;
 }
 
 static void draw_asset(host_world_view_t *view, const char *key,
@@ -92,25 +85,6 @@ void host_world_rooms_draw(host_world_view_t *view, simcore_world_t *world) {
     }
 }
 
-void host_world_rooms_draw_roofs(host_world_view_t *view,
-                                 simcore_world_t *world) {
-    if (!view || !world || view->camera.zoom > HOST_ROOF_ZOOM) return;
-    uint32_t count = 0;
-    if (simcore_get_room_count(world, &count) != SIMCORE_OK) return;
-    for (uint32_t i = 0; i < count; ++i) {
-        simcore_room_view_t room = { 0 };
-        if (simcore_get_room(world, i, &room) != SIMCORE_OK) continue;
-        const char *roof = roof_asset(room.type);
-        if (!roof) continue;
-        for (int32_t y = 0; y < room.height; ++y) {
-            for (int32_t x = 0; x < room.width; ++x) {
-                draw_asset(view, roof, room.col + x, room.row + y,
-                           view->camera.zoom);
-            }
-        }
-    }
-}
-
 uint32_t host_world_rooms_pick(const simcore_world_t *world,
                                int32_t col, int32_t row) {
     if (!world) return 0;
@@ -126,20 +100,4 @@ uint32_t host_world_rooms_pick(const simcore_world_t *world,
         }
     }
     return 0;
-}
-
-bool host_world_rooms_roof_at(const simcore_world_t *world,
-                              int32_t col, int32_t row) {
-    if (!world) return false;
-    if (simcore_room_occupied(world, col, row) != SIMCORE_OK) return false;
-    uint32_t count = 0;
-    if (simcore_get_room_count(world, &count) != SIMCORE_OK) return false;
-    for (uint32_t i = 0; i < count; ++i) {
-        simcore_room_view_t room = { 0 };
-        if (simcore_get_room(world, i, &room) != SIMCORE_OK) continue;
-        if (col < room.col || col >= room.col + room.width
-            || row < room.row || row >= room.row + room.height) continue;
-        if (roof_asset(room.type)) return true;
-    }
-    return false;
 }

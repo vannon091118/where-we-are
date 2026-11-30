@@ -16,6 +16,8 @@ import tempfile
 import zlib
 from pathlib import Path
 
+from roof_construction import check_roof_construction
+
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "host" / "build" / (
     "where-we-are-host.exe" if sys.platform == "win32" else "where-we-are-host"
@@ -225,6 +227,9 @@ def check_roof(errors: list[str]) -> None:
             fail(errors, f"Dachpixel im PNG {actual_roof} statt {expected_roof}")
         if actual_actor is not None and actual_actor != expected_actor:
             fail(errors, f"Akteurpixel im PNG {actual_actor} statt {expected_actor}")
+    image = read_png(ROOT / str(matrix[0].get("path", "")), errors) \
+        if len(matrix) == 3 else None
+    check_roof_construction(data.get("roofConstruction"), image, errors)
 
 
 def check_lod(base: Path, errors: list[str]) -> None:

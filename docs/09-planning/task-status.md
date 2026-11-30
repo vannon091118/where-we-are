@@ -14,6 +14,8 @@ python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
 python scripts/verify_m5.py                         # PASS, M5.1–M5.5 inkl. M5.3-Dach
 python scripts/verify_roof_lod.py                   # PASS, M5.3-Dach + M6-LOD
+python scripts/verify_roof_negative.py --negative first  # NEGATIV PASS
+python scripts/verify_roof_negative.py --negative eave   # NEGATIV PASS
 python scripts/verify_save_store.py                 # PASS, SaveStore-Beleg
 ```
 
@@ -67,14 +69,19 @@ zuletzt für Pull Request #66 erfolgreich.
   vollständig.
 - [x] **A6.1 — M5-Verifier.** `scripts/verify_m5.py` prüft M5.1 bis M5.5
   einschließlich Dachprobe und Bau-Matrix fail-closed und meldet **PASS**.
-  Zusätzlich prüft `scripts/verify_roof_lod.py` den Dachbeleg und die
-  aktuellen M6-LOD-Stufen. Die M5-Assertions blieben unverändert; keine
-  wurde entfernt, übersprungen oder
-  in der Toleranz geweitet.
+  Zusätzlich prüft `scripts/verify_roof_lod.py` den Dachbeleg, die
+  First-/Traufenflächen und die aktuellen M6-LOD-Stufen. Die M5-Assertions
+  blieben unverändert; keine wurde entfernt, übersprungen oder in der Toleranz
+  geweitet.
 - [x] **A6.2 — M5-Beleg und Preflight.** Preflight ist PASS; der
   [M5-Beleg](../08-validation/m5-evidence.md) beschreibt M5.3 als belegt und verweist auf den M5-Verifier und die eigene Dach-/LOD-Abnahme. `make -C cpp-core test` meldet
   376/0, `verify_m50.py` und `verify_m6.py` bleiben PASS, `verify_m5.py` und
   `verify_roof_lod.py` enden mit Exit 0.
+- [x] **A6.3 — First und Traufe.** `host/world_roof_view.c` zeichnet für
+  Wohnung/Werkstatt ein Satteldach mit First und beidseitiger Traufe, für das
+  Lager ein Pultdach mit einer Traufe. `--m52-check` schreibt die geprüften
+  Rechtecke als `roofConstruction`; der Roof-Verifier zählt die Pixel
+  fail-closed, die negative Probe entfernt First oder Traufe und muss fehlschlagen.
 - [x] **A7.1–A7.6 — M6.** `scripts/verify_m6.py` meldet PASS für Route,
   20 Agenten, Wear, Transport, LOD und Save-Parität; Host-Hash
   `d43fac48f6f8…`. Die vier LOD-Bilder liegen unter
@@ -99,7 +106,7 @@ zuletzt für Pull Request #66 erfolgreich.
 
 ## Sequenz
 
-A4.3, A6.1 und A6.2 sind erledigt; der SaveStore ist als eigenes MVP-Paket
+A4.3, A6.1, A6.2 und A6.3 sind erledigt; der SaveStore ist als eigenes MVP-Paket
 belegt. A8 beginnt erst nach dem M7-Gate; Lizenz/Release und Playtest bleiben
 eigene MVP-Pakete und werden nicht
 als erledigt gezählt, weil der Host bereits baut.

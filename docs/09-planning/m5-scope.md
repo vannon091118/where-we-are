@@ -8,9 +8,10 @@ Grundlage sind D-71, D-75, D-76 und D-79 sowie die M5-Definition im
 **Stand der Umsetzung:** M5.0–M5.5 sind im Host verdrahtet und belegt. Die
 Bildmatrix 480×270/2×/4×, die Dachordnung, das Ereignispanel, die
 Rezeptauswahl und der Live-Nachweis einer Figur unter dem Fern-Dach sind grün
-(siehe [M5-Beleg](../08-validation/m5-evidence.md)). Offen bleiben ausserdem
-eine aufwändigere Dachkonstruktion (First/Traufe); der SaveStore ist inzwischen
-separat in Phase 6 belegt. Diese Punkte sind unten als Grenzen genannt.
+(siehe [M5-Beleg](../08-validation/m5-evidence.md)). Die
+First-/Traufenkonstruktion ist umgesetzt und im Dachbild belegt; der SaveStore
+ist inzwischen separat in Phase 6 belegt. Offen bleiben Android-/Browser-Save,
+M7 und Touch; sie sind unten als Grenzen genannt.
 
 ## Ziel
 
@@ -61,7 +62,7 @@ gegen `build/assets/manifest.json`.
 | Arbeit am Weltklick | ja | `host/live_actions.c` | `ASSIGN_WORK` an Stätte | Kern-Command | `scripts/verify_m5.py` |
 | Freie Platzierung | `/api/plan`, Ghost | `host/live_build.c` | Cursor-Feld, Ghost, Abbruch | `simcore_plan_room` | `scripts/verify_m5.py` |
 | Raumtyp-Auswahl | ja | Haus, Feld, Werkstatt | drei Typen aus dem Kern-Enum | Kern-Enum | `scripts/verify_m5.py` |
-| Räume im Weltbild | `preview/lib/rooms.js` | `host/world_rooms_view.c` | Wände, Böden, Türen, Dächer | `simcore_get_room` | `scripts/verify_m5.py`, `scripts/verify_roof_lod.py` |
+| Räume im Weltbild | `preview/lib/rooms.js` | `host/world_rooms_view.c`, `host/world_roof_view.c` | Wände, Böden, Türen, Dächer, First, Traufe | `simcore_get_room` | `scripts/verify_m5.py`, `scripts/verify_roof_lod.py`, `scripts/verify_roof_negative.py` |
 | Raum anklickbar | ja | `host/world_rooms_view.c` | Trefferfläche, Inspektor | Kern-View | `scripts/verify_m5.py` |
 | Panels und Ereignisse | vollständig | `host/live_panels.c` | im Live-Host | Kern-Views | `scripts/verify_m5.py` (Ereignis/Rezept) |
 | SaveStore | Command-Log | Desktop belegt, Android/Browser offen | nicht M5 | Phase 6 | `docs/06-data/persistence-and-replay.md` |
@@ -149,7 +150,8 @@ Feld und Belegung aus Kern-Views; keine Raumregel liegt im Host.
 
 **Stand 30.11.2026:** Die Raumdarstellung ist umgesetzt:
 `host/world_rooms_view.c` zeichnet Boden, Wände und Tür aus
-`simcore_get_room` und liefert die Trefferfläche. Die Reihenfolge ist Grundriss
+`simcore_get_room` und liefert die Trefferfläche; `host/world_roof_view.c`
+zeichnet Fläche, First und Traufe. Die Reihenfolge ist Grundriss
 → Figuren → Dächer; bei Zoom ≤ 55 % ist das Dach solide und Figuren unter Dach
 werden ausgeblendet (`roofSuppressed`). `--m52-check` misst im isolierten Lauf
 eine unterdrückte Figur und getrennte Dach-/Akteurpixel. Bilder:
@@ -164,7 +166,15 @@ Bau-Sperre und Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und Lage
 sind begehbar, die Außenwände nicht; der Bewohner in `IDLE` bleibt an seiner
 Heimatzelle. Die Regel steht in
 [Bauen und Räume](../02-gameplay/building-and-rooms.md#begehbare-innenraeume).
-Eine First-/Traufenkonstruktion ist nicht umgesetzt.
+Die First-/Traufenkonstruktion ist umgesetzt: Wohnung und Werkstatt tragen ein
+Satteldach mit First auf der Mittellinie und Traufe an beiden Längsseiten, das
+Lager ein Pultdach mit Traufe an der Süd- beziehungsweise Ostseite. Die
+Bildkoordinaten und Farben für Wohnung und Werkstatt stehen als
+`roofConstruction` im M5.2-Beleg;
+`scripts/verify_roof_lod.py` prüft sie fail-closed, und
+`scripts/verify_roof_negative.py --negative first|eave` belegt, dass ein
+entfernter First beziehungsweise eine entfernte Traufe den Lauf fehlschlagen
+lässt. Dachgauben bleiben ausserhalb dieses Schnitts.
 
 ### M5.4 — Inspektor und Panels im Live-Host
 
@@ -221,7 +231,8 @@ prüft der M5-Verifier die Panels, Kosten und die drei `-15`-Fehlerfälle;
 | `host/live_draw.c` | Live-Toolbar und Auswahlrahmen | unter 288 | hot 288, hart 337 |
 | `host/live_panels.c` | Ereignis- und Rezeptpanel | unter 288 | hot 288, hart 337 |
 | `host/m5_capture.c` | Bildmatrix und Dach-Pixelprobe | unter 288 | hot 288, hart 337 |
-| `host/world_rooms_view.c` | Räume, Dächer, Treffer | unter 288 | hot 288, hart 337 |
+| `host/world_rooms_view.c` | Räume, Treffer | unter 288 | hot 288, hart 337 |
+| `host/world_roof_view.c` | Dächer, First, Traufe | unter 288 | hot 288, hart 337 |
 | `host/world_hud.c` | Live-HUD | unter 288 | hot 288, hart 337 |
 | `host/actions.c` | historischer M3.3-Pfad, nicht im Build | 239 | nicht Teil von M5 |
 | `host/ui.c` | Verdrahtung | eingefroren | **darf nicht wachsen** |
@@ -230,10 +241,11 @@ prüft der M5-Verifier die Panels, Kosten und die drei `-15`-Fehlerfälle;
 | `content/strings.json` | Spieltexte | — | Stilvertrag |
 
 Angelegt sind `host/live_actions.c`, `host/live_build.c`, `host/live_draw.c`,
-`host/live_panels.c`, `host/m5_capture.c`, `host/world_rooms_view.c` und
-`host/world_hud.c` (jeweils unter 288 Code-Zeilen), der M5-Verifier
-`scripts/verify_m5.py` (inklusive Dachprüfung) und die zusaetzliche
-Dach-/LOD-Abnahme `scripts/verify_roof_lod.py` (beide unter 290) und der [M5-Beleg](../08-validation/m5-evidence.md). Die harten Grenzen stehen in
+`host/live_panels.c`, `host/m5_capture.c`, `host/world_rooms_view.c`,
+`host/world_roof_view.c` und `host/world_hud.c` (jeweils unter 288 Code-Zeilen),
+der M5-Verifier `scripts/verify_m5.py` (inklusive Dachprüfung), die zusaetzliche
+Dach-/LOD-Abnahme `scripts/verify_roof_lod.py` sowie die negative Probe
+`scripts/verify_roof_negative.py` und der [M5-Beleg](../08-validation/m5-evidence.md). Die harten Grenzen stehen in
 `config/loc-limits.json`; `config/loc-limits.json` wurde für M5 nicht neu
 kalibriert.
 
