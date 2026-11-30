@@ -107,6 +107,8 @@ def build_commands() -> tuple[dict, list[dict]]:
         commands.append({"op": "work", "person": person, "site": workplaces[(person - 1) % len(workplaces)]})
     commands.append({"op": "watch", "archers": 1})
     commands.append({"op": "claim", "region": 8})
+    # DOC-014: Zweite Region belegen: hoher Holz-, niedriger Erzwert, damit der Vektor die Auswahl prueft.
+    commands.append({"op": "claim", "region": 3})
     commands.append({"op": "tick", "count": int(kernel["ticksPerDay"]) * 3})
     return config, commands
 

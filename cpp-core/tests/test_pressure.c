@@ -205,38 +205,44 @@ void run_pressure_tests(void) {
         && hashes_equal(conquered, loaded));
     free(buffer);
 
-    /* Territorium: die eigene Region liefert taeglich ihren reichsten Rohstoff.
-       Gesucht wird ein Nachbar, dessen Ertrag nicht Nahrung ist, damit die
-       Tagesration die Messung nicht verschiebt. */
+    /* Territorium: die eigene Region liefert den Rohstoff, den die Heimat nicht
+       selbst nachzieht. Die Heimat erzeugt hier Ast, Bruchstein und Beeren;
+       Erz waechst nicht nach, also ist Erz der Tagesertrag. */
     simcore_world_t *land = settlement(20261128, 5, STONES, BREAD);
+    int homestead = land
+        && add_site(land, 2, SIMCORE_SITE_TREE, 2, 0)
+        && set_yield(land, 2, SIMCORE_RES_BRANCH, 6000, 24000)
+        && add_site(land, 3, SIMCORE_SITE_STONE_SCATTER, 3, 0)
+        && set_yield(land, 3, SIMCORE_RES_STONE, 4000, 16000)
+        && add_site(land, 4, SIMCORE_SITE_BUSH, 4, 0)
+        && set_yield(land, 4, SIMCORE_RES_BERRY, 50000, 120000);
     int32_t prize = 0;
+    int32_t ore_value = 0;
     int landed = 0;
-    for (uint32_t i = 0; land && i < SIMCORE_MAX_REGIONS && !landed; ++i) {
+    for (uint32_t i = 0; homestead && i < SIMCORE_MAX_REGIONS && !landed; ++i) {
         simcore_region_view_t view = { 0 };
         if (simcore_get_region(land, i, &view) != SIMCORE_OK) continue;
         if (view.faction == SIMCORE_FACTION_PLAYER || !view.neighbour_of_player) continue;
         if (view.claim_cost > STONES || view.garrison > 5) continue;
-        int resource = SIMCORE_RES_BERRY;
-        int32_t best = view.food;
-        if (view.wood > best) { best = view.wood; resource = SIMCORE_RES_WOOD_LOG; }
-        if (view.stone > best) { best = view.stone; resource = SIMCORE_RES_STONE; }
-        if (view.ore > best) { best = view.ore; resource = SIMCORE_RES_IRON_ORE; }
-        if (resource == SIMCORE_RES_BERRY) continue;
+        if (view.ore <= 0) continue;
         landed = simcore_claim_region(land, view.id) == SIMCORE_OK;
         prize = landed ? view.id : 0;
+        ore_value = landed ? view.ore : 0;
     }
     uint32_t territories = 0;
     simcore_territory_view_t yield = { 0 };
     int read = landed && simcore_get_territory_count(land, &territories) == SIMCORE_OK
         && territories == 1 && simcore_get_territory(land, 0, &yield) == SIMCORE_OK
-        && yield.region == (uint32_t)prize;
+        && yield.region == (uint32_t)prize
+        && yield.resource == SIMCORE_RES_IRON_ORE
+        && yield.amount == (int64_t)(2 + ore_value / 20) * 1000;
     int64_t lot_before = 0;
     int64_t lot_after = 0;
     int measured = read
-        && simcore_get_site_resource(land, STORE, (simcore_resource_t)yield.resource, &lot_before) == SIMCORE_OK
+        && simcore_get_site_resource(land, STORE, SIMCORE_RES_IRON_ORE, &lot_before) == SIMCORE_OK
         && tick_to(land, DAY)
-        && simcore_get_site_resource(land, STORE, (simcore_resource_t)yield.resource, &lot_after) == SIMCORE_OK;
-    CHECK("Territorium: eigene Region liefert taeglich ihren Rohstoff",
+        && simcore_get_site_resource(land, STORE, SIMCORE_RES_IRON_ORE, &lot_after) == SIMCORE_OK;
+    CHECK("Territorium: eigene Region liefert, was der Heimat fehlt",
         measured && yield.amount > 0 && lot_after - lot_before == yield.amount);
 
     if (land) simcore_destroy(land);

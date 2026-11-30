@@ -16,6 +16,13 @@
       "reason": "Territoriale Ressourcen im Paritaetsvektor belegen: der Vektor beansprucht eine Region und muss den Tagesertrag sehen (Auftrag: Phase 4 abschliessen).",
       "authorizedBy": "owner",
       "date": "2026-11-30"
+    },
+    {
+      "id": "CHG-3",
+      "kind": "contract",
+      "reason": "Territorialen Ertrag an den fehlenden Rohstoff binden: der Vektor beansprucht zusaetzlich eine holzreiche Region, damit Holz- und Erzwert auseinanderfallen und die Auswahl im Hash wirkt.",
+      "authorizedBy": "owner",
+      "date": "2026-11-30"
     }
   ]
 }
