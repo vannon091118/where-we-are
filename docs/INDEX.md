@@ -69,6 +69,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [render-snapshot](08-validation/render-snapshot.md)
 - [raylib-m4-evidence](08-validation/raylib-m4-evidence.md)
 - [m5-evidence](08-validation/m5-evidence.md)
+- [m5-home-position-alternative](08-validation/m5-home-position-alternative.md)
 - [longterm-evidence](08-validation/longterm-evidence.md)
 - [decision-register](09-planning/decision-register.md)
 - [open-decisions](09-planning/open-decisions.md)

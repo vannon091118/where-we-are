@@ -162,6 +162,16 @@ Matrix entsteht aus dem echten Raylib-Canvas; unter Windows wird der
 DPI-Framebuffer auf den links unten liegenden 1:1-Canvas zugeschnitten, nicht
 verzerrt.
 
+## Alternative geprueft
+
+Eine stabile, gespeicherte Heimatposition je Buerger wurde als Ersatz fuer
+den M5.3-Fix geprueft und mit **D-80 ABGELEHNT**. Sie aendert die
+Walkability-Regel nicht: Ohne `world_room_cell_walkable` bleiben Innenraum
+und Tuer gesperrt; mit ihr ist sie fuer M5.3 redundant. Ein kanonisches Feld
+wuerde zudem Save-Version und Hashes anfassen, mindestens den gepinnten
+M5.2-Hash. Die vollstaendige Begruendung und die Save-/Hash-Folgen stehen in
+[der Alternativen-Analyse](m5-home-position-alternative.md).
+
 ## Grenzen
 
 - **Dachkonstruktion:** Bei Zoom ≤ 55 % liegt eine einfache solide Dachfläche
