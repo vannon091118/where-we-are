@@ -11,7 +11,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from preflight_config import load_config, load_limits, validate_config
+from preflight_config import load_limits, load_validated_config
 from preflight_files import collect_hotzone_files
 from preflight_loc import category_for, measure_text, read_source
 
@@ -26,15 +26,10 @@ def _pct(comments: int, nonblank: int) -> str:
 
 def main() -> int:
     try:
-        config = load_config(ROOT)
+        config, hot_zone, issues = load_validated_config(ROOT)
     except SystemExit as exc:
         print(exc)
         return 1
-    hot_zone = config.get("hot_zone") if isinstance(config, dict) else None
-    if not isinstance(hot_zone, dict):
-        print("BLOCK: hot_zone muss ein Objekt sein")
-        return 1
-    issues = validate_config(hot_zone, hot_zone.get("extensions", []))
     if issues:
         for issue in issues:
             print(f"BLOCK: {issue}")

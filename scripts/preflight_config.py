@@ -19,6 +19,14 @@ def load_config(root: Path) -> dict[str, Any]:
         raise SystemExit(f"BLOCK: Preflight-Konfiguration unlesbar: {exc}") from exc
 
 
+def load_validated_config(root: Path) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+    config = load_config(root)
+    hot_zone = config.get("hot_zone") if isinstance(config, dict) else None
+    if not isinstance(hot_zone, dict):
+        return config, {}, ["hot_zone muss ein Objekt sein"]
+    return config, hot_zone, validate_config(hot_zone, hot_zone.get("extensions", []))
+
+
 def load_limits(root: Path, cfg: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
     rel = str(cfg["hot_zone"].get("limits_file", "config/loc-limits.json"))
     path = root / rel
@@ -242,6 +250,12 @@ def self_test() -> None:
             write_limits(payload)
             loaded, issues = load_limits(root, limits_cfg)
             assert loaded is None and any(needle in issue for issue in issues), (payload, issues)
+
+        (root / "config" / "preflight.json").write_text(
+            json.dumps({"hot_zone": {**config, "extensions": [".c"]}}), encoding="utf-8"
+        )
+        loaded_config, loaded_hot_zone, config_issues = load_validated_config(root)
+        assert loaded_config and loaded_hot_zone and not config_issues
 
     print("preflight_config: Selbsttest bestanden")
 
