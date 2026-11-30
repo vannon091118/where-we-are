@@ -65,5 +65,8 @@
 /* Überfall: Regelzahlen in simcore_types.h, hier nur der Save-Block. */
 #define PROJECTILE_BLOCK_HEAD 36u
 #define PROJECTILE_RECORD_SIZE 40u
+/* Wegeverschleiß (M6.3): Kennung plus ein Byte je Feld, optional. */
+#define WEAR_BLOCK_TAG UINT32_C(0x52414557)
+#define WEAR_BLOCK_SIZE (4u + SIMCORE_REGION_FIELD_COLS * SIMCORE_REGION_FIELD_ROWS)
 
 #endif /* WORLD_SAVE_INTERNAL_H */

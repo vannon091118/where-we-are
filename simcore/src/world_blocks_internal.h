@@ -12,8 +12,10 @@ typedef struct {
     uint32_t archers;
     uint32_t peace_wave;
     uint32_t tribute;
+    size_t wear_offset;
     int has_population;
     int has_projectiles;
+    int has_wear;
 } simcore_blocks_t;
 simcore_result_t world_parse_blocks(const uint8_t *buffer, size_t buffer_size,
                                     size_t fixed_size, size_t payload_size,

@@ -189,6 +189,7 @@ struct simcore_world {
     uint8_t       terrain[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     /* Belegung je Feld: abgeleitet aus den Räumen, nie eigenständig gesetzt. */
     uint8_t occupied[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
+    uint8_t wear[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     simcore_room_t rooms[SIMCORE_MAX_ROOMS];
     simcore_region_t regions[SIMCORE_MAX_REGIONS];
     /* Wissen: Pool je Domäne; wächst aus Arbeit, wird nie verbraucht. */
@@ -254,6 +255,7 @@ void world_terrain_generate(simcore_world_t *world);
 void world_terrain_stamp_site(simcore_world_t *world, int32_t x, int32_t y,
                               int32_t w, int32_t h);
 int world_field_buildable(const simcore_world_t *world, int32_t col, int32_t row);
+int world_has_wear(const simcore_world_t *world);
 void world_site_span(uint32_t site_type_id, int32_t *out_w, int32_t *out_h);
 simcore_result_t world_validate_site_footprint(const simcore_world_t *world,
                                                int32_t x, int32_t y,
@@ -358,5 +360,8 @@ simcore_result_t load_projectiles(simcore_world_t *world, const uint8_t *in, siz
 size_t serialized_size_world(const simcore_world_t *world);
 
 #include "world_blocks_internal.h"
+
+void world_load_wear(simcore_world_t *world, const uint8_t *buffer,
+                     const simcore_blocks_t *blocks);
 
 #endif /* WORLD_INTERNAL_H */

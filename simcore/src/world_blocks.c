@@ -55,6 +55,17 @@ simcore_result_t world_parse_blocks(
 
     /* Ende der Blöcke ohne Prüfsumme: dort endet die Bevölkerungsbilanz. */
     size_t blocks_end = buffer_size - 8 - tail;
+    /* Der Wear-Block steht vor dem Wehrblock und wird von hinten erkannt. */
+    if (rest >= (size_t)WEAR_BLOCK_SIZE) {
+        const uint8_t *head = buffer + blocks_end - WEAR_BLOCK_SIZE;
+        if (read_u32_le(head) == WEAR_BLOCK_TAG) {
+            out->has_wear = 1;
+            out->wear_offset = (size_t)(head - buffer);
+            rest -= (size_t)WEAR_BLOCK_SIZE;
+            expected += (size_t)WEAR_BLOCK_SIZE;
+            blocks_end -= (size_t)WEAR_BLOCK_SIZE;
+        }
+    }
     if (rest > 0) {
         if (rest == (size_t)POPULATION_BLOCK_SIZE) {
             out->population_offset = blocks_end - POPULATION_BLOCK_SIZE;

@@ -61,6 +61,7 @@ void world_clear_rooms(simcore_world_t *world) {
     world->room_count = 0;
     memset(world->rooms, 0, sizeof(world->rooms));
     memset(world->occupied, 0, sizeof(world->occupied));
+    memset(world->wear, 0, sizeof(world->wear));
 }
 
 /* Nach dem Laden entsteht die Belegung aus den Räumen: sie ist abgeleitet,

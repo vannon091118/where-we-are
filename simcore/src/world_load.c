@@ -322,8 +322,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     /* Feldkarte: Version 13 lädt sie; ältere Stände erzeugen sie aus dem Seed
        und stanzen die geladenen Stätten als Constraint. */
     world->terrain_version = terrain_version;
-    world->terrain_anchor_x = terrain_anchor_x;
-    world->terrain_anchor_y = terrain_anchor_y;
+    world->terrain_anchor_x = terrain_anchor_x; world->terrain_anchor_y = terrain_anchor_y;
     if (version == SAVE_VERSION) {
         memcpy(world->terrain, terrain, sizeof(world->terrain));
     } else {
@@ -359,6 +358,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             return shot_ready;
         }
     }
+    world_load_wear(world, buffer, &blocks);
     world->initialized = 1;
     return SIMCORE_OK;
 }

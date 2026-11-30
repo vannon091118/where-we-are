@@ -161,6 +161,17 @@ simcore_result_t simcore_walk_route(const simcore_world_t *world,
                                     int32_t *out_cols, int32_t *out_rows,
                                     uint32_t step_capacity,
                                     uint32_t *out_count);
+simcore_result_t simcore_walk_trace(simcore_world_t *world,
+                                    int32_t from_col, int32_t from_row,
+                                    int32_t to_col, int32_t to_row,
+                                    uint32_t *out_count);
+simcore_result_t simcore_get_wear(const simcore_world_t *world, int32_t col,
+                                  int32_t row, uint32_t *out_wear,
+                                  int32_t *out_level);
+simcore_result_t simcore_walk_cost(const simcore_world_t *world,
+                                   int32_t from_col, int32_t from_row,
+                                   int32_t to_col, int32_t to_row,
+                                   uint32_t *out_cost);
 simcore_result_t simcore_get_terrain_digest(const simcore_world_t *world,
                                             uint8_t out_hash[32]);
 /* Prüfhaken: ist das Feld belegt? OK heißt belegt, ROOM_BLOCKED heißt frei. */

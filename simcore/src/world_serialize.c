@@ -242,6 +242,15 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
     }
 
+    /* Wegeverschleiß nur, wenn er entstanden ist: sonst bleibt der Stand (und
+       der Hash) einer Welt ohne Wear bytegleich. */
+    if (world_has_wear(world)) {
+        write_u32_le(out + pos, WEAR_BLOCK_TAG);
+        pos += 4;
+        memcpy(out + pos, &world->wear[0][0], sizeof(world->wear));
+        pos += sizeof(world->wear);
+    }
+
     /* Wehrblock nur, wenn Wachen gesetzt sind: eine Welt ohne Wache behält
        Byte für Byte ihren Stand. Die Kennung macht den Block im Laden
        eindeutig, auch neben Geschossen und Bilanz. */
@@ -274,6 +283,9 @@ size_t serialized_size_world(const simcore_world_t *world) {
     }
     if (world->archers > 0 || world->peace_wave > 0 || world->tribute > 0) {
         size += RAID_BLOCK_SIZE;
+    }
+    if (world_has_wear(world)) {
+        size += WEAR_BLOCK_SIZE;
     }
     return size;
 }
