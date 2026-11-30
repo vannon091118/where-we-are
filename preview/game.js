@@ -328,7 +328,8 @@ el("world").addEventListener("pointermove", (event) => {
     game.mapDrag = { x: event.clientX, y: event.clientY, camX: game.camera.x, camY: game.camera.y };
     return;
   }
-  game.follow = false;
+  /* DOC-011: Die Nachfuehrung gehoert zur Siedlung, nicht zur Weltkarte. */
+  if (game.mode !== "map") game.follow = false;
   const rect = el("world").getBoundingClientRect();
   const scale = VIEW.w / rect.width;
   game.camera.x = game.mapDrag.camX - dx * scale;
