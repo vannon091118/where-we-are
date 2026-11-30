@@ -103,8 +103,7 @@ ab, während die Zeichnung die `simcore_get_agent`-Position verwendet; außerdem
 blockierte `world->occupied` jede Bewegung auf einer Raumzelle. Der Kern trennt
 jetzt Bau-Sperre und Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und
 Lager sind begehbar, die Außenwände bleiben es nicht; ein Weg ist begehbar, ein
-Acker bleibt gesperrt. Ein Bewohner ohne laufende Arbeit bleibt an seiner
-Heimatzelle. Die Probe liest jetzt dieselbe Agentenposition wie die Zeichnung;
+Acker bleibt gesperrt. Ein Bewohner in `IDLE` bleibt an seiner Heimatzelle. Die Probe liest jetzt dieselbe Agentenposition wie die Zeichnung;
 `suppressed: 1`, `available: true` und `different: true` sind belegt. Keine
 Assertion wurde entfernt oder geweitet.
 

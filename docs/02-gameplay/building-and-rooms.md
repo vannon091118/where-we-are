@@ -73,10 +73,10 @@ Regel steht im Kern (`world_room_cell_walkable`) und gilt für die Route und die
 Agentenposition; sie ändert weder die Bauprüfung noch den Hash.
 
 Bei der Heimatsuche werden zuerst die Innenflächen der Häuser belegt. Eine
-Person ohne laufende Arbeit bleibt an ihrer Heimatzelle; erst die Arbeit
-verlässt das Haus. Im M5.2-Beleg steht dadurch eine Figur im Haus, während die
-Fern-LOD-Darstellung ihr Dach darüberzeichnet und die Figur unter dem soliden
-Dach ausblendet.
+Person in der Aktion `IDLE` bleibt an ihrer Heimatzelle; Arbeit, Essen und
+Ruhen haben eigene Ziele. Im M5.2-Beleg steht dadurch eine Figur im Haus,
+während die Fern-LOD-Darstellung ihr Dach darüberzeichnet und die Figur unter
+dem soliden Dach ausblendet.
 
 ## Trockenlauf statt geratener Regel
 

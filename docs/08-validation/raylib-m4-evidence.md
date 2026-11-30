@@ -298,9 +298,9 @@ damit P2 und P4 denselben Gelände-Digest melden.
   M3.3-Schale; die bedienbare Weltansicht ist `--world-live`.
 - Klick auf eine Stätte setzt die Host-Auswahl und prüft die Kernkennung; eine
   Spielhandlung (Arbeiten, Bauen, Inspektor) ist damit noch nicht verbunden.
-- Die Figuren stehen am Feld ihres Arbeitsplatzes aus der Kern-View; Laufwege
-  liefert der Kern nicht, die genaue Position im Feld bleibt Anzeige. Sobald
-  Transport oder Erreichbarkeit davon abhängen, muss die Position in den Kern.
+- Die Figuren folgen seit M6 der `simcore_get_agent`-Position; der Kern
+  liefert Route und Position, der Host interpoliert nur die Anzeige. Die
+  M4-P4-Bilder bleiben der datierte Stand.
 - P5 ist ein Belegbild, keine vollständige bedienbare Spiel-UI. Die
   M3-Dev-Schale bleibt für Arbeit, Auswahl und Ereignisse zuständig.
 - Kein SaveStore-Adapter, kein Android-/Browser-Build und keine

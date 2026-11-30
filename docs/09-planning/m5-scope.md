@@ -159,8 +159,7 @@ eine unterdrückte Figur und getrennte Dach-/Akteurpixel. Bilder:
 Der Live-Verifier M5.3 ist **PASS**. Die Probe liest dieselbe
 `simcore_get_agent`-Position wie die Zeichnung. Der Kern trennt Bau-Sperre und
 Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und Lager sind begehbar,
-die Außenwände nicht; der Bewohner ohne laufende Arbeit bleibt an seiner
-Heimatzelle. Die Regel steht in
+die Außenwände nicht; der Bewohner in `IDLE` bleibt an seiner Heimatzelle. Die Regel steht in
 [Bauen und Räume](../02-gameplay/building-and-rooms.md#begehbare-innenraeume).
 Eine First-/Traufenkonstruktion ist nicht umgesetzt.
 
