@@ -28,6 +28,16 @@ function freeCitizen() {
   return (game.state && (game.state.citizens || []).find((citizen) => !citizen.workplace)) || null;
 }
 
+/* Wen der Griff trifft: die im Kern ausgewaehlte Person zuerst, sonst die erste
+   ohne Arbeitsplatz. Ohne diesen Weg bliebe eine besetzte Person fuer immer an
+   ihrem Rezept — der Kern kann sie laengst umsetzen (`craft <person> <rezept>`). */
+function targetCitizen() {
+  const selected = Number((game.state && game.state.selected) || 0);
+  const citizen = ((game.state && game.state.citizens) || [])
+    .find((entry) => entry.id === selected);
+  return citizen || freeCitizen();
+}
+
 function workersAt(siteId) {
   return ((game.state && game.state.citizens) || []).filter((citizen) => citizen.workplace === siteId).length;
 }
@@ -138,7 +148,7 @@ export function renderWork() {
 
 async function assign(siteId, { refresh, say }) {
   if (!game.state || game.state.status !== "playing") return false;
-  const person = freeCitizen();
+  const person = targetCitizen();
   if (!person) {
     say("Alle Personen haben eine Arbeit.", "warn");
     return false;
@@ -160,7 +170,7 @@ async function assign(siteId, { refresh, say }) {
 
 async function craftRecipe(recipe, { refresh, say }) {
   if (!game.state || game.state.status !== "playing") return false;
-  const person = freeCitizen();
+  const person = targetCitizen();
   if (!person) {
     say("Alle Personen haben eine Arbeit.", "warn");
     return false;
@@ -187,7 +197,7 @@ async function craftRecipe(recipe, { refresh, say }) {
 /* Werkzeug herstellen: dieselbe Zuweisung wie ein Rezept, nur mit Ansage. */
 async function buildTool(recipe, { refresh, say }) {
   if (!game.state || game.state.status !== "playing") return false;
-  const person = freeCitizen();
+  const person = targetCitizen();
   if (!person) {
     say("Alle Personen haben eine Arbeit.", "warn");
     return false;
