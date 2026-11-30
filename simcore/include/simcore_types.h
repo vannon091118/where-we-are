@@ -329,6 +329,14 @@ typedef struct {
     int32_t sites;
 } simcore_region_view_t;
 
+/* Tagesertrag einer eigenen Region: ihr reichster Rohstoff aus dem Seed, in
+   Lagereinheiten. Die Heimat ist ausgenommen; ihre Staetten erzeugen selbst. */
+typedef struct {
+    uint32_t region;  /* Kennung der Region, wie in der Karte */
+    int32_t resource; /* simcore_resource_t des Ertrags */
+    int64_t amount;   /* Menge je Tag, Lagereinheiten */
+} simcore_territory_view_t;
+
 #ifdef __cplusplus
 }
 #endif

@@ -16,6 +16,10 @@ Expansion ist eine Handlung — ein Anspruch auf eine Nachbarregion (`simcore_cl
 
 Beide Drücke eskalieren in Stufen 0–3 wie die Vorratslage und beenden nie das Spiel.
 
+## Territoriale Ressourcen
+
+Jede eigene Region außer der Heimat liefert einmal je Tag einen Rohstoff ins Lager: den, dessen Regionswert aus dem Seed am höchsten ist — Holz, Stein, Erz oder Nahrung. Die Menge folgt dem Wert (`2 + Wert / 20`, in Lagereinheiten), würfelt nicht und ist an jedem Tag dieselbe. Der Ertrag ist die Gegenleistung für die Ration, die dieselbe Region täglich kostet (`simcore_get_territory`); die Heimat ist ausgenommen, weil ihre Stätten selbst erzeugen. Die Lage nennt Summe und Rohstoff, die Weltkarte zeigt die Region.
+
 ## Der erste Zug: Überfall und Wache
 
 Der erste externe Akteur ist eine Marschkolonne, kein Zufallsereignis: Ein Verband einer fremden Macht steht am Kartenrand, zieht ab Tag 3 los und erreicht die Heimat nach so vielen Tagen, wie Schritte zwischen ihm und der Heimat liegen (erst Spalten, dann Zeilen). Start, Weg, Ankunftstag und Stärke sind aus Karte und Tag abgeleitet (`simcore_get_threat`); gespeichert ist nur die Zahl der Wachen.

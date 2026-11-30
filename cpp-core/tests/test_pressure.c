@@ -205,6 +205,41 @@ void run_pressure_tests(void) {
         && hashes_equal(conquered, loaded));
     free(buffer);
 
+    /* Territorium: die eigene Region liefert taeglich ihren reichsten Rohstoff.
+       Gesucht wird ein Nachbar, dessen Ertrag nicht Nahrung ist, damit die
+       Tagesration die Messung nicht verschiebt. */
+    simcore_world_t *land = settlement(20261128, 5, STONES, BREAD);
+    int32_t prize = 0;
+    int landed = 0;
+    for (uint32_t i = 0; land && i < SIMCORE_MAX_REGIONS && !landed; ++i) {
+        simcore_region_view_t view = { 0 };
+        if (simcore_get_region(land, i, &view) != SIMCORE_OK) continue;
+        if (view.faction == SIMCORE_FACTION_PLAYER || !view.neighbour_of_player) continue;
+        if (view.claim_cost > STONES || view.garrison > 5) continue;
+        int resource = SIMCORE_RES_BERRY;
+        int32_t best = view.food;
+        if (view.wood > best) { best = view.wood; resource = SIMCORE_RES_WOOD_LOG; }
+        if (view.stone > best) { best = view.stone; resource = SIMCORE_RES_STONE; }
+        if (view.ore > best) { best = view.ore; resource = SIMCORE_RES_IRON_ORE; }
+        if (resource == SIMCORE_RES_BERRY) continue;
+        landed = simcore_claim_region(land, view.id) == SIMCORE_OK;
+        prize = landed ? view.id : 0;
+    }
+    uint32_t territories = 0;
+    simcore_territory_view_t yield = { 0 };
+    int read = landed && simcore_get_territory_count(land, &territories) == SIMCORE_OK
+        && territories == 1 && simcore_get_territory(land, 0, &yield) == SIMCORE_OK
+        && yield.region == (uint32_t)prize;
+    int64_t lot_before = 0;
+    int64_t lot_after = 0;
+    int measured = read
+        && simcore_get_site_resource(land, STORE, (simcore_resource_t)yield.resource, &lot_before) == SIMCORE_OK
+        && tick_to(land, DAY)
+        && simcore_get_site_resource(land, STORE, (simcore_resource_t)yield.resource, &lot_after) == SIMCORE_OK;
+    CHECK("Territorium: eigene Region liefert taeglich ihren Rohstoff",
+        measured && yield.amount > 0 && lot_after - lot_before == yield.amount);
+
+    if (land) simcore_destroy(land);
     if (loaded) simcore_destroy(loaded);
     if (fresh) simcore_destroy(fresh);
     if (idle) simcore_destroy(idle);

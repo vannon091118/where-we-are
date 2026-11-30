@@ -191,6 +191,19 @@ export function renderSituation({ say } = {}) {
     text: pressureState.text,
     go: () => { if (game.mode !== "map") el("mode").click(); },
   });
+  /* Territorium: was die eigenen Regionen taeglich ins Lager legen. Die Zahl
+     und der Rohstoff kommen aus dem Kern, die Zeile summiert nur. */
+  const territory = state.territory || [];
+  if (territory.length) {
+    const total = territory.reduce((sum, entry) => sum + entry.amount, 0);
+    const names = territory.map((entry) => entry.name).join(", ");
+    items.push({
+      tone: "good",
+      text: `${territory.length} ${territory.length === 1 ? "Region liefert" : "Regionen liefern"} `
+        + `${size(total)} ${names} je Tag`,
+      go: () => { if (game.mode !== "map") el("mode").click(); },
+    });
+  }
   /* Wissen: ein gemeinsamer Pool, Erkenntnis erst am Tageswechsel. */
   const knowledgeState = knowledgeLine(state, meta);
   if (knowledgeState) {
