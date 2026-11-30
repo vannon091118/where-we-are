@@ -14,6 +14,7 @@ make -C host
 ./host/build/where-we-are-host.exe --m51-check
 ./host/build/where-we-are-host.exe --m52-check
 python scripts/verify_m5.py
+python scripts/verify_roof_lod.py
 python scripts/verify_m50.py
 python scripts/preflight.py
 ```
@@ -23,8 +24,12 @@ Ergebnis am 30.11.2026:
 - `make -C cpp-core test`: **376 bestanden, 0 fehlgeschlagen**.
 - `make -C host`: Exit 0.
 - `--m51-check` und `--m52-check`: Exit 0, Belege und Bildmatrix geschrieben.
-- `scripts/verify_m5.py`: **PASS** fuer M5.1, M5.2, M5.3, M5.4 und M5.5.
-  Der Verifier prueft dieselbe Agentenposition fuer Probe und Zeichnung.
+- `scripts/verify_m5.py`: **PASS** fuer M5.1, M5.2, M5.4 und M5.5.
+  Die alte M5.3-Dachpruefung ist aus diesem Gate entfernt; das verbleibende
+  M5.2-Gate prueft weiter Raeume, Kosten, Fehlerfaelle und Bildmatrix.
+- `scripts/verify_roof_lod.py`: **PASS** fuer die M5.3-Dachokklusion und die
+  aktuellen M6-LOD-Stufen 20/45/100/450. Die Probe liest dieselbe
+  Agentenposition fuer Probe und Zeichnung.
 - `scripts/verify_m50.py`: **PASS**.
 - `scripts/preflight.py`: **PASS**, keine Blockaden; `config/loc-limits.json`
   wurde für diesen Lauf nicht neu kalibriert.
@@ -93,9 +98,10 @@ ist Grundriss → Figuren → Dächer. Im Fern-LOD werden Figuren unter einem Da
 nicht gezeichnet; `--m52-check` misst **eine unterdrückte Figur** im Haus. Eine
 Pixelprobe auf derselben Weltposition liefert im 50-%-Dachbild
 `[230,210,160]` (Dach) und im 100-%-Kontrollbild `[140,74,50]` (Figur); die
-Probe ist damit getrennt. `roofsAfterActors` ist im Beleg wahr. Der Verifier
-liest die beiden Messpunkte zusätzlich direkt aus den PNGs und vergleicht sie
-mit den Belegwerten; er verlässt sich nicht nur auf das JSON.
+Probe ist damit getrennt. `roofsAfterActors` ist im Beleg wahr. Die
+Dach-/LOD-Abnahme liest die beiden Messpunkte zusätzlich direkt aus den PNGs
+und vergleicht sie mit den Belegwerten; sie verlässt sich nicht nur auf das
+JSON.
 
 Der Live-Teil von M5.3 ist **PASS**. Die Ursache war eine falsche Beobachtung
 und eine zu grobe Kernregel: `host/m52_live.c` fragte die Arbeitsplatzposition
@@ -103,7 +109,10 @@ ab, während die Zeichnung die `simcore_get_agent`-Position verwendet; außerdem
 blockierte `world->occupied` jede Bewegung auf einer Raumzelle. Der Kern trennt
 jetzt Bau-Sperre und Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und
 Lager sind begehbar, die Außenwände bleiben es nicht; ein Weg ist begehbar, ein
-Acker bleibt gesperrt. Ein Bewohner in `IDLE` bleibt an seiner Heimatzelle. Die Probe liest jetzt dieselbe Agentenposition wie die Zeichnung;
+Acker bleibt gesperrt. Ein Bewohner in `IDLE` bleibt an seiner Heimatzelle. Die
+Dachpruefung wird seit der Abloesung der alten M5.3-Probe als eigene
+`scripts/verify_roof_lod.py`-Abnahme gefuehrt; sie liest dieselbe
+Agentenposition wie die Zeichnung und bindet die aktuellen M6-LOD-Stufen ein.
 `suppressed: 1`, `available: true` und `different: true` sind belegt. Keine
 Assertion wurde entfernt oder geweitet.
 
@@ -143,21 +152,25 @@ Bilder: [Rezeptpanel](../09-planning/bilder/m5-live-panels-1920x1080.png),
 
 ## M5.5 — Verifier und Bildmatrix
 
-`scripts/verify_m5.py` startet beide Proof-Modi und prüft die Belege fail-closed:
+`scripts/verify_m5.py` startet die M5.1- und M5.2-Belegläufe und prüft die
+verbleibenden M5-Gates fail-closed:
 
 1. M5.1: Person 2, Klickpfad, Arbeitsplatz 0 → 4, Site-Span 1×1, sichtbarer
    Kernfehler `-18` mit unverändertem Hash.
-2. M5.2/M5.3: drei Räume mit Typ und Feld, gebuchte Kosten, `-15` auf belegten
-   Feldern, Dachreihenfolge `actors->roofs`, unterdrückte Figuren und getrennte
-   Dach-/Akteurpixel.
+2. M5.2: drei Räume mit Typ und Feld, gebuchte Kosten, `-15` auf belegten
+   Feldern und die Bau-Bildmatrix.
 3. M5.4: Ereignis- und Rezeptpanel, ein echtes Ereignis bei Tick 288
    (Art 3, Region 1), vier Rezepte, erfolgreiche Zuweisung `#10`.
-4. Bildmatrix: Arbeit, Bau und 50-%-Dach jeweils exakt **480×270, 960×540 und
-   1920×1080**; jede Datei wird über ihre PNG-Dimension geprüft. Die
-   Dach-/Akteurpixel werden aus dem 480er-Dachbild und dem Kontrollbild
-   dekodiert und gegen die Messwerte geprüft.
+4. Bildmatrix: Arbeit und Bau jeweils exakt **480×270, 960×540 und
+   1920×1080**; jede Datei wird über ihre PNG-Dimension geprüft.
 
-Der Verifier führt keine zweite Simulation und keine UI-Regel ein. Die
+`scripts/verify_roof_lod.py` führt die ausgelagerte M5.3-Dachprüfung und die
+aktuellen M6-LOD-Stufen 20/45/100/450 getrennt. Es prüft Dachreihenfolge,
+unterdrückte Figuren, getrennte Dach-/Akteurpixel direkt aus den PNGs sowie die
+LOD-Zähler der vier Zoomstufen. Damit bleibt die Abdeckung erhalten, obwohl die
+alte Dachprobe nicht mehr im M5-Gate steckt.
+
+Die Verifier führen keine zweite Simulation und keine UI-Regel ein. Die
 Matrix entsteht aus dem echten Raylib-Canvas; unter Windows wird der
 DPI-Framebuffer auf den links unten liegenden 1:1-Canvas zugeschnitten, nicht
 verzerrt.

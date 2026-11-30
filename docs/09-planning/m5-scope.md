@@ -61,7 +61,7 @@ gegen `build/assets/manifest.json`.
 | Arbeit am Weltklick | ja | `host/live_actions.c` | `ASSIGN_WORK` an Stätte | Kern-Command | `scripts/verify_m5.py` |
 | Freie Platzierung | `/api/plan`, Ghost | `host/live_build.c` | Cursor-Feld, Ghost, Abbruch | `simcore_plan_room` | `scripts/verify_m5.py` |
 | Raumtyp-Auswahl | ja | Haus, Feld, Werkstatt | drei Typen aus dem Kern-Enum | Kern-Enum | `scripts/verify_m5.py` |
-| Räume im Weltbild | `preview/lib/rooms.js` | `host/world_rooms_view.c` | Wände, Böden, Türen, Dächer | `simcore_get_room` | `scripts/verify_m5.py` |
+| Räume im Weltbild | `preview/lib/rooms.js` | `host/world_rooms_view.c` | Wände, Böden, Türen, Dächer | `simcore_get_room` | `scripts/verify_m5.py`, `scripts/verify_roof_lod.py` |
 | Raum anklickbar | ja | `host/world_rooms_view.c` | Trefferfläche, Inspektor | Kern-View | `scripts/verify_m5.py` |
 | Panels und Ereignisse | vollständig | `host/live_panels.c` | im Live-Host | Kern-Views | `scripts/verify_m5.py` (Ereignis/Rezept) |
 | SaveStore | Command-Log | fehlt | nicht M5 | Phase 6 | `docs/06-data/persistence-and-replay.md` |
@@ -156,10 +156,13 @@ eine unterdrückte Figur und getrennte Dach-/Akteurpixel. Bilder:
 [100 %](../09-planning/bilder/m5-live-build-1920x1080.png) und
 [50 %](../09-planning/bilder/m5-live-roof-50-1920x1080.png).
 
-Der Live-Verifier M5.3 ist **PASS**. Die Probe liest dieselbe
-`simcore_get_agent`-Position wie die Zeichnung. Der Kern trennt Bau-Sperre und
-Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und Lager sind begehbar,
-die Außenwände nicht; der Bewohner in `IDLE` bleibt an seiner Heimatzelle. Die Regel steht in
+Die Dachprüfung ist als eigene **Roof-LOD-Abnahme** in
+`scripts/verify_roof_lod.py` **PASS**; sie ist aus dem M5-Verifier gelöst und
+prüft den Dachbeleg plus die aktuellen M6-LOD-Stufen 20/45/100/450. Die Probe
+liest dieselbe `simcore_get_agent`-Position wie die Zeichnung. Der Kern trennt
+Bau-Sperre und Begehbarkeit: Innenraum und Südtür von Haus, Werkstatt und Lager
+sind begehbar, die Außenwände nicht; der Bewohner in `IDLE` bleibt an seiner
+Heimatzelle. Die Regel steht in
 [Bauen und Räume](../02-gameplay/building-and-rooms.md#begehbare-innenraeume).
 Eine First-/Traufenkonstruktion ist nicht umgesetzt.
 
@@ -196,12 +199,13 @@ ein M5-Beleg unter `docs/08-validation/`, `docs/INDEX.md`.
 **Abnahme:** der M5-Verifier meldet PASS; `scripts/preflight.py` meldet PASS; die Bilder
 zeigen Arbeit, Platzierung, Raum und Inspektor in 480×270, 2× und 4×.
 
-**Stand 30.11.2026:** `scripts/verify_m5.py` meldet **PASS** fuer M5.1 bis
-M5.5. `scripts/verify_m50.py` und `scripts/preflight.py` sind PASS, der Kern
-meldet 376/0. Arbeit, Bau und
-50-%-Dach liegen als echte Raylib-Matrix in 480×270, 960×540 und 1920×1080
-vor; zusätzlich prüft der Verifier die Panels, Kosten und die drei
-`-15`-Fehlerfälle. Details und Grenzen:
+**Stand 30.11.2026:** `scripts/verify_m5.py` meldet **PASS** fuer M5.1, M5.2,
+M5.4 und M5.5; die M5.3-Dachprüfung liegt als eigene
+`scripts/verify_roof_lod.py`-Abnahme daneben. `scripts/verify_m50.py` und
+`scripts/preflight.py` sind PASS, der Kern meldet 376/0. Arbeit und Bau liegen
+als echte Raylib-Matrix in 480×270, 960×540 und 1920×1080 vor; zusätzlich
+prüft der M5-Verifier die Panels, Kosten und die drei `-15`-Fehlerfälle;
+`verify_roof_lod.py` prüft Dachokklusion und M6-LOD. Details und Grenzen:
 [M5-Beleg](../08-validation/m5-evidence.md).
 
 ## Betroffene Dateien und Grenzen
@@ -228,8 +232,8 @@ vor; zusätzlich prüft der Verifier die Panels, Kosten und die drei
 Angelegt sind `host/live_actions.c`, `host/live_build.c`, `host/live_draw.c`,
 `host/live_panels.c`, `host/m5_capture.c`, `host/world_rooms_view.c` und
 `host/world_hud.c` (jeweils unter 288 Code-Zeilen), der M5-Verifier
-`scripts/verify_m5.py` (unter 290) und der
-[M5-Beleg](../08-validation/m5-evidence.md). Die harten Grenzen stehen in
+`scripts/verify_m5.py`, die Dach-/LOD-Abnahme `scripts/verify_roof_lod.py`
+(beide unter 290) und der [M5-Beleg](../08-validation/m5-evidence.md). Die harten Grenzen stehen in
 `config/loc-limits.json`; `config/loc-limits.json` wurde für M5 nicht neu
 kalibriert.
 
