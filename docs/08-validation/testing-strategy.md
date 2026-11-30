@@ -174,6 +174,27 @@ beide Pfade (1.422 zu 11.686 Byte, Version 12 zu 13).
 
 Beleg: [raylib-m4-evidence.md](raylib-m4-evidence.md).
 
+## M5: Arbeit, Platzierung, Räume und Inspektor
+
+M5 ist als vollständige Scheibe belegt, wenn die Live-Pfade echte Kern-Commands
+senden und der eigene Verifier die Belege fail-closed prüft:
+
+1. `make -C host` baut gegen `libsimcore.a`; `--m51-check` und
+   `--m52-check` schreiben die M5-Belege.
+2. `--m51-check` prüft zuerst den Kernfehler `-18` an Stätte 1, wählt dann
+   Person 2, sendet `SIMCORE_CMD_ASSIGN_WORK(2, 4)` und belegt Arbeitsplatz
+   0 → 4 mit Hash `267a11f7…`.
+3. `--m52-check` baut Haus 63/39, Feld 66/38 und Werkstatt 65/42 über
+   `SIMCORE_CMD_BUILD_ROOM`, bucht die Kosten, prüft die drei `-15`-Fälle
+   und belegt Hash `da86f357…`.
+4. `python scripts/verify_m5.py` prüft Klickpfade, Hashes, Raumfelder,
+   Panels, Dachordnung und die Bildmatrix 480×270/960×540/1920×1080;
+   `python scripts/verify_m50.py` prüft den M5.0-Tick gegen `simcore_cli`.
+5. `python scripts/preflight.py` meldet PASS; der Kern meldet 340/0.
+
+Offen sind eine aufwändigere Dachkonstruktion (First/Traufe) und der SaveStore.
+Details und Grenzen: [m5-evidence.md](m5-evidence.md).
+
 ## Android und Browser
 
 Android und Browser sind **nicht** gebaut und nicht abgenommen. Defold ist Archiv (D-79); ein Defold-Build ist kein Ziel mehr. Wenn diese Ziele wieder aufgenommen werden, brauchen sie ein eigenes Gate:

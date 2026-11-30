@@ -74,7 +74,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 |---|---|---|---|
 | Personen einzeln, Hintergrund als Kohorte | teilweise: Personenpfad bis Kappe 192 und Prüfbestand 150; Kohortenpfad fehlt | `test_population.c`, `content/kernel.json` | Kohortenausführung (Phase 2) |
 | Beobachtung verändert nichts | umgesetzt: die Kamera liest nur Snapshots, der Kern kennt keine Sichtbarkeit | `world_queries.c`, `preview/` | — |
-| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 und M1–M4 belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 340/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan und Stättenklick. Android/Browser: **kein Build**; Defold ist Archiv (D-79) | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `preview/` | Spielbarkeit im Weltbild (Arbeit/Bauen am Klick), SaveStore; Android/Browser als eigene Gates |
+| Desktop-Host und spätere Plattformen | Desktop: Raylib-Host Gate 0 sowie M1–M4 und M5.0–M5.5 vollständig belegt (Fenster, 144-Tick-Sequenz, 480×270-Letterbox, Klicks/Auswahl, Kern-Gelände, neun Stätten, Chunk-Weltbild, HUD im Bildschirmraum, Host-/CLI-Hashes, 340/0); `--world-live` zeigt die Karte bedienbar mit Anker-Zoom, Pan, Stättenklick, Arbeit, freier Platzierung, Räumen, Panels und Dachordnung in 480×270/2×/4×. Android/Browser: **kein Build**; Defold ist Archiv (D-79) | `host/`, `docs/08-validation/raylib-m4-evidence.md`, `docs/08-validation/m5-evidence.md`, `preview/` | SaveStore; aufwändigere Dachkonstruktion; Android/Browser als eigene Gates |
 | Offline-first, lokale Spielstände, keine Anmeldung | teilweise: Kern-Save und -Load mit Hash, die Vorschau speichert den Befehlsstrom in `localStorage`; IndexedDB und Export fehlen | `world_persistence.c`, `preview/game.js` | Phase 6 |
 | Determinismus, reproduzierbare Ergebnisse | umgesetzt: fester Seed, eigener Zähler, Hash je Zustand, Goldhashes in der Prüfung | `determinism.c`, `test_perf.c` | Goldhashes je Zyklus neu messen und begründen |
 
@@ -83,10 +83,15 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 Die nächste Scheibe passt zur Vision und zur Roadmap; sie ist klein genug für
 einen Zyklus mit Kern, Test und Beleg.
 
-1. **M5 — Spielbarkeit im Weltbild (offen).** Arbeit und Bauen am Stättenklick,
-   Auswahl-/Inspektoransicht, Räume im Weltbild; keine Regel in der Oberfläche.
-   Beleg: bedienbare Karte mit Bild und Hash. Scope, Dateien und Abnahme:
-   [m5-scope.md](../09-planning/m5-scope.md).
+1. **M5 — Spielbarkeit im Weltbild (vollständig belegt).** Arbeit und Bauen am
+   Stättenklick, freie Platzierung, Auswahl-/Inspektoransicht, Räume, Panels
+   und Dachordnung im Weltbild; keine Regel in der Oberfläche. Beleg:
+   bedienbare Karte mit Bildmatrix und Hash,
+   [M5-Beleg](../08-validation/m5-evidence.md). Offen bleiben eine aufwändigere
+   Dachkonstruktion (First/Traufe) und der SaveStore. Scope, Dateien und
+   Abnahme: [m5-scope.md](../09-planning/m5-scope.md).
+2. **SaveStore (Phase 6).** Nach M5 als nächste Scheibe: Kern-Save und -Load
+   über einen Adapter im Host, ohne den Hashpfad zu umgehen.
 
 Der Abgleich wird mit jedem Zyklus fortgeschrieben; „offen" bleibt offen, bis ein
 Test es schließt.

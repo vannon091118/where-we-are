@@ -1,0 +1,164 @@
+# M5-Beleg: Arbeit, Platzierung, Räume, Panels und Dachordnung
+
+Stand 30.11.2026. Dieser Beleg deckt die **vollständige geplante M5-Scheibe**
+ab: M5.0 bis M5.5 sind im echten Raylib-Host verdrahtet und über einen eigenen
+Verifier geprüft. Grundlage sind D-71, D-75, D-76 und D-79. Die fachlichen
+Grenzen stehen am Ende; sie werden nicht als erledigt ausgegeben.
+
+## Prüflauf
+
+```bash
+export PATH="$PWD/tools/w64devkit/bin:$PATH"
+make -C cpp-core test
+make -C host
+./host/build/where-we-are-host.exe --m51-check
+./host/build/where-we-are-host.exe --m52-check
+python scripts/verify_m5.py
+python scripts/verify_m50.py
+python scripts/preflight.py
+```
+
+Ergebnis am 30.11.2026:
+
+- `make -C cpp-core test`: **340 bestanden, 0 fehlgeschlagen**.
+- `make -C host`: Exit 0.
+- `--m51-check` und `--m52-check`: Exit 0, Belege und Bildmatrix geschrieben.
+- `scripts/verify_m5.py`: **PASS** für M5.1 bis M5.5.
+- `scripts/verify_m50.py`: **PASS**.
+- `scripts/preflight.py`: **PASS**, keine Blockaden; `config/loc-limits.json`
+  wurde für diesen Lauf nicht neu kalibriert.
+
+## M5.0 — Live-Loop und HUD
+
+`--world-live` tickt den Kern über den Akkumulator aus `host/session.c`. Der
+feste Lauf `host/m5_live_commands.txt` (`tick 144`, `work 1 4`, `tick 50`) endet
+nach 194 Ticks auf demselben Hash wie `simcore_cli`:
+
+```text
+Start  bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2
+Ende   653e9536525447d53bb0d8b51923ebdb304fbf5365c9bcf67706eaf84ef719df
+```
+
+Kamera, Zoom und Auswahl ändern den Hash nicht; `verify_m50.py` prüft Host-Lauf,
+CLI-Vergleich und Hashneutralität. Daten:
+[m5-live-tick.json](../09-planning/bilder/m5-live-tick.json).
+
+## M5.1 — Arbeit am Weltklick
+
+Der sichtbare Klickpfad ist Person 2 → Werkzeug „Arbeit“ → Stätte 4. Der Host
+sendet `SIMCORE_CMD_ASSIGN_WORK(2, 4)`; Person 2 wechselt von Arbeitsplatz 0
+auf 4. Es gibt keinen lokalen Arbeitsstätten-Filter mehr: Zuerst wird Stätte 1
+angeklickt, der Kern lehnt mit `-18` (`SIMCORE_ERR_NO_WORKPLACE`) ab, die
+Meldung lautet „Kern: Site bietet keine Arbeit“, und der Hash bleibt gleich.
+Danach folgt die gültige Zuweisung.
+
+```text
+Ungültige Arbeit: Status -18, sichtbare Meldung, Hash unverändert
+Hash nach der gültigen Zuweisung
+267a11f7c9b5a56a6ff4ba85fc7113ae107cfcc5e54bea24aa647b92036e2f55
+```
+
+Der Site-Span kommt aus der neuen Kern-View `simcore_get_site_span`, nicht aus
+Sprite-Maßen: Stätte 4 meldet 1×1. Bilder:
+[m5-live-work-480x270.png](../09-planning/bilder/m5-live-work-480x270.png),
+[960x540](../09-planning/bilder/m5-live-work-960x540.png),
+[1920x1080](../09-planning/bilder/m5-live-work-1920x1080.png). Daten:
+[m5-live-work.json](../09-planning/bilder/m5-live-work.json).
+
+## M5.2/M5.3 — Freie Platzierung, Kosten und Räume
+
+Der Bau-Ghost und die Kosten kommen aus `simcore_plan_room`; gebaut wird über
+`SIMCORE_CMD_BUILD_ROOM`. Drei Kern-Raumtypen liegen auf drei freien Feldern:
+
+| ID | Typ | Feld | Belegung erneut geplant |
+|---|---|---|---|
+| 1 | Haus | 63/39 | `-15` belegt |
+| 2 | Feld | 66/38 | `-15` belegt |
+| 3 | Werkstatt | 65/42 | `-15` belegt |
+
+Die Kosten werden aus dem Kern gebucht: Ast 60 → 49, Stein 80 → 73. Der
+Trockenlauf auf demselben Feld liefert für alle drei Typen
+`SIMCORE_ERR_ROOM_BLOCKED` (`-15`); der Host führt keine zweite Belegungsregel.
+
+```text
+Hash nach drei Bauten
+da86f357a12694592fa05a79b83c9b21dc3f5316c4eee5e7aa1058bbd01939bc
+```
+
+Räume werden aus `simcore_get_room` gezeichnet: Boden, Wände und Tür sind
+sichtbar; bei Zoom ≤ 55 % liegt ein solides Dach darüber. Die Zeichenreihenfolge
+ist Grundriss → Figuren → Dächer. Im Fern-LOD werden Figuren unter einem Dach
+nicht gezeichnet; `--m52-check` misst **4 unterdrückte Figuren**. Eine
+Pixelprobe auf derselben Weltposition liefert im 50-%-Dachbild
+`[230,210,160]` (Dach) und im 100-%-Kontrollbild `[140,74,50]` (Figur); die
+Probe ist damit getrennt. `roofsAfterActors` ist im Beleg wahr. Der Verifier liest die beiden
+Messpunkte zusätzlich direkt aus den PNGs und vergleicht sie mit den
+Belegwerten; er verlässt sich nicht nur auf das JSON.
+
+Bilder bei 100 %: [480×270](../09-planning/bilder/m5-live-build-480x270.png),
+[960×540](../09-planning/bilder/m5-live-build-960x540.png),
+[1920×1080](../09-planning/bilder/m5-live-build-1920x1080.png). Dach-Ansicht bei
+50 %: [480×270](../09-planning/bilder/m5-live-roof-50-480x270.png),
+[960×540](../09-planning/bilder/m5-live-roof-50-960x540.png),
+[1920×1080](../09-planning/bilder/m5-live-roof-50-1920x1080.png). Daten:
+[m5-live-build.json](../09-planning/bilder/m5-live-build.json).
+
+## M5.4 — Inspektor und Panels
+
+Der Live-Host zeigt Tag, Bürgerzahl, Lagerbestand, Versorgungslage und
+Ereigniszahl aus Kern-Views. Die Werkzeugleiste bietet Arbeit, Bauen und die drei
+Raumtypen; Escape und Rechtsklick brechen den Bau ab. Der Inspektor liest für
+Personen, Stätten und Räume die Kernwerte, darunter die echte Raumgröße und den
+Site-Span aus `simcore_get_site_span`.
+
+`host/live_panels.c` ergänzt zwei Panels:
+
+- **Ereignisse** (Taste E): liest `simcore_get_event_count` und
+  `simcore_get_event`; im frischen M5.1-Lauf sind es 0 Ereignisse, das Panel
+  zeigt „keine Ereignisse“ statt einer erfundenen Zeile.
+- **Rezepte** (Taste R, Hoch/Runter, Enter): liest
+  `simcore_get_recipe_count`, `simcore_get_recipe_id` und `simcore_get_recipe`.
+  Die Auswahl sendet `SIMCORE_CMD_ASSIGN_RECIPE`; im Beleg sind 4 Rezepte
+  sichtbar, Rezept `#10` ist frei und wird erfolgreich zugewiesen
+  (`status 0`, Meldung „Person 2: Rezept #10“). Gesperrte Rezepte und
+  Kernfehler werden sichtbar gemeldet.
+
+Bilder: [Rezeptpanel](../09-planning/bilder/m5-live-panels-1920x1080.png),
+[Ereignispanel](../09-planning/bilder/m5-live-events-1920x1080.png).
+
+## M5.5 — Verifier und Bildmatrix
+
+`scripts/verify_m5.py` startet beide Proof-Modi und prüft die Belege fail-closed:
+
+1. M5.1: Person 2, Klickpfad, Arbeitsplatz 0 → 4, Site-Span 1×1, sichtbarer
+   Kernfehler `-18` mit unverändertem Hash.
+2. M5.2/M5.3: drei Räume mit Typ und Feld, gebuchte Kosten, `-15` auf belegten
+   Feldern, Dachreihenfolge `actors->roofs`, unterdrückte Figuren und getrennte
+   Dach-/Akteurpixel.
+3. M5.4: Ereignis- und Rezeptpanel, vier Rezepte, erfolgreiche Zuweisung `#10`.
+4. Bildmatrix: Arbeit, Bau und 50-%-Dach jeweils exakt **480×270, 960×540 und
+   1920×1080**; jede Datei wird über ihre PNG-Dimension geprüft. Die
+   Dach-/Akteurpixel werden aus dem 480er-Dachbild und dem Kontrollbild
+   dekodiert und gegen die Messwerte geprüft.
+
+Der Verifier führt keine zweite Simulation und keine UI-Regel ein. Die
+Matrix entsteht aus dem echten Raylib-Canvas; unter Windows wird der
+DPI-Framebuffer auf den links unten liegenden 1:1-Canvas zugeschnitten, nicht
+verzerrt.
+
+## Grenzen
+
+- **Dachkonstruktion:** Bei Zoom ≤ 55 % liegt eine einfache solide Dachfläche
+  über dem Raum, keine First-/Traufenkonstruktion und keine Dachgauben. Die
+  Anforderung „Figur zuerst, Dach danach; im Fern-LOD solid“ ist belegt.
+- **Ereignispanel:** Es liest den echten Kernzustand; im M5.1-Beleg ist die
+  Ereigniszahl 0. Eine Filterung oder ein Ereignisverlauf ist nicht Teil von M5.
+- **Rezeptauswahl:** Sie liest alle vom M5-Host angemeldeten Rezepte (4) und
+  weist sie über den Kern zu. Die M3.4-Rezeptkataloge sind ein separater
+  Host-Pfad und nicht in diesen Live-Lauf gemischt.
+- **Kein SaveStore, kein Touch, kein Browser-/Android-Build.** Diese Punkte
+  bleiben Phase 6 bzw. eigenen Gates vorbehalten.
+- `host/actions.c` bleibt der historische, nicht gebaute M3.3-Pfad; die
+  Live-Pfade liegen in `host/live_actions.c`, `host/live_build.c`,
+  `host/live_draw.c`, `host/live_panels.c`, `host/world_rooms_view.c`,
+  `host/world_hud.c` und `host/m5_capture.c`.

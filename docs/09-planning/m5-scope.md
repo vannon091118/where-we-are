@@ -5,6 +5,13 @@ umsetzbaren Schnitt. Es ändert keinen Code und enthält keine Zusage über Zeit
 Grundlage sind D-71, D-75, D-76 und D-79 sowie die M5-Definition im
 [Abgleich](../01-vision/vision-gap-analysis.md).
 
+**Stand der Umsetzung:** M5.0–M5.5 sind als vollständige geplante Scheibe
+umgesetzt und im [M5-Beleg](../08-validation/m5-evidence.md) belegt. Die
+Bildmatrix 480×270/2×/4×, die Dachordnung mit ausgeblendeten Figuren im
+Fern-LOD, das Ereignispanel und die Rezeptauswahl sind enthalten. Offen bleibt
+nur eine aufwändigere Dachkonstruktion (First/Traufe) und der SaveStore; diese
+Punkte sind unten als Grenzen genannt.
+
 ## Ziel
 
 Der Spieler bedient die echte 128×80-Welt: Er wählt eine Person, weist Arbeit an
@@ -50,13 +57,13 @@ gegen `build/assets/manifest.json`.
 | Atlas und Animationen | JS-Atlas | `host/assets.c`, gleicher Atlas | bleibt | Atlas-Build | `scripts/verify_m4.py` (P1: 130 Zeichnungen) |
 | Kamera, Zoom, Pan | ja | `host/world_demo.c` (`--world-live`) | bleibt | Anzeigezustand | `scripts/verify_m4.py` (P4-Sichten) |
 | Stättenklick | ja | `host/world_view.c` | Auswahl für Aktionen nutzen | Anzeigezustand | `scripts/verify_m4.py` |
-| HUD | ja | `host/hud.c` | Zoom, Auswahl, Meldung | Anzeigezustand | `scripts/verify_m4.py` |
-| Arbeit am Weltklick | ja | fehlt im Build; `host/actions.c` | `ASSIGN_WORK` an Stätte | Kern-Command | `scripts/verify_m33.py` (historischer S3-Beleg) |
-| Freie Platzierung | `/api/plan`, Ghost | nur Bauplatz 7,0; `host/actions.c` | Cursor-Feld, Ghost, Abbruch | `simcore_plan_room` | `scripts/verify_m33.py` (historischer S3-Beleg) |
-| Raumtyp-Auswahl | ja | nur Weg; `host/actions.c` | drei Typen aus dem Kern-Enum | Kern-Enum | `simcore/include/simcore.h` |
-| Räume im Weltbild | `preview/lib/rooms.js` | fehlt | Wände, Böden, Türen, Dächer | `simcore_get_room` | M5-Verifier (M5.5) |
-| Raum anklickbar | ja | fehlt | Trefferfläche, Inspektor | Kern-View | M5-Verifier (M5.5) |
-| Panels und Ereignisse | vollständig | Teil der M3.2-Schale; `host/ui_inspector.c` | im Live-Host | Kern-Views | `scripts/verify_sequence.py` |
+| HUD | ja | `host/hud.c`, `host/world_hud.c` | Zoom, Auswahl, Meldung, Status | Anzeigezustand | `scripts/verify_m5.py` |
+| Arbeit am Weltklick | ja | `host/live_actions.c` | `ASSIGN_WORK` an Stätte | Kern-Command | `scripts/verify_m5.py` |
+| Freie Platzierung | `/api/plan`, Ghost | `host/live_build.c` | Cursor-Feld, Ghost, Abbruch | `simcore_plan_room` | `scripts/verify_m5.py` |
+| Raumtyp-Auswahl | ja | Haus, Feld, Werkstatt | drei Typen aus dem Kern-Enum | Kern-Enum | `scripts/verify_m5.py` |
+| Räume im Weltbild | `preview/lib/rooms.js` | `host/world_rooms_view.c` | Wände, Böden, Türen, Dächer | `simcore_get_room` | `scripts/verify_m5.py` |
+| Raum anklickbar | ja | `host/world_rooms_view.c` | Trefferfläche, Inspektor | Kern-View | `scripts/verify_m5.py` |
+| Panels und Ereignisse | vollständig | `host/live_panels.c` | im Live-Host | Kern-Views | `scripts/verify_m5.py` (Ereignis/Rezept) |
 | SaveStore | Command-Log | fehlt | nicht M5 | Phase 6 | `docs/06-data/persistence-and-replay.md` |
 | Browser-Build | JS-Preview | fehlt | nicht M5 | [Browser-Gate](../07-engine/browser-gate.md) | `docs/07-engine/browser-gate.md` |
 | Mobile | Telefon-Drawer | fehlt | nicht M5 | eigenes Gate | `docs/07-engine/platform-architecture.md` |
@@ -96,6 +103,14 @@ Wachstum), `host/ui_chrome.c` (Fokus/Disabled/Grund), `content/strings.json`
 **Abnahme:** Person wählen, Stätte anklicken, `SIMCORE_CMD_ASSIGN_WORK` im
 Kern nachweisen; der Host zeigt Erfolg oder Kernfehler. Kein Regelcode im Host.
 
+**Stand 30.11.2026:** umgesetzt. `host/live_actions.c` wählt Person oder Stätte
+am Weltklick und sendet `SIMCORE_CMD_ASSIGN_WORK`; ein lokaler Arbeitsstätten-
+Filter existiert nicht. `--m51-check` klickt zuerst Stätte 1, misst den
+Kernfehler `-18` samt sichtbarer Meldung und unverändertem Hash, und belegt dann
+Person 2 → Stätte 4 (Arbeitsplatz 0 → 4) mit Hash `267a11f7…`. Der Site-Span
+kommt aus `simcore_get_site_span`. Der historische `host/actions.c` bleibt
+ungebaut; der Live-Pfad ist eine eigene, geprüfte Datei.
+
 ### M5.2 — Freie Platzierung
 
 **Ziel:** Ein Raum entsteht auf dem Feld unter dem Cursor. Vor dem Bau zeigt der
@@ -112,6 +127,13 @@ anlegen (unter 288 Code-Zeilen), `host/world_view.c` (Ghost und Treffer),
 `SIMCORE_CMD_BUILD_ROOM`; ein belegtes oder unbaubares Feld wird abgelehnt und
 begründet.
 
+**Stand 30.11.2026:** umgesetzt. `host/live_build.c` zeigt den Ghost aus
+`simcore_plan_room`, baut über `SIMCORE_CMD_BUILD_ROOM` und bricht mit
+Escape/Rechtsklick ab. `--m52-check` baut Haus 63/39, Feld 66/38 und Werkstatt
+65/42; Hash `da86f357…`. Die Kosten werden gebucht (Ast 60 → 49, Stein 80 →
+73); `simcore_plan_room` auf denselben Feldern liefert für alle drei Typen
+`-15`. Die Kosten und die Gültigkeit kommen ausschließlich aus dem Kern.
+
 ### M5.3 — Räume im Weltbild
 
 **Ziel:** Räume erscheinen als Wände, Böden, Türen und Dächer im Chunk-Bild.
@@ -124,6 +146,15 @@ Zahlen: Art, Größe, Feld und Belegung kommen aus `simcore_get_room`.
 
 **Abnahme:** Räume sind sichtbar und anklickbar; der Inspektor zeigt Art, Größe,
 Feld und Belegung aus Kern-Views; keine Raumregel liegt im Host.
+
+**Stand 30.11.2026:** umgesetzt. `host/world_rooms_view.c` zeichnet Boden,
+Wände und Tür aus `simcore_get_room` und liefert die Trefferfläche. Die
+Reihenfolge ist Grundriss → Figuren → Dächer; bei Zoom ≤ 55 % ist das Dach
+solide und Figuren unter Dach werden ausgeblendet (`roofSuppressed`).
+`--m52-check` misst 4 unterdrückte Figuren und getrennte Dach-/Akteurpixel.
+Bilder: [100 %](../09-planning/bilder/m5-live-build-1920x1080.png) und
+[50 %](../09-planning/bilder/m5-live-roof-50-1920x1080.png). Eine
+First-/Traufenkonstruktion ist nicht umgesetzt.
 
 ### M5.4 — Inspektor und Panels im Live-Host
 
@@ -138,6 +169,13 @@ aus Kern-Views.
 Welt; Layouts für 480×270, 2× und 4× ohne Überlappung; keine technischen Begriffe
 in Spieltexten.
 
+**Stand 30.11.2026:** umgesetzt. `host/world_hud.c` zeigt Tag, Bürgerzahl,
+Lager, Versorgungslage und Ereigniszahl; die Werkzeugleiste bietet Arbeit,
+Bauen und drei Raumtypen; `host/ui_inspector.c` liest die echte Raumgröße und
+den Site-Span aus Kern-Views. `host/live_panels.c` liefert Ereignis- und
+Rezeptpanel; die Rezeptwahl sendet `SIMCORE_CMD_ASSIGN_RECIPE` und zeigt den
+Kernstatus. Die Belege decken 480×270, 960×540 und 1920×1080 ab.
+
 ### M5.5 — Beleg
 
 **Ziel:** Ein eigener Verifier prüft Hash-Parität, Command-Pfade, Räume und die
@@ -149,26 +187,41 @@ ein M5-Beleg unter `docs/08-validation/`, `docs/INDEX.md`.
 **Abnahme:** der M5-Verifier meldet PASS; `scripts/preflight.py` meldet PASS; die Bilder
 zeigen Arbeit, Platzierung, Raum und Inspektor in 480×270, 2× und 4×.
 
+**Stand 30.11.2026:** Der Verifier `scripts/verify_m5.py` meldet PASS für M5.1
+bis M5.5; `scripts/verify_m50.py` und `scripts/preflight.py` sind PASS, der Kern
+meldet 340/0. Arbeit, Bau und 50-%-Dach liegen als echte Raylib-Matrix in
+480×270, 960×540 und 1920×1080 vor; zusätzlich prüft der Verifier die Panels,
+Kosten, die drei `-15`-Fehlerfälle und die Dachordnung. Details und Grenzen:
+[M5-Beleg](../08-validation/m5-evidence.md).
+
 ## Betroffene Dateien und Grenzen
 
 | Datei | Rolle in M5 | Code-Zeilen | Grenze |
 |---|---|---|---|
-| `host/world_demo.c` | Live-Schleife, Tick | 214 | hot 288, hart 337 |
-| `host/session.c` | Tick-Helfer | 110 | hot 288, hart 337 |
-| `host/world_view.c` | Auswahl, Ghost, Raumtreffer | 263 | hot 288, hart 337 |
-| `host/world_chunks.c` | Raum-Pass | 228 | hot 288, hart 337 |
-| `host/actions.c` | Arbeit und Bauen, derzeit nicht im Build | 239 | hot 288, hart 337 |
-| `host/ui.c` | Verdrahtung | 333 | **eingefroren, darf nicht wachsen** |
-| `host/ui_inspector.c` | Inspektor | 133 | wachsen erlaubt bis 337 |
-| `host/Makefile` | neue Quelle aufnehmen | — | Build-Vertrag |
+| `host/world_demo.c` | Live-Schleife, Tick, Maus/Tastatur | unter 288 | hot 288, hart 337 |
+| `host/session.c` | Tick-Helfer | unter 288 | hot 288, hart 337 |
+| `host/world_view.c` | Weltbild, HUD-Aufruf | unter 288 | hot 288, hart 337 |
+| `host/world_chunks.c` | Gelände-Pass | unter 288 | hot 288, hart 337 |
+| `host/live_actions.c` | Auswahl, Arbeit, Toolbar | unter 288 | hot 288, hart 337 |
+| `host/live_build.c` | Ghost, Plan, Bau | unter 288 | hot 288, hart 337 |
+| `host/live_draw.c` | Live-Toolbar und Auswahlrahmen | unter 288 | hot 288, hart 337 |
+| `host/live_panels.c` | Ereignis- und Rezeptpanel | unter 288 | hot 288, hart 337 |
+| `host/m5_capture.c` | Bildmatrix und Dach-Pixelprobe | unter 288 | hot 288, hart 337 |
+| `host/world_rooms_view.c` | Räume, Dächer, Treffer | unter 288 | hot 288, hart 337 |
+| `host/world_hud.c` | Live-HUD | unter 288 | hot 288, hart 337 |
+| `host/actions.c` | historischer M3.3-Pfad, nicht im Build | 239 | nicht Teil von M5 |
+| `host/ui.c` | Verdrahtung | eingefroren | **darf nicht wachsen** |
+| `host/ui_inspector.c` | Inspektor | unter 337 | wachsen erlaubt bis 337 |
+| `host/Makefile` | neue Quellen | — | Build-Vertrag |
 | `content/strings.json` | Spieltexte | — | Stilvertrag |
 
-Neu anzulegen sind ein Host-Modul unter `host/` für den Live-Aufbau (unter 288
-Code-Zeilen), ein M5-Verifier unter `scripts/` (unter 290 Code-Zeilen) und ein
-M5-Beleg unter `docs/08-validation/`. Die Verzeichnisse existieren; den
-konkreten Dateinamen legt das jeweilige Paket fest. Die Code-Zeilen der Tabelle
-stammen aus `config/loc-limits.json` (Baseline 30.11.2026); dort stehen auch die
-Zeilenbudgets 288/290.
+Angelegt sind `host/live_actions.c`, `host/live_build.c`, `host/live_draw.c`,
+`host/live_panels.c`, `host/m5_capture.c`, `host/world_rooms_view.c` und
+`host/world_hud.c` (jeweils unter 288 Code-Zeilen), der M5-Verifier
+`scripts/verify_m5.py` (unter 290) und der
+[M5-Beleg](../08-validation/m5-evidence.md). Die harten Grenzen stehen in
+`config/loc-limits.json`; `config/loc-limits.json` wurde für M5 nicht neu
+kalibriert.
 
 Neue Host-Dateien dürfen nicht in der Hotzone starten, also unter 288
 Code-Zeilen bleiben. `host/ui.c` liegt mit 333 Zeilen über der Hotzone und darf
@@ -201,12 +254,14 @@ eigene Datei.
 
 - **Koordinatensatz:** M3-Raster und 128×80-Karte dürfen nicht in einer Ansicht
   gemischt werden. M5 arbeitet ausschließlich auf `mapX`/`mapY`.
-- **Verwaiste Datei:** `host/actions.c` ist ungetestet, weil sie nicht kompiliert.
-  Sie wird erst mit M5.1 wieder Teil des Builds und braucht dann eigene Prüfungen.
+- **Historische Datei:** `host/actions.c` ist weiterhin nicht im Build. M5.1
+  nutzt bewusst `host/live_actions.c`; der alte M3.3-Pfad bleibt nur als Beleg
+  und darf nicht als Live-Pfad missverstanden werden.
 - **Zweite Raumregel:** Raumgröße, Kosten und Gültigkeit dürfen nur aus dem Kern
   kommen; `rooms.js` liefert Darstellungsverhalten, keine Zahlen.
 - **Hotzone:** `host/ui.c` und `host/m32.c` sind eingefroren; neue Arbeit gehört in neue
   Dateien unter 288 Zeilen.
 - **Doku-Drift:** Der M4-Beleg beschreibt den echten Stand; ältere Abschnitte in
-  Roadmap und Host-Doku waren stellenweise veraltet und sind mit diesem Schnitt
-  bereinigt.
+  Roadmap und Host-Doku waren stellenweise veraltet. Mit M5 sind M5-Beleg,
+  Roadmap, Gap-Analyse, Native-Engine-Doku und `CLAUDE.md` nachgezogen; offene
+  Punkte stehen dort statt als erledigt.

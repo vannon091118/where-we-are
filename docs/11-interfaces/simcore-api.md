@@ -109,6 +109,9 @@ Funktionen und Felder.
   im Kern, nicht in der Anzeige.
 - `simcore_get_site_at` prüft den Footprint; `simcore_plan_room` ist der
   Trockenlauf derselben Bauregel, die `simcore_build_room` durchsetzt.
+- `simcore_get_site_span` liefert Breite und Höhe einer Stätte als Kern-View.
+  Die Anzeige rät keine Sprite-Maße; die Werte folgen derselben Wahrheit wie
+  `simcore_get_site_at` und `simcore_plan_room`.
 - `simcore_field_view_t` liefert Breite, Höhe, Version, Siedlungsanker,
   Zellenzahl und den Feldpuffer. Der Digest ist SHA-256 über die Felder.
 - `simcore_room_occupied` liefert `OK`, wenn das Feld belegt ist, und

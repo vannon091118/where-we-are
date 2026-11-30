@@ -102,5 +102,6 @@ Sie enthält keine Portierung von Touch oder Mobile.
 ## Entscheidung
 
 Browser bleibt ein eigenes Gate und ist kein Produktpfad, bis die acht
-Abnahmekriterien belegt sind. M5 hat Vorrang. WebGL 2 wird nur gewählt, wenn ein
+Abnahmekriterien belegt sind. M5 ist vollständig belegt; SaveStore und die
+offene Dachkonstruktion haben Vorrang. WebGL 2 wird nur gewählt, wenn ein
 konkreter Grund es verlangt; WebGL 1 genügt für den geplanten 2D-Host.

@@ -285,8 +285,13 @@ damit P2 und P4 denselben Gelände-Digest melden.
 
 ## Grenzen
 
+> Dieser Abschnitt beschreibt den datierten M4-Stand. M5.1–M5.5 schließen
+> Arbeit, freie Platzierung, Räume, Panels und die Dachordnung im Live-Host an;
+> der aktuelle Stand und die offenen Punkte stehen im
+> [M5-Beleg](m5-evidence.md).
+
 - P4 zeichnet Stätten, Figuren und gebackene Streuung; Räume aus
-  `simcore_get_room` sind noch nicht im Weltbild zusammengesetzt. Arbeit,
+  `simcore_get_room` sind noch nicht im M4-Weltbild zusammengesetzt. Arbeit,
   Bauen und Inspektor bleiben in der M3.3-Schale; das M4-Weltbild ist eine
   eigene Ansicht, keine zweite Spiel-UI. Das Hauptfenster bleibt die
   M3.3-Schale; die bedienbare Weltansicht ist `--world-live`.

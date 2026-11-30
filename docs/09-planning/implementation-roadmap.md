@@ -77,7 +77,7 @@ gewählte Person und weist sie per Klick an einer Arbeits-Site zu
 (`SIMCORE_CMD_ASSIGN_WORK`). „Bauen“ baut den ausgewiesenen Bauplatz 7,0
 als Weg (`SIMCORE_CMD_BUILD_ROOM`, Raum 2, 1 Ast). Der Bauplatz ist ein
 sichtbares Weltobjekt mit Kern-Trockenlauf; nach dem Bau verschwindet er,
-und das Werkzeug wird gesperrt. Damals gab es keine Karte, keine Kamera und keine freie Raumtyp-Auswahl. Karte und Kamera liefert M4; freie Platzierung und Arbeit am Weltklick bleiben M5.
+und das Werkzeug wird gesperrt. Damals gab es keine Karte, keine Kamera und keine freie Raumtyp-Auswahl. Karte und Kamera liefert M4; freie Platzierung und Arbeit am Weltklick folgten in M5 und sind dort vollständig belegt.
 
 **Ausgang (belegt):** M3.3 startet auf dem M3.2-Zustand `6df07a3a…`. S3
 setzt Person 1 von Baum #2 an Staude #4 (Arbeitsplatz 2 → 4) und baut Weg
@@ -121,20 +121,28 @@ Rezept 14. Neun PNGs/UI-Dumps in 960×540, 1280×720 und 1920×1080 sowie
 identisch. Details im [M3.4-Beleg sichtbar](../08-validation/m34-visible-evidence.md)
 und [headless](../08-validation/m34-headless-evidence.md).
 
-## M5 — Spielbarkeit im Weltbild (offen)
+## M5 — Spielbarkeit im Weltbild (M5.0–M5.5 vollständig belegt)
 
 Arbeit und Bauen am Stättenklick, freie Platzierung über `simcore_plan_room`,
 Räume im Weltbild und der Inspektor laufen im Live-Host. Der Live-Loop tickt den
 Kern; Arbeit und Bauen senden echte Commands; die Oberfläche führt keine Regel.
 Parity-Matrix, Dateien und Abnahmekriterien: [m5-scope.md](m5-scope.md).
 
-**Ausgang:** M5.0 ist belegt: Derselbe Command-Strom ergibt im Host denselben
-Hash wie in `simcore_cli`. Offen sind drei baubare Raumtypen, Arbeit am
-Weltklick sowie sichtbare und klickbare Räume.
+**Stand 30.11.2026:** M5.1–M5.5 sind als vollständige Scheibe umgesetzt.
+`--m51-check` belegt den sichtbaren Kernfehler `-18` und Person 2 an Stätte 4
+(`267a11f7…`), `--m52-check` baut Haus, Feld und Werkstatt (`da86f357…`) und
+misst Kosten, belegte Felder sowie die Dachordnung. Räume sind sichtbar und
+anklickbar; HUD, Inspektor, Ereignispanel und Rezeptauswahl lesen Kern-Views.
+Die Bildmatrix Arbeit/Bau/Dach liegt in 480×270, 960×540 und 1920×1080 vor.
+`scripts/verify_m5.py`, `scripts/verify_m50.py` und `scripts/preflight.py`
+melden PASS, der Kern 340/0. Details und Grenzen:
+[M5-Beleg](../08-validation/m5-evidence.md). **Offen:** aufwändigere
+Dachkonstruktion (First/Traufe) und SaveStore (Phase 6). M5.0 bleibt der
+Hash-Beleg für den Live-Tick.
 
-## Phase 1 — Boden (M3.2/M3.3/M4 bestanden, freie Platzierung/Handsammlung offen)
+## Phase 1 — Boden (M3.2/M3.3/M4/M5 bestanden, Zellen/Handsammlung offen)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3) und Karte/Weltbild (M4) sind belegt; Zellen, freie Platzierung und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3), Karte/Weltbild (M4) und die vollständige M5-Scheibe (Arbeit am Weltklick, freie Platzierung, Räume, Panels, HUD) sind belegt; Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
 
 **Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. Die Karte liefert M4, die Auswahl M3.2.
 
