@@ -1,0 +1,11 @@
+{
+  "slice": "M6.5",
+  "citizenCount": 20,
+  "hash": "d43fac48f6f80a4264619cf1c5119af8342a9007c34b0c0b312911bb3c949bb2",
+  "lod": [
+    {"zoom": 0.20, "path": "docs/09-planning/bilder/m6-agents-20.png", "visible": 20, "drawn": 3, "stride": 8},
+    {"zoom": 0.45, "path": "docs/09-planning/bilder/m6-agents-45.png", "visible": 20, "drawn": 3, "stride": 8},
+    {"zoom": 1.00, "path": "docs/09-planning/bilder/m6-agents-100.png", "visible": 20, "drawn": 20, "stride": 1},
+    {"zoom": 4.50, "path": "docs/09-planning/bilder/m6-agents-450.png", "visible": 6, "drawn": 6, "stride": 1}
+  ]
+}

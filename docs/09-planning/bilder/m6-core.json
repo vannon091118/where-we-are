@@ -1,0 +1,8 @@
+{
+  "slice": "M6.5",
+  "route": {"steps": 2, "deterministic": true, "hashUnchanged": true},
+  "agents": {"count": 20, "distinctHomes": true, "moving": 1, "progressStart": 0, "progressAfter": 166, "hashUnchanged": true},
+  "wear": {"runs": 100, "value": 100, "level": 3, "costBefore": 8, "costAfter": 2},
+  "transport": {"picked": 6, "capacity": 10, "overloadStatus": -33, "sourceAfter": 94, "delivered": 6, "targetAfter": 6, "cargoAfter": 0},
+  "save": {"hashSame": true, "hash": "bafa5d2f0c6b28102b4f864fe25d4b3c8ead1dd32bc34084fcba9e7c8b5a26bf"}
+}

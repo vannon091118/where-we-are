@@ -30,6 +30,9 @@ typedef struct {
     char m5_hash[65];       /* fester M5.0-Referenzhash; reine Anzeige */
     uint32_t roof_suppressed; /* M5.3: Figuren unter solidem Fern-Dach */
     bool roofs_after_actors;  /* M5.3: Zeichenreihenfolge, reine Anzeige */
+    uint32_t agents_visible;  /* M6.5: Agenten im Sichtfeld */
+    uint32_t agents_drawn;    /* M6.5: tatsächlich gezeichnete Agenten */
+    int32_t agent_lod_stride; /* M6.5: 1, 2 oder 8 */
 } host_world_view_t;
 
 bool host_world_view_init(host_world_view_t *view, const host_assets_t *assets);

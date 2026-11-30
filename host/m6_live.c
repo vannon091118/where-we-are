@@ -1,9 +1,10 @@
-/* M6.2: zwanzig Agenten aus der Kern-View. Das Bild liegt im Build-Ordner,
-   nicht in der Doku; der Host liest Position und Route nur. */
+/* M6.5: zwanzig Agenten aus der Kern-View. Vier LOD-Bilder und ihre Zaehler
+   liegen als Beleg in der Doku; der Host liest Position und Route nur. */
 #include "m6_live.h"
 #include "assets.h"
 #include "font.h"
 #include "m5_capture.h"
+#include "session.h"
 #include "view.h"
 #include "world.h"
 #include "world_view.h"
@@ -13,9 +14,37 @@
 
 static const float M6_ZOOMS[4] = { 0.2f, 0.45f, 1.0f, 4.5f };
 static const char *M6_PATHS[4] = {
-    "build/m6-agents-20.png", "build/m6-agents-45.png",
-    "build/m6-agents-100.png", "build/m6-agents-450.png"
+    "docs/09-planning/bilder/m6-agents-20.png",
+    "docs/09-planning/bilder/m6-agents-45.png",
+    "docs/09-planning/bilder/m6-agents-100.png",
+    "docs/09-planning/bilder/m6-agents-450.png"
 };
+#define M6_JSON "docs/09-planning/bilder/m6-live.json"
+
+typedef struct {
+    uint32_t visible;
+    uint32_t drawn;
+    int32_t stride;
+} m6_lod_t;
+
+static bool write_evidence(uint32_t citizens, const char *hash,
+                           const m6_lod_t lod[4]) {
+    FILE *file = fopen(M6_JSON, "wb");
+    if (!file) return false;
+    fprintf(file, "{\n  \"slice\": \"M6.5\",\n");
+    fprintf(file, "  \"citizenCount\": %u,\n  \"hash\": \"%s\",\n",
+            citizens, hash);
+    fprintf(file, "  \"lod\": [\n");
+    for (int i = 0; i < 4; ++i) {
+        fprintf(file, "    {\"zoom\": %.2f, \"path\": \"%s\", "
+                "\"visible\": %u, \"drawn\": %u, \"stride\": %d}%s\n",
+                M6_ZOOMS[i], M6_PATHS[i], lod[i].visible, lod[i].drawn,
+                lod[i].stride, i < 3 ? "," : "");
+    }
+    fprintf(file, "  ]\n}\n");
+    fclose(file);
+    return true;
+}
 
 int host_run_m6_check(void) {
     simcore_world_t *world = host_build_world_m6();
@@ -55,10 +84,25 @@ int host_run_m6_check(void) {
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
     view.light_phase = 0.5f;
     view.hud = true;
-    for (int i = 0; i < 4 && ok; ++i) {
-        ok = host_m5_capture(&view, world, NULL, 1920, 1080, M6_ZOOMS[i],
-                             2064.0f, 1296.0f, M6_PATHS[i]);
+    simcore_agent_view_t focus = { 0 };
+    float focus_x = 2064.0f;
+    float focus_y = 1296.0f;
+    if (simcore_get_agent(world, 0, &focus) == SIMCORE_OK) {
+        focus_x = ((float)focus.col + 0.5f) * 32.0f;
+        focus_y = ((float)focus.row + 1.0f) * 32.0f;
     }
+    m6_lod_t lod[4] = { 0 };
+    for (int i = 0; i < 4 && ok; ++i) {
+        float center_x = i == 3 ? focus_x : 2064.0f;
+        float center_y = i == 3 ? focus_y : 1296.0f;
+        ok = host_m5_capture(&view, world, NULL, 1920, 1080, M6_ZOOMS[i],
+                             center_x, center_y, M6_PATHS[i]);
+        lod[i].visible = view.agents_visible;
+        lod[i].drawn = view.agents_drawn;
+        lod[i].stride = view.agent_lod_stride;
+    }
+    char hash[65] = { 0 };
+    ok = ok && host_hash_now(world, hash) && write_evidence(citizens, hash, lod);
     host_world_view_unload(&view);
     host_assets_unload(&assets);
     host_font_unload();

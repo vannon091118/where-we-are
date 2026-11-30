@@ -103,7 +103,7 @@ static const char *citizen_clip_action(int action) {
     }
 }
 
-/* M6.4: LOD ist reine Anzeige; nah jede Figur, mittel jede zweite, fern jede achte. */
+/* M6.5: LOD ist reine Anzeige; nah jede Figur, mittel jede zweite, fern jede achte. */
 static int agent_lod_stride(float zoom) {
     if (zoom >= 1.0f) return 1;
     if (zoom >= 0.5f) return 2;
@@ -115,7 +115,8 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
     uint32_t citizens = 0;
     if (simcore_get_citizen_count(world, &citizens) != SIMCORE_OK) return;
     int stride = agent_lod_stride(view->camera.zoom);
-    for (uint32_t i = 0; i < citizens && i < 20; i += (uint32_t)stride) {
+    view->agent_lod_stride = stride;
+    for (uint32_t i = 0; i < citizens && i < 20; ++i) {
         simcore_agent_view_t agent = { 0 };
         if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
         const host_clip_t *clip = host_clip_find(
@@ -138,6 +139,8 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
             || screen.y < -48.0f || screen.y > (float)HOST_VIEW_H + 48.0f) {
             continue;
         }
+        view->agents_visible++;
+        if ((i % (uint32_t)stride) != 0) continue;
         /* Im Fern-LOD ist das Dach solid: die Figur darunter wird nicht
            gezeichnet. Das ist Anzeige, keine Simpositionsänderung. */
         if (view->camera.zoom <= HOST_ROOF_ZOOM
@@ -154,7 +157,7 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
             false,
             0,
         };
-        add_entity(entities, count, entity);
+        if (add_entity(entities, count, entity)) view->agents_drawn++;
     }
 }
 
@@ -220,6 +223,8 @@ void host_world_view_draw(host_world_view_t *view, simcore_world_t *world,
     if (simcore_get_field_terrain(world, &field) != SIMCORE_OK) return;
     view->roof_suppressed = 0;
     view->roofs_after_actors = true;
+    view->agents_visible = 0;
+    view->agents_drawn = 0;
     host_world_chunks_ensure(view, &field, world);
 
     BeginTextureMode(view->target);
