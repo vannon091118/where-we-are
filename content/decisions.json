@@ -135,7 +135,7 @@
     "id": "D-23",
     "status": "ENTSCHIEDEN",
     "topic": "Hotzone",
-    "text": "500 nichtleere Zeilen. Eine Datei, die über der Grenze liegt und schrumpft, blockiert nicht."
+    "text": "500 nichtleere Zeilen je Datei als harte und aktive Obergrenze. Darunter werden Code- und Kommentarzeilen je Kategorie (Kern, Host, Tests, Skripte, Fassade, Zustandsmaschine, Doku) gemessen; die Kategorie-Limits sind bis zur Baseline-Abnahme Vorschläge (enforce_limits: false), Kategorie-Definitionen in config/preflight.json; die globale Obergrenze steht als hard_cap in config/loc-limits.json. Ausnahmen brauchen Owner, Grund und Ablaufdatum; abgelaufene Ausnahmen blockieren. Über hard_cap blockiert auch Schrumpfen; nach der Abnahme ist Schrumpfen innerhalb der Kategorie-Budgets erlaubt. Nachtrag 29.11.2026: Die Baseline ist abgenommen; die Grenzen stehen berechnet in config/loc-limits.json und sind aktiv. Fassade 120/20, Zustandsmaschine 50/10 nur für Definition/Transitionstabelle; der gemeinsame Runner gehört zum Kern. Nachtrag 30.11.2026: Schrumpfen nur strikt unter der eingefrorenen Baseline; eine ungültige Grenzdatei blockiert einmal, die Dateivergleiche entfallen."
   },
   {
     "id": "D-24",

@@ -22,7 +22,7 @@ Der Lauf muss:
 
 1. den Worktree erfassen, auch ohne Git (Bootstrap, dann Warnung statt Abbruch)
 2. neue, geänderte und gelöschte Dateien nennen
-3. nichtleere Zeilen gegen die Hotzone stellen; Schrumpfen über der Grenze ist kein Block
+3. Code- und Kommentarzeilen je Kategorie gegen ihre Budgets und die harte `hard_cap`-Obergrenze stellen; Schrumpfen über einem Kategorie-Budget ist kein Block
 4. Arbeitsmarker nur als ganze Wörter finden
 5. JSON, Markdown-Links und die Kanonprüfung wirklich ausführen
 6. eine unlesbare Datei als Block melden, nicht als sauber
@@ -32,15 +32,15 @@ Der Lauf muss:
 
 ## Regel 4: Hotzone
 
-500 nichtleere Zeilen je Datei, konfiguriert in `config/preflight.json`. Wächst eine Datei über die Grenze, wird sie geteilt, bevor Features dazukommen. Schrumpfen ist erlaubt. Eine Ausnahme braucht Grund, Owner und Ablaufdatum.
+`hard_cap` in `config/loc-limits.json` ist die einzige harte Obergrenze: 500 nichtleere Zeilen je Datei, unabhängig von der Kategorie. Darunter werden Code- und Kommentarzeilen je Kategorie (Kern, Host, Tests, Skripte, Fassade, Zustandsmaschine, Doku) gemessen. Die Kategorie-Grenzen stehen berechnet in `config/loc-limits.json`: `hart` ist der gemessene Maximalwert, bei Kategorien mit `cap` der kleinere Wert aus Messung und Cap; `hot` ist `ceil(min + (max - min) * Ratio)` je Metrik; Kommentare rechnen analog mit `comment_cap`. Für leere Kategorien gelten die Fallback-Werte aus `config/preflight.json`; die harte Obergrenze steht nicht mehr dort. `enforce_limits` ist `true`. Über `hart` blockiert; eine Datei in der Hotzone darf gegenüber ihrer eingefrorenen Baseline in `config/loc-limits.json` nicht wachsen, eine neue Datei darf nicht in der Hotzone starten. Schrumpfen ist nur strikt unter dem eingefrorenen Wert erlaubt (Gleichstand zählt nicht), auch über einer Ausnahme-Grenze und ohne Git. Eine ungültige Grenzdatei blockiert einmal; die Dateivergleiche entfallen. Eine Kalibrierung ist ein eigener Schritt (`python scripts/loc_limits.py`) und wird im Diff geprüft; normales Arbeiten verschiebt keine Grenze. Über `hard_cap` blockiert auch Schrumpfen. Eine Ausnahme braucht Owner, Grund und Ablaufdatum; abgelaufene Ausnahmen blockieren.
 
 ## Regel 5: Ein Owner
 
-Jedes System hat einen Owner in `docs/04-architecture/system-inventory.md`. Andere lesen Snapshots, stellen Queries und schicken Commands. Sie schreiben fremden Zustand nicht.
+Jedes System hat einen Owner in `docs/04-architecture/system-inventory.md`. Andere lesen Snapshots, stellen Queries und schicken Commands. Sie schreiben fremden Zustand nicht. Fassaden halten keinen Zustand, führen keine Regeln aus und machen keine I/O; sie verdrahten nur zum Owner.
 
 ## Regel 6: Eine Zustandsmaschine
 
-Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`. Der Owner führt sie aus. Events, die doppelt ankommen, ändern den Zustand kein zweites Mal.
+Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`. Der Owner führt sie aus. Die 50-Zeilen-Grenze gilt nur für Definition und Transitionstabelle; der gemeinsame Runner ist Kern-Code. Events, die doppelt ankommen, ändern den Zustand kein zweites Mal.
 
 ## Regel 7: Simulation ist die Wahrheit
 
@@ -57,3 +57,7 @@ Ein Task hat Owner, betroffene Zustände, Abhängigkeiten und ein Abnahmekriteri
 ## Regel 10: Geschlossen bleibt geschlossen
 
 Pre-0.1 hat keine offenen Produktentscheidungen. Eine neue Unklarheit wird ein Eintrag mit Status `VORGESCHLAGEN` und blockiert nur das Feature, das sie braucht. Geschlossene IDs werden ersetzt, nicht still umgedeutet.
+
+## Regel 11: Doc-IDs
+
+Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner. Bestehende Kommentare bleiben vorerst unangetastet.

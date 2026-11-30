@@ -2,7 +2,7 @@
 
 ## Einstieg
 
-`scripts/preflight.ps1` sucht `python3`, dann `python`, dann `py`, und führt `scripts/preflight.py` aus. Mehr Logik hat die PowerShell-Datei nicht. So gibt es keine zweite, abweichende Prüfung.
+`scripts/preflight.ps1` sucht `python3`, dann `python`, dann `py`, und führt `scripts/preflight.py` aus. Mehr Logik hat die PowerShell-Datei nicht. So gibt es keine zweite, abweichende Prüfung. Die Prüfteile sind getrennt: `scripts/preflight_files.py` sammelt Dateien und Pfade, `scripts/preflight_syntax.py` prüft Syntax und lokale Links, `scripts/preflight_build.py` führt Build, SSOT und C-Tests aus; `scripts/preflight.py` orchestriert sie.
 
 Fehlt der Interpreter, ist das Ergebnis BLOCK. Eine nicht lesbare Datei ist BLOCK. Ein leerer Fehlerfänger, der die Datei für sauber erklärt, ist verboten.
 
@@ -22,7 +22,43 @@ Die Ausnahmeliste gilt nur für Dateien, die das Verfahren selbst beschreiben. P
 
 ## Heiße Zone
 
-Nichtleere Zeilen. Kommentarzeilen zählen, weil die Konfiguration das sagt und das Skript den Schlüssel liest. Bei einem Limit von 500 sind 500 Zeilen zulässig; Wachstum auf 501 oder mehr blockiert. Das gilt auch für neue Dateien. Geprüft werden Markdown, Python, PowerShell, Java sowie C/C++ (`.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hh`, `.hpp`, `.hxx`) und Lua (`.lua`), damit die vorgesehenen Simulations- und Engine-Sprachen nicht aus der Hotzone fallen. Schrumpfen gegenüber `HEAD`, wenn Git existiert, blockiert nicht. Ohne Vergleichspunkt warnt die Grenze nur.
+Die harte Obergrenze steht als `hard_cap` in `config/loc-limits.json`: **500 nichtleere Zeilen je Datei**, unabhängig von der Kategorie, und ist aktiv. Sie blockiert auch dann, wenn eine Datei über `hard_cap` liegt und schrumpft. Darunter wird für jede Datei genau eine Kategorie gemessen. Die Primärmetrik ist **Code-Zeilen**; **Kommentarzeilen** werden separat gezählt. Leerzeilen zählen nicht. Markdown wird nach nichtleeren Zeilen gemessen, weil es keine Kommentare hat.
+
+Die Kategorie-Grenzen werden aus der eingefrorenen Messung in `config/loc-limits.json` gelesen. `scripts/loc_limits.py` schreibt sie: `hart` ist der gemessene Maximalwert, bei Kategorien mit `cap` der kleinere Wert aus Messung und Cap; `hot` ist `ceil(min + (max - min) * warning_ratio)`; Kommentare rechnen analog mit `comment_warning_ratio` und `comment_cap`. Fassade (`cap` 120, `comment_cap` 20) und Zustandsmaschine (`cap` 50, `comment_cap` 10) sind absolute Caps, auch nach einer Kalibrierung. Die Datei enthält zusätzlich `files` mit den eingefrorenen Messwerten (`code`, `comments`, `nonblank`) je Pfad. Preflight vergleicht jede Datei gegen diesen Stand; nur ein Pfad ohne Eintrag gilt als neu. Für leere Kategorien gelten die Fallback-Werte aus `config/preflight.json`. Eine normale Codeänderung verschiebt keine Grenze; nur ein bewusster Kalibrierlauf ändert sie, und der Diff wird geprüft. `hard_cap` ist Teil dieser Datei; `config/preflight.json` definiert keine globale Obergrenze mehr. `loc_limits` prüft die Konfiguration vor der Kalibrierung über `preflight_config.validate_config` und übernimmt `hard_cap` aus der bestehenden Grenzdatei; nur beim ersten Anlegen setzt es 500.
+
+`enforce_limits` muss `true` sein. Über `hart` blockiert Preflight. Eine Datei in der Hotzone darf nicht wachsen; eine neue Datei darf nicht in der Hotzone starten. Schrumpfen ist nur strikt unter dem eingefrorenen Wert erlaubt; Gleichstand gilt nicht als Schrumpfen. Eine unveränderte Hotzone-Datei wird als Hinweis genannt, nicht als Warnung; sie blockiert den Lauf nicht. Ist die Grenzdatei fehlend, leer oder in Kategorien/Messwerten ungültig, blockiert Preflight einmal und überspringt die Dateivergleiche; daraus entstehen keine Folgeblockaden „neue Datei“.
+
+| Kategorie | Owner | Metrik | Fallback | Kommentar-Fallback |
+|---|---|---|---:|---:|
+| Kern | Kernel | Code | 400 | 80 |
+| Host | Presentation | Code | 450 | 40 |
+| Tests | Kernel | Code | 420 | 60 |
+| Skripte | Kernel | Code | 450 | 60 |
+| Fassade | Kernel | Code | 120 | 20 |
+| Zustandsmaschine | Kernel | Code | 50 | 10 |
+| Doku | Kernel | Zeilen | 500 | 0 |
+
+Die Fallbacks gelten nur für Kategorien ohne Baseline-Dateien. Maßgeblich sind `config/loc-limits.json` und die Kategorie-Definitionen in `config/preflight.json`; die Tabelle ist die lesbare Fassung. `preview/` gehört als Darstellungs-Tooling zur Kategorie Host. Die Zeile Fassade ist der eigene LOC-Cap; ihr Vertrag steht in [system-contracts.md](../04-architecture/system-contracts.md#fassade). Die Zeile Zustandsmaschine gilt nur für Definitions- und Tabellenpfade; der gemeinsame Runner läuft unter Kern.
+
+Der Scanner ist sprachbewusst: C/C++/Java lesen `//` und `/* */` samt Strings und Zeichenliteralen; Python nutzt `tokenize`, Docstrings zählen als Code; PowerShell liest `#` und `<# #>`; Lua liest `--` und `--[[ ]]`; Markdown zählt nichtleere Zeilen. Eine Hotzone-Datei ohne Kategorie ist BLOCK. Eine neue Endung ohne Scanner ist BLOCK.
+
+Eine Ausnahme steht in `hot_zone.exceptions` und braucht `path`, `owner`, `reason` und `expires` (`YYYY-MM-DD`), dazu mindestens `limit` oder `comment_limit`. Eine abgelaufene Ausnahme ist BLOCK. Eine Ausnahme für eine Datei, die keine Hotzone-Datei ist, ist BLOCK. Beispiel:
+
+```json
+{
+  "path": "simcore/src/world_load.c",
+  "owner": "World",
+  "reason": "Ladepfad wird im naechsten Paket geteilt.",
+  "expires": "2027-03-31",
+  "limit": 420
+}
+```
+
+Schrumpfen ist innerhalb der berechneten Grenzen gegenüber der eingefrorenen Dateibaseline in `config/loc-limits.json` nur strikt unter dem eingefrorenen Wert erlaubt; Gleichstand gilt nicht als Schrumpfen. Das gilt auch für eine Ausnahme-Grenze und ohne Git; die Baseline, nicht der Git-Status, entscheidet über echtes Schrumpfen. Über `hard_cap` blockiert auch Schrumpfen. Die Baseline macht die Prüfung unabhängig von Git; ohne Repository bleibt nur die Änderungsliste ein Bootstrap-Hinweis. Ein neuer Dateipfad ohne Baseline startet nicht in der Hotzone; er muss unter `hot` bleiben. Ein aktives Budget unter seinen Grenzen ist kein Warnfall.
+
+## Baseline
+
+`python scripts/loc_limits.py` schreibt `config/loc-limits.json` aus der aktuellen Messung, einschließlich der Dateibaseline unter `files`. `python scripts/loc_baseline.py` schreibt `artifacts/loc-baseline.md`: je Kategorie Dateien, Primärzeilen, Kommentarzeilen, Kommentaranteil, Minimum, Maximum, harte Grenze und Hotzone; je Datei Code, Kommentar, Nichtleer, Anteil, harte Grenze, Hotzone und Abweichung. Fehlt `files`, ist es leer oder enthält es unvollständige Messwerte, blockiert Preflight; eine leere Baseline ist kein gültiger Zustand. Der Lauf blockiert bei unlesbaren Dateien, fehlender Kategorie, fehlender Grenzdatei und Überschreitung einer harten Grenze oder von `hard_cap`. `preflight.py` und `loc_baseline.py` lesen `hard_cap` aus dieser Datei; der alte `loc_threshold` in `config/preflight.json` existiert nicht mehr. Die Kalibrierung verändert die Grenzen nur, wenn sie ausdrücklich gestartet wird. `loc_limits` und `loc_baseline` nutzen denselben Datei-Scanner `collect_hotzone_files`; `preflight_budget.check_budget` liefert nur Blockaden und Hinweise, keine separate Warnliste.
 
 ## Was der Bericht nicht tun darf
 
@@ -38,14 +74,15 @@ Zusätzlich, jedes Mal, über den ganzen Baum:
 - die Phasenreihenfolge als Satz kommt genau einmal vor
 - Rezepte, Entdeckungen, Startzustand und die Beispielzeichnung passen zum Schema
 - Entscheidungsstatus gehören zum Vokabular
+- Doc-ID-Registry: IDs, Pfade, Anker und Owner existieren; Code-Referenzen zeigen auf registrierte IDs
 - die verbotenen Restwörter der alten Fassung kommen nicht vor
 - SSOT-Konstanten: `scripts/verify_ssot.py` prüft eine Uhr, den Tages-Normalizer, den Zeitspiegel im Save und die Tagesration aus einem Lager
 
 ## Ergebnis
 
 - PASS: nichts Harte, keine Warnung
-- WARN: Bootstrap ohne Git, oder eine Datei über 70 Prozent der Zone
-- BLOCK: defektes JSON, toter Link, Marker, Konfliktmarker am Zeilenanfang (`<<<<<<<`), Scratch-Datei, Wachstum über der Zone, Kanonbruch, SSOT-Verstoß, unlesbare Datei
+- WARN: Bootstrap ohne Git
+- BLOCK: defektes JSON, toter Link, Marker, Konfliktmarker am Zeilenanfang (`<<<<<<<`), Scratch-Datei, harte Kategorie-Grenze überschritten, Hotzone-Wachstum, neue Datei in der Hotzone, Ausnahme abgelaufen, keine Kategorie, Scannerfehler, fehlende, leere oder kaputte Dateibaseline, `hard_cap` überschritten, Kanonbruch, SSOT-Verstoß, unlesbare Datei
 
 Konfliktmarker werden als sieben öffnende Winkel am Zeilenanfang erkannt. Diese Vertragsdatei enthält die Zeichenfolge nicht.
 

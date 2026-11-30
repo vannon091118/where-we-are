@@ -2,15 +2,131 @@
   "language": "de",
   "never_auto_commit": true,
   "hot_zone": {
-    "loc_threshold": 500,
-    "warning_ratio": 0.7,
-    "block_ratio": 1.0,
+    "warning_ratio": 0.85,
+    "comment_warning_ratio": 0.95,
     "allow_shrink": true,
-    "policy": "block_growth_past_threshold_allow_shrink"
+    "enforce_limits": true,
+    "limits_file": "config/loc-limits.json",
+    "policy": "block_growth_past_threshold_allow_shrink",
+    "extensions": [
+      ".md",
+      ".py",
+      ".ps1",
+      ".java",
+      ".c",
+      ".cc",
+      ".cpp",
+      ".cxx",
+      ".h",
+      ".hh",
+      ".hpp",
+      ".hxx",
+      ".lua"
+    ],
+    "categories": [
+      {
+        "id": "facade",
+        "label": "Fassade",
+        "owner": "Kernel",
+        "purpose": "Fassade verdrahtet nur; kein Zustand, keine Regeln, keine I/O.",
+        "contract": "Kein Zustand, keine Regeln, keine I/O; nur Verdrahtung zum Owner.",
+        "include": [
+          "simcore/src/facades/**",
+          "host/facades/**",
+          "**/facade_*.c",
+          "**/facade_*.h"
+        ],
+        "metric": "code",
+        "limit": 120,
+        "comment_limit": 20,
+        "cap": 120,
+        "comment_cap": 20
+      },
+      {
+        "id": "state_machine",
+        "label": "Zustandsmaschine",
+        "owner": "Kernel",
+        "purpose": "Nur Maschinendefinition und Transitionstabelle; der gemeinsame Runner ist Kern-Code.",
+        "contract": "50 Zeilen gelten je Definition/Transitionstabelle, nicht für den gemeinsamen Runner.",
+        "include": [
+          "simcore/src/machines/definitions/**",
+          "simcore/src/machines/tables/**"
+        ],
+        "metric": "code",
+        "limit": 50,
+        "comment_limit": 10,
+        "cap": 50,
+        "comment_cap": 10
+      },
+      {
+        "id": "tests",
+        "label": "Tests",
+        "owner": "Kernel",
+        "purpose": "Testdateien bleiben je Suite fokussiert und lesbar.",
+        "include": [
+          "cpp-core/tests/**",
+          "cpp-core/bench/**",
+          "cpp-core/acceptance/**"
+        ],
+        "metric": "code",
+        "limit": 420,
+        "comment_limit": 60
+      },
+      {
+        "id": "scripts",
+        "label": "Skripte",
+        "owner": "Kernel",
+        "purpose": "Werkzeuge bleiben einzeln prüfbar; keine Sammelmonolithen.",
+        "include": [
+          "scripts/**"
+        ],
+        "metric": "code",
+        "limit": 450,
+        "comment_limit": 60
+      },
+      {
+        "id": "docs",
+        "label": "Doku",
+        "owner": "Kernel",
+        "purpose": "Ein Thema pro Dokument; Doku bleibt auffindbar.",
+        "include": [
+          "docs/**",
+          "*.md"
+        ],
+        "metric": "lines",
+        "limit": 500,
+        "comment_limit": 0
+      },
+      {
+        "id": "host",
+        "label": "Host",
+        "owner": "Presentation",
+        "purpose": "Darstellung, Eingabe und Fenster getrennt halten; Preview ist Tooling der Darstellung.",
+        "include": [
+          "host/**",
+          "preview/**"
+        ],
+        "metric": "code",
+        "limit": 450,
+        "comment_limit": 40
+      },
+      {
+        "id": "core",
+        "label": "Kern",
+        "owner": "Kernel",
+        "purpose": "Kernmodule bleiben klein und werden entlang der Systemgrenzen geteilt.",
+        "include": [
+          "simcore/**"
+        ],
+        "metric": "code",
+        "limit": 400,
+        "comment_limit": 80
+      }
+    ],
+    "exceptions": []
   },
   "loc": {
     "count_blank_lines": false,
-    "count_comment_only_lines": true,
     "exclude_extensions": [
       ".png",
       ".jpg",

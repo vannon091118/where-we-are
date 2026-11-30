@@ -10,6 +10,10 @@ Ein System, dessen Phase in diesem Tick schon vorbei ist, bekommt die Wirkung im
 
 Ein Command ist eine Bitte an den Owner. Ein Event ist eine Tatsache nach dem Schreiben. Eine Query liest einen Snapshot und ändert nichts. Namen nur aus dem Katalog.
 
+## Fassade
+
+Eine Fassade ist ausschließlich Verdrahtung zum Owner. Sie hält keinen Zustand, führt keine Regeln aus und betreibt keine eigene I/O (Datei, Netz, UI, Log). Sie nimmt den Aufruf an, prüft höchstens die technische Form (zum Beispiel Nullzeiger, keine Spielregel) und reicht ihn an den Owner weiter. Fachliche Prüfungen, Defaults, Buchungen und spielrelevante Fehler bleiben beim Owner. Der eigene LOC-Cap steht in `config/preflight.json` unter `facade` (120 Code-, 20 Kommentarzeilen); die Kategorie ist nicht der Kern-Cap. Eine Datei mit Zustand, Regel oder I/O ist keine Fassade.
+
 ## Priorität
 
 Sortierschlüssel: Tick, Phase, Klasse, Sequenz, Command-Id. Klassen in aufsteigender Dringlichkeit von oben: PLAYER, INSTITUTION, INDIVIDUAL, BACKGROUND. Kleinere Position kommt zuerst.
