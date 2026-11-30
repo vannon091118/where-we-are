@@ -98,7 +98,9 @@ function applyState(state, announce) {
   el("dayBar").style.width = `${Math.round((intoDay / ticksPerDay) * 100)}%`;
   const citizens = state.citizens || [];
   const working = citizens.filter((citizen) => citizen.workplace).length;
-  el("goal").textContent = nextGoal({ state, meta: game.meta, working, citizens });
+  const goal = nextGoal({ state, meta: game.meta, working, citizens });
+  el("goal").textContent = goal.text;
+  el("goal").className = `goal${goal.tone ? " " + goal.tone : ""}`;
   const hungry = citizens.filter((citizen) => citizen.hunger >= state.needs.eatAtHunger).length;
   el("hungryChip").textContent = hungry;
   el("hungryStat").className = `metric${hungry > 0 ? " alert" : ""}`;
