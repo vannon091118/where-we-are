@@ -5,7 +5,8 @@ import { regionNameById } from "./world-map.js";
 // DOC-012: Der Zug steht in der Statusleiste, bevor er ankommt.
 function raidLine(state) {
   const threat = (state && state.threat) || {};
-  if (Number(threat.state) !== 1) return "";
+  if (!threat.region) return null;
+  const stateId = Number(threat.state);
   const place = regionNameById(threat.from);
   const day = Number(threat.arrivesDay) || 0;
   const strength = Number(threat.strength) || 0;
@@ -13,20 +14,56 @@ function raidLine(state) {
   const losses = Number(threat.losses) || 0;
   const held = Math.max(0, strength - losses);
   const word = archers === 1 ? "Wache hält" : "Wachen halten";
+  /* Ohne Anspruch steht der Zug nur am Rand. Wer an seinem Ankunftstag
+     beansprucht, holt ihn ins Haus: der naechste Tageswechsel toetet sofort,
+     ohne dass die Leiste je gewarnt haette. Genau an diesem Tag warnt sie. */
+  if (stateId === 0) {
+    if (day > Number(state.day || 0)) return null;
+    return {
+      tone: "warn",
+      text: `Überfall aus ${place}: der Zug steht vor der Tür, ${strength} Bürger. `
+        + `Ein Anspruch jetzt bringt ihn ins Haus — warte, bis er vorbei ist.`,
+    };
+  }
+  if (stateId === 2) {
+    return {
+      tone: "warn",
+      text: `Überfall aus ${place}: ${losses} Bürger getötet, ${archers} ${word} ${held} ab. `
+        + `Die Karte zeigt, wo der Zug steht.`,
+    };
+  }
+  if (stateId === 4) {
+    return {
+      tone: "",
+      text: `Anschluss aus ${place}: ${Number(threat.paid) || 0} Steine Tribut, der Zug ist umgekehrt.`,
+    };
+  }
+  if (stateId === 3) {
+    return {
+      tone: "",
+      text: `Überfall aus ${place} abgewehrt: ${archers} ${word} ${strength} Angreifer ab.`,
+    };
+  }
   if (archers === 0) {
-    return `Überfall aus ${place}: Ankunft Tag ${day}, keine Wache — ${losses} Bürger sterben. `
-      + `Wache halten oder Anschluss kaufen.`;
+    return {
+      tone: "warn",
+      text: `Überfall aus ${place}: Ankunft Tag ${day}, keine Wache — ${losses} Bürger sterben. `
+        + `Wache halten oder Anschluss kaufen.`,
+    };
   }
   if (losses === 0) {
-    return `Überfall aus ${place}: Ankunft Tag ${day}, ${archers} ${word} alle ${strength} ab.`;
+    return { tone: "", text: `Überfall aus ${place}: Ankunft Tag ${day}, ${archers} ${word} alle ${strength} ab.` };
   }
-  return `Überfall aus ${place}: Ankunft Tag ${day}, ${archers} ${word} ${held} von ${strength} ab — `
-    + `${losses} sterben.`;
+  return {
+    tone: "warn",
+    text: `Überfall aus ${place}: Ankunft Tag ${day}, ${archers} ${word} ${held} von ${strength} ab — `
+      + `${losses} sterben.`,
+  };
 }
 
 export function nextGoal({ state, meta, working, citizens }) {
   const raid = raidLine(state);
-  if (raid) return { text: raid, tone: "warn" };
+  if (raid) return { text: raid.text, tone: raid.tone, threat: true };
   const food = state.store[meta.foodResource] || 0;
   const provisions = state.provisions || { level: 0 };
   const migration = state.migration || { possible: 0 };
