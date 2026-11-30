@@ -112,6 +112,9 @@ export function actorAction(actor, now) {
   return "idle";
 }
 
+/* Bildnummer je Handlung; der Kern fuehrt dieselbe Tabelle in simcore_draw.h. */
+export const ACTION_FRAME = { work: 0, idle: 1, walk: 2, eat: 3, rest: 4, carry: 5 };
+
 /* ---------- Szene ---------- */
 const SKY = [
   { at: 0.0, top: "#0d1420", bottom: "#1a2430" },

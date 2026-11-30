@@ -82,6 +82,11 @@ m6-probe: $(M6_PROBE)
 # Ein frischer Checkout führt den M6-Kernblock plus Host-LOD über den Verifier aus.
 verify-m6: $(TEST) $(M6_PROBE)
 	@python ../scripts/verify_m6.py
+# Draw-Dump: derselbe Pfad, den der Host unter --dump-draw aufruft, ohne Fenster.
+DRAW_DUMP := $(BUILD_DIR)/draw_dump
+DRAW_DUMP_SRC := acceptance/draw_dump_main.c ../host/draw_dump.c
+$(DRAW_DUMP): $(DRAW_DUMP_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -I ../host $(DRAW_DUMP_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
 run: test
 clean:
 	@rm -rf $(BUILD_DIR)

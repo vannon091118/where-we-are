@@ -29,5 +29,11 @@ redteam-part:
 redteam-mutation:
 	$(PYTHON) scripts/redteam.py --mutation-only
 
+draw-parity:
+	$(PYTHON) scripts/verify_draw_parity.py
+
+draw-parity-tamper:
+	$(PYTHON) scripts/verify_draw_parity.py --tamper
+
 preflight:
 	$(PYTHON) scripts/preflight.py

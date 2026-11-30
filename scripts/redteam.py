@@ -74,6 +74,11 @@ def build_cases() -> list[dict]:
             "path": "scripts/verify_m4.py", "old": sha, "new": flip(sha),
         },
         {
+            "check": "draw", "name": "Draw-Entscheidung verdreht",
+            "cmd": ["scripts/verify_draw_parity.py"], "marker": "Draw-Entscheidung weicht ab",
+            "path": "preview/lib/draw-list.js", "old": "const LAYER_ACTOR = 2;", "new": "const LAYER_ACTOR = 3;",
+        },
+        {
             "check": "sequence", "name": "StartHash verfaelscht",
             "cmd": ["scripts/verify_sequence.py"], "marker": "StartHash weicht ab",
             "path": "scripts/verify_sequence.py", "old": f'START_HASH = "{start}"', "new": f'START_HASH = "{flip(start)}"',

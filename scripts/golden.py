@@ -9,6 +9,7 @@ Ein gleicher Ergebnis-Hash nach einer Kernanderung belegt keine Wirkung.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -26,6 +27,8 @@ KERNEL = "simcore"
 SAME_START = "goldener Startzustand veraendert"
 NO_EFFECT = "Kernaenderung ohne Wirkung: gleicher Ergebnis-Hash wie die Vorgaengerversion, kein Beleg"
 NO_CAUSE = "Golden geaendert ohne Kernaenderung"
+DRAW_DUMP = ROOT / "cpp-core" / "build" / "draw_dump"
+STALE_DRAW = "Draw-Liste ungebaut"
 
 
 def git(*args: str) -> str:
@@ -49,6 +52,27 @@ def kernel_changed() -> bool:
     return bool(tracked or untracked)
 
 
+def draw_hash_once() -> str:
+    result = subprocess.run([str(DRAW_DUMP)], cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit(f"BLOCK: --dump-draw Exit {result.returncode}")
+    entries = json.loads(result.stdout.strip().splitlines()[-1])["entries"]
+    return hashlib.sha256(json.dumps(entries, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def draw_digest() -> str:
+    """Digest der Zeichenentscheidungen: eine Kernanderung muss auch hier wirken."""
+    if not DRAW_DUMP.exists():
+        built = subprocess.run(["make", "-C", str(ROOT / "cpp-core"), "build/draw_dump"],
+                               capture_output=True, text=True)
+        if built.returncode != 0:
+            raise SystemExit(f"BLOCK: {STALE_DRAW}: {built.stderr.strip()[-200:]}")
+    first = draw_hash_once()
+    if first != draw_hash_once():
+        raise SystemExit("BLOCK: Draw-Liste nicht deterministisch, zwei Laeufe liefern verschiedene Digests")
+    return first
+
+
 def measure() -> dict:
     config, commands = parity.build_commands()
     first = parity_core.run_vector(config, commands)
@@ -57,6 +81,7 @@ def measure() -> dict:
     if first["coreHash"] != second["coreHash"] or starts[0] != starts[1]:
         raise SystemExit("BLOCK: Kern nicht deterministisch, zwei Laeufe liefern verschiedene Hashes")
     return {
+        "drawHash": draw_digest(),
         "startHash": starts[0],
         "coreHash": first["coreHash"],
         "saveSize": first["saveSize"],
@@ -95,13 +120,13 @@ def check_register(root: Path, blocking: list[str]) -> None:
     if current is None:
         blocking.append(f"Golden-Register fehlt: {REGISTER.relative_to(ROOT).as_posix()}; 'make golden' ausfuehren")
         return
-    for key in ("startHash", "coreHash", "saveSize", "saveSha256", "contentDigest"):
+    for key in ("drawHash", "startHash", "coreHash", "saveSize", "saveSha256", "contentDigest"):
         if current.get(key) != live[key]:
             blocking.append(f"Golden-Register veraltet ({key}): {current.get(key)} != heute {live[key]}; 'make golden' ausfuehren")
     changed = kernel_changed()
     vector_head = head_payload(VECTOR) or {}
     baseline = (previous or {}).get("coreHash") or vector_head.get("expected", {}).get("coreHash")
-    if changed and baseline and live["coreHash"] == baseline:
+    if changed and baseline and live["coreHash"] == baseline and live.get("drawHash") == (previous or {}).get("drawHash"):
         blocking.append(f"{NO_EFFECT}: {baseline}")
     if previous and previous.get("startHash") and previous["startHash"] != live["startHash"]:
         if current.get("startChange"):
