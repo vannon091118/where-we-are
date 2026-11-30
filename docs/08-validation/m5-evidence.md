@@ -1,9 +1,9 @@
 # M5-Beleg: Arbeit, Platzierung, Räume, Panels und Dachordnung
 
-Stand 30.11.2026. Dieser Beleg deckt die **vollständige geplante M5-Scheibe**
-ab: M5.0 bis M5.5 sind im echten Raylib-Host verdrahtet und über einen eigenen
-Verifier geprüft. Grundlage sind D-71, D-75, D-76 und D-79. Die fachlichen
-Grenzen stehen am Ende; sie werden nicht als erledigt ausgegeben.
+Stand 30.11.2026. Dieser Beleg beschreibt M5.0 bis M5.5 im echten Raylib-Host.
+M5.1, M5.2 und M5.4 sind belegt; der Live-Teil von M5.3 ist im Verifier offen.
+Grundlage sind D-71, D-75, D-76 und D-79. Die fachlichen Grenzen stehen am
+Ende; sie werden nicht als erledigt ausgegeben.
 
 ## Prüflauf
 
@@ -20,10 +20,12 @@ python scripts/preflight.py
 
 Ergebnis am 30.11.2026:
 
-- `make -C cpp-core test`: **340 bestanden, 0 fehlgeschlagen**.
+- `make -C cpp-core test`: **375 bestanden, 0 fehlgeschlagen**.
 - `make -C host`: Exit 0.
 - `--m51-check` und `--m52-check`: Exit 0, Belege und Bildmatrix geschrieben.
-- `scripts/verify_m5.py`: **PASS** für M5.1 bis M5.5.
+- `scripts/verify_m5.py`: **FAIL**, ausschliesslich M5.3; M5.1, M5.2 und M5.4
+  bestehen. Der isolierte `--m52-check` bleibt fuer die M5.3-Zeichenprobe
+  gruen, prueft aber nicht die Heimpositionen der Live-Agenten.
 - `scripts/verify_m50.py`: **PASS**.
 - `scripts/preflight.py`: **PASS**, keine Blockaden; `config/loc-limits.json`
   wurde für diesen Lauf nicht neu kalibriert.
@@ -88,12 +90,20 @@ da86f357a12694592fa05a79b83c9b21dc3f5316c4eee5e7aa1058bbd01939bc
 Räume werden aus `simcore_get_room` gezeichnet: Boden, Wände und Tür sind
 sichtbar; bei Zoom ≤ 55 % liegt ein solides Dach darüber. Die Zeichenreihenfolge
 ist Grundriss → Figuren → Dächer. Im Fern-LOD werden Figuren unter einem Dach
-nicht gezeichnet; `--m52-check` misst **4 unterdrückte Figuren**. Eine
-Pixelprobe auf derselben Weltposition liefert im 50-%-Dachbild
+nicht gezeichnet; `--m52-check` misst im isolierten Lauf **4 unterdrückte
+Figuren**. Eine Pixelprobe auf derselben Weltposition liefert im 50-%-Dachbild
 `[230,210,160]` (Dach) und im 100-%-Kontrollbild `[140,74,50]` (Figur); die
-Probe ist damit getrennt. `roofsAfterActors` ist im Beleg wahr. Der Verifier liest die beiden
-Messpunkte zusätzlich direkt aus den PNGs und vergleicht sie mit den
-Belegwerten; er verlässt sich nicht nur auf das JSON.
+Probe ist damit getrennt. `roofsAfterActors` ist im Beleg wahr. Der Verifier
+liest die beiden Messpunkte zusätzlich direkt aus den PNGs und vergleicht sie
+mit den Belegwerten; er verlässt sich nicht nur auf das JSON.
+
+Der Live-Verifier M5.3 ist davon getrennt und derzeit **rot**
+(`FAIL M5.3 keine Figur unter solide Fern-Dach`). `host/m52_live.c` sucht die
+Figur ueber `host_live_actions_citizen_point` (Arbeitsplatzposition), waehrend
+die gezeichnete Figur aus `simcore_get_agent` ihre Heimatposition erhaelt. Der
+Kern blockiert Raumzellen ueber `world->occupied`; deshalb steht in diesem
+Beleg keine Figur auf einer Raumzelle. Eine Host-Zeichenregel oder eine
+abgeschwaechte Schwelle wuerde das Gate umgehen und ist nicht Teil des Belegs.
 
 Bilder bei 100 %: [480×270](../09-planning/bilder/m5-live-build-480x270.png),
 [960×540](../09-planning/bilder/m5-live-build-960x540.png),
@@ -114,8 +124,11 @@ Site-Span aus `simcore_get_site_span`.
 `host/live_panels.c` ergänzt zwei Panels:
 
 - **Ereignisse** (Taste E): liest `simcore_get_event_count` und
-  `simcore_get_event`; im frischen M5.1-Lauf sind es 0 Ereignisse, das Panel
-  zeigt „keine Ereignisse“ statt einer erfundenen Zeile.
+  `simcore_get_event`. Der M5.1-Hauptlauf bleibt fuer den stabilen Hash bei
+  Tick 0 (0 Ereignisse); der Ereignisbeleg tickt eine getrennte Kernwelt bis
+  Tick 288. Dort liefert der Kern ein echtes Ereignis (Art 3, Region 1), das
+  Panel zeigt „Tick 288 · Art 3“. Die Werte stehen als `eventTick`,
+  `eventKind` und `eventRegion` in `m5-live-work.json`.
 - **Rezepte** (Taste R, Hoch/Runter, Enter): liest
   `simcore_get_recipe_count`, `simcore_get_recipe_id` und `simcore_get_recipe`.
   Die Auswahl sendet `SIMCORE_CMD_ASSIGN_RECIPE`; im Beleg sind 4 Rezepte
@@ -135,7 +148,8 @@ Bilder: [Rezeptpanel](../09-planning/bilder/m5-live-panels-1920x1080.png),
 2. M5.2/M5.3: drei Räume mit Typ und Feld, gebuchte Kosten, `-15` auf belegten
    Feldern, Dachreihenfolge `actors->roofs`, unterdrückte Figuren und getrennte
    Dach-/Akteurpixel.
-3. M5.4: Ereignis- und Rezeptpanel, vier Rezepte, erfolgreiche Zuweisung `#10`.
+3. M5.4: Ereignis- und Rezeptpanel, ein echtes Ereignis bei Tick 288
+   (Art 3, Region 1), vier Rezepte, erfolgreiche Zuweisung `#10`.
 4. Bildmatrix: Arbeit, Bau und 50-%-Dach jeweils exakt **480×270, 960×540 und
    1920×1080**; jede Datei wird über ihre PNG-Dimension geprüft. Die
    Dach-/Akteurpixel werden aus dem 480er-Dachbild und dem Kontrollbild
@@ -151,8 +165,10 @@ verzerrt.
 - **Dachkonstruktion:** Bei Zoom ≤ 55 % liegt eine einfache solide Dachfläche
   über dem Raum, keine First-/Traufenkonstruktion und keine Dachgauben. Die
   Anforderung „Figur zuerst, Dach danach; im Fern-LOD solid“ ist belegt.
-- **Ereignispanel:** Es liest den echten Kernzustand; im M5.1-Beleg ist die
-  Ereigniszahl 0. Eine Filterung oder ein Ereignisverlauf ist nicht Teil von M5.
+- **Ereignispanel:** Es liest den echten Kernzustand. Der M5.1-Hauptlauf zeigt
+  bei Tick 0 keine Ereignisse; der getrennte Ereignisbeleg zeigt das erste
+  Kernereignis bei Tick 288. Eine Filterung oder ein Ereignisverlauf ist nicht
+  Teil von M5.
 - **Rezeptauswahl:** Sie liest alle vom M5-Host angemeldeten Rezepte (4) und
   weist sie über den Kern zu. Die M3.4-Rezeptkataloge sind ein separater
   Host-Pfad und nicht in diesen Live-Lauf gemischt.
