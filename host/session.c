@@ -26,6 +26,20 @@ bool host_advance_ticks(simcore_world_t *world, int *ticks_done, int count) {
     return true;
 }
 
+bool host_live_advance(simcore_world_t *world, int *ticks_done,
+                       double *accumulator, double frame_seconds, bool paused) {
+    if (paused) {
+        *accumulator = 0.0;
+        return true;
+    }
+    *accumulator += frame_seconds;
+    while (*accumulator >= HOST_LIVE_TICK_SECONDS) {
+        if (!host_advance_ticks(world, ticks_done, 1)) return false;
+        *accumulator -= HOST_LIVE_TICK_SECONDS;
+    }
+    return true;
+}
+
 bool host_select_citizen(simcore_world_t *world, uint32_t citizen) {
     simcore_command_t_payload select = { SIMCORE_CMD_SELECT, citizen, 0, 0, 0 };
     return simcore_dispatch(world, &select) == SIMCORE_OK;

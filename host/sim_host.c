@@ -42,6 +42,7 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--map") == 0
                     || strcmp(mode, "--world") == 0
                     || strcmp(mode, "--world-live") == 0
+                    || strcmp(mode, "--world-live-check") == 0
                     || strcmp(mode, "--hud") == 0);
 }
 
@@ -55,6 +56,7 @@ static int run_m4(const char *mode) {
     if (strcmp(mode, "--map") == 0) return host_run_map_demo();
     if (strcmp(mode, "--world") == 0) return host_run_world_demo();
     if (strcmp(mode, "--world-live") == 0) return host_run_world_live();
+    if (strcmp(mode, "--world-live-check") == 0) return host_run_world_live_check();
     return host_run_hud_demo();
 }
 

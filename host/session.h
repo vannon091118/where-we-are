@@ -11,6 +11,10 @@
 
 bool host_hash_now(simcore_world_t *world, char out[65]);
 bool host_advance_ticks(simcore_world_t *world, int *ticks_done, int count);
+/* Anzeigetakt des Live-Hosts; keine Simulationsregel. */
+#define HOST_LIVE_TICK_SECONDS 0.25
+bool host_live_advance(simcore_world_t *world, int *ticks_done,
+                       double *accumulator, double frame_seconds, bool paused);
 bool host_select_citizen(simcore_world_t *world, uint32_t citizen);
 uint32_t host_selected_citizen(const simcore_world_t *world);
 void host_render_frame(RenderTexture2D target, simcore_world_t *world,

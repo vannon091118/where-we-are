@@ -1,0 +1,4 @@
+# M5.0: fester Command-Strom fuer Live-Host und simcore_cli
+tick 144
+work 1 4
+tick 50

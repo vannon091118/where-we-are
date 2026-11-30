@@ -183,9 +183,8 @@ int host_run_world_demo(void) {
 }
 
 /* Interaktiver Raylib-Live-Host für die echte P4-Weltansicht. Die gleiche
-   Atlas-/Chunk-Pipeline wie beim Beleg, aber mit fortlaufender Wanduhr
-   (GetTime). Diese Ansicht ist absichtlich nicht byte-reproduzierbar und
-   schreibt keine Belegbilder; Belege kommen aus --world/--hud/--assets/--map. */
+   Atlas-/Chunk-Pipeline wie beim Beleg; die Kern-Zeit laeuft in fester Taktung
+   ueber den Akkumulator und pausiert bei Fensterverlust. */
 int host_run_world_live(void) {
     simcore_world_t *world = host_build_world();
     if (!world) return 1;
@@ -216,16 +215,29 @@ int host_run_world_live(void) {
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
     view.hud = true;
     host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
+    int ticks_done = 0;
+    double tick_accumulator = 0.0;
+    int rc = 0;
 
     while (!WindowShouldClose()) {
-        /* Eine Eingabe fuer beide Weltansichten: Anker-Zoom und Pan aus
-           host_world_view, dazu die Auswahl per Klick. */
-        host_world_view_input(&view, layout);
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            Vector2 virtual_mouse = { 0, 0 };
-            if (host_screen_to_virtual(GetMousePosition(), layout,
-                                       &virtual_mouse)) {
-                host_world_view_pick(&view, world, virtual_mouse);
+        bool focused = IsWindowFocused();
+        if (!host_live_advance(world, &ticks_done, &tick_accumulator,
+                               focused ? (double)GetFrameTime() : 0.0,
+                               !focused)) {
+            fprintf(stderr, "BLOCK: simcore_tick\n");
+            rc = 1;
+            break;
+        }
+        if (focused) {
+            /* Eine Eingabe fuer beide Weltansichten: Anker-Zoom und Pan aus
+               host_world_view, dazu die Auswahl per Klick. */
+            host_world_view_input(&view, layout);
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                Vector2 virtual_mouse = { 0, 0 };
+                if (host_screen_to_virtual(GetMousePosition(), layout,
+                                           &virtual_mouse)) {
+                    host_world_view_pick(&view, world, virtual_mouse);
+                }
             }
         }
 
@@ -240,5 +252,5 @@ int host_run_world_live(void) {
     host_assets_unload(&assets);
     CloseWindow();
     simcore_destroy(world);
-    return 0;
+    return rc;
 }
