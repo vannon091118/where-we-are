@@ -1,6 +1,6 @@
 # Host baut gegen dieselbe Kernquelle wie Tests und CLI, plus gepinnte Raylib.
 CC ?= cc
-PYTHON ?= python
+PYTHON ?= $(shell command -v python3 >/dev/null 2>&1 && echo python3 || echo python)
 RAYLIB_DIR ?= ../build/vendor/raylib-5.5
 RAYLIB := $(RAYLIB_DIR)/src/libraylib.a
 SIMCORE := ../cpp-core/build/libsimcore.a

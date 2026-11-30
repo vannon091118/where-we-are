@@ -1,0 +1,210 @@
+{
+  "commands": [
+    {
+      "id": 1,
+      "op": "create",
+      "type": 8,
+      "x": 62,
+      "y": 38
+    },
+    {
+      "amount": 42000,
+      "op": "add",
+      "resource": 4,
+      "site": 1
+    },
+    {
+      "amount": 60,
+      "op": "add",
+      "resource": 0,
+      "site": 1
+    },
+    {
+      "amount": 20,
+      "op": "add",
+      "resource": 5,
+      "site": 1
+    },
+    {
+      "amount": 10,
+      "op": "add",
+      "resource": 3,
+      "site": 1
+    },
+    {
+      "amount": 80,
+      "op": "add",
+      "resource": 2,
+      "site": 1
+    },
+    {
+      "amount": 1,
+      "op": "add",
+      "resource": 14,
+      "site": 1
+    },
+    {
+      "id": 2,
+      "op": "create",
+      "type": 0,
+      "x": 58,
+      "y": 36
+    },
+    {
+      "amount": 6000,
+      "cap": 24000,
+      "op": "yield",
+      "resource": 0,
+      "site": 2
+    },
+    {
+      "id": 3,
+      "op": "create",
+      "type": 1,
+      "x": 74,
+      "y": 42
+    },
+    {
+      "amount": 4000,
+      "cap": 16000,
+      "op": "yield",
+      "resource": 2,
+      "site": 3
+    },
+    {
+      "id": 4,
+      "op": "create",
+      "type": 2,
+      "x": 65,
+      "y": 41
+    },
+    {
+      "amount": 50000,
+      "cap": 120000,
+      "op": "yield",
+      "resource": 4,
+      "site": 4
+    },
+    {
+      "id": 5,
+      "op": "create",
+      "type": 3,
+      "x": 70,
+      "y": 34
+    },
+    {
+      "id": 6,
+      "op": "create",
+      "type": 4,
+      "x": 72,
+      "y": 34
+    },
+    {
+      "id": 7,
+      "op": "create",
+      "type": 5,
+      "x": 68,
+      "y": 42
+    },
+    {
+      "id": 8,
+      "op": "create",
+      "type": 7,
+      "x": 67,
+      "y": 41
+    },
+    {
+      "id": 9,
+      "op": "create",
+      "type": 6,
+      "x": 58,
+      "y": 47
+    },
+    {
+      "hunger": 0,
+      "id": 1,
+      "op": "citizen",
+      "rest": 1000
+    },
+    {
+      "hunger": 0,
+      "id": 2,
+      "op": "citizen",
+      "rest": 1000
+    },
+    {
+      "hunger": 0,
+      "id": 3,
+      "op": "citizen",
+      "rest": 1000
+    },
+    {
+      "hunger": 0,
+      "id": 4,
+      "op": "citizen",
+      "rest": 1000
+    },
+    {
+      "hunger": 0,
+      "id": 5,
+      "op": "citizen",
+      "rest": 1000
+    },
+    {
+      "op": "work",
+      "person": 1,
+      "site": 2
+    },
+    {
+      "op": "work",
+      "person": 2,
+      "site": 3
+    },
+    {
+      "op": "work",
+      "person": 3,
+      "site": 4
+    },
+    {
+      "op": "work",
+      "person": 4,
+      "site": 5
+    },
+    {
+      "op": "work",
+      "person": 5,
+      "site": 6
+    },
+    {
+      "archers": 1,
+      "op": "watch"
+    },
+    {
+      "count": 432,
+      "op": "tick"
+    }
+  ],
+  "config": {
+    "citizenRationMilli": 875,
+    "eatThreshold": 700,
+    "foodPerDayMilli": 4375,
+    "foodResource": 4,
+    "hungerPerDay": 1000,
+    "restPerDay": 400,
+    "restThreshold": 300,
+    "seed": 20261128,
+    "tickLength": 10,
+    "ticksPerDay": 144
+  },
+  "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+  "expected": {
+    "coreHash": "d433ef741baa12fc9bb8d3ed775ce1adc04e934d8bdf232ab84f1a959db544ab",
+    "day": 3,
+    "saveRoundTrip": 1,
+    "saveSha256": "5a423c9df37abdd5a5cae53067ec04543935a45c61314e71bf38674f80cdec4a",
+    "saveSize": 67166,
+    "tick": 432
+  },
+  "note": "Erzeugt von scripts/parity.py --write. Pruefung: make parity-check.",
+  "schemaVersion": 1
+}
