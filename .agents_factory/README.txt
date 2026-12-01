@@ -320,7 +320,7 @@ Secrets
 
 Belege (01.12.2026)
 -------------------
-- Lokal im Archiv sind nur Runs 68-72 (die Rotation behaelt fuenf; agent_result/ ist gitignored). Alle frueheren Runs in dieser
+- Lokal im Archiv sind nur Runs 68-73 (die Rotation behaelt fuenf; agent_result/ ist gitignored). Alle frueheren Runs in dieser
   Liste sind historische Belege; `jobs/36` und `jobs/59` existieren nach
   der Retention nicht mehr.
 - ECHT: Run 31 war eine kleine Factory (2 Stufen), beide Jobs Exit 0,
@@ -395,13 +395,13 @@ Belege (01.12.2026)
   Runs 69/70 kamen aus einem sichtbaren `--submit`- und `--plan`-Queue-Eintrag
   und wurden erfolgreich abgearbeitet. Ablauf und Lebenszyklus stehen genau
   im Pipeline-Abschnitt oben.
-- LAYOUT-MOCK: Run 65 (historischer Lauf; aktuell 72), lokaler Stub; der flache
+- LAYOUT-MOCK: Run 65 (historischer Lauf; aktuell 73), lokaler Stub; der flache
   Ein-Job-Run migriert beim Handoff nach `jobs/001/`, der Zieljob liegt
   kanonisch unter `jobs/002/`. Damals meldeten `--status` und `AGENTS.md`
-  dieselbe ID 65; heute ist der aktuelle Stand `LAST_RUN=72`. Beide Jobs sind
+  dieselbe ID 65; heute ist der aktuelle Stand `LAST_RUN=73`. Beide Jobs sind
   `success`, `meta.contract` ist in beiden Jobs identisch zu `exit.json` und
   Manifest. Run 63 war der Vorlauf.
-- Derzeitiger Archivstand ist 68-72; der abgebrochene Altfall 48 liegt
+- Der abgebrochene Altfall 48 liegt
   technisch getrennt unter `.agents_factory/agent_result/evidence/48-abgebrochen`.
   Run 36 ist der abgebrochene function-mapper und ausdruecklich kein Erfolg.
 - ECHT: Run 71, vier lesende Rollen (static-analyst, crosscheck, red-team,
@@ -416,6 +416,14 @@ Belege (01.12.2026)
   Runtime haengte danach Job 006 distill selbst an (automatisch=true), obwohl
   Job 005 gescheitert war; der Report wertet 005 als ungueltig und loest den
   Widerspruch zugunsten der validen Jobs auf. Last run 72.
+- ECHT: Run 73 belegt die Identitaetsregel am Merge-Commit. harvest (Exit 96)
+  und static-analyst (Exit 96) liefern einen gueltigen Vertrag mit Status
+  partial, weil die Rollen kein Git ausfuehren duerfen; reason und editor
+  erben das als Exit 98 (Abhaengigkeit). crosscheck Exit 0
+  (pass_with_notes, Findings F-001 bis F-004, nicht blockierend), distill
+  automatisch angehaengt (Exit 0). Die Destillation loest den Widerspruch um
+  363db09 zugunsten von Job 004 auf: `.git/refs/heads/main` und
+  `.git/refs/remotes/origin/main` tragen die SHA. Last run 73.
 - ROLLEN: 23 Rollendateien und 23 Datenzeilen in der Matrix; die Zahl 18 aus
   Job 001 war ein Zaehlfehler des Modells, keine Aussage der Datei.
 - ENTSCHEIDUNG: Von den Optionen O1-O4 aus Job 002 ist O4 umgesetzt

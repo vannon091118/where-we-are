@@ -4,6 +4,23 @@ Aktuelle Einträge ab 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## Merge-Commit-Identitaet korrigiert, 01.12.2026
+
+- **Regel:** `AGENTS.md` verlangt die Identitaet VANNON091118
+  `<vannon091118@users.noreply.github.com>` fuer jeden Commit, PR und Merge.
+  Der Merge von PR #96 trug als Autor `Vannon <Schneider.felix1993@gmail.com>`
+  und als Kommitter `GitHub <noreply@github.com>`.
+- **Umschreibung:** `566398f` wurde mit `--reset-author` zu `363db09`
+  umgeschrieben (Autor und Kommitter VANNON091118) und mit
+  `--force-with-lease` gepusht. Baum `aab3f0c4`, Eltern `28e80d2` und
+  `174062a` sowie der Commit-Body sind unveraendert; die alte SHA ist aus
+  `main` nicht mehr erreichbar.
+- **Beleg:** CircleCI `ci/circleci: build-and-test` auf `363db09` = success
+  (Workflow `2f1dbc61-e113-4656-98fc-3b43aad75605`), Preflight PASS mit 709
+  Dateien und 377/0 Tests.
+- **Grenze:** PR #96 bleibt als MERGED gefuehrt; sein `merge_commit_sha` zeigt
+  unveraenderlich auf `566398f`, weil GitHub diese Metadaten nicht umschreibt.
+
 ## Runtime-Ablage getrennt, 01.12.2026
 
 - **Migration:** Die Pipeline liegt vollständig unter `.agents_factory/`
