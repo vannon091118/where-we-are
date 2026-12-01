@@ -4,22 +4,45 @@ Aktuelle Einträge ab 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## PR-Regel: fertiger Arbeitszustand, 01.12.2026
+
+- **Regel:** `AGENTS.md` Regel 0f verbietet die atomare PR. Jede PR enthaelt
+  einen vollstaendigen, reviewed und abgenommenen Arbeitszustand samt Doku,
+  Belegen und Antwort auf die Review-Befunde; reine Doku-Fixes,
+  Typo-Korrekturen, Zaehlerstaende und einzelne Audit-Nachbesserungen werden
+  nicht als eigene PR veroeffentlicht.
+- **Anlass:** Die erste Auditrunde zu Run 73 erzeugte einen reinen Doku-Fix
+  (PR #98); er wurde zum vollstaendigen Governance-Paket mit Regel,
+  Doku-Korrekturen und Gate-Befund erweitert.
+- **Folge:** Nachtraege zu gemergten PRs werden mit dem naechsten
+  vollstaendigen Arbeitszustand gebuendelt oder als vollstaendiges
+  Arbeitspaket mit eigenem Abnahmekriterium gefuehrt.
+
 ## Merge-Commit-Identitaet korrigiert, 01.12.2026
 
 - **Regel:** `AGENTS.md` verlangt die Identitaet VANNON091118
   `<vannon091118@users.noreply.github.com>` fuer jeden Commit, PR und Merge.
-  Der Merge von PR #96 trug als Autor `Vannon <Schneider.felix1993@gmail.com>`
-  und als Kommitter `GitHub <noreply@github.com>`.
-- **Umschreibung:** `566398f` wurde mit `--reset-author` zu `363db09`
+  Die Merge-Commits der PRs #96 und #97 trugen als Autor
+  `Vannon <Schneider.felix1993@gmail.com>` und als Kommitter
+  `GitHub <noreply@github.com>`.
+- **Erste Korrektur:** `566398f` wurde mit `--reset-author` zu `363db09`
   umgeschrieben (Autor und Kommitter VANNON091118) und mit
   `--force-with-lease` gepusht. Baum `aab3f0c4`, Eltern `28e80d2` und
   `174062a` sowie der Commit-Body sind unveraendert; die alte SHA ist aus
   `main` nicht mehr erreichbar.
-- **Beleg:** CircleCI `ci/circleci: build-and-test` auf `363db09` = success
-  (Workflow `2f1dbc61-e113-4656-98fc-3b43aad75605`), Preflight PASS mit 709
-  Dateien und 377/0 Tests.
-- **Grenze:** PR #96 bleibt als MERGED gefuehrt; sein `merge_commit_sha` zeigt
-  unveraenderlich auf `566398f`, weil GitHub diese Metadaten nicht umschreibt.
+- **Zweite Korrektur:** `afb7635` wurde genauso zu `37a8328` (Baum `6848eca`,
+  Eltern `363db09` und `afe8309`, Body unveraendert).
+- **Beleg:** CircleCI `ci/circleci: build-and-test` = success auf `363db09`
+  und auf `37a8328`; Preflight PASS mit 709 Dateien, Build, 377/0 Tests und
+  SSOT 29/29; parity 0; golden 0 (`kernGeaendert=False`).
+- **Grenze:** PR #96 und PR #97 bleiben als MERGED gefuehrt; ihre
+  `merge_commit_sha`-Felder zeigen unveraenderlich auf `566398f` bzw.
+  `afb7635`, weil GitHub diese Metadaten nicht umschreibt.
+- **Ursache:** GitHub erzeugt API-Merge-Commits mit der Profil-Identitaet des
+  Accounts. Solange dort `Vannon <Schneider.felix1993@gmail.com>` steht, muss
+  jeder API-Merge nachgezogen werden; dauerhaft loest das nur eine
+  Profil-Aenderung im GitHub-Account oder ein lokaler Merge mit korrekter
+  Identitaet.
 
 ## Runtime-Ablage getrennt, 01.12.2026
 

@@ -320,7 +320,7 @@ Secrets
 
 Belege (01.12.2026)
 -------------------
-- Lokal im Archiv sind nur Runs 68-73 (die Rotation behaelt fuenf; agent_result/ ist gitignored). Alle frueheren Runs in dieser
+- Lokal im Archiv sind nur Runs 69-73 (die Rotation behaelt fuenf; agent_result/ ist gitignored). Alle frueheren Runs in dieser
   Liste sind historische Belege; `jobs/36` und `jobs/59` existieren nach
   der Retention nicht mehr.
 - ECHT: Run 31 war eine kleine Factory (2 Stufen), beide Jobs Exit 0,
@@ -422,8 +422,9 @@ Belege (01.12.2026)
   erben das als Exit 98 (Abhaengigkeit). crosscheck Exit 0
   (pass_with_notes, Findings F-001 bis F-004, nicht blockierend), distill
   automatisch angehaengt (Exit 0). Die Destillation loest den Widerspruch um
-  363db09 zugunsten von Job 004 auf: `.git/refs/heads/main` und
-  `.git/refs/remotes/origin/main` tragen die SHA. Last run 73.
+  363db09 zugunsten von Job 004 auf: bei Run 73 trugen
+  `.git/refs/heads/main` und `.git/refs/remotes/origin/main` die SHA.
+  Last run 73.
 - ROLLEN: 23 Rollendateien und 23 Datenzeilen in der Matrix; die Zahl 18 aus
   Job 001 war ein Zaehlfehler des Modells, keine Aussage der Datei.
 - ENTSCHEIDUNG: Von den Optionen O1-O4 aus Job 002 ist O4 umgesetzt
