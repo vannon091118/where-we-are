@@ -1,0 +1,24 @@
+[project]
+title = Where We Are - Gate 0 POC
+
+[display]
+width = 960
+height = 640
+
+[bootstrap]
+main_collection = "/main/main.collection"
+
+[render]
+render = "/builtins/render/render.render"
+material = "/builtins/materials/render.default"
+
+[input]
+game_binding = "/builtins/input/all.input_binding"
+
+[project]
+
+[physics]
+
+[physics2d]
+
+[modules]
