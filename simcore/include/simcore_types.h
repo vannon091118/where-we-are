@@ -8,7 +8,7 @@ extern "C" {
 
 #define SIMCORE_MAX_SITES 32
 #define SIMCORE_MAX_CITIZENS 192
-#define SIMCORE_MAX_RECIPES 8
+#define SIMCORE_MAX_RECIPES 16
 /* Weltkarte: feste Regionen in einem Raster. Die Zahl ist Teil des Vertrags. */
 #define SIMCORE_MAX_REGIONS 12
 #define SIMCORE_REGION_COLS 4
@@ -134,7 +134,11 @@ typedef enum {
     /* Eigenständige Arbeitssuche: arg1 schaltet sie ein (1) oder aus (0),
        arg2 setzt die Fraktionstendenz (0 heißt aus der Welt gelesen). Der
        Befehl ist Führung wie ASSIGN_WORK, kein Seeding. */
-    SIMCORE_CMD_SET_NPC_POLICY = 23
+    SIMCORE_CMD_SET_NPC_POLICY = 23,
+    /* Stätte aufziehen: arg1 ist die Stätte, die bebaut wird. Aus freiem Boden
+       wird die Schmiede; der Kern prüft Bauplatz, Lager und Kosten und bucht
+       sie ab. Kein Effekt-Handling, keine zweite Wahrheit im Host. */
+    SIMCORE_CMD_RAISE_SITE = 24
 } simcore_command_t;
 typedef enum {
     SIMCORE_ROOM_HOUSE = 0,

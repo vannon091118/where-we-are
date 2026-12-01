@@ -3,7 +3,7 @@
    Befehl `build` und zeigt, was der Kern antwortet. */
 import { game, el, TILE, VIEW } from "./state.js";
 import { placementProblem } from "./rooms.js";
-import { inspectRoom } from "./inspector.js";
+import { inspectRoom, inspectSite } from "./inspector.js";
 
 const REFUSAL = {
   [-1]: "Diese Platzierung passt nicht.",
@@ -22,7 +22,8 @@ function mark() {
   const bar = el("bauBar");
   if (!bar) return;
   for (const button of bar.children) {
-    const chosen = game.build.type && button.dataset.room === game.build.type.id;
+    const chosen = (game.build.type && button.dataset.room === game.build.type.id)
+      || (game.build.site && button.dataset.structure === game.build.site.id);
     button.setAttribute("aria-pressed", chosen ? "true" : "false");
   }
 }
@@ -50,6 +51,7 @@ function hintText(rule, problem) {
 
 function choose(rule, say) {
   if (game.mode === "map") return;
+  game.build.site = null;
   game.build.type = game.build.type === rule ? null : rule;
   game.build.span = game.build.type ? rule.span : null;
   game.build.hover = null;
@@ -63,6 +65,51 @@ function choose(rule, say) {
   el("buildHint").hidden = false;
   el("buildHint").textContent = hintText(rule, null);
   loadPlan(rule).catch(() => { say("Der Bauplan des Kerns kam nicht an.", "warn"); });
+}
+
+/* Stätte aufziehen: freier Boden wird zur Schmiede. Die Seite schickt nur
+   `buildsite`; Platz, Lager und Preis prüft der Kern. */
+function chooseStructure(rule, say) {
+  if (game.mode === "map") return;
+  game.build.type = null;
+  game.build.span = null;
+  game.build.plan = null;
+  game.build.site = game.build.site === rule ? null : rule;
+  mark();
+  if (!game.build.site) {
+    say("Bauart abgelegt.", "good");
+    el("buildHint").hidden = true;
+    return;
+  }
+  say(`${rule.display}: auf freien Boden klicken, Esc legt die Bauart ab.`, "good");
+  el("buildHint").hidden = false;
+  el("buildHint").textContent = `${rule.display} · ${label(rule)} · Klick auf freien Boden`;
+}
+
+/* Klick auf die Welt: nur der Boden, der die Stätte trägt, wird bebaut. */
+export async function raiseSite(entry, { refresh, say }) {
+  const structure = game.build.site;
+  if (!structure || !game.state || game.state.status !== "playing") return false;
+  if (!entry || entry.site.type !== structure.requiresSite) {
+    say(`Für ${structure.display} auf freien Boden klicken.`, "warn");
+    return false;
+  }
+  while (game.busy) await new Promise((resolve) => setTimeout(resolve, 30));
+  game.commands.push(`buildsite ${entry.site.id}`);
+  const ok = await refresh();
+  const answer = (game.state.events || []).slice(-1)[0];
+  if (!ok || !answer || answer.status !== 0) {
+    game.commands.pop();
+    await refresh();
+    say(REFUSAL[answer && answer.status] || "Der Bau wurde abgelehnt.", "bad");
+    return false;
+  }
+  game.build.site = null;
+  mark();
+  el("buildHint").hidden = true;
+  say(`${structure.display} steht. ${label(structure)} verbaut.`, "good");
+  inspectSite(entry.site.id);
+  return true;
 }
 
 function hoverAt(event) {
@@ -131,6 +178,18 @@ export function mountBuild({ refresh, say }) {
     button.addEventListener("click", () => choose(rule, say));
     bar.appendChild(button);
   }
+  /* Stätten aus freiem Boden stehen in derselben Leiste: derselbe Weg,
+     dieselbe Rueckmeldung, kein zweites Panel. */
+  for (const rule of (game.meta && game.meta.structures) || []) {
+    const button = document.createElement("button");
+    button.dataset.structure = rule.id;
+    button.textContent = rule.display;
+    button.title = `${rule.display}: auf freien Boden klicken, ${label(rule)}`;
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", `${rule.display} bauen`);
+    button.addEventListener("click", () => chooseStructure(rule, say));
+    bar.appendChild(button);
+  }
 
   const canvas = el("world");
   canvas.addEventListener("pointermove", (event) => {
@@ -146,11 +205,12 @@ export function mountBuild({ refresh, say }) {
   canvas.addEventListener("pointerleave", () => { game.build.hover = null; });
 
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && game.build.type) {
+    if (event.key === "Escape" && (game.build.type || game.build.site)) {
       game.build.type = null;
       game.build.span = null;
       game.build.hover = null;
       game.build.plan = null;
+      game.build.site = null;
       mark();
       el("buildHint").hidden = true;
       say("Bauart abgelegt.", "good");
@@ -167,7 +227,7 @@ export function setBuildVisible(mode) {
   const open = mode !== "map" && !!game.buildOpen;
   if (bar) bar.hidden = !open;
   /* Ohne Bauliste kein Platzierungshinweis: er gehört zur Auswahl. */
-  if (!open && !game.build.type) { const hint = el("buildHint"); if (hint) hint.hidden = true; }
+  if (!open && !game.build.type && !game.build.site) { const hint = el("buildHint"); if (hint) hint.hidden = true; }
   const knob = el("bau");
   if (knob) knob.setAttribute("aria-pressed", String(open));
 }

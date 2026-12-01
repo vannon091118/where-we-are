@@ -1,38 +1,44 @@
-/* Weltbedrohung: die zwei Entscheidungen, die die Siedlung treffen kann, ohne
-   die Wachtafel zu wechseln — Wache halten oder den Zug abkaufen.
-   Beide Knöpfe schicken nur Kern-Befehle (`watch`, `peace`); Zahlen, Ablehnung
-   und Wirkung kommen aus dem Zustand zurück. */
+/* Weltbedrohung: die zwei Entscheidungen hängen an der Kolonne am Sichtrand.
+
+   Die Karte `raidCard` steht über dem Zug (raid-ui.js zeichnet und positioniert
+   sie). Beide Knöpfe schicken nur Kern-Befehle (`watch`, `peace`); Zahlen,
+   Ablehnung und Wirkung kommen aus dem Zustand zurück. */
 import { game, el } from "./state.js";
+import { regionNameById } from "./world-map.js";
 
 function marching() {
   const threat = game.state && game.state.threat;
-  return threat && Number(threat.state) === 1 ? threat : null;
+  return threat && threat.active && Number(threat.state) === 1 ? threat : null;
 }
 
-/* Beide Knöpfe erscheinen nur, solange der Zug unterwegs ist. Der Anschluss ist
-   gesperrt, wenn das Lager den Tribut nicht deckt — dieselbe Grenze wie im Kern. */
+/* Sichtbar nur, solange der Zug unterwegs ist. Der Anschluss ist gesperrt,
+   wenn das Lager den Tribut nicht deckt — dieselbe Grenze wie im Kern. */
 export function updateThreatButtons() {
+  const card = el("raidCard");
+  if (!card) return;
   const threat = marching();
-  const peace = el("anschluss");
-  if (peace) {
-    peace.hidden = !threat;
-    if (threat) {
-      const stone = (game.state.store && game.state.store.stone) || 0;
-      peace.disabled = stone < Number(threat.price || 0);
-      peace.textContent = `Anschluss kaufen (${threat.price} Steine)`;
-    }
-  }
-  const watch = el("wachen");
-  if (watch) {
-    watch.hidden = !threat;
-    if (threat) {
-      const archers = Number(threat.archers) || 0;
-      watch.disabled = false;
-      watch.textContent = archers > 0
-        ? `Wachen abziehen (${archers})`
-        : `Wache halten (${threat.strength})`;
-    }
-  }
+  card.hidden = !threat;
+  if (!threat) return;
+  const archers = Number(threat.archers) || 0;
+  el("raidTitle").textContent = `Überfall · Welle ${threat.wave}`;
+  el("raidWave").textContent = `Tag ${threat.arrivesDay}`;
+  el("raidMeta").innerHTML = "";
+  const meta = document.createElement("span");
+  meta.textContent = `${threat.strength} Mann aus ${regionNameById(threat.from)}, `
+    + `${threat.distance} Tagesmärsche. `;
+  const held = document.createElement("b");
+  held.textContent = `${archers} Wachen halten ${Math.max(0, threat.strength - threat.losses)} ab.`;
+  el("raidMeta").append(meta, held);
+
+  const stone = (game.state.store && game.state.store.stone) || 0;
+  const peace = el("raidPeace");
+  peace.disabled = stone < Number(threat.price || 0);
+  peace.textContent = `Anschluss kaufen (${threat.price} Steine)`;
+  const watch = el("raidWatch");
+  watch.disabled = false;
+  watch.textContent = archers > 0
+    ? `Wachen abziehen (${archers})`
+    : `Wache halten (${threat.strength})`;
 }
 
 export function mountPeace({ refresh }) {
@@ -48,9 +54,9 @@ export function mountPeace({ refresh }) {
       if (!ok) game.commands.pop();
     });
   };
-  wire(el("anschluss"), () => "peace",
+  wire(el("raidPeace"), () => "peace",
     (threat) => `Anschluss gekauft: ${threat.price} Steine Tribut, der Zug kehrt um.`);
-  wire(el("wachen"),
+  wire(el("raidWatch"),
     (threat) => `watch ${Number(threat.archers) > 0 ? 0 : Number(threat.strength) || 0}`,
     (threat) => (Number(threat.archers) > 0
       ? "Die Wachen gehen zurück an die Arbeit."

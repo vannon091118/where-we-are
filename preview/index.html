@@ -121,25 +121,19 @@
   .ageFoot { margin:0; font-size:11px; color:var(--muted); }
   .ageFoot code { color:var(--ink); overflow-wrap:anywhere; }
 
-  /* Systeme: dieselbe Fläche wie das Weltalter, aber als lesbare Blöcke. */
-  .systems { position:fixed; inset:10px; z-index:19; display:flex; flex-direction:column; gap:10px;
-    max-height:calc(100vh - 20px); overflow:auto; padding:14px 16px 18px; background:rgba(24,23,18,.985);
-    border:1px solid var(--line); border-radius:12px; box-shadow:0 18px 70px rgba(0,0,0,.45); }
-  .systems[hidden] { display:none; }
-  .systemsIntro { margin:0; font-size:12px; color:var(--muted); }
-  .systemsGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .systemBlock { border:1px solid var(--line); border-radius:8px; padding:9px 10px; background:#161510; }
-  .systemBlock h3 { margin:0 0 6px; font:600 11px/1.2 ui-monospace, monospace; letter-spacing:.12em;
-    text-transform:uppercase; color:var(--muted); }
-  .sysRows { display:grid; gap:4px; }
-  .sysRow { display:flex; justify-content:space-between; gap:12px; font-size:12px; line-height:1.35; }
-  .sysRow span { color:var(--muted); }
-  .sysRow b { font-weight:600; text-align:right; overflow-wrap:anywhere; }
-  .sysRow.warn b { color:var(--warn); }
-  .sysRow.good b { color:var(--ok); }
-  .sysRow.bad b { color:var(--bad); }
-  .sysNote { margin:6px 0 0; font-size:11px; line-height:1.45; color:var(--muted); }
-  @media (max-width: 760px) { .systemsGrid { grid-template-columns:1fr; } }
+  /* Überfall: die Karte hängt an der Kolonne am Sichtrand, nicht an der Leiste. */
+  .raidCard { position:absolute; z-index:5; width:238px; transform:translate(-50%,0);
+    display:grid; gap:7px; padding:9px 10px; border:1px solid #8a5a33; border-radius:9px;
+    background:rgba(30,22,16,.96); box-shadow:0 10px 26px rgba(0,0,0,.45); }
+  .raidCard[hidden] { display:none; }
+  .raidHead { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .raidHead b { font:600 12px/1.2 ui-monospace, monospace; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--warn); }
+  .raidHead span { font:600 11px/1 ui-monospace, monospace; color:var(--muted); }
+  .raidMeta { margin:0; font-size:11px; line-height:1.5; color:var(--muted); }
+  .raidMeta b { color:var(--ink); font-weight:600; }
+  .raidActions { display:grid; gap:6px; }
+  .raidActions button { padding:5px 8px; font-size:12px; }
   .panelHead { display:flex; align-items:center; justify-content:space-between; }
   .panelHead h2 { margin:0; font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
     letter-spacing:.14em; text-transform:uppercase; }
@@ -305,14 +299,14 @@
       <p class="ageFoot" id="ageFoot"></p>
     </section>
 
-    <section class="systems" id="systemsPanel" hidden aria-label="Systeme">
-      <div class="panelHead">
-        <h2>Systeme · Live aus dem Kern</h2>
-        <button id="systemsClose" aria-label="Systeme schließen">×</button>
+    <div class="raidCard" id="raidCard" hidden aria-live="polite" aria-label="Überfall an der Grenze">
+      <div class="raidHead"><b id="raidTitle">Überfall</b><span id="raidWave"></span></div>
+      <p class="raidMeta" id="raidMeta"></p>
+      <div class="raidActions">
+        <button id="raidWatch">Wache halten</button>
+        <button id="raidPeace">Anschluss kaufen</button>
       </div>
-      <p class="systemsIntro" id="systemsIntro">Bevölkerung, Vorrat, Wissen, Arbeit und Welt lesen denselben Snapshot.</p>
-      <div class="systemsGrid" id="systemsGrid"></div>
-    </section>
+    </div>
 
     <section class="panel" id="dayPanel" hidden aria-label="Tagebuch">
       <div class="panelHead">
@@ -384,7 +378,6 @@
       <button id="bau" aria-pressed="false">Bauen</button>
       <button id="mode" aria-label="Weltkarte anzeigen" aria-pressed="false">Weltkarte</button>
       <button id="age" aria-pressed="false">Weltalter</button>
-      <button id="systems" aria-pressed="false">Systeme</button>
       <button id="saves" aria-pressed="false">Stände</button>
       <button id="days" aria-pressed="false">Tagebuch</button>
       <a class="button" href="/asset-lab">Tile-Labor</a>
@@ -396,8 +389,6 @@
       <button id="zoomOut" aria-label="Weiter hinaus zoomen">−</button>
       <button id="zoomIn" aria-label="Näher heran zoomen">+</button>
       <button id="claim" hidden>Beanspruchen</button>
-      <button id="wachen" hidden>Wache halten</button>
-      <button id="anschluss" hidden>Anschluss kaufen</button>
     </div>
     <div class="group time">
       <button id="pause" aria-label="Zeit anhalten">❚❚</button>
@@ -423,6 +414,5 @@
 </div>
 <script type="module" src="game.js"></script>
 <script type="module" src="lib/world-age.js"></script>
-<script type="module" src="lib/systems-ui.js"></script>
 </body>
 </html>

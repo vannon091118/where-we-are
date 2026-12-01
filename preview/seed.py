@@ -21,6 +21,15 @@ def seed_script(seed: int) -> list[str]:
                 domain=recipe.get("domain", 0), requires=recipe.get("requires", 0),
             )
         )
+        # Zusatzmaterial wie Kohle im Schmelzrezept: der Kern prüft und bucht es
+        # zusammen mit dem Hauptmaterial.
+        for extra in recipe.get("extras") or []:
+            lines.append(
+                "recipe_input {id} {resource} {amount}".format(
+                    id=recipe["id"], resource=extra["resource"],
+                    amount=extra["amount"],
+                )
+            )
     # Werkzeuge vom Lagerplatz: dieselbe Rezeptfamilie ohne Werkzeug, die
     # Zusatzmaterialien gehen als `recipe_input` hinterher.
     lines.extend(CRAFT_RECIPE_LINES)

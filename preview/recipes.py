@@ -26,26 +26,43 @@ RECIPE_ITEMS = load_items()
 
 def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
                 resource_ids: dict, resource_display: dict, domains: dict,
-                discovery_ids: dict, discovery_display: dict) -> dict | None:
-    """Ein Rezept, das an einer Sammelstätte mit Werkzeug läuft. Nur diese Familie
-    gehört zur Arbeit am Ort; alles andere ist Herstellung an einem anderen Ort."""
+                discovery_ids: dict, discovery_display: dict,
+                site_display: dict | None = None) -> dict | None:
+    """Ein Rezept, das an einer Stätte läuft. Sammelstätten verlangen ein
+    Werkzeug, Werkstätten (Schmiede, Feuerstelle) nicht; der freie Boden hat
+    mit den Werkzeugrezepten seinen eigenen Weg."""
     outputs = item.get("outputs") or []
-    if item.get("site") not in work_types or not item.get("tool") or len(outputs) != 1:
+    site = item.get("site")
+    if site not in site_type_ids or site == "clear_ground" or len(outputs) != 1:
         return None
+    if site in work_types and not item.get("tool"):
+        return None
+    names = site_display or {}
     inputs = item.get("inputs") or []
     material = inputs[0] if inputs else None
+    tool = item.get("tool")
     return {
         "id": number,
         "contentId": item["id"],
         "display": item["display"],
-        "site": item["site"],
-        "siteTypeId": site_type_ids[item["site"]],
-        "siteDisplay": work_types[item["site"]],
-        "tool": resource_ids[item["tool"]],
-        "toolDisplay": resource_display[item["tool"]],
+        "site": site,
+        "siteTypeId": site_type_ids[site],
+        "siteDisplay": work_types.get(site) or names.get(site, site),
+        "tool": resource_ids[tool] if tool else -1,
+        "toolDisplay": resource_display[tool] if tool else "ohne Werkzeug",
         "input": resource_ids[material["id"]] if material else -1,
         "inputAmount": int(material["count"]) * 1000 if material else 0,
         "inputDisplay": resource_display[material["id"]] if material else "",
+        # Zusatzmaterial: der Kern prüft und bucht es mit, sonst schmölze Erz
+        # ohne Kohle. Reihenfolge wie im Rezeptbuch.
+        "extras": [
+            {
+                "resource": resource_ids[part["id"]],
+                "amount": int(part["count"]) * 1000,
+                "display": resource_display[part["id"]],
+            }
+            for part in inputs[1:]
+        ],
         "output": resource_ids[outputs[0]["id"]],
         "outputKey": outputs[0]["id"],
         "outputAmount": int(outputs[0]["count"]) * 1000,
@@ -61,15 +78,17 @@ def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
 def build_recipes(work_types: dict, site_type_ids: dict, resource_ids: dict,
                   resource_display: dict, domains: dict | None = None,
                   discovery_ids: dict | None = None,
-                  discovery_display: dict | None = None) -> list[dict]:
+                  discovery_display: dict | None = None,
+                  site_display: dict | None = None) -> list[dict]:
     domains = domains or {}
     discovery_ids = discovery_ids or {}
     discovery_display = discovery_display or {}
-    """Nur die Familie mit Sammelstätte, Werkzeug und genau einem Ergebnis."""
+    """Die Rezeptfamilie der Stätten: genau ein Ergebnis je Rezept."""
     return [
         recipe for recipe in (
             work_recipe(item, index + 1, work_types, site_type_ids, resource_ids,
-                        resource_display, domains, discovery_ids, discovery_display)
+                        resource_display, domains, discovery_ids, discovery_display,
+                        site_display)
             for index, item in enumerate(load_items())
         ) if recipe
     ]

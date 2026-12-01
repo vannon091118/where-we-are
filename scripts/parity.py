@@ -109,6 +109,10 @@ def build_commands() -> tuple[dict, list[dict]]:
     commands.append({"op": "claim", "region": 8})
     # DOC-014: Zweite Region belegen: hoher Holz-, niedriger Erzwert, damit der Vektor die Auswahl prueft.
     commands.append({"op": "claim", "region": 3})
+    store_site = next(int(row["id"]) for row in instances if row["type"] == "store_tent")
+    free_ground = next(int(row["id"]) for row in instances if row["type"] == "clear_ground")
+    commands.append({"op": "add", "site": store_site, "resource": resources["wood_log"], "amount": 8})
+    commands.append({"op": "buildsite", "site": free_ground})
     commands.append({"op": "tick", "count": int(kernel["ticksPerDay"]) * 3})
     return config, commands
 

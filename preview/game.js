@@ -10,7 +10,7 @@ import { setZoom, zoomBy, clampCamera, centerOn, HOME_ZOOM, announce as announce
 import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
   describeRegion, mapBounds, regions, historyLine } from "./lib/world-map.js";
 import { roomSignature } from "./lib/rooms.js";
-import { mountBuild, placeBuild, setBuildVisible } from "./lib/build-ui.js";
+import { mountBuild, placeBuild, raiseSite, setBuildVisible } from "./lib/build-ui.js";
 import { mountWork, renderWork, setWorkVisible } from "./lib/work-ui.js";
 import { mountPeace, updateThreatButtons } from "./lib/peace-ui.js";
 import { claimHint } from "./lib/claim-ui.js";
@@ -26,6 +26,7 @@ import { SAVE_KEY, loadCommands, saveCommands, compactCommands } from "./lib/com
 import { mountSaves } from "./lib/save-ui.js";
 import { syncClockButton } from "./lib/panel-clock.js";
 import { mountDayReport, trackDay } from "./lib/day-report.js";
+import { positionRaidCard, hitRaid, raidInfo } from "./lib/raid-ui.js";
 
 window.game = game; game.say = say;
 
@@ -66,7 +67,10 @@ function applyState(state, announce) {
   const firstWorld = !game.world;
   game.state = state;
   const bushHasBerries = (state.bush[game.meta.foodResource] || 0) > 0;
-  const worldKey = `${state.sites.length}:${bushHasBerries}:${roomSignature(state.rooms || [])}`;
+  /* Die Stättenart gehört in den Schlüssel: aus freiem Boden wird die
+     Schmiede, ohne dass die Zahl der Stätten sich ändert. */
+  const siteSignature = (state.sites || []).map((site) => `${site.id}:${site.type}`).join(",");
+  const worldKey = `${siteSignature}:${bushHasBerries}:${roomSignature(state.rooms || [])}`;
   if (firstWorld) {
     game.world = buildWorld(state);
     game.worldKey = worldKey;
@@ -74,6 +78,10 @@ function applyState(state, announce) {
     centerCamera();
   } else if (worldKey !== game.worldKey) {
     game.worldKey = worldKey;
+    /* Stättenart, Räume und Staude ändern die Karte: die Welt wird neu aus dem
+       Snapshot gebaut, nicht nur neu gebacken. Sonst bliebe freier Boden
+       stehen, obwohl der Kern dort längst eine Schmiede führt. */
+    game.world = buildWorld(state);
     bakeWorld();
   }
   syncActors(state);
@@ -301,6 +309,17 @@ el("world").addEventListener("click", async (event) => {
       row: Math.floor((viewY + game.camera.y) / TILE),
     };
     placeBuild({ refresh, say });
+    return;
+  }
+  /* Stätte aufziehen: der Klick trifft den Boden, auf dem sie steht. */
+  if (game.build.site) {
+    raiseSite(siteAt(viewX + game.camera.x, viewY + game.camera.y), { refresh, say });
+    return;
+  }
+  /* Die Kolonne am Rand ist ein Ding in der Welt: sie führt zur Karte mit der
+     Region des Zuges, derselbe Weg wie der Knopf in der Statusleiste. */
+  if (hitRaid(viewX, viewY)) {
+    el("threatMap").click();
     return;
   }
   /* Erst die Figur: sie steht über der Karte. Trifft niemand, gelten die alten
@@ -589,6 +608,7 @@ game.roomInfo = () => ({
 });
 game.mapInfo = () => ({ mode: game.mode, bounds: mapBounds(), regions: regions().length });
 game.shotInfo = shotInfo;   /* Prüfhaken für den Bogen */
+game.raidInfo = raidInfo;   /* Prüfhaken für die Kolonne am Rand */
 
 let last = performance.now();
 function loop(now) {
@@ -605,6 +625,7 @@ function loop(now) {
     frameActors();
   }
   draw();
+  positionRaidCard();
 }
 
 boot().then(() => {

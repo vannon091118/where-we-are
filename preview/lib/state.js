@@ -11,6 +11,13 @@ export const SITE_DRAWING = {
   store_tent: "store-tent", forge: "forge", engineering_shop: "engineering-shop",
 };
 export const SPAN = { field: [2, 2], store_tent: [2, 2], forge: [3, 3], engineering_shop: [4, 3] };
+/* Anzeigenamen der Stätten: content/sites.json trägt nur Kennung und Preise.
+   Eine Tabelle für Inspektor, Bewohnerzeile und Auswahlzeile. */
+export const SITE_WORD = {
+  store_tent: "Lager", firepit: "Feuerstelle", field: "Feld", tree: "Wald",
+  bush: "Staude", stone_scatter: "Stein", ore_node: "Erz", coal_node: "Kohle",
+  clear_ground: "Freifläche", forge: "Schmiede", engineering_shop: "Mechanikwerkstatt",
+};
 export const SOLID = new Set(["store_tent", "firepit", "forge", "engineering_shop", "tree", "stone_scatter", "ore_node", "coal_node"]);
 
 /* Kontrollfarben der Mächte. Dieselbe Tabelle für Karte und Region, damit ein
@@ -35,6 +42,6 @@ export const game = {
   /* Die Bauliste ist zu, bis der Griff „Bauen“ sie öffnet. */
   buildOpen: false,
   /* Bauen: gewählte Raumart, Rasterfeld unter dem Zeiger, Gerüst bis zum Klick. */
-  build: { type: null, span: null, hover: null },
+  build: { type: null, span: null, hover: null, site: null },
 };
 window.game = game;

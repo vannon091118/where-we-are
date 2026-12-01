@@ -67,6 +67,7 @@ static int is_seeding_window(const simcore_world_t *world) {
     return world->tick == 0;
 }
 
+
 simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_t_payload *command) {
     if (!world || !command) {
         return SIMCORE_ERR_INVALID_ARG;
@@ -224,13 +225,7 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             || command->arg4 < 0 || command->arg4 > SIMCORE_REGION_FIELD_ROWS) {
             return SIMCORE_ERR_INVALID_ARG;
         }
-        return simcore_build_room(
-            world,
-            (uint32_t)command->arg1,
-            (int32_t)command->arg2,
-            (int32_t)command->arg3,
-            (int32_t)command->arg4
-        );
+        return simcore_build_room(world, (uint32_t)command->arg1, (int32_t)command->arg2, (int32_t)command->arg3, (int32_t)command->arg4);
 
     case SIMCORE_CMD_ASSIGN_WORK:
         /* Erlaubt mitten im Spiel: Arbeit zuzuweisen ist Führung, kein Seeding. */
@@ -366,6 +361,9 @@ simcore_result_t simcore_dispatch(simcore_world_t *world, const simcore_command_
             (uint32_t)command->arg4
         );
     }
+
+    case SIMCORE_CMD_RAISE_SITE:
+        return simcore_raise_site(world, command->arg1 > 0 ? (uint32_t)command->arg1 : 0);
 
     default:
         return SIMCORE_ERR_INVALID_ARG;

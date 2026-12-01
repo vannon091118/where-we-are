@@ -148,6 +148,9 @@ simcore_result_t simcore_plan_room(const simcore_world_t *world, int32_t type,
                                    int32_t *out_branch, int32_t *out_stone);
 simcore_result_t simcore_build_room(simcore_world_t *world, uint32_t room_id,
                                     int32_t type, int32_t col, int32_t row);
+simcore_result_t simcore_raise_site(simcore_world_t *world, uint32_t site_id);
+simcore_result_t simcore_get_site_build_cost(int32_t site_type,
+                                             int32_t *out_stone, int32_t *out_wood);
 simcore_result_t simcore_get_room_count(const simcore_world_t *world, uint32_t *out_count);
 simcore_result_t simcore_get_room(const simcore_world_t *world, uint32_t index,
                                   simcore_room_view_t *out_view);

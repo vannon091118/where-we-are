@@ -1,7 +1,7 @@
 /* Kontextinspektor und Lage: die Seite liest den Snapshot des Kerns.
    Personenauswahl läuft über den Command `select`; Stätten und Räume sind
    reine Ansicht. Keine Zahl wird hier gerechnet, nur gelesen und benannt. */
-import { game, el, ACTIONS } from "./state.js";
+import { game, el, ACTIONS, SITE_WORD } from "./state.js";
 import { pressureLine } from "./pressure-ui.js";
 import { knowledgeLine } from "./knowledge-ui.js";
 
@@ -59,10 +59,39 @@ function bar(label, value) {
   return line;
 }
 
+/* Wissens-Pools und Können je Domäne gehören an den Ort, an dem sie entstehen:
+   Werkstatt, Schmiede und Mechanikwerkstatt. Die Seite liest nur den Snapshot;
+   die Domäne des Ortes ist markiert, die übrigen stehen daneben. */
+const DOMAIN_AT = {
+  room: { workshop: "Mechanik" },
+  site: { forge: "Schmieden", engineering_shop: "Mechanik" },
+};
+
+function knowledgeRows(state, kind, type) {
+  const wanted = (DOMAIN_AT[kind] || {})[type];
+  if (!wanted) return null;
+  const domains = (game.meta && game.meta.domains) || [];
+  const knowledge = state.knowledge || { pools: [], skill: [] };
+  const rows = [row("Wissen", "Pool · Können")];
+  domains.forEach((display, index) => {
+    const pool = Number((knowledge.pools || [])[index] || 0);
+    const skill = Number((knowledge.skill || [])[index] || 0);
+    rows.push(row(display === wanted ? `${display} · hier` : display,
+      `${size(pool)} · ${skill}`, skill > 0 ? "good" : null));
+  });
+  return rows;
+}
+
+/* Die Stätte beim Namen nennen, auch wenn sie nicht in der Arbeitsliste steht:
+   eine Schmiede heißt Schmiede, nicht `forge 10`. Die Tabelle steht in
+   state.js, damit Inspektor, Bewohnerzeile und Auswahlzeile gleich heißen. */
+
 function siteTitle(state, site) {
   const id = site.id;
   const display = displayOfSite(id);
-  return display.startsWith("Stätte") ? `${site.type} ${id}` : display;
+  return display.startsWith("Stätte")
+    ? `${SITE_WORD[site.type] || site.type} ${id}`
+    : display;
 }
 
 export function inspectSite(id) {
@@ -96,12 +125,14 @@ export function renderInspector() {
 
   const citizen = (state.citizens || []).find((entry) => entry.id === Number(state.selected || 0));
   if (citizen) {
-    const site = (game.meta.workSites || []).find((entry) => entry.id === citizen.workplace);
+    const site = (game.meta.workSites || []).find((entry) => entry.id === citizen.workplace)
+      || (citizen.workplace ? siteOf(state, citizen.workplace) : null);
+    const place = site ? (site.display || SITE_WORD[site.type] || `Stätte ${site.id}`) : "ohne Arbeit";
     box.append(
       row("Person", `Person ${citizen.id}`),
       row("Tätigkeit", citizen.action === 0 && !citizen.workplace
         ? "wartet auf Zuweisung" : ACTIONS[citizen.action] || "unterwegs"),
-      row("Arbeitsplatz", site ? site.display : "ohne Arbeit", citizen.workplace ? null : "warn"),
+      row("Arbeitsplatz", place, citizen.workplace ? null : "warn"),
       citizen.recipe ? row("Rezept", displayOfRecipe(citizen.recipe)) : row("Rezept", "keins"),
       row("Erfahrung", `${citizen.cycles} Zyklen`),
       bar("Hunger", citizen.hunger),
@@ -123,6 +154,8 @@ export function renderInspector() {
       const berries = (site.lots || {})[game.meta.foodResource] || 0;
       box.append(row("Ernte", berries > 0 ? "Beeren pflücken: auf die Staude tippen" : "leer bis zum Tageswechsel", berries > 0 ? "good" : "warn"));
     }
+    const knowledge = knowledgeRows(state, "site", site.type);
+    if (knowledge) box.append(...knowledge);
     return;
   }
 
@@ -134,6 +167,8 @@ export function renderInspector() {
       row("Größe", `${room.w} × ${room.h} Felder`),
       row("Lage", `Feld ${room.col}, ${room.row}`),
     );
+    const knowledge = knowledgeRows(state, "room", room.type);
+    if (knowledge) box.append(...knowledge);
     return;
   }
 

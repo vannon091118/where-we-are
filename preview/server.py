@@ -31,7 +31,7 @@ PORT = int(os.environ.get("PORT", "3000"))
 HOST = os.environ.get("HOST", "127.0.0.1")
 DEFAULT_SEED = 20261128
 COMMAND_RE = re.compile(
-    r"^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$"
+    r"^((tick|transfer|consume|add|create|yield|claim|build|buildsite|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$"
 )
 
 
@@ -64,6 +64,35 @@ def core_rooms() -> list[dict]:
             "placementCost": {"branch": entry["branch"], "stone": entry["stone"]},
         })
     return rooms
+
+
+# Stätten, die aus freiem Boden entstehen; der Name ist Anzeige wie bei WORK_TYPES.
+STRUCTURE_TYPES = {"forge": "Schmiede"}
+
+
+def core_structures() -> list[dict]:
+    """Was der Kern bauen lässt, mit seinem Preis. content/sites.json nennt nur
+    Kennung, Bauplatz und Reihenfolge; die Kosten kommen aus dem Kern, wie die
+    Raumpreise — sonst stünde in der Leiste ein anderer Preis als im Kern."""
+    answers, problem = run_script(seed_script(DEFAULT_SEED) + ["sitecosts"])
+    if problem or not answers or "siteCosts" not in answers[-1]:
+        print(f"Staettenkosten aus dem Kern fehlen: {problem or 'keine Antwort'}", file=sys.stderr)
+        return []
+    rules = {rule["numericId"]: rule for rule in SITE_RULES}
+    structures = []
+    for entry in answers[-1]["siteCosts"]:
+        rule = rules.get(entry["type"], {})
+        cells = int(rule.get("footprintCells") or 1)
+        side = int(round(cells ** 0.5))
+        structures.append({
+            "id": rule.get("id", f"staette-{entry['type']}"),
+            "siteTypeId": entry["type"],
+            "display": STRUCTURE_TYPES.get(rule.get("id", ""), rule.get("id", "Stätte")),
+            "span": [side, side] if side * side == cells else [1, 1],
+            "placementCost": {"stone": entry["stone"], "wood_log": entry["wood"]},
+            "requiresSite": rule.get("requiresSite"),
+        })
+    return structures
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -121,6 +150,7 @@ class Handler(BaseHTTPRequestHandler):
                 "display": RESOURCE_DISPLAY,
                 "needs": NEEDS,
                 "rooms": core_rooms(),
+                "structures": core_structures(),
                 "branchId": RESOURCE_IDS["branch"],
                 "stoneId": RESOURCE_IDS["stone"],
                 "workSites": WORK_SITES,
