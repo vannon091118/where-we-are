@@ -1,5 +1,6 @@
 // Ein Lauf ohne Freebuff: Prompt, Key-Routing, read-only Werkzeuge, ein Protokoll.
 import { createWriteStream } from 'node:fs'
+import { closeSync, openSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,11 +30,11 @@ let letzteAntwort = ''
 
 async function veroeffentliche() {
   if (!letzteAntwort.trim()) return
+  const aus = process.env.AGENT_RESULT_DIR ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR) : null
   if (!aus) {
     const laeufe = await readdir(RUNS).catch(() => [])
     if (laeufe.filter((n) => n.includes(`-${rolle}-`)).sort().at(-1) !== id) return
   }
-  const aus = process.env.AGENT_RESULT_DIR ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR) : null
   const ziel = aus ?? path.join(ROOT, '.agents', 'agent_result', rolle || 'unbekannt')
   const tmp = `${ziel}.tmp-${id}`
   const schreibZiel = aus ?? tmp
@@ -362,9 +363,33 @@ try {
   await fertig(2, `BLOCK: Schluesseldatei nicht lesbar (${process.env.AGENT_KEYS_FILE}): ${fehler.message}`)
 }
 const lease = Number(process.env.AGENT_KEY_INDEX ?? '')
-if (schluesselListe.length && Number.isInteger(lease) && lease >= 0) {
-  schluesselListe = [schluesselListe[lease % schluesselListe.length]]
+const keysDir = process.env.AGENT_KEYS_DIR ? path.resolve(ROOT, process.env.AGENT_KEYS_DIR) : null
+let eigeneLease = Number.isInteger(lease) && lease >= 0 ? lease % Math.max(1, schluesselListe.length) : null
+const reihenfolge = schluesselListe.length
+  ? [eigeneLease ?? 0, ...[...Array(schluesselListe.length).keys()].filter((i) => i !== (eigeneLease ?? 0))]
+  : []
+function gibLease(i) {
+  if (!keysDir || i === null) return
+  try {
+    rmSync(path.join(keysDir, `key-${i}.lock`), { force: true })
+  } catch {
+    // Lease war schon frei.
+  }
 }
+function holeLease(i) {
+  if (!keysDir || i === eigeneLease) return true
+  try {
+    const fd = openSync(path.join(keysDir, `key-${i}.lock`), 'wx')
+    closeSync(fd)
+    writeFileSync(path.join(keysDir, `key-${i}.lock`), `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`)
+    gibLease(eigeneLease)
+    eigeneLease = i
+    return true
+  } catch {
+    return false
+  }
+}
+process.on('exit', () => gibLease(eigeneLease))
 if (!schluesselListe.length) {
   await fertig(2, 'BLOCK: kein Schluessel. Setze AGENT_KEYS oder AGENT_KEYS_FILE (NVIDIA-Tokens, Praefix nvapi).')
 }
@@ -387,9 +412,15 @@ let nachgefasst = false
 for (let schrittNummer = 0; schrittNummer < schritte; schrittNummer += 1) {
   let ergebnis = null
   for (let rundeNummer = 0; rundeNummer < runden && !ergebnis; rundeNummer += 1) {
-    for (let versuch = 0; versuch < schluesselListe.length; versuch += 1) {
-      const index = (keyIndex + versuch) % schluesselListe.length
+    for (let versuch = 0; versuch < reihenfolge.length; versuch += 1) {
+      const position = (keyIndex + versuch) % reihenfolge.length
+      const index = reihenfolge[position]
       const kennung = `key#${index + 1}`
+      if (!holeLease(index)) {
+        letzterFehler = `${kennung}: Lease belegt`
+        strom.write(`ROUTE=${kennung} lease belegt weiter\n`)
+        continue
+      }
       let lauf
       try {
         lauf = await runde(nachrichten, schluesselListe[index])

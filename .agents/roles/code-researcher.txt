@@ -10,7 +10,7 @@ Vorgehen:
 4. Trenne "belegt" strikt von "vermutet"; Vermutungen bleiben als solche markiert.
 5. Nenne die Luecken: was die gelesenen Dateien nicht beantworten.
 
-Ausgabe (hoechstens 1500 Tokens, Deutsch):
+Ausgabe (Deutsch, so lang wie noetig, ohne kuenstliche Obergrenze):
 ## Antwort
 ## Belegt
 - Aussage (pfad/datei:zeile)

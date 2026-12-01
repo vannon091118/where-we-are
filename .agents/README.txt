@@ -109,6 +109,21 @@ exit.json erscheint erst am Ende; sein Fehlen heisst: laeuft noch oder wurde
 abgebrochen. run.mjs schreibt pid.json; ein Timeout beendet den Baum ueber
 diese PID.
 
+Context Factory (dynamische Kette)
+----------------------------------
+   node .agents/ci/factory.mjs --task "..." --size klein --wait
+   node .agents/ci/factory.mjs --task "..." --stages 5 --wait
+
+Die Factory waehlt die Stufen nach Auftrag: klein zwei (harvest, reason),
+gross bis fuenf (harvest, reason, crosscheck, synthesize, harden). Jede Stufe
+ist ein eigener Job mit dependsOn auf die vorherige; Platzhalter {{job:001}}
+werden vor dem Start durch das Ergebnis des Jobs ersetzt. compress und publish
+stehen als eigene Rollen bereit, wenn ein Paket verdichtet oder veroeffentlicht
+werden soll. Es gibt keine feste Matrix und keine Token-Obergrenze.
+
+Rollen der Factory: harvest, reason, crosscheck, synthesize, harden, compress,
+publish. Sie lesen nur und schreiben nichts in den Baum.
+
 Pipeline (async, Inbox, zwei Worker)
 ------------------------------------
    node .agents/ci/pipeline.mjs --submit plan.json    # sofort zurueck
@@ -125,7 +140,7 @@ freie Lease wartet der Job.
 Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"check",
 "felder":{"befehl":"..."}}]}. Ein Check-Job (CI-Agent) darf eine Zeile
    HANDOFF {"rolle":"gate","modus":"check","felder":{...}}
-in sein Ergebnis schreiben. Die Runtime validiert Zielrolle, Modus, Tiefe
+schreiben. Die Runtime validiert Zielrolle, Modus, Tiefe
 (max 3), Job-Obergrenze (20) und Duplikate, bevor sie den Folgeauftrag
 einreiht. Agenten starten niemals selbst Prozesse.
 

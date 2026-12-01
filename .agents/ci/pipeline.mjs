@@ -22,6 +22,13 @@ const MAX_WORKER = 2
 const MAX_TIEFE = 3
 const MAX_JOBS = 20
 const ROLLEN = new Set([
+  'harvest',
+  'reason',
+  'crosscheck',
+  'synthesize',
+  'harden',
+  'compress',
+  'publish',
   'kontext',
   'thinker',
   'code-searcher',
@@ -33,6 +40,13 @@ const ROLLEN = new Set([
   'preflight',
 ])
 const HANDOFF_ZIELE = new Set([
+  'harvest',
+  'reason',
+  'crosscheck',
+  'synthesize',
+  'harden',
+  'compress',
+  'publish',
   'thinker',
   'code-searcher',
   'code-researcher',
@@ -150,6 +164,7 @@ function neueJobs(jobs, tiefe, herkunft) {
     env: job.env ?? {},
     status: 'offen',
     herkunft: herkunft ?? null,
+    dependsOn: job.dependsOn ?? [],
     tiefe,
     runId: null,
     key: null,
@@ -193,8 +208,25 @@ function handoffsAus(text) {
   return liste
 }
 
+const HANDOFF_FAEHIG = new Set([
+  'harvest',
+  'reason',
+  'crosscheck',
+  'synthesize',
+  'harden',
+  'compress',
+  'kontext',
+  'thinker',
+  'code-searcher',
+  'code-researcher',
+  'file-picker',
+  'editor',
+  'basher',
+  'gate',
+])
+
 function handoffPruefung(run, job, h) {
-  if (job.modus !== 'check') return 'nur CI-Agenten (check) duerfen Handoffs senden'
+  if (!HANDOFF_FAEHIG.has(job.rolle)) return `Rolle ${job.rolle} darf keine Handoffs senden`
   if (!ROLLEN.has(h.rolle)) return `unbekannte Rolle ${h.rolle}`
   if (!HANDOFF_ZIELE.has(h.rolle)) return `Rolle ${h.rolle} ist kein Handoff-Ziel`
   if (h.modus !== 'check' && h.modus !== 'llm') return `ungueltiger Modus ${h.modus}`
@@ -243,9 +275,17 @@ async function keyFrei(lease) {
   if (lease) await rm(lease.datei, { force: true })
 }
 
-function starte(job, env, nr) {
+async function starte(run, job, env) {
   const argumente = [path.join('.agents', 'ci', 'run.mjs'), '--role', job.rolle, '--mode', job.modus]
-  for (const [k, v] of Object.entries(job.felder ?? {})) argumente.push('--set', `${k}=${v}`)
+  for (const [k, roh] of Object.entries(job.felder ?? {})) {
+    let v = String(roh)
+    for (const treffer of [...v.matchAll(/\{\{job:(\d{3})\}\}/g)]) {
+      const datei = path.join(run.pfad, 'jobs', treffer[1], 'result.md')
+      const inhalt = gibtEs(datei) ? await readFile(datei, 'utf8') : ''
+      v = v.replaceAll(treffer[0], inhalt)
+    }
+    argumente.push('--set', `${k}=${v}`)
+  }
   for (const [k, v] of Object.entries(env)) argumente.push('--env', `${k}=${v}`)
   return new Promise((fertig) => {
     const kind = spawn(process.execPath, argumente, { cwd: ROOT, windowsHide: true })
@@ -281,7 +321,6 @@ async function kopiere(wennDa, nach) {
 async function arbeite(run, job) {
   if (run.abgeschlossen) return
   job.status = 'laufend'
-  const startZeit = Date.now()
   const ziel = path.join(run.pfad, 'jobs', job.nr)
   await mkdir(ziel, { recursive: true })
   const lease = await freierKey()
@@ -291,83 +330,89 @@ async function arbeite(run, job) {
     return
   }
   job.key = lease.index
-  const env = {
-    ...(job.env ?? {}),
-    AGENT_RESULT_DIR: path.relative(ROOT, ziel),
-    AGENT_KEY_INDEX: String(lease.index),
-  }
-  await speichere(run)
-  const { runId, aus } = await starte(job, env, job.nr)
-  job.runId = runId
-  if (!runId) {
-    job.status = 'fehler'
-    job.exit = 2
-    await writeFile(path.join(ziel, 'result.md'), `START FEHLGESCHLAGEN\n\n${aus}\n`, 'utf8')
-    await speichere(run)
-    await keyFrei(lease)
-    return
-  }
-  const laufDir = path.join(RUNS, runId)
-  const ende = Date.now() + jobGrenze
-  while (!gibtEs(path.join(laufDir, 'exit.json')) && Date.now() < ende) await schlaf(500)
-  let exit = 124
-  if (gibtEs(path.join(laufDir, 'exit.json'))) {
-    try {
-      exit = JSON.parse(await readFile(path.join(laufDir, 'exit.json'), 'utf8')).exit ?? 99
-    } catch {
-      exit = 99
+  job.gestartet = new Date().toISOString()
+  const startZeit = Date.now()
+  try {
+    const env = {
+      ...(job.env ?? {}),
+      AGENT_RESULT_DIR: path.relative(ROOT, ziel),
+      AGENT_KEY_INDEX: String(lease.index),
+      AGENT_KEYS_DIR: path.relative(ROOT, KEYS),
     }
-  }
-  if (exit === 124 && !gibtEs(path.join(laufDir, 'exit.json'))) await beende(runId)
-  const quelle = path.join(ziel, 'ergebnis.md')
-  let frisch = false
-  const frist = Date.now() + 15000
-  while (Date.now() < frist) {
-    if (gibtEs(quelle)) {
-      const { mtimeMs } = await stat(quelle)
-      if (mtimeMs >= startZeit - 2000) {
-        frisch = true
-        break
+    await speichere(run)
+    const { runId, aus } = await starte(run, job, env)
+    job.runId = runId
+    if (!runId) {
+      job.status = 'fehler'
+      job.exit = 2
+      await writeFile(path.join(ziel, 'result.md'), `START FEHLGESCHLAGEN\n\n${aus}\n`, 'utf8')
+      return
+    }
+    const laufDir = path.join(RUNS, runId)
+    const ende = Date.now() + jobGrenze
+    while (!gibtEs(path.join(laufDir, 'exit.json')) && Date.now() < ende) await schlaf(500)
+    let exit = 124
+    if (gibtEs(path.join(laufDir, 'exit.json'))) {
+      try {
+        exit = JSON.parse(await readFile(path.join(laufDir, 'exit.json'), 'utf8')).exit ?? 99
+      } catch {
+        exit = 99
       }
     }
-    await schlaf(200)
-  }
-  const text = exit === 0 && frisch ? await readFile(quelle, 'utf8') : ''
-  const ohneErgebnis = exit === 0 && !frisch
-  await writeFile(path.join(ziel, 'result.md'), text || `EXIT=${exit}\n(kein Ergebnis)\n`, 'utf8')
-  await kopiere(path.join(laufDir, 'job.json'), path.join(ziel, 'job.json'))
-  await kopiere(path.join(laufDir, 'run.log'), path.join(ziel, 'run.log'))
-  await writeFile(path.join(ziel, 'exit.json'), `${JSON.stringify({ exit, runId }, null, 2)}\n`, 'utf8')
-  job.exit = exit
-  job.status = exit === 0 && !ohneErgebnis ? 'ok' : 'fehler'
-  if (run.abgeschlossen) {
-    await keyFrei(lease)
-    return
-  }
-  if (job.modus === 'check') {
-    for (const h of handoffsAus(text)) {
-      const grund = handoffPruefung(run, job, h)
-      if (grund) continue
-      run.manifest.jobs.push({
-        nr: String(run.manifest.jobs.length + 1).padStart(3, '0'),
-        rolle: h.rolle,
-        modus: h.modus,
-        felder: h.felder,
-        env: {},
-        status: 'offen',
-        herkunft: job.nr,
-        tiefe: job.tiefe + 1,
-        runId: null,
-        key: null,
-        exit: null,
-        handoffs: [],
-        schluessel: h.schluessel,
-      })
-      job.handoffs.push(h.rolle)
+    if (exit === 124 && !gibtEs(path.join(laufDir, 'exit.json'))) await beende(runId)
+    const quelle = path.join(ziel, 'ergebnis.md')
+    let frisch = false
+    const frist = Date.now() + 15000
+    while (Date.now() < frist) {
+      if (gibtEs(quelle)) {
+        const { mtimeMs } = await stat(quelle)
+        if (mtimeMs >= startZeit - 2000) {
+          frisch = true
+          break
+        }
+      }
+      await schlaf(200)
     }
+    const text = exit === 0 && frisch ? await readFile(quelle, 'utf8') : ''
+    const ohneErgebnis = exit === 0 && !frisch
+    await writeFile(path.join(ziel, 'result.md'), text || `EXIT=${exit}\n(kein Ergebnis)\n`, 'utf8')
+    await kopiere(path.join(laufDir, 'job.json'), path.join(ziel, 'job.json'))
+    await kopiere(path.join(laufDir, 'run.log'), path.join(ziel, 'run.log'))
+    await writeFile(path.join(ziel, 'exit.json'), `${JSON.stringify({ exit, runId }, null, 2)}\n`, 'utf8')
+    job.exit = exit
+    job.status = exit === 0 && !ohneErgebnis ? 'ok' : 'fehler'
+    if (run.abgeschlossen) return
+    if (HANDOFF_FAEHIG.has(job.rolle)) {
+      for (const h of handoffsAus(text)) {
+        const grund = handoffPruefung(run, job, h)
+        if (grund) continue
+        run.manifest.jobs.push({
+          nr: String(run.manifest.jobs.length + 1).padStart(3, '0'),
+          rolle: h.rolle,
+          modus: h.modus,
+          felder: h.felder,
+          env: {},
+          status: 'offen',
+          herkunft: job.nr,
+          tiefe: job.tiefe + 1,
+          runId: null,
+          key: null,
+          exit: null,
+          handoffs: [],
+          schluessel: h.schluessel,
+        })
+        job.handoffs.push(h.rolle)
+      }
+    }
+  } catch (fehler) {
+    job.status = 'fehler'
+    job.exit = 99
+    await writeFile(path.join(ziel, 'result.md'), `RUNTIME-FEHLER ${fehler.message}\n`, 'utf8').catch(() => {})
+  } finally {
+    job.beendet = new Date().toISOString()
+    await keyFrei(lease)
+    await speichere(run)
   }
-  await speichere(run)
-  await keyFrei(lease)
 }
 
 async function prozess(run) {
@@ -375,6 +420,14 @@ async function prozess(run) {
   while (true) {
     for (const job of run.manifest.jobs.filter((j) => j.status === 'offen')) {
       if (aktiv.size >= MAX_WORKER) break
+      const abhaengig = (job.dependsOn ?? []).map((nr) => run.manifest.jobs.find((j) => j.nr === nr))
+      if (abhaengig.some((j) => j?.status === 'fehler')) {
+        job.status = 'fehler'
+        job.exit = 98
+        await speichere(run)
+        continue
+      }
+      if (abhaengig.some((j) => j?.status !== 'ok')) continue
       const lauf = arbeite(run, job).finally(() => aktiv.delete(lauf))
       aktiv.add(lauf)
       await schlaf(50)

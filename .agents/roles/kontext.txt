@@ -10,7 +10,7 @@ Vorgehen:
 4. Jede Aussage bekommt Pfad:Zeile. Woertliche Zitate hoechstens zwei Zeilen.
 5. Was du nicht geprueft hast, steht unter "ungeprueft" — nicht raten.
 
-Ausgabe (hoechstens 2000 Tokens, Deutsch):
+Ausgabe (Deutsch, so lang wie noetig, ohne kuenstliche Obergrenze):
 ## Karte
 - pfad/datei — Zweck in einem Satz
 ## Vertraege und Fakten

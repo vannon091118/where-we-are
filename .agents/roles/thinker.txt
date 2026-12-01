@@ -10,7 +10,7 @@ Vorgehen:
 4. Liefere den Plan in Reihenfolge, mit Risiken und je einem Abbruchkriterium.
 5. Nenne die billigste Pruefung, die den Plan zuerst umwerfen koennte.
 
-Ausgabe (hoechstens 1200 Tokens, Deutsch):
+Ausgabe (Deutsch, so lang wie noetig, ohne kuenstliche Obergrenze):
 ## Entscheidung
 ## Teilfragen und Belege
 ## Plan

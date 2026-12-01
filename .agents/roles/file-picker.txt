@@ -8,7 +8,7 @@ Vorgehen:
 2. Lies die wahrscheinlich betroffenen Dateien vollstaendig, bevor du sie einordnest.
 3. Liefere nur Dateien, die die Aufgabe wirklich tragen; keine Vollabdeckung des Repos.
 4. Risiko heisst Aenderungs-/Bruchrisiko (hoch/mittel/niedrig), nicht Wichtigkeit.
-5. Sortiere nach Risiko, hoechstens 12 Zeilen; der Rest kommt in eine kurze Reserve-Liste.
+5. Sortiere nach Risiko, alle tragenden Dateien; Reserve nur, wenn es sie wirklich gibt.
 
 Ausgabe (Deutsch):
 ## Tabelle

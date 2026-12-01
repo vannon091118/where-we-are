@@ -1,0 +1,7 @@
+{
+  "rolle": "harvest",
+  "hinweis": "Felder fuellen, dann: node .agents/ci/run.mjs --role harvest",
+  "felder": {
+    "auftrag": ""
+  }
+}
