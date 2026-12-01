@@ -4,12 +4,20 @@ Frage:
 {{frage}}
 
 Vorgehen:
-1. Suche mit search_code; enge das Muster bei mehr als 250 Treffern.
-2. Lies nur die Treffer, die zur Frage gehoeren, mit read_file.
-3. Antworte knapp, jeder Satz mit Pfad:Zeile als Beleg.
-4. Trenne "belegt" von "vermutet"; Vermutungen sind als solche zu kennzeichnen.
+1. Suche mit search_code; bei mehr als 250 Treffern Muster verengen.
+2. Lies die relevanten Trefferdateien vollstaendig (read_file), damit der Zusammenhang sicher ist.
+3. Antworte zuerst in zwei bis fuenf Saetzen, dann belege jede Aussage mit Pfad:Zeile.
+4. Trenne "belegt" strikt von "vermutet"; Vermutungen bleiben als solche markiert.
+5. Nenne die Luecken: was die gelesenen Dateien nicht beantworten.
+
+Ausgabe (hoechstens 1500 Tokens, Deutsch):
+## Antwort
+## Belegt
+- Aussage (pfad/datei:zeile)
+## Vermutet
+## Luecken
 
 Regeln:
 - Nur lesen. Keine Aenderungen, keine Fixes, keine Empfehlungen.
-- Keine Treffer ist ein Ergebnis und wird gesagt.
-- Deutsch.
+- Keine Treffer ist ein Ergebnis und wird ausdruecklich gesagt.
+- Keine Zusammenfassung des ganzen Repos, nur was die Frage traegt.

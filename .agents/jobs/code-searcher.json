@@ -1,6 +1,6 @@
 {
   "rolle": "code-searcher",
-  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role code-searcher",
+  "hinweis": "Felder füllen, dann: node .agents/ci/run.mjs --role code-searcher",
   "felder": {
     "muster": "",
     "verzeichnis": ""

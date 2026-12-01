@@ -1,6 +1,11 @@
 # AGENTS.md
 
+Last run: 8
 Verbindliche Arbeitsregeln. Bei Konflikt gilt diese Reihenfolge:
+
+- Graphyfi AKTIV NUTZEN MEMORyS Aktuell halten [https://api.graphify.com/v1/mcp](https://api.graphify.com/v1/mcp)
+
+- Co-Authored-By, Generated with Codebuff, 🤖, Generated with, ABSOLUT VERBOTEN ALS COMMIT ODER PR BODY IDENTITÄT IMMER VANNON091118 !
 
 1. diese Datei
 2. `docs/00-governance/engineering-guardrails.md`
@@ -14,7 +19,7 @@ Zahlen, Rezepte, Pools und Takt stehen in `content/`. Widerspricht ein Satz dort
 
 Dokumentation, Kommentare und Berichte sind Deutsch. Bezeichner im Code dürfen Englisch sein. APIs werden nicht künstlich übersetzt.
 
-## Regel 2: Preflight
+## Regel 2: Preflight NUR VOM FREEBUFF AGENT oder main agent NIEMALS VOM SUBAGENT
 
 Vor und nach jeder Änderung `scripts/preflight.ps1` ausführen. Das Skript startet `scripts/preflight.py` und tut sonst nichts. Fehlt ein Python-Interpreter, endet der Lauf mit Blockade. Ein nicht ausgeführter Lauf ist kein bestandener Lauf.
 
@@ -62,3 +67,7 @@ Pre-0.1 hat keine offenen Produktentscheidungen. Eine neue Unklarheit wird ein E
 ## Regel 11: Doc-IDs
 
 Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner. Bestehende Kommentare bleiben vorerst unangetastet.
+
+## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
+
+Die `.agents`-Pipeline erhoeht `Last run` in dieser Datei erst, wenn ein Durchlauf vollstaendig beendet ist. Bei jeder Aenderung der Last-run-ID im Git-Diff Freebuff die zugehoerigen Pipeline-Ergebnisse vollstaendig uebernehmen: alte und neue Run-ID, das vollstaendige Manifest unter `.agents/agent_result/<run>/manifest.json`, alle urspruenglichen und dynamischen Folgeauftraege samt `job.json`, `result.md` und `run.log`, auch fehlgeschlagene oder unvollstaendige Laeufe. Springt die ID von 4 auf 7, gehoeren 5 und 6 dazu. Erst danach am eigentlichen Auftrag weiterarbeiten.

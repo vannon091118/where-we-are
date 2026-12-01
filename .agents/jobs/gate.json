@@ -1,6 +1,6 @@
 {
   "rolle": "gate",
-  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role gate",
+  "hinweis": "Felder füllen, dann: node .agents/ci/run.mjs --role gate",
   "felder": {
     "gate": "",
     "befehl": ""

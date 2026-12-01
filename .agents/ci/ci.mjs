@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ladeEnv } from './env.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 ladeEnv()
 const BASE = path.join(ROOT, '.agents')
 const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
@@ -39,7 +39,7 @@ const ziel = path.join(SAMMLUNG, `${stamp}-${matrix.name}`)
 await mkdir(ziel, { recursive: true })
 
 function starte(job) {
-  const argumente = [path.join('.agents', 'run.mjs'), '--role', job.rolle, '--mode', job.modus ?? 'check']
+  const argumente = [path.join('.agents', 'ci', 'run.mjs'), '--role', job.rolle, '--mode', job.modus ?? 'check']
   for (const [schluessel, wertigkeit] of Object.entries(job.felder ?? {})) argumente.push('--set', `${schluessel}=${wertigkeit}`)
   for (const [schluessel, wertigkeit] of Object.entries(job.env ?? {})) argumente.push('--env', `${schluessel}=${wertigkeit}`)
   const lauf = spawnSync(process.execPath, argumente, { cwd: ROOT, encoding: 'utf8' })

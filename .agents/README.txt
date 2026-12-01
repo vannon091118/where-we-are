@@ -4,8 +4,9 @@ WERKBANK .agents
 Rollen, die Freebuff nicht als Sub-Agent anbietet, laufen hier unabhaengig:
 lokal, im Hintergrund oder als CI-Matrix. Echter NVIDIA-Endpunkt, kein Mock.
 Die Rollen aendern keine Dateien: sie lesen, suchen, pruefen und berichten.
-Basher, Preflight und Gate fuehren genau einen Befehl aus; der darf bauen
-(make), aber keine Schreibbefehle, Umleitungen oder Secret-Pfade.
+Basher, Preflight und Gate fuehren echte Befehle aus; der Basher darf bauen
+(make) und mehrere gezielte Laeufe kombinieren, aber keine Schreibbefehle,
+Umleitungen oder Secret-Pfade.
 
 1M-Kontext
 ----------
@@ -29,20 +30,19 @@ Rollen
 ------
 | Rolle         | Zweck                                                        | Werkzeuge                          |
 |---------------|--------------------------------------------------------------|------------------------------------|
-| file-picker   | ordnet eine Aufgabe Dateien zu, mit Grund und Sicherheit     | list_dir, search_code, read_file   |
+| file-picker   | ordnet eine Aufgabe Dateien zu, mit Grund und Risiko         | list_dir, search_code, read_file   |
 | code-searcher | findet Stellen zu einem Muster, ohne Bewertung               | search_code, read_file             |
 | kontext       | liefert die Karte eines Bereichs samt bindenden Vertraegen   | list_dir, read_file, search_code   |
 | code-researcher | beantwortet eine Code-Frage mit Pfad:Zeile als Beleg       | search_code, read_file             |
 | thinker       | zerlegt eine Frage, nennt Belege und Abbruchkriterien        | keine                              |
 | editor        | schlaegt einen Unified-Diff vor, schreibt ihn nicht          | read_file, search_code, list_dir   |
-| basher        | fuehrt genau einen Befehl aus, rohe Ausgabe, echter Exit     | run_command                        |
+| basher        | beweist Builds/Tests mit echten Befehlen und Exit-Codes     | run_command                        |
 | preflight     | fuehrt eine Repository-Pruefung aus und berichtet das Urteil | run_command                        |
 | gate          | fuehrt eine benannte Abnahme aus und berichtet PASS/FAIL     | run_command                        |
 
-Zu jeder Rolle liegt ein Freebuff-Manifest .agents/<rolle>.mjs mit id,
-model, toolNames und inputSchema. run.mjs laedt diese Dateien nicht; sie
-dienen der Registrierung als Sub-Agent in einer Freebuff-Umgebung und
-beschreiben dieselbe Rolle noch einmal in der dortigen Form.
+Die Werkbank haengt nicht an Freebuff: Rollen, Runner und CI liegen
+vollstaendig in .agents und laufen mit Node und NVIDIA-Keys. Spielcode,
+Governance und Vertraege werden nur gelesen, nie geaendert.
 
 Einrichten: nur .env ausfuellen
 -------------------------------
@@ -56,8 +56,8 @@ Einrichten: nur .env ausfuellen
 
 2. Umgebung pruefen:
 
-   node .agents/doctor.mjs
-   node .agents/doctor.mjs --ping
+   node .agents/ci/doctor.mjs
+   node .agents/ci/doctor.mjs --ping
 
    Der Doctor zeigt Node-Version, .env-Status, Anzahl der Schluessel, Modell
    und Basis-URL. Er gibt nie einen Schluesselwert aus. --ping macht genau
@@ -65,7 +65,7 @@ Einrichten: nur .env ausfuellen
 
 3. Auftragsvorlagen anlegen (einmalig, ergaenzt fehlende Felder):
 
-   node .agents/run.mjs --init
+   node .agents/ci/run.mjs --init
 
 .gitignore schliesst .agents/.env aus; eingecheckt wird nur .env.example.
 
@@ -74,8 +74,8 @@ Auftrag stellen
 Jede Rolle hat eine Vorlage unter .agents/jobs/<rolle>.json mit leeren Feldern.
 Felder fuellen, dann starten:
 
-   node .agents/run.mjs --role file-picker
-   node .agents/run.mjs --role basher --set befehl="ls scripts"
+   node .agents/ci/run.mjs --role file-picker
+   node .agents/ci/run.mjs --role basher --set befehl="ls scripts"
 
 Ablauf: run.mjs schreibt prompt.txt und job.json in ein neues Laufverzeichnis,
 startet llm.mjs, dieses ruft NVIDIA auf und legt run.log und exit.json ab.
@@ -89,20 +89,19 @@ Modi
 - dry:  Prompt rendern, nichts ausfuehren.
 - check: festes Skript ausfuehren; braucht das Feld befehl (basher, preflight, gate).
 
-Hintergrund und Pollen
-----------------------
-Ergebnisse
-----------
+Ergebnisse und Pollen
+---------------------
 Jeder erfolgreiche Lauf legt sein Ergebnis unter .agents/agent_result/<rolle>/
 ab: ergebnis.md (Antwort), auftrag.json (Felder und Prompt), meta.json und
-run.log. Beim Start wird das alte Ergebnis der gestarteten Rolle entfernt,
-damit Freebuff nie die Antwort auf den vorigen Auftrag liest; Ergebnisse
-anderer Rollen werden geloescht, sobald ihre neueste Datei aelter als
-24 Stunden ist. Der Ordner ist gitignored und gehoert nicht ins Repository.
+run.log. Ein erfolgreicher Lauf ersetzt das Ergebnis atomar; ein Fehllauf
+laesst das letzte gute stehen. Ergebnisse anderer Rollen werden geloescht,
+sobald ihre neueste Datei aelter als 24 Stunden ist; numerische Run-Ordner bleiben fuer die P0-Uebernahme stehen. Der Ordner ist
+gitignored und gehoert nicht ins Repository. Check-Laeufe (basher, gate,
+preflight) veroeffentlichen Exit-Code und Protokoll ebenfalls.
 
-   node .agents/run.mjs --role kontext --set auftrag="..." &
-   node .agents/poll.mjs                  # Tabelle aller Laeufe
-   node .agents/poll.mjs --id <id> --tail 60
+   node .agents/ci/run.mjs --role kontext --set auftrag="..." &
+   node .agents/ci/poll.mjs                  # Tabelle aller Laeufe
+   node .agents/ci/poll.mjs --id <id> --tail 60
    tail -f artifacts/agents/runs/<id>/run.log
    cat artifacts/agents/runs/<id>/exit.json
 
@@ -110,10 +109,27 @@ exit.json erscheint erst am Ende; sein Fehlen heisst: laeuft noch oder wurde
 abgebrochen. run.mjs schreibt pid.json; ein Timeout beendet den Baum ueber
 diese PID.
 
+Pipeline (Queue, zwei Worker, Handoffs)
+---------------------------------------
+   node .agents/ci/pipeline.mjs --plan artifacts/agents/pipeline-plan.json
+   node .agents/ci/pipeline.mjs --resume
+   node .agents/ci/pipeline.mjs --status
+
+Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"check","felder":{"befehl":"..."}}]}.
+Maximal zwei Jobs laufen gleichzeitig, weitere warten. Ein Agent darf in sein
+Ergebnis eine Zeile
+   HANDOFF {"rolle":"gate","modus":"check","felder":{...}}
+schreiben; die Runtime reiht den Folgeauftrag ein und startet ihn, sobald ein
+Slot frei ist. Ergebnisse: .agents/agent_result/<run>/manifest.json sowie
+jobs/<nr>/job.json, result.md und run.log. Ein unterbrochener Durchlauf wird
+mit --resume fortgesetzt. Last run in AGENTS.md steigt erst nach vollstaendigem
+Ende; die P0-Regel dort verpflichtet Freebuff, alle Runs zwischen alter und
+neuer ID zu uebernehmen.
+
 CI-Matrix (parallel, ohne Freebuff)
 -----------------------------------
-   node .agents/ci.mjs --matrix ci/matrix.json --ci      # parallel
-   node .agents/ci.mjs --matrix ci/matrix.json --sequenziell
+   node .agents/ci/ci.mjs --matrix ci/matrix.json --ci      # parallel
+   node .agents/ci/ci.mjs --matrix ci/matrix.json --sequenziell
 
 Die Matrix startet alle Jobs gleichzeitig, sammelt je Job ein Verzeichnis mit
 run.log, exit.json, prompt.txt und job.json unter
@@ -144,20 +160,19 @@ Secrets
 -------
 - Schluessel stehen nur in .agents/.env oder in der Umgebung, nie im Baum.
 - run.log zeigt Schluessel nur als key#1, key#2, ... . Umgebungsabfragen
-  (env, printenv, $AGENT_KEYS, process.env) und Secret-Pfade blockt der Guard;
-  der Selbsttest prueft alle Laufprotokolle auf NVIDIA-Tokens.
+  (env, printenv, $AGENT_KEYS, process.env) und Secret-Pfade blockt der Guard.
 - Agenten koennen .agents/.env und .cloud-attachments nicht lesen: read_file,
   list_dir, search_code und der Befehlsschutz verweigern sie.
-- Der Selbsttest prueft den ganzen .agents-Baum auf NVIDIA-/sk-Tokens.
 - .agents/.gitignore haelt .env und lokale Laeufe aus dem Repository.
-- Vor dem Veroeffentlichen: node .agents/run.mjs --self-test.
+- Vor dem Veroeffentlichen: node .agents/ci/pipeline.mjs --status und das
+  Manifest des letzten Runs lesen.
 
 Belege (01.12.2026)
 -------------------
-- Selbsttest: SELFTEST PASS (20 PASS, 0 SKIP, 0 FAIL).
-- CI-Matrix: MATRIX=repo JOBS=9, GESAMT=0, DAUER_MS=121458 (Preflight allein
-  41 s, dann Parallelwelle), Jobdauern 0,3 s bis 77,9 s.
-- Sequenziell: DAUER_MS=8750 auf ci/timing.json.
+- Pipeline: RUN=3, drei Jobs, zwei Worker; Handoff basher->gate wurde als
+  Job 003 mit herkunft=001 ausgefuehrt, Last run 1 -> 3.
+- Fehlerfall: ungueltiger Key -> Job fehler Exit 3, keine Handoffs,
+  Last run 4 -> 5, Protokoll mit ROUTE key#1 HTTP 403.
 - basher: TOOL run_command "echo engine-ok" -> EXIT=0, Ausgabe engine-ok.
 - code-searcher: "Kernbibliothek fehlt" -> scripts/parity_core.py:51.
 - file-picker: "Ticklaenge" -> 10 Dateien mit Grund und Sicherheit.

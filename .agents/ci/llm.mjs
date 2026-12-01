@@ -1,13 +1,13 @@
 // Ein Lauf ohne Freebuff: Prompt, Key-Routing, read-only Werkzeuge, ein Protokoll.
 import { createWriteStream } from 'node:fs'
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pruefeBefehl } from './guard.mjs'
 import { ladeEnv, schluessel } from './env.mjs'
 import { spawnSync } from 'node:child_process'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 ladeEnv()
 const id = process.argv[2]
 if (!id) {
@@ -29,11 +29,17 @@ let letzteAntwort = ''
 
 async function veroeffentliche() {
   if (!letzteAntwort.trim()) return
-  const ziel = path.join(ROOT, '.agents', 'agent_result', rolle || 'unbekannt')
-  await mkdir(ziel, { recursive: true })
-  await writeFile(path.join(ziel, 'ergebnis.md'), `# ${rolle} — ${id}\n\n${letzteAntwort}\n`, 'utf8')
+  if (!aus) {
+    const laeufe = await readdir(RUNS).catch(() => [])
+    if (laeufe.filter((n) => n.includes(`-${rolle}-`)).sort().at(-1) !== id) return
+  }
+  const aus = process.env.AGENT_RESULT_DIR ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR) : null
+  const ziel = aus ?? path.join(ROOT, '.agents', 'agent_result', rolle || 'unbekannt')
+  const tmp = `${ziel}.tmp-${id}`
+  await mkdir(tmp, { recursive: true })
+  await writeFile(path.join(tmp, 'ergebnis.md'), `# ${rolle} — ${id}\n\n${letzteAntwort}\n`, 'utf8')
   await writeFile(
-    path.join(ziel, 'meta.json'),
+    path.join(tmp, 'meta.json'),
     `${JSON.stringify({ rolle, id, modell, beendet: new Date().toISOString(), exit: 0 }, null, 2)}\n`,
     'utf8',
   )
@@ -41,7 +47,7 @@ async function veroeffentliche() {
     const auftrag = JSON.parse(await readFile(path.join(dir, 'job.json'), 'utf8'))
     const prompt = await readFile(path.join(dir, 'prompt.txt'), 'utf8')
     await writeFile(
-      path.join(ziel, 'auftrag.json'),
+      path.join(tmp, 'auftrag.json'),
       `${JSON.stringify({ rolle, id, felder: auftrag.felder, prompt }, null, 2)}\n`,
       'utf8',
     )
@@ -49,16 +55,18 @@ async function veroeffentliche() {
     // Auftrag fehlt: Ergebnis bleibt lesbar.
   }
   try {
-    await writeFile(path.join(ziel, 'run.log'), await readFile(path.join(dir, 'run.log'), 'utf8'))
+    await writeFile(path.join(tmp, 'run.log'), await readFile(path.join(dir, 'run.log'), 'utf8'))
   } catch {
     // Protokoll fehlt: Ergebnis bleibt trotzdem nutzbar.
   }
+  await rm(ziel, { recursive: true, force: true })
+  await rename(tmp, ziel)
 }
 
 async function fertig(code, text) {
-  if (code === 0) await veroeffentliche()
   if (text) await new Promise((f) => strom.write(`${text}\n`, f))
   await new Promise((f) => strom.end(f))
+  if (code === 0) await veroeffentliche()
   await writeFile(
     path.join(dir, 'exit.json'),
     `${JSON.stringify({ exit: code, beendet: new Date().toISOString() })}\n`,
@@ -220,7 +228,7 @@ async function werkzeug(name, argumente) {
       maxBuffer: 4 * 1024 * 1024,
     })
     const aus = `${lauf.stdout ?? ''}${lauf.stderr ?? ''}`.trim()
-    return `EXIT=${lauf.status}\n${aus.slice(0, 40000) || '(keine Ausgabe)'}`
+    return `EXIT=${lauf.status}\n${aus.slice(0, 400000) || '(keine Ausgabe)'}`
   }
   if (name === 'search_code') return suche(String(werte.muster ?? ''), werte.verzeichnis)
   if (name === 'read_file') {

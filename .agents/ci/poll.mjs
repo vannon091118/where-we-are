@@ -4,7 +4,7 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const RUNS = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'artifacts', 'agents', 'runs')
+const RUNS = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), 'artifacts', 'agents', 'runs')
 const argv = process.argv.slice(2)
 const idArg = argv.includes('--id') ? argv[argv.indexOf('--id') + 1] : null
 const tail = argv.includes('--tail') ? Number(argv[argv.indexOf('--tail') + 1]) : 40
