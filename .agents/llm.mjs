@@ -1,6 +1,6 @@
 // Ein Lauf ohne Freebuff: Prompt, Key-Routing, read-only Werkzeuge, ein Protokoll.
 import { createWriteStream } from 'node:fs'
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pruefeBefehl } from './guard.mjs'
@@ -21,11 +21,31 @@ const basis = (process.env.AGENT_BASE_URL || 'https://integrate.api.nvidia.com/v
 const modell = process.env.AGENT_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b'
 let maxToken = Number(process.env.AGENT_MAX_TOKENS || '32768')
 const runden = Number(process.env.AGENT_ROUNDS || '2')
-const schritte = Number(process.env.AGENT_STEPS || '16')
+const schritte = Number(process.env.AGENT_STEPS || '64')
 
 const ruhe = (ms) => new Promise((warte) => setTimeout(warte, ms))
 
+let letzteAntwort = ''
+
+async function veroeffentliche() {
+  if (!letzteAntwort.trim()) return
+  const ziel = path.join(ROOT, '.agents', 'agent_result', rolle || 'unbekannt')
+  await mkdir(ziel, { recursive: true })
+  await writeFile(path.join(ziel, 'ergebnis.md'), `# ${rolle} — ${id}\n\n${letzteAntwort}\n`, 'utf8')
+  await writeFile(
+    path.join(ziel, 'meta.json'),
+    `${JSON.stringify({ rolle, id, modell, beendet: new Date().toISOString(), exit: 0 }, null, 2)}\n`,
+    'utf8',
+  )
+  try {
+    await writeFile(path.join(ziel, 'run.log'), await readFile(path.join(dir, 'run.log'), 'utf8'))
+  } catch {
+    // Protokoll fehlt: Ergebnis bleibt trotzdem nutzbar.
+  }
+}
+
 async function fertig(code, text) {
+  if (code === 0) await veroeffentliche()
   if (text) await new Promise((f) => strom.write(`${text}\n`, f))
   await new Promise((f) => strom.end(f))
   await writeFile(
@@ -61,7 +81,7 @@ const WERKZEUGE = [
     type: 'function',
     function: {
       name: 'read_file',
-      description: 'Liest eine Datei relativ zur Projektwurzel, hoechstens 20000 Zeichen.',
+      description: 'Liest eine Datei relativ zur Projektwurzel, hoechstens 60000 Zeichen.',
       parameters: { type: 'object', properties: { pfad: { type: 'string' } }, required: ['pfad'] },
     },
   },
@@ -90,8 +110,8 @@ const WERKZEUG_SETS = {
   'code-searcher': ['search_code', 'read_file'],
   'file-picker': ['list_dir', 'search_code', 'read_file'],
   kontext: ['list_dir', 'read_file', 'search_code'],
-  recherche: ['search_code', 'read_file'],
-  denker: [],
+  'code-researcher': ['search_code', 'read_file'],
+  thinker: [],
   editor: ['read_file', 'search_code', 'list_dir'],
 }
 
@@ -130,7 +150,7 @@ async function suche(muster, start) {
   }
   const treffer = []
   async function lauf(verzeichnis) {
-    if (treffer.length >= 250) return
+    if (treffer.length >= 100000) return
     let eintraege
     try {
       eintraege = await readdir(verzeichnis, { withFileTypes: true })
@@ -138,7 +158,7 @@ async function suche(muster, start) {
       return
     }
     for (const eintrag of eintraege) {
-      if (treffer.length >= 250) return
+      if (treffer.length >= 100000) return
       const voll = path.join(verzeichnis, eintrag.name)
       if (eintrag.isDirectory()) {
         if (!UEBERSPRINGEN.has(eintrag.name)) await lauf(voll)
@@ -157,13 +177,16 @@ async function suche(muster, start) {
       for (let i = 0; i < zeilen.length; i += 1) {
         if (regex.test(zeilen[i])) {
           treffer.push(`${path.relative(ROOT, voll).split(path.sep).join('/')}:${i + 1}: ${zeilen[i].trim().slice(0, 200)}`)
-          if (treffer.length >= 250) return
+          if (treffer.length >= 100000) return
         }
       }
     }
   }
   await lauf(innerhalb(start ?? '.') ?? ROOT)
-  return treffer.length ? treffer.join('\n') : 'keine Treffer'
+  if (!treffer.length) return 'keine Treffer'
+  const text = treffer.join('\n')
+  if (text.length > 60000) return `${text.slice(0, 60000)}\n… gekuerzt (${treffer.length} Treffer insgesamt)`
+  return text
 }
 
 async function werkzeug(name, argumente) {
@@ -194,7 +217,7 @@ async function werkzeug(name, argumente) {
     if (!ziel) return 'BLOCK: Pfad ausserhalb der Projektwurzel'
     if (istGeheim(String(werte.pfad ?? ''))) return 'BLOCK: geschuetzte Datei'
     try {
-      return (await readFile(ziel, 'utf8')).slice(0, 20000)
+      return (await readFile(ziel, 'utf8')).slice(0, 60000)
     } catch (fehler) {
       return `BLOCK: ${fehler.message}`
     }
@@ -222,7 +245,7 @@ async function werkzeug(name, argumente) {
         .replace(/<style[\s\S]*?<\/style>/gi, ' ')
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
-      return `HTTP=${antwort.status}\n${lesbar.slice(0, 20000)}`
+      return `HTTP=${antwort.status}\n${lesbar.slice(0, 60000)}`
     } catch (fehler) {
       return `BLOCK: ${fehler.message}`
     }
@@ -368,7 +391,7 @@ for (let schrittNummer = 0; schrittNummer < schritte; schrittNummer += 1) {
         nachgefasst = true
         nachrichten.push({
           role: 'user',
-          content: 'Fasse jetzt in hoechstens fuenf Saetzen zusammen, mit Beleg (Pfad:Zeile). Keine weiteren Werkzeuge.',
+          content: 'Fasse jetzt zusammen, was belegt ist, mit Pfad:Zeile. Keine weiteren Werkzeuge.',
         })
         strom.write('\nHINWEIS: Nachfassen ohne Werkzeuge\n')
         continue
@@ -380,6 +403,7 @@ for (let schrittNummer = 0; schrittNummer < schritte; schrittNummer += 1) {
   const aufrufe = ergebnis.aufrufe ?? []
   if (!aufrufe.length) {
     if (!ergebnis.inhalt?.trim()) await fertig(3, 'BLOCK: Antwort ohne content')
+    letzteAntwort = ergebnis.inhalt
     await fertig(0, '')
   }
 
@@ -395,7 +419,7 @@ for (let schrittNummer = 0; schrittNummer < schritte; schrittNummer += 1) {
   for (const aufruf of aufrufe) {
     const ausgabe = await werkzeug(aufruf.name, aufruf.argumente)
     strom.write(`\nTOOL ${aufruf.name} ${(aufruf.argumente || '').slice(0, 300)}\nERGEBNIS ${ausgabe.slice(0, 1500)}\n`)
-    nachrichten.push({ role: 'tool', tool_call_id: aufruf.id, content: ausgabe.slice(0, 12000) })
+    nachrichten.push({ role: 'tool', tool_call_id: aufruf.id, content: ausgabe.slice(0, 40000) })
   }
 }
 
@@ -406,6 +430,7 @@ nachrichten.push({
 const abschluss = await runde(nachrichten, schluesselListe[keyIndex % schluesselListe.length], false)
 if (abschluss?.inhalt?.trim()) {
   strom.write(`\nABSCHLUSS nach Schrittgrenze\n${abschluss.inhalt}\n`)
+  letzteAntwort = abschluss.inhalt
   await fertig(0, '')
 }
 await fertig(3, `BLOCK: Schrittgrenze ${schritte} erreicht`)

@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, existsSync } from 'node:fs'
-import { mkdir, readdir, readFile, writeFile, access } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, stat, writeFile, access } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pruefeBefehl } from './guard.mjs'
@@ -110,6 +110,18 @@ async function warte(dir, sekunden) {
   return false
 }
 
+async function raeumeAuf() {
+  const ziel = path.join(BASE, 'agent_result')
+  if (!existsSync(ziel)) return
+  const grenze = Date.now() - 24 * 60 * 60 * 1000
+  for (const eintrag of await readdir(ziel, { withFileTypes: true })) {
+    if (!eintrag.isDirectory() || eintrag.name.startsWith('.')) continue
+    const voll = path.join(ziel, eintrag.name)
+    const info = await stat(voll)
+    if (info.mtimeMs < grenze) await rm(voll, { recursive: true, force: true })
+  }
+}
+
 async function start(opt) {
   if (opt.fehler) return blocke(opt.fehler)
   if (!opt.role) return blocke('--role fehlt (oder --init)')
@@ -129,6 +141,7 @@ async function start(opt) {
     if (grund) return blocke(`Befehl verweigert (${grund}): ${befehl}`)
   }
 
+  await raeumeAuf()
   const id = `${stamp()}-${opt.role}-${randomUUID().slice(0, 6)}`
   letzterLauf = id
   const dir = path.join(RUNS, id)

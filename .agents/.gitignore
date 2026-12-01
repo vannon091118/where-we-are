@@ -6,3 +6,4 @@
 # Lokale Ablagen.
 *.log
 runs/
+agent_result/

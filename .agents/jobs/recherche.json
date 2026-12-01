@@ -1,7 +1,0 @@
-{
-  "rolle": "recherche",
-  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role recherche",
-  "felder": {
-    "frage": ""
-  }
-}

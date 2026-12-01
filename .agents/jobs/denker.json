@@ -1,7 +1,0 @@
-{
-  "rolle": "denker",
-  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role denker",
-  "felder": {
-    "frage": ""
-  }
-}

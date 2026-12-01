@@ -2,7 +2,7 @@
 const model = process.env.FREEBUFF_AGENT_MODEL ?? 'nvidia/nemotron-3.5-super-vl-120b-a12b'
 
 export default {
-  id: 'recherche',
+  id: 'code-researcher',
   version: '1.0.0',
   displayName: 'Code-Recherche (where-we-are)',
   model,

@@ -24,8 +24,8 @@ Rollen
 | file-picker   | ordnet eine Aufgabe Dateien zu, mit Grund und Sicherheit     | list_dir, search_code, read_file   |
 | code-searcher | findet Stellen zu einem Muster, ohne Bewertung               | search_code, read_file             |
 | kontext       | liefert die Karte eines Bereichs samt bindenden Vertraegen   | list_dir, read_file, search_code   |
-| recherche     | beantwortet eine Code-Frage mit Pfad:Zeile als Beleg         | search_code, read_file             |
-| denker        | zerlegt eine Frage, nennt Belege und Abbruchkriterien        | keine (nur lesend, wenn noetig)    |
+| code-researcher | beantwortet eine Code-Frage mit Pfad:Zeile als Beleg       | search_code, read_file             |
+| thinker       | zerlegt eine Frage, nennt Belege und Abbruchkriterien        | keine (nur lesend, wenn noetig)    |
 | editor        | schlaegt einen Unified-Diff vor, schreibt ihn nicht          | read_file, search_code, list_dir   |
 | basher        | fuehrt genau einen Befehl aus, rohe Ausgabe, echter Exit     | run_command                        |
 | preflight     | fuehrt eine Repository-Pruefung aus und berichtet das Urteil | run_command                        |
@@ -83,6 +83,13 @@ Modi
 
 Hintergrund und Pollen
 ----------------------
+Ergebnisse
+----------
+Jeder erfolgreiche Lauf legt sein Ergebnis unter .agents/agent_result/<rolle>/
+ab: ergebnis.md (die Antwort), meta.json und run.log. Beim Start werden
+Ergebnisse geloescht, die aelter als 24 Stunden sind. Der Ordner ist
+gitignored und gehoert nicht ins Repository.
+
    node .agents/run.mjs --role kontext --set auftrag="..." &
    node .agents/poll.mjs                  # Tabelle aller Laeufe
    node .agents/poll.mjs --id <id> --tail 60
@@ -117,8 +124,7 @@ Schluessel, Drosselung, Routing
 - Modell: nvidia/nemotron-3.5-super-vl-120b-a12b, Endpunkt
   https://integrate.api.nvidia.com/v1 (per /v1/models geprueft).
 - Bis zu 32k Ausgabetokens, bei abgeschnittener Antwort waechst das Budget
-  schrittweise bis 65k. AGENT_STEPS begrenzt die Werkzeugschritte (Standard 16);
-  nach der Grenze folgt eine Zusammenfassung ohne Werkzeuge.
+  schrittweise bis 65k. AGENT_STEPS begrenzt die Werkzeugschritte (Standard 64); nach der Grenze folgt eine Zusammenfassung ohne Werkzeuge. Datei-, Such- und Antwortgrenzen sind grosszuegig (60k Zeichen je Ergebnis, 40k je Werkzeugantwort).
 - 401/403: sofort der naechste Schluessel.
 - 429: ohne Wartezeit der naechste Schluessel (Key-Routing).
 - Netzfehler und 5xx: kurze Pause, dann naechster Schluessel, zwei Runden.
@@ -148,9 +154,12 @@ Belege (01.12.2026)
 - code-searcher: "Kernbibliothek fehlt" -> scripts/parity_core.py:51.
 - file-picker: "Ticklaenge" -> 10 Dateien mit Grund und Sicherheit.
 - kontext: Einstieg Simulationskern -> Karte, drei Punkte als "ungeprueft".
-- recherche: "Wo wird ticks_per_day gelesen?" -> Pfad:Zeile-Belege.
-- denker: "Risiken eines zweiten Tick-Pfads" -> Plan mit Abbruchkriterium.
-- editor: "Exit-Code von preflight.py" -> Unified-Diff, DOC-015 benannt.
+- code-researcher: "Wo wird ticks_per_day gelesen?" -> Pfad:Zeile-Belege.
+- thinker: "Risiken eines zweiten Tick-Pfads" -> Plan mit Abbruchkriterium.
+- editor: "Exit-Code von preflight.py" -> Unified-Diff auf scripts/preflight.py:250.
+- Ergebnisse 01.12.: file-picker, kontext, code-researcher, thinker, editor,
+  code-searcher, basher je Exit 0; Antworten unter .agents/agent_result/<rolle>/,
+  mit Pfad:Zeile belegt (code-researcher: world_core.c:270/273, world_commands.c:184).
 - preflight: PASS am 01.12.2026, keine Blockaden.
 - gate: verify_ssot alle PASS, Exit 0.
 - Key-Routing real: key#1 401 -> key#2 200 in einem Lauf, Exit 0.

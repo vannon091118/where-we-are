@@ -54,16 +54,16 @@
       }
     },
     {
-      "id": "recherche",
-      "rolle": "recherche",
+      "id": "code-researcher",
+      "rolle": "code-researcher",
       "modus": "llm",
       "felder": {
         "frage": "Wo wird ticks_per_day gelesen?"
       }
     },
     {
-      "id": "denker",
-      "rolle": "denker",
+      "id": "thinker",
+      "rolle": "thinker",
       "modus": "llm",
       "felder": {
         "frage": "Welche Risiken haette ein zweiter Tick-Pfad?"
