@@ -9,13 +9,17 @@
 #include <sys/stat.h>
 
 #include "assets_demo.h"
+#include "font.h"
 #include "hud_demo.h"
+#include "m32.h"
 #include "m51_live.h"
 #include "m52_live.h"
-#include "m32.h"
 #include "m6_live.h"
 #include "map_demo.h"
 #include "save_check.h"
+#include "selection.h"
+#include "session.h"
+#include "view.h"
 #include "world.h"
 #include "world_demo.h"
 
@@ -92,14 +96,69 @@ int host_run_m52_check(void) { headless_block("--m52-check"); return 1; }
 int host_run_m6_check(void) { headless_block("--m6-check"); return 1; }
 int host_run_save_check(void) { headless_block("--save-check"); return 1; }
 
+/* Fensterzweig-Funktionen, die sim_host.c referenziert, im headless Bau aber
+   nie erreicht werden (--dump-draw kehrt vor jeder Kontexterzeugung zurueck).
+   Sie liefern nur Rueckfaelle, damit der Link gelingt. */
+
+bool host_font_init(void) { return true; }
+
+void host_font_unload(void) {}
+
+bool host_hash_now(simcore_world_t *world, char out[65]) {
+    (void)world;
+    if (!out) return false;
+    out[0] = 0;
+    return true;
+}
+
+host_layout_t host_layout_for(int screen_w, int screen_h) {
+    (void)screen_w;
+    (void)screen_h;
+    return (host_layout_t){ 0, 0, 1, 0, 0, HOST_VIEW_W, HOST_VIEW_H };
+}
+
+void host_render_frame(RenderTexture2D target, simcore_world_t *world,
+                       int ticks_done, const host_selection_t *selection,
+                       const char *start, const char *current,
+                       const char *notice, host_layout_t layout,
+                       const host_click_trace_t *click,
+                       const char *sequence) {
+    (void)target;
+    (void)world;
+    (void)ticks_done;
+    (void)selection;
+    (void)start;
+    (void)current;
+    (void)notice;
+    (void)layout;
+    (void)click;
+    (void)sequence;
+}
+
+bool host_click(simcore_world_t *world, host_layout_t layout,
+                Vector2 screen_point, host_selection_t *selection,
+                host_click_trace_t *trace) {
+    (void)world;
+    (void)layout;
+    (void)screen_point;
+    (void)selection;
+    (void)trace;
+    return false;
+}
+
+int host_run_sequence(const char *sequence, RenderTexture2D target) {
+    (void)sequence;
+    (void)target;
+    return 1;
+}
+
 /* Sequenzen sind Belege aus dem Fensterlauf: ohne Fenster gibt es sie nicht. */
 bool host_sequence_requested(const char *sequence) {
     (void)sequence;
     return false;
 }
 
-/* Ohne Fenster gibt es keine Sitzungswelt: der Host beendet sich mit Exit 1,
-   statt in einen halb gebauten Darstellungszweig zu laufen. */
+/* Ohne Fenster gibt es keine Sitzungswelt: Exit 1 statt halb gebautem Darstellungszweig. */
 simcore_world_t *host_build_world_m32(void) {
     headless_block("host_build_world_m32");
     return NULL;

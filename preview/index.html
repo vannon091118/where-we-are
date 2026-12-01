@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zehn Tage</title>
 <style>
-  :root { color-scheme: dark; --line:#3b372f; --muted:#a89e8d; --ok:#8fb79a; --bad:#d98b7f;
+  :root { color-scheme: dark; --line:#6b6657; --muted:#a89e8d; --ok:#8fb79a; --bad:#d98b7f;
     --bg:#14130f; --panel:#1e1c17; --warn:#d3a468; --ink:#efe9dd; }
   * { box-sizing: border-box; }
   html, body { height:100%; }
@@ -143,14 +143,16 @@
   .search input { font:inherit; font-size:13px; color:var(--ink); background:#161510;
     border:1px solid var(--line); border-radius:7px; padding:7px 9px; }
 
-  button { font:inherit; font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
+  button { font:inherit; font-size:13px; padding:10px 16px; border-radius:8px; border:1px solid var(--line);
     background:var(--panel); color:var(--ink); cursor:pointer; }
   button:hover { border-color:#544f44; }
+  button:focus-visible { outline:2px solid var(--ok); outline-offset:2px; }
   button[aria-pressed="true"] { border-color:var(--warn); color:var(--warn); }
   button:disabled { opacity:.45; cursor:default; }
-  a.button { display:inline-block; text-decoration:none; font-size:13px; padding:7px 12px;
+  a.button { display:inline-block; text-decoration:none; font-size:13px; padding:10px 16px;
     border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); }
   a.button:hover { border-color:#544f44; }
+  a.button:focus-visible { outline:2px solid var(--ok); outline-offset:2px; }
 
   .bar { display:flex; align-items:center; justify-content:space-between; gap:14px;
     padding:9px 16px; border-top:1px solid var(--line); background:var(--panel); flex-wrap:wrap; }
@@ -160,6 +162,8 @@
     border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:#161510; }
   .checkline { margin:0; padding:4px 16px 8px; font-size:11px; color:var(--muted); }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.skip-link { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+.skip-link:focus { position:static; width:auto; height:auto; padding:10px 16px; background:var(--panel); color:var(--ink); border:2px solid var(--ok); z-index:50; }
 
   /* Arbeits- und Bauleisten: Raster aus Tasten mit Notizzeile. */
   .bau { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
@@ -244,7 +248,8 @@
 </style>
 </head>
 <body>
-<div class="app">
+  <a href="#world" class="skip-link">Direkt zur Welt springen</a>
+  <div class="app">
   <header class="top">
     <div class="brand">
       <b>Sandbox</b>
@@ -340,8 +345,8 @@
         <h2>Arbeit</h2>
         <button id="workClose" aria-label="Arbeit schließen">×</button>
       </div>
-      <label class="search">
-        <span>Suchen</span>
+      <label class="search" for="workSearch">
+        Suchen
         <input id="workSearch" type="search" placeholder="Stätte oder Rezept" autocomplete="off">
       </label>
       <div class="bau" id="migrationBar"></div>

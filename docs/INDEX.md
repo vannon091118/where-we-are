@@ -80,6 +80,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [risk-register](09-planning/risk-register.md)
 - [rts-ui-concept](09-planning/rts-ui-concept.md)
 - [m5-scope](09-planning/m5-scope.md)
+- [adr-90-architektur-bewertung](09-planning/adr-90-architektur-bewertung.md)
 - [adr-template](10-templates/adr-template.md)
 - [system-spec-template](10-templates/system-spec-template.md)
 - [task-template](10-templates/task-template.md)
