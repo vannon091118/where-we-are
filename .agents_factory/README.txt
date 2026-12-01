@@ -28,6 +28,57 @@ auch nach Fehlern entsteht. Reine
 check-Laeufe (Gate, CI) bleiben modellfrei. Ein Plan enthaelt keinen eigenen
 distill; Handoffs duerfen ihn nicht anfordern.
 
+Waehrend der Lauf laeuft, wartet der Main-Agent nicht und pollt nicht: er
+prueft Doku, Pfade, Ordner-Hierarchie und Hygiene statisch am Baum, zieht die
+README ohne Technik auf den Projektstand und arbeitet sonst genau einen
+kleinen, abgegrenzten Scope. Die eigentliche Arbeit ist der Distill-Report;
+verbindlich steht die Regel oben in AGENTS.md.
+
+Workflow-Checkpoint
+--------------------
+Ein Modelllauf schliesst nicht mehr ab, nur weil der letzte Job fertig ist.
+Drei Root-Artefakte halten den Zustand, die Hooks setzen ihn durch:
+
+| Datei | Ablage | Bedeutung |
+|---|---|---|
+| `Status.0` | versioniert im Root | Ausgangszustand, wird nie veraendert |
+| `Status.1` | lokal, gitignored | entsteht beim ersten Modellaufruf oder beim Oeffnen des Checkpoints, hat Vorrang |
+| `COMMIT.OK` | lokal, gitignored, 0 Byte | Freigabe fuer Git-Schreibzugriffe |
+
+Erlaubt ist nur: `Status.0` da, `Status.1` weg, `COMMIT.OK` vorhanden und leer.
+Alles andere sperrt. `llm.mjs` legt `Status.1` atomar mit `wx` an und entfernt
+die alte Freigabe; nur der erste Uebergang zaehlt, parallele Jobs sehen EEXIST.
+Der `daemon()` beginnt mit einem Root-Scan der drei Marker und blockiert dabei
+nie: die Sperre tragen `pre-commit`, `pre-push` und `pre-merge-commit`,
+`post-merge` entfernt die Freigabe. `run.mjs --init` legt die Hooks unter
+`.agents_factory/hooks` an und setzt `core.hooksPath`; `doctor.mjs` meldet den
+Stand, ohne etwas zu aendern.
+
+Der Distill-Report traegt eine TODO-Liste mit stabilen IDs. `finalisiere()`
+legt beim ersten Durchlauf Bestand und SHA-256 der normalisierten Aufgabenliste
+im Manifest ab (`checkpoint`) und gibt nicht frei. Der Main-Agent liest den
+Report, arbeitet die Punkte ab und setzt die Haken selbst auf `[x]`; `--resume`
+prueft IDs, Texte und Haken gegen den Bestand. Erst dann entfernt der Finalizer
+`Status.1`, legt `COMMIT.OK` als leere Datei an, setzt `Last run` genau einmal
+und archiviert. Solange der Checkpoint offen ist, laufen keine Folgelaeufe,
+kein `Last run`, keine Archivierung. Ein fehlender oder fehlgeschlagener
+Distill-Report gibt nie frei; `completed_with_errors` schliesst nach quittiertem
+Report regulaer ab. Reine check-Laeufe ohne Modellarbeit behalten ihren Ablauf.
+
+Ein frischer Klon hat keine Freigabe: `run.mjs --init` legt `COMMIT.OK` leer an,
+solange kein `Status.1` liegt. Scheitert der Distill oder liefert er keine
+Checkliste, startet `--resume` den Job erneut, genau ein Versuch pro Aufruf;
+eine blosse Plan-Einreichung loest keinen Modellaufruf aus. Erst ein gueltiger,
+quittierter Report schliesst den Lauf. Ein Plan mit unbekanntem Modus wird abgelehnt, damit kein
+Lauf das Gate ueberspringt.
+
+Geprueft am 01.12.2026 mit 27 Modulpruefungen (Zustandstabelle, atomarer
+Uebergang, Hash bei Haken/Text/Luecke, Hook-CLI) und 36 End-to-End-Pruefungen
+gegen einen lokalen Stub (fehlender Distill, Report ohne Checkliste,
+Wiederholung per `--resume`, offener Checkpoint, veraenderte und halb
+quittierte Liste, Freigabe, Archivierung, abgelehnter Plan-Modus). Die Testskripte lagen ausserhalb
+des Baums; ein echter Modellaufruf war dafuer nicht noetig.
+
 1M-Kontext
 ----------
 Das 120B-Thinking-Modell liest betroffene Dateien vollstaendig und verdichtet

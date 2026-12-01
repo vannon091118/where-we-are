@@ -61,6 +61,13 @@ export function pruefeAusgabe(text, rolle, vertrag) {
   return { ok: erfolg, format: false, status: daten.status, grund: erfolg ? '' : `Vertragsstatus ${daten.status}` }
 }
 
+// Rollen mit Urteil brauchen im Korrekturversuch genau dieselben Zusatzfelder.
+// Ohne diesen Hinweis wiederholte der Agent den Formatfehler (Run 74, Job 004).
+const ZUSATZ_FELDER = {
+  crosscheck: ' Zusaetzlich Pflicht: `verdict` (pass | pass_with_notes | block) und `findings` als Array, darf leer sein, je Eintrag id, severity, problem, required_correction.',
+  'red-team': ' Zusaetzlich Pflicht: `verdict` (pass | pass_with_notes | block) und `findings` als Array, darf leer sein, je Eintrag id, severity, problem, required_correction.',
+}
+
 export function korrekturHinweis(grund, rolle) {
-  return `Die vorherige Ausgabe erfuellte den Output-Contract nicht (${grund}). Ergänze ausschließlich den fehlenden CONTRACT-Block mit role=${rolle}, status, summary und evidence. Wiederhole keine Analyse.`
+  return `Die vorherige Ausgabe erfuellte den Output-Contract nicht (${grund}). Ergänze ausschließlich den fehlenden CONTRACT-Block mit role=${rolle}, status, summary und evidence.${ZUSATZ_FELDER[rolle] ?? ''} Wiederhole keine Analyse.`
 }

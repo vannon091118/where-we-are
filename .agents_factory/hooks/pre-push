@@ -1,0 +1,3 @@
+#!/bin/sh
+# Werkbank-Hook pre-push: Sperre und Freigabe kommen aus checkpoint.mjs.
+exec node "$(git rev-parse --show-toplevel)/.agents_factory/ci/hooks.mjs" pruefen

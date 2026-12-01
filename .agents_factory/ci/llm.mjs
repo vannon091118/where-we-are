@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { pruefeBefehl } from './guard.mjs'
 import { ladeEnv, pfadImBaum, schluessel } from './env.mjs'
 import { korrekturHinweis, ladeVertrag, pruefeAusgabe } from './contract.mjs'
+import { beginneModelllauf } from './checkpoint.mjs'
 import { spawnSync } from 'node:child_process'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -342,7 +343,15 @@ async function werkzeug(name, argumente) {
   return `BLOCK: unbekanntes Werkzeug: ${name}`
 }
 
+let modelllaufMarkiert = false
+
 async function runde(nachrichten, schluesselWert, mitWerkzeugen = true) {
+  // Erster echter Modellaufruf: Status.1 anlegen und die alte Freigabe entfernen.
+  // Atomar ueber 'wx' in checkpoint.mjs; parallele Jobs sehen EEXIST.
+  if (!modelllaufMarkiert) {
+    beginneModelllauf(id)
+    modelllaufMarkiert = true
+  }
   const antwort = await fetch(`${basis}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${schluesselWert}` },

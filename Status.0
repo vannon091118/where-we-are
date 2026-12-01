@@ -1,0 +1,8 @@
+STATUS 0
+
+Ausgangszustand der Werkbank: kein Modelllauf aktiv.
+Git-Schreibzugriff gibt es nur mit Status.0 und leerem COMMIT.OK ohne Status.1.
+Status.1 entsteht beim ersten Modellaufruf oder beim Oeffnen des Checkpoints
+eines Laufs, hat Vorrang vor dieser Datei und verschwindet erst nach quittiertem
+Distill-Report.
+Diese Datei wird nie veraendert.

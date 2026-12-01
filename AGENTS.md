@@ -1,6 +1,19 @@
 # AGENTS.md
 
-Last run: 73
+Last run: 74
+
+## Waehrend des Laufs: parallele Pflichtarbeit (P0, gilt ab dem Start jedes Laufs)
+
+Sobald ein Lauf laeuft, wartet der Main-Agent nicht. Kein `sleep`, kein Timeout, kein Polling, kein Terminal-Warten (Regel 0c). Er arbeitet statisch am Baum, ohne den Lauf zu beeinflussen:
+
+1. **Doku-Kontrolle:** Aussagen, Pfade, Index und Links gegen den Baum lesen; falsche oder veraltete Aussagen korrigieren.
+2. **Repo-Pfad-Check:** jede genannte Datei und jeder genannte Ordner muss existieren; tote Pfade korrigieren.
+3. **Ordner-Hierarchie und Hygiene:** Ablage, Namen, ignorierte Reste und veraltete Verweise pruefen; korrigieren, was eindeutig falsch ist.
+4. **README ohne technische Dokumentation** auf den aktuellen Projektstand ziehen. Technik bleibt in `docs/12-projekt/technik.md`, die README traegt Spielidee, Stand und Grenzen.
+
+Ist keine dieser Aufgaben noetig, bearbeitet er fuer die Dauer des Laufs genau einen kleinen, abgegrenzten Scope und nennt ihn. Kein Leerlauf, keine Beschaeftigungstherapie.
+
+Die eigentliche Arbeit ist das Ergebnis des Laufs: den Distill-Report vollstaendig lesen, Widersprueche am Baum pruefen und die Punkte abarbeiten. Erst danach gilt der Lauf als aufgenommen (Regel 0). Waehrend des Laufs aendert der Main-Agent nichts an `.agents_factory/`, startet keine neuen Laeufe und greift nicht in Run-Ordner ein. Ausnahme ist die Quittung: die Haken in der Checkliste des Distill-Reports setzt er selbst.
 
 ## Pipeline-Pflicht (P0, vor allen anderen Regeln)
 
@@ -16,6 +29,7 @@ Regeln:
 
 - Agenten werden ohne Aufforderung genutzt: Arbeit verifizieren, Entscheidungen legitimieren, Follow-ups planen.
 - Parallel heisst im selben Lauf, nicht nacheinander.
+- Ein eigener Plan (`--submit`/`--plan`) ist erlaubt und ersetzt den Standardzyklus, wenn er die Pflichtpruefungen enthaelt. `evil-twin` und `red-team` sind zusaetzliche Gegenpruefungen, kein Ersatz fuer `crosscheck`.
 - Ein Plan enthaelt keinen eigenen `distill`; die Runtime haengt ihn an. Handoffs duerfen ihn nicht anfordern.
 - Reine `check`-Laeufe (Gate, CI) bleiben modellfrei und bekommen keinen `distill`.
 
@@ -50,7 +64,7 @@ Regeln:
 5. `completed_with_errors` ist ein abgeschlossener Run mit bekannten Fehlern; `running` ist kein Abschluss.
 6. Die Ergebnisse sind gitignored: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht.
 
-Die `.agents_factory`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene.
+Die `.agents_factory`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene. Seit dem Workflow-Checkpoint setzt der Finalizer die ID erst, wenn der Distill-Report quittiert ist; der Zustand steht im Manifest (`checkpoint`), nicht als zweite Statusliste in dieser Datei.
 
 Abgeschlossene Pipeline-Runs verschiebt die Rotation nach `.agents_factory/agent_result/jobs/<run>/`; dort bleiben hoechstens fuenf Runs (`AGENT_RESULT_KEEP`). Ein laufender Run bleibt unter `.agents_factory/agent_result/<run>`. Ein Run mit genau einem Job liegt flach direkt im Run-Ordner; nur Mehr-Job-Runs haben `jobs/<nr>/`-Unterordner.
 

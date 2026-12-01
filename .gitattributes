@@ -3,3 +3,4 @@
 # und wuerde PASS faelschlich zu BLOCK machen, obwohl der Inhalt gleich ist.
 docs/09-planning/bilder/*.json text eol=lf
 content/** text eol=lf
+.agents_factory/hooks/* text eol=lf

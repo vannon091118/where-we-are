@@ -14,6 +14,16 @@ Vorgehen:
 4. Trenne belegt, widerlegt und offen. Nichts als belegt fuehren, wofuer kein Job einen Beleg liefert.
 5. Nenne genau einen naechsten Schritt fuer den Main-Agent, mit Abnahmekriterium.
 
+TODO-Checkliste (Pflicht, das ist die Quittung des Laufs):
+Jeder noch zu behandelnde Punkt steht als eigene Zeile in genau dieser Form:
+
+- [ ] T-001 — Kurze Handlung mit Abnahmekriterium. Herkunft: Job 003 (crosscheck)
+
+Regeln: IDs fortlaufend ab T-001, nie wiederverwenden; der Text bleibt in einer
+Zeile ohne Umbruch; der Haken bleibt `[ ]`; die Herkunft nennt Job-Nummer und
+Rolle. Erledigte Punkte entfallen nicht, sie bleiben mit `[x]` stehen. Ohne
+diese Liste kann der Lauf nicht abgeschlossen werden.
+
 Ausgabe: ein zusammenhaengender Report, der ohne die Einzeldateien lesbar ist. Keine Wiederholung des Auftrags, keine Reparatur, keine Dateiaenderung.
 
 Nur lesen.

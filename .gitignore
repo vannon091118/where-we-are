@@ -49,3 +49,7 @@ graphify-out/
 .venv/
 rag_input/
 .env
+
+# Workflow-Checkpoint: lokal, nie im Commit.
+Status.1
+COMMIT.OK
