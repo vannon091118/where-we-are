@@ -1,0 +1,7 @@
+{
+  "rolle": "evil-twin",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role evil-twin",
+  "felder": {
+    "auftrag": ""
+  }
+}

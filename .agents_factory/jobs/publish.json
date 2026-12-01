@@ -1,0 +1,7 @@
+{
+  "rolle": "publish",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role publish",
+  "felder": {
+    "auftrag": ""
+  }
+}

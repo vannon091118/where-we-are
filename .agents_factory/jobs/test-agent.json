@@ -1,0 +1,7 @@
+{
+  "rolle": "test-agent",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role test-agent",
+  "felder": {
+    "auftrag": ""
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "rolle": "export-mapper",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role export-mapper",
+  "felder": {
+    "auftrag": ""
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "rolle": "code-researcher",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role code-researcher",
+  "felder": {
+    "frage": ""
+  }
+}

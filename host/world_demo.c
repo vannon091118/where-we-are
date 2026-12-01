@@ -7,6 +7,8 @@
 #include "font.h"
 #include "live_actions.h"
 #include "live_panels.h"
+#include "play_flow.h"
+#include "playthrough.h"
 #include "save_menu.h"
 #include "session.h"
 #include "view.h"
@@ -189,6 +191,12 @@ int host_run_world_demo(void) {
 /* Interaktiver Raylib-Live-Host für die echte P4-Weltansicht. Die gleiche
    Atlas-/Chunk-Pipeline wie beim Beleg; die Kern-Zeit laeuft in fester Taktung
    ueber den Akkumulator und pausiert bei Fensterverlust. */
+int host_run_world_live_flow(void) {
+    host_play_flow_enable_test();
+    int rc = host_run_world_live();
+    return rc || host_play_flow_fehler() ? 1 : 0;
+}
+
 int host_run_world_live(void) {
     simcore_world_t *world = host_build_world();
     if (!world) return 1;
@@ -238,19 +246,25 @@ int host_run_world_live(void) {
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
     view.hud = true;
     host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
+    if (host_playthrough_active()) {
+        host_playthrough_day0(world);
+        host_world_view_draw(&view, world, 0.0f);
+        BeginDrawing(); ClearBackground(BLACK);
+        host_world_view_present(&view, layout);
+        host_playthrough_capture();
+        EndDrawing();
+    }
     host_live_actions_t actions; host_live_actions_init(&actions);
     host_save_menu_t save_menu; host_save_menu_init(&save_menu);
     int ticks_done = 0; double tick_accumulator = 0.0;
-    bool paused = false;
+    host_play_flow_t flow = { 0 }; host_play_flow_init(&flow);
     int rc = 0;
 
     while (!WindowShouldClose()) {
-        if (host_input_key(KEY_P)) paused = !paused;
-        if (host_input_key(KEY_F2)) { simcore_destroy(world); world = host_build_world();
-            ticks_done = 0; paused = false; }
-        bool focused = IsWindowFocused();
-        if (!paused && !host_live_advance(world, &ticks_done, &tick_accumulator,
-                               focused ? (double)GetFrameTime() : 0.0,
+        if (!host_play_flow_step(&flow, &world, &ticks_done)) break;
+        bool focused = host_play_flow_test() || IsWindowFocused();
+        if (!flow.paused && !host_live_advance(world, &ticks_done, &tick_accumulator,
+                               focused ? (host_play_flow_test() ? 0.1 : (double)GetFrameTime()) : 0.0,
                                !focused)) {
             fprintf(stderr, "BLOCK: simcore_tick\n");
             rc = 1;
@@ -289,7 +303,7 @@ int host_run_world_live(void) {
         EndTextureMode();
         BeginDrawing();
         ClearBackground(BLACK);
-        host_world_view_present(&view, layout);
+        host_world_view_present(&view, layout); host_playthrough_capture();
         EndDrawing();
     }
 

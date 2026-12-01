@@ -21,6 +21,37 @@ Die Cloud transportiert später höchstens versionierte Spielstände, Replay-Seg
 
 **Startkonfiguration:** Pages für statische Dateien, sonst nichts. Pages Functions sind Worker-Code und zählen zu den Workers-Limits. Ein einfacher statischer Browser-Build braucht keine Worker-API.
 
+## Fehlererfassung im Desktop-Host
+
+**Stand 01.12.2026 — Befund, keine Aktivierung.** Fünf Abfragen an den
+Dienstkatalog der Gravity Index (Absturzmeldung für einen nativen C/C++-Client,
+Fehlerverfolgung für einen Playtest-Build, „application monitoring and error
+tracking“, „Sentry error monitoring crash reporting“, „error monitoring and
+crash reporting SDK for a desktop application“) lieferten **keine Empfehlung**;
+die Suche bedient diese Sparte nicht. Nur der Katalog selbst (`browse`,
+Kategorie Monitoring) führt Sentry, Bugsnag, Rollbar, Raygun und Airbrake. Aus
+einem fehlenden Vorschlag wird kein stillschweigender Beschluss.
+
+Von diesen Anbietern nennt nur Sentry einen offiziellen C/C++-Client: das
+`getsentry/sentry-native`-SDK, ein CMake-Projekt, offiziell für Windows (MSVC
+und LLVM-MinGW) gebaut. Zwei Eigenschaften entscheiden für dieses Projekt:
+
+- **Ohne DSN kein Netzverkehr.** Fehlt der DSN und ist `SENTRY_DSN` nicht
+  gesetzt, sendet das SDK keine Ereignisse. Lokales Spielen bleibt unabhängig
+  davon.
+- **Der Windows-Standardbackend `crashpad` braucht ein zweites Programm neben
+  der EXE** (`crashpad_handler`), der native Backend zusätzlich `sentry-crash`
+  und `sentry-wer.dll`. Das kollidiert mit der Regel „keine Laufzeit-DLL neben
+  der EXE“. Nur `breakpad` und `inproc` laufen im Prozess und schreiben den
+  Absturz auf die Platte; gesendet wird beim nächsten Start.
+
+Vor der ersten Zeile Integrationscode müssen ein Beschluss (V-38), ein
+Release-Artefakt und ein Playtest stehen. Die Bedingungen sind: statisch
+gebundenes SDK, ausdrückliches Opt-in im Startdialog, keine Spieldaten im
+Ereignis, Absturzdateien im Benutzerverzeichnis und nie im Repository. Solange
+das nicht gilt, bleibt die Fehlererfassung ein Vorschlag und ist nicht Teil des
+Builds.
+
 ## Free-Tier-Rahmen
 
 Recherche-Stand: 28.11.2026. Limits können sich ändern und sind vor Aktivierung erneut anhand der verlinkten offiziellen Dokumentation zu prüfen. Sie werden nicht als feste Annahmen in die Simulation eingebaut.
@@ -76,4 +107,7 @@ Keine Cloudflare-Accounts, Worker, Datenbanken, Auth, Domains oder Deployment-Ko
 - [Cloudflare D1 Pricing](https://developers.cloudflare.com/d1/platform/pricing/)
 - [Cloudflare KV Limits](https://developers.cloudflare.com/kv/platform/limits/)
 - [Cloudflare R2 Pricing](https://developers.cloudflare.com/r2/pricing/)
+- [Sentry for Native](https://docs.sentry.io/platforms/native/)
+- [Sentry: Data Source Name](https://docs.sentry.io/product/sentry-basics/dsn-explainer/)
+- [Sentry Native: Backends](https://docs.sentry.io/platforms/native/configuration/backends/)
 - [Vercel Terms of Service](https://vercel.com/legal/terms)

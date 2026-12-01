@@ -8,7 +8,7 @@ committeten Beleg; angekündigte Arbeit ist kein Haken.
 ## Prüflauf
 
 ```bash
-python scripts/preflight.py                         # PASS
+python scripts/preflight.py                         # PASS, Bericht artifacts/preflight-report.md
 make -C cpp-core test                               # 377/0
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
@@ -18,6 +18,10 @@ python scripts/verify_roof_negative.py --negative first  # NEGATIV PASS
 python scripts/verify_roof_negative.py --negative eave   # NEGATIV PASS
 python scripts/verify_save_store.py                 # PASS, SaveStore-Beleg
 ```
+
+Der Preflight-Stand hängt an den Render-Belegen; bei parallelen Änderungen an
+Host und Bildern zählt der Bericht des eigenen Laufs. Der Lauf vom 01.12.2026
+meldet PASS.
 
 Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
 CI ist aktiv; die PR-Prüfungen `build-and-test` und `Devin Review` liefen
@@ -73,7 +77,8 @@ zuletzt für Pull Request #66 erfolgreich.
   First-/Traufenflächen und die aktuellen M6-LOD-Stufen. Die M5-Assertions
   blieben unverändert; keine wurde entfernt, übersprungen oder in der Toleranz
   geweitet.
-- [x] **A6.2 — M5-Beleg und Preflight.** Preflight ist PASS; der
+- [x] **A6.2 — M5-Beleg und Preflight.** Preflight war zum Abschluss von A6.2
+  PASS (aktueller Lauf: PASS, Bericht `artifacts/preflight-report.md`); der
   [M5-Beleg](../08-validation/m5-evidence.md) beschreibt M5.3 als belegt und verweist auf den M5-Verifier und die eigene Dach-/LOD-Abnahme. `make -C cpp-core test` meldet
   grün (Zahl im Prüflauf oben), `verify_m50.py` und `verify_m6.py` bleiben PASS, `verify_m5.py` und
   `verify_roof_lod.py` enden mit Exit 0.
@@ -100,17 +105,17 @@ zuletzt für Pull Request #66 erfolgreich.
 ## Offene MVP-Punkte
 
 - [ ] **Lizenz/Notices und Release-Artefakt.** Es gibt keine Lizenzdatei und
-  kein verteilbares Release; beides bleibt eine eigene Entscheidung.
-- [x] **UX-Playtest (Skript).** Acht Nutzerreisen gegen die echten
-  Host-Handler, 0 Fehler, 18 Belegdateien zurückgestellt; Beleg:
-  [ux-playtest](../08-validation/ux-playtest.md). Das ist kein menschlicher
-  Playtest und keine echte Tastatur-Eingabe.
+  kein verteilbares Release; beides bleibt eine eigene Entscheidung. Befund,
+  Reihenfolge und Abnahmekriterien stehen im
+  [Release-Plan](release-binary-plan.md); R0 verlangt zuerst grüne Gates.
 - [ ] **Playtest.** Ein echter Desktop-Playtest mit der aktuellen Slice ist
-  nicht belegt.
+  nicht belegt. Pause, Neustart und Beenden sind automatisiert belegt
+  (`--ux-flow`, `docs/09-planning/bilder/ux-flow.json`, `UX-FLOW PASS 4/4`);
+  ein Lauf mit einer Person fehlt weiterhin.
 
 ## Sequenz
 
 A4.3, A6.1, A6.2 und A6.3 sind erledigt; der SaveStore ist als eigenes MVP-Paket
-belegt. A8 ist das M7-Gate nach dem MVP; Lizenz/Release und Playtest bleiben
+belegt. A8 beginnt erst nach dem M7-Gate; Lizenz/Release und Playtest bleiben
 eigene MVP-Pakete und werden nicht
 als erledigt gezählt, weil der Host bereits baut.

@@ -1,0 +1,7 @@
+{
+  "rolle": "compress",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role compress",
+  "felder": {
+    "auftrag": ""
+  }
+}

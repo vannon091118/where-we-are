@@ -1,6 +1,6 @@
 # UX-Playtest
 
-Neun Nutzerreisen gegen den Raylib-Host plus Bildmatrix, Schritt für Schritt
+Die Reisen gegen den Raylib-Host plus Bildmatrix, Schritt für Schritt
 geprüft. Der Lauf
 spielt die Aktionen, die ein Spieler auslöst (Person wählen, Arbeit zuweisen,
 Raum bauen, Panel öffnen, zoomen, speichern), und prüft nach jeder Reise die
@@ -35,7 +35,9 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
 | `zoom` | 20/45/100/450 % mit 20 Agenten | vier LOD-Stufen, `drawn` ≤ `visible` je Stufe |
 | `speichern` | Slot 1/2 speichern und laden, Korruption, Abbruch, fehlender Slot, F5-Menü | 15 Flags true, Menübild 1920×1080 |
 | `inject` | Echte Raylib-Events per `PlayAutomationEvent`: Taste, Mausrad, Mausposition, Pan | 10 Checks, `raylib` 5.5, keine Fehler |
+| `flow` | Pause, Neustart und Beenden wirken im laufenden Host: P friert den Tick, P setzt fort, F2 setzt Tick 0, ESC beendet | 4 Checks, `ux-flow.json`, Exit 0 |
 | `tasten` | E/R/ESC, Pfeile/Enter, F5/1–3/S/L, WASD, Mausrad ohne Fenster | 21 Bindungen OK, Zoom > 100 %, Pan in alle vier Richtungen |
+| `live` | `--world-live` acht Sekunden laufen lassen (`scripts/verify_host_live.py`, auch `make host-live`) | läuft noch, kein früher Exit; kein Beleg im Bilder-Verzeichnis neu oder geändert |
 | `draw` | Kern-Draw-Liste gegen die Preview-Liste in Node | `DRAW-PARITAET PASS`, 9 Entscheidungen |
 | `matrix` | Arbeit, Bau, Dach, Panels, Events, Agenten in drei Größen | 13 Bilder mit exakter Größe |
 
@@ -46,14 +48,18 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
   mit LOD, Speichern/Laden inklusive Korruption, Abbruch und fehlendem Slot,
   die 21 Tastenbindungen (E, R, ESC, Pfeile, Enter, F5, 1–3, S, L, WASD,
   Mausrad), echte Raylib-Events (`--ux-inject`: `PlayAutomationEvent`
-  schreibt in `CORE.Input`), Pause (`P`), Neustart (`F2`), Beenden (`ESC`),
-  Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
+  schreibt in `CORE.Input`), die Wirkung von Pause (`P`: Tick bleibt steht),
+  Neustart (`F2`: Tick 0) und Beenden (`ESC`: Exit 0) im laufenden Host
+  (`--ux-flow`), Belege dafür, Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
 - **Tasten ohne Fenster:** `host_input` ist die Eingabe-Abstraktion. Im Fenster
   liest sie Raylib, im Tastencheck (`--ux-keys`) einen gesetzten Zustand. Die
   Handler (`host_live_panels_key`, `host_save_menu_key`,
   `host_world_view_input`) laufen unverändert; geprüft wird die Bindung und
   ihre Wirkung, nicht der Raylib-Event selbst. Ein Ausfall der
   Plattform-Event-Schicht wäre hier nicht sichtbar.
+- **ESC im Flow-Test:** `PlayAutomationEvent` setzt `CORE.Input`, aber nicht
+  `WindowShouldClose`; der Flow-Lauf beendet deshalb über den Loop (ESC setzt
+  `quit`), nicht über das echte Fenster-Schließen. Der Exit-Code ist 0.
 - **Kein Pixel-Vergleich:** Geprüft werden JSON-Werte, Hash-Gleichheit und
   Bildgrößen. Die Bilder selbst sind Belege für das Auge, kein Orakel.
 
@@ -66,9 +72,16 @@ Datei danach zurück; die neu gerenderten Bilder liegen in
 Damit hinterlässt ein Lauf auf einer Nicht-Referenzmaschine keinen schmutzigen
 Baum.
 
-## Letzter Lauf
+## Letzte Läufe
 
 01.12.2026: Raylib 5.5 sauber aus Quellen gebaut (`libraylib.a` neu, Host
 gelinkt), **8 Reisen, 0 Fehler, 21/21 Tastenbindungen**, 18 Belegdateien neu
 gerendert und zurückgestellt. Beleg: `docs/09-planning/bilder/ux-keys.json`,
 `build/ux-playtest/report.json` und der Ausgabestatus von `make ux-playtest`.
+
+01.12.2026, nur die neuen Reisen: `python scripts/verify_ux.py --only flow`
+und `--only live` laufen je grün (1 Reise, 0 Fehler). `--ux-flow` meldet
+`UX-FLOW PASS 4/4` (Pause 2→2, Weiter 6, F2 0, ESC 40) und schreibt
+`docs/09-planning/bilder/ux-flow.json` mit `fehler: 0`; `verify_host_live.py`
+meldet `HOST-LIVE PASS (8 s ohne Abbruch, kein Beleg geschrieben)`. Der Sammellauf vom 01.12.2026 meldet **13 Reisen, 0 Fehler**
+(`build/ux-playtest/report.json`).

@@ -1,7 +1,0 @@
-{
-  "rolle": "synthesize",
-  "hinweis": "Felder fuellen, dann: node .agents/ci/run.mjs --role synthesize",
-  "felder": {
-    "auftrag": ""
-  }
-}

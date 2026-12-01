@@ -1,1 +1,0 @@
-- [Benutzerprofil](memory/user-profile.md) — Wer der Nutzer ist, Rolle, Arbeitsweise, Präferenzen (Sprache, Preflight, Commits, Paketgröße, Entscheidungen)

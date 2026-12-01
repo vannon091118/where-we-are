@@ -19,16 +19,25 @@ Thumbs.db
 .cache/
 *.wasm
 
-# Lokale Arbeitsstände und temporäre Ablagen. Sie gehören nicht in das
-# Repository; die Basis bleibt content/, scripts/, simcore/, host/ und tools/.
-# legacy/ ist dagegen versioniert: Es ist der in D-79 belegte Defold-Archivstand.
+# Generierte Laufbelege (kein Quellcode, keine Dokuquelle).
+docs/artifacts/
+
+# Lokale Werkzeug- und Provider-Ablagen. Bewusst nicht versioniert, aber
+# ausdrücklich Arbeitsmittel, kein Cleanup-Rest. Die Basis bleibt content/,
+# scripts/, simcore/, host/ und tools/; legacy/ ist dagegen versioniert: der in
+# D-79 belegte Defold-Archivstand.
 .claude/
+.claude.zip
+.codegraph/
+graphify-out/
+.agents/
 /analysis/where-we-are/BUSINESS_RULES.md
 /analysis/where-we-are/REPORT.html
 /analysis/where-we-are/topology.json
 /analysis/where-we-are/TOPOLOGY.html
 .cloud-attachments/
 .freebuff/
+# Temporäre Ablagen (kein Provider-Store).
 .temp/
 .xyz/
 *.xyz

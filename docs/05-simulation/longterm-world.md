@@ -1,9 +1,9 @@
 # Langzeit-Welt
 
-Stand 29.11.2026. Diese Scheibe ergänzt die 60-jährige Vorgeschichte um einen
-Plan für 100 bis 100.000 Jahre. Sie erfindet keine zweite Simulation: gerechnet
-werden Regionen, Bevölkerungen, Besitz und Vorräte je Jahr; einzelne Bürger
-bleiben im Tickpfad. Der Plan gehört dem Host und ist kein Save-Block.
+Stand 01.12.2026. Diese Scheibe ergänzt die 60-jährige Vorgeschichte um einen
+Jahresschritt für Regionen, Bevölkerungen, Besitz und Vorräte; einzelne Bürger
+bleiben im Tickpfad. Die Rechnung ist auf 100 bis 100.000 Jahre ausgelegt, aber
+keine Zielvorgabe. Der Plan gehört dem Host und ist kein Save-Block.
 
 ## Ziel und Grenze
 
@@ -47,6 +47,11 @@ aber keine Jahresliste. Nach dem Laden erzeugt der Host die Welt aus dem Seed
 neu und legt denselben Plan erneut darüber. Damit bleibt der Save klein und die
 Rechnung reproduzierbar; die Grenze steht in
 [Persistenz und Replay](../06-data/persistence-and-replay.md).
+
+## Host-Anbindung
+
+Der sichtbare Lauf, der CPU-Spieler, Kalender, Weltkarte und Benchmark stehen
+in [longturn-run.md](longturn-run.md).
 
 ## Jahresreihenfolge
 

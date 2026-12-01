@@ -144,6 +144,10 @@
     "exclude_directories": [
       ".git",
       ".claude",
+      ".codegraph",
+      "graphify-out",
+      ".agents",
+      ".agents_factory",
       "target",
       "dist",
       "out",

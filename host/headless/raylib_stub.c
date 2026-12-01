@@ -89,6 +89,14 @@ int host_run_asset_demo(void) { headless_block("--assets"); return 1; }
 int host_run_map_demo(void) { headless_block("--map"); return 1; }
 int host_run_world_demo(void) { headless_block("--world"); return 1; }
 int host_run_world_live(void) { headless_block("--world-live"); return 1; }
+int host_run_world_live_flow(void) { headless_block("--ux-flow"); return 1; }
+void host_playthrough_enable(void) { headless_block("--playthrough"); }
+int host_run_longturn(void) { headless_block("--longturn"); return 1; }
+int host_run_longturn_smoke(void) { headless_block("--longturn-smoke"); return 1; }
+int host_run_longturn_bench(int start_ticks, int max_ticks) {
+    (void)start_ticks; (void)max_ticks;
+    headless_block("--longturn-bench"); return 1;
+}
 int host_run_world_live_check(void) { headless_block("--world-live-check"); return 1; }
 int host_run_hud_demo(void) { headless_block("--hud"); return 1; }
 int host_run_m51_check(void) { headless_block("--m51-check"); return 1; }

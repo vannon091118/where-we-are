@@ -1,0 +1,7 @@
+{
+  "rolle": "editor",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role editor",
+  "felder": {
+    "auftrag": ""
+  }
+}

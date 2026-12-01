@@ -1,7 +1,0 @@
-{
-  "rolle": "harden",
-  "hinweis": "Felder fuellen, dann: node .agents/ci/run.mjs --role harden",
-  "felder": {
-    "auftrag": ""
-  }
-}

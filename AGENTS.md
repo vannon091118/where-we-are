@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Last run: 33
+Last run: 70
 ## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
 
 `Last run` ist kein Fortschrittszaehler, sondern das Commit-Signal fuer einen abgeschlossenen Arbeitszyklus. Bei jeder Aenderung der ID im Git-Diff gilt:
@@ -12,9 +12,41 @@ Last run: 33
 5. `completed_with_errors` ist ein abgeschlossener Run mit bekannten Fehlern; `running` ist kein Abschluss.
 6. Die Ergebnisse sind gitignored: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht.
 
-Die `.agents`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene.
+Die `.agents_factory`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene.
 
-Abgeschlossene Pipeline-Runs verschiebt die Rotation nach `.agents/agent_result/jobs/<run>/`; dort bleiben hoechstens fuenf Runs (`AGENT_RESULT_KEEP`). Ein laufender Run bleibt unter `.agents/agent_result/<run>`.
+Abgeschlossene Pipeline-Runs verschiebt die Rotation nach `.agents_factory/agent_result/jobs/<run>/`; dort bleiben hoechstens fuenf Runs (`AGENT_RESULT_KEEP`). Ein laufender Run bleibt unter `.agents_factory/agent_result/<run>`. Ein Run mit genau einem Job liegt flach direkt im Run-Ordner; nur Mehr-Job-Runs haben `jobs/<nr>/`-Unterordner.
+
+## Regel 0a: Agentenverträge (P0)
+
+Die Runtime ist der alleinige Orchestrator. Agenten starten keine Prozesse, keine Jobs und keine anderen Agenten; sie dürfen nur einen strukturierten `HANDOFF` mit Zielrolle, Folgeaufgabe und Kontext anfordern. Die Runtime validiert Rolle, Modus, Tiefe (max. 12), Job-Obergrenze (100), Pflichtfelder, Skills und Duplikate, erstellt den Job und übergibt bei einem Handoff ausschließlich den angeforderten `kontext`; ohne expliziten Handoff-Kontext wird das Vorgänger-`result.md` verwendet. Herkunft, `dependsOn` und `kette` stehen im Manifest.
+
+Jede Rolle nennt ihre Skills in `SKILLS: pfad1, pfad2` und enthält `{{"Skillinhalt"}}`. Die Runtime liest die Dateien und ersetzt den Platzhalter direkt durch den vollständigen Skillinhalt; der Agent wählt keine Skills. Einzelaufruf und Pipeline benutzen denselben Prompt.
+
+Jeder llm-Job endet mit `CONTRACT:` und einem fenced JSON-Objekt (`role`, `status`, `summary`, `evidence`). Die Runtime prüft Pflichtfelder, Typen, Status und Rollenbindung gegen `.agents_factory/contracts/output.json`. Ein check-Job erzeugt denselben Block deterministisch (`complete` bei Exit 0, sonst `blocked`); die Runtime prüft ihn, führt aber keinen Modell-Korrekturversuch aus. Bei einem Formatfehler folgt genau ein Korrekturversuch mit demselben Rollenprompt, Skill und Kontext; danach Exit 95. Ein gültiger, aber nicht erfolgreicher Status endet mit Exit 96. Kein ungültiges Ergebnis wird still als Erfolg veröffentlicht. `result.md` enthält auch nach einer Formatkorrektur das vollständige fachliche Ergebnis; `run.log` enthält Prompt, alle Antworten, Werkzeugaufrufe und Werkzeugausgaben vollständig.
+
+## Regel 0b: Prozessgrenze für Agenten (P0, zwingend)
+
+Agenten dürfen das Terminal nur für read-only Inspektion nutzen. Tests, Testrunner, Builds, Skripte, Hintergrundprozesse und eigenmächtige Prozessstarts sind ohne ausdrückliche Main-Freigabe verboten. Das verhindert verwaiste Prozesse, unkontrollierten Ressourcenverbrauch und gegenseitige Korruption zwischen `.agents_factory`-Pipeline und Main-Agent.
+
+- Der Main-Agent gibt Freigaben ausschließlich im Plan je Job an: `"freigaben": ["tests"]`, `"scripts"` oder beide. Ein direkter Aufruf nutzt `run.mjs --freigabe tests,scripts`.
+- Ohne diese Angabe blockiert die Runtime jeden Test-, Build- und Skriptbefehl sowie Hintergrundprozesse im Werkzeug `run_command`. Die Blockade ist technisch und unabhängig vom Prompt; der Guard normalisiert Wrapper (`sudo`, `command`, `time`, `nice`), Paketmanager-Optionen mit Wert (`pnpm -C`, `npm -w`, `--filter`, `--prefix`) und direkte Test-/Build-Binaries (`.bin/jest`, `.bin/tsc`, `gradlew`, `dotnet`). `timeout` ist verboten.
+- Handoffs dürfen weder `check` noch `freigaben` anfordern und erben keine Main-Freigabe. Ein `check`-Job ist nur aus einem Main-Plan oder einem direkten Main-Aufruf erlaubt.
+- Die Rollen `basher`, `test-agent`, `gate` und `preflight` sind keine Ausnahme: Auch sie benötigen die ausdrückliche Freigabe, wenn sie Tests oder Skripte starten. Reine Leseoperationen bleiben erlaubt.
+- Jeder Job dokumentiert `freigaben` in `job.json` und `meta.json`; das Fehlen der Liste bedeutet keine Freigabe.
+
+## Regel 0c: Kein Timeout, kein Terminal-Warten (P0)
+
+Die Runtime benutzt keine künstlichen Fristen für Jobs, Modellaufrufe, Kommandos oder Warteschleifen. Ein Job endet durch den tatsächlichen Prozess-Exit, nicht durch `timeout`, `--job-timeout` oder `AGENT_RUN_TIMEOUT`. `run.mjs`, `factory.mjs` und `pipeline --plan/--submit` starten asynchron und kehren sofort zurück; es gibt kein blockierendes `--wait` auf einen Modelljob.
+
+Wenn alle Jobs beendet sind, schreibt der Finalizer genau einmal die neue `Last run`-ID in diese Datei und verschiebt den Run ins Archiv. Dieser Diff auf `AGENTS.md` ist das Abschluss-Signal: ID lesen, Manifest und jeden Job prüfen, nicht im Terminal auf einen Timer warten. `--status` ist eine kurze Abfrage, kein Polling-Ersatz.
+
+## Regel 0d: Mock und granular vor echtem Agentenlauf (P0)
+
+Ein echter Modelllauf ist die Ausnahme, nicht die Standardprüfung. Datenlieferung, Contracts, Handoff-Validierung, Status, Archiv/ID-Konsistenz, Guard und Metadaten werden zuerst deterministisch geprüft: mit einem lokalen Stub (`AGENT_BASE_URL`, `AGENT_KEYS`) oder mit granularen Checks (`node --check`, Guard-Matrix, Contract-Parser, Manifest-/Status-Abfrage). Ein echter Lauf ist nur für die End-to-End-Abnahme oder zur Reproduktion eines Fehlers nötig, der mit Mock nicht erreichbar ist. Dann genau ein Lauf, asynchron gestartet; kein Polling, keine Serienläufe. Stub- und Testdateien liegen außerhalb des Trees und werden nach der Prüfung entfernt.
+
+## Regel 0e: Zwei Ablagen, zwei Zwecke (P0)
+
+`.agents_factory/` ist ausschließlich die Runtime: Rollen, Pipeline-Skills, Jobs, Verträge und Läufe. `.agents/` ist die lokale Ablage der umgebenden Agenten, Skills, MCP- und Provider-Daten (u. a. Claude-Settings, Freebuff-Marker, Graphify/Codegraph, Memory); sie ist kein Runtime-Pfad: Die Runtime legt dort keine Rollen, Skills, Jobs oder Verträge ab und liest sie nicht als Konfiguration; sie wird nicht als Cleanup-Rest gelöscht. Pipeline-Skills bleiben in `.agents_factory/skills` und werden nicht nach `.agents` verschoben; umgekehrt wandern Provider-Daten nicht in die Runtime. Die Werkzeugsuche überspringt `.agents/` und `graphify-out/`.
 
 Verbindliche Arbeitsregeln. Bei Konflikt gilt diese Reihenfolge:
 

@@ -1,7 +1,0 @@
-{
-  "rolle": "reason",
-  "hinweis": "Felder fuellen, dann: node .agents/ci/run.mjs --role reason",
-  "felder": {
-    "frage": ""
-  }
-}

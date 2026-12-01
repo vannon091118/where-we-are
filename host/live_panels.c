@@ -8,7 +8,7 @@
 #include <stdio.h>
 
 #define PANEL_X 6.0f
-#define PANEL_Y 40.0f
+#define PANEL_Y 48.0f
 #define PANEL_W 176.0f
 #define PANEL_H 188.0f
 #define ROW_H 18.0f

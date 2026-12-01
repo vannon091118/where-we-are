@@ -1,0 +1,7 @@
+{
+  "rolle": "thinker",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role thinker",
+  "felder": {
+    "frage": ""
+  }
+}
