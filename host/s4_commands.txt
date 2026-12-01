@@ -1,4 +1,9 @@
 # M3.4 S4: Bedürfnisse, Mahlzeit, Wissen. Jede Zeile ist ein echter Kern-Command.
+# Eingabe des archivierten Laufs (docs/09-planning/bilder/raylib-m3.4-s4-run.json);
+# der S4-Runner existiert nicht mehr, die Zeilen sind Beleg und werden nicht
+# umgeschrieben. Die Rezept-IDs gelten in der Nummerierung des Laufs (Basis 15);
+# im heutigen Register stehen sie ab Basis 24: 15->24, 16->25, 17->26, 18->27,
+# 19->28. Prüfung: python3 scripts/verify_host_recipe_ids.py.
 select person 5
 tick 10
 shot bedarf
