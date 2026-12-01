@@ -38,6 +38,17 @@ async function veroeffentliche() {
     'utf8',
   )
   try {
+    const auftrag = JSON.parse(await readFile(path.join(dir, 'job.json'), 'utf8'))
+    const prompt = await readFile(path.join(dir, 'prompt.txt'), 'utf8')
+    await writeFile(
+      path.join(ziel, 'auftrag.json'),
+      `${JSON.stringify({ rolle, id, felder: auftrag.felder, prompt }, null, 2)}\n`,
+      'utf8',
+    )
+  } catch {
+    // Auftrag fehlt: Ergebnis bleibt lesbar.
+  }
+  try {
     await writeFile(path.join(ziel, 'run.log'), await readFile(path.join(dir, 'run.log'), 'utf8'))
   } catch {
     // Protokoll fehlt: Ergebnis bleibt trotzdem nutzbar.
@@ -176,7 +187,7 @@ async function suche(muster, start) {
       const zeilen = text.split('\n')
       for (let i = 0; i < zeilen.length; i += 1) {
         if (regex.test(zeilen[i])) {
-          treffer.push(`${path.relative(ROOT, voll).split(path.sep).join('/')}:${i + 1}: ${zeilen[i].trim().slice(0, 200)}`)
+          treffer.push(`${path.relative(ROOT, voll).split(path.sep).join('/')}:${i + 1}: ${zeilen[i].trim().slice(0, 500)}`)
           if (treffer.length >= 100000) return
         }
       }
@@ -209,7 +220,7 @@ async function werkzeug(name, argumente) {
       maxBuffer: 4 * 1024 * 1024,
     })
     const aus = `${lauf.stdout ?? ''}${lauf.stderr ?? ''}`.trim()
-    return `EXIT=${lauf.status}\n${aus.slice(0, 8000) || '(keine Ausgabe)'}`
+    return `EXIT=${lauf.status}\n${aus.slice(0, 40000) || '(keine Ausgabe)'}`
   }
   if (name === 'search_code') return suche(String(werte.muster ?? ''), werte.verzeichnis)
   if (name === 'read_file') {

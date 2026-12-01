@@ -110,6 +110,16 @@ async function warte(dir, sekunden) {
   return false
 }
 
+async function neuesteZeit(verzeichnis) {
+  let neueste = 0
+  for (const eintrag of await readdir(verzeichnis, { withFileTypes: true })) {
+    const voll = path.join(verzeichnis, eintrag.name)
+    const info = await stat(voll)
+    neueste = Math.max(neueste, info.isDirectory() ? await neuesteZeit(voll) : info.mtimeMs)
+  }
+  return neueste
+}
+
 async function raeumeAuf() {
   const ziel = path.join(BASE, 'agent_result')
   if (!existsSync(ziel)) return
@@ -117,8 +127,7 @@ async function raeumeAuf() {
   for (const eintrag of await readdir(ziel, { withFileTypes: true })) {
     if (!eintrag.isDirectory() || eintrag.name.startsWith('.')) continue
     const voll = path.join(ziel, eintrag.name)
-    const info = await stat(voll)
-    if (info.mtimeMs < grenze) await rm(voll, { recursive: true, force: true })
+    if ((await neuesteZeit(voll)) < grenze) await rm(voll, { recursive: true, force: true })
   }
 }
 
@@ -142,6 +151,7 @@ async function start(opt) {
   }
 
   await raeumeAuf()
+  await rm(path.join(BASE, 'agent_result', opt.role), { recursive: true, force: true })
   const id = `${stamp()}-${opt.role}-${randomUUID().slice(0, 6)}`
   letzterLauf = id
   const dir = path.join(RUNS, id)

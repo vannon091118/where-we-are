@@ -86,9 +86,11 @@ Hintergrund und Pollen
 Ergebnisse
 ----------
 Jeder erfolgreiche Lauf legt sein Ergebnis unter .agents/agent_result/<rolle>/
-ab: ergebnis.md (die Antwort), meta.json und run.log. Beim Start werden
-Ergebnisse geloescht, die aelter als 24 Stunden sind. Der Ordner ist
-gitignored und gehoert nicht ins Repository.
+ab: ergebnis.md (Antwort), auftrag.json (Felder und Prompt), meta.json und
+run.log. Beim Start wird das alte Ergebnis der gestarteten Rolle entfernt,
+damit Freebuff nie die Antwort auf den vorigen Auftrag liest; Ergebnisse
+anderer Rollen werden geloescht, sobald ihre neueste Datei aelter als
+24 Stunden ist. Der Ordner ist gitignored und gehoert nicht ins Repository.
 
    node .agents/run.mjs --role kontext --set auftrag="..." &
    node .agents/poll.mjs                  # Tabelle aller Laeufe
