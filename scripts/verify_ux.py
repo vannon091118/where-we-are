@@ -85,7 +85,7 @@ SZENARIEN: list[dict] = [
      "schritte": ["E/R toggeln Panels", "Pfeile waehlen Rezept", "Enter aktiviert",
                   "F5 oeffnet Menue", "2 waehlt Slot", "S speichert", "L laedt",
                   "Mausrad zoomt", "D/S pannen"],
-     "checks": [("checks", 21), ("fehler", 0), ("zoom", {"min": 1.0}),
+     "checks": [("checks", 21), ("fehler", 0), ("zoom", {"ne": 1.0}),
                 ("center.0", {"min": 2064})]},
     {"name": "draw", "mode": None, "beleg": None,
      "cmd": [sys.executable, "scripts/verify_draw_parity.py"], "marker": "DRAW-PARITAET PASS",
