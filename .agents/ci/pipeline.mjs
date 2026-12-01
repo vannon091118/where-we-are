@@ -202,15 +202,32 @@ function handoffPruefung(run, job, h) {
   return ''
 }
 
+async function raeumeLeases() {
+  await mkdir(KEYS, { recursive: true })
+  for (const name of await readdir(KEYS).catch(() => [])) {
+    if (!name.startsWith('key-') || !name.endsWith('.lock')) continue
+    const datei = path.join(KEYS, name)
+    try {
+      const { pid, seit } = JSON.parse(await readFile(datei, 'utf8'))
+      const alt = Date.now() - new Date(seit).getTime()
+      if (!pidLebt(pid) || alt > 30 * 60 * 1000) await rm(datei, { force: true })
+    } catch {
+      await rm(datei, { force: true })
+    }
+  }
+}
+
 async function freierKey() {
   await mkdir(KEYS, { recursive: true })
   const liste = await schluessel().catch(() => [])
   const anzahl = Math.max(1, liste.length)
   for (let i = 0; i < Math.min(anzahl, MAX_WORKER); i += 1) {
+    const datei = path.join(KEYS, `key-${i}.lock`)
     try {
-      const fd = openSync(path.join(KEYS, `key-${i}.lock`), 'wx')
+      const fd = openSync(datei, 'wx')
       closeSync(fd)
-      return { index: i, datei: path.join(KEYS, `key-${i}.lock`) }
+      await writeFile(datei, `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`, 'utf8')
+      return { index: i, datei }
     } catch {
       // Lease belegt.
     }
@@ -324,7 +341,7 @@ async function arbeite(run, job) {
         rolle: h.rolle,
         modus: h.modus,
         felder: h.felder,
-        env: h.env,
+        env: {},
         status: 'offen',
         herkunft: job.nr,
         tiefe: job.tiefe + 1,
@@ -384,7 +401,13 @@ async function naechsteAnfrage() {
 }
 
 async function anfrageStarten(run, datei) {
-  await rename(datei, path.join(run.pfad, 'request.json')).catch(() => {})
+  const roh = JSON.parse(await readFile(datei, 'utf8'))
+  const sauber = {
+    ...roh,
+    jobs: (roh.jobs ?? []).map((j) => ({ ...j, env: Object.fromEntries(Object.keys(j.env ?? {}).map((k) => [k, '***'])) })),
+  }
+  await writeFile(path.join(run.pfad, 'request.json'), `${JSON.stringify(sauber, null, 2)}\n`, 'utf8')
+  await rm(datei, { force: true })
 }
 
 async function daemon() {
@@ -394,6 +417,7 @@ async function daemon() {
   }
   try {
     await mkdir(path.dirname(LOG), { recursive: true })
+    await raeumeLeases()
     let offen = await neuesterOffener()
     if (offen?.manifest.commit === 'pending') {
       const alt = await lastRun()
@@ -419,8 +443,12 @@ async function daemon() {
         offen = null
         continue
       }
-      const naechste = await naechsteAnfrage()
-      if (!naechste) break
+      let naechste = await naechsteAnfrage()
+      if (!naechste) {
+        await schlaf(600)
+        naechste = await naechsteAnfrage()
+        if (!naechste) break
+      }
       const run = await neuenRun(naechste.anfrage, path.basename(naechste.datei, '.json'))
       await anfrageStarten(run, naechste.datei)
       await prozess(run)
@@ -442,7 +470,7 @@ async function submit(datei, blockierend) {
   const id = `${stamp()}-${zufall()}`
   const anfrage = path.join(INBOX, `${id}.json`)
   await writeFile(anfrage, `${JSON.stringify({ id, name: plan.name ?? id, jobs: plan.jobs }, null, 2)}\n`, 'utf8')
-  const laeuft = await brunning()
+  let laeuft = await brunning()
   if (!laeuft) {
     const fd = openSync(LOG, 'a')
     const kind = spawn(process.execPath, [fileURLToPath(import.meta.url), '--daemon'], {
@@ -458,9 +486,21 @@ async function submit(datei, blockierend) {
   } else {
     console.log(`REQUEST=${id}`)
     console.log('DAEMON=laeuft')
+    await schlaf(700)
+    if (!(await brunning()) && gibtEs(anfrage)) {
+      const fd = openSync(LOG, 'a')
+      const zweiter = spawn(process.execPath, [fileURLToPath(import.meta.url), '--daemon'], {
+        cwd: ROOT,
+        detached: true,
+        stdio: ['ignore', fd, fd],
+        windowsHide: true,
+      })
+      zweiter.unref()
+    }
   }
   if (!blockierend) return 0
-  while (true) {
+  const warteGrenze = Date.now() + Number(wert('--wait-timeout', '1800')) * 1000
+  while (Date.now() < warteGrenze) {
     if (gibtEs(anfrage)) {
       await schlaf(1000)
       continue
@@ -473,6 +513,8 @@ async function submit(datei, blockierend) {
     }
     await schlaf(1000)
   }
+  console.log('TIMEOUT: Lauf nicht innerhalb der Wartezeit abgeschlossen')
+  return 124
 }
 
 async function brunning() {
