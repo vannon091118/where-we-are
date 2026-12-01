@@ -101,6 +101,18 @@ function starte(befehl, argumente) {
   return kind.pid
 }
 
+function beende(pid) {
+  if (!pid) return
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'])
+  else {
+    try {
+      process.kill(pid, 'SIGKILL')
+    } catch {
+      // Prozess war schon weg.
+    }
+  }
+}
+
 async function warte(dir, sekunden) {
   const ende = Date.now() + sekunden * 1000
   while (Date.now() < ende) {
@@ -151,7 +163,7 @@ async function start(opt) {
   }
 
   await raeumeAuf()
-  await rm(path.join(BASE, 'agent_result', opt.role), { recursive: true, force: true })
+  if (opt.mode === 'llm') await rm(path.join(BASE, 'agent_result', opt.role), { recursive: true, force: true })
   const id = `${stamp()}-${opt.role}-${randomUUID().slice(0, 6)}`
   letzterLauf = id
   const dir = path.join(RUNS, id)
@@ -221,7 +233,13 @@ async function start(opt) {
   console.log(`AUFTRAG_ZURUECKGESETZT=.agents/jobs/${opt.role}.json`)
   if (opt.wait) {
     const fertig = await warte(dir, opt.timeout)
-    console.log(fertig ? 'STATUS=beendet' : `STATUS=offen nach ${opt.timeout}s`)
+    if (!fertig) {
+      const pidDatei = path.join(dir, 'pid.json')
+      const pid = existsSync(pidDatei) ? JSON.parse(await readFile(pidDatei, 'utf8')).pid : null
+      beende(pid)
+      await schreibeJson(path.join(dir, 'exit.json'), { exit: 124, beendet: new Date().toISOString(), timeout: opt.timeout })
+    }
+    console.log(fertig ? 'STATUS=beendet' : `STATUS=abbruch nach ${opt.timeout}s (Exit 124)`)
   }
   return 0
 }

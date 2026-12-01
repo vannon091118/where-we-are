@@ -25,7 +25,7 @@ Rollen
 | code-searcher | findet Stellen zu einem Muster, ohne Bewertung               | search_code, read_file             |
 | kontext       | liefert die Karte eines Bereichs samt bindenden Vertraegen   | list_dir, read_file, search_code   |
 | code-researcher | beantwortet eine Code-Frage mit Pfad:Zeile als Beleg       | search_code, read_file             |
-| thinker       | zerlegt eine Frage, nennt Belege und Abbruchkriterien        | keine (nur lesend, wenn noetig)    |
+| thinker       | zerlegt eine Frage, nennt Belege und Abbruchkriterien        | keine                              |
 | editor        | schlaegt einen Unified-Diff vor, schreibt ihn nicht          | read_file, search_code, list_dir   |
 | basher        | fuehrt genau einen Befehl aus, rohe Ausgabe, echter Exit     | run_command                        |
 | preflight     | fuehrt eine Repository-Pruefung aus und berichtet das Urteil | run_command                        |

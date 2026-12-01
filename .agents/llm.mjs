@@ -108,7 +108,7 @@ const WERKZEUGE = [
     type: 'function',
     function: {
       name: 'fetch_url',
-      description: 'Laedt eine oeffentliche https-URL als Text, hoechstens 20000 Zeichen.',
+      description: 'Laedt eine oeffentliche https-URL als Text, hoechstens 60000 Zeichen.',
       parameters: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] },
     },
   },
