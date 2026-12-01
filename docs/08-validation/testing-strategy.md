@@ -2,6 +2,18 @@
 
 Pre-0.1 prüft Dokumente, JSON und den C11-Kern. Ein erfolgreicher Dokumenten-Preflight ist kein Spiel und kein Engine-Build. Ein grüner Parser ist kein Fenster.
 
+## Stehende Regel
+
+Jeder Test muss die Umsetzung belegen **und widerlegen**. Ein grüner Happy Path allein ist kein Beleg.
+
+- **Gegenprobe:** Happy Path grün (Exit 0), injizierter Fehler rot (Exit ungleich 0) mit spezifischem Marker, Rückbau wieder grün (Exit 0).
+- **Einhängen:** Jeder neue Test wird als eigener Fall in `scripts/redteam.py` eingetragen und damit Teil von `make redteam`.
+- **Marker-Pflicht:** Der Marker muss die konkrete Meldung sein (zum Beispiel `Paritaet contentDigest`, `StartHash weicht ab`). Ein Marker, der schon im Happy Path vorkommt, macht den Fall BAD.
+- **Traceback ist kein Fang:** Ein Absturz oder Traceback zählt nicht als Fangerfolg; ohne Marker ist der Fall BAD.
+- **Goldwerte:** Schreiben nur `make parity` und `make golden`. Jeder Goldwechsel ist ein eigener Commit mit Grund. Ohne Kernänderung darf sich kein Wert bewegen; mit Kernänderung muss der Ergebnis-Hash abweichen; der Startzustand bleibt Pflicht-Invariante.
+- **Reihenfolge:** Vor jeder Anpassung eines Goldwerts läuft der Gegenbeweis (`make redteam`), danach die volle Kette.
+- **Umgebung:** eigener Git-Worktree auf HEAD, Arbeitsbaum unberührt, lokal, kein CI, kein Workflow.
+
 ## Gate 0: Desktop-Host
 
 Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht aus einer Behauptung:

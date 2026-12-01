@@ -1,7 +1,5 @@
-# Die Verifier vergleichen Belege byteweise mit den Host-Ausgaben. CRLF aus
-# einem Windows-Checkout würde `--repeat` schon beim ersten Lauf nach dem
-# Auschecken als geänderte Dateien blockieren, obwohl der Inhalt gleich ist.
+# Verifier und contentDigest hashen Rohbytes. CRLF aus einem Windows-Checkout
+# ergaebe andere Hashes als der Linux-Lauf (Belege bei --repeat, Paritaetsvertrag)
+# und wuerde PASS faelschlich zu BLOCK machen, obwohl der Inhalt gleich ist.
 docs/09-planning/bilder/*.json text eol=lf
-# contentDigest hasht Rohbytes: CRLF im Windows-Checkout ergaebe einen anderen
-# Digest als der Linux-Lauf und wuerde den Paritaetsvertrag faelschlich blocken.
 content/** text eol=lf
