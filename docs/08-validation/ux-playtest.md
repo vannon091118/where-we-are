@@ -1,0 +1,68 @@
+# UX-Playtest
+
+Acht Nutzerreisen gegen den Raylib-Host, Schritt für Schritt geprüft. Der Lauf
+spielt die Aktionen, die ein Spieler auslöst (Person wählen, Arbeit zuweisen,
+Raum bauen, Panel öffnen, zoomen, speichern), und prüft nach jeder Reise die
+Beleg-JSONs und die Bildmatrix. Er ist kein Screenshot-Vergleich, sondern eine
+Kette aus Aktion und Assertion — das Gegenstück zu einem Playwright-Lauf für
+ein Fenster ohne DOM.
+
+Aufruf: `make ux-playtest` oder `python scripts/verify_ux.py [--only start,bau]`.
+`--list` zeigt die Reisen.
+
+## Raylib 5.5 bauen
+
+Die Quelle liegt gepinnt in `build/vendor/raylib-5.5` (Build-Material, nicht
+versioniert; `scripts/fetch_raylib.py` prüft den SHA-256 vor dem Entpacken).
+Sauberer Bau und Host-Link:
+
+    make -C build/vendor/raylib-5.5/src clean
+    make -C build/vendor/raylib-5.5/src PLATFORM=PLATFORM_DESKTOP
+    make -C host
+
+Der Host linkt `libraylib.a` statisch. Ein Neubau der Bibliothek bei gleichem
+Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig ist.
+
+## Reisen
+
+| Reise | Aktion | Assertion |
+|---|---|---|
+| `start` | Welt öffnen, drei Kern-Commands, 194 Ticks, Kamera 100 %, Site wählen | `sameDisplayHash` true, `displayHash` = `hash`, `startHash` ≠ `hash` |
+| `auswahl` | Person 2 anklicken, Werkzeug Arbeit, Site 1 (muss scheitern), Site 4 | `assigned`, `invalidWork.status` ≠ 0, `invalidWork.hashUnchanged` true, `clickPath` drei Schritte |
+| `arbeit` | Site 4 zuweisen, Panel Rezepte, Rezept per Enter | `toWorkplace` ≠ 0, `panels.recipes` ≥ 1, `panels.recipeId` ≥ 1 |
+| `bau` | Bauwerkzeug, drei Räume, erstes Feld erneut | `rooms` 3, `branchAfter` < `branchBefore`, `occupiedRetry` ≠ 0, `roofOrder.different` true |
+| `zoom` | 20/45/100/450 % mit 20 Agenten | vier LOD-Stufen, `drawn` ≤ `visible` je Stufe |
+| `speichern` | Slot 1/2 speichern und laden, Korruption, Abbruch, fehlender Slot, F5-Menü | 13 Flags true, Menübild 1920×1080 |
+| `draw` | Kern-Draw-Liste gegen die Preview-Liste in Node | `DRAW-PARITAET PASS`, 9 Entscheidungen |
+| `matrix` | Arbeit, Bau, Dach, Panels, Events, Agenten in drei Größen | 13 Bilder mit exakter Größe |
+
+## Abdeckung und Grenzen
+
+- **Abgedeckt:** Auswahl, Arbeitszuweisung mit sichtbarem Kernfehler, Bauen mit
+  Kostenbuchung und belegter Stelle, Panels (Events, Rezepte), vier Zoomstufen
+  mit LOD, Speichern/Laden inklusive Korruption, Abbruch und fehlendem Slot,
+  Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
+- **Über Aktionen abgedeckt, nicht über echte Tastendrücke:** Die Reisen rufen
+  dieselben Handler wie der Live-Loop (`host_live_actions_click`,
+  `host_live_panels_*`, `host_save_menu_action`). Die Tastenbindungen selbst
+  (E, R, ESC, Pfeile, Enter, F5, 1–3, S, L, WASD) liegen im Live-Loop und
+  werden hier nicht als Raylib-Events injiziert — Raylib bietet dafür keine
+  API. Ein Ausfall der Bindung, nicht der Aktion, wäre hier nicht sichtbar.
+- **Kein Pixel-Vergleich:** Geprüft werden JSON-Werte, Hash-Gleichheit und
+  Bildgrößen. Die Bilder selbst sind Belege für das Auge, kein Orakel.
+
+## Zerstörungsfrei
+
+Die Host-Läufe schreiben ihre Belege nach `docs/09-planning/bilder/`. Der
+Playtest sichert dieses Verzeichnis vor dem Lauf und stellt jede geänderte
+Datei danach zurück; die neu gerenderten Bilder liegen in
+`build/ux-playtest/shots`, der Bericht in `build/ux-playtest/report.json`.
+Damit hinterlässt ein Lauf auf einer Nicht-Referenzmaschine keinen schmutzigen
+Baum.
+
+## Letzter Lauf
+
+01.12.2026: Raylib 5.5 sauber aus Quellen gebaut (`libraylib.a` neu, Host
+gelinkt), **8 Reisen, 0 Fehler**, 18 Belegdateien neu gerendert und
+zurückgestellt. Beleg: `build/ux-playtest/report.json` und der Ausgabestatus
+von `make ux-playtest`.
