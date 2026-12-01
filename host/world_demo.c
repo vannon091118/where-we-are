@@ -261,11 +261,11 @@ int host_run_world_live(void) {
             bool menu_key = host_save_menu_key(&save_menu, world, &ticks_done);
             if (!menu_key) host_world_view_input(&view, layout);
             Vector2 virtual_mouse = { 0, 0 };
-            if (host_screen_to_virtual(GetMousePosition(), layout,
+            if (host_screen_to_virtual(host_input_mouse(), layout,
                                        &virtual_mouse)) {
                 host_live_actions_hover(&actions, world, &view.camera,
                                         virtual_mouse);
-                if (!menu_key && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
+                if (!menu_key && host_input_mouse_pressed(MOUSE_BUTTON_LEFT)
                     && !host_live_panels_click(&actions, world, virtual_mouse)) {
                     host_live_actions_click(&actions, world, &view.camera,
                                             virtual_mouse);
@@ -275,8 +275,8 @@ int host_run_world_live(void) {
                 }
             }
             bool panel_key = !menu_key && host_live_panels_key(&actions, world);
-            if (!panel_key && !menu_key && (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)
-                || IsKeyPressed(KEY_ESCAPE))) {
+            if (!panel_key && !menu_key && (host_input_mouse_pressed(MOUSE_BUTTON_RIGHT)
+                || host_input_key(KEY_ESCAPE))) {
                 host_live_actions_cancel(&actions);
             }
         }
