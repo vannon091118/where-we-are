@@ -19,7 +19,7 @@ Der Abgleich ändert sie nicht, er sagt nur, wo die Vision schon trägt.
 | Wachsen, altern, sterben, migrieren | teilweise: Zuwanderung und Tod am Hunger; Altern und Geburt nur als Daten (`content/traits.json`), nicht als Tagesregel | `world_migration.c`, `world_day.c` | Altern und Geburt als Tagesregel mit denselben Körperwerten |
 | Hybride Skalierung, Kohorten | offen: Kohortenschlüssel und Kappenzahl stehen in `content/kernel.json`, es gibt keinen Kohortenpfad | `content/kernel.json` (`cohortKey`, `maxCohorts`), D-35 | Kohortenausführung (Phase 2) |
 | Welt außerhalb der Beobachtung | umgesetzt: der Kern rechnet unabhängig von Kamera und Auswahl; Regionen, Besitz und Karawanen laufen weiter | `world_regions.c`, `world_history.c`, `test_world.c` | — |
-| Welt entwickelt sich über Jahrtausende | umgesetzt: Jahresplan mit Umwelt, NPC-Arbeit, Karawanen und Fraktionsereignissen; deterministisch aus Seed und absolutem Jahr, ohne Save-Block | `world_longterm.c`, `world_longterm_events.c`, `test_longterm.c`, `docs/05-simulation/longterm-world.md` | Host ruft den Plan nach dem Laden erneut auf; Biografien bleiben offen |
+| Welt entwickelt sich über Jahrtausende | umgesetzt: Jahresplan mit Umwelt, NPC-Arbeit, Karawanen und Fraktionsereignissen; deterministisch aus Seed und absolutem Jahr, ohne Save-Block | `world_longterm.c`, `world_longterm_events.c`, `test_longterm.c`, `docs/05-simulation/longterm-world.md`, `host/longturn.c` | **Host-Anbindung belegt:** `--longturn` faehrt 500 Jahre sichtbar nach der Platzierung, Legends-Chronik und Kartenbild, `verify_longturn.py` PASS; Biografien bleiben offen |
 
 ## Simulation und Arbeit
 

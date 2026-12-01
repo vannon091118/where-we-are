@@ -1,0 +1,8 @@
+{
+  "rolle": "preflight",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role preflight",
+  "felder": {
+    "befehl": "",
+    "hinweis": ""
+  }
+}

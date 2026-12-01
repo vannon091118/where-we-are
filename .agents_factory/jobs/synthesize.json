@@ -1,0 +1,7 @@
+{
+  "rolle": "synthesize",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role synthesize",
+  "felder": {
+    "auftrag": ""
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "rolle": "crosscheck",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role crosscheck",
+  "felder": {
+    "auftrag": ""
+  }
+}

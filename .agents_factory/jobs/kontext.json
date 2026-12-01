@@ -1,0 +1,7 @@
+{
+  "rolle": "kontext",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role kontext",
+  "felder": {
+    "auftrag": ""
+  }
+}

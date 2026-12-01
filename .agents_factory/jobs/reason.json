@@ -1,0 +1,7 @@
+{
+  "rolle": "reason",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role reason",
+  "felder": {
+    "frage": ""
+  }
+}

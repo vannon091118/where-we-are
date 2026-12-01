@@ -1,0 +1,7 @@
+{
+  "rolle": "file-picker",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role file-picker",
+  "felder": {
+    "aufgabe": ""
+  }
+}

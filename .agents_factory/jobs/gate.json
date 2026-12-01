@@ -1,0 +1,8 @@
+{
+  "rolle": "gate",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role gate",
+  "felder": {
+    "gate": "",
+    "befehl": ""
+  }
+}

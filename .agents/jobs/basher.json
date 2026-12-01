@@ -1,7 +1,0 @@
-{
-  "rolle": "basher",
-  "hinweis": "Felder füllen, dann: node .agents/ci/run.mjs --role basher",
-  "felder": {
-    "befehl": ""
-  }
-}

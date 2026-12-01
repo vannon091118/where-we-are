@@ -1,0 +1,7 @@
+{
+  "rolle": "harden",
+  "hinweis": "Felder fuellen, dann: node .agents_factory/ci/run.mjs --role harden",
+  "felder": {
+    "auftrag": ""
+  }
+}

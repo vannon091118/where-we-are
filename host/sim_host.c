@@ -12,7 +12,9 @@
 #include "m32.h"
 #include "m51_live.h"
 #include "m52_live.h"
+#include "longturn.h"
 #include "m6_live.h"
+#include "playthrough.h"
 #include "map_demo.h"
 #include "save_check.h"
 #include "selection.h"
@@ -25,6 +27,7 @@
 
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -53,11 +56,16 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--save-check") == 0
                     || strcmp(mode, "--ux-keys") == 0
                     || strcmp(mode, "--ux-inject") == 0
+                    || strcmp(mode, "--ux-flow") == 0
+                    || strcmp(mode, "--playthrough") == 0
+                    || strcmp(mode, "--longturn") == 0
+                    || strcmp(mode, "--longturn-smoke") == 0
+                    || strcmp(mode, "--longturn-bench") == 0
                     || strcmp(mode, "--dump-draw") == 0
                     || strcmp(mode, "--hud") == 0);
 }
 
-static int run_m4(const char *mode) {
+static int run_m4(const char *mode, int argc, char **argv) {
     if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")
         || !ensure_dir(HOST_OUT)) {
         fprintf(stderr, "BLOCK: Ausgabeverzeichnis\n"); return 1;
@@ -74,6 +82,15 @@ static int run_m4(const char *mode) {
     if (strcmp(mode, "--save-check") == 0) return host_run_save_check();
     if (strcmp(mode, "--ux-keys") == 0) return host_run_ux_keys();
     if (strcmp(mode, "--ux-inject") == 0) return host_run_ux_inject();
+    if (strcmp(mode, "--ux-flow") == 0) return host_run_world_live_flow();
+    if (strcmp(mode, "--playthrough") == 0) { host_playthrough_enable(); return host_run_world_live(); }
+    if (strcmp(mode, "--longturn") == 0) return host_run_longturn();
+    if (strcmp(mode, "--longturn-smoke") == 0) return host_run_longturn_smoke();
+    if (strcmp(mode, "--longturn-bench") == 0) {
+        int start = argc > 2 ? atoi(argv[2]) : 1000;
+        int max = argc > 3 ? atoi(argv[3]) : 200000;
+        return host_run_longturn_bench(start, max);
+    }
     return host_run_hud_demo();
 }
 
@@ -131,7 +148,7 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : NULL;
-    if (is_m4_mode(mode)) return run_m4(mode);
+    if (is_m4_mode(mode)) return run_m4(mode, argc, argv);
 
     bool demo = mode && strcmp(mode, "--demo") == 0; const char *sequence = NULL;
     if (argc > 2 && strcmp(argv[1], "--sequence") == 0) {

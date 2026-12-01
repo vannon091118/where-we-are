@@ -1,0 +1,19 @@
+{
+  "slice": "UX-Flow",
+  "raylib": "5.5",
+  "pauseFrame": 5,
+  "resumeFrame": 15,
+  "restartFrame": 30,
+  "quitFrame": 40,
+  "ticksAtPause": 2,
+  "ticksPauseEnd": 2,
+  "ticksAfterResume": 6,
+  "restartTick": 0,
+  "restartPaused": false,
+  "pausedStable": true,
+  "resumed": true,
+  "restartOk": true,
+  "quit": true,
+  "checks": 4,
+  "fehler": 0
+}

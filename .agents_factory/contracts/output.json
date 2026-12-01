@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "format": "markdown+fenced-json",
+  "marker": "CONTRACT",
+  "roleField": "role",
+  "allowedStatus": [
+    "complete",
+    "complete_with_warnings",
+    "partial",
+    "blocked",
+    "invalid_input",
+    "invalid_output"
+  ],
+  "required": {
+    "role": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enumFrom": "allowedStatus" },
+    "summary": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "array", "minItems": 0 }
+  }
+}

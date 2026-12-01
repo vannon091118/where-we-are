@@ -298,13 +298,11 @@ void host_world_view_input(host_world_view_t *view, host_layout_t layout) {
     if (!view) return;
     float wheel = host_input_wheel();
     if (wheel != 0.0f) {
-        Vector2 virtual_mouse = { 0, 0 };
-        if (host_screen_to_virtual(host_input_mouse(), layout, &virtual_mouse)) {
-            Vector2 anchor =
-                host_camera_view_to_world(&view->camera, virtual_mouse);
-            float step = wheel > 0.0f ? 0.20f : -0.20f;
-            host_camera_zoom(&view->camera, step, anchor.x, anchor.y);
-        }
+        Vector2 virtual_mouse = { (float)HOST_VIEW_W * 0.5f,
+                                  (float)HOST_VIEW_H * 0.5f };
+        host_screen_to_virtual(host_input_mouse(), layout, &virtual_mouse);
+        Vector2 anchor = host_camera_view_to_world(&view->camera, virtual_mouse);
+        host_camera_zoom(&view->camera, wheel * 0.20f, anchor.x, anchor.y);
     }
 
     /* Pan in Weltpunkten, bezogen auf die sichtbare Breite: bei hohem Zoom
