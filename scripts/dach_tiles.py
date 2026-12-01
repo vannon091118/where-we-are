@@ -19,6 +19,8 @@ Aufruf über `scripts/build_bau_atlas.py`.
 """
 from __future__ import annotations
 
+import tile_drawings
+
 W, H = 16, 16
 
 
@@ -216,15 +218,4 @@ TILES.append(("dach-luke", "Dach, Ladeluke", luke))
 
 
 def drawings() -> list[dict]:
-    out = []
-    for ident, display, build in TILES:
-        out.append({
-            "id": ident,
-            "display": display,
-            "width": W,
-            "height": H,
-            "palette": "base",
-            "anchor": {"x": 8, "y": 8},
-            "frames": [{"durationMs": 1000, "pixels": rows(build())}],
-        })
-    return out
+    return tile_drawings.drawings(TILES, W, H, rows)

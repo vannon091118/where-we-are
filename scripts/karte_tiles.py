@@ -9,6 +9,8 @@ Aufruf über `scripts/build_world_atlas.py`.
 """
 from __future__ import annotations
 
+import tile_drawings
+
 W, H = 16, 16
 
 
@@ -341,15 +343,4 @@ TILES: list[tuple[str, str, object]] = [
 
 def drawings() -> list[dict]:
     """Zeichnungen im Atlasformat: 16 x 16, Anker in der Mitte, eine Dauer."""
-    out = []
-    for ident, display, build in TILES:
-        out.append({
-            "id": ident,
-            "display": display,
-            "width": W,
-            "height": H,
-            "palette": "base",
-            "anchor": {"x": 8, "y": 8},
-            "frames": [{"durationMs": 1000, "pixels": rows(build())}],
-        })
-    return out
+    return tile_drawings.drawings(TILES, W, H, rows)

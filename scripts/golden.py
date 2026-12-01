@@ -27,7 +27,7 @@ KERNEL = "simcore"
 SAME_START = "goldener Startzustand veraendert"
 NO_EFFECT = "Kernaenderung ohne Wirkung: gleicher Ergebnis-Hash wie die Vorgaengerversion, kein Beleg"
 NO_CAUSE = "Golden geaendert ohne Kernaenderung"
-DRAW_DUMP = ROOT / "cpp-core" / "build" / "host_headless"
+DRAW_DUMP = ROOT / "cpp-core" / "build" / ("host_headless.exe" if sys.platform == "win32" else "host_headless")
 STALE_DRAW = "Draw-Liste ungebaut"
 
 
