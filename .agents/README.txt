@@ -196,22 +196,22 @@ Secrets
 
 Belege (01.12.2026)
 -------------------
-- Pipeline: RUN=3, drei Jobs, zwei Worker; Handoff basher->gate wurde als
-  Job 003 mit herkunft=001 ausgefuehrt, Last run 1 -> 3.
-- Fehlerfall: ungueltiger Key -> Job fehler Exit 3, keine Handoffs,
-  Last run 4 -> 5, Protokoll mit ROUTE key#1 HTTP 403.
-- basher: TOOL run_command "echo engine-ok" -> EXIT=0, Ausgabe engine-ok.
-- code-searcher: "Kernbibliothek fehlt" -> scripts/parity_core.py:51.
-- file-picker: "Ticklaenge" -> 10 Dateien mit Grund und Sicherheit.
-- kontext: Einstieg Simulationskern -> Karte, drei Punkte als "ungeprueft".
-- code-researcher: "Wo wird ticks_per_day gelesen?" -> Pfad:Zeile-Belege.
-- thinker: "Risiken eines zweiten Tick-Pfads" -> Plan mit Abbruchkriterium.
-- editor: "Exit-Code von preflight.py" -> Unified-Diff auf scripts/preflight.py:250.
-- Ergebnisse 01.12.: file-picker, kontext, code-researcher, thinker, editor,
-  code-searcher, basher je Exit 0; Antworten unter .agents/agent_result/<id>/,
-  mit Pfad:Zeile belegt (code-researcher: world_core.c:270/273, world_commands.c:184).
-- preflight: PASS am 01.12.2026, keine Blockaden.
-- gate: verify_ssot alle PASS, Exit 0.
+- Parallelitaet: Run 21, drei Jobs; 001 und 002 liefen gleichzeitig mit
+  key-0/key-1, Job 003 startete erst nach Freigabe einer Lease.
+- Rotation: Run 20, key#1 HTTP 429 -> key#2 HTTP 200 ueber eine freie Lease.
+- Crash/Resume: Run 27, Daemon per taskkill beendet, Last run blieb 26;
+  --resume beendete den Run, Last run stieg genau einmal auf 27, alle drei
+  Jobs mit sieben Dateien, keys/inbox leer.
+- Factory: Run 26 zwei Stufen; Run 23 fuenf Stufen; Run 25 sieben Stufen
+  inklusive compress/publish; Run 24 LLM-Handoff harvest->reason mit
+  herkunft=001. Run 19 ist ein alter, vor der Eigentumspruefung
+  ueberschriebener Lauf und kein Beleg.
+- Watchdog: Run 30, AGENT_RUN_TIMEOUT=1 bei haengendem Stub; Lauf endet mit
+  completed_with_errors, Job Exit 124, Last run genau einmal erhoeht,
+  keine Lease zurueckgelassen.
+- Rollen: file-picker, kontext, code-researcher, thinker, editor,
+  code-searcher, basher, gate und preflight mit Exit 0 belegt;
+  code-researcher mit Pfad:Zeile (world_core.c:270/273, world_commands.c:184).
 - Key-Routing real: key#1 401 -> key#2 200 in einem Lauf, Exit 0.
 
 Grenzen
