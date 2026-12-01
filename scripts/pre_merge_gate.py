@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Pre-Merge-Gate: PreToolUse-Hook vor git pull / git merge / gh pr merge.
+"""Pre-Merge-Gate fuer git pull / git merge / gh pr merge.
 
-Wird vom Harness als PreToolUse-Hook (`.claude/settings.local.json`) aufgerufen.
-Nur wenn der abgehende Bash-Befehl ein Pull/Merge ist, wird der
-adversarial_review.py gestartet. Bei jedem anderen Bash-Befehl beendet sich das
-Skript sofort mit Exit 0 (kein Overhead).
+Standalone-Werkzeug, nicht automatisch verdrahtet: Es prueft den uebergebenen
+Befehl und startet nur bei einem Pull/Merge adversarial_review.py. Bei jedem
+anderen Befehl endet es sofort mit Exit 0.
 
-Der Hook übergibt den Bash-Befehl als Argumente an dieses Skript.
+    python scripts/pre_merge_gate.py git pull
+    python scripts/pre_merge_gate.py gh pr merge 82 --squash
 """
 
 import sys

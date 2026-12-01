@@ -89,7 +89,7 @@ Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn pe
 
 ## Defold ist Archiv
 
-Die sieben Defold-Dateien (`legacy/defold/game.project`, `legacy/defold/main/main.collection`, `legacy/defold/main/main.go`, `legacy/defold/main/main.script`, `legacy/defold/simcore/ext.manifest`, `legacy/defold/simcore/ext.properties`, `legacy/defold/simcore/src/simcore_extension.cpp`) liegen seit 30.11.2026 unter `legacy/defold/` (D-79). `legacy/` ist lokal, nicht versioniert, nicht im Scan und nicht im Build. Sie sind ein früher Strukturversuch und werden nicht als aktueller Host ausgegeben. Eine Reaktivierung wäre eine neue Entscheidung mit eigenem Gate; sie erbt keinen Desktop-Beleg. Der Schritt ist in [defold-archive.md](../08-validation/defold-archive.md) belegt.
+Die sieben Defold-Dateien (`legacy/defold/game.project`, `legacy/defold/main/main.collection`, `legacy/defold/main/main.go`, `legacy/defold/main/main.script`, `legacy/defold/simcore/ext.manifest`, `legacy/defold/simcore/ext.properties`, `legacy/defold/simcore/src/simcore_extension.cpp`) liegen seit 30.11.2026 unter `legacy/defold/` (D-79). `legacy/` ist versioniert, steht aber nicht im Scan und nicht im Build. Sie sind ein früher Strukturversuch und werden nicht als aktueller Host ausgegeben. Eine Reaktivierung wäre eine neue Entscheidung mit eigenem Gate; sie erbt keinen Desktop-Beleg. Der Schritt ist in [defold-archive.md](../08-validation/defold-archive.md) belegt.
 
 ## Lizenz und Risiken
 

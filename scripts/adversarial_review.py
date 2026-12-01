@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Adversarial Pre-Merge-Review.
 
-Wird vom PreToolUse-Hook (`.claude/settings.local.json`) vor jedem
-`git pull`, `git merge` und `gh pr merge` aufgerufen.
+Standalone-Werkzeug vor `git pull`, `git merge` und `gh pr merge`; nicht
+automatisch verdrahtet. Aufruf von Hand oder ueber scripts/pre_merge_gate.py.
 
 Pruefungen (alle muessen PASS liefern, sonst BLOCK):
 
@@ -14,7 +14,7 @@ Pruefungen (alle muessen PASS liefern, sonst BLOCK):
 4. Red-Team-Gegenproben (scripts/redteam.py, gewaehlte Stuecke) — jede Pruefung
    muss gruen fahren UND einen injizierten Fehler fangen.
 
-Verwendung (vom Hook):
+Verwendung:
 
     python scripts/adversarial_review.py [--skip-redteam]
 
