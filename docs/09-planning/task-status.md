@@ -101,12 +101,16 @@ zuletzt für Pull Request #66 erfolgreich.
 
 - [ ] **Lizenz/Notices und Release-Artefakt.** Es gibt keine Lizenzdatei und
   kein verteilbares Release; beides bleibt eine eigene Entscheidung.
+- [x] **UX-Playtest (Skript).** Acht Nutzerreisen gegen die echten
+  Host-Handler, 0 Fehler, 18 Belegdateien zurückgestellt; Beleg:
+  [ux-playtest](../08-validation/ux-playtest.md). Das ist kein menschlicher
+  Playtest und keine echte Tastatur-Eingabe.
 - [ ] **Playtest.** Ein echter Desktop-Playtest mit der aktuellen Slice ist
   nicht belegt.
 
 ## Sequenz
 
 A4.3, A6.1, A6.2 und A6.3 sind erledigt; der SaveStore ist als eigenes MVP-Paket
-belegt. A8 beginnt erst nach dem M7-Gate; Lizenz/Release und Playtest bleiben
+belegt. A8 ist das M7-Gate nach dem MVP; Lizenz/Release und Playtest bleiben
 eigene MVP-Pakete und werden nicht
 als erledigt gezählt, weil der Host bereits baut.

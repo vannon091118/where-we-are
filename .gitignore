@@ -6,7 +6,8 @@
 /saves/
 /cpp-core/build/
 /host/build/
-/tools/
+/tools/w64devkit/
+.venv-banner/
 __pycache__/
 *.log
 /*.log
@@ -18,8 +19,8 @@ Thumbs.db
 .cache/
 *.wasm
 
-# Lokale Arbeitsstände, Werkzeuge und temporäre Ablagen. Sie gehören nicht
-# in das Repository; die Basis bleibt content/, scripts/, simcore/ und host/.
+# Lokale Arbeitsstände und temporäre Ablagen. Sie gehören nicht in das
+# Repository; die Basis bleibt content/, scripts/, simcore/, host/ und tools/.
 # legacy/ ist dagegen versioniert: Es ist der in D-79 belegte Defold-Archivstand.
 .claude/
 /analysis/where-we-are/BUSINESS_RULES.md

@@ -14,51 +14,10 @@ Dokumentation, Kommentare und Berichte sind auf Deutsch. Code-Bezeichner dürfen
 
 ## Entwicklungsumgebung & Befehle
 
-Vor jedem Bauen unter Windows die lokale Toolchain ins PATH laden (nicht versioniert, liegt im Repo):
-
-```bash
-export PATH="$PWD/tools/w64devkit/bin:$PATH"
-```
-
-**Raylib abrufen und prüfen** (einmalig, SHA-256-geprüfter Pin in `scripts/raylib-pin.json`):
-
-```bash
-python scripts/fetch_raylib.py
-```
-
-**Kern bauen und testen** (`cpp-core/` kompiliert die gleichen C-Dateien wie die Defold-Extension und den Host):
-
-```bash
-make -C cpp-core all
-make -C cpp-core test          # baut und führt test_simcore aus (aktuell grün, Zahl und Stand in docs/09-planning/task-status.md; M1–M3.4 historisch 304; Save-Version v15)
-make -C cpp-core clean
-```
-
-Ein einzelner Test lässt sich nicht isoliert aufrufen — der Testbinary führt alle Tests in `cpp-core/tests/` aus.
-
-**Host bauen** (linkt gegen `cpp-core/build/libsimcore.a` und die gepinnte `libraylib.a`; `content/` wird vorher zu `host/generated_content.h` übersetzt):
-
-```bash
-python scripts/build_gelaende_atlas.py
-python scripts/build_asset_atlas.py
-python scripts/verify_visual_assets.py
-make -C host
-./host/build/where-we-are-host.exe                 # interaktiver M3.3-Zustand
-./host/build/where-we-are-host.exe --world-live    # bedienbare Weltansicht (Pan, Anker-Zoom, Stättenklick)
-./host/build/where-we-are-host.exe --sequence S1   # M3.2-Belege
-./host/build/where-we-are-host.exe --sequence S2
-# S3/S4 (M3.3/M3.4): Belege archiviert, Runner entfernt
-./host/build/where-we-are-host.exe --assets --map --world --hud  # M4-Belege
-./host/build/where-we-are-host.exe --m6-check  # M6-Route/Agenten/LOD-Beleg
-python scripts/verify_m5.py                    # M5.1-M5.5 inkl. M5.3-Dach pruefen
-python scripts/verify_roof_lod.py              # Dach + M6-LOD zusaetzlich pruefen
-python scripts/verify_roof_negative.py --negative first|eave  # Negativprobe
-python scripts/verify_m6.py                    # M6 fail-closed pruefen
-# Statische Belege zeichnen mit HOST_EVIDENCE_SECONDS (host/evidence_time.h):
-# zwei Laeufe sind byte-identisch. --world-live bleibt bewusst an der Wanduhr.
-python scripts/verify_mutation.py                  # Rot/Grün-Matrix der sieben Belege
-make -C host clean
-```
+Die kanonische Build- und Testkette (Linux-Pakete, Windows-Toolchain, Raylib-Pin,
+Content/Atlas, Kern, Host, Startnamen und Prüfkommandos) steht ausschließlich in
+[docs/07-engine/native-engine.md](docs/07-engine/native-engine.md#build-und-pin).
+Keine zweite Kopie hier.
 
 **Preflight** — muss vor jeder Änderung und vor jedem Commit laufen (`scripts/preflight.ps1` delegiert an `scripts/preflight.py`; unter PowerShell mit `-Strict`, unter bash direkt):
 
@@ -69,12 +28,6 @@ scripts/preflight.ps1 -Strict
 ```
 
 Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, genannte `host/`-Dateien, Arbeitsmarker, die Hotzone (Code- und Kommentarzeilen je Kategorie gegen berechnete harte Grenzen und Hotzones; harte Obergrenze 500 nichtleere Zeilen) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
-
-**Inhalts-Generator** (baut `host/generated_content.h` und die M1–M4-Sequenzen aus `content/`):
-
-```bash
-python scripts/gen_host_content.py
-```
 
 ## Architektur im Überblick
 

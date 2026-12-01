@@ -89,6 +89,10 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [simcore-api](11-interfaces/simcore-api.md)
 - [function-graph](11-interfaces/function-graph.md)
 - [string-matrix](11-interfaces/string-matrix.md)
+- [roadmap](12-projekt/roadmap.md)
+- [technik](12-projekt/technik.md)
+- [versionierung](12-projekt/versionierung.md)
+- [changelog-2026-11-29-bis-30](changelog/2026-11-29-bis-30.md)
 - [changelog-2026-11-28-zyklen-21-41](changelog/2026-11-28-zyklen-21-41.md)
 - [changelog-2026-11-28-zyklen-4-bis-20](changelog/2026-11-28-zyklen-4-bis-20.md)
 Inhalt außerhalb von docs, trotzdem verbindlich: `content/`, `assets/`, `config/preflight.json`, `AGENTS.md`.

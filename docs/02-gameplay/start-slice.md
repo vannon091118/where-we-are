@@ -37,7 +37,7 @@ Ein leeres Lager ist **kein Ende**, sondern ein Zustand mit Stufen. `simcore_get
 liest `citizens_fed_milli` und legt keinen zweiten Speicher an. Sie steigt
 genau dann, wenn eine Person am Feuer eine Ration aus dem Lager erhält.
 
-Der Tod kommt am Tageswechsel und erst, wenn die Tagesration an **zwei** Tagen hintereinander nicht gedeckt war (`hunger_events >= 2`): Wer dann am Anschlag steht, stirbt, wird gezählt und aus dem Bestand entfernt. Der erste Tag ohne Ration zeigt Hunger und Schwäche und lässt sich noch abwenden — Beeren ins Lager, und die Personen essen am Feuer. So bleibt die Kette lesbar: knapp, Hunger, Schwäche, Sterben. Erst danach kommt der Tod.
+Der Tod kommt am Tageswechsel und erst, wenn die Tagesration an **zwei** Tagen nicht gedeckt war (`hunger_events >= 2`); die Tage müssen nicht aufeinanderfolgen, weil der Zähler bei gedeckter Ration nicht zurückgesetzt wird. Wer dann am Anschlag steht, stirbt, wird gezählt und aus dem Bestand entfernt. Der erste Tag ohne Ration zeigt Hunger und Schwäche und lässt sich noch abwenden — Beeren ins Lager, und die Personen essen am Feuer. So bleibt die Kette lesbar: knapp, Hunger, Schwäche, Sterben. Erst danach kommt der Tod.
 
 Tote und Ankünfte stehen als zwei 32-Bit-Felder in einem **optionalen** Save-Block hinter dem Geschossblock. Fehlt der Block, ist er null; Welten ohne Tote und ohne Zuwanderung behalten Byte für Byte und im Hash ihren alten Stand. Der Kern zählt, die Seite zeigt (`provisions.deaths`, `provisions.arrivals` in der Lage), niemand rechnet nach.
 

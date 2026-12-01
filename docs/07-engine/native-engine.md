@@ -23,25 +23,79 @@ Der Host darf Auswahl, Kamera, Zoom und Layout als Anzeigezustand halten. Diese 
 
 Raylib 5.5 ist über Tag, Commit und Tarball-SHA gepinnt: `scripts/raylib-pin.json`, Abruf über `scripts/fetch_raylib.py`. Die Quelle liegt unter `build/vendor/` und ist Build-Material, nicht Git-Inhalt.
 
+### Linux-Pakete
+
+Mit root genügt die Paketliste, die der Quellbau wirklich braucht:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential pkg-config libx11-dev libxrandr-dev \
+  libxi-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev
+```
+
+Dieser Container läuft ohne root (`sudo`: `no new privileges`). Deshalb wurden
+dieselben Pakete per `apt-get download` nach `/tmp/debs` geholt und mit
+`dpkg-deb -x` nach `/tmp/sysroot` entpackt. Die Kette darunter lief mit:
+
+```bash
+export CPATH=/tmp/sysroot/usr/include
+export LIBRARY_PATH=/tmp/sysroot/usr/lib/x86_64-linux-gnu
+export PKG_CONFIG_PATH=/tmp/sysroot/usr/lib/x86_64-linux-gnu/pkgconfig:/tmp/sysroot/usr/share/pkgconfig
+```
+
+Mit root installierten Paketen sind diese drei Variablen nicht nötig. Wer den
+Host aus dem lokalen Sysroot auch starten will, setzt zusätzlich
+`LD_LIBRARY_PATH=/tmp/sysroot/usr/lib/x86_64-linux-gnu`.
+
+### Bauen
+
+Die Kette ist für Linux und Windows gleich. Windows setzt vorher die lokale
+Toolchain in den PATH (`export PATH="$PWD/tools/w64devkit/bin:$PATH"`); Linux
+braucht nur die Pakete oben.
+
 ```bash
 python scripts/fetch_raylib.py
 make -C build/vendor/raylib-5.5/src PLATFORM=PLATFORM_DESKTOP \
   RAYLIB_LIBTYPE=STATIC GRAPHICS=GRAPHICS_API_OPENGL_21
-make -C cpp-core build/libsimcore.a
+python scripts/gen_host_content.py
+python scripts/build_gelaende_atlas.py
+python scripts/build_asset_atlas.py
+python scripts/verify_visual_assets.py
+make -C cpp-core all
+make -C cpp-core test
 make -C host
-./host/build/where-we-are-host.exe
-./host/build/where-we-are-host.exe --sequence S1
-./host/build/where-we-are-host.exe --sequence S2
-# S3/S4 (M3.3/M3.4): Belege archiviert, Runner entfernt
-./host/build/where-we-are-host.exe --assets
-./host/build/where-we-are-host.exe --world-live
-python scripts/verify_m3.py
-python scripts/verify_sequence.py --repeat
-# S3/S4: Runner archiviert; die Verifier pruefen die Artefakte, --repeat blockt
-python scripts/verify_m33.py
-python scripts/verify_m34_visible.py
-python scripts/verify_mutation.py
 ```
+
+`make -C cpp-core test` muss `0 failed` melden. Unter Linux heißt die Binary
+ohne Endung:
+
+```bash
+./host/build/where-we-are-host --world-live
+```
+
+Unter Windows heißt dieselbe Datei `where-we-are-host.exe`; die übrigen
+Belegmodi (`--sequence S1`, `--sequence S2`, `--assets`, `--world`) stehen
+unten. Die `.exe`-Zeile ist kein Linux-Aufruf.
+
+### Verifikation dieses Laufs
+
+Am 01.12.2026 wurde die Kette in diesem Linux-Container ausgeführt, nachdem
+`build/vendor/raylib-5.5`, `build/raylib-5.5.tar.gz`, `cpp-core/build` und
+`host/build` gelöscht waren:
+
+| Schritt | Ergebnis |
+|---|---|
+| `scripts/fetch_raylib.py` | Exit 0, Tarball-SHA geprüft |
+| Raylib-Quellbau | Exit 0, `libraylib.a` 2.769.772 Bytes |
+| Content, Gelände-/Asset-Atlas | Exit 0, 130 Zeichnungen |
+| `verify_visual_assets.py` | PASS |
+| `make -C cpp-core all` | Exit 0 |
+| `make -C cpp-core test` | Exit 0, `377 passed, 0 failed` |
+| `make -C host` | Exit 0, ELF 64-bit, 1.701.872 Bytes |
+
+Der Host wurde gebaut, aber nicht gestartet: In diesem Container gibt es keinen
+X-Server. Windows wurde hier nicht gebaut; die Windows-Kette bleibt Zielpfad,
+nicht Beleg dieses Laufs.
 
 Ohne Argument öffnet der Host den interaktiven M3.3-Zustand; Figur, Site,
 Raum und Bauplatz sind per Klick wählbar. `--sequence S1`/`S2` schreiben die
@@ -73,7 +127,7 @@ Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der H
 | M3.2-Laufzeitdaten | [s1-run.json](../09-planning/bilder/raylib-m3.2-s1-run.json), [s1-state.json](../09-planning/bilder/raylib-m3.2-s1-state.json), [s2-run.json](../09-planning/bilder/raylib-m3.2-s2-run.json), [s2-state.json](../09-planning/bilder/raylib-m3.2-s2-state.json) | S1/S2, Start-/End-Hashes, Tagesration, Transfer, Mahlzeit, Auswahl, Pixel-SHA |
 | M3.3-PNGs/UI | neun PNGs und UI-Dumps unter `docs/09-planning/bilder/` (arbeit/bau/raum × 960×540/1280×720/1920×1080) | Arbeit, Bauplatz, Raum 2 in drei Auflösungen; Werkzeugfokus, Disabled/Grund, Pixel-SHA |
 | M3.3-Laufzeitdaten | [run.json](../09-planning/bilder/raylib-m3.3-s3-run.json), [state.json](../09-planning/bilder/raylib-m3.3-s3-state.json) | S3, Start-/End-Hash, sechs Klickpfade, Arbeitsplatz 2→4, Räume 1→2, Ast 59→58 |
-| Testlauf | `cpp-core/build/test_simcore.exe` | aktuell grün, 0 fehlgeschlagen (Zahl und Stand: [task-status](../09-planning/task-status.md)); M1–M3.4 historisch 304 (Changelog 2026-11-28) |
+| Testlauf | `cpp-core/build/test_simcore` | aktuell grün, 0 fehlgeschlagen (Zahl und Stand: [task-status](../09-planning/task-status.md)); M1–M3.4 historisch 304 (Changelog 2026-11-28) |
 | M3.4 headless | [m34-s5-headless.json](../09-planning/bilder/m34-s5-headless.json), [m34-s6-headless.json](../09-planning/bilder/m34-s6-headless.json) | Bedürfnisse/Wissen und physische Kette Holz/Stein/Eisen |
 | M3.4-PNGs/UI | neun PNGs und UI-Dumps unter `docs/09-planning/bilder/` (bedarf/mahlzeit/wissen × 960×540/1280×720/1920×1080) | Bedarf, Mahlzeit, Wissen in drei Auflösungen; fünf Bedürfniszeilen, Wissenspanel, Fokus, Pixel-SHA |
 | M3.4-Laufzeitdaten | [run.json](../09-planning/bilder/raylib-m3.4-s4-run.json), [state.json](../09-planning/bilder/raylib-m3.4-s4-state.json) | S4, Start-/End-Hash, Tick 4.490, Rezepte 19/15/10/12, Erkenntnis id 4, Rezept 14 |
