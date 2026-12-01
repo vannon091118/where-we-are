@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: parity parity-check parity-evidence preflight core
+.PHONY: parity parity-check parity-evidence preflight core ux-playtest
 
 core:
 	$(MAKE) -C cpp-core build/libsimcore.so
@@ -34,6 +34,9 @@ draw-parity:
 
 draw-parity-tamper:
 	$(PYTHON) scripts/verify_draw_parity.py --tamper
+
+ux-playtest:
+	$(PYTHON) scripts/verify_ux.py
 
 preflight:
 	$(PYTHON) scripts/preflight.py
