@@ -12,6 +12,7 @@ Jeder Test muss die Umsetzung belegen **und widerlegen**. Ein grüner Happy Path
 - **Traceback ist kein Fang:** Ein Absturz oder Traceback zählt nicht als Fangerfolg; ohne Marker ist der Fall BAD.
 - **Goldwerte:** Schreiben nur `make parity` und `make golden`. Jeder Goldwechsel ist ein eigener Commit mit Grund. Ohne Kernänderung darf sich kein Wert bewegen; mit Kernänderung muss der Ergebnis-Hash abweichen; der Startzustand bleibt Pflicht-Invariante.
 - **Reihenfolge:** Vor jeder Anpassung eines Goldwerts läuft der Gegenbeweis (`make redteam`), danach die volle Kette.
+- **Vor Merge:** `python scripts/adversarial_review.py` (oder `scripts/pre_merge_gate.py <befehl>`) prüft Preflight, Parity, Golden und ausgewählte Red-Team-Fälle in einem Lauf; beide sind Standalone-Werkzeuge ohne automatische Verdrahtung.
 - **Umgebung:** eigener Git-Worktree auf HEAD, Arbeitsbaum unberührt, lokal, kein CI, kein Workflow.
 
 ## Gate 0: Desktop-Host

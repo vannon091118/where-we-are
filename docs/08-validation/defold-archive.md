@@ -30,10 +30,10 @@ unberührt.
 
 ## Ablage
 
-- `legacy/` steht in `.gitignore` (`/legacy/`) und ist **nicht versioniert**.
+- `legacy/` ist **versioniert** (seit 01.12.2026); die sieben Dateien liegen im
+  Repository und sind in jedem Klon vorhanden.
 - `legacy/` ist in `config/preflight.json` unter `exclude_directories` vom Scan
-  ausgeschlossen.
-- Die Dateien bleiben auf diesem Rechner erhalten; andere Klone sehen sie nicht.
+  ausgeschlossen und steht in keinem Build.
 - `game.project` ist nicht mehr die Projektwurzel; es gibt kein Defold-Projekt
   im Baum.
 

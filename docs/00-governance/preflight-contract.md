@@ -12,7 +12,7 @@ Ohne `.git` läuft die Prüfung im Bootstrap über das Dateisystem und meldet WA
 
 ## Ausgeschlossene lokale Ablagen
 
-`legacy/` ist ein lokales Archiv eines früheren Stands. Es steht wie `.git`, `build`, `tools` und `artifacts` nicht im Scan und gehört nicht zum Repository. Die Ausnahme verkleinert die Hotzone nicht: der Scan prüft weiter den ganzen versionierten Baum.
+`legacy/` ist ein lokales Archiv eines früheren Stands. Es steht wie `.git`, `build`, `tools` und `artifacts` nicht im Scan, gehört aber seit 01.12.2026 zum Repository. Die Ausnahme verkleinert die Hotzone nicht: der Scan prüft weiter den ganzen versionierten Baum.
 
 ## Marker
 

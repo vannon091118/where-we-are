@@ -35,4 +35,4 @@ Status: `offen` gilt heute; `später` gehört zu einem eigenen Gate (Browser, An
 | Preview wächst weiter als zweiter Client | D-75: eingefroren, liest Kern-Views, keine Feature-Arbeit; Löschung erst nach Host-Parität | erledigt |
 | `host/` wächst über die Hotzone | bei `hard_cap` 500 aus `config/loc-limits.json` oder dem Host-Vorschlag teilen: Fenster, Darstellung, Eingabe | offen |
 
-`historisch` heißt: durch D-33, D-34, D-49 oder D-79 entschieden, kein offener Arbeitsauftrag. Die sieben Defold-Dateien wurden nach `legacy/defold/` verschoben; `legacy/` ist nicht versioniert und in diesem Klon nicht vorhanden. Eine Reaktivierung wäre eine neue Entscheidung mit eigenem Beleg.
+`historisch` heißt: durch D-33, D-34, D-49 oder D-79 entschieden, kein offener Arbeitsauftrag. Die sieben Defold-Dateien wurden nach `legacy/defold/` verschoben; `legacy/` ist seit 01.12.2026 versioniert, aber nicht im Scan und nicht im Build. Eine Reaktivierung wäre eine neue Entscheidung mit eigenem Beleg.
