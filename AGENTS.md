@@ -1,6 +1,19 @@
 # AGENTS.md
 
-Last run: 9
+Last run: 14
+## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
+
+`Last run` ist kein Fortschrittszaehler, sondern das Commit-Signal fuer einen abgeschlossenen Arbeitszyklus. Bei jeder Aenderung der ID im Git-Diff gilt:
+
+1. Alten und neuen Stand vergleichen und alle fehlenden Runs zwischen beiden IDs lesen, nicht nur den neuesten.
+2. Je Run das Manifest und jeden urspruenglichen wie dynamischen Job lesen: Auftrag, Ergebnis, Log, Exit-Code, Fehler und Handoff-Kette.
+3. Fehlende oder beschaedigte Resultate als Blockade melden, nicht als gelesen.
+4. Nichts als geprueft betrachten, bevor es tatsaechlich geprueft wurde.
+5. `completed_with_errors` ist ein abgeschlossener Run mit bekannten Fehlern; `running` ist kein Abschluss.
+6. Die Ergebnisse sind gitignored: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht.
+
+Die `.agents`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene.
+
 Verbindliche Arbeitsregeln. Bei Konflikt gilt diese Reihenfolge:
 
 - Graphyfi AKTIV NUTZEN MEMORyS Aktuell halten [https://api.graphify.com/v1/mcp](https://api.graphify.com/v1/mcp)
@@ -67,7 +80,3 @@ Pre-0.1 hat keine offenen Produktentscheidungen. Eine neue Unklarheit wird ein E
 ## Regel 11: Doc-IDs
 
 Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner. Bestehende Kommentare bleiben vorerst unangetastet.
-
-## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
-
-Die `.agents`-Pipeline erhoeht `Last run` in dieser Datei erst, wenn ein Durchlauf vollstaendig beendet ist. Bei jeder Aenderung der Last-run-ID im Git-Diff Freebuff die zugehoerigen Pipeline-Ergebnisse vollstaendig uebernehmen: alte und neue Run-ID, das vollstaendige Manifest unter `.agents/agent_result/<run>/manifest.json`, alle urspruenglichen und dynamischen Folgeauftraege samt `job.json`, `result.md` und `run.log`, auch fehlgeschlagene oder unvollstaendige Laeufe. Springt die ID von 4 auf 7, gehoeren 5 und 6 dazu. Erst danach am eigentlichen Auftrag weiterarbeiten.

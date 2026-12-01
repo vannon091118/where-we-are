@@ -109,22 +109,33 @@ exit.json erscheint erst am Ende; sein Fehlen heisst: laeuft noch oder wurde
 abgebrochen. run.mjs schreibt pid.json; ein Timeout beendet den Baum ueber
 diese PID.
 
-Pipeline (Queue, zwei Worker, Handoffs)
----------------------------------------
-   node .agents/ci/pipeline.mjs --plan artifacts/agents/pipeline-plan.json
-   node .agents/ci/pipeline.mjs --resume
+Pipeline (async, Inbox, zwei Worker)
+------------------------------------
+   node .agents/ci/pipeline.mjs --submit plan.json    # sofort zurueck
    node .agents/ci/pipeline.mjs --status
+   node .agents/ci/pipeline.mjs --resume
+   node .agents/ci/pipeline.mjs --plan plan.json      # manuell, wartet
 
-Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"check","felder":{"befehl":"..."}}]}.
-Maximal zwei Jobs laufen gleichzeitig, weitere warten. Ein Agent darf in sein
-Ergebnis eine Zeile
+--submit legt den Auftrag in .agents/inbox, startet bei Bedarf den Daemon und
+kehrt sofort zurueck. Der Daemon haelt .agents/runtime.lock, verarbeitet die
+Inbox nacheinander und startet hoechstens zwei Worker. Jeder Worker bekommt
+eine exklusive Key-Lease (.agents/keys/key-<n>.lock, AGENT_KEY_INDEX); ohne
+freie Lease wartet der Job.
+
+Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"check",
+"felder":{"befehl":"..."}}]}. Ein Check-Job (CI-Agent) darf eine Zeile
    HANDOFF {"rolle":"gate","modus":"check","felder":{...}}
-schreiben; die Runtime reiht den Folgeauftrag ein und startet ihn, sobald ein
-Slot frei ist. Ergebnisse: .agents/agent_result/<run>/manifest.json sowie
-jobs/<nr>/job.json, result.md und run.log. Ein unterbrochener Durchlauf wird
-mit --resume fortgesetzt. Last run in AGENTS.md steigt erst nach vollstaendigem
-Ende; die P0-Regel dort verpflichtet Freebuff, alle Runs zwischen alter und
-neuer ID zu uebernehmen.
+in sein Ergebnis schreiben. Die Runtime validiert Zielrolle, Modus, Tiefe
+(max 3), Job-Obergrenze (20) und Duplikate, bevor sie den Folgeauftrag
+einreiht. Agenten starten niemals selbst Prozesse.
+
+Ergebnisse liegen unveraenderlich unter
+.agents/agent_result/<run>/jobs/<nr>/{job.json,result.md,run.log,exit.json}.
+Der Finalizer setzt Last run in AGENTS.md genau einmal, nachdem Queue, Worker
+und Handoffs leer sind: success oder completed_with_errors. Ein Absturz oder
+offener Worker ist kein Abschluss; --resume beendet alte Prozesse und setzt
+laufende Jobs erneut in die Queue. Last run ist das Commit-Signal, kein
+Fortschrittszaehler (P0 in AGENTS.md).
 
 CI-Matrix (parallel, ohne Freebuff)
 -----------------------------------

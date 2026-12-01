@@ -7,3 +7,7 @@
 *.log
 runs/
 agent_result/
+
+inbox/
+keys/
+runtime.lock

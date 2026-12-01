@@ -358,6 +358,10 @@ try {
 } catch (fehler) {
   await fertig(2, `BLOCK: Schluesseldatei nicht lesbar (${process.env.AGENT_KEYS_FILE}): ${fehler.message}`)
 }
+const lease = Number(process.env.AGENT_KEY_INDEX ?? '')
+if (schluesselListe.length && Number.isInteger(lease) && lease >= 0) {
+  schluesselListe = [schluesselListe[lease % schluesselListe.length]]
+}
 if (!schluesselListe.length) {
   await fertig(2, 'BLOCK: kein Schluessel. Setze AGENT_KEYS oder AGENT_KEYS_FILE (NVIDIA-Tokens, Praefix nvapi).')
 }

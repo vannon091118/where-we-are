@@ -1,42 +1,63 @@
-// Minimale lokale Pipeline: Queue, zwei Worker, Handoffs, Run-Zaehler in AGENTS.md.
+// Asynchrone Agenten-Runtime: Inbox, Daemon-Lock, zwei Worker, Key-Leases,
+// validierte Handoffs, unveraenderliche Job-Ergebnisse und genau ein Commit.
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { closeSync, existsSync, openSync } from 'node:fs'
+import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ladeEnv } from './env.mjs'
+import { ladeEnv, schluessel } from './env.mjs'
 
 ladeEnv()
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const BASE = path.join(ROOT, '.agents')
+const RES = path.join(BASE, 'agent_result')
 const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
-const ERGEBNISSE = path.join(BASE, 'agent_result')
+const INBOX = path.join(BASE, 'inbox')
+const KEYS = path.join(BASE, 'keys')
+const LOCK = path.join(BASE, 'runtime.lock')
 const AGENTS = path.join(ROOT, 'AGENTS.md')
+const LOG = path.join(ROOT, 'artifacts', 'agents', 'runtime.log')
+
 const MAX_WORKER = 2
+const MAX_TIEFE = 3
+const MAX_JOBS = 20
+const ROLLEN = new Set([
+  'kontext',
+  'thinker',
+  'code-searcher',
+  'code-researcher',
+  'file-picker',
+  'editor',
+  'basher',
+  'gate',
+  'preflight',
+])
+const HANDOFF_ZIELE = new Set([
+  'thinker',
+  'code-searcher',
+  'code-researcher',
+  'file-picker',
+  'editor',
+  'kontext',
+  'basher',
+  'gate',
+])
 
 const argv = process.argv.slice(2)
 const wert = (name, vorgabe) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : vorgabe)
 const flagge = (name) => argv.includes(name)
 const planPfad = wert('--plan', '')
+const submitPfad = wert('--submit', '')
 const fortsetzen = flagge('--resume')
 const nurStatus = flagge('--status')
-const gesamtGrenze = Number(wert('--timeout', '900')) * 1000
+const daemonModus = flagge('--daemon')
+const warten = flagge('--wait')
 const jobGrenze = Number(wert('--job-timeout', '600')) * 1000
 
 const schlaf = (ms) => new Promise((f) => setTimeout(f, ms))
+const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+const zufall = () => Math.random().toString(36).slice(2, 8)
 const gibtEs = (p) => existsSync(p)
-
-async function beende(runId) {
-  if (!runId) return
-  const datei = path.join(RUNS, runId, 'pid.json')
-  if (!gibtEs(datei)) return
-  try {
-    const pid = JSON.parse(await readFile(datei, 'utf8')).pid
-    if (pid) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
-  } catch {
-    // Prozess war schon beendet.
-  }
-}
 
 async function lastRun() {
   const text = await readFile(AGENTS, 'utf8')
@@ -64,41 +85,89 @@ async function speichere(run) {
   await writeFile(path.join(run.pfad, 'manifest.json'), `${text}\n`, 'utf8')
 }
 
+function pidLebt(pid) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function sperre() {
+  await mkdir(path.dirname(LOCK), { recursive: true })
+  for (let versuch = 0; versuch < 2; versuch += 1) {
+    try {
+      const fd = openSync(LOCK, 'wx')
+      await writeFile(LOCK, `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`, 'utf8')
+      closeSync(fd)
+      return true
+    } catch {
+      try {
+        const alt = JSON.parse(await readFile(LOCK, 'utf8')).pid
+        if (pidLebt(alt)) return false
+        await rm(LOCK, { force: true })
+      } catch {
+        await rm(LOCK, { force: true })
+      }
+    }
+  }
+  return false
+}
+
+async function freigeben() {
+  try {
+    const alt = JSON.parse(await readFile(LOCK, 'utf8')).pid
+    if (alt === process.pid) await rm(LOCK, { force: true })
+  } catch {
+    // Lock fehlt bereits.
+  }
+}
+
 async function neuesterOffener() {
-  if (!gibtEs(ERGEBNISSE)) return null
-  const nummern = (await readdir(ERGEBNISSE)).filter((n) => /^\d+$/.test(n)).map(Number).sort((a, b) => b - a)
+  if (!gibtEs(RES)) return null
+  const nummern = (await readdir(RES)).filter((n) => /^\d+$/.test(n)).map(Number).sort((a, b) => a - b)
   for (const nummer of nummern) {
-    const pfad = path.join(ERGEBNISSE, String(nummer))
+    const pfad = path.join(RES, String(nummer))
     const datei = path.join(pfad, 'manifest.json')
     if (!gibtEs(datei)) continue
     const manifest = JSON.parse(await readFile(datei, 'utf8'))
-    if (manifest.status !== 'beendet') return { nummer, pfad, manifest }
+    const offen = manifest.status === 'running' || manifest.commit === 'pending'
+    if (offen) return { nummer, pfad, manifest }
   }
   return null
 }
 
-async function neuenRun(plan) {
+function neueJobs(jobs, tiefe, herkunft) {
+  return jobs.map((job, i) => ({
+    nr: String(i + 1).padStart(3, '0'),
+    rolle: job.rolle,
+    modus: job.modus ?? 'llm',
+    felder: job.felder ?? {},
+    env: job.env ?? {},
+    status: 'offen',
+    herkunft: herkunft ?? null,
+    tiefe,
+    runId: null,
+    key: null,
+    exit: null,
+    handoffs: [],
+  }))
+}
+
+async function neuenRun(plan, requestId) {
   const nummer = (await lastRun()) + 1
-  const pfad = path.join(ERGEBNISSE, String(nummer))
+  const pfad = path.join(RES, String(nummer))
   await mkdir(pfad, { recursive: true })
   const manifest = {
     run: nummer,
+    request: requestId,
     name: plan.name ?? `lauf-${nummer}`,
-    status: 'laeuft',
+    status: 'running',
     gestartet: new Date().toISOString(),
     beendet: null,
-    jobs: (plan.jobs ?? []).map((job, i) => ({
-      nr: String(i + 1).padStart(3, '0'),
-      rolle: job.rolle,
-      modus: job.modus ?? 'llm',
-      felder: job.felder ?? {},
-      env: job.env ?? {},
-      status: 'offen',
-      herkunft: null,
-      runId: null,
-      exit: null,
-      handoffs: [],
-    })),
+    commit: 'none',
+    jobs: neueJobs(plan.jobs, 0, null),
   }
   const run = { nummer, pfad, manifest }
   await speichere(run)
@@ -114,16 +183,49 @@ function handoffsAus(text) {
       const h = JSON.parse(treffer[1])
       if (h.rolle) liste.push({ rolle: h.rolle, modus: h.modus ?? 'llm', felder: h.felder ?? {}, env: h.env ?? {} })
     } catch {
-      // Ungueltige Handoff-Zeile wird ignoriert; das Protokoll bleibt lesbar.
+      // Ungueltige Zeile wird ignoriert; das Protokoll bleibt lesbar.
     }
   }
   return liste
 }
 
-function starte(job) {
+function handoffPruefung(run, job, h) {
+  if (job.modus !== 'check') return 'nur CI-Agenten (check) duerfen Handoffs senden'
+  if (!ROLLEN.has(h.rolle)) return `unbekannte Rolle ${h.rolle}`
+  if (!HANDOFF_ZIELE.has(h.rolle)) return `Rolle ${h.rolle} ist kein Handoff-Ziel`
+  if (h.modus !== 'check' && h.modus !== 'llm') return `ungueltiger Modus ${h.modus}`
+  if (job.tiefe + 1 > MAX_TIEFE) return `Handoff-Tiefe ${job.tiefe + 1} > ${MAX_TIEFE}`
+  if (run.manifest.jobs.length >= MAX_JOBS) return `Job-Obergrenze ${MAX_JOBS} erreicht`
+  const schluesselWert = `${h.rolle}|${h.modus}|${JSON.stringify(h.felder)}`
+  if (run.manifest.jobs.some((j) => j.schluessel === schluesselWert)) return 'Duplikat'
+  h.schluessel = schluesselWert
+  return ''
+}
+
+async function freierKey() {
+  await mkdir(KEYS, { recursive: true })
+  const liste = await schluessel().catch(() => [])
+  const anzahl = Math.max(1, liste.length)
+  for (let i = 0; i < Math.min(anzahl, MAX_WORKER); i += 1) {
+    try {
+      const fd = openSync(path.join(KEYS, `key-${i}.lock`), 'wx')
+      closeSync(fd)
+      return { index: i, datei: path.join(KEYS, `key-${i}.lock`) }
+    } catch {
+      // Lease belegt.
+    }
+  }
+  return null
+}
+
+async function keyFrei(lease) {
+  if (lease) await rm(lease.datei, { force: true })
+}
+
+function starte(job, env, nr) {
   const argumente = [path.join('.agents', 'ci', 'run.mjs'), '--role', job.rolle, '--mode', job.modus]
-  for (const [schluessel, wertigkeit] of Object.entries(job.felder ?? {})) argumente.push('--set', `${schluessel}=${wertigkeit}`)
-  for (const [schluessel, wertigkeit] of Object.entries(job.env ?? {})) argumente.push('--env', `${schluessel}=${wertigkeit}`)
+  for (const [k, v] of Object.entries(job.felder ?? {})) argumente.push('--set', `${k}=${v}`)
+  for (const [k, v] of Object.entries(env)) argumente.push('--env', `${k}=${v}`)
   return new Promise((fertig) => {
     const kind = spawn(process.execPath, argumente, { cwd: ROOT, windowsHide: true })
     let aus = ''
@@ -137,6 +239,18 @@ function starte(job) {
   })
 }
 
+async function beende(runId) {
+  if (!runId) return
+  const datei = path.join(RUNS, runId, 'pid.json')
+  if (!gibtEs(datei)) return
+  try {
+    const pid = JSON.parse(await readFile(datei, 'utf8')).pid
+    if (pid) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
+  } catch {
+    // Prozess war schon beendet.
+  }
+}
+
 async function kopiere(wennDa, nach) {
   if (!gibtEs(wennDa)) return false
   await cp(wennDa, nach, { force: true })
@@ -144,25 +258,32 @@ async function kopiere(wennDa, nach) {
 }
 
 async function arbeite(run, job) {
+  if (run.abgeschlossen) return
   job.status = 'laufend'
-  await speichere(run)
   const startZeit = Date.now()
   const ziel = path.join(run.pfad, 'jobs', job.nr)
-  job.env = { ...(job.env ?? {}), AGENT_RESULT_DIR: path.relative(ROOT, ziel) }
-  const { runId, aus } = await starte(job)
-  job.runId = runId
   await mkdir(ziel, { recursive: true })
-  if (run.abgebrochen) {
-    job.status = 'fehler'
-    job.exit = 124
-    await speichere(run)
+  const lease = await freierKey()
+  if (!lease) {
+    job.status = 'offen'
+    await schlaf(500)
     return
   }
+  job.key = lease.index
+  const env = {
+    ...(job.env ?? {}),
+    AGENT_RESULT_DIR: path.relative(ROOT, ziel),
+    AGENT_KEY_INDEX: String(lease.index),
+  }
+  await speichere(run)
+  const { runId, aus } = await starte(job, env, job.nr)
+  job.runId = runId
   if (!runId) {
     job.status = 'fehler'
     job.exit = 2
     await writeFile(path.join(ziel, 'result.md'), `START FEHLGESCHLAGEN\n\n${aus}\n`, 'utf8')
     await speichere(run)
+    await keyFrei(lease)
     return
   }
   const laufDir = path.join(RUNS, runId)
@@ -176,136 +297,227 @@ async function arbeite(run, job) {
       exit = 99
     }
   }
+  if (exit === 124 && !gibtEs(path.join(laufDir, 'exit.json'))) await beende(runId)
   const quelle = path.join(ziel, 'ergebnis.md')
-  const frist = Date.now() + 15000
   let frisch = false
-  while (Date.now() < frist) {
-    if (gibtEs(quelle)) {
-      const { mtimeMs } = await stat(quelle)
-      if (mtimeMs >= startZeit - 2000) {
-        frisch = true
-        break
-      }
-    }
-    await schlaf(250)
+  if (gibtEs(quelle)) {
+    const { mtimeMs } = await stat(quelle)
+    frisch = mtimeMs >= startZeit - 2000
   }
   const text = exit === 0 && frisch ? await readFile(quelle, 'utf8') : ''
   await writeFile(path.join(ziel, 'result.md'), text || `EXIT=${exit}\n(kein Ergebnis)\n`, 'utf8')
-  if (exit === 124) {
-    const pidDatei = path.join(laufDir, 'pid.json')
-    if (gibtEs(pidDatei)) {
-      try {
-        const pid = JSON.parse(await readFile(pidDatei, 'utf8')).pid
-        if (pid) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
-      } catch {
-        // Prozess war schon beendet.
-      }
-    }
-  }
   await kopiere(path.join(laufDir, 'job.json'), path.join(ziel, 'job.json'))
   await kopiere(path.join(laufDir, 'run.log'), path.join(ziel, 'run.log'))
+  await writeFile(path.join(ziel, 'exit.json'), `${JSON.stringify({ exit, runId }, null, 2)}\n`, 'utf8')
   job.exit = exit
   job.status = exit === 0 ? 'ok' : 'fehler'
-  if (run.abgebrochen) {
-    await speichere(run)
+  if (run.abgeschlossen) {
+    await keyFrei(lease)
     return
   }
-  const handoffs = job.modus === 'check' ? handoffsAus(text) : []
-  for (const h of handoffs) {
-    run.manifest.jobs.push({
-      nr: String(run.manifest.jobs.length + 1).padStart(3, '0'),
-      rolle: h.rolle,
-      modus: h.modus,
-      felder: h.felder,
-      env: h.env,
-      status: 'offen',
-      herkunft: job.nr,
-      runId: null,
-      exit: null,
-      handoffs: [],
-    })
-    job.handoffs.push(h.rolle)
+  if (job.modus === 'check') {
+    for (const h of handoffsAus(text)) {
+      const grund = handoffPruefung(run, job, h)
+      if (grund) continue
+      run.manifest.jobs.push({
+        nr: String(run.manifest.jobs.length + 1).padStart(3, '0'),
+        rolle: h.rolle,
+        modus: h.modus,
+        felder: h.felder,
+        env: h.env,
+        status: 'offen',
+        herkunft: job.nr,
+        tiefe: job.tiefe + 1,
+        runId: null,
+        key: null,
+        exit: null,
+        handoffs: [],
+        schluessel: h.schluessel,
+      })
+      job.handoffs.push(h.rolle)
+    }
   }
   await speichere(run)
+  await keyFrei(lease)
 }
 
-async function fuehreAus(run) {
-  const ende = Date.now() + gesamtGrenze
+async function prozess(run) {
   const aktiv = new Set()
-  while (Date.now() < ende) {
+  while (true) {
     for (const job of run.manifest.jobs.filter((j) => j.status === 'offen')) {
       if (aktiv.size >= MAX_WORKER) break
       const lauf = arbeite(run, job).finally(() => aktiv.delete(lauf))
       aktiv.add(lauf)
+      await schlaf(50)
     }
     if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) break
     await schlaf(500)
   }
-  run.abgebrochen = true
-  for (const job of run.manifest.jobs) {
-    if (job.status === 'laufend') {
-      await beende(job.runId)
-      job.status = 'fehler'
-      job.exit = 124
-    }
-  }
-  await Promise.race([Promise.allSettled([...aktiv]), schlaf(5000)])
-  run.manifest.status = 'beendet'
+  await Promise.allSettled([...aktiv])
+}
+
+async function finalisiere(run) {
+  const terminal = run.manifest.jobs.every((j) => j.status === 'ok' || j.status === 'fehler')
+  if (!terminal) return false
+  const fehler = run.manifest.jobs.some((j) => j.status !== 'ok')
+  run.manifest.status = fehler ? 'completed_with_errors' : 'success'
   run.manifest.beendet = new Date().toISOString()
-  await speichere(run)
+  if (run.manifest.commit !== 'done') {
+    run.manifest.commit = 'pending'
+    await speichere(run)
+    const alt = await lastRun()
+    if (alt < run.nummer) await setLastRun(run.nummer)
+    run.manifest.commit = 'done'
+    await speichere(run)
+  }
   run.abgeschlossen = true
-  await setLastRun(Math.max(await lastRun(), run.nummer))
-  const fehler = run.manifest.jobs.filter((j) => j.status !== 'ok').length
-  console.log(`RUN=${run.nummer}`)
-  console.log(`MANIFEST=${path.relative(ROOT, path.join(run.pfad, 'manifest.json'))}`)
-  console.log(`JOBS=${run.manifest.jobs.length} FEHLER=${fehler}`)
-  console.log(`LAST_RUN=${await lastRun()}`)
-  return fehler === 0 ? 0 : 1
+  return true
+}
+
+async function naechsteAnfrage() {
+  await mkdir(INBOX, { recursive: true })
+  const dateien = (await readdir(INBOX)).filter((n) => n.endsWith('.json')).sort()
+  if (!dateien.length) return null
+  const datei = path.join(INBOX, dateien[0])
+  const anfrage = JSON.parse(await readFile(datei, 'utf8'))
+  return { datei, anfrage }
+}
+
+async function anfrageStarten(run, datei) {
+  await rename(datei, path.join(run.pfad, 'request.json')).catch(() => {})
+}
+
+async function daemon() {
+  if (!(await sperre())) {
+    console.log('RUNTIME_LAEUFT')
+    return 0
+  }
+  try {
+    await mkdir(path.dirname(LOG), { recursive: true })
+    let offen = await neuesterOffener()
+    if (offen?.manifest.commit === 'pending') {
+      const alt = await lastRun()
+      if (alt < offen.nummer) await setLastRun(offen.nummer)
+      offen.manifest.commit = 'done'
+      offen.abgeschlossen = false
+      await speichere(offen)
+      offen = null
+    }
+    if (offen) {
+      for (const job of offen.manifest.jobs) {
+        if (job.status !== 'laufend') continue
+        await beende(job.runId)
+        job.status = 'offen'
+      }
+      offen.manifest.status = 'running'
+      await speichere(offen)
+    }
+    while (true) {
+      if (offen) {
+        await prozess(offen)
+        await finalisiere(offen)
+        offen = null
+        continue
+      }
+      const naechste = await naechsteAnfrage()
+      if (!naechste) break
+      const run = await neuenRun(naechste.anfrage, path.basename(naechste.datei, '.json'))
+      await anfrageStarten(run, naechste.datei)
+      await prozess(run)
+      await finalisiere(run)
+    }
+    return 0
+  } finally {
+    await freigeben()
+  }
+}
+
+async function submit(datei, blockierend) {
+  const plan = JSON.parse(await readFile(path.resolve(ROOT, datei), 'utf8'))
+  if (!Array.isArray(plan.jobs) || !plan.jobs.length) {
+    console.log('BLOCK: Plan ohne jobs')
+    return 2
+  }
+  await mkdir(INBOX, { recursive: true })
+  const id = `${stamp()}-${zufall()}`
+  const anfrage = path.join(INBOX, `${id}.json`)
+  await writeFile(anfrage, `${JSON.stringify({ id, name: plan.name ?? id, jobs: plan.jobs }, null, 2)}\n`, 'utf8')
+  const laeuft = await brunning()
+  if (!laeuft) {
+    const fd = openSync(LOG, 'a')
+    const kind = spawn(process.execPath, [fileURLToPath(import.meta.url), '--daemon'], {
+      cwd: ROOT,
+      detached: true,
+      stdio: ['ignore', fd, fd],
+      windowsHide: true,
+    })
+    kind.unref()
+    console.log(`REQUEST=${id}`)
+    console.log(`DAEMON=${kind.pid}`)
+    console.log(`LOG=${path.relative(ROOT, LOG)}`)
+  } else {
+    console.log(`REQUEST=${id}`)
+    console.log('DAEMON=laeuft')
+  }
+  if (!blockierend) return 0
+  while (true) {
+    if (gibtEs(anfrage)) {
+      await schlaf(1000)
+      continue
+    }
+    const run = await runVonRequest(id)
+    if (run && (run.status === 'success' || run.status === 'completed_with_errors')) {
+      console.log(`RUN=${run.run}`)
+      console.log(`STATUS=${run.status}`)
+      return run.status === 'success' ? 0 : 1
+    }
+    await schlaf(1000)
+  }
+}
+
+async function brunning() {
+  if (!gibtEs(LOCK)) return false
+  try {
+    const { pid } = JSON.parse(await readFile(LOCK, 'utf8'))
+    return pidLebt(pid)
+  } catch {
+    return false
+  }
+}
+
+async function runVonRequest(id) {
+  if (!gibtEs(RES)) return null
+  for (const name of await readdir(RES)) {
+    if (!/^\d+$/.test(name)) continue
+    const datei = path.join(RES, name, 'manifest.json')
+    if (!gibtEs(datei)) continue
+    const manifest = JSON.parse(await readFile(datei, 'utf8'))
+    if (manifest.request === id) return manifest
+  }
+  return null
 }
 
 async function status() {
   const offen = await neuesterOffener()
   if (!offen) {
-    console.log(`KEIN_OFFENER_LAUF LAST_RUN=${await lastRun()}`)
+    const n = await lastRun()
+    const inbox = gibtEs(INBOX) ? (await readdir(INBOX)).filter((x) => x.endsWith('.json')).length : 0
+    console.log(`KEIN_OFFENER_LAUF LAST_RUN=${n} INBOX=${inbox} DAEMON=${(await brunning()) ? 'laeuft' : 'aus'}`)
     return 0
   }
   const zaehler = (s) => offen.manifest.jobs.filter((j) => j.status === s).length
-  console.log(`RUN=${offen.nummer} STATUS=${offen.manifest.status}`)
+  console.log(`RUN=${offen.nummer} STATUS=${offen.manifest.status} COMMIT=${offen.manifest.commit}`)
   console.log(`OFFEN=${zaehler('offen')} LAEUFT=${zaehler('laufend')} OK=${zaehler('ok')} FEHLER=${zaehler('fehler')}`)
   return 0
 }
 
-let run
 if (nurStatus) {
   process.exitCode = await status()
-} else if (fortsetzen) {
-  run = await neuesterOffener()
-  if (!run) {
-    console.log(`KEIN_OFFENER_LAUF LAST_RUN=${await lastRun()}`)
-    process.exitCode = 0
-  } else {
-    for (const job of run.manifest.jobs) {
-      if (job.status !== 'laufend') continue
-      await beende(job.runId)
-      job.status = 'offen'
-    }
-    run.manifest.status = 'laeuft'
-    await speichere(run)
-    process.exitCode = await fuehreAus(run)
-  }
-} else if (planPfad) {
-  const plan = JSON.parse(await readFile(path.resolve(ROOT, planPfad), 'utf8'))
-  if (!Array.isArray(plan.jobs) || !plan.jobs.length) {
-    console.log('BLOCK: Plan ohne jobs')
-    process.exitCode = 2
-  } else if (await neuesterOffener()) {
-    console.log('BLOCK: offener Lauf vorhanden; erst --resume oder abschliessen')
-    process.exitCode = 2
-  } else {
-    run = await neuenRun(plan)
-    process.exitCode = await fuehreAus(run)
-  }
+} else if (submitPfad || planPfad) {
+  process.exitCode = await submit(submitPfad || planPfad, warten || !submitPfad && !flagge('--detach'))
+} else if (fortsetzen || daemonModus) {
+  process.exitCode = await daemon()
 } else {
-  console.log('BLOCK: --plan <datei>, --resume oder --status noetig')
+  console.log('BLOCK: --submit <plan>, --plan <plan> [--wait], --resume, --daemon oder --status')
   process.exitCode = 2
 }
