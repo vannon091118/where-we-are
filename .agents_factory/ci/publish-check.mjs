@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pfadImBaum } from './env.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const [rolle, id, codeArg] = process.argv.slice(2)
@@ -23,7 +24,7 @@ if (rolle && id) {
       exit = 0
     }
   }
-  const ziel = path.resolve(ROOT, process.env.AGENT_RESULT_DIR)
+  const ziel = pfadImBaum(process.env.AGENT_RESULT_DIR)
   let job = {}
   let start = null
   try {

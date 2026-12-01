@@ -7,7 +7,9 @@ import sys
 from pathlib import Path
 
 
-def run_build_checks(root: Path, blocking: list[str]) -> None:
+def run_build_checks(root: Path, blocking: list[str]) -> str:
+    """Baut, testet, blockt bei Fehlern und liefert die letzte Testsumme."""
+    summary = ""
     # Build & Test-Check (F-12): Preflight baut den SimCore-Kern (inklusive
     # libsimcore.so) und fuehrt die C-Tests aus. Ein Test-Ausfall blockiert,
     # statt still PASS zu melden.
@@ -59,10 +61,13 @@ def run_build_checks(root: Path, blocking: list[str]) -> None:
                             f"{run_result.stderr.strip() or run_result.stdout.strip()}"
                         )
                     else:
+                        # Die Binärdatei druckt mehrere Zwischenergebnisse; der Bericht
+                        # nennt nur die letzte, vollständige Summe.
                         for line in run_result.stdout.splitlines():
-                            if "Ergebnis:" in line or "Tests bestanden" in line:
-                                print(f"Tests: {line.strip()}")
-                                break
+                            if "Ergebnis:" in line or "Tests bestanden" in line or "Result:" in line:
+                                summary = line.strip()
+                        if summary:
+                            print(f"Tests: {summary}")
                 except (OSError, PermissionError) as exc:
                     # noexec auf Android-Dateisystem: natives Binary kann hier
                     # nicht ausgeführt werden. Kompilierung war erfolgreich;
@@ -71,3 +76,4 @@ def run_build_checks(root: Path, blocking: list[str]) -> None:
                     print("Kompilierung erfolgreich, Test-Binary erstellt aber nicht ausfuehrbar.")
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         blocking.append(f"Build-Test nicht ausfuehrbar: {exc}")
+    return summary

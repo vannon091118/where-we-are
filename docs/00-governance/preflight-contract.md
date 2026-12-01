@@ -14,6 +14,8 @@ Ohne `.git` läuft die Prüfung im Bootstrap über das Dateisystem und meldet WA
 
 `legacy/` ist ein lokales Archiv eines früheren Stands. Es steht wie `.git`, `build`, `tools` und `artifacts` nicht im Scan, gehört aber seit 01.12.2026 zum Repository. Die Ausnahme verkleinert die Hotzone nicht: der Scan prüft weiter den ganzen versionierten Baum.
 
+Seit 01.12.2026 stehen auch `.venv/` und `rag_input/` außerhalb des Scans: eine lokale Python-Umgebung und RAG-Prompteingaben, beide keine Projektinhalte und über `.gitignore` vom Commit ausgeschlossen. Ohne die zwei Ausnahmen kompiliert Preflight 14.028 Fremd-Python-Dateien aus `.venv/`; der Lauf ist dann kein Gate, sondern eine Wartezeit.
+
 ## Marker
 
 Gesucht wird mit Wortgrenze, Großschreibung egal. `Spitzhacke` ist kein Treffer. `TODOs` ist kein Treffer. Ein allein stehendes Markerwort ist einer.
@@ -62,7 +64,7 @@ Schrumpfen ist innerhalb der berechneten Grenzen gegenüber der eingefrorenen Da
 
 ## Was der Bericht nicht tun darf
 
-Er liegt unter `artifacts/` und dieses Verzeichnis ist vom Scan ausgeschlossen. Die Überschriften des Berichts enthalten die Markerwörter nicht. Der zweite Lauf auf einem sonst sauberen Baum bleibt frei von Treffern, die der erste Lauf selbst erzeugt hat.
+Er liegt unter `artifacts/` und dieses Verzeichnis ist vom Scan ausgeschlossen. Der Bericht trennt gescannte und ausgeschlossene Änderungen: `## Git-Änderungen` nennt den Scan, `## Ausgeschlossene Änderungen` nennt versionierte Änderungen in ausgenommenen Ablagen wie `.agents_factory/`. Die Überschriften des Berichts enthalten die Markerwörter nicht. Der zweite Lauf auf einem sonst sauberen Baum bleibt frei von Treffern, die der erste Lauf selbst erzeugt hat.
 
 ## Doc-Pfade
 

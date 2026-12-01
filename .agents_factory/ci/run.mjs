@@ -49,6 +49,17 @@ function args(argv) {
 
 const felderVon = (text) => [...new Set([...text.matchAll(PLATZHALTER)].map((m) => m[1]))]
 const schreibeJson = (ziel, wert) => writeFile(ziel, `${JSON.stringify(wert, null, 2)}\n`, 'utf8')
+// Vorlagen behalten ihre Zeilenenden: sonst zeigt git status nach jedem Lauf
+// scheinbar geaenderte Jobdateien, deren Diff leer ist.
+const schreibeJsonMitEol = async (ziel, wert) => {
+  let eol = '\n'
+  try {
+    eol = (await readFile(ziel, 'utf8')).includes('\r\n') ? '\r\n' : '\n'
+  } catch {
+    eol = '\n'
+  }
+  await writeFile(ziel, `${JSON.stringify(wert, null, 2)}\n`.replace(/\n/g, eol), 'utf8')
+}
 const gibtEs = async (p) => access(p).then(() => true, () => false)
 
 async function init() {
@@ -229,7 +240,7 @@ async function start(opt) {
     gestartet: new Date().toISOString(),
     felder,
   })
-  await schreibeJson(jobPfad, {
+  await schreibeJsonMitEol(jobPfad, {
     ...job,
     felder: Object.fromEntries(Object.keys(job.felder ?? {}).map((k) => [k, ''])),
   })

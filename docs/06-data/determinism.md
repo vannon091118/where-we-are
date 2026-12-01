@@ -24,7 +24,7 @@ Mauszeiger, Fenster, FPS, Thread-Zeitplan, Locale, Zeitzone der Maschine. Die Sp
 - Kanonische Typen haben feste Breiten: uint8_t/uint16_t/uint32_t/uint64_t und int32_t/int64_t. size_t, Pointer und native Structs sind nie serialisierte Werte.
 - Keine Gleitkommawerte im Simulationszustand. Compilerflags verbieten fast-math und FMA-Reassociation; Builds setzen -fno-fast-math und -ffp-contract=off oder Toolchain-Äquivalente.
 - C11 signed integer division rundet Richtung null. Mathematisches floor benötigt eine explizite floor_div-Funktion. Division durch null ist BLOCK.
-- Abbildung auf 0..999 verwendet Rejection Sampling, nicht modulo.
+- Die RNG-Abbildung auf 0..999 verwendet Rejection Sampling, nicht modulo. Der Terrain-Hash ist kein RNG-Zug: `hash_at` in `simcore/src/world_terrain.c` bildet mit `% 1001` auf 0..1000 ab; wer ihn auf Rejection Sampling umstellt, ändert jede Geländekarte und damit alle Goldwerte. Das ist eine eigene Entscheidung mit neuer Baseline, keine stille Korrektur.
 - Counter-RNG: SHA-256(worldSeed || streamId || entityId || counter), mit persistiertem Counter je Stream und festgelegter Byte-Reihenfolge. Keine Ableitung aus Thread-ID oder Containeriteration.
 - Der Save-Slot 24 ist kein RNG-Counter, sondern der Zeitspiegel des Ticks; der Load verlangt Gleichheit. Ein Counter-RNG je Stream bleibt davon getrennt und ist kein Zeitstand.
 - std::sort ist zulässig, wenn der Comparator eine strikte totale Ordnung inklusive eindeutiger Tie-Break-ID herstellt. unordered_map/unordered_set sind nur Lookup-Strukturen; Schlüssel vor jeder Entscheidungs-, Event-, Hash- oder Persistenziteration sortieren.

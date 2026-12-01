@@ -302,7 +302,7 @@ Secrets
 
 Belege (01.12.2026)
 -------------------
-- Lokal im Archiv sind nur Runs 66-70 (agent_result/ ist gitignored). Alle frueheren Runs in dieser
+- Lokal im Archiv sind nur Runs 67-71 (agent_result/ ist gitignored). Alle frueheren Runs in dieser
   Liste sind historische Belege; `jobs/36` und `jobs/59` existieren nach
   der Retention nicht mehr.
 - ECHT: Run 31 war eine kleine Factory (2 Stufen), beide Jobs Exit 0,
@@ -377,15 +377,45 @@ Belege (01.12.2026)
   Runs 69/70 kamen aus einem sichtbaren `--submit`- und `--plan`-Queue-Eintrag
   und wurden erfolgreich abgearbeitet. Ablauf und Lebenszyklus stehen genau
   im Pipeline-Abschnitt oben.
-- LAYOUT-MOCK: Run 65 (historischer Lauf; aktuell 70), lokaler Stub; der flache
+- LAYOUT-MOCK: Run 65 (historischer Lauf; aktuell 71), lokaler Stub; der flache
   Ein-Job-Run migriert beim Handoff nach `jobs/001/`, der Zieljob liegt
   kanonisch unter `jobs/002/`. Damals meldeten `--status` und `AGENTS.md`
-  dieselbe ID 65; heute ist der aktuelle Stand `LAST_RUN=70`. Beide Jobs sind
+  dieselbe ID 65; heute ist der aktuelle Stand `LAST_RUN=71`. Beide Jobs sind
   `success`, `meta.contract` ist in beiden Jobs identisch zu `exit.json` und
   Manifest. Run 63 war der Vorlauf.
-- Derzeitiger Archivstand ist 66-70; der abgebrochene Altfall 48 liegt
+- Derzeitiger Archivstand ist 67-71; der abgebrochene Altfall 48 liegt
   technisch getrennt unter `.agents_factory/agent_result/evidence/48-abgebrochen`.
   Run 36 ist der abgebrochene function-mapper und ausdruecklich kein Erfolg.
+- ECHT: Run 71, vier lesende Rollen (static-analyst, crosscheck, red-team,
+  harden) ohne freigaben, success, vier Jobs Exit 0, Contract ok, Last run 71.
+  Der erste Anlauf mit einem gate-Job (preflight.py als Subagent) verstiess
+  gegen AGENTS.md Regel 2, wurde gestoppt und liegt als
+  agent_result/evidence/71-abgebrochen-regel2.
+- PRUEFUNG: Die Ergebnisse wurden vom Main-Agent gegen den Baum geprueft.
+  Widerlegt: Overflow-Guard in world_lt_add_resource (die Funktion clampt),
+  LOC-Baseline gegen nonblank (das Budget misst code), 377/0 (das Binary
+  druckt es), Preflight ohne Testlauf (preflight_build startet das Binary).
+  Bestaetigt: simcore_init und SIMCORE_CMD_INIT_WORLD setzen Zustand und
+  erzeugen Terrain/Wasser/Regionen doppelt; hash_at nutzt % 1001, waehrend
+  docs/06-data/determinism.md 0..999 per Rejection Sampling nennt. Das ist
+  kein Determinismusbruch, der Vertragstext wurde praezisiert.
+- FORMAT: red-team lieferte sechs Belegzeilen ohne Finding-Format (keine
+  Schwere, kein Szenario, keine Korrektur) und behauptete im Contract sieben
+  Findings. Seit 01.12.2026 verlangt er fuer red-team und crosscheck zusaetzlich ein findings-Array mit verdict; derselbe Fall waere damit Exit 95 gewesen. Geprueft und offen:
+  AGENT_RESULT_DIR (llm.mjs, publish-check.mjs) und AGENT_KEYS_FILE (env.mjs)
+  werden seit 01.12.2026 ueber pfadImBaum auf ROOT begrenzt; ein Ausbruch
+  bricht den Job mit klarer Meldung ab (belegt: legitime Notiz gelesen,
+  C:/Windows/win.ini und ../../ abgelehnt). run.mjs reicht opt.env in die
+  Prozessumgebung; guard.mjs erkennt '&' nur mit Trenner danach. Beides
+  bleibt offen und ist Main-kontrolliert.
+- GATE: .venv/ (32.426 Dateien, 14.028 .py) wurde von Preflight mitgescannt,
+  weil nur .venv/.gitignore es ausschliesst, os.walk aber nicht. Seit
+  01.12.2026 stehen .venv und rag_input in exclude_directories; Preflight
+  meldet 709 Dateien, Build, 377/0 Tests und SSOT gruen.
+- HYGIENE: run.mjs setzt die Rollenvorlagen mit ihren vorhandenen Zeilenenden
+  zurueck; ein Trockenlauf belegt danach git status ohne Eintrag fuer
+  .agents_factory/jobs. pipeline.mjs schreibt 'Last run', ohne das CRLF der
+  Zeile zu verschlucken.
 Grenzen
 -------
 - `.agents/` ist die lokale Agent-/Skill-/MCP-/Provider-Ablage der

@@ -6,6 +6,15 @@ import { fileURLToPath } from 'node:url'
 import { TOKEN_MUSTER } from './secret-pattern.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+
+// Von aussen gelieferte Pfade bleiben im Baum; ein Ausbruch ist ein Fehler, kein Sonderfall.
+export function pfadImBaum(roh) {
+  const abs = path.resolve(ROOT, String(roh))
+  if (abs !== ROOT && !abs.startsWith(ROOT + path.sep)) {
+    throw new Error(`Pfad ausserhalb des Baums: ${roh}`)
+  }
+  return abs
+}
 const DATEI = path.join(ROOT, '.agents_factory', '.env')
 
 export function ladeEnv() {
@@ -36,7 +45,7 @@ export async function schluessel() {
     if (process.env[name]) gesammelt.push(...ausListe(process.env[name]))
   }
   if (process.env.AGENT_KEYS_FILE) {
-    const roh = await readFile(process.env.AGENT_KEYS_FILE, 'utf8')
+    const roh = await readFile(pfadImBaum(process.env.AGENT_KEYS_FILE), 'utf8')
     gesammelt.push(...(roh.match(TOKEN_MUSTER) ?? []))
   }
   return [...new Set(gesammelt)]

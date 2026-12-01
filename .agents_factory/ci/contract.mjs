@@ -39,6 +39,24 @@ export function pruefeAusgabe(text, rolle, vertrag) {
   if (vertrag.roleField && daten[vertrag.roleField] !== rolle) {
     return { ok: false, format: true, grund: `CONTRACT-Rolle ${daten[vertrag.roleField]} passt nicht zu ${rolle}` }
   }
+  // Pruefrollen muessen ihr Urteil als Findings-Array ausdruecken. Ein leerer
+  // Befund ist als `pass` mit leerem Array erlaubt, aber nicht als Schweigen.
+  if ((vertrag.rolesWithFindings ?? []).includes(rolle)) {
+    if (!Array.isArray(daten.findings)) {
+      return { ok: false, format: true, grund: 'CONTRACT-Feld findings fehlt (Array, darf leer sein)' }
+    }
+    if (!(vertrag.verdicts ?? []).includes(daten.verdict)) {
+      return { ok: false, format: true, grund: 'CONTRACT-Feld verdict fehlt oder ist ungueltig' }
+    }
+    for (const [index, fund] of daten.findings.entries()) {
+      if (!fund || typeof fund !== 'object' || Array.isArray(fund)) {
+        return { ok: false, format: true, grund: `CONTRACT-Finding ${index + 1} ist kein Objekt` }
+      }
+      for (const feld of vertrag.findingFields ?? []) {
+        if (!(feld in fund)) return { ok: false, format: true, grund: `CONTRACT-Finding ${index + 1}: ${feld} fehlt` }
+      }
+    }
+  }
   const erfolg = daten.status === 'complete' || daten.status === 'complete_with_warnings'
   return { ok: erfolg, format: false, status: daten.status, grund: erfolg ? '' : `Vertragsstatus ${daten.status}` }
 }

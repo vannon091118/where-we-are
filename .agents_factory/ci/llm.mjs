@@ -5,7 +5,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pruefeBefehl } from './guard.mjs'
-import { ladeEnv, schluessel } from './env.mjs'
+import { ladeEnv, pfadImBaum, schluessel } from './env.mjs'
 import { korrekturHinweis, ladeVertrag, pruefeAusgabe } from './contract.mjs'
 import { spawnSync } from 'node:child_process'
 
@@ -63,7 +63,7 @@ function fehlerAusgabe(text) {
   return teile.join('\n\n')
 }
 const ergebnisZiel = process.env.AGENT_RESULT_DIR
-  ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR)
+  ? pfadImBaum(process.env.AGENT_RESULT_DIR)
   : path.join(ROOT, '.agents_factory', 'agent_result', id)
 
 const mitHerkunft = (text) =>

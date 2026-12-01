@@ -109,7 +109,7 @@ async function hoechsteRunNummer() {
 
 async function setLastRun(nummer) {
   const text = await readFile(AGENTS, 'utf8')
-  const neu = text.replace(/^Last run:\s*\d+\s*$/m, `Last run: ${nummer}`)
+  const neu = text.replace(/^Last run:[ \t]*\d+[ \t]*$/m, `Last run: ${nummer}`)
   if (neu === text) throw new Error('Last run Zeile fehlt in AGENTS.md')
   const tmp = `${AGENTS}.tmp-${process.pid}`
   await writeFile(tmp, neu, 'utf8')

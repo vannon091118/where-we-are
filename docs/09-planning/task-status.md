@@ -24,8 +24,8 @@ Host und Bildern zählt der Bericht des eigenen Laufs. Der Lauf vom 01.12.2026
 meldet PASS.
 
 Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
-CI ist aktiv; die PR-Prüfungen `build-and-test` und `Devin Review` liefen
-zuletzt erfolgreich.
+Das verbindliche Gate ist CircleCI (`ci/circleci: build-and-test`), nicht GitHub Actions.
+Die Actions-Läufe enden laut [ci-gates](../08-validation/ci-gates.md) als Nichtlauf.
 
 ## Aufgaben
 

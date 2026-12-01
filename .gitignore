@@ -46,4 +46,6 @@ lightrag_storage/
 rag_storage/
 graphify-out/
 .venv-lightrag/
+.venv/
+rag_input/
 .env

@@ -158,7 +158,9 @@
       "legacy",
       "build",
       "worktrees",
-      "memory"
+      "memory",
+      ".venv",
+      "rag_input"
     ]
   },
   "wip_markers": [

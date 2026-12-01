@@ -112,7 +112,7 @@ Einheiten — die Erkennung wirkt auf den Ertrag.
 
 **Ausgang (belegt):** S5 Tick 100, `fed = 4.375`, Lager 37.625, Hash
 `04911823…`. S6 Tick 3.415, Barren 1.000, Extraktionspool 9.510,
-Erkenntnis id 4, Hash `424a6c62…`. `scripts/verify_m34.py --repeat` PASS,
+Erkenntnis id 4, Hash `653b10cd…` (der frühere Wert `424a6c62…` gehört zum Stand davor). `scripts/verify_m34.py --repeat` PASS,
 beide JSON-Belege byte-identisch.
 
 Die sichtbare Fläche ist über **S4** belegt: echte Arbeit am Busch, an Baum

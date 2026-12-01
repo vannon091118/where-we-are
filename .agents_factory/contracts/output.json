@@ -11,6 +11,21 @@
     "invalid_input",
     "invalid_output"
   ],
+  "rolesWithFindings": [
+    "red-team",
+    "crosscheck"
+  ],
+  "verdicts": [
+    "pass",
+    "pass_with_notes",
+    "block"
+  ],
+  "findingFields": [
+    "id",
+    "severity",
+    "problem",
+    "required_correction"
+  ],
   "required": {
     "role": { "type": "string", "minLength": 1 },
     "status": { "type": "string", "enumFrom": "allowedStatus" },

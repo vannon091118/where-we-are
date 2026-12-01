@@ -111,8 +111,9 @@ def main() -> int:
     limits = limits_payload["categories"] if limits_payload else {}
     baseline_files = limits_payload["files"] if limits_payload else {}
     blocking.extend(limit_issues)
-    has_git, changes, git_error = git_status(root)
-    changes = {rel: state for rel, state in changes.items() if not excluded(rel, cfg)}
+    has_git, raw_changes, git_error = git_status(root)
+    changes = {rel: state for rel, state in raw_changes.items() if not excluded(rel, cfg)}
+    skipped = {rel: state for rel, state in raw_changes.items() if excluded(rel, cfg)}
     if git_error:
         blocking.append(f"Git-Status nicht lesbar: {git_error}")
     elif not has_git:
@@ -214,7 +215,7 @@ def main() -> int:
     check_doc_registry(contents, blocking)
     check_host_paths(root, contents, blocking)
 
-    run_build_checks(root, blocking); parity_gate(root, blocking); golden_gate(root, blocking)
+    build_summary = run_build_checks(root, blocking); parity_gate(root, blocking); golden_gate(root, blocking)
 
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
@@ -223,6 +224,7 @@ def main() -> int:
     blocking.extend(expired); warnings = open_warns
     status_name = warnings_model.status(blocking, open_warns, released)
     change_rows = [f"- `{state}` {path}" for path, state in sorted(changes.items())]
+    excluded_rows = [f"- `{state}` {path}" for path, state in sorted(skipped.items())]
     report_lines = [
         "# Preflight-Bericht", "", f"- Ergebnis: {status_name}",
         f"- Sprache: {cfg['language']}",
@@ -232,7 +234,9 @@ def main() -> int:
         f"- Grenzquelle: {hot_zone.get('limits_file', 'config/loc-limits.json')}",
         "- Commit aus diesem Lauf: nein", "",
         "## Git-Änderungen", *(change_rows or ["- keine erkannten Änderungen"]), "",
+        "## Ausgeschlossene Änderungen", *(excluded_rows or ["- keine"]), "",
         "## Dateien", f"- geprüft: {len(files)}", "",
+        "## Tests", f"- {build_summary or 'keine Testsumme gemeldet'}", "",
         "## Hotzone-Budgets", *summary_rows(stats, limits), "",
         "## Budget-Hinweise", *([f"- {item}" for item in budget_notes] or ["- keine"]), "",
         "## Hinweise", *([f"- {item}" for item in warnings] or ["- keine"]), "",
