@@ -160,7 +160,11 @@ CI-Matrix (ueber die Runtime)
 ci.mjs startet keine Agenten mehr selbst: es schreibt die Matrix als Plan und
 uebergibt sie der Runtime, die hoechstens zwei Worker startet. Je Matrixlauf
 entstehen plan.json und summary.json unter artifacts/agents/ci/; die
-Job-Ergebnisse liegen im Run unter .agents/agent_result/<run>/jobs/.
+Job-Ergebnisse liegen im Run unter .agents/agent_result/<run>/jobs/. Ein Run
+hat eine feste Frist (AGENT_RUN_TIMEOUT, Default 3600s); danach werden offene
+und laufende Jobs als Fehler 124 abgeschlossen. Run-Verzeichnisse werden
+exklusiv angelegt und nie ueberschrieben; ein Daemon ohne Lock-Eigentum
+schreibt nicht mehr.
 
 Schluessel, Drosselung, Routing
 -------------------------------

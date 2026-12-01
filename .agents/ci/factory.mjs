@@ -1,6 +1,7 @@
 // Context Factory: baut je nach Auftrag eine variable Kette und submittet sie.
 import { spawnSync } from 'node:child_process'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -70,13 +71,14 @@ if (stufen >= 7) {
 }
 
 const plan = { name: `factory-${stufen}`, jobs }
-const datei = path.join(ROOT, 'artifacts', 'agents', `factory-${Date.now()}.json`)
+const datei = path.join(tmpdir(), `factory-${Date.now()}-${process.pid}.json`)
 await mkdir(path.dirname(datei), { recursive: true })
 await writeFile(datei, `${JSON.stringify(plan, null, 2)}\n`, 'utf8')
 
 const argumente = [path.join('.agents', 'ci', 'pipeline.mjs'), '--plan', datei]
 if (!warten) argumente.push('--detach')
 const lauf = spawnSync(process.execPath, argumente, { cwd: ROOT, encoding: 'utf8' })
+if (warten) await rm(datei, { force: true })
 process.stdout.write(lauf.stdout ?? '')
 process.stderr.write(lauf.stderr ?? '')
 console.log(`FACTORY_STUFEN=${stufen} PLAN=${path.relative(ROOT, datei)}`)

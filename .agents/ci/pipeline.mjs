@@ -5,6 +5,7 @@ import { closeSync, existsSync, openSync } from 'node:fs'
 import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { randomUUID } from 'node:crypto'
 import { ladeEnv, schluessel } from './env.mjs'
 
 ladeEnv()
@@ -21,6 +22,8 @@ const LOG = path.join(ROOT, 'artifacts', 'agents', 'runtime.log')
 const MAX_WORKER = 2
 const MAX_TIEFE = 3
 const MAX_JOBS = 20
+const TOKEN = randomUUID()
+let HAT_LOCK = false
 const ROLLEN = new Set([
   'harvest',
   'reason',
@@ -98,7 +101,20 @@ async function speichere(run) {
         : wert,
     2,
   )
-  await writeFile(path.join(run.pfad, 'manifest.json'), `${text}\n`, 'utf8')
+  if (HAT_LOCK && !(await lockGehoertMir())) throw new Error('Lock verloren: fremder Daemon besitzt die Runtime')
+  const ziel = path.join(run.pfad, 'manifest.json')
+  const tmp = `${ziel}.tmp-${process.pid}`
+  await writeFile(tmp, `${text}\n`, 'utf8')
+  await rename(tmp, ziel)
+}
+
+async function lockGehoertMir() {
+  try {
+    const daten = JSON.parse(await readFile(path.join(LOCK, 'pid.json'), 'utf8'))
+    return daten.token === TOKEN
+  } catch {
+    return false
+  }
 }
 
 function pidLebt(pid) {
@@ -116,8 +132,9 @@ async function sperre() {
       const tmp = `${LOCK}.tmp-${process.pid}`
       await rm(tmp, { recursive: true, force: true })
       await mkdir(tmp)
-      await writeFile(path.join(tmp, 'pid.json'), `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`, 'utf8')
+      await writeFile(path.join(tmp, 'pid.json'), `${JSON.stringify({ pid: process.pid, token: TOKEN, seit: new Date().toISOString() })}\n`, 'utf8')
       await rename(tmp, LOCK)
+      HAT_LOCK = true
       return true
     } catch {
       try {
@@ -134,8 +151,8 @@ async function sperre() {
 
 async function freigeben() {
   try {
-    const alt = JSON.parse(await readFile(path.join(LOCK, 'pid.json'), 'utf8')).pid
-    if (alt === process.pid) await rm(LOCK, { recursive: true, force: true })
+    const alt = JSON.parse(await readFile(path.join(LOCK, 'pid.json'), 'utf8'))
+    if (alt.token === TOKEN) await rm(LOCK, { recursive: true, force: true })
   } catch {
     // Lock fehlt bereits.
   }
@@ -188,10 +205,19 @@ function planFehler(plan) {
 async function neuenRun(plan, requestId) {
   const fehler = planFehler(plan)
   if (fehler) throw new Error(fehler)
+  await mkdir(RES, { recursive: true })
   let nummer = (await lastRun()) + 1
-  while (gibtEs(path.join(RES, String(nummer)))) nummer += 1
-  const pfad = path.join(RES, String(nummer))
-  await mkdir(pfad, { recursive: true })
+  let pfad = path.join(RES, String(nummer))
+  for (;;) {
+    try {
+      await mkdir(pfad, { recursive: false })
+      break
+    } catch (fehler) {
+      if (fehler.code !== 'EEXIST') throw fehler
+      nummer += 1
+      pfad = path.join(RES, String(nummer))
+    }
+  }
   const manifest = {
     run: nummer,
     request: requestId,
@@ -387,6 +413,7 @@ async function arbeite(run, job) {
       }
       await schlaf(200)
     }
+    if (job.status === 'fehler') return
     const text = exit === 0 && frisch ? await readFile(quelle, 'utf8') : ''
     const ohneErgebnis = exit === 0 && !frisch
     await writeFile(path.join(ziel, 'result.md'), text || `EXIT=${exit}\n(kein Ergebnis)\n`, 'utf8')
@@ -433,6 +460,7 @@ async function prozess(run) {
   const aktiv = new Set()
   const grenze = Date.now() + Number(process.env.AGENT_RUN_TIMEOUT || '3600') * 1000
   while (true) {
+    if (!(await lockGehoertMir())) return
     for (const job of run.manifest.jobs.filter((j) => j.status === 'offen')) {
       if (aktiv.size >= MAX_WORKER) break
       const abhaengig = (job.dependsOn ?? []).map((nr) => run.manifest.jobs.find((j) => j.nr === nr))
@@ -473,7 +501,7 @@ async function prozess(run) {
     }
     await schlaf(500)
   }
-  await Promise.allSettled([...aktiv])
+  await Promise.race([Promise.allSettled([...aktiv]), schlaf(5000)])
 }
 
 async function finalisiere(run) {

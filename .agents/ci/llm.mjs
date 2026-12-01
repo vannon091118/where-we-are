@@ -1,6 +1,6 @@
 // Ein Lauf ohne Freebuff: Prompt, Key-Routing, read-only Werkzeuge, ein Protokoll.
 import { createWriteStream } from 'node:fs'
-import { closeSync, openSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,6 +17,7 @@ if (!id) {
 }
 
 const dir = path.join(ROOT, 'artifacts', 'agents', 'runs', id)
+const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
 const strom = createWriteStream(path.join(dir, 'run.log'), { flags: 'a' })
 const basis = (process.env.AGENT_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/$/, '')
 const modell = process.env.AGENT_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b'
@@ -30,7 +31,9 @@ let letzteAntwort = ''
 
 async function veroeffentliche() {
   if (!letzteAntwort.trim()) return
-  const aus = process.env.AGENT_RESULT_DIR ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR) : null
+  const aus = process.env.AGENT_RESULT_DIR
+    ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR)
+    : path.join(ROOT, '.agents', 'agent_result', id)
   if (!aus) {
     const laeufe = await readdir(RUNS).catch(() => [])
     if (laeufe.filter((n) => n.includes(`-${rolle}-`)).sort().at(-1) !== id) return
@@ -376,18 +379,39 @@ function gibLease(i) {
     // Lease war schon frei.
   }
 }
-function holeLease(i) {
-  if (!keysDir || i === eigeneLease) return true
+function pidLebt(pid) {
   try {
-    const fd = openSync(path.join(keysDir, `key-${i}.lock`), 'wx')
-    closeSync(fd)
-    writeFileSync(path.join(keysDir, `key-${i}.lock`), `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`)
-    gibLease(eigeneLease)
-    eigeneLease = i
+    process.kill(pid, 0)
     return true
   } catch {
     return false
   }
+}
+function holeLease(i) {
+  if (!keysDir || i === eigeneLease) return true
+  const datei = path.join(keysDir, `key-${i}.lock`)
+  for (let versuch = 0; versuch < 2; versuch += 1) {
+    try {
+      const fd = openSync(datei, 'wx')
+      closeSync(fd)
+      writeFileSync(datei, `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`)
+      gibLease(eigeneLease)
+      eigeneLease = i
+      return true
+    } catch {
+      try {
+        const alt = JSON.parse(readFileSync(datei, 'utf8'))
+        if (alt.pid && !pidLebt(alt.pid)) {
+          rmSync(datei, { force: true })
+          continue
+        }
+      } catch {
+        // Lease unlesbar: als belegt behandeln.
+      }
+      return false
+    }
+  }
+  return false
 }
 process.on('exit', () => gibLease(eigeneLease))
 if (!schluesselListe.length) {

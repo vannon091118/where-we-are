@@ -198,7 +198,8 @@ async function start(opt) {
   if (opt.mode === 'dry') {
     await schreibeJson(path.join(dir, 'exit.json'), { exit: 0, beendet: new Date().toISOString(), trocken: true })
   } else if (opt.mode === 'llm') {
-    const pid = starte(process.execPath, { id, env: opt.env, argv: [path.join(BASE, 'ci', 'llm.mjs'), id] })
+    const env = { AGENT_RESULT_DIR: path.join('.agents', 'agent_result', id), ...(opt.env ?? {}) }
+    const pid = starte(process.execPath, { id, env, argv: [path.join(BASE, 'ci', 'llm.mjs'), id] })
     await schreibeJson(path.join(dir, 'pid.json'), { pid })
   } else if (opt.mode === 'check') {
     if (!befehl) return blocke(`Modus check braucht das Feld befehl`)
