@@ -34,7 +34,7 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
 | `bau` | Bauwerkzeug, drei Räume, erstes Feld erneut | `rooms` 3, `branchAfter` < `branchBefore`, `occupiedRetry` ≠ 0, `roofOrder.different` true |
 | `zoom` | 20/45/100/450 % mit 20 Agenten | vier LOD-Stufen, `drawn` ≤ `visible` je Stufe |
 | `speichern` | Slot 1/2 speichern und laden, Korruption, Abbruch, fehlender Slot, F5-Menü | 15 Flags true, Menübild 1920×1080 |
-| `tasten` | E/R/ESC, Pfeile/Enter, F5/1–3/S/L, WASD, Mausrad ohne Fenster | 15 Bindungen OK, Zoom > 100 %, Pan verändert die Kamera |
+| `tasten` | E/R/ESC, Pfeile/Enter, F5/1–3/S/L, WASD, Mausrad ohne Fenster | 21 Bindungen OK, Zoom > 100 %, Pan in alle vier Richtungen |
 | `draw` | Kern-Draw-Liste gegen die Preview-Liste in Node | `DRAW-PARITAET PASS`, 9 Entscheidungen |
 | `matrix` | Arbeit, Bau, Dach, Panels, Events, Agenten in drei Größen | 13 Bilder mit exakter Größe |
 
@@ -43,7 +43,7 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
 - **Abgedeckt:** Auswahl, Arbeitszuweisung mit sichtbarem Kernfehler, Bauen mit
   Kostenbuchung und belegter Stelle, Panels (Events, Rezepte), vier Zoomstufen
   mit LOD, Speichern/Laden inklusive Korruption, Abbruch und fehlendem Slot,
-  die 15 Tastenbindungen (E, R, ESC, Pfeile, Enter, F5, 1–3, S, L, WASD,
+  die 21 Tastenbindungen (E, R, ESC, Pfeile, Enter, F5, 1–3, S, L, WASD,
   Mausrad), Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
 - **Tasten ohne Fenster:** `host_input` ist die Eingabe-Abstraktion. Im Fenster
   liest sie Raylib, im Tastencheck (`--ux-keys`) einen gesetzten Zustand. Die
@@ -66,6 +66,6 @@ Baum.
 ## Letzter Lauf
 
 01.12.2026: Raylib 5.5 sauber aus Quellen gebaut (`libraylib.a` neu, Host
-gelinkt), **8 Reisen, 0 Fehler, 15/15 Tastenbindungen**, 18 Belegdateien neu
+gelinkt), **8 Reisen, 0 Fehler, 21/21 Tastenbindungen**, 18 Belegdateien neu
 gerendert und zurückgestellt. Beleg: `docs/09-planning/bilder/ux-keys.json`,
 `build/ux-playtest/report.json` und der Ausgabestatus von `make ux-playtest`.

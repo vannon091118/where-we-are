@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UX-Playtest: neun Nutzerreisen gegen den Raylib-Host.
+"""UX-Playtest: acht Nutzerreisen gegen den Raylib-Host plus Bildmatrix.
 
 Jede Reise startet den Host in einem dokumentierten Modus, spielt die
 Nutzeraktionen (Auswahl, Arbeit, Bau, Panels, Zoom, Speichern, Tasten, Draw)
@@ -85,7 +85,7 @@ SZENARIEN: list[dict] = [
      "schritte": ["E/R toggeln Panels", "Pfeile waehlen Rezept", "Enter aktiviert",
                   "F5 oeffnet Menue", "2 waehlt Slot", "S speichert", "L laedt",
                   "Mausrad zoomt", "D/S pannen"],
-     "checks": [("checks", 15), ("fehler", 0), ("zoom", {"min": 1.0}),
+     "checks": [("checks", 21), ("fehler", 0), ("zoom", {"min": 1.0}),
                 ("center.0", {"min": 2064})]},
     {"name": "draw", "mode": None, "beleg": None,
      "cmd": [sys.executable, "scripts/verify_draw_parity.py"], "marker": "DRAW-PARITAET PASS",
@@ -151,6 +151,7 @@ def digest(path: Path) -> str:
 
 
 def sichern() -> dict[str, str]:
+    shutil.rmtree(BACKUP, ignore_errors=True)
     BACKUP.mkdir(parents=True, exist_ok=True)
     stand = {}
     for datei in sorted(BILDER.iterdir()):

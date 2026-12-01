@@ -45,7 +45,7 @@ static void panels(simcore_world_t *world, host_live_actions_t *actions) {
     check("Pfeil hoch waehlt zurueck", actions->recipe_index == start);
     host_input_set_key(KEY_ENTER);
     host_live_panels_key(actions, world);
-    check("Enter aktiviert Rezept", actions->notice[0] != '\0');
+    check("Enter aktiviert Rezept", actions->last_status == SIMCORE_OK);
     host_input_set_key(KEY_ESCAPE);
     host_live_panels_key(actions, world);
     check("ESC schliesst Panel", actions->panel == 0);
@@ -62,12 +62,20 @@ static void menu(simcore_world_t *world) {
     host_input_set_key(KEY_TWO);
     host_save_menu_key(&save, world, &ticks);
     check("2 waehlt Slot 2", save.slot == 2);
+    host_input_set_key(KEY_ONE);
+    host_save_menu_key(&save, world, &ticks);
+    check("1 waehlt Slot 1", save.slot == 1);
+    host_input_set_key(KEY_THREE);
+    host_save_menu_key(&save, world, &ticks);
+    check("3 waehlt Slot 3", save.slot == 3);
     host_input_set_key(KEY_S);
     host_save_menu_key(&save, world, &ticks);
     check("S speichert", save.notice[0] != '\0' && save.notice_ok);
+    save.notice[0] = '\0';
+    save.notice_ok = false;
     host_input_set_key(KEY_L);
     host_save_menu_key(&save, world, &ticks);
-    check("L laedt", save.notice[0] != '\0');
+    check("L laedt", save.notice[0] != '\0' && save.notice_ok);
     host_input_set_key(KEY_ESCAPE);
     host_save_menu_key(&save, world, &ticks);
     check("ESC schliesst Menue", !save.open);
@@ -91,6 +99,30 @@ static void camera(host_world_view_t *view, host_layout_t layout) {
     float y0 = view->camera.center_y;
     host_world_view_input(view, layout);
     check("S pannt nach unten", view->camera.center_y > y0);
+    host_input_reset();
+    host_input_set_down(KEY_A);
+    host_input_set_frame_time(0.5f);
+    float xa = view->camera.center_x;
+    host_world_view_input(view, layout);
+    check("A pannt nach links", view->camera.center_x < xa);
+    host_input_reset();
+    host_input_set_down(KEY_W);
+    host_input_set_frame_time(0.5f);
+    float yw = view->camera.center_y;
+    host_world_view_input(view, layout);
+    check("W pannt nach oben", view->camera.center_y < yw);
+    host_input_reset();
+    host_input_set_down(KEY_LEFT);
+    host_input_set_frame_time(0.5f);
+    float xl = view->camera.center_x;
+    host_world_view_input(view, layout);
+    check("Pfeil links pannt", view->camera.center_x < xl);
+    host_input_reset();
+    host_input_set_down(KEY_RIGHT);
+    host_input_set_frame_time(0.5f);
+    float xr = view->camera.center_x;
+    host_world_view_input(view, layout);
+    check("Pfeil rechts pannt", view->camera.center_x > xr);
 }
 
 int host_run_ux_keys(void) {
