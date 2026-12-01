@@ -8,6 +8,7 @@
 #include "world.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -18,8 +19,7 @@
 #define PT_MKDIR(path) mkdir(path, 0777)
 #endif
 
-#define PT_DIR "docs/09-planning/bilder/playthrough"
-#define PT_JSON "docs/09-planning/bilder/playthrough.json"
+#define PT_DEFAULT_DIR "docs/09-planning/bilder/playthrough"
 #define PT_END 900
 #define PT_PAUSE 600
 #define PT_RESUME 720
@@ -78,6 +78,11 @@ typedef struct {
 
 static bool active = false;
 static int ticks_per_frame = 0;
+
+static const char *pt_dir(void) {
+    const char *wert = getenv("HOST_PT_DIR");
+    return wert && *wert ? wert : PT_DEFAULT_DIR;
+}
 static bool cpu_enabled = false;
 static pt_state_t state;
 static int last_fehler = 0, schreib_fehler = 0;
@@ -97,7 +102,7 @@ void host_playthrough_enable(void) {
         host_playthrough_cpu_reset();
         host_play_flow_enable_test();
         PT_MKDIR("docs/09-planning/bilder");
-        PT_MKDIR(PT_DIR);
+        PT_MKDIR(pt_dir());
     }
 }
 
@@ -154,7 +159,7 @@ void host_playthrough_day0(simcore_world_t *world) {
 static void write_evidence(simcore_world_t *world, int ticks) {
     host_pt_evidence_t e;
     memset(&e, 0, sizeof(e));
-    e.raylib = RAYLIB_VERSION; e.dir = PT_DIR;
+    e.raylib = RAYLIB_VERSION; e.dir = pt_dir();
     e.player_cells = state.pause_cells; e.frames = PT_END;
     e.aktionen = state.aktionen; e.shots = state.shots; e.ticks = ticks;
     e.citizens = state.pause_citizens;
@@ -279,7 +284,7 @@ void host_playthrough_capture(void) {
     if (!active || !state.shot_pending) return;
     char name[64], path[160];
     snprintf(name, sizeof(name), "pt-%02d-%s.png", state.shots + 1, state.shot_name);
-    snprintf(path, sizeof(path), "%s/%s", PT_DIR, name);
+    snprintf(path, sizeof(path), "%s/%s", pt_dir(), name);
     rlDrawRenderBatchActive();
     TakeScreenshot(name);
     remove(path);

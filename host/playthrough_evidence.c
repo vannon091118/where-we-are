@@ -4,8 +4,12 @@
 #include "generated_content.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 
-#define PT_EVIDENCE_JSON "docs/09-planning/bilder/playthrough.json"
+static const char *pt_evidence_json(void) {
+    const char *wert = getenv("HOST_PT_JSON");
+    return wert && *wert ? wert : "docs/09-planning/bilder/playthrough.json";
+}
 
 static double sim_seconds(int ticks) {
     return (double)ticks * HOST_TICK_MINUTES * 60.0;
@@ -13,7 +17,7 @@ static double sim_seconds(int ticks) {
 
 int host_playthrough_write_evidence(const host_pt_evidence_t *e) {
     if (!e) return 1;
-    FILE *file = fopen(PT_EVIDENCE_JSON, "wb");
+    FILE *file = fopen(pt_evidence_json(), "wb");
     if (!file) return 1;
     fprintf(file, "{\n  \"slice\": \"Playthrough\",\n  \"raylib\": \"%s\",\n"
             "  \"simSeconds\": %.1f,\n  \"frames\": %d,\n"

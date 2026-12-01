@@ -41,7 +41,7 @@ Kern-Commands; die Simulation wird nicht angepasst.
 
 ## Belege
 
-`playthrough.json` traegt den Pause-Zustand nach 603 Tagen:
+`playthrough.json` traegt den Pause-Zustand nach 602 Tagen:
 `ticksAtPause`, `dayAtPause`, `yearAtPause`, `monthAtPause`,
 `dayOfMonthAtPause`, `hourAtPause`, `citizensAtPause`, `regionsAtPause`,
 `roomsAtPause`, `hungryAtPause`, `deathsAtPause`, `deathsRun`,
@@ -62,6 +62,9 @@ Das sind Belegwerte des Laufs vom 01.12.2026, keine Konstanten: aendert sich
 die Sim-Balance, aendert der naechste Lauf die Zahlen, und der Verifier liest
 sie aus dem JSON. `playthrough/pt-01-tag0.png`, `pt-06-mitte.png` und
 `pt-09-pause.png` zeigen Tag 0, die Laufmitte und das Ende bei 20 Prozent.
+Der Verifier startet den Host mit `HOST_PT_DIR` und `HOST_PT_JSON` nach
+`artifacts/longturn-shots/`; `docs/` bleibt dabei unveraendert. Die dort
+committeten Bilder sind der Belegstand, nicht das Ziel eines Verifier-Laufs.
 Der Verifier lehnt pixelgleiche Frames, Frames ohne Weltpixel und
 Meilensteine ab, deren Pink-/Cyan-/Orange-Punkte oder Rot-/Gelb-Balken nicht
 zu den JSON-Zahlen passen.

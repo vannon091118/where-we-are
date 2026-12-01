@@ -2,6 +2,7 @@
 """Prueft den sichtbaren Longturn: echte Welt-Meilensteine, Bild gegen Zahlen,
 Kalender, nicht-schwarze Frames und den kumulativen Tick-Benchmark."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -12,14 +13,21 @@ from longturn_pixels import (ORANGE, PINK, CYAN, RED, YELLOW, balken_breite,
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "host/build/where-we-are-host.exe"
-PLAYTHROUGH = ROOT / "docs/09-planning/bilder/playthrough.json"
-SHOTS = ROOT / "docs/09-planning/bilder/playthrough"
+SHOTS = ROOT / "artifacts/longturn-shots"
+PLAYTHROUGH = SHOTS / "playthrough.json"
 BENCH = ROOT / "artifacts/longturn-bench.json"
 
 
 def lauf(*args):
-    return subprocess.run([str(HOST), *args], cwd=ROOT,
-                          capture_output=True, text=True, timeout=300)
+    env = dict(os.environ)
+    env["HOST_PT_DIR"] = "artifacts/longturn-shots"
+    env["HOST_PT_JSON"] = str(PLAYTHROUGH)
+    try:
+        return subprocess.run([str(HOST), *args], cwd=ROOT, env=env,
+                              capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess([str(HOST), *args], 124, "",
+                                           "Timeout nach 300 s")
 
 
 def check_milestone(m, fehler):
@@ -65,6 +73,7 @@ def check_milestone(m, fehler):
 
 
 def check_visible(fehler):
+    SHOTS.mkdir(parents=True, exist_ok=True)
     for alt in SHOTS.glob("pt-*.png"):
         alt.unlink()
     for alt in ROOT.glob("pt-*.png"):
@@ -103,7 +112,7 @@ def check_visible(fehler):
     if d.get("regionsAtPause", 0) < 2:
         fehler.append(f"Longturn: {d.get('regionsAtPause')} Regionen in Pause")
     if d.get("roomsAtPause", 0) <= d.get("roomsInitial", 0):
-        fehler.append("Longturn: kein Raum im 603-Tage-Lauf gebaut")
+        fehler.append("Longturn: kein Raum im 602-Tage-Lauf gebaut")
 
     ms = d.get("milestones", [])
     if len(ms) < 3:

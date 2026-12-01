@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UX-Playtest: neun Nutzerreisen gegen den Raylib-Host plus Bildmatrix.
+"""UX-Playtest: dreizehn Reisen gegen den Raylib-Host plus Bildmatrix.
 
 Jede Reise startet den Host in einem dokumentierten Modus, spielt die
 Nutzeraktionen (Auswahl, Arbeit, Bau, Panels, Zoom, Speichern, Tasten, Draw)
