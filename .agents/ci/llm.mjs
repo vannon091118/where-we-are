@@ -17,7 +17,6 @@ if (!id) {
 }
 
 const dir = path.join(ROOT, 'artifacts', 'agents', 'runs', id)
-const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
 const strom = createWriteStream(path.join(dir, 'run.log'), { flags: 'a' })
 const basis = (process.env.AGENT_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/$/, '')
 const modell = process.env.AGENT_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b'
@@ -31,16 +30,10 @@ let letzteAntwort = ''
 
 async function veroeffentliche() {
   if (!letzteAntwort.trim()) return
-  const aus = process.env.AGENT_RESULT_DIR
+  const ziel = process.env.AGENT_RESULT_DIR
     ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR)
     : path.join(ROOT, '.agents', 'agent_result', id)
-  if (!aus) {
-    const laeufe = await readdir(RUNS).catch(() => [])
-    if (laeufe.filter((n) => n.includes(`-${rolle}-`)).sort().at(-1) !== id) return
-  }
-  const ziel = aus ?? path.join(ROOT, '.agents', 'agent_result', rolle || 'unbekannt')
-  const tmp = `${ziel}.tmp-${id}`
-  const schreibZiel = aus ?? tmp
+  const schreibZiel = ziel
   await mkdir(schreibZiel, { recursive: true })
   await writeFile(path.join(schreibZiel, 'ergebnis.md'), `# ${rolle} — ${id}\n\n${letzteAntwort}\n`, 'utf8')
   await writeFile(
@@ -63,10 +56,6 @@ async function veroeffentliche() {
     await writeFile(path.join(schreibZiel, 'run.log'), await readFile(path.join(dir, 'run.log'), 'utf8'))
   } catch {
     // Protokoll fehlt: Ergebnis bleibt trotzdem nutzbar.
-  }
-  if (!aus) {
-    await rm(ziel, { recursive: true, force: true })
-    await rename(tmp, ziel)
   }
 }
 

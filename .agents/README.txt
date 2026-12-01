@@ -115,8 +115,11 @@ Context Factory (dynamische Kette)
    node .agents/ci/factory.mjs --task "..." --stages 5 --wait
 
 Die Factory waehlt die Stufen nach Auftrag: klein zwei (harvest, reason),
-gross bis sieben (harvest, reason, crosscheck, synthesize, harden,
-compress, publish). Jede Stufe
+gross sieben (harvest, reason, crosscheck, synthesize, harden, compress,
+publish); --stages 2..100 verlaengert die Kette in Runden aus crosscheck,
+synthesize, harden, compress, publish. Die automatische Wahl ist eine
+Signalheuristik (Architektur/Entscheidung/Risiko oder lange Aufgabe -> gross),
+keine feste Matrix; --size und --stages sind verbindlich. Jede Stufe
 ist ein eigener Job mit dependsOn auf die vorherige; Platzhalter {{job:001}}
 werden vor dem Start durch das Ergebnis des Jobs ersetzt. compress und publish
 stehen als eigene Rollen bereit, wenn ein Paket verdichtet oder veroeffentlicht
@@ -173,7 +176,8 @@ Schluessel, Drosselung, Routing
 - Bis zu 32k Ausgabetokens, bei abgeschnittener Antwort waechst das Budget
   schrittweise bis 65k. AGENT_STEPS begrenzt die Werkzeugschritte (Standard 64); nach der Grenze folgt eine Zusammenfassung ohne Werkzeuge. Dateien werden vollstaendig gelesen (bis 2 MB je Datei), Suchausgaben bis 200k Zeichen; das Modell verdichtet selbst auf Pfad:Zeile.
 - 401/403: sofort der naechste Schluessel.
-- 429: ohne Wartezeit der naechste Schluessel (Key-Routing).
+- 429: kontrollierter Lease-Wechsel auf einen freien Schluessel; die eigene
+  Lease wird freigegeben, belegte fremde Leases bleiben unangetastet.
 - Netzfehler und 5xx: kurze Pause, dann naechster Schluessel, zwei Runden.
 - 200 ohne content (nur reasoning): gilt als Fehlversuch und routet weiter.
 - Sind alle Schluessel gescheitert: Exit 3 mit dem letzten Fehler, nie mit
@@ -204,7 +208,7 @@ Belege (01.12.2026)
 - thinker: "Risiken eines zweiten Tick-Pfads" -> Plan mit Abbruchkriterium.
 - editor: "Exit-Code von preflight.py" -> Unified-Diff auf scripts/preflight.py:250.
 - Ergebnisse 01.12.: file-picker, kontext, code-researcher, thinker, editor,
-  code-searcher, basher je Exit 0; Antworten unter .agents/agent_result/<rolle>/,
+  code-searcher, basher je Exit 0; Antworten unter .agents/agent_result/<id>/,
   mit Pfad:Zeile belegt (code-researcher: world_core.c:270/273, world_commands.c:184).
 - preflight: PASS am 01.12.2026, keine Blockaden.
 - gate: verify_ssot alle PASS, Exit 0.

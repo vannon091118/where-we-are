@@ -20,8 +20,8 @@ const AGENTS = path.join(ROOT, 'AGENTS.md')
 const LOG = path.join(ROOT, 'artifacts', 'agents', 'runtime.log')
 
 const MAX_WORKER = 2
-const MAX_TIEFE = 3
-const MAX_JOBS = 20
+const MAX_TIEFE = 12
+const MAX_JOBS = 100
 const TOKEN = randomUUID()
 let HAT_LOCK = false
 const ROLLEN = new Set([
@@ -360,6 +360,7 @@ async function kopiere(wennDa, nach) {
 
 async function arbeite(run, job) {
   if (run.abgeschlossen) return
+  if (!(await lockGehoertMir())) return
   job.status = 'laufend'
   const ziel = path.join(run.pfad, 'jobs', job.nr)
   await mkdir(ziel, { recursive: true })
@@ -413,7 +414,7 @@ async function arbeite(run, job) {
       }
       await schlaf(200)
     }
-    if (job.status === 'fehler') return
+    if (job.status === 'fehler' || !(await lockGehoertMir())) return
     const text = exit === 0 && frisch ? await readFile(quelle, 'utf8') : ''
     const ohneErgebnis = exit === 0 && !frisch
     await writeFile(path.join(ziel, 'result.md'), text || `EXIT=${exit}\n(kein Ergebnis)\n`, 'utf8')
@@ -480,10 +481,14 @@ async function prozess(run) {
       for (const job of run.manifest.jobs) {
         if (job.status === 'offen' || job.status === 'laufend') {
           await beende(job.runId)
+          if (job.key !== null && job.key !== undefined) {
+            await rm(path.join(KEYS, `key-${job.key}.lock`), { force: true })
+          }
           job.status = 'fehler'
           job.exit = 124
         }
       }
+      await raeumeLeases()
       await speichere(run)
       break
     }

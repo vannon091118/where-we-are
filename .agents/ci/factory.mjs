@@ -17,56 +17,42 @@ if (!task.trim()) {
   console.log('BLOCK: --task "..." fehlt')
   process.exit(2)
 }
-
-if (stufenArg && (stufenArg < 2 || stufenArg > 7)) {
-  console.log('BLOCK: --stages muss zwischen 2 und 7 liegen')
+if (stufenArg && (stufenArg < 2 || stufenArg > 100)) {
+  console.log('BLOCK: --stages muss zwischen 2 und 100 liegen')
   process.exit(2)
 }
-const gross = groesse === 'gross' || (groesse === 'auto' && task.length > 400)
-const stufen = stufenArg || (gross ? 7 : 2)
 
+const tiefeSignale = /(architektur|entscheid|migration|vertrag|sicherheit|p0|risiko|strategie|kompatibilit|skalierung)/i
+const gross = groesse === 'gross' || (groesse === 'auto' && (tiefeSignale.test(task) || task.length > 400))
+const stufen = stufenArg || (gross ? 7 : 2)
 const jobs = []
-if (stufen >= 2) {
-  jobs.push({ rolle: 'harvest', felder: { auftrag: task } })
-  jobs.push({
-    rolle: 'reason',
-    dependsOn: ['001'],
-    felder: { frage: `Aufgabe: ${task}\n\nKontext:\n{{job:001}}` },
-  })
-}
+const felder = (details) => ({ auftrag: `Aufgabe: ${task}\n\n${details}` })
+
+jobs.push({ rolle: 'harvest', felder: { auftrag: task } })
+jobs.push({ rolle: 'reason', dependsOn: ['001'], felder: { frage: `Aufgabe: ${task}\n\nKontext:\n{{job:001}}` } })
 if (stufen >= 3) {
-  jobs.push({
-    rolle: 'crosscheck',
-    dependsOn: ['002'],
-    felder: { auftrag: `Aufgabe: ${task}\n\nKontext:\n{{job:001}}\n\nPlan:\n{{job:002}}` },
-  })
+  jobs.push({ rolle: 'crosscheck', dependsOn: ['002'], felder: felder(`Kontext:\n{{job:001}}\n\nPlan:\n{{job:002}}`) })
 }
 if (stufen >= 4) {
-  jobs.push({
-    rolle: 'synthesize',
-    dependsOn: ['003'],
-    felder: { auftrag: `Aufgabe: ${task}\n\nHarvest:\n{{job:001}}\n\nPlan:\n{{job:002}}\n\nCrosscheck:\n{{job:003}}` },
-  })
+  jobs.push({ rolle: 'synthesize', dependsOn: ['003'], felder: felder(`Kontext:\n{{job:001}}\n\nPlan:\n{{job:002}}\n\nCrosscheck:\n{{job:003}}`) })
 }
 if (stufen >= 5) {
-  jobs.push({
-    rolle: 'harden',
-    dependsOn: ['004'],
-    felder: { auftrag: `Aufgabe: ${task}\n\nDossier:\n{{job:004}}` },
-  })
+  jobs.push({ rolle: 'harden', dependsOn: ['004'], felder: felder(`Dossier:\n{{job:004}}`) })
 }
 if (stufen >= 6) {
-  jobs.push({
-    rolle: 'compress',
-    dependsOn: ['005'],
-    felder: { auftrag: `Aufgabe: ${task}\n\nPaket:\n{{job:005}}` },
-  })
+  jobs.push({ rolle: 'compress', dependsOn: ['005'], felder: felder(`Paket:\n{{job:005}}`) })
 }
 if (stufen >= 7) {
+  jobs.push({ rolle: 'publish', dependsOn: ['006'], felder: felder(`Paket:\n{{job:006}}`) })
+}
+
+const runden = ['crosscheck', 'synthesize', 'harden', 'compress', 'publish']
+for (let s = 8; s <= stufen; s += 1) {
+  const rolle = runden[(s - 8) % runden.length]
   jobs.push({
-    rolle: 'publish',
-    dependsOn: ['006'],
-    felder: { auftrag: `Aufgabe: ${task}\n\nPaket:\n{{job:006}}` },
+    rolle,
+    dependsOn: [String(s - 1).padStart(3, '0')],
+    felder: felder(`Vorherige Runde:\n{{job:${String(s - 1).padStart(3, '0')}}}`),
   })
 }
 
@@ -81,5 +67,5 @@ const lauf = spawnSync(process.execPath, argumente, { cwd: ROOT, encoding: 'utf8
 if (warten) await rm(datei, { force: true })
 process.stdout.write(lauf.stdout ?? '')
 process.stderr.write(lauf.stderr ?? '')
-console.log(`FACTORY_STUFEN=${stufen} PLAN=${path.relative(ROOT, datei)}`)
+console.log(`FACTORY_STUFEN=${stufen}${warten ? '' : ` PLAN=${path.relative(ROOT, datei)}`}`)
 process.exit(lauf.status ?? 1)
