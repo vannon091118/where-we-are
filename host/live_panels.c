@@ -1,6 +1,7 @@
 /* M5.4: Panels für Ereignisse und Rezepte. Werte kommen aus simcore_*;
    die Rezeptwahl sendet einen echten Command und zeigt den Kernfehler. */
 #include "live_panels.h"
+#include "host_input.h"
 #include "font.h"
 #include "ui_shared.h"
 
@@ -77,29 +78,29 @@ static void assign_recipe(host_live_actions_t *state, simcore_world_t *world) {
 
 bool host_live_panels_key(host_live_actions_t *state, simcore_world_t *world) {
     if (!state) return false;
-    if (IsKeyPressed(KEY_E)) {
+    if (host_input_key(KEY_E)) {
         toggle(state, 1);
         return true;
     }
-    if (IsKeyPressed(KEY_R)) {
+    if (host_input_key(KEY_R)) {
         toggle(state, 2);
         return true;
     }
     if (state->panel == 0) return false;
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (host_input_key(KEY_ESCAPE)) {
         state->panel = 0;
         return true;
     }
     if (state->panel == 2) {
         uint32_t count = recipe_count(world);
-        if (count > 0 && IsKeyPressed(KEY_UP)) {
+        if (count > 0 && host_input_key(KEY_UP)) {
             state->recipe_index = (state->recipe_index + (int32_t)count - 1)
                 % (int32_t)count;
         }
-        if (count > 0 && IsKeyPressed(KEY_DOWN)) {
+        if (count > 0 && host_input_key(KEY_DOWN)) {
             state->recipe_index = (state->recipe_index + 1) % (int32_t)count;
         }
-        if (IsKeyPressed(KEY_ENTER)) host_live_panels_activate(state, world);
+        if (host_input_key(KEY_ENTER)) host_live_panels_activate(state, world);
     }
     return true;
 }

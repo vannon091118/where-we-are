@@ -5,6 +5,7 @@
 #include "simcore.h"
 #include "assets.h"
 #include "camera.h"
+#include "host_input.h"
 
 #include <stdbool.h>
 #include <stdint.h>

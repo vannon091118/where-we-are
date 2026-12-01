@@ -16,6 +16,7 @@
 #include "map_demo.h"
 #include "save_check.h"
 #include "selection.h"
+#include "ux_keys.h"
 #include "session.h"
 #include "view.h"
 #include "world.h"
@@ -51,6 +52,7 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--m52-check") == 0
                     || strcmp(mode, "--m6-check") == 0
                     || strcmp(mode, "--save-check") == 0
+                    || strcmp(mode, "--ux-keys") == 0
                     || strcmp(mode, "--dump-draw") == 0
                     || strcmp(mode, "--hud") == 0);
 }
@@ -70,6 +72,7 @@ static int run_m4(const char *mode) {
     if (strcmp(mode, "--m52-check") == 0) return host_run_m52_check();
     if (strcmp(mode, "--m6-check") == 0) return host_run_m6_check();
     if (strcmp(mode, "--save-check") == 0) return host_run_save_check();
+    if (strcmp(mode, "--ux-keys") == 0) return host_run_ux_keys();
     return host_run_hud_demo();
 }
 

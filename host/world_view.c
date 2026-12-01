@@ -296,10 +296,10 @@ uint32_t host_world_view_pick(host_world_view_t *view, simcore_world_t *world,
 
 void host_world_view_input(host_world_view_t *view, host_layout_t layout) {
     if (!view) return;
-    float wheel = GetMouseWheelMove();
+    float wheel = host_input_wheel();
     if (wheel != 0.0f) {
         Vector2 virtual_mouse = { 0, 0 };
-        if (host_screen_to_virtual(GetMousePosition(), layout, &virtual_mouse)) {
+        if (host_screen_to_virtual(host_input_mouse(), layout, &virtual_mouse)) {
             Vector2 anchor =
                 host_camera_view_to_world(&view->camera, virtual_mouse);
             float step = wheel > 0.0f ? 0.20f : -0.20f;
@@ -311,9 +311,9 @@ void host_world_view_input(host_world_view_t *view, host_layout_t layout) {
        wird die Schrittweite kleiner, die Bewegung bleibt gleich schnell. */
     float scale = host_camera_vpx_per_world(&view->camera);
     if (scale <= 0.0f) return;
-    float step = (350.0f / scale) * GetFrameTime();
-    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) host_camera_pan(&view->camera, -step, 0.0f);
-    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) host_camera_pan(&view->camera, step, 0.0f);
-    if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) host_camera_pan(&view->camera, 0.0f, -step);
-    if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) host_camera_pan(&view->camera, 0.0f, step);
+    float step = (350.0f / scale) * host_input_frame_time();
+    if (host_input_key_down(KEY_LEFT) || host_input_key_down(KEY_A)) host_camera_pan(&view->camera, -step, 0.0f);
+    if (host_input_key_down(KEY_RIGHT) || host_input_key_down(KEY_D)) host_camera_pan(&view->camera, step, 0.0f);
+    if (host_input_key_down(KEY_UP) || host_input_key_down(KEY_W)) host_camera_pan(&view->camera, 0.0f, -step);
+    if (host_input_key_down(KEY_DOWN) || host_input_key_down(KEY_S)) host_camera_pan(&view->camera, 0.0f, step);
 }

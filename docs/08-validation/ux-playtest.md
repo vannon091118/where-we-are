@@ -1,6 +1,7 @@
 # UX-Playtest
 
-Acht Nutzerreisen gegen den Raylib-Host, Schritt für Schritt geprüft. Der Lauf
+Acht Nutzerreisen gegen den Raylib-Host plus Bildmatrix, Schritt für Schritt
+geprüft. Der Lauf
 spielt die Aktionen, die ein Spieler auslöst (Person wählen, Arbeit zuweisen,
 Raum bauen, Panel öffnen, zoomen, speichern), und prüft nach jeder Reise die
 Beleg-JSONs und die Bildmatrix. Er ist kein Screenshot-Vergleich, sondern eine
@@ -32,7 +33,8 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
 | `arbeit` | Site 4 zuweisen, Panel Rezepte, Rezept per Enter | `toWorkplace` ≠ 0, `panels.recipes` ≥ 1, `panels.recipeId` ≥ 1 |
 | `bau` | Bauwerkzeug, drei Räume, erstes Feld erneut | `rooms` 3, `branchAfter` < `branchBefore`, `occupiedRetry` ≠ 0, `roofOrder.different` true |
 | `zoom` | 20/45/100/450 % mit 20 Agenten | vier LOD-Stufen, `drawn` ≤ `visible` je Stufe |
-| `speichern` | Slot 1/2 speichern und laden, Korruption, Abbruch, fehlender Slot, F5-Menü | 13 Flags true, Menübild 1920×1080 |
+| `speichern` | Slot 1/2 speichern und laden, Korruption, Abbruch, fehlender Slot, F5-Menü | 15 Flags true, Menübild 1920×1080 |
+| `tasten` | E/R/ESC, Pfeile/Enter, F5/1–3/S/L, WASD, Mausrad ohne Fenster | 15 Bindungen OK, Zoom > 100 %, Pan verändert die Kamera |
 | `draw` | Kern-Draw-Liste gegen die Preview-Liste in Node | `DRAW-PARITAET PASS`, 9 Entscheidungen |
 | `matrix` | Arbeit, Bau, Dach, Panels, Events, Agenten in drei Größen | 13 Bilder mit exakter Größe |
 
@@ -41,13 +43,14 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
 - **Abgedeckt:** Auswahl, Arbeitszuweisung mit sichtbarem Kernfehler, Bauen mit
   Kostenbuchung und belegter Stelle, Panels (Events, Rezepte), vier Zoomstufen
   mit LOD, Speichern/Laden inklusive Korruption, Abbruch und fehlendem Slot,
-  Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
-- **Über Aktionen abgedeckt, nicht über echte Tastendrücke:** Die Reisen rufen
-  dieselben Handler wie der Live-Loop (`host_live_actions_click`,
-  `host_live_panels_*`, `host_save_menu_action`). Die Tastenbindungen selbst
-  (E, R, ESC, Pfeile, Enter, F5, 1–3, S, L, WASD) liegen im Live-Loop und
-  werden hier nicht als Raylib-Events injiziert — Raylib bietet dafür keine
-  API. Ein Ausfall der Bindung, nicht der Aktion, wäre hier nicht sichtbar.
+  die 15 Tastenbindungen (E, R, ESC, Pfeile, Enter, F5, 1–3, S, L, WASD,
+  Mausrad), Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
+- **Tasten ohne Fenster:** `host_input` ist die Eingabe-Abstraktion. Im Fenster
+  liest sie Raylib, im Tastencheck (`--ux-keys`) einen gesetzten Zustand. Die
+  Handler (`host_live_panels_key`, `host_save_menu_key`,
+  `host_world_view_input`) laufen unverändert; geprüft wird die Bindung und
+  ihre Wirkung, nicht der Raylib-Event selbst. Ein Ausfall der
+  Plattform-Event-Schicht wäre hier nicht sichtbar.
 - **Kein Pixel-Vergleich:** Geprüft werden JSON-Werte, Hash-Gleichheit und
   Bildgrößen. Die Bilder selbst sind Belege für das Auge, kein Orakel.
 
@@ -63,6 +66,6 @@ Baum.
 ## Letzter Lauf
 
 01.12.2026: Raylib 5.5 sauber aus Quellen gebaut (`libraylib.a` neu, Host
-gelinkt), **8 Reisen, 0 Fehler**, 18 Belegdateien neu gerendert und
-zurückgestellt. Beleg: `build/ux-playtest/report.json` und der Ausgabestatus
-von `make ux-playtest`.
+gelinkt), **8 Reisen, 0 Fehler, 15/15 Tastenbindungen**, 18 Belegdateien neu
+gerendert und zurückgestellt. Beleg: `docs/09-planning/bilder/ux-keys.json`,
+`build/ux-playtest/report.json` und der Ausgabestatus von `make ux-playtest`.
