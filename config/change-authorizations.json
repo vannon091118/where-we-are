@@ -23,6 +23,13 @@
       "reason": "Territorialen Ertrag an den fehlenden Rohstoff binden: der Vektor beansprucht zusaetzlich eine holzreiche Region, damit Holz- und Erzwert auseinanderfallen und die Auswahl im Hash wirkt.",
       "authorizedBy": "owner",
       "date": "2026-11-30"
+    },
+    {
+      "id": "CHG-4",
+      "kind": "contract",
+      "reason": "Staettenbau im Paritaetsvektor belegen: der Vektor baut aus freiem Boden eine Schmiede, damit der Kernbefehl buildsite im kanonischen Vektor wirkt und nicht wirkungslos bleibt.",
+      "authorizedBy": "owner",
+      "date": "2026-12-01"
     }
   ]
 }
