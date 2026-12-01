@@ -330,23 +330,6 @@ def check() -> list[str]:
     return errors
 
 
-def digest(paths: list[Path]) -> dict[Path, str]:
-    return {path: hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in paths if path.exists()}
-
-
-def repeat_paths() -> list[Path]:
-    paths = [RUN, STATE, COMMAND_FILE]
-    try:
-        run = json.loads(RUN.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return paths
-    for shot in run.get("shots", []):
-        paths.append(ROOT / shot.get("file", ""))
-        paths.append(ROOT / shot.get("ui", ""))
-    return paths
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeat", action="store_true",
