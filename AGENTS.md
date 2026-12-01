@@ -88,6 +88,19 @@ Ein echter Modelllauf ist die Ausnahme, nicht die Standardprüfung. Datenlieferu
 
 Zahlen, Rezepte, Pools und Takt stehen in `content/`. Widerspricht ein Satz dort den JSON-Dateien, ist der Satz falsch.
 
+## Regel 0f: Eine PR ist ein fertiger Arbeitszustand (P0)
+
+Eine PR entsteht nie atomar fuer einen einzelnen Nachtrag. Sie enthaelt immer
+einen vollstaendigen, reviewed und abgenommenen Arbeitszustand: Umsetzung,
+Doku, Belege und die Antwort auf die Review-Befunde. Reine Doku-Fixes,
+Typo-Korrekturen, Zaehlerstaende und einzelne Audit-Nachbesserungen werden
+nicht als eigene PR veroeffentlicht; sie gehoeren in die PR, die den Zustand
+verursacht hat, oder in ein vollstaendiges Arbeitspaket mit eigenem
+Abnahmekriterium. Ein Nachtrag zu einer bereits gemergten PR wird mit dem
+naechsten vollstaendigen Arbeitszustand gebuendelt. Eine PR nennt den
+Zustand, nicht die Reihenfolge ihrer Commits; ein einzelner Doku-Fix ist kein
+Arbeitszustand.
+
 ## Regel 1: Deutsch
 
 Dokumentation, Kommentare und Berichte sind Deutsch. Bezeichner im Code dürfen Englisch sein. APIs werden nicht künstlich übersetzt.
