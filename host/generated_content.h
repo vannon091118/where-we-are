@@ -195,27 +195,34 @@ static const host_resource_def_t HOST_RESOURCES[] = {
 #define HOST_RESOURCE_COUNT (sizeof(HOST_RESOURCES) / sizeof(HOST_RESOURCES[0]))
 
 static const host_recipe_def_t HOST_RECIPES[] = {
+    { 8, 6, 16, -1, 0, 6, 4000, 2, 0 },
     { 10, 0, 14, -1, 0, 1, 1000, 3, 0 },
+    { 11, 7, -1, 1, 2000, 8, 1000, 3, 0 },
     { 12, 3, 15, -1, 0, 7, 1000, 3, 0 },
     { 13, 4, 15, -1, 0, 10, 1000, 3, 0 },
     { 14, 3, 15, 1, 6000, 7, 2000, 3, 4 },
+    { 15, 9, -1, 10, 1000, 8, 1000, 3, 5 },
+    { 20, 9, 17, 7, 2000, 9, 1000, 4, 0 },
+    { 21, 9, 17, 1, 2000, 18, 1000, 4, 1 },
+    { 22, 9, -1, 1, 2000, 11, 1000, 5, 6 },
+    { 23, 9, -1, 9, 2000, 12, 1000, 5, 7 },
 };
 #define HOST_RECIPE_COUNT (sizeof(HOST_RECIPES) / sizeof(HOST_RECIPES[0]))
 
 static const host_recipe_def_t HOST_M34_RECIPES[] = {
-    { 15, 5, -1, 0, 1000, 15, 1000, 4, 0 },
-    { 16, 5, -1, 2, 4000, 17, 1000, 4, 0 },
-    { 17, 7, -1, 1, 2000, 8, 1000, 3, 0 },
-    { 18, 9, 17, 7, 2000, 9, 1000, 4, 0 },
-    { 19, 1, -1, -1, 0, 3, 1000, 1, 0 },
+    { 24, 5, -1, 0, 1000, 15, 1000, 4, 0 },
+    { 25, 5, -1, 2, 4000, 17, 1000, 4, 0 },
+    { 26, 7, -1, 1, 2000, 8, 1000, 3, 0 },
+    { 27, 9, 17, 7, 2000, 9, 1000, 4, 0 },
+    { 28, 1, -1, -1, 0, 3, 1000, 1, 0 },
 };
 #define HOST_M34_RECIPE_COUNT (sizeof(HOST_M34_RECIPES) / sizeof(HOST_M34_RECIPES[0]))
 
 static const host_recipe_input_def_t HOST_M34_INPUTS[] = {
-    { 15, 2, 2000 },
-    { 15, 3, 1000 },
-    { 16, 0, 1000 },
-    { 18, 8, 1000 },
+    { 24, 2, 2000 },
+    { 24, 3, 1000 },
+    { 25, 0, 1000 },
+    { 27, 8, 1000 },
 };
 #define HOST_M34_INPUT_COUNT (sizeof(HOST_M34_INPUTS) / sizeof(HOST_M34_INPUTS[0]))
 #define HOST_M34_FORGE_SITE 10
