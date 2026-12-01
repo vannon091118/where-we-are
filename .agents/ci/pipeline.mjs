@@ -95,21 +95,19 @@ function pidLebt(pid) {
 }
 
 async function sperre() {
-  await mkdir(path.dirname(LOCK), { recursive: true })
-  for (let versuch = 0; versuch < 2; versuch += 1) {
+  for (let versuch = 0; versuch < 3; versuch += 1) {
     try {
-      const fd = openSync(LOCK, 'wx')
-      await writeFile(LOCK, `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`, 'utf8')
-      closeSync(fd)
+      await mkdir(LOCK)
+      await writeFile(path.join(LOCK, 'pid.json'), `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`, 'utf8')
       return true
     } catch {
       try {
-        const alt = JSON.parse(await readFile(LOCK, 'utf8')).pid
+        const alt = JSON.parse(await readFile(path.join(LOCK, 'pid.json'), 'utf8')).pid
         if (pidLebt(alt)) return false
-        await rm(LOCK, { force: true })
       } catch {
-        await rm(LOCK, { force: true })
+        // Lock ohne lesbare PID ist stale.
       }
+      await rm(LOCK, { recursive: true, force: true })
     }
   }
   return false
@@ -117,8 +115,8 @@ async function sperre() {
 
 async function freigeben() {
   try {
-    const alt = JSON.parse(await readFile(LOCK, 'utf8')).pid
-    if (alt === process.pid) await rm(LOCK, { force: true })
+    const alt = JSON.parse(await readFile(path.join(LOCK, 'pid.json'), 'utf8')).pid
+    if (alt === process.pid) await rm(LOCK, { recursive: true, force: true })
   } catch {
     // Lock fehlt bereits.
   }
@@ -156,7 +154,8 @@ function neueJobs(jobs, tiefe, herkunft) {
 }
 
 async function neuenRun(plan, requestId) {
-  const nummer = (await lastRun()) + 1
+  let nummer = (await lastRun()) + 1
+  while (gibtEs(path.join(RES, String(nummer)))) nummer += 1
   const pfad = path.join(RES, String(nummer))
   await mkdir(pfad, { recursive: true })
   const manifest = {
@@ -317,9 +316,16 @@ async function arbeite(run, job) {
   if (exit === 124 && !gibtEs(path.join(laufDir, 'exit.json'))) await beende(runId)
   const quelle = path.join(ziel, 'ergebnis.md')
   let frisch = false
-  if (gibtEs(quelle)) {
-    const { mtimeMs } = await stat(quelle)
-    frisch = mtimeMs >= startZeit - 2000
+  const frist = Date.now() + 15000
+  while (Date.now() < frist) {
+    if (gibtEs(quelle)) {
+      const { mtimeMs } = await stat(quelle)
+      if (mtimeMs >= startZeit - 2000) {
+        frisch = true
+        break
+      }
+    }
+    await schlaf(200)
   }
   const text = exit === 0 && frisch ? await readFile(quelle, 'utf8') : ''
   await writeFile(path.join(ziel, 'result.md'), text || `EXIT=${exit}\n(kein Ergebnis)\n`, 'utf8')
@@ -520,7 +526,7 @@ async function submit(datei, blockierend) {
 async function brunning() {
   if (!gibtEs(LOCK)) return false
   try {
-    const { pid } = JSON.parse(await readFile(LOCK, 'utf8'))
+    const { pid } = JSON.parse(await readFile(path.join(LOCK, 'pid.json'), 'utf8'))
     return pidLebt(pid)
   } catch {
     return false

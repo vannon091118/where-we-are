@@ -23,20 +23,23 @@ if (rolle && id) {
   }
   const ziel = aus ?? path.join(ROOT, '.agents', 'agent_result', rolle)
   const tmp = `${ziel}.tmp-${id}`
-  await mkdir(tmp, { recursive: true })
+  const schreibZiel = aus ?? tmp
+  await mkdir(schreibZiel, { recursive: true })
   await writeFile(
-    path.join(tmp, 'ergebnis.md'),
+    path.join(schreibZiel, 'ergebnis.md'),
     `# ${rolle} — ${id}\n\nEXIT=${exit}\n\n\`\`\`\n${log.trim()}\n\`\`\`\n`,
     'utf8',
   )
   await writeFile(
-    path.join(tmp, 'meta.json'),
+    path.join(schreibZiel, 'meta.json'),
     `${JSON.stringify({ rolle, id, modus: 'check', beendet: new Date().toISOString(), exit }, null, 2)}\n`,
     'utf8',
   )
-  await writeFile(path.join(tmp, 'run.log'), log, 'utf8')
+  await writeFile(path.join(schreibZiel, 'run.log'), log, 'utf8')
   const auftrag = await lies('job.json')
-  if (auftrag) await writeFile(path.join(tmp, 'auftrag.json'), auftrag, 'utf8')
-  await rm(ziel, { recursive: true, force: true })
-  await rename(tmp, ziel)
+  if (auftrag) await writeFile(path.join(schreibZiel, 'auftrag.json'), auftrag, 'utf8')
+  if (!aus) {
+    await rm(ziel, { recursive: true, force: true })
+    await rename(tmp, ziel)
+  }
 }

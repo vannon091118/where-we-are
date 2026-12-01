@@ -36,10 +36,11 @@ async function veroeffentliche() {
   const aus = process.env.AGENT_RESULT_DIR ? path.resolve(ROOT, process.env.AGENT_RESULT_DIR) : null
   const ziel = aus ?? path.join(ROOT, '.agents', 'agent_result', rolle || 'unbekannt')
   const tmp = `${ziel}.tmp-${id}`
-  await mkdir(tmp, { recursive: true })
-  await writeFile(path.join(tmp, 'ergebnis.md'), `# ${rolle} — ${id}\n\n${letzteAntwort}\n`, 'utf8')
+  const schreibZiel = aus ?? tmp
+  await mkdir(schreibZiel, { recursive: true })
+  await writeFile(path.join(schreibZiel, 'ergebnis.md'), `# ${rolle} — ${id}\n\n${letzteAntwort}\n`, 'utf8')
   await writeFile(
-    path.join(tmp, 'meta.json'),
+    path.join(schreibZiel, 'meta.json'),
     `${JSON.stringify({ rolle, id, modell, beendet: new Date().toISOString(), exit: 0 }, null, 2)}\n`,
     'utf8',
   )
@@ -47,7 +48,7 @@ async function veroeffentliche() {
     const auftrag = JSON.parse(await readFile(path.join(dir, 'job.json'), 'utf8'))
     const prompt = await readFile(path.join(dir, 'prompt.txt'), 'utf8')
     await writeFile(
-      path.join(tmp, 'auftrag.json'),
+      path.join(schreibZiel, 'auftrag.json'),
       `${JSON.stringify({ rolle, id, felder: auftrag.felder, prompt }, null, 2)}\n`,
       'utf8',
     )
@@ -55,12 +56,14 @@ async function veroeffentliche() {
     // Auftrag fehlt: Ergebnis bleibt lesbar.
   }
   try {
-    await writeFile(path.join(tmp, 'run.log'), await readFile(path.join(dir, 'run.log'), 'utf8'))
+    await writeFile(path.join(schreibZiel, 'run.log'), await readFile(path.join(dir, 'run.log'), 'utf8'))
   } catch {
     // Protokoll fehlt: Ergebnis bleibt trotzdem nutzbar.
   }
-  await rm(ziel, { recursive: true, force: true })
-  await rename(tmp, ziel)
+  if (!aus) {
+    await rm(ziel, { recursive: true, force: true })
+    await rename(tmp, ziel)
+  }
 }
 
 async function fertig(code, text) {
