@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Last run: 8
+Last run: 9
 Verbindliche Arbeitsregeln. Bei Konflikt gilt diese Reihenfolge:
 
 - Graphyfi AKTIV NUTZEN MEMORyS Aktuell halten [https://api.graphify.com/v1/mcp](https://api.graphify.com/v1/mcp)

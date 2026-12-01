@@ -52,6 +52,7 @@ async function setLastRun(nummer) {
 }
 
 async function speichere(run) {
+  if (run.abgeschlossen) return
   const text = JSON.stringify(
     run.manifest,
     (schluessel, wert) =>
@@ -151,6 +152,12 @@ async function arbeite(run, job) {
   const { runId, aus } = await starte(job)
   job.runId = runId
   await mkdir(ziel, { recursive: true })
+  if (run.abgebrochen) {
+    job.status = 'fehler'
+    job.exit = 124
+    await speichere(run)
+    return
+  }
   if (!runId) {
     job.status = 'fehler'
     job.exit = 2
@@ -199,6 +206,10 @@ async function arbeite(run, job) {
   await kopiere(path.join(laufDir, 'run.log'), path.join(ziel, 'run.log'))
   job.exit = exit
   job.status = exit === 0 ? 'ok' : 'fehler'
+  if (run.abgebrochen) {
+    await speichere(run)
+    return
+  }
   const handoffs = job.modus === 'check' ? handoffsAus(text) : []
   for (const h of handoffs) {
     run.manifest.jobs.push({
@@ -230,6 +241,7 @@ async function fuehreAus(run) {
     if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) break
     await schlaf(500)
   }
+  run.abgebrochen = true
   for (const job of run.manifest.jobs) {
     if (job.status === 'laufend') {
       await beende(job.runId)
@@ -237,9 +249,11 @@ async function fuehreAus(run) {
       job.exit = 124
     }
   }
+  await Promise.race([Promise.allSettled([...aktiv]), schlaf(5000)])
   run.manifest.status = 'beendet'
   run.manifest.beendet = new Date().toISOString()
   await speichere(run)
+  run.abgeschlossen = true
   await setLastRun(Math.max(await lastRun(), run.nummer))
   const fehler = run.manifest.jobs.filter((j) => j.status !== 'ok').length
   console.log(`RUN=${run.nummer}`)
@@ -283,6 +297,9 @@ if (nurStatus) {
   const plan = JSON.parse(await readFile(path.resolve(ROOT, planPfad), 'utf8'))
   if (!Array.isArray(plan.jobs) || !plan.jobs.length) {
     console.log('BLOCK: Plan ohne jobs')
+    process.exitCode = 2
+  } else if (await neuesterOffener()) {
+    console.log('BLOCK: offener Lauf vorhanden; erst --resume oder abschliessen')
     process.exitCode = 2
   } else {
     run = await neuenRun(plan)

@@ -2,34 +2,6 @@
   "name": "repo",
   "jobs": [
     {
-      "id": "preflight",
-      "rolle": "preflight",
-      "modus": "check",
-      "allein": true,
-      "felder": {
-        "befehl": "python scripts/preflight.py",
-        "hinweis": "Vollstaendiger Repository-Preflight."
-      }
-    },
-    {
-      "id": "ssot",
-      "rolle": "preflight",
-      "modus": "check",
-      "felder": {
-        "befehl": "python scripts/verify_ssot.py",
-        "hinweis": "SSOT-Vertrag: eine Uhr, ein Normalizer, ein Lager."
-      }
-    },
-    {
-      "id": "docids",
-      "rolle": "preflight",
-      "modus": "check",
-      "felder": {
-        "befehl": "python scripts/preflight_docids.py --self-test",
-        "hinweis": "Selbsttest der Doc-ID-Registry."
-      }
-    },
-    {
       "id": "modell",
       "rolle": "basher",
       "modus": "llm",

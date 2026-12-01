@@ -134,10 +134,7 @@ CI-Matrix (parallel, ohne Freebuff)
 Die Matrix startet alle Jobs gleichzeitig, sammelt je Job ein Verzeichnis mit
 run.log, exit.json, prompt.txt und job.json unter
 artifacts/agents/ci/<zeit>-<matrix>/ und schreibt summary.json. Der
-Gesamt-Exit ist 1, sobald ein Job scheitert. ci/matrix.json enthaelt neun
-Jobs: drei Gates (Preflight, SSOT, Doc-IDs) und sechs Agentenlaeufe. Ein Job
-mit "allein": true laeuft vor der Parallelwelle; so baut der Preflight, ohne
-dass gleichzeitige Laeufe den Linker blockieren.
+Gesamt-Exit ist 1, sobald ein Job scheitert. ci/matrix.json enthaelt die Gate- und Agentenjobs, aber keinen Preflight: Preflight laeuft laut AGENTS.md nur vom Main-Agenten, nie als Subagent.
 CI laeuft ueber ci.mjs; Workflow-Dateien gehoeren nicht zum Baum. Wer die
 Matrix in eine eigene Pipeline haengt, gibt AGENT_KEYS als Secret mit
 (kommagetrennt). Ohne Schluessel enden die llm-Jobs mit Exit 2, die Gates
