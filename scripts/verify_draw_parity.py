@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DUMP = ROOT / "cpp-core" / "build" / "host_headless"
+DUMP = ROOT / "cpp-core" / "build" / ("host_headless.exe" if sys.platform == "win32" else "host_headless")
 RUNNER = ROOT / "scripts" / "draw_list.mjs"
 FIELDS = ("id", "x", "y", "frame", "layer")
 MISMATCH = "Draw-Entscheidung weicht ab"
