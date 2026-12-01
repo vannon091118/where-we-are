@@ -41,3 +41,9 @@ graphify-out/
 .temp/
 .xyz/
 *.xyz
+
+lightrag_storage/
+rag_storage/
+graphify-out/
+.venv-lightrag/
+.env
