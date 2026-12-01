@@ -1,0 +1,137 @@
+# Technik
+
+Diese Datei ist die technische Beschreibung, die bewusst nicht in der
+[README](../../README.md) steht. Sie beschreibt den gebauten Stand, nicht die
+Vision. Für Spielidee, Gameplay und Stil ist die README zuständig.
+
+## Aufbau
+
+| Pfad | Rolle |
+|---|---|
+| `simcore/` | C11-Kern und einziger Besitzer des Spielzustands: Welt, Personen, Arbeit, Rezepte, Wissen, Wege, Transport, Persistenz, Hash |
+| `cpp-core/` | Build für Bibliothek, CLI, Testbinary, Benchmarks; kompiliert dieselben C-Dateien wie der Host |
+| `host/` | Raylib-5.5-Präsentation für Windows: Fenster, Kamera, Zeichnung, Panels, Speichermenü |
+| `preview/` | lokale Browser-Vorschau; liest Kern-Snapshots und schickt Commands, führt keine eigene Regel |
+| `content/` | Quelle für Zahlen, Rezepte, Entdeckungen, Startzustand, Strings |
+| `assets/` | Zeichnungen, Atlas-Kacheln, Palette, Pixelfont |
+| `docs/` | Verträge, Belege, Entscheidungen, Planung; jede Datei steht im [Index](../INDEX.md) |
+| `scripts/` | Generatoren, Verifier, Preflight; keine zweite Spielregel |
+| `tools/` | Banner-Generator; Pillow nur für dieses Werkzeug, nicht für den Spiel-Build |
+
+Der Kern kennt keine Fenstergröße und keine Plattform-API. Ein Tick läuft durch
+die festen Phasen aus [simulation-kernel](../04-architecture/simulation-kernel.md).
+Der Host liest Kern-Views und schickt Commands über `simcore_dispatch`; Auswahl,
+Kamera und Layout sind reiner Anzeigezustand und stehen weder im Save noch im
+Hash.
+
+## Datenfluss
+
+1. `content/*.json` und `content/recipes/*.json` sind die einzige Zahlenquelle.
+2. `scripts/gen_host_content.py` erzeugt daraus `host/generated_content.h` und
+   die Sequenzdateien. Keine Zahlen werden im Host nachgetragen.
+3. Der Kern führt den Zustand; `simcore_save`/`simcore_load` schreiben und lesen
+   ihn mit Hash-Roundtrip (Save-Version 15).
+4. Der Desktop-Host zeichnet in einen 480 × 270-Puffer und skaliert ganzzahlig.
+5. `preview/server.py` ruft `cpp-core/build/simcore_cli` auf; die Seite bekommt
+   Snapshots und zeigt sie an. Der Server rechnet nicht selbst.
+
+## Bauen und starten
+
+### Kern (Linux oder Windows)
+
+```bash
+make -C cpp-core all      # libsimcore, simcore_cli, Tests, Benchmarks
+make -C cpp-core test     # 377 bestanden, 0 fehlgeschlagen (01.12.2026)
+```
+
+Voraussetzung ist ein C11-Compiler; unter Windows die lokale Toolchain in den
+Pfad laden:
+
+```bash
+export PATH="$PWD/tools/w64devkit/bin:$PATH"
+```
+
+### Desktop-Host (Windows, Raylib 5.5)
+
+Der vollständige Pfad für einen frischen Checkout steht in
+[Host und Engine](../07-engine/native-engine.md#build-und-pin); `CLAUDE.md`
+verweist für Build und Prüfkommandos auf dieselbe Datei. Hier steht bewusst
+keine zweite Kommandozeile, die auseinanderlaufen kann.
+
+`--world-live` öffnet die bedienbare Karte (WASD/Pfeile, Mausrad-Zoom 20–450 %,
+Stättenklick, HUD). Die statischen Belegmodi (`--assets`, `--map`, `--world`,
+`--hud`) zeichnen mit dem festen Takt aus `host/evidence_time.h` und sind
+byte-reproduzierbar.
+
+### Browser-Vorschau (lokal, kein Build)
+
+```bash
+make -C cpp-core all
+python3 preview/server.py
+# http://127.0.0.1:3000
+```
+
+Die Vorschau ist mit D-75 eingefroren. Sie ist ein Werkzeug der Darstellung,
+kein veröffentlichter Browser-Build und keine Plattformabnahme.
+
+## Prüfen
+
+Vor jeder Änderung und vor jedem Commit läuft der Preflight:
+
+```bash
+python scripts/preflight.py
+```
+
+Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON, Markdown-Links,
+Kanon, genannte `host/`-Dateien, Arbeitsmarker und die LOC-Grenzen und schreibt
+`artifacts/preflight-report.md`. `PASS` ist die Erwartung; `WARN` gilt als
+Block. Details: [preflight-contract](../00-governance/preflight-contract.md).
+
+Die belegten Verifier stehen im [Taskstatus](../09-planning/task-status.md):
+`verify_m50.py`, `verify_m5.py`, `verify_roof_lod.py`,
+`verify_roof_negative.py`, `verify_m6.py`, `verify_save_store.py` und seit
+#86 `verify_ux.py`. Der M5-Beleg liegt in
+[m5-evidence](../08-validation/m5-evidence.md), der M6-Beleg in
+`docs/09-planning/bilder/m6-core.json` und `m6-live.json`.
+
+Der UX-Playtest fährt acht Reisen gegen die echten Host-Handler:
+
+```bash
+python scripts/verify_ux.py
+```
+
+Er prüft Abläufe und Zustandswechsel, aber keine echten Tastendrücke und keinen
+Pixel-Vergleich. Acht Reisen, 0 Fehler am 01.12.2026; die Grenze steht in
+[ux-playtest](../08-validation/ux-playtest.md).
+
+## Banner
+
+[Banner-Werkzeug](../../tools/README.md): `tools/make_banner.py` erzeugt
+`docs/media/banner.png` aus dem Siedlungs-Screenshot und dem Projektfont.
+Pillow ist die einzige Zusatzabhängigkeit (`tools/requirements-banner.txt`),
+sonst braucht der Lauf nichts aus dem Spiel-Build.
+
+## Determinismus und Speicher
+
+Der Zustandshash läuft über ganze Zahlen (little-endian int64) und definierte
+Festkommawerte, nicht über Gleitkomma. Es gibt keinen globalen Zufall und keinen
+Wanduhr-Input im kanonischen Zustand. Derselbe Seed und dieselbe Command-Folge
+ergeben denselben Hash.
+
+Der Desktop-SaveStore schreibt drei Plätze über eine Temp-Datei mit
+`fflush`/`fsync` und atomarem Ersatz. Ein Abbruch lässt den vorherigen Stand
+unverändert; ein beschädigter Stand wird vom Kern abgewiesen.
+
+## Grenzen
+
+- Kein Release, kein Tag, keine Lizenzdatei, kein Installer.
+- Kein Android- oder Browser-Build; die Vorschau läuft nur lokal über den
+  Python-Server.
+- M7 (Armee, Formation, Versorgung, Begegnung) ist nicht gebaut.
+- Der Desktop-Host wird unter Windows gebaut; der Kern ist plattformunabhängig.
+- Ein echter Desktop-Playtest mit der aktuellen Scheibe ist nicht belegt;
+  der UX-Playtest ist ein Skript, keine menschliche Abnahme.
+
+Was das für die Spielvision bedeutet, steht im
+[Abgleich](../01-vision/vision-gap-analysis.md). Was zuerst kommt, steht in der
+[Roadmap](roadmap.md).
