@@ -173,7 +173,21 @@ function neueJobs(jobs, tiefe, herkunft) {
   }))
 }
 
+function planFehler(plan) {
+  const nummern = new Set((plan.jobs ?? []).map((_, i) => String(i + 1).padStart(3, '0')))
+  for (const [i, job] of (plan.jobs ?? []).entries()) {
+    if (!ROLLEN.has(job.rolle)) return `unbekannte Rolle ${job.rolle}`
+    for (const dep of job.dependsOn ?? []) {
+      if (!nummern.has(dep)) return `Abhaengigkeit ${dep} existiert nicht`
+      if (dep >= String(i + 1).padStart(3, '0')) return `Abhaengigkeit ${dep} ist nicht vor dem Job`
+    }
+  }
+  return ''
+}
+
 async function neuenRun(plan, requestId) {
+  const fehler = planFehler(plan)
+  if (fehler) throw new Error(fehler)
   let nummer = (await lastRun()) + 1
   while (gibtEs(path.join(RES, String(nummer)))) nummer += 1
   const pfad = path.join(RES, String(nummer))
@@ -417,13 +431,15 @@ async function arbeite(run, job) {
 
 async function prozess(run) {
   const aktiv = new Set()
+  const grenze = Date.now() + Number(process.env.AGENT_RUN_TIMEOUT || '3600') * 1000
   while (true) {
     for (const job of run.manifest.jobs.filter((j) => j.status === 'offen')) {
       if (aktiv.size >= MAX_WORKER) break
       const abhaengig = (job.dependsOn ?? []).map((nr) => run.manifest.jobs.find((j) => j.nr === nr))
-      if (abhaengig.some((j) => j?.status === 'fehler')) {
+      const unaufloesbar = (job.dependsOn ?? []).some((nr) => !run.manifest.jobs.find((j) => j.nr === nr))
+      if (unaufloesbar || abhaengig.some((j) => j?.status === 'fehler')) {
         job.status = 'fehler'
-        job.exit = 98
+        job.exit = unaufloesbar ? 97 : 98
         await speichere(run)
         continue
       }
@@ -432,7 +448,29 @@ async function prozess(run) {
       aktiv.add(lauf)
       await schlaf(50)
     }
+    if (Date.now() > grenze) {
+      for (const job of run.manifest.jobs) {
+        if (job.status === 'offen' || job.status === 'laufend') {
+          await beende(job.runId)
+          job.status = 'fehler'
+          job.exit = 124
+        }
+      }
+      await speichere(run)
+      break
+    }
     if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) break
+    if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'laufend')) {
+      const blockiert = run.manifest.jobs.filter((j) => j.status === 'offen')
+      if (blockiert.length) {
+        for (const job of blockiert) {
+          job.status = 'fehler'
+          job.exit = 97
+        }
+        await speichere(run)
+        break
+      }
+    }
     await schlaf(500)
   }
   await Promise.allSettled([...aktiv])
@@ -514,7 +552,14 @@ async function daemon() {
         naechste = await naechsteAnfrage()
         if (!naechste) break
       }
-      const run = await neuenRun(naechste.anfrage, path.basename(naechste.datei, '.json'))
+      let run
+      try {
+        run = await neuenRun(naechste.anfrage, path.basename(naechste.datei, '.json'))
+      } catch (fehler) {
+        await rename(naechste.datei, `${naechste.datei}.fehler`).catch(() => {})
+        console.log(`BLOCK: Auftrag verworfen (${fehler.message})`)
+        continue
+      }
       await anfrageStarten(run, naechste.datei)
       await prozess(run)
       await finalisiere(run)
@@ -529,6 +574,11 @@ async function submit(datei, blockierend) {
   const plan = JSON.parse(await readFile(path.resolve(ROOT, datei), 'utf8'))
   if (!Array.isArray(plan.jobs) || !plan.jobs.length) {
     console.log('BLOCK: Plan ohne jobs')
+    return 2
+  }
+  const grund = planFehler(plan)
+  if (grund) {
+    console.log(`BLOCK: ${grund}`)
     return 2
   }
   await mkdir(INBOX, { recursive: true })

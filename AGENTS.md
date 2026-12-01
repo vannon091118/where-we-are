@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Last run: 24
+Last run: 25
 ## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
 
 `Last run` ist kein Fortschrittszaehler, sondern das Commit-Signal fuer einen abgeschlossenen Arbeitszyklus. Bei jeder Aenderung der ID im Git-Diff gilt:

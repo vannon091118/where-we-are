@@ -115,7 +115,8 @@ Context Factory (dynamische Kette)
    node .agents/ci/factory.mjs --task "..." --stages 5 --wait
 
 Die Factory waehlt die Stufen nach Auftrag: klein zwei (harvest, reason),
-gross bis fuenf (harvest, reason, crosscheck, synthesize, harden). Jede Stufe
+gross bis sieben (harvest, reason, crosscheck, synthesize, harden,
+compress, publish). Jede Stufe
 ist ein eigener Job mit dependsOn auf die vorherige; Platzhalter {{job:001}}
 werden vor dem Start durch das Ergebnis des Jobs ersetzt. compress und publish
 stehen als eigene Rollen bereit, wenn ein Paket verdichtet oder veroeffentlicht
@@ -138,7 +139,7 @@ eine exklusive Key-Lease (.agents/keys/key-<n>.lock, AGENT_KEY_INDEX); ohne
 freie Lease wartet der Job.
 
 Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"check",
-"felder":{"befehl":"..."}}]}. Ein Check-Job (CI-Agent) darf eine Zeile
+"felder":{"befehl":"..."}}]}. Jede Rolle mit Handoff-Recht darf eine Zeile
    HANDOFF {"rolle":"gate","modus":"check","felder":{...}}
 schreiben. Die Runtime validiert Zielrolle, Modus, Tiefe
 (max 3), Job-Obergrenze (20) und Duplikate, bevor sie den Folgeauftrag

@@ -17,8 +17,12 @@ if (!task.trim()) {
   process.exit(2)
 }
 
+if (stufenArg && (stufenArg < 2 || stufenArg > 7)) {
+  console.log('BLOCK: --stages muss zwischen 2 und 7 liegen')
+  process.exit(2)
+}
 const gross = groesse === 'gross' || (groesse === 'auto' && task.length > 400)
-const stufen = stufenArg >= 2 && stufenArg <= 5 ? stufenArg : gross ? 5 : 2
+const stufen = stufenArg || (gross ? 7 : 2)
 
 const jobs = []
 if (stufen >= 2) {
@@ -48,6 +52,20 @@ if (stufen >= 5) {
     rolle: 'harden',
     dependsOn: ['004'],
     felder: { auftrag: `Aufgabe: ${task}\n\nDossier:\n{{job:004}}` },
+  })
+}
+if (stufen >= 6) {
+  jobs.push({
+    rolle: 'compress',
+    dependsOn: ['005'],
+    felder: { auftrag: `Aufgabe: ${task}\n\nPaket:\n{{job:005}}` },
+  })
+}
+if (stufen >= 7) {
+  jobs.push({
+    rolle: 'publish',
+    dependsOn: ['006'],
+    felder: { auftrag: `Aufgabe: ${task}\n\nPaket:\n{{job:006}}` },
   })
 }
 
