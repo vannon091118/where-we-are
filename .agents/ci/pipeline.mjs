@@ -69,7 +69,9 @@ async function setLastRun(nummer) {
   const text = await readFile(AGENTS, 'utf8')
   const neu = text.replace(/^Last run:\s*\d+\s*$/m, `Last run: ${nummer}`)
   if (neu === text) throw new Error('Last run Zeile fehlt in AGENTS.md')
-  await writeFile(AGENTS, neu, 'utf8')
+  const tmp = `${AGENTS}.tmp-${process.pid}`
+  await writeFile(tmp, neu, 'utf8')
+  await rename(tmp, AGENTS)
 }
 
 async function speichere(run) {
@@ -97,8 +99,11 @@ function pidLebt(pid) {
 async function sperre() {
   for (let versuch = 0; versuch < 3; versuch += 1) {
     try {
-      await mkdir(LOCK)
-      await writeFile(path.join(LOCK, 'pid.json'), `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`, 'utf8')
+      const tmp = `${LOCK}.tmp-${process.pid}`
+      await rm(tmp, { recursive: true, force: true })
+      await mkdir(tmp)
+      await writeFile(path.join(tmp, 'pid.json'), `${JSON.stringify({ pid: process.pid, seit: new Date().toISOString() })}\n`, 'utf8')
+      await rename(tmp, LOCK)
       return true
     } catch {
       try {
@@ -328,12 +333,13 @@ async function arbeite(run, job) {
     await schlaf(200)
   }
   const text = exit === 0 && frisch ? await readFile(quelle, 'utf8') : ''
+  const ohneErgebnis = exit === 0 && !frisch
   await writeFile(path.join(ziel, 'result.md'), text || `EXIT=${exit}\n(kein Ergebnis)\n`, 'utf8')
   await kopiere(path.join(laufDir, 'job.json'), path.join(ziel, 'job.json'))
   await kopiere(path.join(laufDir, 'run.log'), path.join(ziel, 'run.log'))
   await writeFile(path.join(ziel, 'exit.json'), `${JSON.stringify({ exit, runId }, null, 2)}\n`, 'utf8')
   job.exit = exit
-  job.status = exit === 0 ? 'ok' : 'fehler'
+  job.status = exit === 0 && !ohneErgebnis ? 'ok' : 'fehler'
   if (run.abgeschlossen) {
     await keyFrei(lease)
     return

@@ -117,7 +117,7 @@ Pipeline (async, Inbox, zwei Worker)
    node .agents/ci/pipeline.mjs --plan plan.json      # manuell, wartet
 
 --submit legt den Auftrag in .agents/inbox, startet bei Bedarf den Daemon und
-kehrt sofort zurueck. Der Daemon haelt .agents/runtime.lock, verarbeitet die
+kehrt sofort zurueck. Der Daemon haelt das Lock-Verzeichnis .agents/runtime.lock, verarbeitet die
 Inbox nacheinander und startet hoechstens zwei Worker. Jeder Worker bekommt
 eine exklusive Key-Lease (.agents/keys/key-<n>.lock, AGENT_KEY_INDEX); ohne
 freie Lease wartet der Job.
@@ -137,19 +137,14 @@ offener Worker ist kein Abschluss; --resume beendet alte Prozesse und setzt
 laufende Jobs erneut in die Queue. Last run ist das Commit-Signal, kein
 Fortschrittszaehler (P0 in AGENTS.md).
 
-CI-Matrix (parallel, ohne Freebuff)
------------------------------------
-   node .agents/ci/ci.mjs --matrix ci/matrix.json --ci      # parallel
-   node .agents/ci/ci.mjs --matrix ci/matrix.json --sequenziell
+CI-Matrix (ueber die Runtime)
+----------------------------
+   node .agents/ci/ci.mjs --matrix ci/matrix.json --ci
 
-Die Matrix startet alle Jobs gleichzeitig, sammelt je Job ein Verzeichnis mit
-run.log, exit.json, prompt.txt und job.json unter
-artifacts/agents/ci/<zeit>-<matrix>/ und schreibt summary.json. Der
-Gesamt-Exit ist 1, sobald ein Job scheitert. ci/matrix.json enthaelt die Gate- und Agentenjobs, aber keinen Preflight: Preflight laeuft laut AGENTS.md nur vom Main-Agenten, nie als Subagent.
-CI laeuft ueber ci.mjs; Workflow-Dateien gehoeren nicht zum Baum. Wer die
-Matrix in eine eigene Pipeline haengt, gibt AGENT_KEYS als Secret mit
-(kommagetrennt). Ohne Schluessel enden die llm-Jobs mit Exit 2, die Gates
-bleiben gruen.
+ci.mjs startet keine Agenten mehr selbst: es schreibt die Matrix als Plan und
+uebergibt sie der Runtime, die hoechstens zwei Worker startet. Je Matrixlauf
+entstehen plan.json und summary.json unter artifacts/agents/ci/; die
+Job-Ergebnisse liegen im Run unter .agents/agent_result/<run>/jobs/.
 
 Schluessel, Drosselung, Routing
 -------------------------------

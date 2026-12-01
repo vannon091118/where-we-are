@@ -7,7 +7,6 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pruefeBefehl } from './guard.mjs'
 import { ladeEnv } from './env.mjs'
-import { TOKEN_TEST } from './secret-pattern.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 ladeEnv()
@@ -16,7 +15,6 @@ const ROLES = path.join(BASE, 'roles')
 const JOBS = path.join(BASE, 'jobs')
 const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
 const PLATZHALTER = /\{\{([a-zA-Z0-9_]+)\}\}/g
-let letzterLauf = null
 process.stdout.on('error', (fehler) => {
   if (fehler.code === 'EPIPE') process.exit(0)
 })
@@ -179,7 +177,6 @@ async function start(opt) {
 
   await raeumeAuf()
   const id = `${stamp()}-${opt.role}-${randomUUID().slice(0, 6)}`
-  letzterLauf = id
   const dir = path.join(RUNS, id)
   await mkdir(dir, { recursive: true })
   const prompt = vorlage.replace(PLATZHALTER, (_, k) => String(felder[k] ?? ''))
