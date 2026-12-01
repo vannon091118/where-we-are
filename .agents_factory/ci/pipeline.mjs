@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { ladeEnv, schluessel } from './env.mjs'
 import { stamp } from './util.mjs'
 import { korrekturHinweis, ladeVertrag, pruefeAusgabe } from './contract.mjs'
+import { beginneModelllauf, gibFrei, hashTodos, leseStatus, leseTodos, normalisiereTodos } from './checkpoint.mjs'
 
 ladeEnv()
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -164,6 +165,8 @@ async function sperre() {
       HAT_LOCK = true
       return true
     } catch {
+      // Ein eigener, nicht umbenannter Versuch darf nicht liegen bleiben.
+      await rm(`${LOCK}.tmp-${process.pid}`, { recursive: true, force: true }).catch(() => {})
       try {
         const alt = JSON.parse(await readFile(path.join(LOCK, 'pid.json'), 'utf8')).pid
         if (pidLebt(alt)) return false
@@ -435,6 +438,8 @@ function planFehler(plan) {
   for (const [i, job] of (plan.jobs ?? []).entries()) {
     if (!ROLLEN.has(job.rolle)) return `unbekannte Rolle ${job.rolle}`
     if (job.rolle === 'distill') return 'distill wird automatisch angehaengt und darf nicht im Plan stehen'
+    // Ein unbekannter Modus wuerde das Checkpoint-Gate ueberspringen.
+    if (job.modus !== undefined && job.modus !== 'llm' && job.modus !== 'check') return `unbekannter Modus fuer ${job.rolle}: ${job.modus}`
     if (job.freigaben !== undefined && !Array.isArray(job.freigaben)) return `Freigaben fuer ${job.rolle} sind kein Array`
     const unbekannt = (job.freigaben ?? []).filter((x) => x !== 'tests' && x !== 'scripts')
     if (unbekannt.length) return `unbekannte Freigabe: ${unbekannt.join(', ')}`
@@ -470,6 +475,7 @@ async function neuenRun(plan, requestId) {
     gestartet: new Date().toISOString(),
     beendet: null,
     commit: 'none',
+    checkpoint: { phase: 'none', todoHash: null, todos: [], report: null, seit: null, fehlt: [] },
     jobs: neueJobs(plan.jobs, 0, null),
   }
   const run = { nummer, pfad, manifest }
@@ -921,9 +927,64 @@ async function prozess(run) {
   await Promise.allSettled([...aktiv])
 }
 
+// Der Distill-Report ist die einzige Quittung. Ohne vollstaendig abgehakte,
+// unveraenderte TODO-Liste gibt es kein Last run und keine Archivierung.
+async function checkpointPruefen(run) {
+  const checkpoint = (run.manifest.checkpoint ??= { phase: 'none', todoHash: null, todos: [], report: null, seit: null, fehlt: [] })
+  if (checkpoint.phase === 'geschlossen') return true
+  // Auch ein Lauf, der nie ein Modell erreicht hat, sperrt Git bis zur Quittung.
+  beginneModelllauf(`checkpoint run ${run.nummer}`)
+  const distill = run.manifest.jobs.find((j) => j.rolle === 'distill')
+  if (!distill || distill.status !== 'ok') {
+    checkpoint.phase = 'offen'
+    checkpoint.fehlt = [distill ? `distill status=${distill.status}` : 'distill fehlt']
+    await speichere(run)
+    return false
+  }
+  const reportPfad = path.join(jobVerzeichnis(run, distill), 'result.md')
+  const text = gibtEs(reportPfad) ? await readFile(reportPfad, 'utf8') : ''
+  const todos = leseTodos(text)
+  if (!todos.length) {
+    // Ohne Checkliste gibt es nichts zu quittieren: das ist ein Fehlversuch,
+    // den `--resume` wie einen gescheiterten Distill erneut startet.
+    checkpoint.phase = 'offen'
+    checkpoint.fehlt = ['TODO-Liste fehlt im Distill-Report']
+    distill.status = 'fehler'
+    distill.exit = 95
+    await speichere(run)
+    return false
+  }
+  // Ohne Bestand wird aufgenommen, auch wenn ein frueherer Versuch ohne
+  // Report nur 'offen' gesetzt hat; sonst bliebe der Lauf fuer immer offen.
+  if (!checkpoint.todoHash) {
+    checkpoint.phase = 'offen'
+    checkpoint.todoHash = hashTodos(todos)
+    checkpoint.todos = normalisiereTodos(todos).split('\n')
+    checkpoint.report = path.relative(ROOT, reportPfad)
+    checkpoint.seit = new Date().toISOString()
+    await speichere(run)
+    return false
+  }
+  const fehlt = []
+  if (hashTodos(todos) !== checkpoint.todoHash) fehlt.push('TODO-Liste weicht vom Bestand ab')
+  const offen = todos.filter((eintrag) => !eintrag.erledigt).map((eintrag) => eintrag.id)
+  if (offen.length) fehlt.push(`nicht quittiert: ${offen.join(', ')}`)
+  checkpoint.fehlt = fehlt
+  if (fehlt.length) {
+    await speichere(run)
+    return false
+  }
+  checkpoint.phase = 'geschlossen'
+  checkpoint.quittiert = new Date().toISOString()
+  await speichere(run)
+  return true
+}
+
 async function finalisiere(run) {
   const terminal = run.manifest.jobs.every((j) => j.status === 'ok' || j.status === 'fehler')
   if (!terminal) return false
+  // Reine check-Laeufe ohne Modellarbeit behalten ihren Ablauf.
+  if (run.manifest.jobs.some((j) => j.modus === 'llm') && !(await checkpointPruefen(run))) return false
   const fehler = run.manifest.jobs.some((j) => j.status !== 'ok')
   run.manifest.status = fehler || run.manifest.distillFehler ? 'completed_with_errors' : 'success'
   run.manifest.beendet = new Date().toISOString()
@@ -935,6 +996,8 @@ async function finalisiere(run) {
     run.manifest.commit = 'done'
     await speichere(run)
   }
+  // Freigabe erst nach Last run: bricht das Setzen ab, bleibt Git gesperrt.
+  if (run.manifest.jobs.some((job) => job.modus === 'llm')) gibFrei()
   run.abgeschlossen = true
   return true
 }
@@ -965,16 +1028,27 @@ async function daemon() {
   }
   try {
     await mkdir(path.dirname(LOG), { recursive: true })
+    // Erste Pruefung des Laufs: nur der Root-Scan der drei Marker, ohne Blockade.
+    const stand = leseStatus()
+    await appendFile(
+      LOG,
+      `${new Date().toISOString()} CHECKPOINT STATUS0=${stand.status0 ? 'da' : 'fehlt'} STATUS1=${stand.status1 ? 'da' : 'fehlt'} COMMIT_OK=${stand.commitOk.vorhanden ? (stand.commitOk.leer ? 'leer' : 'ungueltig') : 'fehlt'}\n`,
+    ).catch(() => {})
     await raeumeLeases()
     await archiviereAbgeschlossene()
     let offen = await neuesterOffener()
     if (offen?.manifest.commit === 'pending') {
-      const alt = await lastRun()
-      if (alt < offen.nummer) await setLastRun(offen.nummer)
-      offen.manifest.commit = 'done'
-      offen.abgeschlossen = false
-      await speichere(offen)
-      offen = null
+      const geschlossen = !offen.manifest.checkpoint || offen.manifest.checkpoint.phase === 'geschlossen'
+      if (!geschlossen) {
+        await appendFile(LOG, `${new Date().toISOString()} CHECKPOINT_OFFEN run=${offen.nummer} commit=pending\n`).catch(() => {})
+      } else {
+        const alt = await lastRun()
+        if (alt < offen.nummer) await setLastRun(offen.nummer)
+        offen.manifest.commit = 'done'
+        offen.abgeschlossen = false
+        await speichere(offen)
+        offen = null
+      }
     }
     if (offen) {
       for (const job of offen.manifest.jobs) {
@@ -982,13 +1056,31 @@ async function daemon() {
         await beende(job.runId)
         job.status = 'offen'
       }
+      // Ein fehlgeschlagener Distill bekommt pro `--resume` genau einen neuen
+      // Versuch; ohne gueltigen, quittierten Report bleibt der Lauf offen.
+      // Eine Plan-Einreichung (`--daemon`) loest keinen Modellaufruf aus.
+      const distill = offen.manifest.jobs.find((job) => job.rolle === 'distill')
+      if (fortsetzen && distill && distill.status === 'fehler') {
+        distill.status = 'offen'
+        distill.exit = null
+        distill.runId = null
+      }
       offen.manifest.status = 'running'
       await speichere(offen)
     }
     while (true) {
       if (offen) {
         await prozess(offen)
-        if (await finalisiere(offen)) await archiviere(offen)
+        if (await finalisiere(offen)) {
+          await archiviere(offen)
+        } else {
+          // Offener Checkpoint: kein Last run, keine Archivierung, keine Folgelaeufe.
+          await appendFile(
+            LOG,
+            `${new Date().toISOString()} CHECKPOINT_OFFEN run=${offen.nummer} ${(offen.manifest.checkpoint?.fehlt ?? []).join('; ')}\n`,
+          ).catch(() => {})
+          return 0
+        }
         offen = null
         continue
       }
@@ -1102,7 +1194,9 @@ async function status() {
     return 0
   }
   const zaehler = (s) => offen.manifest.jobs.filter((j) => j.status === s).length
-  console.log(`RUN=${offen.nummer} STATUS=${offen.manifest.status} COMMIT=${offen.manifest.commit}`)
+  console.log(
+    `RUN=${offen.nummer} STATUS=${offen.manifest.status} COMMIT=${offen.manifest.commit} CHECKPOINT=${offen.manifest.checkpoint?.phase ?? 'keins'}`,
+  )
   console.log(`OFFEN=${zaehler('offen')} LAEUFT=${zaehler('laufend')} OK=${zaehler('ok')} FEHLER=${zaehler('fehler')}`)
   return 0
 }

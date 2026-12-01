@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { pruefeBefehl } from './guard.mjs'
+import { COMMIT_OK, STATUS0, STATUS1, installiereHooks } from './checkpoint.mjs'
 import { ladeEnv } from './env.mjs'
 import { stamp } from './util.mjs'
 
@@ -90,6 +91,14 @@ async function init() {
       felder,
     })
     console.log(`angelegt: ${rolle} (${Object.keys(felder).join(', ')})`)
+  }
+  // Die bestehende Einrichtung aktiviert auch die Checkpoint-Hooks.
+  const hooks = installiereHooks()
+  console.log(`hooks: ${hooks.aktiv ? 'aktiv' : 'NICHT AKTIV'} (${hooks.hooks.join(', ')})${hooks.fehler ? ` - ${hooks.fehler}` : ''}`)
+  // Frischer Klon: ohne Freigabe waere jeder Commit blockiert, und niemand duerfte sie anlegen.
+  if ((await gibtEs(STATUS0)) && !(await gibtEs(STATUS1)) && !(await gibtEs(COMMIT_OK))) {
+    await writeFile(COMMIT_OK, '', 'utf8')
+    console.log('freigabe: COMMIT.OK leer angelegt (kein offener Modelllauf)')
   }
   return 0
 }

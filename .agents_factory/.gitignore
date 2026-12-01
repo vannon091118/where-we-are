@@ -10,4 +10,4 @@ agent_result/
 
 inbox/
 keys/
-runtime.lock
+runtime.lock*

@@ -1,5 +1,6 @@
 // Prueft die Umgebung: Node, .env, Schluessel, Modell. Ohne --ping kein Netzverkehr.
 import { ladeEnv, schluessel } from './env.mjs'
+import { hookStatus, leseStatus } from './checkpoint.mjs'
 
 const opt = process.argv.slice(2)
 const ping = opt.includes('--ping')
@@ -18,6 +19,13 @@ console.log(`ENV_DATEI=${env.vorhanden ? 'vorhanden' : 'fehlt'} (${env.eintraege
 console.log(`SCHLUESSEL=${liste.length}${fehler ? ` (Fehler: ${fehler})` : ''}`)
 console.log(`BASIS=${process.env.AGENT_BASE_URL || 'https://integrate.api.nvidia.com/v1'}`)
 console.log(`MODELL=${process.env.AGENT_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b'}`)
+const hooks = hookStatus()
+const stand = leseStatus()
+console.log(`HOOKS=${hooks.aktiv ? 'aktiv' : 'inaktiv'} (${hooks.hooksPath || 'kein core.hooksPath'}; ${hooks.vorhanden.join(', ') || 'keine Dateien'})`)
+console.log(
+  `CHECKPOINT STATUS0=${stand.status0 ? 'da' : 'fehlt'} STATUS1=${stand.status1 ? 'da' : 'fehlt'} ` +
+    `COMMIT_OK=${stand.commitOk.vorhanden ? (stand.commitOk.leer ? 'leer' : 'ungueltig') : 'fehlt'}`,
+)
 
 if (!liste.length) {
   console.log('HINWEIS: keine Schluessel. .agents_factory/.env aus .env.example fuellen.')

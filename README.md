@@ -78,7 +78,7 @@ eigener Oberfläche.
 
 ## Stand
 
-**Pre-0.1. Kein Release, kein Tag, keine Lizenz.** Die aktuelle Arbeitsversion
+**Pre-0.1. Kein Release, kein Tag, keine Lizenz.** Arbeitsversion 0.0.17; sie
 steht in [VERSION](VERSION).
 
 Die Simulation läuft; der Desktop-Host ist auf Windows belegt, die
@@ -86,11 +86,19 @@ Browser-Vorschau ist eingefroren. Nicht gebaut: Armee, Formation, Versorgung
 und Begegnung; Android- und Browser-Build; Lizenz; Release-Artefakt. Details,
 Testzahlen und Grenzen stehen in [Technik](docs/12-projekt/technik.md).
 
-Am 01.12.2026 liefen acht automatische UX-Reisen gegen den Desktop-Host:
-8 Reisen, 0 Fehler. Das ist ein Skript gegen die echten Host-Handler, kein
+Am 01.12.2026 lief der Sammellauf mit 13 automatischen UX-Reisen gegen den
+Desktop-Host: 13 Reisen, 0 Fehler. Das ist ein Skript gegen die echten
+Host-Handler, kein
 Mensch am Bildschirm; die Grenze steht im
 [UX-Playtest](docs/08-validation/ux-playtest.md). Ein echter Playtest bleibt
 offen.
+
+Der Kern baut im Prueflauf, 377 Tests laufen durch, Preflight meldet PASS;
+verbindliches Gate ist CircleCI, die GitHub-Actions-Laeufe sind keines. Die
+Arbeit laeuft ueber die Agent-Factory in `.agents_factory`: Rollen lesen und
+pruefen, der Main-Agent setzt um, jeder Zyklus endet mit einem Destillat. Der
+aktuelle Zyklusstand steht in [AGENTS.md](AGENTS.md), die Mechanik in
+[.agents_factory/README.txt](.agents_factory/README.txt).
 
 Die Versionskette ist aus der Commit-Historie rekonstruiert und an Hashes
 gebunden; sie behauptet keine Releases. Historie und 0.1.0-Vertrag stehen in

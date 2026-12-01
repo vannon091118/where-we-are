@@ -19,12 +19,12 @@ Content/Atlas, Kern, Host, Startnamen und Prüfkommandos) steht ausschließlich 
 [docs/07-engine/native-engine.md](docs/07-engine/native-engine.md#build-und-pin).
 Keine zweite Kopie hier.
 
-**Preflight** — muss vor jeder Änderung und vor jedem Commit laufen (`scripts/preflight.ps1` delegiert an `scripts/preflight.py`; unter PowerShell mit `-Strict`, unter bash direkt):
+**Preflight** — muss vor jeder Änderung und vor jedem Commit laufen (`scripts/preflight.ps1` delegiert an `scripts/preflight.py`; unter bash direkt):
 
 ```bash
 python scripts/preflight.py
 # oder PowerShell:
-scripts/preflight.ps1 -Strict
+scripts/preflight.ps1
 ```
 
 Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, genannte `host/`-Dateien, Arbeitsmarker, die Hotzone (Code- und Kommentarzeilen je Kategorie gegen berechnete harte Grenzen und Hotzones; harte Obergrenze 500 nichtleere Zeilen) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
