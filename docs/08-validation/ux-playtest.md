@@ -1,6 +1,6 @@
 # UX-Playtest
 
-Acht Nutzerreisen gegen den Raylib-Host plus Bildmatrix, Schritt für Schritt
+Neun Nutzerreisen gegen den Raylib-Host plus Bildmatrix, Schritt für Schritt
 geprüft. Der Lauf
 spielt die Aktionen, die ein Spieler auslöst (Person wählen, Arbeit zuweisen,
 Raum bauen, Panel öffnen, zoomen, speichern), und prüft nach jeder Reise die
@@ -34,6 +34,7 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
 | `bau` | Bauwerkzeug, drei Räume, erstes Feld erneut | `rooms` 3, `branchAfter` < `branchBefore`, `occupiedRetry` ≠ 0, `roofOrder.different` true |
 | `zoom` | 20/45/100/450 % mit 20 Agenten | vier LOD-Stufen, `drawn` ≤ `visible` je Stufe |
 | `speichern` | Slot 1/2 speichern und laden, Korruption, Abbruch, fehlender Slot, F5-Menü | 15 Flags true, Menübild 1920×1080 |
+| `inject` | Echte Raylib-Events per `PlayAutomationEvent`: Taste, Mausrad, Mausposition, Pan | 10 Checks, `raylib` 5.5, keine Fehler |
 | `tasten` | E/R/ESC, Pfeile/Enter, F5/1–3/S/L, WASD, Mausrad ohne Fenster | 21 Bindungen OK, Zoom > 100 %, Pan in alle vier Richtungen |
 | `draw` | Kern-Draw-Liste gegen die Preview-Liste in Node | `DRAW-PARITAET PASS`, 9 Entscheidungen |
 | `matrix` | Arbeit, Bau, Dach, Panels, Events, Agenten in drei Größen | 13 Bilder mit exakter Größe |
@@ -44,7 +45,9 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
   Kostenbuchung und belegter Stelle, Panels (Events, Rezepte), vier Zoomstufen
   mit LOD, Speichern/Laden inklusive Korruption, Abbruch und fehlendem Slot,
   die 21 Tastenbindungen (E, R, ESC, Pfeile, Enter, F5, 1–3, S, L, WASD,
-  Mausrad), Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
+  Mausrad), echte Raylib-Events (`--ux-inject`: `PlayAutomationEvent`
+  schreibt in `CORE.Input`), Pause (`P`), Neustart (`F2`), Beenden (`ESC`),
+  Draw-Parität und die Bildmatrix 480×270/960×540/1920×1080.
 - **Tasten ohne Fenster:** `host_input` ist die Eingabe-Abstraktion. Im Fenster
   liest sie Raylib, im Tastencheck (`--ux-keys`) einen gesetzten Zustand. Die
   Handler (`host_live_panels_key`, `host_save_menu_key`,

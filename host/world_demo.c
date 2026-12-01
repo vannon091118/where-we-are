@@ -238,17 +238,18 @@ int host_run_world_live(void) {
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
     view.hud = true;
     host_layout_t layout = host_layout_for(WORLD_W, WORLD_H);
-    host_live_actions_t actions;
-    host_live_actions_init(&actions);
-    host_save_menu_t save_menu;
-    host_save_menu_init(&save_menu);
-    int ticks_done = 0;
-    double tick_accumulator = 0.0;
+    host_live_actions_t actions; host_live_actions_init(&actions);
+    host_save_menu_t save_menu; host_save_menu_init(&save_menu);
+    int ticks_done = 0; double tick_accumulator = 0.0;
+    bool paused = false;
     int rc = 0;
 
     while (!WindowShouldClose()) {
+        if (host_input_key(KEY_P)) paused = !paused;
+        if (host_input_key(KEY_F2)) { simcore_destroy(world); world = host_build_world();
+            ticks_done = 0; paused = false; }
         bool focused = IsWindowFocused();
-        if (!host_live_advance(world, &ticks_done, &tick_accumulator,
+        if (!paused && !host_live_advance(world, &ticks_done, &tick_accumulator,
                                focused ? (double)GetFrameTime() : 0.0,
                                !focused)) {
             fprintf(stderr, "BLOCK: simcore_tick\n");
@@ -260,9 +261,7 @@ int host_run_world_live(void) {
                gilt die gemeinsame Weltansicht-Eingabe. */
             bool menu_key = host_save_menu_key(&save_menu, world, &ticks_done);
             if (!menu_key) host_world_view_input(&view, layout);
-            Vector2 virtual_mouse = { 0, 0 };
-            if (host_screen_to_virtual(host_input_mouse(), layout,
-                                       &virtual_mouse)) {
+            Vector2 virtual_mouse = { 0, 0 }; if (host_screen_to_virtual(host_input_mouse(), layout, &virtual_mouse)) {
                 host_live_actions_hover(&actions, world, &view.camera,
                                         virtual_mouse);
                 if (!menu_key && host_input_mouse_pressed(MOUSE_BUTTON_LEFT)
@@ -278,6 +277,7 @@ int host_run_world_live(void) {
             if (!panel_key && !menu_key && (host_input_mouse_pressed(MOUSE_BUTTON_RIGHT)
                 || host_input_key(KEY_ESCAPE))) {
                 host_live_actions_cancel(&actions);
+                if (host_input_key(KEY_ESCAPE)) break;
             }
         }
 

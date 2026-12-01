@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UX-Playtest: acht Nutzerreisen gegen den Raylib-Host plus Bildmatrix.
+"""UX-Playtest: neun Nutzerreisen gegen den Raylib-Host plus Bildmatrix.
 
 Jede Reise startet den Host in einem dokumentierten Modus, spielt die
 Nutzeraktionen (Auswahl, Arbeit, Bau, Panels, Zoom, Speichern, Tasten, Draw)
@@ -87,6 +87,11 @@ SZENARIEN: list[dict] = [
                   "Mausrad zoomt", "D/S pannen"],
      "checks": [("checks", 21), ("fehler", 0), ("zoom", {"ne": 1.0}),
                 ("center.0", {"min": 2064})]},
+    {"name": "inject", "mode": "--ux-inject", "beleg": "ux-inject.json",
+     "reise": "Echte Raylib-Events: Tasten, Maus, Bewegung, Pause/Neustart/Ende",
+     "schritte": ["PlayAutomationEvent", "IsKeyPressed/IsKeyDown", "Mausrad",
+                  "Mausposition", "W pannt", "P/F2/ESC"],
+     "checks": [("checks", 10), ("fehler", 0), ("raylib", "5.5")]},
     {"name": "draw", "mode": None, "beleg": None,
      "cmd": [sys.executable, "scripts/verify_draw_parity.py"], "marker": "DRAW-PARITAET PASS",
      "reise": "Kern-Draw-Liste gegen die Preview-Liste in Node",

@@ -16,6 +16,7 @@
 #include "map_demo.h"
 #include "save_check.h"
 #include "selection.h"
+#include "ux_inject.h"
 #include "ux_keys.h"
 #include "session.h"
 #include "view.h"
@@ -38,9 +39,7 @@
 #define HOST_HEIGHT 720
 #define HOST_OUT "docs/09-planning/bilder"
 
-static bool ensure_dir(const char *path) {
-    return DirectoryExists(path) || HOST_MKDIR(path) == 0;
-}
+static bool ensure_dir(const char *path) { return DirectoryExists(path) || HOST_MKDIR(path) == 0; }
 
 static bool is_m4_mode(const char *mode) {
     return mode && (strcmp(mode, "--assets") == 0
@@ -53,6 +52,7 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--m6-check") == 0
                     || strcmp(mode, "--save-check") == 0
                     || strcmp(mode, "--ux-keys") == 0
+                    || strcmp(mode, "--ux-inject") == 0
                     || strcmp(mode, "--dump-draw") == 0
                     || strcmp(mode, "--hud") == 0);
 }
@@ -73,6 +73,7 @@ static int run_m4(const char *mode) {
     if (strcmp(mode, "--m6-check") == 0) return host_run_m6_check();
     if (strcmp(mode, "--save-check") == 0) return host_run_save_check();
     if (strcmp(mode, "--ux-keys") == 0) return host_run_ux_keys();
+    if (strcmp(mode, "--ux-inject") == 0) return host_run_ux_inject();
     return host_run_hud_demo();
 }
 
@@ -132,8 +133,7 @@ int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : NULL;
     if (is_m4_mode(mode)) return run_m4(mode);
 
-    bool demo = mode && strcmp(mode, "--demo") == 0;
-    const char *sequence = NULL;
+    bool demo = mode && strcmp(mode, "--demo") == 0; const char *sequence = NULL;
     if (argc > 2 && strcmp(argv[1], "--sequence") == 0) {
         if (!host_sequence_requested(argv[2])) {
             fprintf(stderr, "BLOCK: Sequenz S1 oder S2 erwartet\n");
