@@ -114,12 +114,10 @@ Gesamt-Exit ist 1, sobald ein Job scheitert. ci/matrix.json enthaelt neun
 Jobs: drei Gates (Preflight, SSOT, Doc-IDs) und sechs Agentenlaeufe. Ein Job
 mit "allein": true laeuft vor der Parallelwelle; so baut der Preflight, ohne
 dass gleichzeitige Laeufe den Linker blockieren.
-Fertige Workflow-Dateien liegen als ci/workflow-github.yml und
-ci/workflow-circleci.yml bereit; sie werden nach .github/ bzw. .circleci/
-kopiert, nicht automatisch. Fuer die sechs llm-Jobs braucht der Runner den
-Schluessel als Secret: in GitHub unter Settings -> Secrets -> Actions als
-AGENT_KEYS (kommagetrennt), in CircleCI als Projektvariable AGENT_KEYS.
-Ohne Secret enden die llm-Jobs mit Exit 2 und die Gates bleiben gruen.
+CI laeuft ueber ci.mjs; Workflow-Dateien gehoeren nicht zum Baum. Wer die
+Matrix in eine eigene Pipeline haengt, gibt AGENT_KEYS als Secret mit
+(kommagetrennt). Ohne Schluessel enden die llm-Jobs mit Exit 2, die Gates
+bleiben gruen.
 
 Schluessel, Drosselung, Routing
 -------------------------------
