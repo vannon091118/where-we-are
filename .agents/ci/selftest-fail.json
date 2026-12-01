@@ -1,0 +1,32 @@
+{
+  "name": "selftest-fail",
+  "jobs": [
+    {
+      "id": "gut-vorher",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "sleep 1; echo gut-vorher fertig",
+        "hinweis": "Muss gruen bleiben."
+      }
+    },
+    {
+      "id": "absichtlich-rot",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "echo absichtlich kaputt; false",
+        "hinweis": "Muss rot werden."
+      }
+    },
+    {
+      "id": "gut-nachher",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "sleep 1; echo gut-nachher fertig",
+        "hinweis": "Muss gruen bleiben."
+      }
+    }
+  ]
+}

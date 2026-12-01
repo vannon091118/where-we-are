@@ -1,0 +1,9 @@
+{
+  "rolle": "gate",
+  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role gate",
+  "felder": {
+    "gate": "",
+    "befehl": ""
+  },
+  "zuletzt": "2026-12-01T10-57-53-gate-37d036"
+}

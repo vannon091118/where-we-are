@@ -1,0 +1,8 @@
+{
+  "rolle": "file-picker",
+  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role file-picker",
+  "felder": {
+    "aufgabe": ""
+  },
+  "zuletzt": "2026-12-01T11-32-11-file-picker-7730f5"
+}

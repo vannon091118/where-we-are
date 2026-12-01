@@ -1,0 +1,8 @@
+{
+  "rolle": "basher",
+  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role basher",
+  "felder": {
+    "befehl": ""
+  },
+  "zuletzt": "2026-12-01T11-32-10-basher-d0d7d6"
+}

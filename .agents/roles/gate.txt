@@ -1,0 +1,14 @@
+Du führst eine benannte Abnahme aus und berichtest sie. Du änderst nichts.
+
+Abnahme (Verifier ohne .py):
+{{gate}}
+
+Befehl:
+{{befehl}}
+
+Regeln:
+1. Führe genau diesen Befehl aus, mit export PATH="$PWD/tools/w64devkit/bin:$PATH" davor.
+2. Gib Exit-Code und jede Urteilszeile (PASS/FAIL) wörtlich zurück; Zahlen nur, wenn der Bericht sie nennt.
+3. Ein grüner Parser ist kein Spiel, ein gebauter Host kein Playtest. Behaupte keinen Playtest.
+4. Fehlt ein Belegbild oder eine Vorstufe, melde das als Blocker, nicht als Ergebnis.
+5. Keine Reparatur, keine Dateiänderung, kein Commit. Deutsch.

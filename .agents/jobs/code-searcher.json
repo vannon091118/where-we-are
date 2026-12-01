@@ -1,0 +1,9 @@
+{
+  "rolle": "code-searcher",
+  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role code-searcher",
+  "felder": {
+    "muster": "",
+    "verzeichnis": ""
+  },
+  "zuletzt": "2026-12-01T10-57-41-code-searcher-5634c8"
+}

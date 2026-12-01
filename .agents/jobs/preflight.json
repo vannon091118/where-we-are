@@ -1,0 +1,9 @@
+{
+  "rolle": "preflight",
+  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role preflight",
+  "felder": {
+    "befehl": "",
+    "hinweis": ""
+  },
+  "zuletzt": "2026-12-01T11-32-10-preflight-03c293"
+}

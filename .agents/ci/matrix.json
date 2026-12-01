@@ -1,0 +1,81 @@
+{
+  "name": "repo",
+  "jobs": [
+    {
+      "id": "preflight",
+      "rolle": "preflight",
+      "modus": "check",
+      "allein": true,
+      "felder": {
+        "befehl": "python scripts/preflight.py",
+        "hinweis": "Vollstaendiger Repository-Preflight."
+      }
+    },
+    {
+      "id": "ssot",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "python scripts/verify_ssot.py",
+        "hinweis": "SSOT-Vertrag: eine Uhr, ein Normalizer, ein Lager."
+      }
+    },
+    {
+      "id": "docids",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "python scripts/preflight_docids.py --self-test",
+        "hinweis": "Selbsttest der Doc-ID-Registry."
+      }
+    },
+    {
+      "id": "modell",
+      "rolle": "basher",
+      "modus": "llm",
+      "felder": {
+        "befehl": "echo matrix"
+      }
+    },
+    {
+      "id": "file-picker",
+      "rolle": "file-picker",
+      "modus": "llm",
+      "felder": {
+        "aufgabe": "Finde die Dateien, die die Ticklaenge definieren."
+      }
+    },
+    {
+      "id": "kontext",
+      "rolle": "kontext",
+      "modus": "llm",
+      "felder": {
+        "auftrag": "Erfasse den Einstieg in den Simulationskern."
+      }
+    },
+    {
+      "id": "recherche",
+      "rolle": "recherche",
+      "modus": "llm",
+      "felder": {
+        "frage": "Wo wird ticks_per_day gelesen?"
+      }
+    },
+    {
+      "id": "denker",
+      "rolle": "denker",
+      "modus": "llm",
+      "felder": {
+        "frage": "Welche Risiken haette ein zweiter Tick-Pfad?"
+      }
+    },
+    {
+      "id": "editor",
+      "rolle": "editor",
+      "modus": "llm",
+      "felder": {
+        "auftrag": "Schlage eine Pruefung fuer den Exit-Code von preflight.py vor."
+      }
+    }
+  ]
+}

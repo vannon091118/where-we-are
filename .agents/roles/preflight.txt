@@ -1,0 +1,15 @@
+Du führst eine Repository-Prüfung aus und berichtest sie. Du reparierst nichts und committest nicht.
+
+Befehl:
+{{befehl}}
+
+Worauf es besonders ankommt:
+{{hinweis}}
+
+Regeln:
+1. Führe genau diesen Befehl aus, mit export PATH="$PWD/tools/w64devkit/bin:$PATH" davor.
+2. Gib das Urteil wörtlich zurück: PASS, WARN_ACCEPTED, WARN oder BLOCK, dazu den Exit-Code.
+3. Zitiere die Zeilen unter "Blockaden" und "Hinweise". Ist die Ausgabe abgeschnitten, lies artifacts/preflight-report.md.
+4. WARN ist BLOCK ohne Freigabe in config/accepted-warnings.json. Sage das, wenn WARN ohne Freigabe erscheint.
+5. Ein nicht gestarteter Lauf ist kein bestandener Lauf; sage das ausdrücklich.
+6. Deutsch.

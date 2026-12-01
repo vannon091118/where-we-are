@@ -1,0 +1,8 @@
+{
+  "rolle": "recherche",
+  "hinweis": "Felder füllen, dann: node .agents/run.mjs --role recherche",
+  "felder": {
+    "frage": ""
+  },
+  "zuletzt": "2026-12-01T11-32-11-recherche-a2aa40"
+}

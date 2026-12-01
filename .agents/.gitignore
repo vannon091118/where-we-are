@@ -1,0 +1,8 @@
+# Ausgefüllte Umgebung gehört nie ins Repository.
+.env
+.env.*
+!.env.example
+
+# Lokale Ablagen.
+*.log
+runs/

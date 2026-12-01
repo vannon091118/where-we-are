@@ -1,0 +1,32 @@
+{
+  "name": "selftest",
+  "jobs": [
+    {
+      "id": "eins",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "sleep 1; echo eins fertig",
+        "hinweis": "Selbsttest eins."
+      }
+    },
+    {
+      "id": "zwei",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "sleep 1; echo zwei fertig",
+        "hinweis": "Selbsttest zwei."
+      }
+    },
+    {
+      "id": "drei",
+      "rolle": "preflight",
+      "modus": "check",
+      "felder": {
+        "befehl": "sleep 1; echo drei fertig",
+        "hinweis": "Selbsttest drei."
+      }
+    }
+  ]
+}
