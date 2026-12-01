@@ -92,7 +92,7 @@ const WERKZEUGE = [
     type: 'function',
     function: {
       name: 'read_file',
-      description: 'Liest eine Datei relativ zur Projektwurzel, hoechstens 60000 Zeichen.',
+      description: 'Liest eine Datei relativ zur Projektwurzel vollstaendig (bis 2 MB).',
       parameters: { type: 'object', properties: { pfad: { type: 'string' } }, required: ['pfad'] },
     },
   },
@@ -196,7 +196,7 @@ async function suche(muster, start) {
   await lauf(innerhalb(start ?? '.') ?? ROOT)
   if (!treffer.length) return 'keine Treffer'
   const text = treffer.join('\n')
-  if (text.length > 60000) return `${text.slice(0, 60000)}\n… gekuerzt (${treffer.length} Treffer insgesamt)`
+  if (text.length > 200000) return `${text.slice(0, 200000)}\n… gekuerzt (${treffer.length} Treffer insgesamt)`
   return text
 }
 
@@ -228,7 +228,9 @@ async function werkzeug(name, argumente) {
     if (!ziel) return 'BLOCK: Pfad ausserhalb der Projektwurzel'
     if (istGeheim(String(werte.pfad ?? ''))) return 'BLOCK: geschuetzte Datei'
     try {
-      return (await readFile(ziel, 'utf8')).slice(0, 60000)
+      const info = await stat(ziel)
+      if (info.size > 2_000_000) return `BLOCK: Datei zu gross (${info.size} Bytes); nutze search_code`
+      return await readFile(ziel, 'utf8')
     } catch (fehler) {
       return `BLOCK: ${fehler.message}`
     }
@@ -256,7 +258,7 @@ async function werkzeug(name, argumente) {
         .replace(/<style[\s\S]*?<\/style>/gi, ' ')
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
-      return `HTTP=${antwort.status}\n${lesbar.slice(0, 60000)}`
+      return `HTTP=${antwort.status}\n${lesbar.slice(0, 200000)}`
     } catch (fehler) {
       return `BLOCK: ${fehler.message}`
     }
@@ -355,7 +357,11 @@ strom.write(`ZIEL=${basis} MODELL=${modell} SCHLUESSEL=${schluesselListe.length}
 
 const prompt = await readFile(path.join(dir, 'prompt.txt'), 'utf8')
 const nachrichten = [
-  { role: 'system', content: 'Du bist ein read-only Agent dieses Repositories. Antworte deutsch, knapp, mit Beleg (Pfad:Zeile oder Exit-Code). Erfinde nichts.' },
+  {
+    role: 'system',
+    content:
+      'Du bist ein read-only Agent dieses Repositories. Das Kontextfenster ist gross: lies betroffene Dateien vollstaendig, statt zu raten. Verdichte am Ende auf das, was der Auftraggeber braucht, mit Beleg (Pfad:Zeile oder Exit-Code). Erfinde nichts, aendere nichts.',
+  },
   { role: 'user', content: prompt },
 ]
 
@@ -430,7 +436,7 @@ for (let schrittNummer = 0; schrittNummer < schritte; schrittNummer += 1) {
   for (const aufruf of aufrufe) {
     const ausgabe = await werkzeug(aufruf.name, aufruf.argumente)
     strom.write(`\nTOOL ${aufruf.name} ${(aufruf.argumente || '').slice(0, 300)}\nERGEBNIS ${ausgabe.slice(0, 1500)}\n`)
-    nachrichten.push({ role: 'tool', tool_call_id: aufruf.id, content: ausgabe.slice(0, 40000) })
+    nachrichten.push({ role: 'tool', tool_call_id: aufruf.id, content: ausgabe.slice(0, 400000) })
   }
 }
 

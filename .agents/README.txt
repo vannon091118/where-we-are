@@ -7,6 +7,14 @@ Die Rollen aendern keine Dateien: sie lesen, suchen, pruefen und berichten.
 Basher, Preflight und Gate fuehren genau einen Befehl aus; der darf bauen
 (make), aber keine Schreibbefehle, Umleitungen oder Secret-Pfade.
 
+1M-Kontext
+----------
+Das 120B-Thinking-Modell liest betroffene Dateien vollstaendig und verdichtet
+selbst: zurueck kommt nur, was der Auftraggeber braucht, mit Pfad:Zeile.
+Der Main-Agent muss die Dateien dafuer nicht selbst oeffnen. Jeder Lauf ist
+einmalig, endet mit seinem Ergebnis und setzt die Vorlage zurueck; Schluessel
+liegen in .agents/.env und rotieren bei 429.
+
 Was Freebuff selbst kann, wird hier nicht nachgebaut
 ----------------------------------------------------
 - Reviewer und Audit: freebuff_auditor (nativ).
@@ -124,7 +132,7 @@ Schluessel, Drosselung, Routing
 - Modell: nvidia/nemotron-3.5-super-vl-120b-a12b, Endpunkt
   https://integrate.api.nvidia.com/v1 (per /v1/models geprueft).
 - Bis zu 32k Ausgabetokens, bei abgeschnittener Antwort waechst das Budget
-  schrittweise bis 65k. AGENT_STEPS begrenzt die Werkzeugschritte (Standard 64); nach der Grenze folgt eine Zusammenfassung ohne Werkzeuge. Datei-, Such- und Antwortgrenzen sind grosszuegig (60k Zeichen je Ergebnis, 40k je Werkzeugantwort).
+  schrittweise bis 65k. AGENT_STEPS begrenzt die Werkzeugschritte (Standard 64); nach der Grenze folgt eine Zusammenfassung ohne Werkzeuge. Dateien werden vollstaendig gelesen (bis 2 MB je Datei), Suchausgaben bis 200k Zeichen; das Modell verdichtet selbst auf Pfad:Zeile.
 - 401/403: sofort der naechste Schluessel.
 - 429: ohne Wartezeit der naechste Schluessel (Key-Routing).
 - Netzfehler und 5xx: kurze Pause, dann naechster Schluessel, zwei Runden.
