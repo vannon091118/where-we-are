@@ -200,6 +200,9 @@ def check_bench(fehler):
 
 
 def main():
+    if not HOST.exists():
+        print(f"BLOCK: Host fehlt: {HOST} (make -C host)")
+        return 2
     fehler = []
     check_visible(fehler)
     check_bench(fehler)

@@ -85,4 +85,5 @@ und `--only live` laufen je grün (1 Reise, 0 Fehler). `--ux-flow` meldet
 `UX-FLOW PASS 4/4` (Pause 2→2, Weiter 6, F2 0, ESC 40) und schreibt
 `docs/09-planning/bilder/ux-flow.json` mit `fehler: 0`; `verify_host_live.py`
 meldet `HOST-LIVE PASS (8 s ohne Abbruch, kein Beleg geschrieben)`. Der Sammellauf vom 01.12.2026 meldet **13 Reisen, 0 Fehler**
-(`build/ux-playtest/report.json`).
+(`build/ux-playtest/report.json`). Die 13 sind die acht Reisen des Sammellaufs,
+die zwei neuen (`flow`, `live`) sowie `playthrough`, `draw` und `matrix`.

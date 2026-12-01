@@ -25,7 +25,7 @@ meldet PASS.
 
 Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
 CI ist aktiv; die PR-Prüfungen `build-and-test` und `Devin Review` liefen
-zuletzt für Pull Request #93 erfolgreich.
+zuletzt erfolgreich.
 
 ## Aufgaben
 

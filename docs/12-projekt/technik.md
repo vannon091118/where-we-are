@@ -94,15 +94,26 @@ Die belegten Verifier stehen im [Taskstatus](../09-planning/task-status.md):
 [m5-evidence](../08-validation/m5-evidence.md), der M6-Beleg in
 `docs/09-planning/bilder/m6-core.json` und `m6-live.json`.
 
-Der UX-Playtest fährt acht Reisen gegen die echten Host-Handler:
+Der UX-Playtest fährt dreizehn Reisen gegen die echten Host-Handler:
 
 ```bash
 python scripts/verify_ux.py
 ```
 
 Er prüft Abläufe und Zustandswechsel, aber keine echten Tastendrücke und keinen
-Pixel-Vergleich. Acht Reisen, 0 Fehler am 01.12.2026; die Grenze steht in
+Pixel-Vergleich. Dreizehn Reisen, 0 Fehler am 01.12.2026; die Grenze steht in
 [ux-playtest](../08-validation/ux-playtest.md).
+
+## Graph-Befund (Stand 373a1825)
+
+Der lokale Graph in `graphify-out/GRAPH_REPORT.md` ist auf Commit `373a1825`
+gebaut und damit älter als der aktuelle Stand. Er ist ein Navigationsbeleg,
+keine Architekturentscheidung: 4.846 Knoten und 10.925 Kanten, davon 81 %
+extrahiert und 19 % inferiert. Die höchsten Knotengrade tragen
+`simcore_world_t` (463 Kanten), `simcore_result_t` (119) und `simcore_load()`
+(55); das bestätigt die Kern-/Host-Grenze, begründet sie aber nicht neu. Vor
+einer Nutzung als aktueller Befund ist `graphify update .` nötig; die CLI ist
+in dieser Umgebung nicht installiert.
 
 ## Banner
 

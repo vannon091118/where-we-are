@@ -4,6 +4,18 @@ Aktuelle Einträge ab 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 
+## Runtime-Ablage getrennt, 01.12.2026
+
+- **Migration:** Die Pipeline liegt vollständig unter `.agents_factory/`
+  (Rollen, Skills, Jobs, Verträge, CI-Helfer). `.agents/` bleibt die lokale
+  Agent-, Skill-, MCP- und Provider-Ablage (Claude-Settings, Freebuff-Marker,
+  Graphify/Codegraph, Memory) und ist kein Runtime-Pfad.
+- **Gitignore:** `docs/artifacts/` mit den generierten Laufbelegen ist
+  ausgeschlossen; `.agents/`, `graphify-out/` und die Runtime-Läufe bleiben
+  lokal. CircleCI und das versionierte `legacy/` sind unverändert.
+- **Doku:** `AGENTS.md` Regel 0e hält die Trennung fest; Taskstatus und
+  Longturn-Beleg nennen den geprüften Stand (Tag 602, Preflight PASS).
+
 ## UX-Flow als eigener Host-Zustand, 01.12.2026
 
 - **Trennung:** Pause, Neustart und Beenden liegen in `host/play_flow.c`;

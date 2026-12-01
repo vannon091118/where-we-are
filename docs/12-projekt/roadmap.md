@@ -6,8 +6,8 @@ keine Releases, keine Daten und keine Features.
 
 ## Wie die Historie entstand
 
-Das Repository begann am **28.11.2026** und hatte am **01.12.2026** 302 Commits,
-Pull Requests bis **#86** und **keinen Tag, kein Release**. Die Zuordnung der
+Das Repository begann am **28.11.2026** und hatte am **01.12.2026** mehr als
+330 Commits, Pull Requests bis **#94** und **keinen Tag, kein Release**. Die Zuordnung der
 Arbeitsversionen zu Commits steht ausschließlich in der
 [Versionierung](versionierung.md); die Commits hier sind der historische
 Beleg. Die Tagesmeldungen führt das
