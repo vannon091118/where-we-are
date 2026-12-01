@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-Aktuelle Einträge vom 29.11.2026. Ältere Einträge liegen in den Archiven
+Aktuelle Einträge ab 29.11.2026. Ältere Einträge liegen in den Archiven
 [Zyklen 21–41](docs/changelog/2026-11-28-zyklen-21-41.md) und
 [bis Zyklus 20](docs/changelog/2026-11-28-zyklen-4-bis-20.md).
 

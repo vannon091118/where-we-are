@@ -38,6 +38,7 @@ Pin ändert den Host-Build nicht; er belegt nur, dass die Quelle vollständig is
 | `flow` | Pause, Neustart und Beenden wirken im laufenden Host: P friert den Tick, P setzt fort, F2 setzt Tick 0, ESC beendet | 4 Checks, `ux-flow.json`, Exit 0 |
 | `tasten` | E/R/ESC, Pfeile/Enter, F5/1–3/S/L, WASD, Mausrad ohne Fenster | 21 Bindungen OK, Zoom > 100 %, Pan in alle vier Richtungen |
 | `live` | `--world-live` acht Sekunden laufen lassen (`scripts/verify_host_live.py`, auch `make host-live`) | läuft noch, kein früher Exit; kein Beleg im Bilder-Verzeichnis neu oder geändert |
+| `playthrough` | `--playthrough`: 900 Frames, Aktionen E/R/Pfeil/Enter/Zoom/W/P/P/F2 | `playthrough.json`, 11 Bilder, Pause und Neustart belegt |
 | `draw` | Kern-Draw-Liste gegen die Preview-Liste in Node | `DRAW-PARITAET PASS`, 9 Entscheidungen |
 | `matrix` | Arbeit, Bau, Dach, Panels, Events, Agenten in drei Größen | 13 Bilder mit exakter Größe |
 

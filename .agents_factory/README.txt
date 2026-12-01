@@ -302,7 +302,7 @@ Secrets
 
 Belege (01.12.2026)
 -------------------
-- Aktuell im Archiv sind nur Runs 66-70. Alle frueheren Runs in dieser
+- Lokal im Archiv sind nur Runs 66-70 (agent_result/ ist gitignored). Alle frueheren Runs in dieser
   Liste sind historische Belege; `jobs/36` und `jobs/59` existieren nach
   der Retention nicht mehr.
 - ECHT: Run 31 war eine kleine Factory (2 Stufen), beide Jobs Exit 0,
