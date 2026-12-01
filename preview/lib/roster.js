@@ -2,7 +2,7 @@
    Die Seite liest den Snapshot und schickt nur `select`, wie der Klick auf die
    Figur; Zahlen und Handlungen entscheidet der Kern. */
 // DOC-013: Jede Person steht als eigene Zeile in der Lage.
-import { game, el, ACTIONS } from "./state.js";
+import { game, el, ACTIONS, SITE_WORD } from "./state.js";
 import { selectCitizen } from "./selection.js";
 
 let context = { refresh: null, say: null };
@@ -12,15 +12,18 @@ const size = (value) => (value / 1000).toLocaleString("de-DE", {
 });
 
 function workplaceName(id) {
-  const site = (game.meta.workSites || []).find((entry) => entry.id === id);
-  return site ? site.display : `Stätte ${id}`;
+  const state = game.state || {};
+  const site = (game.meta.workSites || []).find((entry) => entry.id === id)
+    || (state.sites || []).find((entry) => entry.id === id);
+  if (!site) return `Stätte ${id}`;
+  return site.display || SITE_WORD[site.type] || `Stätte ${id}`;
 }
 
 /* Eine Zeile nennt nur, was im Snapshot steht: Handlung, Platz, Hunger. */
 function lineOf(citizen) {
   /* Ohne Platz steht im Kern die Handlung Arbeit; das ist Warten, nicht Arbeit. */
   const act = citizen.action === 0 && !citizen.workplace ? "wartet auf Arbeit" : ACTIONS[citizen.action] || "unterwegs";
-  const place = citizen.workplace ? `am ${workplaceName(citizen.workplace)}` : null;
+  const place = citizen.workplace ? workplaceName(citizen.workplace) : null;
   return [act, place, `Hunger ${size(citizen.hunger)}`].filter(Boolean).join(" · ");
 }
 

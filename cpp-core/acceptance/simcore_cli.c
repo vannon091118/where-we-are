@@ -195,6 +195,7 @@ int main(void) {
                 SIMCORE_CMD_BUILD_ROOM, room, type, col, row
             };
             emit_status(simcore_dispatch(world, &command));
+        } else if (handle_site_command(world, name, line)) {
         } else if (strcmp(name, "fire") == 0) {
             long long from = 0, target = 0, speed = 0;
             sscanf(line, "%23s %lld %lld %lld", name, &from, &target, &speed);
@@ -205,8 +206,7 @@ int main(void) {
         } else if (strcmp(name, "watch") == 0) {
             long long archers = 0;
             sscanf(line, "%23s %lld", name, &archers);
-            simcore_result_t status = simcore_set_watch(
-                world, (uint32_t)((archers > 0) ? archers : 0));
+            simcore_result_t status = simcore_set_watch(world, (uint32_t)((archers > 0) ? archers : 0));
             emit_status(status);
         } else if (strcmp(name, "peace") == 0 || strcmp(name, "anschluss") == 0) {
             emit_status(simcore_make_peace(world));

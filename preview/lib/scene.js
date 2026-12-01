@@ -8,6 +8,7 @@ import { drawBuildOverlay } from "./rooms.js";
 import { castSilhouette, castFigureShadow } from "./light.js";
 import { drawGroundDetail } from "./ground-detail.js";
 import { drawAnimatedTerrain } from "./terrain.js";
+import { drawRaidEdge } from "./raid-ui.js";
 
 /* ---------- Atlas zu Bildern ---------- */
 export function decode(drawing, palette) {
@@ -236,6 +237,9 @@ export function draw() {
     ctx.ellipse(picked.x - cam.x, picked.y - cam.y + 3, 13, 6, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
+
+  /* Bedrohung: der Zug steht als Kolonne am Rand der Sicht, in Zugrichtung. */
+  drawRaidEdge(ctx);
 
   if (night) {
     ctx.fillStyle = "rgba(10,14,24,0.2)";

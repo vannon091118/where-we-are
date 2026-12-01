@@ -104,6 +104,13 @@ DISCOVERIES = build_discoveries()
 SITE_TYPE_IDS = {rule["id"]: rule["numericId"] for rule in SITE_RULES}
 DISCOVERY_IDS = {item["contentId"]: item["id"] for item in DISCOVERIES}
 DISCOVERY_DISPLAY = {item["contentId"]: item["display"] for item in DISCOVERIES}
+# Anzeigenamen der Stätten: die Sammelstätten stehen in WORK_TYPES, die
+# Werkstätten hier. content/sites.json trägt Kennung und Preise, keine Namen.
+SITE_WORD = dict(WORK_TYPES) | {
+    "clear_ground": "Freier Boden", "firepit": "Feuerstelle",
+    "field": "Feld", "forge": "Schmiede", "engineering_shop": "Mechanikwerkstatt",
+}
+SITE_DISPLAY = {rule["id"]: SITE_WORD.get(rule["id"], rule["id"]) for rule in SITE_RULES}
 RECIPES = build_recipes(
     work_types=WORK_TYPES,
     site_type_ids=SITE_TYPE_IDS,
@@ -112,6 +119,7 @@ RECIPES = build_recipes(
     domains=DOMAIN_IDS,
     discovery_ids=DISCOVERY_IDS,
     discovery_display=DISCOVERY_DISPLAY,
+    site_display=SITE_DISPLAY,
 )
 RECIPE_BY_CONTENT = {recipe["contentId"]: recipe for recipe in RECIPES}
 # Werkzeugrezepte vom Lagerplatz: derselbe Kern, nur ohne Werkzeug im Rezept.

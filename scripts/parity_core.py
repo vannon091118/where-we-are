@@ -15,6 +15,7 @@ CMD_CREATE_CITIZEN = 10
 CMD_ASSIGN_WORK = 13
 CMD_SET_WATCH = 18
 CMD_CLAIM_REGION = 11
+CMD_RAISE_SITE = 24
 
 
 class Config(ctypes.Structure):
@@ -87,6 +88,7 @@ def apply_command(library: ctypes.CDLL, world: ctypes.c_void_p, step: dict) -> i
         "work": (CMD_ASSIGN_WORK, "person", "site"),
         "watch": (CMD_SET_WATCH, "archers"),
         "claim": (CMD_CLAIM_REGION, "region"),
+        "buildsite": (CMD_RAISE_SITE, "site"),
     }
     if operation not in table:
         raise SystemExit(f"BLOCK: unbekannter Vektorschritt {operation}")

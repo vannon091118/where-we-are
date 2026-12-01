@@ -17,6 +17,23 @@ void emit_rooms(void) {
     printf("]}\n");
 }
 
+/* Baukosten der Stätten: die Seite zeigt den Preis, den der Kern bucht. */
+void emit_site_costs(void) {
+    printf("{\"siteCosts\":[");
+    int first = 1;
+    for (int32_t type = 0; type < SIMCORE_SITE_TYPE_COUNT; ++type) {
+        int32_t stone = 0;
+        int32_t wood = 0;
+        if (simcore_get_site_build_cost(type, &stone, &wood) != SIMCORE_OK) {
+            continue;
+        }
+        printf("%s{\"type\":%d,\"stone\":%d,\"wood\":%d}",
+               first ? "" : ",", type, stone, wood);
+        first = 0;
+    }
+    printf("]}\n");
+}
+
 void emit_plan(int32_t type, int32_t col, int32_t row, int32_t status,
                int32_t branch, int32_t stone) {
     simcore_room_type_view_t view = { 0 };

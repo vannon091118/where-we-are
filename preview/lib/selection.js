@@ -1,7 +1,7 @@
 /* Auswahl einer Person: Klick und Tippen schicken denselben Command `select`.
    Die Kennung steht im Kernzustand; die Zeile zeigt nur, was dort steht, und
    rechnet nichts nach. */
-import { game, el, ACTIONS } from "./state.js";
+import { game, el, ACTIONS, SITE_WORD } from "./state.js";
 
 /* Griffweite um den Standort einer Figur in Weltpunkten. Kleiner als eine
    Kachel, damit der Klick auf die Staude weiterhin die Staude trifft. */
@@ -30,7 +30,12 @@ export function renderSelection() {
     line.textContent = "";
     return;
   }
+  /* Auch Werkstätten sind Arbeitsplätze: die Schmiede steht nicht in workSites,
+     weil dort nur Sammelstätten liegen. */
   const site = (game.meta.workSites || []).find((entry) => entry.id === citizen.workplace);
+  const shop = site ? null
+    : (citizen.workplace ? (state.sites || []).find((entry) => entry.id === citizen.workplace) : null);
+  const shopName = shop ? (SITE_WORD[shop.type] || `Stätte ${shop.id}`) : "";
   const recipe = (game.meta.recipes || []).find((entry) => entry.id === citizen.recipe);
   const size = (value) => (value / 1000).toLocaleString("de-DE", {
     minimumFractionDigits: 1, maximumFractionDigits: 1,
@@ -38,7 +43,7 @@ export function renderSelection() {
   line.hidden = false;
   line.textContent = [
     `Person ${citizen.id}`,
-    site ? `arbeitet am ${site.display}` : "ohne Arbeitsplatz",
+    site ? `arbeitet am ${site.display}` : shop ? `arbeitet in der ${shopName}` : "ohne Arbeitsplatz",
     recipe ? `nach Rezept ${recipe.display}` : null,
     `${citizen.cycles} Zyklen`,
     `Hunger ${size(citizen.hunger)}`,

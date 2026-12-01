@@ -263,14 +263,14 @@ void run_recipe_tests(void) {
     int limit_hit = 0;
     if (full) {
         int ok = 1;
-        for (uint32_t index = 0; index < 8 && ok; ++index) {
+        for (uint32_t index = 0; index < SIMCORE_MAX_RECIPES && ok; ++index) {
             ok = define(full, 200u + index, SIMCORE_SITE_TREE, -1, -1, 0,
                         SIMCORE_RES_WOOD_LOG, 1) == SIMCORE_OK;
         }
         limit_hit = ok && define(full, 300, SIMCORE_SITE_TREE, -1, -1, 0,
                                  SIMCORE_RES_WOOD_LOG, 1) == SIMCORE_ERR_RECIPE_LIMIT;
     }
-    CHECK("Mehr als acht Rezepte werden abgewiesen", limit_hit);
+    CHECK("Mehr als die angemeldete Höchstzahl Rezepte wird abgewiesen", limit_hit);
 
     free(buffer);
     simcore_destroy(loaded);

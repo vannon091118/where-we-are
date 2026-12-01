@@ -1,5 +1,5 @@
 {
-  "authorization": "CHG-3",
+  "authorization": "CHG-4",
   "commands": [
     {
       "id": 1,
@@ -189,6 +189,16 @@
       "region": 3
     },
     {
+      "amount": 8,
+      "op": "add",
+      "resource": 1,
+      "site": 1
+    },
+    {
+      "op": "buildsite",
+      "site": 7
+    },
+    {
       "count": 432,
       "op": "tick"
     }
@@ -207,10 +217,10 @@
   },
   "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
   "expected": {
-    "coreHash": "f61341bc355ed0097d77314f78a0d7eeb2c169b9ed5bfe78fcdf97b436b09f37",
+    "coreHash": "bea4be6288790a344937f12d1405e4fa38dfa22b2761db5f8a2869d5b9df984e",
     "day": 3,
     "saveRoundTrip": 1,
-    "saveSha256": "657878d40cb73f8c41141d590df74a595c2cd090fba160edfacd6ca1d815a592",
+    "saveSha256": "ed8afd8b493c7229a215af1fffa733e9c42f203c323b4e688ef30fadc4a6202a",
     "saveSize": 67166,
     "tick": 432
   },
