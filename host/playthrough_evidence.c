@@ -15,6 +15,13 @@ static double sim_seconds(int ticks) {
     return (double)ticks * HOST_TICK_MINUTES * 60.0;
 }
 
+static void json_pfad(FILE *file, const char *pfad) {
+    for (; *pfad; ++pfad) {
+        if (*pfad == '\\' || *pfad == '"') fputc('\\', file);
+        fputc(*pfad, file);
+    }
+}
+
 int host_playthrough_write_evidence(const host_pt_evidence_t *e) {
     if (!e) return 1;
     FILE *file = fopen(pt_evidence_json(), "wb");
@@ -62,8 +69,9 @@ int host_playthrough_write_evidence(const host_pt_evidence_t *e) {
                 m->regions, m->deaths, m->arrivals,
                 i + 1 < e->milestone_count ? "," : "");
     }
-    fprintf(file, "  ],\n  \"fehler\": %d,\n  \"ordner\": \"%s\"\n}\n",
-            e->fehler, e->dir ? e->dir : "");
+    fprintf(file, "  ],\n  \"fehler\": %d,\n  \"ordner\": \"", e->fehler);
+    json_pfad(file, e->dir ? e->dir : "");
+    fprintf(file, "\"\n}\n");
     fclose(file);
     fprintf(stderr, "PLAYTHROUGH %s %d/4 (Aktionen %d, Bilder %d, Ticks %d, "
             "Meilensteine %d, Pause %d->%d, Weiter %d, F2 %d)\n",
