@@ -10,7 +10,7 @@ make -C cpp-core clean all
 ./cpp-core/build/longterm_bench 4 10000 2000
 ```
 
-`make -C cpp-core all` baut den Kern, die Bibliothek, den CLI, die Benchmarks, den Langzeit-Benchmark und den Kriegsszenario-Benchmark mit `-Wall -Wextra -Werror -std=c11 -O2`. Der damalige Lauf meldete **335 bestanden, 0 fehlgeschlagen**; der aktuelle Lauf meldet **376 bestanden, 0 fehlgeschlagen**. Darin sind 18 Langzeitprüfungen und neun NPC-Prüfungen. Der Langzeit-Benchmark endet mit `ERGEBNIS: PASS`.
+`make -C cpp-core all` baut den Kern, die Bibliothek, den CLI, die Benchmarks, den Langzeit-Benchmark und den Kriegsszenario-Benchmark mit `-Wall -Wextra -Werror -std=c11 -O2`. Der damalige Lauf meldete **335 bestanden, 0 fehlgeschlagen**; der aktuelle Lauf ist grün (Zahl und Stand: [task-status](../09-planning/task-status.md)). Darin sind 18 Langzeitprüfungen und neun NPC-Prüfungen. Der Langzeit-Benchmark endet mit `ERGEBNIS: PASS`.
 
 ## Umgebung
 

@@ -18,7 +18,7 @@ Die Bewertung prüft, ob der **Code den in `docs/04-architecture` und
 Verträge plausibel sind (diese sind im Großen stimmig).
 
 Grenzen des Laufs: In dieser Session war weder Python noch die lokale
-Toolchain (`tools/`) verfügbar; Preflight, der C-Testlauf (376) und die
+Toolchain (`tools/`) verfügbar; Preflight, der C-Testlauf und die
 Beleg-Verifizierer sind hier **nicht** ausgeführt. Alle Aussagen unten
 stehen auf statischer Lektüre von Code und Doku (Datei:Zeile). Sie gelten
 nicht als Beleg, dass etwas gelaufen ist (AGENTS.md Regel 8).

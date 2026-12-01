@@ -661,11 +661,6 @@
       "comments": 0,
       "nonblank": 34
     },
-    "docs/09-planning/rts-ui-concept.md": {
-      "code": 120,
-      "comments": 0,
-      "nonblank": 120
-    },
     "docs/10-templates/adr-template.md": {
       "code": 8,
       "comments": 0,
@@ -705,11 +700,6 @@
       "code": 18,
       "comments": 0,
       "nonblank": 18
-    },
-    "docs/HANDOFF-CONTRACT.md": {
-      "code": 94,
-      "comments": 0,
-      "nonblank": 94
     },
     "docs/INDEX.md": {
       "code": 89,

@@ -47,7 +47,7 @@ Regelbruch, weil dieselbe Zelle für jeden anderen Weg weiter gesperrt bliebe.
 Der direkte Nachweis der aktuellen Regel steht in
 `cpp-core/tests/test_agent.c`: Ein Bewohner steht auf `65/41` im Haus `64/40`
 und erreicht die Tür `65/42` über eine Route mit mindestens zwei Schritten.
-Der Test läuft mit 376/0 durch.
+Der Test läuft grün durch (Zahl und Stand: [task-status](../09-planning/task-status.md)).
 
 ## Save
 

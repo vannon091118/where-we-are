@@ -30,7 +30,7 @@ python scripts/fetch_raylib.py
 
 ```bash
 make -C cpp-core all
-make -C cpp-core test          # baut und führt test_simcore aus (aktuell 376/0; M1–M3.4 historisch 304; Save-Version v15)
+make -C cpp-core test          # baut und führt test_simcore aus (aktuell grün, Zahl und Stand in docs/09-planning/task-status.md; M1–M3.4 historisch 304; Save-Version v15)
 make -C cpp-core clean
 ```
 

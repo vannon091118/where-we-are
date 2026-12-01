@@ -212,7 +212,7 @@ zeigen Arbeit, Platzierung, Raum und Inspektor in 480×270, 2× und 4×.
 **Stand 30.11.2026:** `scripts/verify_m5.py` meldet **PASS** fuer M5.1 bis M5.5
 einschliesslich der M5.3-Dachprüfung; zusaetzlich prueft die eigene
 `scripts/verify_roof_lod.py`-Abnahme Dach und M6-LOD. `scripts/verify_m50.py` und
-`scripts/preflight.py` sind PASS, der Kern meldet 376/0. Arbeit und Bau liegen
+`scripts/preflight.py` sind PASS, der Kern-Testlauf ist grün ([Taskstatus](task-status.md)). Arbeit und Bau liegen
 als echte Raylib-Matrix in 480×270, 960×540 und 1920×1080 vor; zusätzlich
 prüft der M5-Verifier die Panels, Kosten und die drei `-15`-Fehlerfälle;
 `verify_roof_lod.py` prüft Dachokklusion und M6-LOD. Details und Grenzen:
