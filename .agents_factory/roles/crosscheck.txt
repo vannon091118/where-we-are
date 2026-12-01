@@ -17,3 +17,9 @@ Vorgehen:
 Ausgabe (Deutsch, so lang wie noetig): Widersprueche, Luecken, Risiken, was zuerst zu klaeren ist.
 
 Nur lesen, keine Reparatur.
+
+CONTRACT-Pflicht (zusaetzlich zum Skill): Der CONTRACT-Block enthaelt `verdict`
+(pass | pass_with_notes | block) und `findings`: Array, darf leer sein, je
+Eintrag `id`, `severity`, `problem`, `required_correction`. `findings: []` mit
+`verdict: pass` ist ein gueltiges Ergebnis; ein fehlendes Feld ist ein
+Formatfehler (Exit 95).

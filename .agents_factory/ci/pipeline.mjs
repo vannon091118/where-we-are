@@ -52,6 +52,7 @@ const ROLLEN = new Set([
   'test-agent',
   'export-mapper',
   'function-mapper',
+  'distill',
 ])
 const HANDOFF_ZIELE = new Set([
   'harvest',
@@ -82,6 +83,7 @@ const wert = (name, vorgabe) => (argv.includes(name) ? argv[argv.indexOf(name) +
 const flagge = (name) => argv.includes(name)
 const planPfad = wert('--plan', '')
 const submitPfad = wert('--submit', '')
+const zyklusAufgabe = wert('--zyklus', '')
 const fortsetzen = flagge('--resume')
 const nurStatus = flagge('--status')
 const daemonModus = flagge('--daemon')
@@ -377,37 +379,62 @@ async function flachZuJobs(run, job) {
   }
 }
 
-function neueJobs(jobs, tiefe, herkunft) {
-  return jobs.map((job, i) => ({
-    nr: String(i + 1).padStart(3, '0'),
-    rolle: job.rolle,
-    modus: job.modus ?? 'llm',
-    felder: job.felder ?? {},
-    env: job.env ?? {},
+// Ein Job hat genau eine Form; jede Stelle, die einen anlegt, fuellt nur abweichende Felder.
+function neuerJob(werte) {
+  return {
+    nr: '001',
+    rolle: '',
+    modus: 'llm',
+    felder: {},
+    env: {},
     status: 'offen',
-    herkunft: herkunft ?? null,
-    flach: jobs.length === 1,
-    freigaben: Array.isArray(job.freigaben) ? job.freigaben : [],
-    skills: skillsFuer(job.rolle),
+    herkunft: null,
+    flach: false,
+    freigaben: [],
+    skills: [],
     kontext: '',
     kontextQuelle: '',
     kette: [],
+    dependsOn: [],
     contract: null,
     korrektur: false,
     handoffFehler: [],
-    dependsOn: job.dependsOn ?? [],
-    tiefe,
+    tiefe: 0,
     runId: null,
     key: null,
     exit: null,
     handoffs: [],
-  }))
+    schluessel: null,
+    automatisch: false,
+    quellen: [],
+    ...werte,
+  }
+}
+
+function neueJobs(jobs, tiefe, herkunft) {
+  return jobs.map((job, i) =>
+    neuerJob({
+      nr: String(i + 1).padStart(3, '0'),
+      rolle: job.rolle,
+      modus: job.modus ?? 'llm',
+      felder: job.felder ?? {},
+      env: job.env ?? {},
+      herkunft: herkunft ?? null,
+      flach: jobs.length === 1,
+      freigaben: Array.isArray(job.freigaben) ? job.freigaben : [],
+      skills: skillsFuer(job.rolle),
+      dependsOn: job.dependsOn ?? [],
+      tiefe,
+    }),
+  )
 }
 
 function planFehler(plan) {
+  if ((plan.jobs ?? []).length > MAX_JOBS - 1) return `Plan mit ${plan.jobs.length} Jobs laesst keinen Platz fuer die Destillation (max. ${MAX_JOBS - 1})`
   const nummern = new Set((plan.jobs ?? []).map((_, i) => String(i + 1).padStart(3, '0')))
   for (const [i, job] of (plan.jobs ?? []).entries()) {
     if (!ROLLEN.has(job.rolle)) return `unbekannte Rolle ${job.rolle}`
+    if (job.rolle === 'distill') return 'distill wird automatisch angehaengt und darf nicht im Plan stehen'
     if (job.freigaben !== undefined && !Array.isArray(job.freigaben)) return `Freigaben fuer ${job.rolle} sind kein Array`
     const unbekannt = (job.freigaben ?? []).filter((x) => x !== 'tests' && x !== 'scripts')
     if (unbekannt.length) return `unbekannte Freigabe: ${unbekannt.join(', ')}`
@@ -528,7 +555,7 @@ function handoffPruefung(run, job, h) {
   if (skills.some((p) => !existsSync(path.join(ROOT, p)))) return `Skill fehlt: ${skills.join(', ')}`
   if (h.env !== undefined) return 'Handoff darf keine Umgebung setzen'
   if (job.tiefe + 1 > MAX_TIEFE) return `Handoff-Tiefe ${job.tiefe + 1} > ${MAX_TIEFE}`
-  if (run.manifest.jobs.length >= MAX_JOBS) return `Job-Obergrenze ${MAX_JOBS} erreicht`
+  if (run.manifest.jobs.length >= MAX_JOBS - 1) return `Job-Obergrenze ${MAX_JOBS} erreicht; ein Platz bleibt fuer die Destillation`
   const schluesselWert = `${h.rolle}|${h.modus}|${JSON.stringify(h.felder)}`
   if (run.manifest.jobs.some((j) => j.schluessel === schluesselWert)) return 'Duplikat'
   h.schluessel = schluesselWert
@@ -768,31 +795,23 @@ async function arbeite(run, job) {
           job.handoffFehler = [...(job.handoffFehler ?? []), `${h.rolle}: ${layoutFehler}`]
           continue
         }
-        run.manifest.jobs.push({
-          nr: String(run.manifest.jobs.length + 1).padStart(3, '0'),
-          rolle: h.rolle,
-          modus: h.modus,
-          felder: h.felder,
-          env: h.env ?? {},
-          status: 'offen',
-          herkunft: job.nr,
-          flach: false,
-          freigaben: [],
-          skills: skillsFuer(h.rolle),
-          kontext: h.kontext ?? '',
-          kontextQuelle: h.kontext ? 'handoff' : 'vorgaenger',
-          kette: [...(job.kette ?? []), job.nr],
-          dependsOn: [job.nr],
-          contract: null,
-          korrektur: false,
-          handoffFehler: [],
-          tiefe: job.tiefe + 1,
-          runId: null,
-          key: null,
-          exit: null,
-          handoffs: [],
-          schluessel: h.schluessel,
-        })
+        run.manifest.jobs.push(
+          neuerJob({
+            nr: String(run.manifest.jobs.length + 1).padStart(3, '0'),
+            rolle: h.rolle,
+            modus: h.modus,
+            felder: h.felder,
+            env: h.env ?? {},
+            herkunft: job.nr,
+            skills: skillsFuer(h.rolle),
+            kontext: h.kontext ?? '',
+            kontextQuelle: h.kontext ? 'handoff' : 'vorgaenger',
+            kette: [...(job.kette ?? []), job.nr],
+            dependsOn: [job.nr],
+            tiefe: job.tiefe + 1,
+            schluessel: h.schluessel,
+          }),
+        )
         job.handoffs.push(h.rolle)
       }
     }
@@ -808,10 +827,47 @@ async function arbeite(run, job) {
   }
 }
 
+// Der letzte Job eines Laufs mit Modellarbeit ist immer die Destillation.
+async function distillAnhaengen(run) {
+  const jobs = run.manifest.jobs
+  if (!jobs.length || jobs.length >= MAX_JOBS) return false
+  if (!jobs.some((j) => j.modus === 'llm')) return false
+  if (jobs.some((j) => j.rolle === 'distill')) return false
+  if (jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) return false
+  if (jobs.length === 1 && jobs[0].flach) {
+    const fehler = await flachZuJobs(run, jobs[0])
+    if (fehler) throw new Error(fehler)
+  }
+  const kopf = [
+    `Destilliere Run ${run.nummer}. Alle vorherigen Jobs sind beendet; ihre Ergebnisse stehen unten.`,
+    '',
+  ]
+  const teile = jobs.map((j) => `Job ${j.nr} (${j.rolle}): status=${j.status} exit=${j.exit ?? 'null'}\n{{job:${j.nr}}}\n`)
+  run.manifest.jobs.push(
+    neuerJob({
+      nr: String(jobs.length + 1).padStart(3, '0'),
+      rolle: 'distill',
+            felder: { auftrag: [...kopf, ...teile].join('\n') },
+      skills: skillsFuer('distill'),
+      quellen: jobs.map((j) => j.nr),
+      automatisch: true,
+    }),
+  )
+  await speichere(run)
+  return true
+}
+
 async function prozess(run) {
   const aktiv = new Set()
   while (true) {
     if (!(await lockGehoertMir())) return
+    try {
+      await distillAnhaengen(run)
+    } catch (fehler) {
+      run.manifest.distillFehler = fehler.message
+      await appendFile(LOG, `${new Date().toISOString()} DISTILL_FEHLER ${fehler.message}\n`).catch(() => {})
+      await speichere(run).catch(() => {})
+    }
     for (const job of run.manifest.jobs.filter((j) => j.status === 'offen')) {
       if (aktiv.size >= MAX_WORKER) break
       const abhaengig = (job.dependsOn ?? []).map((nr) => run.manifest.jobs.find((j) => j.nr === nr))
@@ -830,7 +886,16 @@ async function prozess(run) {
       aktiv.add(lauf)
       await schlaf(50)
     }
-    if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) break
+    if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) {
+      try {
+        if (await distillAnhaengen(run)) continue
+      } catch (fehler) {
+        run.manifest.distillFehler = fehler.message
+        await appendFile(LOG, `${new Date().toISOString()} DISTILL_FEHLER ${fehler.message}\n`).catch(() => {})
+        await speichere(run).catch(() => {})
+      }
+      break
+    }
     if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'laufend')) {
       const blockiert = run.manifest.jobs.filter((j) => j.status === 'offen')
       if (blockiert.length) {
@@ -841,6 +906,13 @@ async function prozess(run) {
           })
         }
         await speichere(run)
+        try {
+          if (await distillAnhaengen(run)) continue
+        } catch (fehler) {
+          run.manifest.distillFehler = fehler.message
+          await appendFile(LOG, `${new Date().toISOString()} DISTILL_FEHLER ${fehler.message}\n`).catch(() => {})
+          await speichere(run).catch(() => {})
+        }
         break
       }
     }
@@ -853,7 +925,7 @@ async function finalisiere(run) {
   const terminal = run.manifest.jobs.every((j) => j.status === 'ok' || j.status === 'fehler')
   if (!terminal) return false
   const fehler = run.manifest.jobs.some((j) => j.status !== 'ok')
-  run.manifest.status = fehler ? 'completed_with_errors' : 'success'
+  run.manifest.status = fehler || run.manifest.distillFehler ? 'completed_with_errors' : 'success'
   run.manifest.beendet = new Date().toISOString()
   if (run.manifest.commit !== 'done') {
     run.manifest.commit = 'pending'
@@ -944,9 +1016,29 @@ async function daemon() {
   }
 }
 
+// Standardzyklus: Vorpruefung, Plan, Umsetzungsvorschlag, zwei parallele Pruefungen.
+// Die Destillation haengt die Runtime selbst an; der Plan nennt sie nicht.
+function zyklusPlan(aufgabe) {
+  const text = String(aufgabe).trim()
+  return {
+    name: `zyklus-${zufall()}`,
+    jobs: [
+      { rolle: 'harvest', felder: { auftrag: `Vorpruefung: ${text}. Sammle Regeln, Vertraege, Pflichtdoku und betroffene Dateien mit Pfad:Zeile.` } },
+      { rolle: 'reason', dependsOn: ['001'], felder: { frage: `Arbeitspaket fuer: ${text}. Owner, Dateien, Aenderung, Abnahmekriterium, Risiko.` } },
+      { rolle: 'editor', dependsOn: ['002'], felder: { auftrag: `Unified Diff fuer: ${text}. Nur Dateien aus Job 002, Begruendung je Hunk.` } },
+      { rolle: 'static-analyst', felder: { auftrag: `Pruefe die Umsetzung von: ${text} adversarial am Baum. Pfad:Zeile, Schwere, Korrektur.` } },
+      { rolle: 'crosscheck', felder: { auftrag: `Pruefe, ob Doku und Aussagen zu "${text}" gegen den Baum wahr sind. Pfad:Zeile.` } },
+    ],
+  }
+}
+
 async function submit(datei) {
   await mkdir(path.dirname(LOG), { recursive: true })
   const plan = JSON.parse(await readFile(path.resolve(ROOT, datei), 'utf8'))
+  return sendePlan(plan)
+}
+
+async function sendePlan(plan) {
   if (!Array.isArray(plan.jobs) || !plan.jobs.length) {
     console.log('BLOCK: Plan ohne jobs')
     return 2
@@ -1019,9 +1111,11 @@ if (nurStatus) {
   process.exitCode = await status()
 } else if (submitPfad || planPfad) {
   process.exitCode = await submit(submitPfad || planPfad)
+} else if (zyklusAufgabe) {
+  process.exitCode = await sendePlan(zyklusPlan(zyklusAufgabe))
 } else if (fortsetzen || daemonModus) {
   process.exitCode = await daemon()
 } else {
-  console.log('BLOCK: --submit <plan>, --plan <plan>, --resume, --daemon oder --status')
+  console.log('BLOCK: --submit <plan>, --plan <plan>, --zyklus "<Aufgabe>", --resume, --daemon oder --status')
   process.exitCode = 2
 }

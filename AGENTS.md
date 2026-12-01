@@ -1,6 +1,44 @@
 # AGENTS.md
 
 Last run: 71
+
+## Pipeline-Pflicht (P0, vor allen anderen Regeln)
+
+Jede Aufgabe laeuft durch die Agent Factory. Niemand wartet auf eine Aufforderung, niemand prueft sich selbst.
+
+1. **Vorpruefung:** `Last run`, Manifest und jeden Job seit der letzten ID lesen (Regel 0) und Preflight ausfuehren (Regel 2).
+2. **Plan:** `node .agents_factory/ci/pipeline.mjs --zyklus "<Aufgabe>"` legt den Standardzyklus an; `harvest`, `reason` und `editor` planen, sie lesen nur.
+3. **Umsetzung:** Der Main-Agent setzt den Plan um. Agenten liefern Diffs und Belege, sie schreiben nicht.
+4. **Verifikation:** mindestens zwei unabhaengige Pruefungen laufen **parallel** gegen die Umsetzung (`static-analyst` und `crosscheck`); bei Sicherheits- oder Missbrauchsfragen zusaetzlich `red-team`; `gate` und `preflight` belegen sie. Ein Ergebnis ohne Gegenpruefung ist kein Ergebnis.
+5. **Destillation:** Der letzte Job eines Laufs mit Modellarbeit ist **immer** `distill`. Die Runtime haengt ihn automatisch an, sobald alle anderen Jobs beendet sind; er liest jedes Ergebnis mit Status und Exit und schreibt einen lueckenlosen Report, der Widersprueche aufloest.
+
+Regeln:
+
+- Agenten werden ohne Aufforderung genutzt: Arbeit verifizieren, Entscheidungen legitimieren, Follow-ups planen.
+- Parallel heisst im selben Lauf, nicht nacheinander.
+- Ein Plan enthaelt keinen eigenen `distill`; die Runtime haengt ihn an. Handoffs duerfen ihn nicht anfordern.
+- Reine `check`-Laeufe (Gate, CI) bleiben modellfrei und bekommen keinen `distill`.
+
+## Pflichtdokumente (Rang = Vorrang bei Konflikt)
+
+| Rang | Datei | Inhalt |
+|------|-------|--------|
+| 1 | `AGENTS.md` | diese Regeln |
+| 2 | `docs/00-governance/engineering-guardrails.md` | Guardrails |
+| 3 | `docs/00-governance/preflight-contract.md` | Preflight-Gate |
+| 4 | `docs/00-governance/agent-workflow.md` | Ablauf |
+| 5 | `.agents_factory/README.txt` | Runtime, Rollen, Laeufe |
+| 6 | der eine Vertrag des betroffenen Systems | Systemvertrag |
+| 7 | die Taskbeschreibung | Auftrag |
+| 8 | `content/`, `config/loc-limits.json` | Spielwahrheit und Grenzen |
+
+## Identitaet und Verbot (P0)
+
+- Jeder Commit, PR und Merge traegt die Identitaet **VANNON091118** `<vannon091118@users.noreply.github.com>`.
+- Verboten in Commit-, PR-, Merge- und Veroeffentlichungs-Bodies: `Co-Authored-By`, `Generated with`, `Generated with Codebuff`, das Roboter-Emoji, jede fremde Identitaet. `WIP` ist kein Body.
+- Jeder Body ist ein vollstaendiger Changelog: was, warum, Beleg. Ist unklar, was gepusht wird, erst analysieren, dann schreiben.
+- Graphify aktiv nutzen, Memories aktuell halten: [api.graphify.com/v1/mcp](https://api.graphify.com/v1/mcp)
+
 ## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
 
 `Last run` ist kein Fortschrittszaehler, sondern das Commit-Signal fuer einen abgeschlossenen Arbeitszyklus. Bei jeder Aenderung der ID im Git-Diff gilt:
@@ -22,7 +60,7 @@ Die Runtime ist der alleinige Orchestrator. Agenten starten keine Prozesse, kein
 
 Jede Rolle nennt ihre Skills in `SKILLS: pfad1, pfad2` und enthält `{{"Skillinhalt"}}`. Die Runtime liest die Dateien und ersetzt den Platzhalter direkt durch den vollständigen Skillinhalt; der Agent wählt keine Skills. Einzelaufruf und Pipeline benutzen denselben Prompt.
 
-Jeder llm-Job endet mit `CONTRACT:` und einem fenced JSON-Objekt (`role`, `status`, `summary`, `evidence`). Die Runtime prüft Pflichtfelder, Typen, Status und Rollenbindung gegen `.agents_factory/contracts/output.json`. Ein check-Job erzeugt denselben Block deterministisch (`complete` bei Exit 0, sonst `blocked`); die Runtime prüft ihn, führt aber keinen Modell-Korrekturversuch aus. Bei einem Formatfehler folgt genau ein Korrekturversuch mit demselben Rollenprompt, Skill und Kontext; danach Exit 95. Ein gültiger, aber nicht erfolgreicher Status endet mit Exit 96. Kein ungültiges Ergebnis wird still als Erfolg veröffentlicht. `result.md` enthält auch nach einer Formatkorrektur das vollständige fachliche Ergebnis; `run.log` enthält Prompt, alle Antworten, Werkzeugaufrufe und Werkzeugausgaben vollständig.
+Jeder llm-Job endet mit `CONTRACT:` und einem fenced JSON-Objekt (`role`, `status`, `summary`, `evidence`). `red-team` und `crosscheck` ergaenzen `verdict` (pass | pass_with_notes | block) und `findings` (Array, darf leer sein, je Eintrag `id`, `severity`, `problem`, `required_correction`); ein fehlendes Feld ist Exit 95. Die Runtime prüft Pflichtfelder, Typen, Status und Rollenbindung gegen `.agents_factory/contracts/output.json`. Ein check-Job erzeugt denselben Block deterministisch (`complete` bei Exit 0, sonst `blocked`); die Runtime prüft ihn, führt aber keinen Modell-Korrekturversuch aus. Bei einem Formatfehler folgt genau ein Korrekturversuch mit demselben Rollenprompt, Skill und Kontext; danach Exit 95. Ein gültiger, aber nicht erfolgreicher Status endet mit Exit 96. Kein ungültiges Ergebnis wird still als Erfolg veröffentlicht. `result.md` enthält auch nach einer Formatkorrektur das vollständige fachliche Ergebnis; `run.log` enthält Prompt, alle Antworten, Werkzeugaufrufe und Werkzeugausgaben vollständig.
 
 ## Regel 0b: Prozessgrenze für Agenten (P0, zwingend)
 
@@ -42,23 +80,11 @@ Wenn alle Jobs beendet sind, schreibt der Finalizer genau einmal die neue `Last 
 
 ## Regel 0d: Mock und granular vor echtem Agentenlauf (P0)
 
-Ein echter Modelllauf ist die Ausnahme, nicht die Standardprüfung. Datenlieferung, Contracts, Handoff-Validierung, Status, Archiv/ID-Konsistenz, Guard und Metadaten werden zuerst deterministisch geprüft: mit einem lokalen Stub (`AGENT_BASE_URL`, `AGENT_KEYS`) oder mit granularen Checks (`node --check`, Guard-Matrix, Contract-Parser, Manifest-/Status-Abfrage). Ein echter Lauf ist nur für die End-to-End-Abnahme oder zur Reproduktion eines Fehlers nötig, der mit Mock nicht erreichbar ist. Dann genau ein Lauf, asynchron gestartet; kein Polling, keine Serienläufe. Stub- und Testdateien liegen außerhalb des Trees und werden nach der Prüfung entfernt.
+Ein echter Modelllauf ist die Ausnahme, nicht die Standardprüfung. Datenlieferung, Contracts, Handoff-Validierung, Status, Archiv/ID-Konsistenz, Guard und Metadaten werden zuerst deterministisch geprüft: mit einem lokalen Stub (`AGENT_BASE_URL`, `AGENT_KEYS`) oder mit granularen Checks (`node --check`, Guard-Matrix, Contract-Parser, Manifest-/Status-Abfrage). Ein echter Lauf ist nur für die End-to-End-Abnahme oder zur Reproduktion eines Fehlers nötig, der mit Mock nicht erreichbar ist. Dann genau ein Lauf, asynchron gestartet; kein Polling, keine Serienläufe. Mehrere parallele Jobs in einem Lauf sind kein Serienlauf: die Pruefungen gehoeren in denselben Lauf. Stub- und Testdateien liegen außerhalb des Trees und werden nach der Prüfung entfernt.
 
 ## Regel 0e: Zwei Ablagen, zwei Zwecke (P0)
 
 `.agents_factory/` ist ausschließlich die Runtime: Rollen, Pipeline-Skills, Jobs, Verträge und Läufe. `.agents/` ist die lokale Ablage der umgebenden Agenten, Skills, MCP- und Provider-Daten (u. a. Claude-Settings, Freebuff-Marker, Graphify/Codegraph, Memory); sie ist kein Runtime-Pfad: Die Runtime legt dort keine Rollen, Skills, Jobs oder Verträge ab und liest sie nicht als Konfiguration; sie wird nicht als Cleanup-Rest gelöscht. Pipeline-Skills bleiben in `.agents_factory/skills` und werden nicht nach `.agents` verschoben; umgekehrt wandern Provider-Daten nicht in die Runtime. Die Werkzeugsuche überspringt `.agents/` und `graphify-out/`.
-
-Verbindliche Arbeitsregeln. Bei Konflikt gilt diese Reihenfolge:
-
-- Graphyfi AKTIV NUTZEN MEMORyS Aktuell halten [https://api.graphify.com/v1/mcp](https://api.graphify.com/v1/mcp)
-
-- Co-Authored-By, Generated with Codebuff, 🤖, Generated with, ABSOLUT VERBOTEN ALS COMMIT ODER PR BODY IDENTITÄT IMMER VANNON091118 !
-
-1. diese Datei
-2. `docs/00-governance/engineering-guardrails.md`
-3. `docs/00-governance/preflight-contract.md`
-4. der eine Vertrag des betroffenen Systems
-5. die Taskbeschreibung
 
 Zahlen, Rezepte, Pools und Takt stehen in `content/`. Widerspricht ein Satz dort den JSON-Dateien, ist der Satz falsch.
 

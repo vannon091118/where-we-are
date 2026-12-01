@@ -11,6 +11,23 @@ Befehle nur mit ausdruecklicher Main-Freigabe aus; der Basher darf dann bauen
 (make) und mehrere gezielte Laeufe kombinieren, aber keine Schreibbefehle,
 Umleitungen oder Secret-Pfade. Die Runtime bleibt der einzige Orchestrator.
 
+Pflicht-Pipeline
+----------------
+Die fuenf Schritte und die Pflicht, Agenten ohne Aufforderung zu nutzen,
+stehen in AGENTS.md (Pipeline-Pflicht). Diese Datei beschreibt nur die
+Mechanik: `pipeline.mjs --zyklus "<Aufgabe>"` legt den Standardzyklus an
+(harvest, reason, editor; static-analyst und crosscheck parallel) und die
+Runtime haengt `distill` als letzten Job an.
+
+Die Runtime haengt distill automatisch an, sobald alle anderen Jobs eines
+Laufs mit mindestens einem llm-Job beendet sind, auch mit Fehlern. Er bekommt
+jedes result.md mit Status und Exit im Auftrag, loest Widersprueche auf und
+schreibt den Report, der fuer den Main-Agent ohne Luecke ist. Der Job traegt
+`quellen` mit allen Job-Nummern; `dependsOn` bleibt leer, damit der Report
+auch nach Fehlern entsteht. Reine
+check-Laeufe (Gate, CI) bleiben modellfrei. Ein Plan enthaelt keinen eigenen
+distill; Handoffs duerfen ihn nicht anfordern.
+
 1M-Kontext
 ----------
 Das 120B-Thinking-Modell liest betroffene Dateien vollstaendig und verdichtet
@@ -55,6 +72,7 @@ Rollen-Matrix
 | test-agent      | fuehrt gezielte Tests mit Freigabe aus, belegt Exit-Code/Log | run_command, read_file, search_code|
 | preflight       | fuehrt eine Repository-Pruefung aus und berichtet das Urteil | run_command                        |
 | gate            | fuehrt eine benannte Abnahme aus und berichtet PASS/FAIL     | run_command                        |
+| distill         | schreibt den lueckenlosen Abschlussreport aller Jobs         | read_file, search_code, list_dir   |
 
 Skills und Vertraege
 --------------------

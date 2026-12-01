@@ -1,0 +1,7 @@
+{
+  "rolle": "distill",
+  "hinweis": "Wird von der Runtime automatisch als letzter Job angehaengt; kein manueller Aufruf noetig.",
+  "felder": {
+    "auftrag": ""
+  }
+}
