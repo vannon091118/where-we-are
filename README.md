@@ -24,12 +24,13 @@ schickt Commands, keine eigene Spielregel.
 ## Aktueller Stand
 
 **Pre-0.1 — eine belegte Desktop-Slice, kein Release.** Der Host baut und läuft
-auf Windows; die Kern-Tests melden **376/0**. Die aktuelle Slice ist kein
+auf Windows; die Kern-Tests sind grün (Zahl und Stand:
+[task-status](docs/09-planning/task-status.md)). Die aktuelle Slice ist kein
 vollständiges Spiel und wird nicht als solches ausgegeben.
 
 | Bereich | Stand |
 |---|---|
-| Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; 376 Tests grün |
+| Kern und Determinismus | Karte, Siedlung, Arbeit, Rezepte, Wissen, Bedürfnisse, Wasser, Speichern/Laden im Kern; Kern-Tests grün ([Stand](docs/09-planning/task-status.md)) |
 | Live-Host | Pan/Zoom, Stättenklick, Arbeit zuweisen, drei Raumtypen frei bauen, Räume und Dächer, Inspektor, Ereignis- und Rezeptpanel, Speichermenü (F5) mit drei Slots |
 | M5.0–M5.5 | belegt; M5.1-Hash `267a11f7…`, M5.2-Hash `da86f357…`, M5.3-Roof-LOD PASS, Ereignis bei Tick 288 |
 | M5.3 | **belegt:** Figur unter dem Fern-Dach, getrennte Dach-/Akteurpixel, `suppressed: 1` und sichtbare First-/Traufenflächen; `verify_m5.py` (M5.3), `verify_roof_lod.py` und die negative Dachprobe PASS |
@@ -60,7 +61,7 @@ make -C host
 Die wichtigsten Prüfungen:
 
 ```bash
-make -C cpp-core test          # 376/0
+make -C cpp-core test          # Kern-Tests; Zahl und Stand im Taskstatus
 python scripts/verify_m50.py   # M5.0 PASS
 python scripts/verify_m5.py    # M5.1–M5.5 inkl. M5.3-Dach PASS
 python scripts/verify_roof_lod.py  # zusätzliche Dach-/M6-LOD-Abnahme PASS

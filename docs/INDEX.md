@@ -78,8 +78,8 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [task-status](09-planning/task-status.md)
 - [phasen-der-weltbedrohung](09-planning/phasen-der-weltbedrohung.md)
 - [risk-register](09-planning/risk-register.md)
-- [rts-ui-concept](09-planning/rts-ui-concept.md)
 - [m5-scope](09-planning/m5-scope.md)
+- [adr-90-architektur-bewertung](09-planning/adr-90-architektur-bewertung.md)
 - [adr-template](10-templates/adr-template.md)
 - [system-spec-template](10-templates/system-spec-template.md)
 - [task-template](10-templates/task-template.md)
@@ -90,6 +90,4 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [string-matrix](11-interfaces/string-matrix.md)
 - [changelog-2026-11-28-zyklen-21-41](changelog/2026-11-28-zyklen-21-41.md)
 - [changelog-2026-11-28-zyklen-4-bis-20](changelog/2026-11-28-zyklen-4-bis-20.md)
-- [handoff-contract](HANDOFF-CONTRACT.md)
-
 Inhalt außerhalb von docs, trotzdem verbindlich: `content/`, `assets/`, `config/preflight.json`, `AGENTS.md`.

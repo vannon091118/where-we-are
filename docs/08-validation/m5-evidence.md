@@ -23,7 +23,7 @@ python scripts/preflight.py
 
 Ergebnis am 30.11.2026:
 
-- `make -C cpp-core test`: **376 bestanden, 0 fehlgeschlagen**.
+- `make -C cpp-core test`: grün, 0 fehlgeschlagen (Zahl und Stand: [task-status](../09-planning/task-status.md)).
 - `make -C host`: Exit 0.
 - `--m51-check` und `--m52-check`: Exit 0, Belege und Bildmatrix geschrieben.
 - `scripts/verify_m5.py`: **PASS** fuer M5.1 bis M5.5 einschliesslich der

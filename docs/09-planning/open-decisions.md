@@ -1,5 +1,20 @@
 # Offene Entscheidungen
 
-Derzeit führt keine Entscheidung den Status `VORGESCHLAGEN` oder `IN_PRUEFUNG`. Der Host ist mit D-71 entschieden (Raylib 5.5, Desktop), die Kohortenfrage mit D-35, der MVP-Maßstab mit D-29.
+Statusvokabular nach D-27. `VORGESCHLAGEN` blockiert nur das Feature, das die Entscheidung braucht (AGENTS.md Regel 10); der Rest bleibt baubar.
 
-Was offen bleibt, ist keine Produktentscheidung, sondern die Abnahme: Android und Browser haben keinen Build. Ein neues Gate für sie wird erst wieder eine Entscheidung, wenn ein konkretes Ziel, ein Gerät und ein Belegweg feststehen.
+## Beim Nutzer
+
+| ID | Punkt | Ort | Beleg | Vorschlag | Status |
+|---|---|---|---|---|---|
+| V-34 | Der Rationspfad wird vom Paritätsvektor nicht erreicht | `simcore/src/world_citizens.c:191` (`citizen_ration_milli` im Essenspfad) | Eine Halbierung erzeugte denselben Ergebnis-Hash; der Golden-Check meldete „Kernaenderung ohne Wirkung" | Vektor um eine Essensstation erweitern (dann `make parity` und `make golden`, neuer Belegstand) oder als bekannte Lücke führen | VORGESCHLAGEN |
+| V-35 | `make redteam` ist nicht Teil von Preflight oder Commit-Pflicht | `Makefile`, `scripts/redteam.py` | Laufzeit Minuten (Worktree, Build, 16 Mutationsfälle); Preflight prüft Form und Identität in Sekunden | In die lokale Commit-Routine aufnehmen oder als eigenständigen Lauf behalten | VORGESCHLAGEN |
+| V-36 | `--strict` in `preflight.py` ist ein toter Parameter | `scripts/preflight.py`, `scripts/preflight.ps1` | Warnungen blocken seit `df8dc75` immer; der Schalter ändert nichts mehr, `preflight.ps1` reicht ihn weiter | Entfernen samt Anpassung von `preflight.ps1` oder als Kompatibilitätsplatzhalter stehen lassen | VORGESCHLAGEN |
+
+## Bereits vorgeschlagen, an anderer Stelle geführt
+
+- **V-31, V-32, V-33** — Sichtweite je Zoomstufe, Weltkarte als Datensatz oder Feld, Kamera folgt Bürgern oder Baufläche: [referenz-songs-of-syx](../01-vision/referenz-songs-of-syx.md).
+- **D-90** — Architekturbewertung, Status `VORGESCHLAGEN`, noch nicht im [Entscheidungsregister](decision-register.md): [adr-90](adr-90-architektur-bewertung.md).
+
+## Entschieden und nicht offen
+
+Der Host ist mit D-71 entschieden (Raylib 5.5, Desktop), die Kohortenfrage mit D-35, der MVP-Maßstab mit D-29. Was dort offen bleibt, ist die Abnahme: Android und Browser haben keinen Build. Ein neues Gate für sie wird erst wieder eine Entscheidung, wenn ein konkretes Ziel, ein Gerät und ein Belegweg feststehen.
