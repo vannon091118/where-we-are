@@ -3,6 +3,5 @@
   "hinweis": "Felder füllen, dann: node .agents/run.mjs --role editor",
   "felder": {
     "auftrag": ""
-  },
-  "zuletzt": "2026-12-01T11-32-12-editor-291b53"
+  }
 }

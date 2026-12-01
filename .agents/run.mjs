@@ -78,7 +78,6 @@ async function init() {
       rolle,
       hinweis: `Felder füllen, dann: node .agents/run.mjs --role ${rolle}`,
       felder,
-      zuletzt: null,
     })
     console.log(`angelegt: ${rolle} (${Object.keys(felder).join(', ')})`)
   }
@@ -148,7 +147,6 @@ async function start(opt) {
   await schreibeJson(jobPfad, {
     ...job,
     felder: Object.fromEntries(Object.keys(job.felder ?? {}).map((k) => [k, ''])),
-    zuletzt: id,
   })
 
   if (opt.mode === 'dry') {
@@ -229,7 +227,7 @@ async function selbsttest() {
   pruefe('Protokoll enthaelt probe', log.includes('probe'))
   pruefe('Exit 0', exit?.exit === 0)
   pruefe('Auftrag geleert', Object.values(job.felder).every((v) => v === ''))
-  pruefe('zuletzt gesetzt', job.zuletzt === id)
+  pruefe('Vorlage unveraendert', !('zuletzt' in job))
   pruefe('neue ID je Lauf', id !== erster && Boolean(erster))
   pruefe('Guard blockt python -c', (await start({ role: 'preflight', mode: 'check', set: { befehl: 'python -c "print(1)"', hinweis: 'x' } })) === 2)
   pruefe('Guard blockt Umleitung', (await start({ role: 'preflight', mode: 'check', set: { befehl: 'echo x>artifacts/x', hinweis: 'x' } })) === 2)
