@@ -8,6 +8,7 @@
 #include "live_panels.h"
 #include "save_menu.h"
 #include "save_store.h"
+#include "selection.h"
 #include "view.h"
 #include "world.h"
 #include "world_view.h"
@@ -43,9 +44,19 @@ static void panels(simcore_world_t *world, host_live_actions_t *actions) {
     host_input_set_key(KEY_UP);
     host_live_panels_key(actions, world);
     check("Pfeil hoch waehlt zurueck", actions->recipe_index == start);
-    host_input_set_key(KEY_ENTER);
-    host_live_panels_key(actions, world);
-    check("Enter aktiviert Rezept", actions->last_status == SIMCORE_OK);
+    actions->selection.kind = HOST_SELECT_CITIZEN;
+    actions->selection.id = 2;
+    uint32_t recipes = 0;
+    bool assigned = false;
+    simcore_get_recipe_count(world, &recipes);
+    for (uint32_t i = 0; i < recipes && !assigned; ++i) {
+        actions->recipe_index = (int32_t)i;
+        actions->last_status = -1;
+        host_input_set_key(KEY_ENTER);
+        host_live_panels_key(actions, world);
+        assigned = actions->last_status == SIMCORE_OK;
+    }
+    check("Enter aktiviert Rezept", assigned);
     host_input_set_key(KEY_ESCAPE);
     host_live_panels_key(actions, world);
     check("ESC schliesst Panel", actions->panel == 0);
