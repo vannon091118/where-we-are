@@ -56,6 +56,7 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [asset-contract](07-engine/asset-contract.md)
 - [presentation-contract](07-engine/presentation-contract.md)
 - [testing-strategy](08-validation/testing-strategy.md)
+- [ci-gates](08-validation/ci-gates.md)
 - [raylib-m1-evidence](08-validation/raylib-m1-evidence.md)
 - [raylib-m2-evidence](08-validation/raylib-m2-evidence.md)
 - [raylib-m3-evidence](08-validation/raylib-m3-evidence.md)

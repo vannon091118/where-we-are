@@ -55,6 +55,7 @@ Regeln:
 | DOC-012 | docs/02-gameplay/security-and-conflict.md | der-erste-zug-überfall-und-wache | Security | Der Zug steht in der Statusleiste, bevor er ankommt. |
 | DOC-013 | docs/02-gameplay/population-and-identity.md | die-bewohner-in-der-lage | Population | Jede Person steht als eigene Zeile in der Lage. |
 | DOC-014 | docs/02-gameplay/security-and-conflict.md | territoriale-ressourcen | Security | Eine eigene Region liefert täglich den Rohstoff, den die Heimat nicht selbst erzeugt. |
+| DOC-015 | docs/08-validation/ci-gates.md | befund | Kernel | GitHub Actions ist kein Gate; CircleCI und die lokale Kette sind es. |
 | INV-001 | docs/06-data/determinism.md | festkomma | Persistence | Kein Gleitkomma im kanonischen Zustand. |
 | INV-002 | docs/04-architecture/system-inventory.md | systeminventar | Kernel | Kein Schreiben in fremden Zustand. |
 | INV-003 | docs/00-governance/ssot-constants.md | eine-uhr | Kernel | Tick nur im Kernel erhöhen. |

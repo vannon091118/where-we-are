@@ -1,0 +1,80 @@
+# Gate: CircleCI und lokal
+
+Stand 01.12.2026. GitHub Actions ist in diesem Repository **kein Gate**. Es wird
+nicht repariert, sondern akzeptiert; die verbindlichen Prüfungen laufen bei
+CircleCI und lokal. Diese Datei hält Befund, Folgen und Grenzen fest.
+
+## Befund
+
+Gemessen am 01.12.2026 am Stand `c2dd387` (Merge von PR #80, `main`):
+
+| Prüfung | Quelle | Ergebnis |
+|---|---|---|
+| Actions-Check-Runs auf `main` | Commit-Check-Runs | `total_count: 0` |
+| Actions-Läufe im Repository | Workflow-Läufe | `total_count: 272` |
+| Letzte zwei Läufe (Push `c2dd387`, PR `f0d5852`) | dieselbe Quelle | `conclusion: startup_failure`, `path: BuildFailed`, `name` leer, `status: completed`, keine Jobs |
+| Commit-Status `ci/circleci: build-and-test` auf `c2dd387` | Commit-Status | `state: success`, 01.12.2026 00:55:31Z |
+
+Ein Lauf, der vor dem ersten Job endet, hat keinen Schritt ausgeführt. Er ist
+weder ein grüner noch ein roter Beleg, sondern ein Nichtlauf. Die Ursache ist
+nicht diagnostiziert; es gibt keinen Reparaturversuch.
+
+Historisch lief Actions einmal wirklich: Lauf `46246550331` am 29.11.2026 auf
+`ci/smarter-testing` endete mit `failure` und echten Jobs. Danach kippte der
+Befund auf `startup_failure`; seitdem ist jeder Lauf ein Nichtlauf.
+
+## Was daraus folgt
+
+1. `startup_failure` blockiert keinen Merge und zählt nicht als Fehlschlag. Es
+   gibt keinen Workaround im Workflow, nur die Feststellung.
+2. `.github/workflows/ci.yml` und `.github/workflows/visual-assets.yml` bleiben
+   im Baum, gelten aber nicht als Abnahme. Ein grüner Haken dort ist nicht
+   erwartbar; ein fehlender ist keine Regression.
+3. Der Befund ist eine Momentaufnahme. Ändert sich der Zustand, wird diese Datei
+   mit neuem Datum und neuer Messung ersetzt, nicht ergänzt.
+
+## Verbindliches Gate
+
+Zwei Stufen; die lokale Kette ist die reproduzierbare Fassung.
+
+| Stufe | Was zählt | Beleg |
+|---|---|---|
+| CircleCI | Status-Kontext `ci/circleci: build-and-test` am PR-Kopf, nur `success` | Commit-Status am PR; zuletzt `c2dd387` = success |
+| Lokal | Kern bauen und testen, Preflight, Parität, Goldwerte, SSOT | Exit 0 und Bericht aus demselben Baum |
+
+Die lokale Kette in dieser Reihenfolge:
+
+```bash
+make -C cpp-core clean all
+./cpp-core/build/test_simcore          # Kern-Tests, 0 Fehlschläge
+python3 scripts/preflight.py           # PASS oder WARN_ACCEPTED
+python3 scripts/parity.py --check      # coreHash gebunden
+python3 scripts/golden.py --check      # keine Kernaenderung ohne Goldwechsel
+python3 scripts/verify_ssot.py         # eine Uhr, ein Normalizer, eine Ration
+```
+
+`WARN_OPEN` ist BLOCK, auch lokal; ein Lauf ohne Bericht ist kein Lauf
+([Preflight-Vertrag](../00-governance/preflight-contract.md)). Die
+Preview-Prüfung `POST /api/edge` mit Seed 20261128 meldet zuletzt 66/66 Checks;
+sie ist kein Kern- und kein Host-Beleg ([Teststrategie](testing-strategy.md)).
+
+## Grenzen
+
+- `.circleci/test-suites.yml` beschreibt nur die Suite `simcore` (Testatome plus
+  JUnit-Ausgabe). Eine `.circleci/config.yml` liegt nicht im Baum; die
+  Pipeline-Definition lebt im CircleCI-Projekt und ist damit nicht versioniert.
+  Der lokale Lauf ersetzt sie, nicht umgekehrt.
+- `visual-assets.yml` wäre der einzige Ort mit Raylib, Xvfb und Chromium. Weil
+  der Workflow nicht startet, gibt es keinen CI-Beleg für Host, Dach-LOD oder
+  Bildmatrix; diese Läufe bleiben lokal und auf der Referenzmaschine.
+- Ohne X11 und GL läuft hier kein Host. Die Prüfungen `verify_m1` bis
+  `verify_m34_visible` sind nicht ausführbar; ein fehlender Host-Lauf ist eine
+  Umgebungsgrenze und kein grünes Ergebnis.
+- Die S4-Beleg-Hashes sind nicht nachrechenbar, weil der Runner entfernt wurde;
+  das bleibt im [M3.4-Beleg](m34-visible-evidence.md) offen.
+
+## Änderung
+
+Eine Reaktivierung von Actions ist eine neue Entscheidung mit eigenem Befund:
+Der Workflow startet, Jobs erscheinen als Check-Runs, und erst dann darf diese
+Datei Actions als Gate nennen. Vorher bleibt es beim dokumentierten Verzicht.

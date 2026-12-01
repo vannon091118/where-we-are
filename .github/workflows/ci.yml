@@ -1,3 +1,4 @@
+# DOC-015: Actions ist kein Gate; CircleCI und lokal sind es (docs/08-validation/ci-gates.md).
 name: build-and-test
 
 on:

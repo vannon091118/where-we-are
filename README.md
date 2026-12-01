@@ -129,6 +129,10 @@ Ein Lauf mit `WARN` ist ein Block. Die Dokumentation, Kommentare und Berichte
 sind Deutsch; Code-Bezeichner und APIs dürfen Englisch bleiben. Zahlen und
 Rezepte gehören nach `content/`, nicht in Prosa.
 
+Das Gate ist zweistufig: CircleCI (`ci/circleci: build-and-test`) und die lokale
+Kette. GitHub Actions startet in diesem Repository nicht und ist kein Gate;
+Befund, Folgen und Grenzen stehen in [ci-gates.md](docs/08-validation/ci-gates.md).
+
 ## Versionierung
 
 | Version | Bedeutung |
