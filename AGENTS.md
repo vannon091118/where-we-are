@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Last run: 30
+Last run: 33
 ## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
 
 `Last run` ist kein Fortschrittszaehler, sondern das Commit-Signal fuer einen abgeschlossenen Arbeitszyklus. Bei jeder Aenderung der ID im Git-Diff gilt:
@@ -13,6 +13,8 @@ Last run: 30
 6. Die Ergebnisse sind gitignored: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht.
 
 Die `.agents`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene.
+
+Abgeschlossene Pipeline-Runs verschiebt die Rotation nach `.agents/agent_result/jobs/<run>/`; dort bleiben hoechstens fuenf Runs (`AGENT_RESULT_KEEP`). Ein laufender Run bleibt unter `.agents/agent_result/<run>`.
 
 Verbindliche Arbeitsregeln. Bei Konflikt gilt diese Reihenfolge:
 

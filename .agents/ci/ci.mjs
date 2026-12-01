@@ -51,11 +51,16 @@ const runId = Number((aus.match(/^RUN=(\d+)$/m) ?? [])[1] ?? 0)
 const status = (aus.match(/^STATUS=(\S+)$/m) ?? [])[1] ?? 'unbekannt'
 
 let manifest = null
+let runOrt = null
 if (runId) {
-  try {
-    manifest = JSON.parse(await readFile(path.join(BASE, 'agent_result', String(runId), 'manifest.json'), 'utf8'))
-  } catch {
-    manifest = null
+  for (const ort of [path.join(BASE, 'agent_result', String(runId)), path.join(BASE, 'agent_result', 'jobs', String(runId))]) {
+    try {
+      manifest = JSON.parse(await readFile(path.join(ort, 'manifest.json'), 'utf8'))
+      runOrt = ort
+      break
+    } catch {
+      manifest = null
+    }
   }
 }
 
@@ -66,7 +71,7 @@ const jobs = (manifest?.jobs ?? []).map((job) => ({
   exit: job.exit,
   status: job.status,
   herkunft: job.herkunft,
-  log: path.relative(ROOT, path.join(BASE, 'agent_result', String(runId), 'jobs', job.nr, 'run.log')),
+  log: path.relative(ROOT, path.join(runOrt ?? path.join(BASE, 'agent_result', String(runId)), 'jobs', job.nr, 'run.log')),
 }))
 const gesamt = jobs.some((job) => job.status !== 'ok') || !runId ? 1 : 0
 const summary = { matrix: matrix.name, run: runId || null, status, gesamt, jobs }

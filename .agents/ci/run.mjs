@@ -25,12 +25,13 @@ function blocke(text) {
 }
 
 function args(argv) {
-  const opt = { set: {}, env: {}, mode: 'llm', role: null, init: false, wait: false, timeout: 600 }
+  const opt = { set: {}, env: {}, mode: 'llm', role: null, payload: null, init: false, wait: false, timeout: 600 }
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]
     if (a === '--init') opt.init = true
     else if (a === '--role') opt.role = argv[++i]
     else if (a === '--mode') opt.mode = argv[++i]
+    else if (a === '--payload') opt.payload = argv[++i]
     else if (a === '--wait') opt.wait = true
     else if (a === '--timeout') opt.timeout = Number(argv[++i])
     else if (a === '--set') {
@@ -158,6 +159,17 @@ async function raeumeAuf() {
 
 async function start(opt) {
   if (opt.fehler) return blocke(opt.fehler)
+  if (opt.payload) {
+    let nutzlast
+    try {
+      nutzlast = JSON.parse(await readFile(path.resolve(ROOT, opt.payload), 'utf8'))
+    } catch (fehler) {
+      return blocke(`Payload nicht lesbar: ${opt.payload} (${fehler.message})`)
+    }
+    opt.role = nutzlast.rolle ?? opt.role
+    opt.mode = nutzlast.modus ?? opt.mode
+    opt.set = { ...(nutzlast.felder ?? {}), ...opt.set }
+  }
   if (!opt.role) return blocke('--role fehlt (oder --init)')
   if (!['check', 'dry', 'llm'].includes(opt.mode)) return blocke(`Unbekannter Modus: ${opt.mode} (check, dry, llm)`)
   const jobPfad = path.join(JOBS, `${opt.role}.json`)

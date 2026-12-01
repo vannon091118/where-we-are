@@ -145,11 +145,15 @@ Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"check",
 "felder":{"befehl":"..."}}]}. Jede Rolle mit Handoff-Recht darf eine Zeile
    HANDOFF {"rolle":"gate","modus":"check","felder":{...}}
 schreiben. Die Runtime validiert Zielrolle, Modus, Tiefe
-(max 3), Job-Obergrenze (20) und Duplikate, bevor sie den Folgeauftrag
+(max 12), Job-Obergrenze (100) und Duplikate, bevor sie den Folgeauftrag
 einreiht. Agenten starten niemals selbst Prozesse.
 
-Ergebnisse liegen unveraenderlich unter
+Waehrend eines Laufs liegen Ergebnisse unter
 .agents/agent_result/<run>/jobs/<nr>/{job.json,result.md,run.log,exit.json}.
+Nach dem Finalizer verschiebt die Rotation den kompletten Run nach
+.agents/agent_result/jobs/<run>/; dort bleiben die letzten fuenf Runs
+(AGENT_RESULT_KEEP, Default 5). Beim naechsten abgeschlossenen Run wird der
+aelteste Archived Run geloescht. Aktive Runs bleiben unter <run>.
 Der Finalizer setzt Last run in AGENTS.md genau einmal, nachdem Queue, Worker
 und Handoffs leer sind: success oder completed_with_errors. Ein Absturz oder
 offener Worker ist kein Abschluss; --resume beendet alte Prozesse und setzt
@@ -163,7 +167,8 @@ CI-Matrix (ueber die Runtime)
 ci.mjs startet keine Agenten mehr selbst: es schreibt die Matrix als Plan und
 uebergibt sie der Runtime, die hoechstens zwei Worker startet. Je Matrixlauf
 entstehen plan.json und summary.json unter artifacts/agents/ci/; die
-Job-Ergebnisse liegen im Run unter .agents/agent_result/<run>/jobs/. Ein Run
+Job-Ergebnisse liegen im Run unter .agents/agent_result/<run>/jobs/; nach dem
+Finalizer unter .agents/agent_result/jobs/<run>/jobs/. Ein Run
 hat eine feste Frist (AGENT_RUN_TIMEOUT, Default 3600s); danach werden offene
 und laufende Jobs als Fehler 124 abgeschlossen. Run-Verzeichnisse werden
 exklusiv angelegt und nie ueberschrieben; ein Daemon ohne Lock-Eigentum
@@ -196,24 +201,18 @@ Secrets
 
 Belege (01.12.2026)
 -------------------
-- Parallelitaet: Run 21, drei Jobs; 001 und 002 liefen gleichzeitig mit
-  key-0/key-1, Job 003 startete erst nach Freigabe einer Lease.
-- Rotation: Run 20, key#1 HTTP 429 -> key#2 HTTP 200 ueber eine freie Lease.
-- Crash/Resume: Run 27, Daemon per taskkill beendet, Last run blieb 26;
-  --resume beendete den Run, Last run stieg genau einmal auf 27, alle drei
-  Jobs mit sieben Dateien, keys/inbox leer.
-- Factory: Run 26 zwei Stufen; Run 23 fuenf Stufen; Run 25 sieben Stufen
-  inklusive compress/publish; Run 24 LLM-Handoff harvest->reason mit
-  herkunft=001. Run 19 ist ein alter, vor der Eigentumspruefung
-  ueberschriebener Lauf und kein Beleg.
-- Watchdog: Run 30, AGENT_RUN_TIMEOUT=1 bei haengendem Stub; Lauf endet mit
-  completed_with_errors, Job Exit 124, Last run genau einmal erhoeht,
-  keine Lease zurueckgelassen.
+- ECHT: Run 31, kleine Factory (2 Stufen), echte Modellantworten, beide Jobs
+  Exit 0, success, Last run 31.
+- ECHT: Run 33, grosse Factory (7 Stufen), echte Modellantworten, Jobs
+  001->007 alle ok mit dependsOn, publish-Paket im Jobordner, success,
+  Last run 33, keine Key-Lease offen.
+- STUB: Runs 20-30 (Rotation, Parallelitaet, Crash/Resume, Watchdog,
+  2/5/7-Stufen-Ketten) sind ausdruecklich Stub-Laeufe und keine Belege fuer
+  externe Intelligenz.
+- Run 19 ist ein alter, vor der Eigentumspruefung ueberschriebener Lauf und
+  kein Beleg.
 - Rollen: file-picker, kontext, code-researcher, thinker, editor,
-  code-searcher, basher, gate und preflight mit Exit 0 belegt;
-  code-researcher mit Pfad:Zeile (world_core.c:270/273, world_commands.c:184).
-- Key-Routing real: key#1 401 -> key#2 200 in einem Lauf, Exit 0.
-
+  code-searcher, basher, gate und preflight mit Exit 0 belegt.
 Grenzen
 -------
 - Die Werkbank ist read-only per Auftrag und Werkzeugliste, keine Sandbox.

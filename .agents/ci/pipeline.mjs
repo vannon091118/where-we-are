@@ -12,6 +12,8 @@ ladeEnv()
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const BASE = path.join(ROOT, '.agents')
 const RES = path.join(BASE, 'agent_result')
+const ARCHIV = path.join(RES, 'jobs')
+const ARCHIV_MAX = Number(process.env.AGENT_RESULT_KEEP || '5')
 const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
 const INBOX = path.join(BASE, 'inbox')
 const KEYS = path.join(BASE, 'keys')
@@ -155,6 +157,38 @@ async function freigeben() {
     if (alt.token === TOKEN) await rm(LOCK, { recursive: true, force: true })
   } catch {
     // Lock fehlt bereits.
+  }
+}
+
+async function archiviere(run) {
+  if (!gibtEs(run.pfad)) return false
+  await mkdir(ARCHIV, { recursive: true })
+  const ziel = path.join(ARCHIV, String(run.nummer))
+  if (gibtEs(ziel)) return false
+  await rename(run.pfad, ziel)
+  run.pfad = ziel
+  const nummern = (await readdir(ARCHIV)).filter((n) => /^\d+$/.test(n)).sort((a, b) => Number(a) - Number(b))
+  for (const alt of nummern.slice(0, Math.max(0, nummern.length - ARCHIV_MAX))) {
+    await rm(path.join(ARCHIV, alt), { recursive: true, force: true })
+  }
+  return true
+}
+
+async function archiviereAbgeschlossene() {
+  if (!gibtEs(RES)) return
+  for (const name of await readdir(RES)) {
+    if (!/^\d+$/.test(name)) continue
+    const pfad = path.join(RES, name)
+    const datei = path.join(pfad, 'manifest.json')
+    if (!gibtEs(datei)) continue
+    try {
+      const manifest = JSON.parse(await readFile(datei, 'utf8'))
+      if (manifest.status !== 'running' && manifest.commit === 'done') {
+        await archiviere({ nummer: Number(name), pfad })
+      }
+    } catch {
+      // Unlesbares Manifest bleibt liegen und wird nicht geloescht.
+    }
   }
 }
 
@@ -316,7 +350,7 @@ async function keyFrei(lease) {
 }
 
 async function starte(run, job, env) {
-  const argumente = [path.join('.agents', 'ci', 'run.mjs'), '--role', job.rolle, '--mode', job.modus]
+  const aufgeloest = {}
   for (const [k, roh] of Object.entries(job.felder ?? {})) {
     let v = String(roh)
     for (const treffer of [...v.matchAll(/\{\{job:(\d{3})\}\}/g)]) {
@@ -324,8 +358,11 @@ async function starte(run, job, env) {
       const inhalt = gibtEs(datei) ? await readFile(datei, 'utf8') : ''
       v = v.replaceAll(treffer[0], inhalt)
     }
-    argumente.push('--set', `${k}=${v}`)
+    aufgeloest[k] = v
   }
+  const payload = path.join(run.pfad, 'jobs', job.nr, 'input.json')
+  await writeFile(payload, `${JSON.stringify({ rolle: job.rolle, modus: job.modus, felder: aufgeloest }, null, 2)}\n`, 'utf8')
+  const argumente = [path.join('.agents', 'ci', 'run.mjs'), '--role', job.rolle, '--mode', job.modus, '--payload', path.relative(ROOT, payload)]
   for (const [k, v] of Object.entries(env)) argumente.push('--env', `${k}=${v}`)
   return new Promise((fertig) => {
     const kind = spawn(process.execPath, argumente, { cwd: ROOT, windowsHide: true })
@@ -554,6 +591,7 @@ async function daemon() {
   try {
     await mkdir(path.dirname(LOG), { recursive: true })
     await raeumeLeases()
+    await archiviereAbgeschlossene()
     let offen = await neuesterOffener()
     if (offen?.manifest.commit === 'pending') {
       const alt = await lastRun()
@@ -575,7 +613,7 @@ async function daemon() {
     while (true) {
       if (offen) {
         await prozess(offen)
-        await finalisiere(offen)
+        if (await finalisiere(offen)) await archiviere(offen)
         offen = null
         continue
       }
@@ -595,7 +633,7 @@ async function daemon() {
       }
       await anfrageStarten(run, naechste.datei)
       await prozess(run)
-      await finalisiere(run)
+      if (await finalisiere(run)) await archiviere(run)
     }
     return 0
   } finally {
