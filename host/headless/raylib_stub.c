@@ -95,6 +95,7 @@ int host_run_m51_check(void) { headless_block("--m51-check"); return 1; }
 int host_run_m52_check(void) { headless_block("--m52-check"); return 1; }
 int host_run_m6_check(void) { headless_block("--m6-check"); return 1; }
 int host_run_save_check(void) { headless_block("--save-check"); return 1; }
+int host_run_ux_keys(void) { headless_block("--ux-keys"); return 1; }
 
 /* Fensterzweig-Funktionen, die sim_host.c referenziert, im headless Bau aber
    nie erreicht werden (--dump-draw kehrt vor jeder Kontexterzeugung zurueck).

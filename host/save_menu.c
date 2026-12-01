@@ -1,6 +1,7 @@
 /* Save-Menue: reine Anzeige und Eingabe. Jeder Schreib- und Ladevorgang
    laeuft ueber den Desktop-SaveStore; der Kern bleibt die einzige Quelle. */
 #include "save_menu.h"
+#include "host_input.h"
 #include "save_store.h"
 #include "ui_shared.h"
 
@@ -44,7 +45,7 @@ bool host_save_menu_action(host_save_menu_t *menu, simcore_world_t *world,
 bool host_save_menu_key(host_save_menu_t *menu, simcore_world_t *world,
                         int *ticks_done) {
     if (!menu) return false;
-    if (IsKeyPressed(KEY_F5)) {
+    if (host_input_key(KEY_F5)) {
         menu->open = !menu->open;
         menu->notice_ok = false;
         snprintf(menu->notice, sizeof(menu->notice),
@@ -52,17 +53,17 @@ bool host_save_menu_key(host_save_menu_t *menu, simcore_world_t *world,
         return true;
     }
     if (!menu->open) return false;
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (host_input_key(KEY_ESCAPE)) {
         menu->open = false;
         return true;
     }
-    if (IsKeyPressed(KEY_ONE)) menu->slot = 1;
-    if (IsKeyPressed(KEY_TWO)) menu->slot = 2;
-    if (IsKeyPressed(KEY_THREE)) menu->slot = 3;
-    if (IsKeyPressed(KEY_S)) {
+    if (host_input_key(KEY_ONE)) menu->slot = 1;
+    if (host_input_key(KEY_TWO)) menu->slot = 2;
+    if (host_input_key(KEY_THREE)) menu->slot = 3;
+    if (host_input_key(KEY_S)) {
         host_save_menu_action(menu, world, ticks_done, HOST_SAVE_MENU_SAVE);
     }
-    if (IsKeyPressed(KEY_L)) {
+    if (host_input_key(KEY_L)) {
         host_save_menu_action(menu, world, ticks_done, HOST_SAVE_MENU_LOAD);
     }
     return true;
