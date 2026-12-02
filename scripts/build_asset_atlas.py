@@ -232,6 +232,8 @@ def main() -> int:
                 "id": place["drawing"]["id"],
                 "display": place["drawing"]["display"],
                 "source": place["drawing"]["source"],
+                **({"generator": place["drawing"]["generator"]}
+                   if place["drawing"].get("generator") else {}),
                 "rect": {"x": place["x"], "y": place["y"], "w": place["w"], "h": place["h"]},
                 "frame": {"w": place["frameW"], "h": place["frameH"], "count": len(place["drawing"]["frames"])},
                 "anchor": place["drawing"]["anchor"],

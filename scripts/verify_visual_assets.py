@@ -58,6 +58,10 @@ def main() -> int:
     for drawing in generated_figures:
         require(drawing["width"] == 16 and drawing["height"] == 24,
                 f"{drawing['id']} ist kein 16x24-Figurensprite")
+        require((ROOT / drawing.get("source", "")).is_file(),
+                f"{drawing['id']} hat keine echte Pixelquelle")
+        require((ROOT / drawing.get("generator", "")).is_file(),
+                f"{drawing['id']} hat keinen echten Varianten-Generator")
         require(1 <= len(drawing["frames"]) <= 16,
                 f"{drawing['id']} hat ungültige Framezahl")
         rows = [row for frame in drawing["frames"] for row in frame["pixels"]]

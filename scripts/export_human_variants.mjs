@@ -36,12 +36,13 @@ function rolePixels(pixels, action, phase, variant) {
   return rows.map((row) => row.join(""));
 }
 
-function withSource(drawing, source) {
+function withSource(drawing) {
   return {
     ...drawing,
     schemaVersion: 1,
     palette: "base",
-    source,
+    source: "preview/lib/figures.js",
+    generator: "scripts/export_human_variants.mjs",
     anchor: { x: 8, y: 22 },
   };
 }
@@ -53,16 +54,14 @@ if (baseDrawings.length !== 24) {
 const output = [];
 for (const drawing of baseDrawings) {
   const action = drawing.id.slice("human-worker-".length).split("-")[0];
-  output.push(withSource(
-    structuredClone(drawing),
-    "generated/figuren/" + drawing.id + ".json"
-  ));
+  output.push(withSource(structuredClone(drawing)));
 
   for (const role of ROLE_VARIANTS) {
     const variant = structuredClone(drawing);
     variant.id = drawing.id + "-v" + role.id;
     variant.display = drawing.display + " · " + role.name;
-    variant.source = "generated/figuren/" + variant.id + ".json";
+    variant.source = "preview/lib/figures.js";
+    variant.generator = "scripts/export_human_variants.mjs";
     variant.palette = "base";
     variant.schemaVersion = 1;
     variant.anchor = { x: 8, y: 22 };

@@ -55,6 +55,12 @@ def build_assets(root: Path = ROOT) -> list[dict]:
         seen.add(asset_id)
         if drawing.get("width") != 16 or drawing.get("height") != 24:
             raise RuntimeError(f"BLOCK: {asset_id} ist kein 16x24-Sprite")
+        for field in ("source", "generator"):
+            source_path = drawing.get(field)
+            if not isinstance(source_path, str) or not (root / source_path).is_file():
+                raise RuntimeError(
+                    f"BLOCK: {asset_id} hat keine reale {field}-Quelle: {source_path!r}"
+                )
         frames = drawing.get("frames")
         if not isinstance(frames, list) or not 1 <= len(frames) <= 16:
             raise RuntimeError(f"BLOCK: {asset_id} hat eine ungültige Framezahl")
