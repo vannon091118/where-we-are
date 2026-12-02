@@ -31,9 +31,21 @@ def load_atlas() -> dict:
         seen.add(drawing["id"])
         drawings.append({**drawing, "file": drawing["source"],
                          "group": "figuren", "span": [1, 1]})
+    # Ältere freie Zeichnungen ebenfalls im Labor sichtbar machen. Der
+    # Runtime-Atlas nimmt dieselben Dateien nach dem Katalog auf.
+    drawing_root = ROOT / "assets" / "drawings"
+    for path in sorted(drawing_root.rglob("*.json")):
+        drawing = json.loads(path.read_text(encoding="utf-8"))
+        if drawing["id"] in seen:
+            continue
+        seen.add(drawing["id"])
+        drawings.append({**drawing, "file": path.relative_to(ROOT).as_posix(),
+                         "group": "freie", "span": [1, 1]})
     groups = list(catalog["groups"])
     if not any(group[0] == "figuren" for group in groups):
         groups.append(["figuren", "Figuren"])
+    if not any(group[0] == "freie" for group in groups):
+        groups.append(["freie", "Weitere Zeichnungen"])
     _cache = {
         "cellSize": catalog["cellSize"],
         "groups": groups,

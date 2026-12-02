@@ -155,6 +155,13 @@ def main() -> int:
                 f"Vorhandene Weltzeichnung wird nicht in Streuung verwendet: {prop}")
     require("build_human_variants" in read("preview/atlas.py"),
             "Asset-Labor zeigt die Figurenquelle nicht")
+    preview_atlas = read("preview/atlas.py")
+    require("assets/drawings" in preview_atlas and '"group": "freie"' in preview_atlas,
+            "Asset-Labor blendet freie Zeichnungen aus")
+    room_view = read("host/world_rooms_view.c")
+    for furniture in ("raum-bett", "raum-kiste", "raum-amboss"):
+        require(furniture in room_view,
+                f"Raum-Innenausstattung fehlt: {furniture}")
     lab_html = read("preview/asset-lab.html")
     lab_js = read("preview/asset-lab.js")
     server = read("preview/server.py")
