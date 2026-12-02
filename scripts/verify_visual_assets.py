@@ -43,8 +43,8 @@ def main() -> int:
             "Asset-Labor-Gruppe Figuren fehlt")
     generated_figures = build_human_variants.build_assets(ROOT)
     figure_ids = {drawing["id"] for drawing in generated_figures}
-    require(len(generated_figures) == 40,
-            f"40 Figuren-Assets erwartet, {len(generated_figures)} gefunden")
+    require(len(generated_figures) == 96,
+            f"96 Figuren-Assets erwartet, {len(generated_figures)} gefunden")
     atlas_drawings = collect_drawings()
     atlas_ids = {drawing["id"] for drawing in atlas_drawings}
     require(figure_ids <= atlas_ids, "Figuren fehlen im nativen Atlas")
@@ -110,18 +110,28 @@ def main() -> int:
     generated_header = read("host/generated_content.h")
     animation_files = {entry["file"] for entry in
                        json.loads(read("content/animations/manifest.json"))["clips"]}
-    for direction in ("north", "south", "east", "west"):
-        filename = f"human-worker-walk-{direction}.json"
-        require(filename in animation_files, f"Walk-Clip {direction} fehlt")
-        clip = json.loads(read(f"content/animations/{filename}"))
-        require(clip["direction"] == direction and clip["action"] == "walk",
-                f"Walk-Clip {direction} hat falsche Richtung/Aktion")
-        expected_asset = ("human-worker-walk" if direction == "south"
-                          else f"human-worker-walk-{direction}")
-        require(clip["asset"] == expected_asset,
-                f"Walk-Clip {direction} zeigt auf falsches Asset")
-        require(clip["id"] in generated_header,
-                f"Walk-Clip {direction} fehlt im generierten Host-Header")
+    require(len(animation_files) == 24,
+            f"24 Animationsclips erwartet, {len(animation_files)} gefunden")
+    sprite_direction = {
+        "north": "up", "east": "right", "south": "down", "west": "left",
+    }
+    for action in ("idle", "walk", "carry", "work", "eat", "rest"):
+        for direction, sprite_dir in sprite_direction.items():
+            filename = f"human-worker-{action}-{direction}.json"
+            require(filename in animation_files, f"Clip {action}/{direction} fehlt")
+            clip = json.loads(read(f"content/animations/{filename}"))
+            require(clip["direction"] == direction and clip["action"] == action,
+                    f"Clip {action}/{direction} hat falsche Richtung/Aktion")
+            require(clip["asset"] == f"human-worker-{action}-{sprite_dir}",
+                    f"Clip {action}/{direction} zeigt auf falsches Sprite")
+            require(clip["id"] in generated_header,
+                    f"Clip {action}/{direction} fehlt im generierten Host-Header")
+    require('case SIMCORE_CITIZEN_WORK: return "work"' in host_view,
+            "Raylib stellt Arbeit nicht mit dem Werkzeug-Frame dar")
+    require("agent.id % 4u" in host_view and '"%s-v%u"' in host_view,
+            "Raylib verwendet die vier Bürger-Outfits nicht stabil")
+    require("figureSet()" not in read("preview/game.js"),
+            "Browser überschreibt die gemeinsamen Atlas-Figuren mit einer Zweitquelle")
 
     for enum_name, asset_id in (
         ("SIMCORE_SITE_TREE", "tree"),

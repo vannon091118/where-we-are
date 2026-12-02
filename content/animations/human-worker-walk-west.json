@@ -4,7 +4,7 @@
   "characterId": "human-worker",
   "action": "walk",
   "direction": "west",
-  "asset": "human-worker-walk-west",
+  "asset": "human-worker-walk-left",
   "frame_count": 4,
   "frame_indices": [
     0,
@@ -13,10 +13,10 @@
     3
   ],
   "durations_ms": [
-    120,
-    120,
-    120,
-    120
+    118,
+    118,
+    118,
+    118
   ],
   "anchor_x": 8,
   "anchor_y": 22,

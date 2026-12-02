@@ -7,10 +7,16 @@
   },
   "clips": [
     {
+      "file": "human-worker-idle-north.json"
+    },
+    {
+      "file": "human-worker-idle-east.json"
+    },
+    {
       "file": "human-worker-idle-south.json"
     },
     {
-      "file": "human-worker-walk-south.json"
+      "file": "human-worker-idle-west.json"
     },
     {
       "file": "human-worker-walk-north.json"
@@ -19,16 +25,58 @@
       "file": "human-worker-walk-east.json"
     },
     {
+      "file": "human-worker-walk-south.json"
+    },
+    {
       "file": "human-worker-walk-west.json"
+    },
+    {
+      "file": "human-worker-carry-north.json"
+    },
+    {
+      "file": "human-worker-carry-east.json"
     },
     {
       "file": "human-worker-carry-south.json"
     },
     {
+      "file": "human-worker-carry-west.json"
+    },
+    {
+      "file": "human-worker-work-north.json"
+    },
+    {
+      "file": "human-worker-work-east.json"
+    },
+    {
+      "file": "human-worker-work-south.json"
+    },
+    {
+      "file": "human-worker-work-west.json"
+    },
+    {
+      "file": "human-worker-eat-north.json"
+    },
+    {
+      "file": "human-worker-eat-east.json"
+    },
+    {
       "file": "human-worker-eat-south.json"
     },
     {
+      "file": "human-worker-eat-west.json"
+    },
+    {
+      "file": "human-worker-rest-north.json"
+    },
+    {
+      "file": "human-worker-rest-east.json"
+    },
+    {
       "file": "human-worker-rest-south.json"
+    },
+    {
+      "file": "human-worker-rest-west.json"
     }
   ]
 }

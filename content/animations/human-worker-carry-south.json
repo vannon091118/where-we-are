@@ -4,13 +4,25 @@
   "characterId": "human-worker",
   "action": "carry",
   "direction": "south",
-  "asset": "human-worker-carry",
-  "frame_count": 2,
-  "frame_indices": [0, 1],
-  "durations_ms": [220, 220],
+  "asset": "human-worker-carry-down",
+  "frame_count": 4,
+  "frame_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "durations_ms": [
+    132,
+    132,
+    132,
+    132
+  ],
   "anchor_x": 8,
   "anchor_y": 22,
   "loop": true,
   "equipment_count": 1,
-  "equipment": ["sack"]
+  "equipment": [
+    "sack"
+  ]
 }

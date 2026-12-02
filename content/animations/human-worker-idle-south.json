@@ -4,10 +4,16 @@
   "characterId": "human-worker",
   "action": "idle",
   "direction": "south",
-  "asset": "human-worker-idle",
+  "asset": "human-worker-idle-down",
   "frame_count": 2,
-  "frame_indices": [0, 1],
-  "durations_ms": [480, 480],
+  "frame_indices": [
+    0,
+    1
+  ],
+  "durations_ms": [
+    620,
+    620
+  ],
   "anchor_x": 8,
   "anchor_y": 22,
   "loop": true,

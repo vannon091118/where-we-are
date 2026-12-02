@@ -147,23 +147,48 @@ static void add_sites(host_world_view_t *view, simcore_world_t *world,
 
 static const char *citizen_clip_action(int action) {
     switch (action) {
-    case SIMCORE_CITIZEN_WORK: return "carry";
+    case SIMCORE_CITIZEN_WORK: return "work";
     case SIMCORE_CITIZEN_TO_FOOD: return "walk";
     case SIMCORE_CITIZEN_EATING: return "eat";
     case SIMCORE_CITIZEN_TO_REST: return "walk";
     case SIMCORE_CITIZEN_RESTING: return "rest";
+    case SIMCORE_CITIZEN_BLOCKED: return "idle";
     default: return "idle";
     }
 }
 
-static const char *citizen_clip_direction(int direction) {
-    switch (direction) {
+static const char *citizen_clip_direction(const simcore_world_t *world,
+                                           uint32_t citizen_index,
+                                           const simcore_agent_view_t *agent) {
+    if (!agent) return "south";
+    switch (agent->dir) {
     case 1: return "north";
     case 2: return "east";
     case 3: return "south";
     case 4: return "west";
-    default: return "south";
+    default:
+        break;
     }
+    /* Arbeitende Bürger richten die Darstellung zur Arbeitsstätte aus. */
+    if (world && agent->action == SIMCORE_CITIZEN_WORK) {
+        simcore_citizen_view_t citizen = { 0 };
+        uint32_t type = 0;
+        int32_t sx = 0, sy = 0, span_x = 0, span_y = 0;
+        if (simcore_get_citizen(world, citizen_index, &citizen) == SIMCORE_OK
+            && citizen.workplace != 0
+            && simcore_get_site_info(world, citizen.workplace,
+                                     &type, &sx, &sy) == SIMCORE_OK
+            && simcore_get_site_span(world, citizen.workplace,
+                                     &span_x, &span_y) == SIMCORE_OK) {
+            float dx = (float)sx + (float)span_x * 0.5f
+                - ((float)agent->col + 0.5f);
+            float dy = (float)sy + (float)span_y * 0.5f
+                - ((float)agent->row + 0.5f);
+            if (fabsf(dx) > fabsf(dy)) return dx > 0.0f ? "east" : "west";
+            if (fabsf(dy) > 0.01f) return dy > 0.0f ? "south" : "north";
+        }
+    }
+    return "south";
 }
 
 /* M6.5: LOD ist reine Anzeige; nah jede Figur, mittel jede zweite, fern jede achte. */
@@ -184,10 +209,10 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
         if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
         const host_clip_t *clip = host_clip_find(
             &view->clips, citizen_clip_action(agent.action),
-            citizen_clip_direction(agent.dir));
+            citizen_clip_direction(world, i, &agent));
         if (!clip) continue;
         const host_asset_t *asset = NULL;
-        uint32_t variant = agent.id % 5u;
+        uint32_t variant = agent.id % 4u;
         if (variant != 0u) {
             char variant_id[HOST_ASSET_ID];
             int written = snprintf(variant_id, sizeof(variant_id), "%s-v%u",
