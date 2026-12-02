@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { ROOT, ladeEnv, schluessel } from './env.mjs'
-import { REVIEW_SCHEMA, checkpointSchreiben, dateiHash, inhaltHash, queueAbschliessen, reviewErgebnisSpeichern, validiereReview } from './reviews.mjs'
+import { REVIEW_SCHEMA, checkpointSchreiben, claimAktualisieren, dateiHash, inhaltHash, queueAbschliessen, reviewErgebnisSpeichern, validiereReview } from './reviews.mjs'
 
 ladeEnv()
 
@@ -23,6 +23,9 @@ try {
   console.log(`BLOCK: Review-Anfrage unlesbar (${fehler.message})`)
   process.exit(2)
 }
+
+claimAktualisieren(anfragePfad)
+anfrage.pfad = anfragePfad
 
 const aktuell = dateiHash(anfrage.datei)
 if (aktuell !== anfrage.hash) {

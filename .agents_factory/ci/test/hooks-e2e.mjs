@@ -7,6 +7,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { ROOT } from '../prozess.mjs'
 import { hookEintraege } from '../hooks-quelle.mjs'
+import { reviewAnfordern } from '../reviews.mjs'
 
 const request = `hook-e2e-${Date.now()}`
 const trace = path.join(os.tmpdir(), `hook-trace-${Date.now()}.jsonl`)
@@ -71,6 +72,8 @@ const spur = readFileSync(path.join(ROOT, '.agents_factory', 'state', 'hooks.jso
 const letzterSpur = spur.at(-1)
 ok(letzterSpur.zeitpunkt === 'before' && letzterSpur.typ === 'any-tool', 'gespeicherter Command dispatcht mit den richtigen Argumenten')
 ok(String(letzterSpur.selbst).endsWith('factory-hook.cmd'), 'gespeicherter Command loggt sich als factory-hook.cmd')
+ok(hookEintraege().hooks.PostToolUse.filter((g) => g.matcher === 'Edit|Write').length === 1, 'E1: genau ein Datei-Matcher fuer Edit und Write')
+ok(!hookEintraege().hooks.PostToolUse.some((g) => g.matcher === 'Edit' || g.matcher === 'Write'), 'E1: keine ueberlappenden Einzel-Matcher')
 
 // 5. Die Bruecke, die echte Git-Hooks aufrufen, misst den echten Exit.
 const gitBridge = path.join(ROOT, '.agents_factory', 'hooks', 'factory-git-hook')
@@ -96,6 +99,17 @@ const erlaubt = await lauf(process.execPath, [dispatch, 'before', 'terminal-comm
 ok(erlaubt.exit === 0, 'ungeschuetzte Aktion laeuft durch')
 const cmdBlock = await lauf('cmd.exe', ['/d', '/c', cmdWrapper, 'before', 'terminal-command'], { eingabe: JSON.stringify({ tool_name: 'Bash', tool_input: { command: gitCommit } }) })
 ok(cmdBlock.exit === 2 && /blockiert/.test(cmdBlock.stderr), 'cmd.exe: geschuetzte Aktion blockiert (exit 2)')
+
+// 6b. E2: ein bestehender Queue-Eintrag wird beim zweiten Anfordern uebersprungen.
+const idemDatei = path.join(ROOT, 'artifacts', 'agents', `review-idem ${request}.md`)
+writeFileSync(idemDatei, 'idem\n', 'utf8')
+const idemRelativ = path.relative(ROOT, idemDatei).split(path.sep).join('/')
+const erster = reviewAnfordern({ request, datei: idemRelativ })
+const zweiter = reviewAnfordern({ request, datei: idemRelativ })
+ok(!erster.uebersprungen && zweiter.uebersprungen === true, 'E2: bestehender Queue-Eintrag liefert uebersprungen:true')
+ok(readdirSync(queueDir).filter((x) => x.startsWith(`${request}__`) && x.includes('review-idem')).length === 1, 'E2: kein zweiter Queue-Eintrag')
+rmSync(idemDatei, { force: true })
+for (const name of readdirSync(queueDir)) if (name.includes(`review-idem ${request}`)) rmSync(path.join(queueDir, name), { force: true })
 
 // 7. After-Hook ohne Pipeline startet --review und arbeitet die Queue ab.
 // Der Mock wird an den detached Review-Prozess vererbt.

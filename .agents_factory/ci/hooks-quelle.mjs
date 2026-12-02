@@ -27,8 +27,6 @@ const TYPEN = [
   ['any-tool', '*'],
   ['terminal-command', 'Bash'],
   ['file-change', 'Edit|Write'],
-  ['file-edit', 'Edit'],
-  ['file-write', 'Write'],
   ['file-read', 'Read'],
   ['other', 'spawn_agents'],
 ]

@@ -3,7 +3,7 @@
 // neuen GO fuer denselben Dateistand UND einen abgehakten Fix-TODO.
 // Ein Reviewer-Ergebnis ist ein strukturierter Vertrag, kein Texttreffer.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -15,6 +15,9 @@ const DONE = path.join(STATE, 'done')
 const CHECK = path.join(STATE, 'checkpoints')
 const BLOCK = path.join(STATE, 'blockers')
 const FIXES = path.join(STATE, 'fixes')
+const INFLIGHT = path.join(STATE, 'inflight')
+const QUARANTINE = path.join(STATE, 'quarantine')
+const MAX_VERSUCHE = 3
 const REQUEST_DATEI = path.join(BASIS, 'state', 'request.json')
 
 export const REVIEW_SCHEMA = 'factory.review/v1'
@@ -88,7 +91,147 @@ export function aktuellerCheckpoint(request, datei) {
 
 export function reviewVorhanden() {
   mk(QUEUE)
-  return readdirSync(QUEUE).some((n) => n.endsWith('.json'))
+  mk(INFLIGHT)
+  return readdirSync(QUEUE).some((n) => n.endsWith('.json')) || readdirSync(INFLIGHT).some((n) => n.endsWith('.json'))
+}
+
+// Ein Claim gehoert genau einem Prozess. Kein Timer, kein Heartbeat: Der
+// naechste Aufruf ist das Ereignis, das tote Claims aufraeumt.
+function pidLebt(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (fehler) {
+    return fehler?.code === 'EPERM'
+  }
+}
+
+function lockBesitzer(pfad) {
+  try {
+    return Number(readFileSync(pfad, 'utf8'))
+  } catch {
+    return NaN
+  }
+}
+
+function quarantaene(pfad, grund) {
+  mk(QUARANTINE)
+  // Den Eintrag zuerst atomar beanspruchen, dann erst bewerten und ablegen:
+  // zwei Aufraeumer duerfen keine zweite Quarantaene-Datei erzeugen.
+  const temp = path.join(QUARANTINE, `${path.basename(pfad)}.${process.pid}.${Date.now()}.claim`)
+  try {
+    renameSync(pfad, temp)
+  } catch {
+    return
+  }
+  let eintrag = null
+  try {
+    eintrag = JSON.parse(readFileSync(temp, 'utf8'))
+  } catch {
+    eintrag = null
+  }
+  const roh = path.basename(pfad)
+  const name = eintrag ? roh : roh.replace(/\.json$/, '.unlesbar.json')
+  let ziel = path.join(QUARANTINE, name)
+  if (existsSync(ziel)) ziel = path.join(QUARANTINE, `${path.basename(name, '.json')}.${Date.now()}.json`)
+  if (eintrag) {
+    eintrag.quarantaene = { grund, zeit: new Date().toISOString() }
+    try {
+      writeFileSync(temp, `${JSON.stringify(eintrag, null, 2)}\n`, 'utf8')
+    } catch {
+      // Inhalt bleibt unveraendert; die Quarantaene zaehlt trotzdem.
+    }
+  }
+  try {
+    renameSync(temp, ziel)
+  } catch {
+    rmSync(temp, { force: true })
+  }
+}
+
+// Ein Lock pro Eintrag, atomar per Hardlink erworben und mit der PID des
+// Besitzers gefuellt, bevor er sichtbar wird. recycling() respektiert ihn.
+function lockErwerben(name) {
+  const lock = path.join(INFLIGHT, `${name}.lock`)
+  const temp = `${lock}.${process.pid}.${Date.now()}.tmp`
+  try {
+    writeFileSync(temp, String(process.pid), 'utf8')
+    linkSync(temp, lock)
+    return lock
+  } catch {
+    try {
+      writeFileSync(lock, String(process.pid), { flag: 'wx' })
+      return lock
+    } catch {
+      return null
+    }
+  } finally {
+    rmSync(temp, { force: true })
+  }
+}
+
+// Gibt Claims toter Prozesse in die Queue zurueck; nach MAX_VERSUCHE wandern
+// sie in die Quarantaene, damit ein kaputter Eintrag nicht ewig blockt.
+export function recycling() {
+  mk(QUEUE)
+  mk(INFLIGHT)
+  // Ein Lock ohne zugehoeriges Inflight-JSON entsteht, wenn der Prozess
+  // zwischen Lock-Erwerb und Queue->Inflight-Rename stirbt. Der Queue-Eintrag
+  // bleibt liegen; der tote Lock darf ihn nicht dauerhaft blockieren.
+  for (const name of readdirSync(INFLIGHT).filter((n) => n.endsWith('.lock'))) {
+    const json = name.slice(0, -'.lock'.length)
+    if (!json.endsWith('.json') || existsSync(path.join(INFLIGHT, json))) continue
+    const besitzer = lockBesitzer(path.join(INFLIGHT, name))
+    if (Number.isInteger(besitzer) && pidLebt(besitzer)) continue
+    rmSync(path.join(INFLIGHT, name), { force: true })
+  }
+  const frei = []
+  for (const name of readdirSync(INFLIGHT).filter((n) => n.endsWith('.json'))) {
+    const pfad = path.join(INFLIGHT, name)
+    const lock = path.join(INFLIGHT, `${name}.lock`)
+    if (existsSync(lock)) {
+      const besitzer = lockBesitzer(lock)
+      if (!Number.isInteger(besitzer) || pidLebt(besitzer)) continue
+      rmSync(lock, { force: true })
+    }
+    let eintrag
+    try {
+      eintrag = JSON.parse(readFileSync(pfad, 'utf8'))
+    } catch {
+      quarantaene(pfad, 'unlesbarer Claim')
+      continue
+    }
+    if (pidLebt(Number(eintrag.pid))) continue
+    if (Number(eintrag.versuche ?? 0) >= MAX_VERSUCHE) {
+      quarantaene(pfad, `nach ${MAX_VERSUCHE} Versuchen abgebrochen`)
+      continue
+    }
+    try {
+      renameSync(pfad, path.join(QUEUE, name))
+      frei.push(name)
+    } catch {
+      // Ein anderer Aufraeumer war zuerst da.
+    }
+  }
+  return frei
+}
+
+// Der Review-Prozess uebernimmt den Claim mit seiner eigenen PID; stirbt er,
+// ist der Claim fuer den naechsten Aufruf erkennbar tot.
+export function claimAktualisieren(pfad) {
+  const temp = `${pfad}.${process.pid}.tmp`
+  try {
+    const eintrag = JSON.parse(readFileSync(pfad, 'utf8'))
+    eintrag.pid = process.pid
+    eintrag.gestartet = new Date().toISOString()
+    writeFileSync(temp, `${JSON.stringify(eintrag, null, 2)}\n`, 'utf8')
+    renameSync(temp, pfad)
+    return eintrag
+  } catch {
+    rmSync(temp, { force: true })
+    return null
+  }
 }
 
 export function reviewAnfordern({ request = aktuellerRequest(), datei, rolle = '', auftrag = '' }) {
@@ -108,31 +251,82 @@ export function reviewAnfordern({ request = aktuellerRequest(), datei, rolle = '
   const bestehend = aktuellerCheckpoint(kontext, ziel)
   if (bestehend && bestehend.hash === hash && bestehend.verdict === 'GO') return { uebersprungen: true, hash, request: kontext }
   const id = `${slug(kontext)}__${slug(ziel)}__${hash.slice(0, 12)}`
-  const dateiZiel = path.join(mk(QUEUE), `${id}.json`)
-  if (!existsSync(dateiZiel)) {
+  const freigegeben = recycling()
+  mk(QUARANTINE)
+  const quarantaeniert = readdirSync(QUARANTINE).some((n) => {
+    if (!n.endsWith('.json')) return false
+    try {
+      const eintrag = JSON.parse(readFileSync(path.join(QUARANTINE, n), 'utf8'))
+      return eintrag?.datei === ziel && eintrag?.hash === hash
+    } catch {
+      return false
+    }
+  })
+  if (quarantaeniert) {
+    // Derselbe Stand bleibt quarantaeniert; eine inhaltliche Aenderung erzeugt
+    // einen neuen Hash und damit einen neuen Eintrag.
+    return { uebersprungen: true, quarantaene: true, id, hash, datei: ziel, request: kontext }
+  }
+  const dateiZiel = path.join(QUEUE, `${id}.json`)
+  const claimZiel = path.join(INFLIGHT, `${id}.json`)
+  if (existsSync(dateiZiel) || existsSync(claimZiel)) {
+    const wieder = freigegeben.includes(`${id}.json`)
+    return { uebersprungen: !wieder, id, hash, datei: ziel, request: kontext, ...(wieder ? { wiederaufgenommen: true } : {}) }
+  }
+  try {
     writeFileSync(
       dateiZiel,
       `${JSON.stringify({ id, request: kontext, kontextFehlt: !request, datei: ziel, hash, rolle, auftrag, angefordert: new Date().toISOString(), versuche: 0 }, null, 2)}\n`,
-      'utf8',
+      { encoding: 'utf8', flag: 'wx' },
     )
+  } catch (fehler) {
+    if (fehler?.code === 'EEXIST') return { uebersprungen: true, id, hash, datei: ziel, request: kontext }
+    throw fehler
   }
   return { id, hash, datei: ziel, request: kontext }
 }
 
 export function naechsteReview() {
-  mk(QUEUE)
+  recycling()
   const dateien = readdirSync(QUEUE).filter((n) => n.endsWith('.json')).sort()
-  if (!dateien.length) return null
-  const voll = path.join(QUEUE, dateien[0])
-  try {
-    const anfrage = { ...JSON.parse(readFileSync(voll, 'utf8')), pfad: voll }
-    anfrage.versuche = Number(anfrage.versuche ?? 0) + 1
-    writeFileSync(voll, `${JSON.stringify(anfrage, null, 2)}\n`, 'utf8')
-    return anfrage
-  } catch {
-    renameSync(voll, path.join(mk(DONE), `${dateien[0]}.unlesbar`))
-    return null
+  for (const name of dateien) {
+    const lock = lockErwerben(name)
+    if (!lock) continue
+    try {
+      const quelle = path.join(QUEUE, name)
+      const ziel = path.join(INFLIGHT, name)
+      if (existsSync(ziel)) continue
+      let anfrage
+      try {
+        anfrage = JSON.parse(readFileSync(quelle, 'utf8'))
+      } catch {
+        renameSync(quelle, path.join(mk(DONE), `${name}.unlesbar`))
+        continue
+      }
+      if (Number(anfrage.versuche ?? 0) >= MAX_VERSUCHE) {
+        quarantaene(quelle, `nach ${MAX_VERSUCHE} Versuchen abgebrochen`)
+        continue
+      }
+      anfrage.versuche = Number(anfrage.versuche ?? 0) + 1
+      anfrage.pid = process.pid
+      anfrage.uebernommen = new Date().toISOString()
+      const temp = `${ziel}.${process.pid}.${Date.now()}.tmp`
+      try {
+        // Erst den Queue-Eintrag atomar auf den neuen Stand ziehen, dann den
+        // Namen nach inflight/ bewegen. Kein Fenster mit altem Inhalt.
+        writeFileSync(temp, `${JSON.stringify(anfrage, null, 2)}\n`, 'utf8')
+        renameSync(temp, quelle)
+        renameSync(quelle, ziel)
+      } catch {
+        rmSync(temp, { force: true })
+        continue
+      }
+      return { ...anfrage, pfad: ziel }
+    } finally {
+      rmSync(lock, { force: true })
+    }
   }
+  return null
 }
 
 export function queueAbschliessen(anfrage) {
