@@ -180,6 +180,9 @@ def main() -> int:
             "Raylib-Bau-Ghost nutzt Gerüst-/Belegungs-Assets nicht")
     require("SIMCORE_ROOM_TYPE_COUNT" in build_view,
             "Raylib-Auswahl durchläuft nicht alle Kern-Raumtypen")
+    require("state->hover_col = -1" in build_view
+            and "state->plan_status = SIMCORE_ERR_INVALID_ARG" in build_view,
+            "Raylib zeigt vor dem ersten Cursor-Feld eine veraltete Bauvorschau")
     roof_view = read("host/world_roof_view.c")
     for detail in ("dach-schornstein", "dach-luke"):
         require(f'"{detail}"' in roof_view,

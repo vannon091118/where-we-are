@@ -52,11 +52,18 @@ void host_live_build_toggle(host_live_actions_t *state) {
     if (!state) return;
     if (state->build_tool) {
         state->build_tool = false;
+        state->hover_col = -1;
+        state->hover_row = -1;
+        state->hover_valid = false;
         set_notice(state, true, "Bauen abgelegt");
         return;
     }
     state->work_tool = false;
     state->build_tool = true;
+    state->hover_col = -1;
+    state->hover_row = -1;
+    state->hover_valid = false;
+    state->plan_status = SIMCORE_ERR_INVALID_ARG;
     snprintf(state->notice, sizeof(state->notice),
              "BAUEN: %s · Feld anklicken", host_live_room_label(state->room_type));
     state->notice_ok = true;
@@ -69,7 +76,10 @@ void host_live_build_cycle(host_live_actions_t *state) {
         return;
     }
     state->room_type = (state->room_type + 1) % SIMCORE_ROOM_TYPE_COUNT;
+    state->hover_col = -1;
+    state->hover_row = -1;
     state->hover_valid = false;
+    state->plan_status = SIMCORE_ERR_INVALID_ARG;
     snprintf(state->notice, sizeof(state->notice),
              "BAUEN: %s · Feld anklicken", host_live_room_label(state->room_type));
     state->notice_ok = true;
@@ -139,6 +149,7 @@ bool host_live_build_click(host_live_actions_t *state,
              room_id, branch);
     state->notice_ok = true;
     state->hover_valid = false;
+    state->plan_status = SIMCORE_ERR_ROOM_BLOCKED;
     return true;
 }
 
