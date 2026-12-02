@@ -245,6 +245,7 @@ static void draw_selection(const host_world_view_t *view,
                                  &span_x, &span_y) != SIMCORE_OK) {
         return;
     }
+    if (!site_asset_id(type)) return;
     Vector2 a = host_camera_world_to_view(
         &view->camera, (float)sx * FIELD_WORLD, (float)sy * FIELD_WORLD);
     Vector2 b = host_camera_world_to_view(

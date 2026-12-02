@@ -131,7 +131,11 @@ def build_assets(root: Path = ROOT) -> list[dict]:
     output: list[dict] = []
     for asset_id, drawing in base.items():
         original = copy.deepcopy(drawing)
-        original["source"] = f"generated/figuren/{asset_id}.json"
+        original["source"] = (
+            f"assets/drawings/{SOURCE_FILES[asset_id]}"
+            if asset_id in SOURCE_FILES
+            else f"generated/figuren/{asset_id}.json"
+        )
         output.append(original)
         for variant, remap in VARIANT_PALETTES.items():
             palette_variant = copy.deepcopy(drawing)
