@@ -7,7 +7,9 @@ SIMCORE := ../cpp-core/build/libsimcore.a
 BUILD_DIR := build
 HOST := $(BUILD_DIR)/where-we-are-host
 CONTENT := generated_content.h
-CONTENT_SRC := ../scripts/gen_host_content.py ../preview/server_config.py ../preview/recipes.py \
+CONTENT_SRC := ../scripts/gen_host_content.py ../scripts/gen_host_clips.py \
+	$(wildcard ../content/animations/*.json) \
+	../preview/server_config.py ../preview/recipes.py \
 	../content/kernel.json ../content/resources.json ../content/sites.json \
 	../content/site-instances.json ../content/recipes.json ../content/discoveries.json \
 	../content/start-state.json ../content/strings.json

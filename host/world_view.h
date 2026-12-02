@@ -28,6 +28,10 @@ typedef struct {
     float light_phase;      /* 0 Mitternacht, 0.5 Mittag; reine Anzeige */
     bool hud;               /* Tick-, Zoom- und Auswahlzeile; reine Anzeige */
     uint32_t selected_site; /* 0 keine; Anzeigezustand, nicht im Hash */
+    const simcore_world_t *site_cache_world;
+    uint32_t site_cache_ids[SIMCORE_MAX_SITES];
+    uint32_t site_cache_count;
+    bool site_cache_valid;
     char m5_hash[65];       /* fester M5.0-Referenzhash; reine Anzeige */
     uint32_t roof_suppressed; /* M5.3: Figuren unter solidem Fern-Dach */
     bool roofs_after_actors;  /* M5.3: Zeichenreihenfolge, reine Anzeige */

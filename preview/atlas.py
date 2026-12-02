@@ -1,5 +1,6 @@
 """Atlas aus assets/atlas: Gelände, Karte, Stätten und Gebäude."""
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,9 +19,24 @@ def load_atlas() -> dict:
     for entry in catalog["drawings"]:
         drawing = json.loads((ATLAS_ROOT / entry["file"]).read_text(encoding="utf-8"))
         drawings.append({**drawing, "file": entry["file"], "group": entry.get("group"), "span": entry.get("span")})
+    # Das Asset-Labor zeigt dieselben generierten Figuren wie der native Atlas.
+    scripts = ROOT / "scripts"
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    from build_human_variants import build_assets
+    seen = {drawing["id"] for drawing in drawings}
+    for drawing in build_assets(ROOT):
+        if drawing["id"] in seen:
+            continue
+        seen.add(drawing["id"])
+        drawings.append({**drawing, "file": drawing["source"],
+                         "group": "figuren", "span": [1, 1]})
+    groups = list(catalog["groups"])
+    if not any(group[0] == "figuren" for group in groups):
+        groups.append(["figuren", "Figuren"])
     _cache = {
         "cellSize": catalog["cellSize"],
-        "groups": catalog["groups"],
+        "groups": groups,
         "drawings": drawings,
         "palette": palette,
     }

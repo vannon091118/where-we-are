@@ -25,7 +25,9 @@ typedef struct {
 static const host_clip_def_t HOST_CLIPS[] = {
     { "human-worker-idle-south", "idle", "south", "human-worker-idle", 2, { 0, 1 }, { 480, 480 }, 8, 22, true, 0, {  } },
     { "human-worker-walk-south", "walk", "south", "human-worker-walk", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
-    { "human-worker-walk-north", "walk", "north", "human-worker-walk", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-north", "walk", "north", "human-worker-walk-north", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-east", "walk", "east", "human-worker-walk-east", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-west", "walk", "west", "human-worker-walk-west", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
     { "human-worker-carry-south", "carry", "south", "human-worker-carry", 2, { 0, 1 }, { 220, 220 }, 8, 22, true, 1, { "sack" } },
     { "human-worker-eat-south", "eat", "south", "human-worker-eat", 4, { 0, 1, 2, 3 }, { 240, 240, 240, 240 }, 8, 22, false, 0, {  } },
     { "human-worker-rest-south", "rest", "south", "human-worker-rest", 4, { 0, 1, 2, 3 }, { 520, 520, 520, 520 }, 8, 22, true, 0, {  } },

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -30,10 +31,38 @@ def read(path: str) -> str:
 def main() -> int:
     sys.path.insert(0, str(ROOT / "scripts"))
     import gelaende_tiles
+    import build_human_variants
+    from build_asset_atlas import collect_drawings
 
     palette = json.loads(read("assets/atlas/base-palette.json"))["colors"]
     catalog = json.loads(read("assets/atlas/catalog.json"))
     catalog_by_id = {entry["id"]: entry for entry in catalog["drawings"]}
+    require(len(catalog_by_id) == len(catalog["drawings"]),
+            "catalog.json enthält doppelte Asset-IDs")
+    require(any(group[0] == "figuren" for group in catalog["groups"]),
+            "Asset-Labor-Gruppe Figuren fehlt")
+    generated_figures = build_human_variants.build_assets(ROOT)
+    figure_ids = {drawing["id"] for drawing in generated_figures}
+    require(len(generated_figures) == 40,
+            f"40 Figuren-Assets erwartet, {len(generated_figures)} gefunden")
+    atlas_drawings = collect_drawings()
+    atlas_ids = {drawing["id"] for drawing in atlas_drawings}
+    require(figure_ids <= atlas_ids, "Figuren fehlen im nativen Atlas")
+    host_asset_limit = int(re.search(
+        r"#define HOST_ASSET_MAX (\\d+)", read("host/assets.h")
+    ).group(1))
+    require(len(atlas_drawings) <= host_asset_limit,
+            f"Atlas {len(atlas_drawings)} überschreitet Host-Limit {host_asset_limit}")
+    for drawing in generated_figures:
+        require(drawing["width"] == 16 and drawing["height"] == 24,
+                f"{drawing['id']} ist kein 16x24-Figurensprite")
+        require(1 <= len(drawing["frames"]) <= 16,
+                f"{drawing['id']} hat ungültige Framezahl")
+        rows = [row for frame in drawing["frames"] for row in frame["pixels"]]
+        require(all(len(row) == drawing["width"] for row in rows),
+                f"{drawing['id']} enthält falsch breite Pixelzeilen")
+        require(set("".join(rows)) <= (set(palette) | {"."}),
+                f"{drawing['id']} verwendet unbekannte Palettenschlüssel")
     generated = {drawing["id"]: drawing for drawing in gelaende_tiles.drawings()}
 
     for asset_id, expected_frames in REQUIRED.items():
@@ -75,6 +104,53 @@ def main() -> int:
     host_view = read("host/world_view.c")
     host_demo = read("host/assets_demo.c")
     host_entry = read("host/sim_host.c")
+    host_actions = read("host/live_actions.c")
+    generated_header = read("host/generated_content.h")
+    animation_files = {entry["file"] for entry in
+                       json.loads(read("content/animations/manifest.json"))["clips"]}
+    for direction in ("north", "south", "east", "west"):
+        filename = f"human-worker-walk-{direction}.json"
+        require(filename in animation_files, f"Walk-Clip {direction} fehlt")
+        clip = json.loads(read(f"content/animations/{filename}"))
+        require(clip["direction"] == direction and clip["action"] == "walk",
+                f"Walk-Clip {direction} hat falsche Richtung/Aktion")
+        require(clip["asset"] == f"human-worker-walk-{direction}",
+                f"Walk-Clip {direction} zeigt auf falsches Asset")
+        require(clip["id"] in generated_header,
+                f"Walk-Clip {direction} fehlt im generierten Host-Header")
+
+    for enum_name, asset_id in (
+        ("SIMCORE_SITE_TREE", "tree"),
+        ("SIMCORE_SITE_STONE_SCATTER", "stone-scatter"),
+        ("SIMCORE_SITE_BUSH", "bush-berry"),
+        ("SIMCORE_SITE_ORE_NODE", "ore-node"),
+        ("SIMCORE_SITE_COAL_NODE", "coal-node"),
+        ("SIMCORE_SITE_CLEAR_GROUND", "clear-ground"),
+        ("SIMCORE_SITE_FIELD", "field"),
+        ("SIMCORE_SITE_FIREPIT", "firepit"),
+        ("SIMCORE_SITE_STORE_TENT", "store-tent"),
+        ("SIMCORE_SITE_FORGE", "forge"),
+        ("SIMCORE_SITE_ENGINEERING_SHOP", "engineering-shop"),
+    ):
+        require(enum_name in host_view, f"Raylib-Site-Mapping fehlt: {enum_name}")
+        require(asset_id in catalog_by_id, f"Site-Asset fehlt im Katalog: {asset_id}")
+    require("simcore_get_site_count" in host_view
+            and "simcore_get_site_at" in host_view
+            and "site_cache_valid" in host_view,
+            "Raylib-Stätten werden nicht dynamisch aus der Kernkarte gelesen")
+    require("SIMCORE_MAX_CITIZENS" in host_view,
+            "Raylib begrenzt die gezeichneten Bürger nicht auf den Kernvertrag")
+    require("citizen_clip_direction(agent.dir)" in host_view,
+            "Raylib-Bürger nutzen keine vier Richtungsclips")
+    require("agent.id % 5u" in host_view and '"%s-v%u"' in host_view,
+            "Raylib-Bürger nutzen keine stabilen Figurenvarianten")
+    require("i < 5u" not in host_actions and "simcore_get_agent" in host_actions,
+            "Bürgerauswahl nutzt nicht die tatsächlichen Agentenpositionen")
+    for prop in ("tree-bare", "bush-berry", "pile-stone", "pile-wood"):
+        require(f'"{prop}"' in host_chunks,
+                f"Vorhandene Weltzeichnung wird nicht in Streuung verwendet: {prop}")
+    require("build_human_variants" in read("preview/atlas.py"),
+            "Asset-Labor zeigt die Figurenquelle nicht")
     lab_html = read("preview/asset-lab.html")
     lab_js = read("preview/asset-lab.js")
     server = read("preview/server.py")
@@ -117,8 +193,9 @@ def main() -> int:
     print(
         "Visual Asset Foundation: PASS | "
         f"{len(catalog['drawings'])} Katalogzeichnungen | "
-        f"{len(REQUIRED)} neue Tiles | "
-        "Browser + Raylib + 32-Bit-Variantenhash verdrahtet"
+        f"{len(generated_figures)} Figuren-Assets | "
+        f"{len(REQUIRED)} Gelände-Checks | "
+        "Browser + Raylib + dynamische Stätten + Figuren-LOD verdrahtet"
     )
     return 0
 

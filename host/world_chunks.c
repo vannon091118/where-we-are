@@ -62,6 +62,7 @@ static const char *scatter_asset(uint8_t type, int32_t x, int32_t y,
     if (type == SIMCORE_FIELD_FOREST) {
         if (h % 7u == 0u) {
             *shadow = true;
+            if (h % 5u == 0u) return "tree-bare";
             return (h & 1u) ? "tree" : "tree-pine";
         }
         return NULL;
@@ -72,8 +73,9 @@ static const char *scatter_asset(uint8_t type, int32_t x, int32_t y,
             *shadow = true;
             return (h & 1u) ? "tree" : "tree-pine";
         }
-        if (h % 83u == 0u) return "bush";
-        if (h % 151u == 0u) return "stone-scatter";
+        if (h % 83u == 0u) return (h % 3u == 0u) ? "bush-berry" : "bush";
+        if (h % 151u == 0u) return (h & 1u) ? "pile-stone" : "stone-scatter";
+        if (h % 211u == 0u) return "pile-wood";
         return NULL;
     }
     if (type == SIMCORE_FIELD_SAND || type == SIMCORE_FIELD_SHORE_N

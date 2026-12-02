@@ -24,54 +24,57 @@ static void set_notice(host_live_actions_t *state, bool ok,
     state->notice_ok = ok;
 }
 
+static void agent_world_foot(const simcore_agent_view_t *agent, Vector2 *out) {
+    if (!agent || !out) return;
+    float fraction = (float)agent->segment_milli / 1000.0f;
+    if (fraction < 0.0f) fraction = 0.0f;
+    if (fraction > 1.0f) fraction = 1.0f;
+    float col = (float)agent->col
+        + (float)(agent->next_col - agent->col) * fraction;
+    float row = (float)agent->row
+        + (float)(agent->next_row - agent->row) * fraction;
+    out->x = (col + 0.5f) * FIELD_WORLD;
+    out->y = (row + 1.0f) * FIELD_WORLD;
+}
+
 static bool citizen_at(const simcore_world_t *world,
                        const host_camera_t *camera, Vector2 view_point,
                        uint32_t *id) {
     if (!camera) return false;
     uint32_t count = 0;
     if (simcore_get_citizen_count(world, &count) != SIMCORE_OK) return false;
-    for (uint32_t i = 0; i < count && i < 5u; ++i) {
-        simcore_citizen_view_t citizen = { 0 };
-        if (simcore_get_citizen(world, i, &citizen) != SIMCORE_OK) continue;
+    float best_distance = 1.0e30f;
+    uint32_t best_id = 0;
+    for (uint32_t i = 0; i < count && i < SIMCORE_MAX_CITIZENS; ++i) {
+        simcore_agent_view_t agent = { 0 };
+        if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
         Vector2 foot = { 0, 0 };
-        if (!host_live_actions_citizen_point(world, citizen.id, &foot)) {
-            continue;
-        }
+        agent_world_foot(&agent, &foot);
         Vector2 point = host_camera_world_to_view(camera, foot.x, foot.y);
-        float dx = fabsf(view_point.x - point.x);
+        float dx = view_point.x - point.x;
         float dy = view_point.y - point.y;
-        if (dx <= 11.0f && dy >= -28.0f && dy <= 3.0f) {
-            if (id) *id = citizen.id;
-            return true;
+        if (fabsf(dx) > 11.0f || dy < -28.0f || dy > 3.0f) continue;
+        float distance = dx * dx + dy * dy;
+        if (distance < best_distance) {
+            best_distance = distance;
+            best_id = agent.id;
         }
     }
-    return false;
+    if (best_id == 0) return false;
+    if (id) *id = best_id;
+    return true;
 }
 
 bool host_live_actions_citizen_point(const simcore_world_t *world,
                                      uint32_t id, Vector2 *out) {
-    if (!world || !out) return false;
-    simcore_field_view_t field = { 0 };
-    if (simcore_get_field_terrain(world, &field) != SIMCORE_OK) return false;
+    if (!world || !out || id == 0) return false;
     uint32_t count = 0;
     if (simcore_get_citizen_count(world, &count) != SIMCORE_OK) return false;
-    for (uint32_t i = 0; i < count; ++i) {
-        simcore_citizen_view_t citizen = { 0 };
-        if (simcore_get_citizen(world, i, &citizen) != SIMCORE_OK) continue;
-        if (citizen.id != id) continue;
-        int32_t col = field.settlement_x;
-        int32_t row = field.settlement_y;
-        if (citizen.workplace != 0) {
-            uint32_t type = 0;
-            int32_t sx = 0, sy = 0;
-            if (simcore_get_site_info(world, citizen.workplace, &type,
-                                      &sx, &sy) == SIMCORE_OK) {
-                col = sx;
-                row = sy;
-            }
-        }
-        out->x = ((float)col + 0.5f) * FIELD_WORLD;
-        out->y = ((float)row + 1.0f) * FIELD_WORLD;
+    for (uint32_t i = 0; i < count && i < SIMCORE_MAX_CITIZENS; ++i) {
+        simcore_agent_view_t agent = { 0 };
+        if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
+        if (agent.id != id) continue;
+        agent_world_foot(&agent, out);
         return true;
     }
     return false;

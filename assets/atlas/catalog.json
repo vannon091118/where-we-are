@@ -3,131 +3,1520 @@
   "palette": "base",
   "cellSize": 16,
   "style": "top-down-cell",
-  "groups": [["welt", "Welt"], ["gelaende", "Gelände"], ["karte", "Karte"], ["staette", "Stätten"], ["gebaeude", "Gebäude"]],
+  "groups": [
+    [
+      "welt",
+      "Welt"
+    ],
+    [
+      "gelaende",
+      "Gelände"
+    ],
+    [
+      "karte",
+      "Karte"
+    ],
+    [
+      "staette",
+      "Stätten"
+    ],
+    [
+      "gebaeude",
+      "Gebäude"
+    ],
+    [
+      "figuren",
+      "Figuren"
+    ]
+  ],
   "drawings": [
-    {"display": "Region, Beispielsaat", "file": "welt/region-plate.json", "group": "welt", "id": "region-plate", "place": "nw", "siteId": null, "span": [32, 20]},
-    {"display": "Gras", "file": "gelaende/grass.json", "group": "gelaende", "id": "grass", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Gras mit Büscheln", "file": "gelaende/grass-tuft.json", "group": "gelaende", "id": "grass-tuft", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Trockengras", "file": "gelaende/grass-dry.json", "group": "gelaende", "id": "grass-dry", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Freier Boden", "file": "gelaende/clear-ground.json", "group": "gelaende", "id": "clear-ground", "place": "nw", "siteId": "clear_ground", "span": [1, 1]},
-    {"display": "Schlamm", "file": "gelaende/mud.json", "group": "gelaende", "id": "mud", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Fruchtbarer Boden", "file": "gelaende/soil-fertile.json", "group": "gelaende", "id": "soil-fertile", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ackerfurche", "file": "gelaende/field-furrow.json", "group": "gelaende", "id": "field-furrow", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ackerfurche, quer", "file": "gelaende/field-furrow-v.json", "group": "gelaende", "id": "field-furrow-v", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Sand", "file": "gelaende/sand.json", "group": "gelaende", "id": "sand", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Steinboden", "file": "gelaende/stone-floor.json", "group": "gelaende", "id": "stone-floor", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Waldboden", "file": "gelaende/forest-floor.json", "group": "gelaende", "id": "forest-floor", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Berg", "file": "gelaende/mountain.json", "group": "gelaende", "id": "mountain", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Flaches Wasser", "file": "gelaende/water-shallow.json", "group": "gelaende", "id": "water-shallow", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Tiefes Wasser", "file": "gelaende/water-deep.json", "group": "gelaende", "id": "water-deep", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Weg, quer", "file": "karte/road-h.json", "group": "karte", "id": "road-h", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Weg", "file": "karte/road-v.json", "group": "karte", "id": "road-v", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wegkreuz", "file": "karte/road-cross.json", "group": "karte", "id": "road-cross", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Furt", "file": "karte/ford.json", "group": "karte", "id": "ford", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ufer, Land im Süden", "file": "karte/shore-s.json", "group": "karte", "id": "shore-s", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ufer, Land im Westen", "file": "karte/shore-w.json", "group": "karte", "id": "shore-w", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ufer, Land im Norden", "file": "karte/shore-n.json", "group": "karte", "id": "shore-n", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ufer, Land im Osten", "file": "karte/shore-e.json", "group": "karte", "id": "shore-e", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Uferecke Südwest", "file": "karte/shore-corner-sw.json", "group": "karte", "id": "shore-corner-sw", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Uferecke Nordwest", "file": "karte/shore-corner-nw.json", "group": "karte", "id": "shore-corner-nw", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Uferecke Nordost", "file": "karte/shore-corner-ne.json", "group": "karte", "id": "shore-corner-ne", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Uferecke Südost", "file": "karte/shore-corner-se.json", "group": "karte", "id": "shore-corner-se", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Klippe nach Süden", "file": "karte/cliff-s.json", "group": "karte", "id": "cliff-s", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Klippe nach Westen", "file": "karte/cliff-w.json", "group": "karte", "id": "cliff-w", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Klippe nach Norden", "file": "karte/cliff-n.json", "group": "karte", "id": "cliff-n", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Klippe nach Osten", "file": "karte/cliff-e.json", "group": "karte", "id": "cliff-e", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Baum", "file": "staette/tree.json", "group": "staette", "id": "tree", "place": "foot", "siteId": "tree", "span": [1, 1]},
-    {"display": "Nadelbaum", "file": "staette/tree-pine.json", "group": "staette", "id": "tree-pine", "place": "foot", "siteId": "tree", "span": [1, 1]},
-    {"display": "Kahler Baum", "file": "staette/tree-bare.json", "group": "staette", "id": "tree-bare", "place": "foot", "siteId": "tree", "span": [1, 1]},
-    {"display": "Busch", "file": "staette/bush.json", "group": "staette", "id": "bush", "place": "foot", "siteId": "bush", "span": [1, 1]},
-    {"display": "Beerenbusch", "file": "staette/bush-berry.json", "group": "staette", "id": "bush-berry", "place": "foot", "siteId": "bush", "span": [1, 1]},
-    {"display": "Steinhaufen", "file": "staette/stone-scatter.json", "group": "staette", "id": "stone-scatter", "place": "foot", "siteId": "stone_scatter", "span": [1, 1]},
-    {"display": "Erzader", "file": "staette/ore-node.json", "group": "staette", "id": "ore-node", "place": "foot", "siteId": "ore_node", "span": [1, 1]},
-    {"display": "Kohleflöz", "file": "staette/coal-node.json", "group": "staette", "id": "coal-node", "place": "foot", "siteId": "coal_node", "span": [1, 1]},
-    {"display": "Röhricht", "file": "staette/reed.json", "group": "staette", "id": "reed", "place": "foot", "siteId": null, "span": [1, 1]},
-    {"display": "Holzstapel", "file": "staette/pile-wood.json", "group": "staette", "id": "pile-wood", "place": "foot", "siteId": null, "span": [1, 1]},
-    {"display": "Bruchstein", "file": "staette/pile-stone.json", "group": "staette", "id": "pile-stone", "place": "foot", "siteId": null, "span": [1, 1]},
-    {"display": "Feuerstelle", "file": "gebaeude/firepit.json", "group": "gebaeude", "id": "firepit", "place": "foot", "siteId": "firepit", "span": [1, 1]},
-    {"display": "Lagerzelt", "file": "gebaeude/store-tent.json", "group": "gebaeude", "id": "store-tent", "place": "nw", "siteId": "store_tent", "span": [2, 2]},
-    {"display": "Feld", "file": "gebaeude/field.json", "group": "gebaeude", "id": "field", "place": "nw", "siteId": "field", "span": [2, 2]},
-    {"display": "Schmiede", "file": "gebaeude/forge.json", "group": "gebaeude", "id": "forge", "place": "nw", "siteId": "forge", "span": [3, 3]},
-    {"display": "Werkstatt", "file": "gebaeude/engineering-shop.json", "group": "gebaeude", "id": "engineering-shop", "place": "nw", "siteId": "engineering_shop", "span": [4, 3]},
-    {"display": "Karawane auf der Weltkarte", "file": "welt/karawane.json", "group": "welt", "id": "karawane", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ereignis: Unwetter", "file": "welt/ereignis-wetter.json", "group": "welt", "id": "ereignis-wetter", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ereignis: Wachstum", "file": "welt/ereignis-wachstum.json", "group": "welt", "id": "ereignis-wachstum", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ereignis: Überfall", "file": "welt/ereignis-ueberfall.json", "group": "welt", "id": "ereignis-ueberfall", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Ereignis: Anschluss", "file": "welt/ereignis-anschluss.json", "group": "welt", "id": "ereignis-anschluss", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Banner der eigenen Region", "file": "welt/banner-eigen.json", "group": "welt", "id": "banner-eigen", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Gras, Halme", "file": "welt/karte-gras-1.json", "group": "welt", "id": "karte-gras-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Gras, dichter", "file": "welt/karte-gras-2.json", "group": "welt", "id": "karte-gras-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Gras, dunkel", "file": "welt/karte-gras-3.json", "group": "welt", "id": "karte-gras-3", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Acker, Furchen quer", "file": "welt/karte-acker-1.json", "group": "welt", "id": "karte-acker-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Acker, Furchen längs", "file": "welt/karte-acker-2.json", "group": "welt", "id": "karte-acker-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Wald, Kronen", "file": "welt/karte-wald-1.json", "group": "welt", "id": "karte-wald-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Wald, dicht", "file": "welt/karte-wald-2.json", "group": "welt", "id": "karte-wald-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Wald, Lichtung", "file": "welt/karte-wald-3.json", "group": "welt", "id": "karte-wald-3", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Hügel, Rücken", "file": "welt/karte-huegel-1.json", "group": "welt", "id": "karte-huegel-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Hügel, wellig", "file": "welt/karte-huegel-2.json", "group": "welt", "id": "karte-huegel-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Hügel, Fels im Gras", "file": "welt/karte-huegel-3.json", "group": "welt", "id": "karte-huegel-3", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Berg, Grate", "file": "welt/karte-berg-1.json", "group": "welt", "id": "karte-berg-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Berg, scharf", "file": "welt/karte-berg-2.json", "group": "welt", "id": "karte-berg-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Sand, Dünen", "file": "welt/karte-sand-1.json", "group": "welt", "id": "karte-sand-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Sand, feucht", "file": "welt/karte-sand-2.json", "group": "welt", "id": "karte-sand-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Wasser, offen", "file": "welt/karte-wasser-1.json", "group": "welt", "id": "karte-wasser-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Wasser, tief", "file": "welt/karte-wasser-2.json", "group": "welt", "id": "karte-wasser-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Wasser am Ufer", "file": "welt/karte-wasser-ufer.json", "group": "welt", "id": "karte-wasser-ufer", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Sumpf, Bulten", "file": "welt/karte-sumpf-1.json", "group": "welt", "id": "karte-sumpf-1", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Sumpf, Wasserlöcher", "file": "welt/karte-sumpf-2.json", "group": "welt", "id": "karte-sumpf-2", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Ufersaum, Landseite", "file": "welt/karte-ufersaum.json", "group": "welt", "id": "karte-ufersaum", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Wassersaum, Wasserseite", "file": "welt/karte-wassersaum.json", "group": "welt", "id": "karte-wassersaum", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Waldrand", "file": "welt/karte-waldrand.json", "group": "welt", "id": "karte-waldrand", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Felskante", "file": "welt/karte-steinrand.json", "group": "welt", "id": "karte-steinrand", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Sandkante", "file": "welt/karte-sandrand.json", "group": "welt", "id": "karte-sandrand", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Karte: Sumpfkante", "file": "welt/karte-sumpfrand.json", "group": "welt", "id": "karte-sumpfrand", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wandecke", "file": "gebaeude/raum-wand-ecke.json", "group": "gebaeude", "id": "raum-wand-ecke", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dielenboden", "file": "gebaeude/raum-boden.json", "group": "gebaeude", "id": "raum-boden", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Tür in der Wand", "file": "gebaeude/raum-tuer.json", "group": "gebaeude", "id": "raum-tuer", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Bett", "file": "gebaeude/raum-bett.json", "group": "gebaeude", "id": "raum-bett", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Amboss", "file": "gebaeude/raum-amboss.json", "group": "gebaeude", "id": "raum-amboss", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Kisten", "file": "gebaeude/raum-kiste.json", "group": "gebaeude", "id": "raum-kiste", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Zaun", "file": "gebaeude/raum-zaun.json", "group": "gebaeude", "id": "raum-zaun", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Weg", "file": "gebaeude/raum-weg.json", "group": "gebaeude", "id": "raum-weg", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wegsaum", "file": "gebaeude/raum-weg-saum.json", "group": "gebaeude", "id": "raum-weg-saum", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Bauplatz-Gerüst", "file": "gebaeude/raum-geruest.json", "group": "gebaeude", "id": "raum-geruest", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Auswahlmarke", "file": "gebaeude/raum-auswahl.json", "group": "gebaeude", "id": "raum-auswahl", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Belegungsmarke", "file": "gebaeude/raum-belegt.json", "group": "gebaeude", "id": "raum-belegt", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wand, Nordkante", "file": "gebaeude/raum-wand-n.json", "group": "gebaeude", "id": "raum-wand-n", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wand, Südkante", "file": "gebaeude/raum-wand-s.json", "group": "gebaeude", "id": "raum-wand-s", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wand, Westkante", "file": "gebaeude/raum-wand-w.json", "group": "gebaeude", "id": "raum-wand-w", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wand, Ostkante", "file": "gebaeude/raum-wand-e.json", "group": "gebaeude", "id": "raum-wand-e", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Steinboden", "file": "gebaeude/raum-boden-stein.json", "group": "gebaeude", "id": "raum-boden-stein", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Gras, Klee", "file": "gelaende/grass-b.json", "group": "gelaende", "id": "grass-b", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Gras, Fleck", "file": "gelaende/grass-c.json", "group": "gelaende", "id": "grass-c", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Gras mit Büscheln, Horste", "file": "gelaende/grass-tuft-b.json", "group": "gelaende", "id": "grass-tuft-b", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Trockengras, Halme", "file": "gelaende/grass-dry-b.json", "group": "gelaende", "id": "grass-dry-b", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Waldboden, Laub", "file": "gelaende/forest-floor-b.json", "group": "gelaende", "id": "forest-floor-b", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Sand, Rippeln", "file": "gelaende/sand-b.json", "group": "gelaende", "id": "sand-b", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Stroh, Fläche", "file": "gebaeude/dach-stroh.json", "group": "gebaeude", "id": "dach-stroh", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Stroh, First", "file": "gebaeude/dach-stroh-first.json", "group": "gebaeude", "id": "dach-stroh-first", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Stroh, Traufe", "file": "gebaeude/dach-stroh-traufe.json", "group": "gebaeude", "id": "dach-stroh-traufe", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Ziegel, Fläche", "file": "gebaeude/dach-ziegel.json", "group": "gebaeude", "id": "dach-ziegel", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Ziegel, First", "file": "gebaeude/dach-ziegel-first.json", "group": "gebaeude", "id": "dach-ziegel-first", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Ziegel, Traufe", "file": "gebaeude/dach-ziegel-traufe.json", "group": "gebaeude", "id": "dach-ziegel-traufe", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Schindel, Fläche", "file": "gebaeude/dach-schindel.json", "group": "gebaeude", "id": "dach-schindel", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Schindel, First", "file": "gebaeude/dach-schindel-first.json", "group": "gebaeude", "id": "dach-schindel-first", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Schindel, Traufe", "file": "gebaeude/dach-schindel-traufe.json", "group": "gebaeude", "id": "dach-schindel-traufe", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Schornstein", "file": "gebaeude/dach-schornstein.json", "group": "gebaeude", "id": "dach-schornstein", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Dach, Ladeluke", "file": "gebaeude/dach-luke.json", "group": "gebaeude", "id": "dach-luke", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Flaches Wasser, Wellen versetzt", "file": "gelaende/water-shallow-b.json", "group": "gelaende", "id": "water-shallow-b", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Flaches Wasser, ruhig", "file": "gelaende/water-shallow-c.json", "group": "gelaende", "id": "water-shallow-c", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Tiefes Wasser, Wellen versetzt", "file": "gelaende/water-deep-b.json", "group": "gelaende", "id": "water-deep-b", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Tiefes Wasser, ruhig", "file": "gelaende/water-deep-c.json", "group": "gelaende", "id": "water-deep-c", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Flaches Wasser, offen", "file": "gelaende/water-shallow-d.json", "group": "gelaende", "id": "water-shallow-d", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Tiefes Wasser, offen", "file": "gelaende/water-deep-d.json", "group": "gelaende", "id": "water-deep-d", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Gras mit Wildblumen", "file": "gelaende/grass-wildflower.json", "group": "gelaende", "id": "grass-wildflower", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Waldboden mit Wurzeln", "file": "gelaende/forest-floor-roots.json", "group": "gelaende", "id": "forest-floor-roots", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Sand mit Kieseln", "file": "gelaende/sand-pebbles.json", "group": "gelaende", "id": "sand-pebbles", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Gras im Wind, transparent animiert", "file": "gelaende/grass-wind.json", "group": "gelaende", "id": "grass-wind", "place": "nw", "siteId": null, "span": [1, 1]},
-    {"display": "Wasserreflexe, transparent animiert", "file": "gelaende/water-glint.json", "group": "gelaende", "id": "water-glint", "place": "nw", "siteId": null, "span": [1, 1]}
+    {
+      "display": "Region, Beispielsaat",
+      "file": "welt/region-plate.json",
+      "group": "welt",
+      "id": "region-plate",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        32,
+        20
+      ]
+    },
+    {
+      "display": "Gras",
+      "file": "gelaende/grass.json",
+      "group": "gelaende",
+      "id": "grass",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Gras mit Büscheln",
+      "file": "gelaende/grass-tuft.json",
+      "group": "gelaende",
+      "id": "grass-tuft",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Trockengras",
+      "file": "gelaende/grass-dry.json",
+      "group": "gelaende",
+      "id": "grass-dry",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Freier Boden",
+      "file": "gelaende/clear-ground.json",
+      "group": "gelaende",
+      "id": "clear-ground",
+      "place": "nw",
+      "siteId": "clear_ground",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Schlamm",
+      "file": "gelaende/mud.json",
+      "group": "gelaende",
+      "id": "mud",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Fruchtbarer Boden",
+      "file": "gelaende/soil-fertile.json",
+      "group": "gelaende",
+      "id": "soil-fertile",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ackerfurche",
+      "file": "gelaende/field-furrow.json",
+      "group": "gelaende",
+      "id": "field-furrow",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ackerfurche, quer",
+      "file": "gelaende/field-furrow-v.json",
+      "group": "gelaende",
+      "id": "field-furrow-v",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Sand",
+      "file": "gelaende/sand.json",
+      "group": "gelaende",
+      "id": "sand",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Steinboden",
+      "file": "gelaende/stone-floor.json",
+      "group": "gelaende",
+      "id": "stone-floor",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Waldboden",
+      "file": "gelaende/forest-floor.json",
+      "group": "gelaende",
+      "id": "forest-floor",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Berg",
+      "file": "gelaende/mountain.json",
+      "group": "gelaende",
+      "id": "mountain",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Flaches Wasser",
+      "file": "gelaende/water-shallow.json",
+      "group": "gelaende",
+      "id": "water-shallow",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Tiefes Wasser",
+      "file": "gelaende/water-deep.json",
+      "group": "gelaende",
+      "id": "water-deep",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Weg, quer",
+      "file": "karte/road-h.json",
+      "group": "karte",
+      "id": "road-h",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Weg",
+      "file": "karte/road-v.json",
+      "group": "karte",
+      "id": "road-v",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wegkreuz",
+      "file": "karte/road-cross.json",
+      "group": "karte",
+      "id": "road-cross",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Furt",
+      "file": "karte/ford.json",
+      "group": "karte",
+      "id": "ford",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ufer, Land im Süden",
+      "file": "karte/shore-s.json",
+      "group": "karte",
+      "id": "shore-s",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ufer, Land im Westen",
+      "file": "karte/shore-w.json",
+      "group": "karte",
+      "id": "shore-w",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ufer, Land im Norden",
+      "file": "karte/shore-n.json",
+      "group": "karte",
+      "id": "shore-n",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ufer, Land im Osten",
+      "file": "karte/shore-e.json",
+      "group": "karte",
+      "id": "shore-e",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Uferecke Südwest",
+      "file": "karte/shore-corner-sw.json",
+      "group": "karte",
+      "id": "shore-corner-sw",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Uferecke Nordwest",
+      "file": "karte/shore-corner-nw.json",
+      "group": "karte",
+      "id": "shore-corner-nw",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Uferecke Nordost",
+      "file": "karte/shore-corner-ne.json",
+      "group": "karte",
+      "id": "shore-corner-ne",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Uferecke Südost",
+      "file": "karte/shore-corner-se.json",
+      "group": "karte",
+      "id": "shore-corner-se",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Klippe nach Süden",
+      "file": "karte/cliff-s.json",
+      "group": "karte",
+      "id": "cliff-s",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Klippe nach Westen",
+      "file": "karte/cliff-w.json",
+      "group": "karte",
+      "id": "cliff-w",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Klippe nach Norden",
+      "file": "karte/cliff-n.json",
+      "group": "karte",
+      "id": "cliff-n",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Klippe nach Osten",
+      "file": "karte/cliff-e.json",
+      "group": "karte",
+      "id": "cliff-e",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Baum",
+      "file": "staette/tree.json",
+      "group": "staette",
+      "id": "tree",
+      "place": "foot",
+      "siteId": "tree",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Nadelbaum",
+      "file": "staette/tree-pine.json",
+      "group": "staette",
+      "id": "tree-pine",
+      "place": "foot",
+      "siteId": "tree",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Kahler Baum",
+      "file": "staette/tree-bare.json",
+      "group": "staette",
+      "id": "tree-bare",
+      "place": "foot",
+      "siteId": "tree",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Busch",
+      "file": "staette/bush.json",
+      "group": "staette",
+      "id": "bush",
+      "place": "foot",
+      "siteId": "bush",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Beerenbusch",
+      "file": "staette/bush-berry.json",
+      "group": "staette",
+      "id": "bush-berry",
+      "place": "foot",
+      "siteId": "bush",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Steinhaufen",
+      "file": "staette/stone-scatter.json",
+      "group": "staette",
+      "id": "stone-scatter",
+      "place": "foot",
+      "siteId": "stone_scatter",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Erzader",
+      "file": "staette/ore-node.json",
+      "group": "staette",
+      "id": "ore-node",
+      "place": "foot",
+      "siteId": "ore_node",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Kohleflöz",
+      "file": "staette/coal-node.json",
+      "group": "staette",
+      "id": "coal-node",
+      "place": "foot",
+      "siteId": "coal_node",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Röhricht",
+      "file": "staette/reed.json",
+      "group": "staette",
+      "id": "reed",
+      "place": "foot",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Holzstapel",
+      "file": "staette/pile-wood.json",
+      "group": "staette",
+      "id": "pile-wood",
+      "place": "foot",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Bruchstein",
+      "file": "staette/pile-stone.json",
+      "group": "staette",
+      "id": "pile-stone",
+      "place": "foot",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Feuerstelle",
+      "file": "gebaeude/firepit.json",
+      "group": "gebaeude",
+      "id": "firepit",
+      "place": "foot",
+      "siteId": "firepit",
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Lagerzelt",
+      "file": "gebaeude/store-tent.json",
+      "group": "gebaeude",
+      "id": "store-tent",
+      "place": "nw",
+      "siteId": "store_tent",
+      "span": [
+        2,
+        2
+      ]
+    },
+    {
+      "display": "Feld",
+      "file": "gebaeude/field.json",
+      "group": "gebaeude",
+      "id": "field",
+      "place": "nw",
+      "siteId": "field",
+      "span": [
+        2,
+        2
+      ]
+    },
+    {
+      "display": "Schmiede",
+      "file": "gebaeude/forge.json",
+      "group": "gebaeude",
+      "id": "forge",
+      "place": "nw",
+      "siteId": "forge",
+      "span": [
+        3,
+        3
+      ]
+    },
+    {
+      "display": "Werkstatt",
+      "file": "gebaeude/engineering-shop.json",
+      "group": "gebaeude",
+      "id": "engineering-shop",
+      "place": "nw",
+      "siteId": "engineering_shop",
+      "span": [
+        4,
+        3
+      ]
+    },
+    {
+      "display": "Karawane auf der Weltkarte",
+      "file": "welt/karawane.json",
+      "group": "welt",
+      "id": "karawane",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ereignis: Unwetter",
+      "file": "welt/ereignis-wetter.json",
+      "group": "welt",
+      "id": "ereignis-wetter",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ereignis: Wachstum",
+      "file": "welt/ereignis-wachstum.json",
+      "group": "welt",
+      "id": "ereignis-wachstum",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ereignis: Überfall",
+      "file": "welt/ereignis-ueberfall.json",
+      "group": "welt",
+      "id": "ereignis-ueberfall",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Ereignis: Anschluss",
+      "file": "welt/ereignis-anschluss.json",
+      "group": "welt",
+      "id": "ereignis-anschluss",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Banner der eigenen Region",
+      "file": "welt/banner-eigen.json",
+      "group": "welt",
+      "id": "banner-eigen",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Gras, Halme",
+      "file": "welt/karte-gras-1.json",
+      "group": "welt",
+      "id": "karte-gras-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Gras, dichter",
+      "file": "welt/karte-gras-2.json",
+      "group": "welt",
+      "id": "karte-gras-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Gras, dunkel",
+      "file": "welt/karte-gras-3.json",
+      "group": "welt",
+      "id": "karte-gras-3",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Acker, Furchen quer",
+      "file": "welt/karte-acker-1.json",
+      "group": "welt",
+      "id": "karte-acker-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Acker, Furchen längs",
+      "file": "welt/karte-acker-2.json",
+      "group": "welt",
+      "id": "karte-acker-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Wald, Kronen",
+      "file": "welt/karte-wald-1.json",
+      "group": "welt",
+      "id": "karte-wald-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Wald, dicht",
+      "file": "welt/karte-wald-2.json",
+      "group": "welt",
+      "id": "karte-wald-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Wald, Lichtung",
+      "file": "welt/karte-wald-3.json",
+      "group": "welt",
+      "id": "karte-wald-3",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Hügel, Rücken",
+      "file": "welt/karte-huegel-1.json",
+      "group": "welt",
+      "id": "karte-huegel-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Hügel, wellig",
+      "file": "welt/karte-huegel-2.json",
+      "group": "welt",
+      "id": "karte-huegel-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Hügel, Fels im Gras",
+      "file": "welt/karte-huegel-3.json",
+      "group": "welt",
+      "id": "karte-huegel-3",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Berg, Grate",
+      "file": "welt/karte-berg-1.json",
+      "group": "welt",
+      "id": "karte-berg-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Berg, scharf",
+      "file": "welt/karte-berg-2.json",
+      "group": "welt",
+      "id": "karte-berg-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Sand, Dünen",
+      "file": "welt/karte-sand-1.json",
+      "group": "welt",
+      "id": "karte-sand-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Sand, feucht",
+      "file": "welt/karte-sand-2.json",
+      "group": "welt",
+      "id": "karte-sand-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Wasser, offen",
+      "file": "welt/karte-wasser-1.json",
+      "group": "welt",
+      "id": "karte-wasser-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Wasser, tief",
+      "file": "welt/karte-wasser-2.json",
+      "group": "welt",
+      "id": "karte-wasser-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Wasser am Ufer",
+      "file": "welt/karte-wasser-ufer.json",
+      "group": "welt",
+      "id": "karte-wasser-ufer",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Sumpf, Bulten",
+      "file": "welt/karte-sumpf-1.json",
+      "group": "welt",
+      "id": "karte-sumpf-1",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Sumpf, Wasserlöcher",
+      "file": "welt/karte-sumpf-2.json",
+      "group": "welt",
+      "id": "karte-sumpf-2",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Ufersaum, Landseite",
+      "file": "welt/karte-ufersaum.json",
+      "group": "welt",
+      "id": "karte-ufersaum",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Wassersaum, Wasserseite",
+      "file": "welt/karte-wassersaum.json",
+      "group": "welt",
+      "id": "karte-wassersaum",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Waldrand",
+      "file": "welt/karte-waldrand.json",
+      "group": "welt",
+      "id": "karte-waldrand",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Felskante",
+      "file": "welt/karte-steinrand.json",
+      "group": "welt",
+      "id": "karte-steinrand",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Sandkante",
+      "file": "welt/karte-sandrand.json",
+      "group": "welt",
+      "id": "karte-sandrand",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Karte: Sumpfkante",
+      "file": "welt/karte-sumpfrand.json",
+      "group": "welt",
+      "id": "karte-sumpfrand",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wandecke",
+      "file": "gebaeude/raum-wand-ecke.json",
+      "group": "gebaeude",
+      "id": "raum-wand-ecke",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dielenboden",
+      "file": "gebaeude/raum-boden.json",
+      "group": "gebaeude",
+      "id": "raum-boden",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Tür in der Wand",
+      "file": "gebaeude/raum-tuer.json",
+      "group": "gebaeude",
+      "id": "raum-tuer",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Bett",
+      "file": "gebaeude/raum-bett.json",
+      "group": "gebaeude",
+      "id": "raum-bett",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Amboss",
+      "file": "gebaeude/raum-amboss.json",
+      "group": "gebaeude",
+      "id": "raum-amboss",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Kisten",
+      "file": "gebaeude/raum-kiste.json",
+      "group": "gebaeude",
+      "id": "raum-kiste",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Zaun",
+      "file": "gebaeude/raum-zaun.json",
+      "group": "gebaeude",
+      "id": "raum-zaun",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Weg",
+      "file": "gebaeude/raum-weg.json",
+      "group": "gebaeude",
+      "id": "raum-weg",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wegsaum",
+      "file": "gebaeude/raum-weg-saum.json",
+      "group": "gebaeude",
+      "id": "raum-weg-saum",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Bauplatz-Gerüst",
+      "file": "gebaeude/raum-geruest.json",
+      "group": "gebaeude",
+      "id": "raum-geruest",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Auswahlmarke",
+      "file": "gebaeude/raum-auswahl.json",
+      "group": "gebaeude",
+      "id": "raum-auswahl",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Belegungsmarke",
+      "file": "gebaeude/raum-belegt.json",
+      "group": "gebaeude",
+      "id": "raum-belegt",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wand, Nordkante",
+      "file": "gebaeude/raum-wand-n.json",
+      "group": "gebaeude",
+      "id": "raum-wand-n",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wand, Südkante",
+      "file": "gebaeude/raum-wand-s.json",
+      "group": "gebaeude",
+      "id": "raum-wand-s",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wand, Westkante",
+      "file": "gebaeude/raum-wand-w.json",
+      "group": "gebaeude",
+      "id": "raum-wand-w",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wand, Ostkante",
+      "file": "gebaeude/raum-wand-e.json",
+      "group": "gebaeude",
+      "id": "raum-wand-e",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Steinboden",
+      "file": "gebaeude/raum-boden-stein.json",
+      "group": "gebaeude",
+      "id": "raum-boden-stein",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Gras, Klee",
+      "file": "gelaende/grass-b.json",
+      "group": "gelaende",
+      "id": "grass-b",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Gras, Fleck",
+      "file": "gelaende/grass-c.json",
+      "group": "gelaende",
+      "id": "grass-c",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Gras mit Büscheln, Horste",
+      "file": "gelaende/grass-tuft-b.json",
+      "group": "gelaende",
+      "id": "grass-tuft-b",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Trockengras, Halme",
+      "file": "gelaende/grass-dry-b.json",
+      "group": "gelaende",
+      "id": "grass-dry-b",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Waldboden, Laub",
+      "file": "gelaende/forest-floor-b.json",
+      "group": "gelaende",
+      "id": "forest-floor-b",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Sand, Rippeln",
+      "file": "gelaende/sand-b.json",
+      "group": "gelaende",
+      "id": "sand-b",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Stroh, Fläche",
+      "file": "gebaeude/dach-stroh.json",
+      "group": "gebaeude",
+      "id": "dach-stroh",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Stroh, First",
+      "file": "gebaeude/dach-stroh-first.json",
+      "group": "gebaeude",
+      "id": "dach-stroh-first",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Stroh, Traufe",
+      "file": "gebaeude/dach-stroh-traufe.json",
+      "group": "gebaeude",
+      "id": "dach-stroh-traufe",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Ziegel, Fläche",
+      "file": "gebaeude/dach-ziegel.json",
+      "group": "gebaeude",
+      "id": "dach-ziegel",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Ziegel, First",
+      "file": "gebaeude/dach-ziegel-first.json",
+      "group": "gebaeude",
+      "id": "dach-ziegel-first",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Ziegel, Traufe",
+      "file": "gebaeude/dach-ziegel-traufe.json",
+      "group": "gebaeude",
+      "id": "dach-ziegel-traufe",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Schindel, Fläche",
+      "file": "gebaeude/dach-schindel.json",
+      "group": "gebaeude",
+      "id": "dach-schindel",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Schindel, First",
+      "file": "gebaeude/dach-schindel-first.json",
+      "group": "gebaeude",
+      "id": "dach-schindel-first",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Schindel, Traufe",
+      "file": "gebaeude/dach-schindel-traufe.json",
+      "group": "gebaeude",
+      "id": "dach-schindel-traufe",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Schornstein",
+      "file": "gebaeude/dach-schornstein.json",
+      "group": "gebaeude",
+      "id": "dach-schornstein",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Dach, Ladeluke",
+      "file": "gebaeude/dach-luke.json",
+      "group": "gebaeude",
+      "id": "dach-luke",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Flaches Wasser, Wellen versetzt",
+      "file": "gelaende/water-shallow-b.json",
+      "group": "gelaende",
+      "id": "water-shallow-b",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Flaches Wasser, ruhig",
+      "file": "gelaende/water-shallow-c.json",
+      "group": "gelaende",
+      "id": "water-shallow-c",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Tiefes Wasser, Wellen versetzt",
+      "file": "gelaende/water-deep-b.json",
+      "group": "gelaende",
+      "id": "water-deep-b",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Tiefes Wasser, ruhig",
+      "file": "gelaende/water-deep-c.json",
+      "group": "gelaende",
+      "id": "water-deep-c",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Flaches Wasser, offen",
+      "file": "gelaende/water-shallow-d.json",
+      "group": "gelaende",
+      "id": "water-shallow-d",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Tiefes Wasser, offen",
+      "file": "gelaende/water-deep-d.json",
+      "group": "gelaende",
+      "id": "water-deep-d",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Gras mit Wildblumen",
+      "file": "gelaende/grass-wildflower.json",
+      "group": "gelaende",
+      "id": "grass-wildflower",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Waldboden mit Wurzeln",
+      "file": "gelaende/forest-floor-roots.json",
+      "group": "gelaende",
+      "id": "forest-floor-roots",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Sand mit Kieseln",
+      "file": "gelaende/sand-pebbles.json",
+      "group": "gelaende",
+      "id": "sand-pebbles",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Gras im Wind, transparent animiert",
+      "file": "gelaende/grass-wind.json",
+      "group": "gelaende",
+      "id": "grass-wind",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    },
+    {
+      "display": "Wasserreflexe, transparent animiert",
+      "file": "gelaende/water-glint.json",
+      "group": "gelaende",
+      "id": "water-glint",
+      "place": "nw",
+      "siteId": null,
+      "span": [
+        1,
+        1
+      ]
+    }
   ]
 }

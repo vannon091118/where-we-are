@@ -1,13 +1,34 @@
 {
   "schemaVersion": 2,
   "display": "Animationen – Clip-Registry",
-  "frameSize": {"w": 16, "h": 24},
+  "frameSize": {
+    "w": 16,
+    "h": 24
+  },
   "clips": [
-    {"file": "human-worker-idle-south.json"},
-    {"file": "human-worker-walk-south.json"},
-    {"file": "human-worker-walk-north.json"},
-    {"file": "human-worker-carry-south.json"},
-    {"file": "human-worker-eat-south.json"},
-    {"file": "human-worker-rest-south.json"}
+    {
+      "file": "human-worker-idle-south.json"
+    },
+    {
+      "file": "human-worker-walk-south.json"
+    },
+    {
+      "file": "human-worker-walk-north.json"
+    },
+    {
+      "file": "human-worker-walk-east.json"
+    },
+    {
+      "file": "human-worker-walk-west.json"
+    },
+    {
+      "file": "human-worker-carry-south.json"
+    },
+    {
+      "file": "human-worker-eat-south.json"
+    },
+    {
+      "file": "human-worker-rest-south.json"
+    }
   ]
 }

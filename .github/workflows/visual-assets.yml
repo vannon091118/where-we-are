@@ -5,9 +5,14 @@ on:
   pull_request:
     paths:
       - "assets/atlas/**"
+      - "assets/drawings/**"
+      - "content/animations/**"
+      - "scripts/build_human_variants.py"
       - "scripts/gelaende_tiles.py"
       - "scripts/build_gelaende_atlas.py"
       - "scripts/build_asset_atlas.py"
+      - "scripts/gen_host_clips.py"
+      - "scripts/gen_host_content.py"
       - "scripts/verify_visual_assets.py"
       - "scripts/verify_asset_lab_browser.py"
       - "preview/**"
@@ -19,9 +24,14 @@ on:
     branches: [main]
     paths:
       - "assets/atlas/**"
+      - "assets/drawings/**"
+      - "content/animations/**"
+      - "scripts/build_human_variants.py"
       - "scripts/gelaende_tiles.py"
       - "scripts/build_gelaende_atlas.py"
       - "scripts/build_asset_atlas.py"
+      - "scripts/gen_host_clips.py"
+      - "scripts/gen_host_content.py"
       - "scripts/verify_visual_assets.py"
       - "scripts/verify_asset_lab_browser.py"
       - "preview/**"
