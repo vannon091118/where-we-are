@@ -120,6 +120,14 @@ def collect_drawings() -> list[dict]:
             continue
         seen.add(drawing["id"])
         entries.append(drawing)
+    # Richtungsclips und Farbvarianten werden aus denselben Pixelquellen
+    # generiert, die auch das Asset-Labor rendert. Keine PNG-Zweitquelle.
+    from build_human_variants import build_assets
+    for drawing in build_assets(ROOT):
+        if drawing["id"] in seen:
+            continue
+        seen.add(drawing["id"])
+        entries.append(drawing)
     entries.sort(key=lambda item: (-item["height"], -item["width"], item["id"]))
     return entries
 
@@ -224,6 +232,8 @@ def main() -> int:
                 "id": place["drawing"]["id"],
                 "display": place["drawing"]["display"],
                 "source": place["drawing"]["source"],
+                **({"generator": place["drawing"]["generator"]}
+                   if place["drawing"].get("generator") else {}),
                 "rect": {"x": place["x"], "y": place["y"], "w": place["w"], "h": place["h"]},
                 "frame": {"w": place["frameW"], "h": place["frameH"], "count": len(place["drawing"]["frames"])},
                 "anchor": place["drawing"]["anchor"],

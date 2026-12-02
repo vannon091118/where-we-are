@@ -26,13 +26,73 @@ typedef struct {
     uint32_t site_id;
 } world_entity_t;
 
-static void site_key(const char *type_key, char *out, size_t cap) {
-    size_t index = 0;
-    if (!cap) return;
-    for (; type_key && type_key[index] && index + 1 < cap; ++index) {
-        out[index] = type_key[index] == '_' ? '-' : type_key[index];
+static const char *site_asset_id(uint32_t type) {
+    switch (type) {
+    case SIMCORE_SITE_TREE: return "tree";
+    case SIMCORE_SITE_STONE_SCATTER: return "stone-scatter";
+    case SIMCORE_SITE_BUSH: return "bush-berry";
+    case SIMCORE_SITE_ORE_NODE: return "ore-node";
+    case SIMCORE_SITE_COAL_NODE: return "coal-node";
+    case SIMCORE_SITE_CLEAR_GROUND: return "clear-ground";
+    case SIMCORE_SITE_FIELD: return "field";
+    case SIMCORE_SITE_FIREPIT: return "firepit";
+    case SIMCORE_SITE_STORE_TENT: return "store-tent";
+    case SIMCORE_SITE_FORGE: return "forge";
+    case SIMCORE_SITE_ENGINEERING_SHOP: return "engineering-shop";
+    default: return NULL;
     }
-    out[index] = '\0';
+}
+
+/* Stätten werden aus der Kernkarte ermittelt, nicht aus der Startaufstellung.
+   Der vollständige Rasterscan läuft nur bei Weltwechsel oder geänderter Menge. */
+static bool refresh_site_cache(host_world_view_t *view, simcore_world_t *world) {
+    uint32_t core_count = 0;
+    if (simcore_get_site_count(world, &core_count) != SIMCORE_OK
+        || core_count > SIMCORE_MAX_SITES) {
+        return false;
+    }
+    bool refresh = !view->site_cache_valid
+        || view->site_cache_world != world
+        || view->site_cache_count != core_count;
+    if (!refresh) {
+        for (uint32_t i = 0; i < view->site_cache_count; ++i) {
+            uint32_t type = 0;
+            int32_t x = 0, y = 0;
+            if (simcore_get_site_info(world, view->site_cache_ids[i],
+                                      &type, &x, &y) != SIMCORE_OK) {
+                refresh = true;
+                break;
+            }
+        }
+    }
+    if (!refresh) return true;
+
+    uint32_t discovered[SIMCORE_MAX_SITES] = { 0 };
+    uint32_t found = 0;
+    for (int32_t row = 0; row < SIMCORE_REGION_FIELD_ROWS; ++row) {
+        for (int32_t col = 0; col < SIMCORE_REGION_FIELD_COLS; ++col) {
+            uint32_t id = 0;
+            if (simcore_get_site_at(world, col, row, &id) != SIMCORE_OK || id == 0) {
+                continue;
+            }
+            bool seen = false;
+            for (uint32_t i = 0; i < found; ++i) {
+                if (discovered[i] == id) { seen = true; break; }
+            }
+            if (seen) continue;
+            if (found >= SIMCORE_MAX_SITES) return false;
+            discovered[found++] = id;
+        }
+    }
+    if (found != core_count) {
+        view->site_cache_valid = false;
+        return false;
+    }
+    memcpy(view->site_cache_ids, discovered, sizeof(discovered));
+    view->site_cache_count = found;
+    view->site_cache_world = world;
+    view->site_cache_valid = true;
+    return true;
 }
 
 static int compare_entity(const void *left, const void *right) {
@@ -53,40 +113,33 @@ static bool add_entity(world_entity_t *entities, int *count,
     return true;
 }
 
-static const char *site_type_key(uint32_t type) {
-    for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
-        if ((uint32_t)HOST_SITES[i].type == type) return HOST_SITES[i].type_key;
-    }
-    return NULL;
-}
-
 static void add_sites(host_world_view_t *view, simcore_world_t *world,
                       world_entity_t *entities, int *count, float elapsed) {
-    for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
+    if (!refresh_site_cache(view, world)) return;
+    for (uint32_t i = 0; i < view->site_cache_count; ++i) {
+        uint32_t site_id = view->site_cache_ids[i];
         uint32_t type = 0;
         int32_t sx = 0, sy = 0;
-        if (simcore_get_site_info(world, HOST_SITES[i].id, &type, &sx, &sy)
-            != SIMCORE_OK) {
+        if (simcore_get_site_info(world, site_id, &type, &sx, &sy) != SIMCORE_OK) {
             continue;
         }
-        const char *key_name = site_type_key(type);
-        if (!key_name) continue;
-        char key[40];
-        site_key(key_name, key, sizeof(key));
-        const host_asset_t *asset = host_asset_find(view->assets, key);
+        if (type == SIMCORE_SITE_CLEAR_GROUND) continue;
+        const char *asset_id = site_asset_id(type);
+        if (!asset_id) continue;
+        const host_asset_t *asset = host_asset_find(view->assets, asset_id);
         if (!asset) continue;
         int32_t span_x = 0, span_y = 0;
-        if (simcore_get_site_span(world, HOST_SITES[i].id, &span_x, &span_y)
-            != SIMCORE_OK) continue;
-        if (strcmp(key_name, "clear_ground") == 0) continue;
+        if (simcore_get_site_span(world, site_id, &span_x, &span_y) != SIMCORE_OK) {
+            continue;
+        }
         world_entity_t entity = {
             asset,
-            host_asset_frame(asset, elapsed + (float)i * 0.11f),
+            host_asset_frame(asset, elapsed + (float)site_id * 0.11f),
             ((float)sx + (float)span_x * 0.5f) * FIELD_WORLD,
             ((float)sy + (float)span_y) * FIELD_WORLD,
             span_y >= 1,
             true,
-            HOST_SITES[i].id,
+            site_id,
         };
         add_entity(entities, count, entity);
     }
@@ -94,13 +147,48 @@ static void add_sites(host_world_view_t *view, simcore_world_t *world,
 
 static const char *citizen_clip_action(int action) {
     switch (action) {
-    case SIMCORE_CITIZEN_WORK: return "carry";
+    case SIMCORE_CITIZEN_WORK: return "work";
     case SIMCORE_CITIZEN_TO_FOOD: return "walk";
     case SIMCORE_CITIZEN_EATING: return "eat";
     case SIMCORE_CITIZEN_TO_REST: return "walk";
     case SIMCORE_CITIZEN_RESTING: return "rest";
+    case SIMCORE_CITIZEN_BLOCKED: return "idle";
     default: return "idle";
     }
+}
+
+static const char *citizen_clip_direction(const simcore_world_t *world,
+                                           uint32_t citizen_index,
+                                           const simcore_agent_view_t *agent) {
+    if (!agent) return "south";
+    switch (agent->dir) {
+    case 1: return "north";
+    case 2: return "east";
+    case 3: return "south";
+    case 4: return "west";
+    default:
+        break;
+    }
+    /* Arbeitende Bürger richten die Darstellung zur Arbeitsstätte aus. */
+    if (world && agent->action == SIMCORE_CITIZEN_WORK) {
+        simcore_citizen_view_t citizen = { 0 };
+        uint32_t type = 0;
+        int32_t sx = 0, sy = 0, span_x = 0, span_y = 0;
+        if (simcore_get_citizen(world, citizen_index, &citizen) == SIMCORE_OK
+            && citizen.workplace != 0
+            && simcore_get_site_info(world, citizen.workplace,
+                                     &type, &sx, &sy) == SIMCORE_OK
+            && simcore_get_site_span(world, citizen.workplace,
+                                     &span_x, &span_y) == SIMCORE_OK) {
+            float dx = (float)sx + (float)span_x * 0.5f
+                - ((float)agent->col + 0.5f);
+            float dy = (float)sy + (float)span_y * 0.5f
+                - ((float)agent->row + 0.5f);
+            if (fabsf(dx) > fabsf(dy)) return dx > 0.0f ? "east" : "west";
+            if (fabsf(dy) > 0.01f) return dy > 0.0f ? "south" : "north";
+        }
+    }
+    return "south";
 }
 
 /* M6.5: LOD ist reine Anzeige; nah jede Figur, mittel jede zweite, fern jede achte. */
@@ -116,14 +204,24 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
     if (simcore_get_citizen_count(world, &citizens) != SIMCORE_OK) return;
     int stride = agent_lod_stride(view->camera.zoom);
     view->agent_lod_stride = stride;
-    for (uint32_t i = 0; i < citizens && i < 20; ++i) {
+    for (uint32_t i = 0; i < citizens && i < SIMCORE_MAX_CITIZENS; ++i) {
         simcore_agent_view_t agent = { 0 };
         if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
         const host_clip_t *clip = host_clip_find(
             &view->clips, citizen_clip_action(agent.action),
-            agent.dir == 1 ? "north" : "south");
+            citizen_clip_direction(world, i, &agent));
         if (!clip) continue;
-        const host_asset_t *asset = host_asset_find(view->assets, clip->asset);
+        const host_asset_t *asset = NULL;
+        uint32_t variant = agent.id % 4u;
+        if (variant != 0u) {
+            char variant_id[HOST_ASSET_ID];
+            int written = snprintf(variant_id, sizeof(variant_id), "%s-v%u",
+                                   clip->asset, variant);
+            if (written > 0 && (size_t)written < sizeof(variant_id)) {
+                asset = host_asset_find(view->assets, variant_id);
+            }
+        }
+        if (!asset) asset = host_asset_find(view->assets, clip->asset);
         if (!asset) continue;
         /* Position kommt aus der Kernroute; der Host interpoliert nur den
            Bruchteil zwischen zwei Kernfeldern. */
@@ -150,7 +248,7 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
         }
         world_entity_t entity = {
             asset,
-            host_clip_frame(clip, elapsed + (float)i * 0.23f),
+            host_clip_frame(clip, elapsed + (float)agent.id * 0.23f),
             (col + 0.5f) * FIELD_WORLD,
             (row + 1.0f) * FIELD_WORLD,
             true,
@@ -164,31 +262,23 @@ static void add_citizens(host_world_view_t *view, simcore_world_t *world,
 static void draw_selection(const host_world_view_t *view,
                            simcore_world_t *world) {
     if (view->selected_site == 0) return;
-    for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
-        if (HOST_SITES[i].id != view->selected_site) continue;
-        uint32_t type = 0;
-        int32_t sx = 0, sy = 0;
-        if (simcore_get_site_info(world, HOST_SITES[i].id, &type, &sx, &sy)
-            != SIMCORE_OK) return;
-        const char *key_name = site_type_key(type);
-        if (!key_name) return;
-        char key[40];
-        site_key(key_name, key, sizeof(key));
-        const host_asset_t *asset = host_asset_find(view->assets, key);
-        if (!asset) return;
-        int32_t span_x = 0, span_y = 0;
-        if (simcore_get_site_span(world, HOST_SITES[i].id, &span_x, &span_y)
-            != SIMCORE_OK) return;
-        Vector2 a = host_camera_world_to_view(
-            &view->camera, (float)sx * FIELD_WORLD,
-            (float)sy * FIELD_WORLD);
-        Vector2 b = host_camera_world_to_view(
-            &view->camera, (float)(sx + span_x) * FIELD_WORLD,
-            (float)(sy + span_y) * FIELD_WORLD);
-        DrawRectangleLines((int)floorf(a.x) - 1, (int)floorf(a.y) - 1,
-                           (int)ceilf(b.x - a.x) + 2, (int)ceilf(b.y - a.y) + 2,
-                           (Color){ 232, 196, 108, 255 });
+    uint32_t type = 0;
+    int32_t sx = 0, sy = 0, span_x = 0, span_y = 0;
+    if (simcore_get_site_info(world, view->selected_site,
+                              &type, &sx, &sy) != SIMCORE_OK
+        || simcore_get_site_span(world, view->selected_site,
+                                 &span_x, &span_y) != SIMCORE_OK) {
+        return;
     }
+    if (!site_asset_id(type)) return;
+    Vector2 a = host_camera_world_to_view(
+        &view->camera, (float)sx * FIELD_WORLD, (float)sy * FIELD_WORLD);
+    Vector2 b = host_camera_world_to_view(
+        &view->camera, (float)(sx + span_x) * FIELD_WORLD,
+        (float)(sy + span_y) * FIELD_WORLD);
+    DrawRectangleLines((int)floorf(a.x) - 1, (int)floorf(a.y) - 1,
+                       (int)ceilf(b.x - a.x) + 2, (int)ceilf(b.y - a.y) + 2,
+                       (Color){ 232, 196, 108, 255 });
 }
 
 bool host_world_view_init(host_world_view_t *view, const host_assets_t *assets) {

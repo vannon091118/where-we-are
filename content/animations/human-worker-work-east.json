@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "id": "human-worker-work-east",
+  "characterId": "human-worker",
+  "action": "work",
+  "direction": "east",
+  "asset": "human-worker-work-right",
+  "frame_count": 2,
+  "frame_indices": [
+    0,
+    1
+  ],
+  "durations_ms": [
+    320,
+    320
+  ],
+  "anchor_x": 8,
+  "anchor_y": 22,
+  "loop": true,
+  "equipment_count": 1,
+  "equipment": [
+    "axe"
+  ]
+}

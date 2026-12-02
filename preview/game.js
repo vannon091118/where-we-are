@@ -4,7 +4,6 @@ import { game, el, TILE, VIEW, SITE_DRAWING, SPAN, SOLID } from "./lib/state.js"
 import { decode, frameOf, paint, draw, frameActors } from "./lib/scene.js";
 import { buildWorld, bakeWorld, WORLD_COLS, WORLD_ROWS } from "./lib/terrain.js";
 import { findPath, nearestOpen } from "./lib/pathing.js";
-import { figureSet } from "./lib/figures.js";
 import { syncActors, stepActors } from "./lib/actors.js";
 import { setZoom, zoomBy, clampCamera, centerOn, HOME_ZOOM, announce as announceView } from "./lib/view.js";
 import { regionAt, regionName, terrainName, controlName, frameMap, centerOnHome,
@@ -557,7 +556,6 @@ async function boot() {
   game.atlas = atlas;
   for (const drawing of assets.drawings) game.images.set(drawing.id, decode(drawing, assets.palette));
   for (const drawing of atlas.drawings) game.images.set(drawing.id, decode(drawing, atlas.palette));
-  for (const drawing of figureSet()) game.images.set(drawing.id, decode(drawing, assets.palette));
   mountBuild({ refresh, say });
   setBuildVisible(game.mode);
   mountWork({ refresh, say });

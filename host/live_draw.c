@@ -52,7 +52,7 @@ void host_live_actions_draw(const host_world_view_t *view,
     else if (state->selection.kind == HOST_SELECT_ROOM) label = "Raum";
     char line[128];
     if (state->build_tool) {
-        snprintf(line, sizeof(line), "Bau: Haus · Feld · Werkstatt");
+        snprintf(line, sizeof(line), "Bau: %s", host_live_room_label(state->room_type));
     } else if (state->selection.kind == HOST_SELECT_NONE) {
         snprintf(line, sizeof(line), "%s", label);
     } else {

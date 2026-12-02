@@ -23,15 +23,32 @@ typedef struct {
 } host_clip_def_t;
 
 static const host_clip_def_t HOST_CLIPS[] = {
-    { "human-worker-idle-south", "idle", "south", "human-worker-idle", 2, { 0, 1 }, { 480, 480 }, 8, 22, true, 0, {  } },
-    { "human-worker-walk-south", "walk", "south", "human-worker-walk", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
-    { "human-worker-walk-north", "walk", "north", "human-worker-walk", 4, { 0, 1, 2, 3 }, { 120, 120, 120, 120 }, 8, 22, true, 0, {  } },
-    { "human-worker-carry-south", "carry", "south", "human-worker-carry", 2, { 0, 1 }, { 220, 220 }, 8, 22, true, 1, { "sack" } },
-    { "human-worker-eat-south", "eat", "south", "human-worker-eat", 4, { 0, 1, 2, 3 }, { 240, 240, 240, 240 }, 8, 22, false, 0, {  } },
-    { "human-worker-rest-south", "rest", "south", "human-worker-rest", 4, { 0, 1, 2, 3 }, { 520, 520, 520, 520 }, 8, 22, true, 0, {  } },
+    { "human-worker-idle-north", "idle", "north", "human-worker-idle-up", 2, { 0, 1 }, { 620, 620 }, 8, 22, true, 0, {  } },
+    { "human-worker-idle-east", "idle", "east", "human-worker-idle-right", 2, { 0, 1 }, { 620, 620 }, 8, 22, true, 0, {  } },
+    { "human-worker-idle-south", "idle", "south", "human-worker-idle-down", 2, { 0, 1 }, { 620, 620 }, 8, 22, true, 0, {  } },
+    { "human-worker-idle-west", "idle", "west", "human-worker-idle-left", 2, { 0, 1 }, { 620, 620 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-north", "walk", "north", "human-worker-walk-up", 4, { 0, 1, 2, 3 }, { 118, 118, 118, 118 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-east", "walk", "east", "human-worker-walk-right", 4, { 0, 1, 2, 3 }, { 118, 118, 118, 118 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-south", "walk", "south", "human-worker-walk-down", 4, { 0, 1, 2, 3 }, { 118, 118, 118, 118 }, 8, 22, true, 0, {  } },
+    { "human-worker-walk-west", "walk", "west", "human-worker-walk-left", 4, { 0, 1, 2, 3 }, { 118, 118, 118, 118 }, 8, 22, true, 0, {  } },
+    { "human-worker-carry-north", "carry", "north", "human-worker-carry-up", 4, { 0, 1, 2, 3 }, { 132, 132, 132, 132 }, 8, 22, true, 1, { "sack" } },
+    { "human-worker-carry-east", "carry", "east", "human-worker-carry-right", 4, { 0, 1, 2, 3 }, { 132, 132, 132, 132 }, 8, 22, true, 1, { "sack" } },
+    { "human-worker-carry-south", "carry", "south", "human-worker-carry-down", 4, { 0, 1, 2, 3 }, { 132, 132, 132, 132 }, 8, 22, true, 1, { "sack" } },
+    { "human-worker-carry-west", "carry", "west", "human-worker-carry-left", 4, { 0, 1, 2, 3 }, { 132, 132, 132, 132 }, 8, 22, true, 1, { "sack" } },
+    { "human-worker-work-north", "work", "north", "human-worker-work-up", 2, { 0, 1 }, { 320, 320 }, 8, 22, true, 1, { "axe" } },
+    { "human-worker-work-east", "work", "east", "human-worker-work-right", 2, { 0, 1 }, { 320, 320 }, 8, 22, true, 1, { "axe" } },
+    { "human-worker-work-south", "work", "south", "human-worker-work-down", 2, { 0, 1 }, { 320, 320 }, 8, 22, true, 1, { "axe" } },
+    { "human-worker-work-west", "work", "west", "human-worker-work-left", 2, { 0, 1 }, { 320, 320 }, 8, 22, true, 1, { "axe" } },
+    { "human-worker-eat-north", "eat", "north", "human-worker-eat-up", 2, { 0, 1 }, { 420, 420 }, 8, 22, true, 0, {  } },
+    { "human-worker-eat-east", "eat", "east", "human-worker-eat-right", 2, { 0, 1 }, { 420, 420 }, 8, 22, true, 0, {  } },
+    { "human-worker-eat-south", "eat", "south", "human-worker-eat-down", 2, { 0, 1 }, { 420, 420 }, 8, 22, true, 0, {  } },
+    { "human-worker-eat-west", "eat", "west", "human-worker-eat-left", 2, { 0, 1 }, { 420, 420 }, 8, 22, true, 0, {  } },
+    { "human-worker-rest-north", "rest", "north", "human-worker-rest-up", 2, { 0, 1 }, { 900, 900 }, 8, 22, true, 0, {  } },
+    { "human-worker-rest-east", "rest", "east", "human-worker-rest-right", 2, { 0, 1 }, { 900, 900 }, 8, 22, true, 0, {  } },
+    { "human-worker-rest-south", "rest", "south", "human-worker-rest-down", 2, { 0, 1 }, { 900, 900 }, 8, 22, true, 0, {  } },
+    { "human-worker-rest-west", "rest", "west", "human-worker-rest-left", 2, { 0, 1 }, { 900, 900 }, 8, 22, true, 0, {  } },
 };
 #define HOST_CLIP_COUNT (sizeof(HOST_CLIPS) / sizeof(HOST_CLIPS[0]))
-
 #define HOST_SEED 20261128ULL
 #define HOST_TICKS 144
 #define HOST_M2_STEP 12

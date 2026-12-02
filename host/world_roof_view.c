@@ -127,6 +127,25 @@ void host_world_rooms_draw_roofs(host_world_view_t *view,
                 }
             }
         }
+        if (room.type == SIMCORE_ROOM_STORAGE) {
+            /* Die Luke sitzt mittig auf dem Schindeldach. */
+            draw_asset_turned(view, "dach-luke",
+                              room.col + room.width / 2,
+                              room.row + room.height / 2,
+                              view->camera.zoom, 0);
+        } else if (room.type == SIMCORE_ROOM_HOUSE
+                   || room.type == SIMCORE_ROOM_WORKSHOP) {
+            /* Ein Schornstein sitzt nahe dem hinteren Firstende. */
+            int32_t chimney_col = plan.horizontal
+                ? room.col + room.width - 2
+                : room.col + plan.ridge;
+            int32_t chimney_row = plan.horizontal
+                ? room.row + plan.ridge
+                : room.row + room.height - 2;
+            draw_asset_turned(view, "dach-schornstein",
+                              chimney_col, chimney_row,
+                              view->camera.zoom, 0);
+        }
     }
 }
 

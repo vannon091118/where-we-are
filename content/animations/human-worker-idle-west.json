@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "id": "human-worker-idle-west",
+  "characterId": "human-worker",
+  "action": "idle",
+  "direction": "west",
+  "asset": "human-worker-idle-left",
+  "frame_count": 2,
+  "frame_indices": [
+    0,
+    1
+  ],
+  "durations_ms": [
+    620,
+    620
+  ],
+  "anchor_x": 8,
+  "anchor_y": 22,
+  "loop": true,
+  "equipment_count": 0,
+  "equipment": []
+}

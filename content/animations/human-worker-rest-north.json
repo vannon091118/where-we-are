@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "id": "human-worker-rest-north",
+  "characterId": "human-worker",
+  "action": "rest",
+  "direction": "north",
+  "asset": "human-worker-rest-up",
+  "frame_count": 2,
+  "frame_indices": [
+    0,
+    1
+  ],
+  "durations_ms": [
+    900,
+    900
+  ],
+  "anchor_x": 8,
+  "anchor_y": 22,
+  "loop": true,
+  "equipment_count": 0,
+  "equipment": []
+}

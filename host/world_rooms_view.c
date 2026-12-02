@@ -26,6 +26,39 @@ static void draw_asset(host_world_view_t *view, const char *key,
                       scale, WHITE);
 }
 
+/* Möbel sind reine Darstellung. Raumtyp und Maße kommen unverändert aus simcore. */
+static void draw_room_furniture(host_world_view_t *view,
+                                const simcore_room_view_t *room,
+                                float scale) {
+    if (room->width < 3 || room->height < 3) return;
+    int32_t back_row = room->row + 1;
+    int32_t left_col = room->col + 1;
+    int32_t right_col = room->col + room->width - 2;
+
+    switch (room->type) {
+    case SIMCORE_ROOM_HOUSE:
+        draw_asset(view, "raum-bett", left_col, back_row, scale);
+        if (room->width >= 4) {
+            draw_asset(view, "raum-kiste", right_col, back_row, scale);
+        }
+        break;
+    case SIMCORE_ROOM_STORAGE:
+        draw_asset(view, "raum-kiste", left_col, back_row, scale);
+        if (room->width >= 4 && room->height >= 4) {
+            draw_asset(view, "raum-kiste", right_col, back_row, scale);
+        }
+        break;
+    case SIMCORE_ROOM_WORKSHOP:
+        draw_asset(view, "raum-amboss", left_col, back_row, scale);
+        if (room->width >= 4) {
+            draw_asset(view, "raum-kiste", right_col, back_row, scale);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
 static void draw_room(host_world_view_t *view, const simcore_room_view_t *room,
                       float scale) {
     for (int32_t y = 0; y < room->height; ++y) {
@@ -72,6 +105,7 @@ static void draw_room(host_world_view_t *view, const simcore_room_view_t *room,
             }
         }
     }
+    draw_room_furniture(view, room, scale);
 }
 
 void host_world_rooms_draw(host_world_view_t *view, simcore_world_t *world) {
