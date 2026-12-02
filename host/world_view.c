@@ -113,13 +113,6 @@ static bool add_entity(world_entity_t *entities, int *count,
     return true;
 }
 
-static const char *site_type_key(uint32_t type) {
-    for (size_t i = 0; i < HOST_SITE_COUNT; ++i) {
-        if ((uint32_t)HOST_SITES[i].type == type) return HOST_SITES[i].type_key;
-    }
-    return NULL;
-}
-
 static void add_sites(host_world_view_t *view, simcore_world_t *world,
                       world_entity_t *entities, int *count, float elapsed) {
     if (!refresh_site_cache(view, world)) return;

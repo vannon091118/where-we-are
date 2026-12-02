@@ -48,9 +48,11 @@ def main() -> int:
     atlas_drawings = collect_drawings()
     atlas_ids = {drawing["id"] for drawing in atlas_drawings}
     require(figure_ids <= atlas_ids, "Figuren fehlen im nativen Atlas")
-    host_asset_limit = int(re.search(
-        r"#define HOST_ASSET_MAX (\\d+)", read("host/assets.h")
-    ).group(1))
+    asset_limit_match = re.search(
+        r"#define HOST_ASSET_MAX (\d+)", read("host/assets.h")
+    )
+    require(asset_limit_match is not None, "HOST_ASSET_MAX fehlt")
+    host_asset_limit = int(asset_limit_match.group(1))
     require(len(atlas_drawings) <= host_asset_limit,
             f"Atlas {len(atlas_drawings)} überschreitet Host-Limit {host_asset_limit}")
     for drawing in generated_figures:
@@ -114,7 +116,9 @@ def main() -> int:
         clip = json.loads(read(f"content/animations/{filename}"))
         require(clip["direction"] == direction and clip["action"] == "walk",
                 f"Walk-Clip {direction} hat falsche Richtung/Aktion")
-        require(clip["asset"] == f"human-worker-walk-{direction}",
+        expected_asset = ("human-worker-walk" if direction == "south"
+                          else f"human-worker-walk-{direction}")
+        require(clip["asset"] == expected_asset,
                 f"Walk-Clip {direction} zeigt auf falsches Asset")
         require(clip["id"] in generated_header,
                 f"Walk-Clip {direction} fehlt im generierten Host-Header")
