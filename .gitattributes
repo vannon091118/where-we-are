@@ -4,3 +4,4 @@
 docs/09-planning/bilder/*.json text eol=lf
 content/** text eol=lf
 .agents_factory/hooks/* text eol=lf
+graphify-out/graph.json merge=graphify

@@ -10,6 +10,10 @@ import { ladeEnv, schluessel } from './env.mjs'
 import { stamp } from './util.mjs'
 import { korrekturHinweis, ladeVertrag, pruefeAusgabe } from './contract.mjs'
 import { beginneModelllauf, gibFrei, hashTodos, leseStatus, leseTodos, normalisiereTodos } from './checkpoint.mjs'
+import { dateiHash, naechsteReview, queueAbschliessen, requestLoeschen, requestSetzen } from './reviews.mjs'
+import { naechsteNebenarbeit } from './nebenarbeit.mjs'
+import { seitenlauf } from './prozess.mjs'
+import { pruefeLease } from './leases.mjs'
 
 ladeEnv()
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -87,9 +91,10 @@ const submitPfad = wert('--submit', '')
 const zyklusAufgabe = wert('--zyklus', '')
 const fortsetzen = flagge('--resume')
 const nurStatus = flagge('--status')
+// Wird am Dateiende ausgewertet; reviewsAbarbeiten() ist dort definiert.
+const nurReview = flagge('--review')
 const daemonModus = flagge('--daemon')
 
-const schlaf = (ms) => new Promise((f) => setTimeout(f, ms))
 const zufall = () => Math.random().toString(36).slice(2, 8)
 const gibtEs = (p) => existsSync(p)
 
@@ -584,6 +589,7 @@ async function raeumeLeases() {
 
 async function freierKey() {
   await mkdir(KEYS, { recursive: true })
+  await raeumeLeases()
   const liste = await schluessel().catch(() => [])
   const anzahl = Math.max(1, liste.length)
   for (let i = 0; i < Math.min(anzahl, MAX_WORKER); i += 1) {
@@ -602,6 +608,17 @@ async function freierKey() {
 
 async function keyFrei(lease) {
   if (lease) await rm(lease.datei, { force: true })
+}
+
+// Freie Leases ohne zu belegen: Grundlage fuer das WAITING_FOR_EVENT-Ereignis.
+async function freieLeases() {
+  await mkdir(KEYS, { recursive: true })
+  const anzahl = Math.max(1, (await schluessel().catch(() => [])).length)
+  let frei = 0
+  for (let i = 0; i < Math.min(anzahl, MAX_WORKER); i += 1) {
+    if (pruefeLease(path.join(KEYS, `key-${i}.lock`)) === 'frei') frei += 1
+  }
+  return frei
 }
 
 async function starte(run, job, env) {
@@ -633,7 +650,7 @@ async function starte(run, job, env) {
   const argumente = [path.join('.agents_factory', 'ci', 'run.mjs'), '--role', job.rolle, '--mode', job.modus, '--payload', path.relative(ROOT, payload)]
   for (const [k, v] of Object.entries(env)) argumente.push('--env', `${k}=${v}`)
   return new Promise((fertig) => {
-    const kind = spawn(process.execPath, argumente, { cwd: ROOT, windowsHide: true })
+    const kind = spawn(process.execPath, argumente, { cwd: ROOT, windowsHide: true, env: { ...process.env, AGENT_SYNC: '1' } })
     let aus = ''
     kind.stdout.on('data', (d) => (aus += d))
     kind.stderr.on('data', (d) => (aus += d))
@@ -669,8 +686,12 @@ async function arbeite(run, job) {
   await mkdir(ziel, { recursive: true })
   const lease = await freierKey()
   if (!lease) {
-    job.status = 'offen'
-    await schlaf(500)
+    // Kein Lease ist kein Fehler, sondern ein Ereignis-Zustand. Der Scheduler
+    // weckt den Job, sobald ein Lease frei wird.
+    job.status = 'WAITING_FOR_EVENT'
+    job.wartetAuf = 'lease'
+    job.seit = new Date().toISOString()
+    await speichere(run)
     return
   }
   job.key = lease.index
@@ -691,16 +712,9 @@ async function arbeite(run, job) {
       return
     }
     const laufDir = path.join(RUNS, runId)
-    let laufPid = null
-    try {
-      laufPid = JSON.parse(await readFile(path.join(laufDir, 'pid.json'), 'utf8')).pid ?? null
-    } catch {
-      // Kein PID: der Exit-Datei vertrauen.
-    }
-    while (!gibtEs(path.join(laufDir, 'exit.json'))) {
-      if (laufPid && !pidLebt(laufPid)) break
-      await schlaf(500)
-    }
+    // AGENT_SYNC: run.mjs kehrt erst zurueck, wenn der Modellprozess beendet ist.
+    // starte() wartet auf 'close'; hier wird nur noch die Exit-Datei gelesen.
+    // Fehlt sie, bleibt es beim Fehlercode 99 statt bei einer Warteschleife.
     let exit = 99
     if (gibtEs(path.join(laufDir, 'exit.json'))) {
       try {
@@ -839,7 +853,7 @@ async function distillAnhaengen(run) {
   if (!jobs.length || jobs.length >= MAX_JOBS) return false
   if (!jobs.some((j) => j.modus === 'llm')) return false
   if (jobs.some((j) => j.rolle === 'distill')) return false
-  if (jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) return false
+  if (jobs.some((j) => j.status === 'offen' || j.status === 'laufend' || j.status === 'WAITING_FOR_EVENT')) return false
   if (jobs.length === 1 && jobs[0].flach) {
     const fehler = await flachZuJobs(run, jobs[0])
     if (fehler) throw new Error(fehler)
@@ -863,16 +877,82 @@ async function distillAnhaengen(run) {
   return true
 }
 
+// Ein Distill-Anhang, ein Fehlerpfad: die drei Aufrufstellen teilen sich diese
+// Funktion, statt denselben try/catch-Block zu kopieren.
+async function versucheDistill(run) {
+  try {
+    return await distillAnhaengen(run)
+  } catch (fehler) {
+    run.manifest.distillFehler = fehler.message
+    await appendFile(LOG, `${new Date().toISOString()} DISTILL_FEHLER ${fehler.message}\n`).catch(() => {})
+    await speichere(run).catch(() => {})
+    return false
+  }
+}
+
+// Slot B: genau eine Nebenaufgabe, Review vor Hygiene vor Fallback. stdout und
+// stderr werden als Dateien abgelegt und im Manifest registriert.
+async function nebenbahn(run) {
+  const ordner = path.join(run.pfad, 'nebenbahn')
+  await mkdir(ordner, { recursive: true })
+  const art = run.manifest.nebenbahn?.art ?? naechsteNebenarbeit(run)
+  const berichte = {}
+  const ausfuehren = async (name, programm, argumente) => {
+    const lauf = await seitenlauf(programm, argumente)
+    await writeFile(path.join(ordner, `${name}.stdout.log`), lauf.stdout, 'utf8').catch(() => {})
+    await writeFile(path.join(ordner, `${name}.stderr.log`), lauf.stderr, 'utf8').catch(() => {})
+    return lauf
+  }
+  const reviews = []
+  if (art === 'review') {
+    for (let i = 0; ; i += 1) {
+      const anfrage = naechsteReview()
+      if (!anfrage) break
+      if (dateiHash(anfrage.datei) !== anfrage.hash) {
+        queueAbschliessen(anfrage)
+        continue
+      }
+      const lauf = await ausfuehren(`review-${i + 1}`, 'review.mjs', [anfrage.pfad])
+      reviews.push({ datei: anfrage.datei, exit: lauf.exit, stdout: lauf.stdout.trim().slice(0, 500) })
+      if (lauf.exit === 2 || lauf.exit === 3 || lauf.exit === 4) break
+    }
+    berichte.verzeichnis = 'nebenbahn'
+  } else if (art === 'hygiene') {
+    const lauf = await ausfuehren('hygiene', 'hygiene.mjs', [run.pfad])
+    berichte.hygiene = 'nebenbahn/hygiene.md'
+    berichte.hygieneExit = lauf.exit
+  } else {
+    const lauf = await ausfuehren('fallback', 'hygiene.mjs', [run.pfad, 'fallback'])
+    berichte.fallback = 'nebenbahn/fallback.md'
+    berichte.fallbackExit = lauf.exit
+  }
+  return { art, reviews, ...berichte }
+}
+
 async function prozess(run) {
   const aktiv = new Set()
-  while (true) {
+  for (;;) {
     if (!(await lockGehoertMir())) return
-    try {
-      await distillAnhaengen(run)
-    } catch (fehler) {
-      run.manifest.distillFehler = fehler.message
-      await appendFile(LOG, `${new Date().toISOString()} DISTILL_FEHLER ${fehler.message}\n`).catch(() => {})
+    await versucheDistill(run)
+    // Slot B zuerst: reserviert eine der zwei Kapazitaeten, damit Nebenarbeit
+    // parallel zum Hauptauftrag laeuft und nicht erst am Laufende.
+    if (aktiv.size < MAX_WORKER && !run.manifest.nebenbahn?.erledigt) {
+      // Vor den Hauptjobs reserviert: der Slot ist belegt, bevor der erste
+      // Hauptagent startet; mainLoop prueft aktiv.size und fuellt nur den Rest.
+      run.manifest.nebenbahn = { art: naechsteNebenarbeit(run), gestartet: new Date().toISOString(), erledigt: false }
       await speichere(run).catch(() => {})
+      const seite = nebenbahn(run)
+        .then((stand) => {
+          run.manifest.nebenbahn = { ...run.manifest.nebenbahn, ...stand, erledigt: true }
+        })
+        .catch((fehler) => {
+          run.manifest.nebenbahn = { ...run.manifest.nebenbahn, fehler: fehler.message, erledigt: true }
+        })
+        .finally(() => {
+          aktiv.delete(seite)
+          speichere(run).catch(() => {})
+        })
+      aktiv.add(seite)
     }
     for (const job of run.manifest.jobs.filter((j) => j.status === 'offen')) {
       if (aktiv.size >= MAX_WORKER) break
@@ -890,39 +970,62 @@ async function prozess(run) {
       if (abhaengig.some((j) => j?.status !== 'ok')) continue
       const lauf = arbeite(run, job).finally(() => aktiv.delete(lauf))
       aktiv.add(lauf)
-      await schlaf(50)
     }
-    if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'offen' || j.status === 'laufend')) {
-      try {
-        if (await distillAnhaengen(run)) continue
-      } catch (fehler) {
-        run.manifest.distillFehler = fehler.message
-        await appendFile(LOG, `${new Date().toISOString()} DISTILL_FEHLER ${fehler.message}\n`).catch(() => {})
-        await speichere(run).catch(() => {})
+    if (aktiv.size) {
+      await Promise.race([...aktiv])
+      continue
+    }
+    // Verwaiste 'laufend'-Jobs nach einem Abbruch werden zu Fehlern; ohne
+    // Ereignis wuerde die Schleife sonst ohne Warten drehen.
+    // WAITING_FOR_EVENT: nur ein tatsaechliches Ereignis (freier Lease) weckt.
+    const wartend = run.manifest.jobs.filter((j) => j.status === 'WAITING_FOR_EVENT')
+    if (wartend.length && (await freieLeases()) > 0) {
+      for (const job of wartend) {
+        job.status = 'offen'
+        delete job.wartetAuf
       }
+      await speichere(run)
+      continue
+    }
+    if (!aktiv.size && wartend.length) {
+      // Kein aktiver Job kann die Lease freigeben; Warten ohne Ereignis waere
+      // ein Deadlock. Die Jobs enden sichtbar mit exit 97.
+      for (const job of wartend) {
+        job.status = 'fehler'
+        job.exit = 97
+        await fehlerSatz(jobVerzeichnis(run, job), job, null, 'KEINE FREIE LEASE\nexit=97\n', 97).catch(() => {})
+      }
+      await speichere(run)
+      continue
+    }
+    if (!aktiv.size) {
+      const verwaist = run.manifest.jobs.filter((j) => j.status === 'laufend')
+      if (verwaist.length) {
+        for (const job of verwaist) {
+          job.status = 'fehler'
+          await fehlerSatz(jobVerzeichnis(run, job), job, null, 'VERWAISTER JOB\nexit=97\n', 97).catch(() => {})
+        }
+        await speichere(run)
+        continue
+      }
+    }
+    if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'offen' || j.status === 'laufend' || j.status === 'WAITING_FOR_EVENT')) {
+      if (await versucheDistill(run)) continue
       break
     }
     if (!aktiv.size && !run.manifest.jobs.some((j) => j.status === 'laufend')) {
       const blockiert = run.manifest.jobs.filter((j) => j.status === 'offen')
       if (blockiert.length) {
         for (const job of blockiert) {
-          job.status = 'fehler'
-          await fehlerSatz(jobVerzeichnis(run, job), job, null, 'ABHAENGIGKEIT BLOCKIERT\nexit=97\n', 97).catch(async (schreibfehler) => {
-            await appendFile(LOG, `${new Date().toISOString()} FEHLERSATZ_FEHLER ${job.nr}: ${schreibfehler.message}\n`).catch(() => {})
-          })
+          job.status = 'WAITING_FOR_EVENT'
+          job.wartetAuf = 'lease'
+          job.seit = new Date().toISOString()
         }
         await speichere(run)
-        try {
-          if (await distillAnhaengen(run)) continue
-        } catch (fehler) {
-          run.manifest.distillFehler = fehler.message
-          await appendFile(LOG, `${new Date().toISOString()} DISTILL_FEHLER ${fehler.message}\n`).catch(() => {})
-          await speichere(run).catch(() => {})
-        }
+        if (await versucheDistill(run)) continue
         break
       }
     }
-    await schlaf(500)
   }
   await Promise.allSettled([...aktiv])
 }
@@ -986,6 +1089,13 @@ async function finalisiere(run) {
   // Reine check-Laeufe ohne Modellarbeit behalten ihren Ablauf.
   if (run.manifest.jobs.some((j) => j.modus === 'llm') && !(await checkpointPruefen(run))) return false
   const fehler = run.manifest.jobs.some((j) => j.status !== 'ok')
+  // Nebenbahn-Artefakte bleiben nach der Archivierung nachvollziehbar.
+  if (run.manifest.nebenbahn && !run.manifest.nebenbahn.ergebnis) {
+    const bericht = path.join(run.pfad, 'nebenbahn', 'ergebnis.json')
+    await mkdir(path.dirname(bericht), { recursive: true }).catch(() => {})
+    await writeFile(bericht, `${JSON.stringify({ request: run.manifest.request ?? null, ...run.manifest.nebenbahn }, null, 2)}\n`, 'utf8').catch(() => {})
+    run.manifest.nebenbahn.ergebnis = 'nebenbahn/ergebnis.json'
+  }
   run.manifest.status = fehler || run.manifest.distillFehler ? 'completed_with_errors' : 'success'
   run.manifest.beendet = new Date().toISOString()
   if (run.manifest.commit !== 'done') {
@@ -996,6 +1106,9 @@ async function finalisiere(run) {
     run.manifest.commit = 'done'
     await speichere(run)
   }
+  // Der Request-Lifecycle endet mit dem Lauf; danach gibt es keinen aktiven
+  // Request mehr (Hooks arbeiten dann bewusst mit 'unassigned').
+  requestLoeschen()
   // Freigabe erst nach Last run: bricht das Setzen ab, bleibt Git gesperrt.
   if (run.manifest.jobs.some((job) => job.modus === 'llm')) gibFrei()
   run.abgeschlossen = true
@@ -1013,12 +1126,37 @@ async function naechsteAnfrage() {
 
 async function anfrageStarten(run, datei) {
   const roh = JSON.parse(await readFile(datei, 'utf8'))
+  const name = String(roh.name ?? roh.request ?? roh.titel ?? path.basename(datei, '.json'))
+  requestSetzen(name, 'pipeline')
+  run.manifest.request = name
   const sauber = {
     ...roh,
     jobs: (roh.jobs ?? []).map((j) => ({ ...j, env: Object.fromEntries(Object.keys(j.env ?? {}).map((k) => [k, '***'])) })),
   }
   await writeFile(path.join(run.pfad, 'request.json'), `${JSON.stringify(sauber, null, 2)}\n`, 'utf8')
   await rm(datei, { force: true })
+}
+
+// --review: die Review-Queue ausserhalb eines Laufs abarbeiten. Ereignis ist
+// der Aufruf nach einer Dateiaenderung; kein Daemon, kein Polling.
+async function reviewsAbarbeiten() {
+  let anzahl = 0
+  for (;;) {
+    const anfrage = naechsteReview()
+    if (!anfrage) break
+    if (dateiHash(anfrage.datei) !== anfrage.hash) {
+      queueAbschliessen(anfrage)
+      continue
+    }
+    const lauf = await seitenlauf('review.mjs', [anfrage.pfad])
+    anzahl += 1
+    console.log(`REVIEW ${anfrage.datei} exit=${lauf.exit}`)
+    if (lauf.stdout.trim()) console.log(lauf.stdout.trim())
+    if (lauf.stderr.trim()) console.error(lauf.stderr.trim())
+    if (lauf.exit === 2 || lauf.exit === 3 || lauf.exit === 4) break
+  }
+  console.log(anzahl ? `REVIEWS=${anzahl}` : 'REVIEWS=0')
+  return 0
 }
 
 async function daemon() {
@@ -1084,12 +1222,8 @@ async function daemon() {
         offen = null
         continue
       }
-      let naechste = await naechsteAnfrage()
-      if (!naechste) {
-        await schlaf(600)
-        naechste = await naechsteAnfrage()
-        if (!naechste) break
-      }
+      const naechste = await naechsteAnfrage()
+      if (!naechste) break
       let run
       try {
         run = await neuenRun(naechste.anfrage, path.basename(naechste.datei, '.json'))
@@ -1160,7 +1294,6 @@ async function sendePlan(plan) {
   } else {
     console.log(`REQUEST=${id}`)
     console.log('DAEMON=laeuft')
-    await schlaf(700)
     if (!(await brunning()) && gibtEs(anfrage)) {
       const fd = openSync(LOG, 'a')
       const zweiter = spawn(process.execPath, [fileURLToPath(import.meta.url), '--daemon'], {
@@ -1201,7 +1334,9 @@ async function status() {
   return 0
 }
 
-if (nurStatus) {
+if (nurReview) {
+  process.exitCode = await reviewsAbarbeiten()
+} else if (nurStatus) {
   process.exitCode = await status()
 } else if (submitPfad || planPfad) {
   process.exitCode = await submit(submitPfad || planPfad)
@@ -1210,6 +1345,6 @@ if (nurStatus) {
 } else if (fortsetzen || daemonModus) {
   process.exitCode = await daemon()
 } else {
-  console.log('BLOCK: --submit <plan>, --plan <plan>, --zyklus "<Aufgabe>", --resume, --daemon oder --status')
+  console.log('BLOCK: --submit <plan>, --plan <plan>, --zyklus "<Aufgabe>", --resume, --daemon, --review oder --status')
   process.exitCode = 2
 }

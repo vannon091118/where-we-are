@@ -53,3 +53,9 @@ rag_input/
 # Workflow-Checkpoint: lokal, nie im Commit.
 Status.1
 COMMIT.OK
+
+# Laufzeitdaten der Werkbank-Hooks (Logs, Review-Queue, Checkpoints, Leases).
+.agents_factory/state/
+# Lokale Beleg-Screenshots und rotierte LightRAG-Logs.
+/mintty.*.png
+/lightrag.log.*

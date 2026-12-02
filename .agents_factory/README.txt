@@ -299,7 +299,24 @@ und verarbeitet die Auftraege nacheinander; nach Abarbeitung ist `inbox/` leer.
 Der Ordner ist gitignored und wird bei Bedarf neu angelegt. Der Daemon haelt das
 Lock-Verzeichnis .agents_factory/runtime.lock und startet hoechstens zwei Worker.
 Jeder Worker bekommt eine exklusive Key-Lease
-(.agents_factory/keys/key-<n>.lock, AGENT_KEY_INDEX); ohne freie Lease wartet der Job.
+(.agents_factory/keys/key-<n>.lock, AGENT_KEY_INDEX). Die Runtime wartet auf
+Job-Ereignisse, nicht auf Zeit: kein sleep, kein Polling, keine Watch-Loops.
+Ein Job ohne freie Lease bleibt offen und wird beim naechsten abgeschlossenen
+Job erneut geprueft. Bleibt gar kein Job aktiv, meldet die Runtime ihn als
+blockiert (exit 97), statt still zu warten. Ein Job endet durch seinen
+Prozess-Exit (AGENT_SYNC), und der Scheduler laeuft auf `Promise.race` ueber
+die aktiven Jobs.
+
+Slot B (produktive Nebenarbeit)
+--------------------------------
+Solange ein Platz der Zwei-Agenten-Grenze frei ist, belegt die Runtime ihn mit
+Nebenarbeit: zuerst eine anstehende Review-Anfrage, sonst die Hygiene-Pruefung.
+Die Hygiene prueft Markdown-Links und genannte Pfade in README, AGENTS, CLAUDE
+und docs/** und schreibt den Bericht nach <run>/nebenbahn/hygiene.md. Sie
+zaehlt gegen dieselbe Grenze wie die Hauptjobs, startet keinen dritten Agenten
+und laeuft hoechstens einmal je Run (`nebenbahn` im Manifest).
+Feste Fristen, Wiederholungs-Echos und Statusabfragen als Warteersatz sind
+verboten; der Fortschritt haengt an Ereignissen.
 
 Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"llm",
 "felder":{"befehl":"..."},"freigaben":["tests","scripts"]}]}. Jede Rolle mit
@@ -523,6 +540,17 @@ Grenzen
   entschlossener Befehl kann ihn umgehen. Keine fremden Repos damit bespielen.
 - Die Rollen sind Prompts, keine Garantie: Modellverhalten schwankt. Jede
   Behauptung braucht den Beleg aus run.log oder exit.json.
+- Review-Kette: der After-Hook legt pro Dateiaenderung einen Queue-Eintrag
+  an. Ohne aktiven Lauf startet er `pipeline.mjs --review` sofort; mit Lauf
+  uebernimmt Slot B die Queue vor Hygiene und Fallback. Der Reviewer liefert
+  `factory.review/v1` als JSON; Texttreffer nach GO/NO_GO gibt es nicht.
+  Checkpoints, Blocker und Fix-TODOs liegen in `.agents_factory/state/reviews`.
+- Kein Lease ist `WAITING_FOR_EVENT`, kein Fehler. Bei aktiven Jobs wird nach
+  deren Exit erneut geprueft; bleibt kein Job aktiv und keine Lease frei, endet
+  der Job mit exit 97, statt still zu warten. Kein Polling, kein Timeout.
+- Slot B reserviert vor den Hauptjobs; `naechsteNebenarbeit()` entscheidet
+  Review vor Hygiene vor Fallback. stdout/stderr und Berichte landen unter
+  `nebenbahn/`, das Manifest nennt die Pfade.
 - Ohne Schluessel endet jeder llm-Lauf mit Exit 2 und klarer Meldung; die
   Gates laufen weiterhin ohne Netz.
 - basher und code-searcher sind in dieser Freebuff-Sitzung nicht als
@@ -530,3 +558,20 @@ Grenzen
   freebuff-auditor). Genau dafuer existiert die Werkbank. Wer sie doch
   spawnen will, braucht eine Umgebung, die diese Agententypen registriert;
   alternativ lassen sich run_terminal_command und code_search direkt nutzen.
+- Freebuff-Hooks: führende Belegdatei ist
+  `artifacts/agents/hook-app-interface.md`; die App-Sicht ist Settings >
+  Hooks. Keine visuelle Bestätigung der Liste in dieser Sitzung.
+
+Live-Konsole (headed Terminal)
+------------------------------
+   node tools/werkbank-live.mjs            # Live-Ansicht; q beendet
+   node tools/werkbank-live.mjs --once     # ein Bild, kein TTY noetig
+   node tools/werkbank-live.mjs --json     # Zustandsmodell fuer weitere Oberflaechen
+   node tools/werkbank-live.mjs --run 75   # archivierten Lauf ansehen
+
+Die Konsole liest Manifest, Jobsaetze, run.log, Leases, Inbox, Review-Queue,
+Blocker und die drei Root-Marker. Sie schreibt nichts, startet keine Jobs und
+pollt nicht: neu gezeichnet wird auf fs.watch-Ereignisse und Tastendruck.
+`1` Jobs, `2` Warteschlange, `3` Ereignisse, `j/k` Jobauswahl; das Protokoll
+des gewaehlten Jobs steht unter der Tabelle. Die Zugriffsebene ist damit
+read-only; Steuerung bleibt der CLI-Aufruf, nicht ein Tastendruck im Monitor.

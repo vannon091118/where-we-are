@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { pruefeBefehl } from './guard.mjs'
 import { COMMIT_OK, STATUS0, STATUS1, installiereHooks } from './checkpoint.mjs'
+import { hatWerkzeuge } from './tools.mjs'
 import { ladeEnv } from './env.mjs'
 import { stamp } from './util.mjs'
 
@@ -104,9 +105,10 @@ async function init() {
 }
 
 function starte(befehl, argumente) {
+  const synchron = process.env.AGENT_SYNC === '1'
   const kind = spawn(befehl, argumente.argv, {
     cwd: ROOT,
-    detached: true,
+    detached: !synchron,
     stdio: 'ignore',
     env: { ...process.env, ...(argumente.env ?? {}), AGENT_RUN: argumente.id },
   })
@@ -116,8 +118,8 @@ function starte(befehl, argumente) {
       `${new Date().toISOString()} ${argumente.id}: ${fehler.message}\n`,
     )
   })
-  kind.unref()
-  return kind.pid
+  if (!synchron) kind.unref()
+  return kind
 }
 
 async function start(opt) {
@@ -168,7 +170,9 @@ async function start(opt) {
   const zusatz = [
     opt.kontext ? `## Handoff-Kontext\n\n${opt.kontext}` : '',
     opt.korrektur ? `## Korrektur des Ausgabeformats\n\n${opt.korrektur}` : '',
-    `## Zwingende Prozess- und Skriptgrenze\n\nDu darfst das Terminal nutzen, aber keine Tests und keine Skripte ausfuehren, ausser der Main-Agent fordert es fuer diesen Job ausdruecklich an. ${freigabeText} Keine eigenmaechtigen Prozesse, keine Hintergrundjobs, keine Queue- oder Runtime-Aufrufe. Ein Verstoss wird von der Runtime blockiert.`,
+    hatWerkzeuge(opt.role)
+      ? `## Zwingende Prozess- und Skriptgrenze\n\nDu darfst das Terminal nutzen, aber keine Tests und keine Skripte ausfuehren, ausser der Main-Agent fordert es fuer diesen Job ausdruecklich an. ${freigabeText} Keine eigenmaechtigen Prozesse, keine Hintergrundjobs, keine Queue- oder Runtime-Aufrufe. Ein Verstoss wird von der Runtime blockiert.`
+      : '## Keine Werkzeuge\n\nDiese Rolle hat keine Werkzeuge. Du liest und schreibst nichts, rufst kein Terminal auf und erzeugst keine Tool-Aufrufe, keine `invoke`- oder XML-Bloecke und keine Werkzeugnamen als Ausgabe. Antworte ausschliesslich im geforderten Ausgabeformat.',
     '## Pflicht bei Bedarf: Handoff\n\nWenn du einen Folgeagenten brauchst, gib als eigene Zeile genau `HANDOFF {"rolle":"zielrolle","modus":"llm","felder":{...},"kontext":"nur die benoetigten Belege, Einschraenkungen und Vorgaengerergebnisse"}` aus. Die Runtime validiert und startet den Job; du startest niemals selbst einen Agenten. Ohne Bedarf keine HANDOFF-Zeile.',
   ]
   const noetig = felderVon(vorlage)
@@ -262,8 +266,9 @@ async function start(opt) {
       AGENT_KEYS_DIR: path.relative(ROOT, path.join(BASE, 'keys')),
       ...(opt.env ?? {}),
     }
-    const pid = starte(process.execPath, { id, env, argv: [path.join(BASE, 'ci', 'llm.mjs'), id] })
-    await schreibeJson(path.join(dir, 'pid.json'), { pid })
+    const kind = starte(process.execPath, { id, env, argv: [path.join(BASE, 'ci', 'llm.mjs'), id] })
+    await schreibeJson(path.join(dir, 'pid.json'), { pid: kind.pid })
+    if (process.env.AGENT_SYNC === '1') await new Promise((fertig) => kind.on('close', fertig))
   } else if (opt.mode === 'check') {
     if (!befehl) return blocke(`Modus check braucht das Feld befehl`)
     const befehlLog = befehl.replace(/\r?\n/g, ' ').replace(/'/g, "'\\''")
@@ -295,7 +300,7 @@ async function start(opt) {
       '',
     ].join('\n')
     await writeFile(path.join(dir, 'check.sh'), skript, 'utf8')
-    const pid = starte('bash', {
+    const kind = starte('bash', {
       id,
       env: { AGENT_RESULT_DIR: path.join('.agents_factory', 'agent_result', id), ...(opt.env ?? {}) },
       argv: [
@@ -304,7 +309,8 @@ async function start(opt) {
         path.posix.join(relativ, 'run.log'),
       ],
     })
-    await schreibeJson(path.join(dir, 'pid.json'), { pid })
+    await schreibeJson(path.join(dir, 'pid.json'), { pid: kind.pid })
+    if (process.env.AGENT_SYNC === '1') await new Promise((fertig) => kind.on('close', fertig))
   }
 
   console.log(`RUN=${id}`)

@@ -141,6 +141,9 @@
       ".ttf",
       ".otf"
     ],
+    "exclude_files": [
+      "rag_storage/.lightrag_storage.lock"
+    ],
     "exclude_directories": [
       ".git",
       ".claude",

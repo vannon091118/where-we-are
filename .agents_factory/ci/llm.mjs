@@ -8,6 +8,8 @@ import { pruefeBefehl } from './guard.mjs'
 import { ladeEnv, pfadImBaum, schluessel } from './env.mjs'
 import { korrekturHinweis, ladeVertrag, pruefeAusgabe } from './contract.mjs'
 import { beginneModelllauf } from './checkpoint.mjs'
+import { StromWaechter } from './stream-guard.mjs'
+import { werkzeugeFuer } from './tools.mjs'
 import { spawnSync } from 'node:child_process'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -26,7 +28,6 @@ let maxToken = Number(process.env.AGENT_MAX_TOKENS || '32768')
 const runden = Number(process.env.AGENT_ROUNDS || '2')
 const schritte = Number(process.env.AGENT_STEPS || '64')
 
-const ruhe = (ms) => new Promise((warte) => setTimeout(warte, ms))
 
 let letzteAntwort = ''
 let antwortVorKorrektur = ''
@@ -158,23 +159,6 @@ const WERKZEUGE = [
   },
 ]
 
-const WERKZEUG_SETS = {
-  basher: ['run_command'],
-  preflight: ['run_command'],
-  gate: ['run_command'],
-  'code-searcher': ['search_code', 'read_file'],
-  'file-picker': ['list_dir', 'search_code', 'read_file'],
-  kontext: ['list_dir', 'read_file', 'search_code'],
-  'code-researcher': ['search_code', 'read_file'],
-  thinker: [],
-  editor: ['read_file', 'search_code', 'list_dir'],
-  'evil-twin': ['read_file', 'search_code', 'list_dir'],
-  'red-team': ['read_file', 'search_code', 'list_dir'],
-  'static-analyst': ['read_file', 'search_code', 'list_dir'],
-  'test-agent': ['run_command', 'read_file', 'search_code'],
-  'export-mapper': ['read_file', 'search_code', 'list_dir'],
-  'function-mapper': ['read_file', 'search_code', 'list_dir'],
-}
 
 let rolle = ''
 let jobInfo = {}
@@ -206,7 +190,7 @@ const metaDaten = (exit) => ({
   exit,
 })
 const vertrag = await ladeVertrag(path.join(ROOT, '.agents_factory'))
-const erlaubt = WERKZEUG_SETS[rolle] ?? ['list_dir', 'read_file', 'search_code']
+const erlaubt = Array.isArray(werkzeugeFuer(rolle)) ? werkzeugeFuer(rolle) : []
 const freigaben = {
   tests: Array.isArray(jobInfo.freigaben) && jobInfo.freigaben.includes('tests'),
   scripts: Array.isArray(jobInfo.freigaben) && jobInfo.freigaben.includes('scripts'),
@@ -352,8 +336,10 @@ async function runde(nachrichten, schluesselWert, mitWerkzeugen = true) {
     beginneModelllauf(id)
     modelllaufMarkiert = true
   }
+  const steuerung = new AbortController()
   const antwort = await fetch(`${basis}/chat/completions`, {
     method: 'POST',
+    signal: steuerung.signal,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${schluesselWert}` },
     body: JSON.stringify({
       model: modell,
@@ -379,6 +365,8 @@ async function runde(nachrichten, schluesselWert, mitWerkzeugen = true) {
         argumente: aufruf.function?.arguments ?? '{}',
       }))
       if (!inhalt.trim() && !aufrufe.length) return { fehler: 'leer', ende: wahl?.finish_reason }
+      const bremse = new StromWaechter().schreibe(inhalt)
+      if (bremse) return { fehler: `Antwort entartet (${bremse})`, inhalt }
       if (inhalt) strom.write(inhalt)
       return { inhalt, aufrufe, ende: wahl?.finish_reason }
     } catch {
@@ -392,6 +380,7 @@ async function runde(nachrichten, schluesselWert, mitWerkzeugen = true) {
   let inhalt = ''
   let ende = null
   let puffer = ''
+  const waechter = new StromWaechter()
   for (;;) {
     const { done, value } = await leser.read()
     if (done) break
@@ -414,6 +403,11 @@ async function runde(nachrichten, schluesselWert, mitWerkzeugen = true) {
       if (stueck) {
         strom.write(stueck)
         inhalt += stueck
+        const grund = waechter.schreibe(stueck)
+        if (grund) {
+          steuerung.abort()
+          return { fehler: `Antwort entartet (${grund})`, inhalt }
+        }
       }
       for (const aufruf of wahl?.delta?.tool_calls ?? []) {
         const platz = aufrufe.get(aufruf.index) ?? { id: '', name: '', argumente: '' }
@@ -523,14 +517,11 @@ for (let schrittNummer = 0; schrittNummer < schritte; schrittNummer += 1) {
       } catch (fehler) {
         letzterFehler = `${kennung}: Netz ${fehler.message}`
         strom.write(`ROUTE=${kennung} netzfehler weiter\n`)
-        await ruhe(600 * (rundeNummer + 1))
         continue
       }
       if (lauf.fehler) {
         letzterFehler = `${kennung}: ${lauf.fehler}`
-        const gedrosselt = /429|rate|limit/i.test(lauf.fehler)
-        strom.write(`ROUTE=${kennung} fehler=${lauf.fehler} ${gedrosselt ? 'keywechsel' : 'weiter'}\n`)
-        if (!gedrosselt) await ruhe(900 * (rundeNummer + 1))
+        strom.write(`ROUTE=${kennung} fehler=${lauf.fehler} weiter\n`)
         continue
       }
       keyIndex = index + 1
