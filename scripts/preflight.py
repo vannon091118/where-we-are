@@ -39,6 +39,7 @@ from preflight_files import (
 from preflight_git import git_status; from parity import check_contract as parity_gate; from golden import check_register as golden_gate
 from preflight_loc import Measure, category_for, exception_for, measure_text, read_source, self_test as loc_self_test
 from preflight_syntax import resolve_local_link, self_test as syntax_self_test, validate_syntax
+from toolchain import self_test as toolchain_self_test
 
 CONFLICT_RE = re.compile(r"^<{7}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
@@ -69,6 +70,7 @@ def self_test() -> None:
     budget_self_test()
     docids_self_test()
     docpaths_self_test()
+    toolchain_self_test()
 
 
 def repo_root() -> Path:
@@ -236,7 +238,9 @@ def main() -> int:
         "## Git-Änderungen", *(change_rows or ["- keine erkannten Änderungen"]), "",
         "## Ausgeschlossene Änderungen", *(excluded_rows or ["- keine"]), "",
         "## Dateien", f"- geprüft: {len(files)}", "",
-        "## Tests", f"- {build_summary or 'keine Testsumme gemeldet'}", "",
+        "## Tests",
+        *([f"- {z}" for z in build_summary.splitlines() if z.strip()] if build_summary.strip() else ["- keine Testsumme gemeldet"]),
+        "",
         "## Hotzone-Budgets", *summary_rows(stats, limits), "",
         "## Budget-Hinweise", *([f"- {item}" for item in budget_notes] or ["- keine"]), "",
         "## Hinweise", *([f"- {item}" for item in warnings] or ["- keine"]), "",

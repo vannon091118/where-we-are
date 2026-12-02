@@ -6,6 +6,12 @@
 
 Fehlt der Interpreter, ist das Ergebnis BLOCK. Eine nicht lesbare Datei ist BLOCK. Ein leerer Fehlerfänger, der die Datei für sauber erklärt, ist verboten.
 
+## Build-Toolchain
+
+`scripts/preflight_build.py` baut nur mit einer nachgewiesenen Toolchain. Die Erkennung laeuft in fester Reihenfolge: `AGENT_BUILD_TOOLCHAIN` (Verzeichnis mit `make` oder Pfad zur Binary), dann `<repo>/tools/w64devkit/bin`, dann `PATH`. Der Bericht nennt Quelle, aufgeloesten Pfad und die erste Zeile von `make --version`.
+
+Ein gesetzter, aber ungueltiger `AGENT_BUILD_TOOLCHAIN` faellt nicht still auf eine andere Toolchain zurueck: der Lauf blockt und nennt den gesetzten Pfad. PASS gibt es nur mit echtem Build (Exit 0), gelaufenem Testbinary und `0 failed`. Fehlt `make`, ist das Ergebnis BLOCK; die Meldung nennt alle durchsuchten Orte. Ein uebersprungener Build ist kein gruener Build. Ein vorhandenes, aber nicht lauffaehiges `make` blockt vor dem Build. Auch `scripts/golden.py` baut `host_headless` nur ueber diese Erkennung; fehlt die Toolchain, blockt der Golden-Gate, statt mit `WinError 2` abzustuerzen.
+
 ## Git
 
 Ohne `.git` läuft die Prüfung im Bootstrap über das Dateisystem und meldet WARN für das fehlende Repository. Sie bricht nicht ab. Gelöschte Pfade aus `git status` bleiben in der Liste, auch wenn die Datei weg ist.

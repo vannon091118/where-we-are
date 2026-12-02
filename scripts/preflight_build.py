@@ -2,19 +2,41 @@
 """Build-, SSOT- und C-Testprüfung für Preflight."""
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
 
+from toolchain import finde_make, make_env, make_version
+
 
 def run_build_checks(root: Path, blocking: list[str]) -> str:
-    """Baut, testet, blockt bei Fehlern und liefert die letzte Testsumme."""
-    summary = ""
-    # Build & Test-Check (F-12): Preflight baut den SimCore-Kern (inklusive
-    # libsimcore.so) und fuehrt die C-Tests aus. Ein Test-Ausfall blockiert,
-    # statt still PASS zu melden.
-    # Nur versionierte Artefakte blockieren. Der Ordner ist ignoriert; dieser
-    # Lauf baut selbst hinein und darf sich nicht als Baustelle melden.
+    """Baut, testet, blockt bei Fehlern und liefert die Berichtszeilen."""
+    zeilen: list[str] = []
+    make_pfad, quelle, gesucht, fehler = finde_make(root)
+    if not make_pfad:
+        if fehler == "env":
+            blocking.append(
+                "AGENT_BUILD_TOOLCHAIN ist gesetzt, enthaelt aber kein ausfuehrbares make: "
+                + ", ".join(gesucht)
+                + "; Repo und PATH werden bewusst nicht versucht."
+            )
+        else:
+            blocking.append(
+                "Build-Toolchain nicht gefunden. Gesucht: "
+                + ", ".join(gesucht)
+                + "; ohne make gibt es keinen Build-Nachweis."
+            )
+        return "\n".join(zeilen)
+    version = make_version(make_pfad)
+    zeilen.append(f"Toolchain: {quelle} -> {make_pfad}")
+    zeilen.append(f"make: {version}")
+    if version.startswith("nicht ermittelbar"):
+        blocking.append(
+            f"make --version nicht ermittelbar ({make_pfad}); die Toolchain gilt als nicht nutzbar."
+        )
+        return "\n".join(zeilen)
+
     tracked = subprocess.run(
         ["git", "ls-files", "cpp-core/build"], cwd=root, capture_output=True, text=True,
     )
@@ -25,10 +47,10 @@ def run_build_checks(root: Path, blocking: list[str]) -> str:
 
     try:
         compile_result = subprocess.run(
-            ["make", "-C", str(root / "cpp-core"), "clean",
+            [make_pfad, "-C", str(root / "cpp-core"), "clean",
              "build/test_simcore", "build/libsimcore.so", "build/libsimcore.a",
              "build/simcore_cli"],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True, text=True, timeout=120, env=make_env(make_pfad),
         )
         if compile_result.returncode != 0:
             blocking.append(
@@ -36,12 +58,12 @@ def run_build_checks(root: Path, blocking: list[str]) -> str:
                 f"{compile_result.stderr.strip() or compile_result.stdout.strip()}"
             )
         else:
-            print("Build-Test: Kompilierung erfolgreich")
+            zeilen.append("Build-Test: Kompilierung erfolgreich")
             ssot = subprocess.run([sys.executable, str(root / "scripts" / "verify_ssot.py")], capture_output=True, text=True, timeout=60, cwd=root)
             if ssot.returncode:
                 blocking.append(f"SSOT-Konstanten verletzt: {ssot.stdout.strip() or ssot.stderr.strip()}")
             else:
-                print("SSOT: Konstanten und Quellregeln bestanden")
+                zeilen.append("SSOT: Konstanten und Quellregeln bestanden")
             test_bin = root / "cpp-core" / "build" / "test_simcore"
             if not test_bin.exists():
                 test_bin = root / "cpp-core" / "build" / "test_simcore.exe"
@@ -61,19 +83,27 @@ def run_build_checks(root: Path, blocking: list[str]) -> str:
                             f"{run_result.stderr.strip() or run_result.stdout.strip()}"
                         )
                     else:
-                        # Die Binärdatei druckt mehrere Zwischenergebnisse; der Bericht
-                        # nennt nur die letzte, vollständige Summe.
+                        # Die Binaerdatei druckt mehrere Zwischenergebnisse; der Bericht
+                        # nennt nur die letzte, vollstaendige Summe.
+                        gefunden = ""
                         for line in run_result.stdout.splitlines():
                             if "Ergebnis:" in line or "Tests bestanden" in line or "Result:" in line:
-                                summary = line.strip()
-                        if summary:
-                            print(f"Tests: {summary}")
-                except (OSError, PermissionError) as exc:
+                                gefunden = line.strip()
+                        if not gefunden:
+                            blocking.append("Testsumme fehlt: das Testbinary meldet kein Ergebnis.")
+                        else:
+                            zeilen.append(f"Tests: {gefunden}")
+                            fehl = re.search(r"(\d+)\s+(failed|fehlgeschlagen)", gefunden)
+                            if not fehl:
+                                blocking.append(f"Testsumme ohne Fehlschlag-Angabe: {gefunden}")
+                            elif int(fehl.group(1)) > 0:
+                                blocking.append(
+                                    f"Testbinary meldet {fehl.group(1)} fehlgeschlagene Tests: {gefunden}"
+                                )
+                except (OSError, subprocess.TimeoutExpired) as exc:
                     # noexec auf Android-Dateisystem: natives Binary kann hier
-                    # nicht ausgeführt werden. Kompilierung war erfolgreich;
-                    # das ist eine Infrastruktur-Grenze, kein Code-Problem.
-                    print(f"Hinweis: Test-Ausfuehrung auf noexec-Dateisystem nicht moeglich: {exc}")
-                    print("Kompilierung erfolgreich, Test-Binary erstellt aber nicht ausfuehrbar.")
-    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+                    # nicht ausgefuehrt werden. Ohne Testlauf gibt es kein PASS.
+                    blocking.append(f"Test-Ausfuehrung nicht moeglich: {exc}")
+    except (OSError, subprocess.TimeoutExpired) as exc:
         blocking.append(f"Build-Test nicht ausfuehrbar: {exc}")
-    return summary
+    return "\n".join(zeilen)

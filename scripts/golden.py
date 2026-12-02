@@ -19,6 +19,7 @@ from pathlib import Path
 import authorizations
 import parity
 import parity_core
+from toolchain import finde_make, make_env
 
 ROOT = parity.ROOT
 VECTOR = parity.VECTOR
@@ -63,8 +64,11 @@ def draw_hash_once() -> str:
 def draw_digest() -> str:
     """Digest der Zeichenentscheidungen: eine Kernanderung muss auch hier wirken."""
     if not DRAW_DUMP.exists():
-        built = subprocess.run(["make", "-C", str(ROOT / "cpp-core"), "build/host_headless"],
-                               capture_output=True, text=True)
+        make_pfad, _, _, _ = finde_make(ROOT)
+        if not make_pfad:
+            raise SystemExit("BLOCK: Build-Toolchain nicht gefunden")
+        built = subprocess.run([make_pfad, "-C", str(ROOT / "cpp-core"), "build/host_headless"],
+                               capture_output=True, text=True, env=make_env(make_pfad))
         if built.returncode != 0:
             raise SystemExit(f"BLOCK: {STALE_DRAW}: {built.stderr.strip()[-200:]}")
     first = draw_hash_once()
@@ -111,6 +115,9 @@ def write_register(start_change: str | None, authorization: str | None = None) -
 
 
 def check_register(root: Path, blocking: list[str]) -> None:
+    if not finde_make(root)[0]:
+        blocking.append("Golden nicht pruefbar: Build-Toolchain fehlt")
+        return
     live = measure()
     vector = parity.load(VECTOR)["expected"]
     if live["coreHash"] != vector["coreHash"]:
