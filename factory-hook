@@ -1,0 +1,4 @@
+#!/bin/sh
+FACTORY_HOOK_SELBST="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+export FACTORY_HOOK_SELBST
+exec node "$(dirname "$0")/.agents_factory/ci/hook-dispatch.mjs" "$@"

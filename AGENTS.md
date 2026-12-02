@@ -1,6 +1,14 @@
 # AGENTS.md
 
-Last run: 74
+Last run: 77
+
+## P0: Ereignisgesteuert, ohne Warten (gilt fuer Runtime, Hooks, Rollen und Agents)
+
+- **Kein Polling, kein `sleep`, keine Watch-Loops, keine kuenstlichen Warteschleifen.**
+- **Keine wiederholten `echo`- oder Statusaufrufe als Warteersatz.** `--status` ist eine Abfrage, kein Polling.
+- **Keine Timeout-Steuerung.** Hook-Timeouts bleiben leer; Jobs, Modellaufrufe und Kommandos enden durch ihren tatsaechlichen Exit.
+- **Ereignisse steuern den Ablauf:** ein beendeter Job, ein Hook-Ergebnis, ein Handoff oder ein Checkpoint loest die naechste zulaessige Aktion aus. Der Scheduler wartet auf `Promise.race` ueber die aktiven Jobs, nicht auf Zeit. Bleibt kein Job aktiv und keine Lease frei, endet der Job mit exit 97.
+- **Slot B:** Ist ein Platz der Zwei-Agenten-Grenze frei, belegt ihn produktive Nebenarbeit: zuerst eine anstehende Review-Anfrage, sonst die Hygiene-Pruefung (Links, Pfade, README), sonst ein begrenzter Fallback. Sie zaehlt gegen dieselbe Grenze, startet keinen dritten Agenten und laeuft hoechstens einmal je Run.
 
 ## Waehrend des Laufs: parallele Pflichtarbeit (P0, gilt ab dem Start jedes Laufs)
 

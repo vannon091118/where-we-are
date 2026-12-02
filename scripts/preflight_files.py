@@ -18,6 +18,8 @@ def excluded(path: str, cfg: dict[str, Any]) -> bool:
     ext = Path(rel).suffix.lower()
     if ext in {item.lower() for item in cfg["loc"]["exclude_extensions"]}:
         return True
+    if rel in {normalize(item) for item in cfg["loc"].get("exclude_files", [])}:
+        return True
     parts = rel.split("/")
     return any(part in cfg["loc"]["exclude_directories"] for part in parts)
 
@@ -76,6 +78,9 @@ def self_test() -> None:
     assert excluded("bild.png", cfg)
     assert excluded("build/a.c", cfg)
     assert not excluded("src/a.c", cfg)
+    cfg["loc"]["exclude_files"] = ["state/lock"]
+    assert excluded("state/lock", cfg)
+    assert not excluded("state/other", cfg)
     assert scratch_match("a.tmp", cfg)
     assert not scratch_match("a.c", cfg)
     print("preflight_files: Selbsttest bestanden")
