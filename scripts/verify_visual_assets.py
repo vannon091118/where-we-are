@@ -154,9 +154,9 @@ def main() -> int:
             "Raylib-Stätten werden nicht dynamisch aus der Kernkarte gelesen")
     require("SIMCORE_MAX_CITIZENS" in host_view,
             "Raylib begrenzt die gezeichneten Bürger nicht auf den Kernvertrag")
-    require("citizen_clip_direction(agent.dir)" in host_view,
+    require("citizen_clip_direction(world, i, &agent)" in host_view,
             "Raylib-Bürger nutzen keine vier Richtungsclips")
-    require("agent.id % 5u" in host_view and '"%s-v%u"' in host_view,
+    require("agent.id % 4u" in host_view and '"%s-v%u"' in host_view,
             "Raylib-Bürger nutzen keine stabilen Figurenvarianten")
     require("i < 5u" not in host_actions and "simcore_get_agent" in host_actions,
             "Bürgerauswahl nutzt nicht die tatsächlichen Agentenpositionen")
@@ -172,6 +172,18 @@ def main() -> int:
     for furniture in ("raum-bett", "raum-kiste", "raum-amboss"):
         require(furniture in room_view,
                 f"Raum-Innenausstattung fehlt: {furniture}")
+    build_view = read("host/live_build.c")
+    require("simcore_get_room_type" in build_view and "room_type.width" in build_view
+            and "room_type.height" in build_view,
+            "Raylib-Bau-Ghost nutzt nicht die autoritativen Raummaße")
+    require('"raum-geruest"' in build_view and '"raum-belegt"' in build_view,
+            "Raylib-Bau-Ghost nutzt Gerüst-/Belegungs-Assets nicht")
+    require("SIMCORE_ROOM_TYPE_COUNT" in build_view,
+            "Raylib-Auswahl durchläuft nicht alle Kern-Raumtypen")
+    roof_view = read("host/world_roof_view.c")
+    for detail in ("dach-schornstein", "dach-luke"):
+        require(f'"{detail}"' in roof_view,
+                f"Dachdetail wird nicht gerendert: {detail}")
     lab_html = read("preview/asset-lab.html")
     lab_js = read("preview/asset-lab.js")
     server = read("preview/server.py")

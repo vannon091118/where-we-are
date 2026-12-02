@@ -19,6 +19,7 @@ typedef struct host_live_actions {
     int32_t hover_col;
     int32_t hover_row;
     bool hover_valid;
+    int32_t plan_status; /* letzter simcore_plan_room-Status, nur Anzeige */
     int32_t plan_branch;
     int32_t plan_stone;
     char plan_reason[64];
