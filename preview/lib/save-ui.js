@@ -63,7 +63,7 @@ export function mountSaves({ snapshot, restore, capture, say }) {
       });
 
       const load = document.createElement("button");
-      load.textContent = "Laden";
+      load.textContent = "Spielstand laden";
       load.dataset.load = String(slot);
       load.disabled = !record;
       load.addEventListener("click", async () => {

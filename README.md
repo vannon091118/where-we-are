@@ -93,6 +93,10 @@ Mensch am Bildschirm; die Grenze steht im
 [UX-Playtest](docs/08-validation/ux-playtest.md). Ein echter Playtest bleibt
 offen.
 
+Der Kern baut im Prueflauf, 377 Tests laufen durch, Preflight meldet PASS;
+verbindliches Gate ist die lokale Kette `make gate`, der `pre-commit`-Hook
+erzwingt Preflight. CircleCI bleibt der externe Status, die
+GitHub-Actions-Laeufe sind keines. Die
 Der Kern baut im Prueflauf, 379 Tests laufen durch, Preflight meldet PASS;
 verbindliches Gate ist CircleCI, die GitHub-Actions-Laeufe sind keines. Die
 Arbeit laeuft ueber die Agent-Factory in `.agents_factory`: Rollen lesen und

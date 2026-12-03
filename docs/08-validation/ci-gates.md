@@ -39,10 +39,14 @@ Zwei Stufen; die lokale Kette ist die reproduzierbare Fassung.
 
 | Stufe | Was zählt | Beleg |
 |---|---|---|
+| Lokal | `make gate`: Kern bauen und testen, Preflight, Parität, Goldwerte, SSOT | Exit 0 und Bericht aus demselben Baum |
 | CircleCI | Status-Kontext `ci/circleci: build-and-test` am PR-Kopf, nur `success` | Commit-Status am PR; zuletzt `c2dd387` = success |
-| Lokal | Kern bauen und testen, Preflight, Parität, Goldwerte, SSOT | Exit 0 und Bericht aus demselben Baum |
+| Beleg | `config/run-evidence.json` mit `stand` ueber den Arbeitsstand | `pre-commit` blockt ohne passenden Beleg; `--stempel` erneuert ihn; auf sauberem Baum prueft Preflight den HEAD-Commit |
 
-Die lokale Kette in dieser Reihenfolge:
+`make gate` ist die versionierte Kette; der `pre-commit`-Hook führt Preflight
+zusätzlich bei jedem Commit aus. Voraussetzung ist `make hooks`: ohne Hooks
+und Identitaet blockt Preflight absichtlich, auch auf einem frischen Klon. Die
+Einzelbefehle, die `make gate` bündelt:
 
 ```bash
 make -C cpp-core clean all
@@ -53,7 +57,9 @@ python3 scripts/golden.py --check      # keine Kernaenderung ohne Goldwechsel
 python3 scripts/verify_ssot.py         # eine Uhr, ein Normalizer, eine Ration
 ```
 
-`WARN_OPEN` ist BLOCK, auch lokal; ein Lauf ohne Bericht ist kein Lauf
+`make gate` bricht beim ersten fehlgeschlagenen Schritt ab; ein einzelner
+Teilbefehl ersetzt die Kette nicht. `WARN_OPEN` ist BLOCK, auch lokal; ein Lauf
+ohne Bericht ist kein Lauf
 ([Preflight-Vertrag](../00-governance/preflight-contract.md)). Die
 Preview-Prüfung `POST /api/edge` mit Seed 20261128 meldet zuletzt 66/66 Checks;
 sie ist kein Kern- und kein Host-Beleg ([Teststrategie](testing-strategy.md)).
@@ -63,7 +69,8 @@ sie ist kein Kern- und kein Host-Beleg ([Teststrategie](testing-strategy.md)).
 - `.circleci/test-suites.yml` beschreibt nur die Suite `simcore` (Testatome plus
   JUnit-Ausgabe). Eine `.circleci/config.yml` liegt nicht im Baum; die
   Pipeline-Definition lebt im CircleCI-Projekt und ist damit nicht versioniert.
-  Der lokale Lauf ersetzt sie, nicht umgekehrt.
+  Der lokale Lauf ersetzt sie, nicht umgekehrt. `make gate` ist der einzige
+  vollständige Prüflauf, der im Repository liegt.
 - `visual-assets.yml` wäre der einzige Ort mit Raylib, Xvfb und Chromium. Weil
   der Workflow nicht startet, gibt es keinen CI-Beleg für Host, Dach-LOD oder
   Bildmatrix; diese Läufe bleiben lokal und auf der Referenzmaschine.
