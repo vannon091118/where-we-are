@@ -14,6 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import gitquery
 from preflight_loc import C_SUFFIXES
 
 REGISTRY_PATH = "docs/00-governance/doc-id-contract.md"
@@ -160,14 +161,12 @@ def _added_lines(root: Path) -> list[tuple[str, int, str]]:
     """Hinzugefügte Zeilen aus dem Arbeitsbaum-Diff gegen HEAD. Ohne Git leer."""
     if not (root / ".git").exists():
         return []
-    diff = subprocess.run(["git", "-C", str(root), "diff", "-U0", "--no-color", "HEAD"],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          env=_git_env())
-    if diff.returncode != 0:
+    code, ausgabe = gitquery.lauf(root, "diff", "-U0", "--no-color", "HEAD", env=_git_env())
+    if code != 0:
         return []
     result: list[tuple[str, int, str]] = []
     rel, number = "", 0
-    for line in diff.stdout.splitlines():
+    for line in ausgabe.splitlines():
         if line.startswith("+++ "):
             rel = line[4:].strip().removeprefix("b/")
         elif line.startswith("@@"):

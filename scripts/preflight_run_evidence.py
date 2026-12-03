@@ -77,15 +77,19 @@ def commit_beleg(root: Path) -> list[str]:
         daten = None
     if not isinstance(daten, dict):
         return [f"Beleg im Commit unlesbar: HEAD:{EVIDENZ}"]
-    soll = stand(
-        sorted((rel, _inhalt(gitquery.bytes_out(root, "show", f"HEAD:{rel}"))) for rel in pfade if rel != EVIDENZ)
-    )
-    ist = str((daten.get("arbeit") or {}).get("stand") or "")
-    if ist != soll:
-        return [
-            f"Beleg im Commit beschreibt nicht den Commit ({ist[:12] or 'fehlt'} != {soll[:12]})"
-        ]
-    return []
+    andere = [rel for rel in pfade if rel != EVIDENZ]
+    soll = None
+    if andere:
+        soll = stand(
+            sorted(
+                (rel, _inhalt(gitquery.bytes_out(root, "show", f"HEAD:{rel}")))
+                for rel in andere
+            )
+        )
+    commit_datum = (gitquery.text(root, "log", "-1", "--format=%cs") or "").strip()
+    status, checkpoint = _manifest(root, archiv_ids(root))
+    blocks = pruefe(daten, [], soll, commit_datum, archiv_ids(root), status, checkpoint)
+    return [f"Commit-Beleg: {item}" for item in blocks]
 
 
 def archiv_ids(root: Path) -> list[int]:
@@ -111,7 +115,7 @@ def _manifest(root: Path, archiv: list[int]) -> tuple[str | None, bool]:
 def pruefe(
     eintrag: dict | None,
     fehler: list[str],
-    stand_ist: str,
+    stand_ist: str | None,
     heute: str,
     archiv: list[int],
     manifest_status: str | None,
@@ -133,7 +137,7 @@ def pruefe(
         blocks.append(
             f"{EVIDENZ}: datum {arbeit.get('datum') or 'fehlt'} ist nicht heute ({heute})"
         )
-    if str(arbeit.get("stand") or "") != stand_ist:
+    if stand_ist is not None and str(arbeit.get("stand") or "") != stand_ist:
         blocks.append(
             f"{EVIDENZ}: stand passt nicht zum Arbeitsstand "
             f"({str(arbeit.get('stand') or 'fehlt')[:12]} != {stand_ist[:12]}); "
@@ -175,11 +179,12 @@ def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
         return
     eintrag, fehler = _lade(root)
     status, checkpoint = _manifest(root, archiv_ids(root))
+    andere = [rel for rel in changes if rel != EVIDENZ]
     blocking.extend(
         pruefe(
             eintrag,
             fehler,
-            stand_aus(root, changes),
+            stand_aus(root, changes) if andere else None,
             date.today().isoformat(),
             archiv_ids(root),
             status,
@@ -240,6 +245,8 @@ def self_test() -> None:
     assert any("ohne Checkpoint" in item for item in pruefe(fabrik, [], "abc", heute, [7], "success", False))
     assert any("Manifest-Status" in item for item in pruefe(fabrik, [], "abc", heute, [7], None, True))
     assert any("ohne Beleg" in item for item in pruefe(None, [], "abc", heute, [], None, False))
+    assert pruefe({**ersatz, "arbeit": {**ersatz["arbeit"], "stand": "egal"}}, [], None, heute, [], None, False) == []
+    assert any("ohne grund" in item for item in pruefe({**ersatz, "arbeit": {"art": "ersatz", "datum": heute}}, [], None, heute, [], None, False))
     print("preflight_run_evidence: Selbsttest bestanden")
 
 
