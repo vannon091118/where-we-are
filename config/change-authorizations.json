@@ -39,16 +39,16 @@
       "date": "2026-12-03"
     },
     {
-      "id": "CHG-5",
-      "kind": "start",
-      "reason": "T2/D-81: Der Startzustand traegt die Feldkarte, deshalb aendert der Planet-Wrap auch den Start-Hash. Dieselbe Freigabe wie fuer den Vertrag; Grund und Datum sind identisch.",
+      "id": "CHG-7",
+      "kind": "contract",
+      "reason": "Merge von main in den Menue-Branch: Paritaetsvertrag und Golden-Register werden nach dem Zusammenfuehren beider Content-Staende neu geschrieben; dieselbe Freigabe deckt Vertrag und Startzustand.",
       "authorizedBy": "owner",
       "date": "2026-12-03"
     },
     {
-      "id": "CHG-7",
-      "kind": "contract",
-      "reason": "Merge von main in den Menue-Branch: Paritaetsvertrag und Golden-Register werden nach dem Zusammenfuehren beider Content-Staende neu geschrieben; dieselbe Freigabe deckt Vertrag und Startzustand.",
+      "id": "CHG-8",
+      "kind": "start",
+      "reason": "Merge von main in den Menue-Branch: der Startzustand vereinigt Planet-Wrap mit den Aenderungen aus main und wird nach dem Zusammenfuehren neu gemessen.",
       "authorizedBy": "owner",
       "date": "2026-12-03"
     }
