@@ -8,6 +8,7 @@ stufe="${1:-alle}"
 
 schritt "Preflight"
 python3 scripts/preflight.py
+python3 scripts/patcher/patch_bundle.py --check
 
 schritt "Paritaetsvektor"
 python3 scripts/parity.py --vector

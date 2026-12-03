@@ -27,7 +27,7 @@ ARTEN = {"factory", "ersatz"}
 # mit dem kombinierten Merge-Diff und sind mit dem heutigen Stand nicht
 # vergleichbar; sie werden nicht stillschweigend als gruen gefuehrt, sondern
 # liegen vor dem Anfang der Kette.
-STAND_VERSION = 2
+STAND_VERSION = 3
 STATUS_OK = {"success", "completed_with_errors"}
 
 
@@ -163,7 +163,12 @@ def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
         return
     eintrag, fehler = _lade(root)
     status, checkpoint = _manifest(root, archiv_ids(root))
-    andere = [rel for rel in changes if rel != EVIDENZ]
+    andere = [rel for rel in changes if _zaehlt(rel)]
+    if changes and not andere and all(rel == EVIDENZ for rel in changes):
+        blocking.append(
+            f"{EVIDENZ}: nur der Beleg geaendert, kein Arbeitsstand dazu; "
+            "Belegzahlen ohne Aenderung sind unbelegt"
+        )
     blocking.extend(
         pruefe(
             eintrag,
