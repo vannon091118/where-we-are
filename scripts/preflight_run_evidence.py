@@ -52,6 +52,39 @@ def _inhalt(blob: bytes | None) -> str:
 ABGELEITET = ("config/patches/",)
 
 
+STEMPELFELDER = ("datum", "stand", "standVersion")
+
+
+def beleg_nur_gestempelt(alt: bytes | None, neu: object) -> bool:
+    """Wahr, wenn sich nur Datum, Stand und Standfassung unterscheiden.
+
+    Ein frischer Stempel ist erlaubt; jede Aenderung an `beleg`, `art` oder den
+    uebrigen Feldern ist eine Behauptung ohne Arbeitsstand und blockt.
+    """
+    if not alt or not isinstance(neu, dict):
+        return False
+    try:
+        vorher = json.loads(alt.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    if not isinstance(vorher, dict):
+        return False
+    aussen_vor = {k: v for k, v in vorher.items() if k != "arbeit"}
+    aussen_neu = {k: v for k, v in neu.items() if k != "arbeit"}
+    if aussen_vor != aussen_neu:
+        return False
+    vorher_arbeit = vorher.get("arbeit")
+    neu_arbeit = neu.get("arbeit")
+    if not isinstance(vorher_arbeit, dict) or not isinstance(neu_arbeit, dict):
+        return False
+    for schluessel in set(vorher_arbeit) | set(neu_arbeit):
+        if schluessel in STEMPELFELDER:
+            continue
+        if vorher_arbeit.get(schluessel) != neu_arbeit.get(schluessel):
+            return False
+    return True
+
+
 def _zaehlt(rel: str) -> bool:
     """Abgeleitete Artefakte (Patch-Bundle) gehoeren nicht in den Beleg-Stempel."""
     return rel != EVIDENZ and not rel.startswith(ABGELEITET)
@@ -164,7 +197,12 @@ def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
     eintrag, fehler = _lade(root)
     status, checkpoint = _manifest(root, archiv_ids(root))
     andere = [rel for rel in changes if _zaehlt(rel)]
-    if changes and not andere and all(rel == EVIDENZ for rel in changes):
+    if (
+        changes
+        and not andere
+        and all(rel == EVIDENZ for rel in changes)
+        and not beleg_nur_gestempelt(gitquery.bytes_out(root, "show", f"HEAD:{EVIDENZ}"), eintrag)
+    ):
         blocking.append(
             f"{EVIDENZ}: nur der Beleg geaendert, kein Arbeitsstand dazu; "
             "Belegzahlen ohne Aenderung sind unbelegt"
