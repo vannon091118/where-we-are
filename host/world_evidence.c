@@ -5,6 +5,7 @@
 
 #include "evidence_time.h"
 #include "field_geometry.h"
+#include "simcore_field.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -30,7 +31,8 @@ bool host_world_write_evidence(const char *before, const char *after,
     if (!f) return false;
     fprintf(f, "{\n");
     fprintf(f, "  \"slice\": \"P4\",\n");
-    fprintf(f, "  \"seed\": 20261128,\n");
+    fprintf(f, "  \"seed\": %llu,\n",
+            (unsigned long long)SIMCORE_REFERENCE_SEED);
     fprintf(f, "  \"hashBefore\": \"%s\",\n", before);
     fprintf(f, "  \"hashAfter\": \"%s\",\n", after);
     fprintf(f, "  \"sameHash\": %s,\n",

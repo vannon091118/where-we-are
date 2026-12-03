@@ -80,8 +80,8 @@ Schneeguertel sowie die Gewichte. Kein Test darf `y` umlaufend sampeln.
 
 Weil der Generator seine Form aendert, gehoert dazu die Generatorversion 2
 (D-81) und das Neu-Binden von Paritaet, Golden und Belegen im selben Task
-(V-47). Referenzlaeufe behalten den Referenzseed 20261128; Spiel-Laeufe ziehen
-einen eigenen Seed.
+(V-47). Referenzlaeufe behalten den Referenzseed 20261128; `simcore_seed_player`
+zieht einen eigenen Seed, die Welt-API nimmt ihn erst mit T3 an.
 
 ### T3 — Neue Karte je Lauf
 
@@ -105,9 +105,10 @@ braucht):
 - `smooth1000` in `world_terrain_noise.c` teilt durch 1e9 statt durch 1e6; das
   Rauschen ist dadurch stueckweise konstant je Zelle.
 - Der Kommentar in `simcore/include/simcore_field.h` behauptet weiter, Kamera
-  und Anzeige riefen den Sampler. Der Satz wird mit der naechsten
-  Generatorversion richtiggestellt; als Teil des Kern-Quellstands loest er
-  sonst eine Neubindung ohne Wirkung aus.
+  und Anzeige riefen den Sampler, und ein Spiel-Lauf ziehe schon einen eigenen
+  Seed. Beides wird mit der naechsten Generatorversion richtiggestellt; als
+  Teil des Kern-Quellstands loest eine Aenderung sonst eine Neubindung ohne
+  Wirkung aus.
 
 ### T4 — Unterirdisches Erz und Vertikalitaet
 

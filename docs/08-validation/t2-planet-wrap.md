@@ -17,8 +17,10 @@ nicht an einer Vorschau und nicht im Unit-Test allein.
   zweite Wahrheit.
 - Feldversion 2 (`SIMCORE_FIELD_VERSION`). Ein Save mit Feldversion 1 wird beim
   Laden abgewiesen, weil sich die Kartenform geändert hat.
-- Referenzseed 20261128 für Parität, Golden und Belege; ein Spiel-Lauf zieht
-  einen eigenen Seed. Beide Wege laufen durch denselben Sampler.
+- Referenzseed 20261128 für Parität, Golden und Belege. `simcore_seed_player`
+  zieht aus Entropie einen eigenen Seed, der nie der Referenzwert ist; die
+  Welt-API (`simcore_create`) nimmt noch keinen Seed. Der Vertrag und seine
+  Tests stehen hier, das Verdrahten des Startpfads ist T3.
 
 ## Ein Owner je Zuständigkeit
 
@@ -51,7 +53,7 @@ nicht an einer Vorschau und nicht im Unit-Test allein.
 | `row clamps at the poles` | `simcore_field_row` klemmt an beiden Rändern |
 | `the field carries generator version 2` | `SIMCORE_FIELD_VERSION == 2` |
 | `the reference seed is stable` | Referenzseed ist 20261128 |
-| `a player seed is never the reference seed` | Spiel-Lauf bekommt immer einen anderen Seed |
+| `a player seed is never the reference seed` | gezogener Seed ist nie der Referenzwert |
 | `different entropy gives a different player seed` | zwei Läufe ziehen verschiedene Seeds |
 | `the same entropy replays the same player seed` | derselbe Spiel-Seed wiederholt sich deterministisch |
 
@@ -75,7 +77,7 @@ abgewiesen (Prüfung `a save from before the wrap is refused`).
 | `a click left of the map picks the last column` | Eingabe links respektiert den Umlauf |
 | `a click above` / `below the map picks the north` / `south pole` | Eingabe über den Rand klemmt |
 | `the content seed is the reference seed` | Referenzlauf ist deterministisch |
-| `a player seed differs from the reference seed` | Spiel-Lauf bekommt einen eigenen Seed |
+| `a player seed differs from the reference seed` | gezogener Seed ist ein eigener, kein Referenzlauf |
 
 Ergebnis: `FIELD: PASS (0 offen)`, Exit 0; Gruppe `field: 14 passed, 0 failed`.
 
@@ -119,6 +121,7 @@ im Sampler-Vertrag.
   Feld direkt, Picking nutzt `host/field_geometry.c`. Das ist der dokumentierte
   Vertrag; ein Zusammenführen beider Wege ist ein eigener Task.
 - Der Kommentar in `simcore/include/simcore_field.h` behauptet weiter, Kamera
-  und Anzeige riefen den Sampler. Der Satz wird mit der nächsten
-  Generatorversion richtiggestellt: als Teil des Kern-Quellstands löst er sonst
-  eine Neubindung ohne Wirkung aus.
+  und Anzeige riefen den Sampler, und ein Spiel-Lauf ziehe schon einen eigenen
+  Seed. Beides wird mit der nächsten Generatorversion richtiggestellt: als Teil
+  des Kern-Quellstands löst eine Änderung sonst eine Neubindung ohne Wirkung
+  aus.
