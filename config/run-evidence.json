@@ -5,11 +5,11 @@
     "datum": "2026-12-03",
     "art": "ersatz",
     "grund": "SHa-256 im Kern korrigiert (Bit-Laenge big-endian, FIPS 180-4), NIST-Vektor-Test in neuer Testdatei, Bootstrap der Einmal-Freigaben (vorgezogene CHG aus dem Arbeitsbaum), AUS-011 wirkt jetzt im Gate statt nur in check_contract, native meldet WARN_ACCEPTED statt PASS, Red-Team-Voraussetzung meldet TOOLCHAIN statt BLOCK, gesamtes Sitzungs-Delta als .wpatch.json in config/patches.",
-    "beleg": "Preflight EXIT 0 ohne Blockade; make gate rc 0 (parity --check mit AUS-011, golden --check, preflight); Kern 398 passed/0 failed inkl. sha256-Gruppe 3/3 (leer, abc, 56 Byte); determinism_sweep --streng --seeds 1-10 PASS ohne BEFUND save-sha; Suiten patch_tests 41, patch_check_tests 11, patch_validators_tests 16, patch_mirror_tests 10, patch_impact_tests 3, determinism_sweep_tests 9; Red-Team 15/15 (zwei Golden-Faelle SKIP_BASELINE bis zum Commit); Mirror MIRROR_PASS; Rekonstruktion HEAD + 7 Patchdateien byte-identisch; CHG-9/CHG-10 vorgezogen, AUS-011 aktiv bis 2027-03-31; keine GitHub-Workflows, kein CircleCI.",
+    "beleg": "Nachcommit auf ba6fcc5 gemessen: make gate rc 0, scripts/ci_lokal.sh PASS, preflight 0 Blockaden, Red-Team 17/17 ohne SKIP_BASELINE, determinism_sweep --streng --seeds 1-10 PASS (10/10) ohne Befund save-sha, parity.py --check rc 0 mit OK: AUS-011, golden.py --check rc 0, patch_mirror.py --check MIRROR_PASS, patch-check rein lesend (Baumhash unveraendert); Kern 398 passed/0 failed inkl. sha256-Gruppe 3/3 (leer, abc, 56 Byte); Suiten patch_tests 41, patch_check_tests 11, patch_validators_tests 16, patch_mirror_tests 10, patch_impact_tests 3, determinism_sweep_tests 9; Rekonstruktion gegen Basis c62de712ac68 byte-identisch, Anwenden auf HEAD ba6fcc5 wird als base_revision_mismatch geblockt; CHG-9/CHG-10 verbraucht im Commit, AUS-011 aktiv bis 2027-03-31.",
     "agenten": [
       "Freebuff"
     ],
-    "stand": "6dbb9635020613f10202be4bc652b3f8b3bf4fb83ba5131f799987640c115009",
+    "stand": "1865969cefbd68fc41463eecedacfba0170fab01ab784e9ae3871124f0c48910",
     "standVersion": 2
   }
 }

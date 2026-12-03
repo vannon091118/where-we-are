@@ -89,7 +89,7 @@ def _basis(root: Path, patch: dict, report: dict) -> None:
         report["errors"].append(
             patch_io.fehler(
                 "base_revision_mismatch",
-                f"Basis {str(erwartet)[:12]} passt nicht zu HEAD {ist[:12]}",
+                f"Basis {str(erwartet)[:12]} ist nicht HEAD {ist[:12]}; der Patch gilt nur gegen seine Basis (evtl. bereits enthalten).",
             )
         )
 

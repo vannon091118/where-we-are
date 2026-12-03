@@ -49,13 +49,21 @@ def _inhalt(blob: bytes | None) -> str:
     return hashlib.sha256(blob).hexdigest() if blob is not None else "weg"
 
 
+ABGELEITET = ("config/patches/",)
+
+
+def _zaehlt(rel: str) -> bool:
+    """Abgeleitete Artefakte (Patch-Bundle) gehoeren nicht in den Beleg-Stempel."""
+    return rel != EVIDENZ and not rel.startswith(ABGELEITET)
+
+
 def stand_aus(root: Path, changes: dict[str, str]) -> str:
-    staged = [rel for rel in _staged(root) if rel != EVIDENZ]
+    staged = [rel for rel in _staged(root) if _zaehlt(rel)]
     if staged:
         return stand(sorted((rel, _inhalt(gitquery.bytes_out(root, "show", f":{rel}"))) for rel in staged))
     zeilen: list[tuple[str, str]] = []
     for rel in changes:
-        if rel == EVIDENZ:
+        if not _zaehlt(rel):
             continue
         pfad = root / rel
         try:
