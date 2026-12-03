@@ -60,6 +60,7 @@ gate: core
 	$(PYTHON) scripts/preflight.py
 	$(PYTHON) scripts/parity.py --check
 	$(PYTHON) scripts/golden.py --check
+	$(PYTHON) scripts/patcher/patch_bundle.py --check
 
 patch-check:
 	$(PYTHON) scripts/patcher/patch_check.py --mode static --patch "$(PATCH)"
