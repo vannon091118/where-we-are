@@ -99,9 +99,10 @@ tick 50
 
 Der Kernzyklus ist `CITIZEN_WORK_CYCLE = 100` **Arbeitspunkte**. Person 1
 bringt aus der Baumzuweisung 58 Punkte mit; 42 Punkte vollenden den Zyklus.
-Bei vollem Hunger läuft die Arbeit mit 2 Punkten je Tick, deshalb sind es
-50 Ticks. S2 belegt genau einen Zyklusabschluss, nicht eine zweite
-Simulationsregel:
+Bei vollem Hunger läuft die Arbeit mit 2 Punkten je Tick: Die 42 Punkte sind
+21 Ticks, der Zyklus schließt bei Tick 165. S2 läuft bis Tick 194, danach
+stehen 58 Punkte im nächsten Zyklus. S2 belegt genau einen Zyklusabschluss,
+nicht eine zweite Simulationsregel:
 
 ```text
 Tick 194, Tag 1
@@ -169,18 +170,18 @@ Trefferflächen, alle Textgrenzen (`fits`), keine Textüberlappung, den Clip
 | S1 | Figur | 960×540 | `e97f1a73004cc6082426ffd78d99245a824fb756585ad583eae8782ef8d1846b` |
 | S1 | Figur | 1280×720 | `04b87dc08d5d3a321ffb8f818cde349e39ac80d42298553f694d18b3a28789b0` |
 | S1 | Figur | 1920×1080 | `389b8c55be81460f15933fbeaf64797650b39c989aebb4c30288d452e1d199fa` |
-| S1 | Site | 960×540 | `83c3379cfdf8d45d511e4dcb1f02dde7be30e0daba6cc9b127d2f7b6fb1baf50` |
-| S1 | Site | 1280×720 | `200e3e8b7a8acfc132b02c605b064402b591503a4e193e88836b40c49e624f66` |
-| S1 | Site | 1920×1080 | `a41a1b4f810cbc6ca74f8a8db6cd6a6ba90f4c23aa905ebca2262f94a149f967` |
+| S1 | Site | 960×540 | `a5c55726335d0e2d880ce0bf73ee85960d39852f547112f08785561a3c361480` |
+| S1 | Site | 1280×720 | `5c49090bd3ecca7c8f06cce60d80318a6010b081b954138aa9f6d92aed8ea94c` |
+| S1 | Site | 1920×1080 | `899864e06ded6dfd6c5280b7cf75b357ce368538f1ce10f0c7bbbdb9f5614ffa` |
 | S1 | Raum | 960×540 | `65a6a81802d017a0bf2c392bc7f6768fd285c7ff8c80ad844641552d06928689` |
 | S1 | Raum | 1280×720 | `f6a8106208a7ae922ff0e51601f6118fa8c826c6b7af6dbe9b6d93de9a48d757` |
 | S1 | Raum | 1920×1080 | `c149c5e97e3f7f3461f03ee029c8445c75f4abc2d310218b44e47566a296c104` |
 | S2 | Figur | 960×540 | `29c6ed1f7e27a420c77355e499dc746dadadeac61c0091450453fa01b49efe3c` |
 | S2 | Figur | 1280×720 | `5c0d0377a24c083f3240b547738c04e948d84bb51e5636f5381ba9cf3e6936c6` |
 | S2 | Figur | 1920×1080 | `6c99eed53f935565eb8d16df323638cf59d1ae32176148a2d48abe48d25750bf` |
-| S2 | Site | 960×540 | `234fe73e05586e695738cdecddfd83486022376639589e0c8b306610c547d8fa` |
-| S2 | Site | 1280×720 | `567524f0a463cf3708629be3f78a92bfeb3f01ebe28c3db6fb3ef5678ab647b4` |
-| S2 | Site | 1920×1080 | `5468f256b238185a82923ff547fb2152b68508452e98102746c450c31fe60e97` |
+| S2 | Site | 960×540 | `332f5bfc4e4714827715acd62d009b57e1ae29246bf3b044249a1389da83deae` |
+| S2 | Site | 1280×720 | `931a56c796b69ab1468791d11dab5aae931d954ec956b79a5217f2b18f4109fd` |
+| S2 | Site | 1920×1080 | `696f46b0fe0299a27b82b5eb84ed4a17c744366308e09d7955f3adf398989a82` |
 | S2 | Raum | 960×540 | `42aff99600bd54830a89fa16bb7a4b50cf5f344b8e52d58f919caf6991145e8c` |
 | S2 | Raum | 1280×720 | `17c077eca37c39c38109da91e74887155e5594cf85022e399a725d5b8bf65fd9` |
 | S2 | Raum | 1920×1080 | `e1e2690f28aeb370f91f2720581cbb5483159645b8c837e56f97504852a4f0cb` |

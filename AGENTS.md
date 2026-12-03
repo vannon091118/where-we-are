@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Last run: 77
+Last run: 78
 
 ## P0: Ereignisgesteuert, ohne Warten (gilt fuer Runtime, Hooks, Rollen und Agents)
 
@@ -175,3 +175,23 @@ Pre-0.1 hat keine offenen Produktentscheidungen. Eine neue Unklarheit wird ein E
 ## Regel 11: Doc-IDs
 
 Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner. Bestehende Kommentare bleiben vorerst unangetastet.
+
+## Regel 12: Kontext-Kompression dokumentieren (P0)
+
+Jede Kontext-Kompression dieses Chats wird als eigene Datei unter
+`.agents/kompression/` abgelegt: `JJJJ-MM-TT-HHMM-<kurzthema>.md`. Der Ordner
+ist lokale Ablage nach Regel 0e, gitignored, kein Runtime-Pfad und kein
+Cleanup-Rest.
+
+- Jede Datei traegt den vollstaendigen Verlauf in verdichteter Form: Auftrag,
+gelesene Regeln und Vertraege, Stand von Baum und Pipeline (Last run, Runs,
+Jobs, Exits), Entscheidungen mit Grund, offene Punkte und naechster Schritt.
+Auch der scheinbar unwichtige Punkt bleibt drin; sonst verliert er in langen
+Auftraegen seine Wichtigkeit.
+- Vor dem Weiterarbeiten prueft der Main-Agent immer die letzte Datei, bei
+langen Laeufen die letzten beiden, gegen den Baum. Was dort steht und nicht
+mehr stimmt, wird korrigiert.
+- Die Ablage ist ein Protokoll, keine zweite Wahrheit: widerspricht sie dem
+Baum, gilt der Baum.
+- Der Zweck ist Erinnerung, nicht Buerokratie: kein Punkt darf zwischen zwei
+Kompressen verschwinden.

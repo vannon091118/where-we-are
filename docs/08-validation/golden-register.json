@@ -1,9 +1,9 @@
 {
-  "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+  "contentDigest": "9de9071b3deebdce43d2a2c6762669507f17e19e487caca82d152716eef0991f",
   "contractAuthorization": "CHG-4",
   "coreHash": "bea4be6288790a344937f12d1405e4fa38dfa22b2761db5f8a2869d5b9df984e",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-03",
   "kernelPaths": "simcore",
   "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
   "saveSha256": "ed8afd8b493c7229a215af1fffa733e9c42f203c323b4e688ef30fadc4a6202a",

@@ -308,7 +308,7 @@ def main() -> int:
     repeat = ", Wiederholung byte-identisch" if args.repeat else ""
     print(f"PASS M3.2 {'+'.join(selected)}: {9 * len(selected)} Shots, "
           f"{3 * len(selected)} Auswahlansichten, 9 UI-Dumps je Sequenz, "
-          f"Pixel-SHA, Screen→Virtual, State-Diffs, Beleg-Tabelle{repeat}")
+          f"Pixel-SHA, Screen->Virtual, State-Diffs, Beleg-Tabelle{repeat}")
     return 0
 
 

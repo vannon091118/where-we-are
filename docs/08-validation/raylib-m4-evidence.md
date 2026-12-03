@@ -36,11 +36,12 @@ Preflight wird vor und nach der Änderung auf dem sauberen Baum ausgeführt.
 
 ## P1 — Atlas und C-Loader
 
-`scripts/build_asset_atlas.py` liest 130 Zeichnungen (124 Katalogzeichnungen
-plus sechs Clip-Zeichnungen), prüft Anker, Frames, Dauer und Palette und
+`scripts/build_asset_atlas.py` liest 226 Zeichnungen (124 Katalogzeichnungen,
+sechs Clip-Zeichnungen und 96 Figuren-Assets: sechs Aktionen in vier
+Richtungen, je vier Outfits), prüft Anker, Frames, Dauer und Palette und
 schreibt:
 
-- `build/assets/atlas.png` (512 × 462, Point-Filter beim Laden)
+- `build/assets/atlas.png` (512 × 687, Point-Filter beim Laden)
 - `build/assets/atlas.bin` (fester Index, 160 Byte je Datensatz)
 - `build/assets/manifest.json` (lesbare Prüfausgabe)
 
@@ -197,11 +198,12 @@ Glättung.
   Unterschied ist der Zeitpunkt, nicht der Clip. Asset- und Clip-Pfad lesen
   dieselben 2×220 ms und dieselben Frame-Indizes [0,1]. `--world-live` behält
   `GetTime()` bewusst.
-- **Belege bleiben unverändert:** Die neu gerenderten P4/P5-PNGs sind
-  pixelgleich zu den festgenagelten Werten, ein Nachziehen war nicht nötig.
-  Die vier M4-Run-JSONs schreiben jetzt binär (`"wb"`), damit Windows und
-  Linux dieselben Bytes erzeugen und ein Beleglauf den Arbeitsbaum nicht mehr
-  über CRLF verändert.
+- **Belege neu aufgenommen (03.12.2026):** Mit den 96 Figuren-Assets aus dem
+  Visual-Paket zeichnen P4 und P5 sichtbar anders; die Bilder wurden mit dem
+  festen Beleg-Takt neu erzeugt, zwei Läufe waren byte-gleich, und die neuen
+  Pixel-SHAs stehen unten und in `scripts/verify_m4.py`. Die vier M4-Run-JSONs
+  schreiben binär (`"wb"`), damit Windows und Linux dieselben Bytes erzeugen
+  und ein Beleglauf den Arbeitsbaum nicht über CRLF verändert.
 
 ## Reproduzierbarkeit und Pixel-Hashes
 
@@ -223,13 +225,13 @@ Bild mit weniger als drei Farben gilt als leer und blockiert ebenfalls.
 | P1 Atlas | `raylib-p1-assets.png` | 960×540 | `ebe6fcc4…` |
 | P1 Animation | `raylib-visual-foundation-anim.png` | 960×540 | `09678f3d…` |
 | P2 Karte | `raylib-p2-map.png` | 960×540 | `70323d50…` |
-| P4 20 % | `raylib-p4-world-20.png` | 1280×720 | `f380543e…` |
-| P4 100 % | `raylib-p4-world-100.png` | 1280×720 | `c49ebfd0…` |
-| P4 450 % | `raylib-p4-world-450.png` | 1280×720 | `2864889d…` |
-| P4 Auswahl | `raylib-p4-select.png` | 1280×720 | `3b8c0b74…` |
-| P4 Abend | `raylib-p4-dusk.png` | 1280×720 | `22014d9f…` |
-| P5 HUD 2× | `raylib-p5-hud-2x.png` | 1280×720 | `bbe6f201…` |
-| P5 HUD 4× | `raylib-p5-hud-4x.png` | 1920×1080 | `080a7daf…` |
+| P4 20 % | `raylib-p4-world-20.png` | 1280×720 | `32e1832b…` |
+| P4 100 % | `raylib-p4-world-100.png` | 1280×720 | `e3ce961e…` |
+| P4 450 % | `raylib-p4-world-450.png` | 1280×720 | `c918b030…` |
+| P4 Auswahl | `raylib-p4-select.png` | 1280×720 | `90434103…` |
+| P4 Abend | `raylib-p4-dusk.png` | 1280×720 | `5f4ab376…` |
+| P5 HUD 2× | `raylib-p5-hud-2x.png` | 1280×720 | `06b36d1e…` |
+| P5 HUD 4× | `raylib-p5-hud-4x.png` | 1920×1080 | `c2f9a43b…` |
 
 `verify_m4.py` prüft zusätzlich, dass jedes in P1, P2 und P5 genannte Belegbild
 einen Eintrag in `PIXEL_SHA` hat. Die Mutationsmatrix in

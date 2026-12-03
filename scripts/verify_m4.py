@@ -49,25 +49,25 @@ PIXEL_SHA = {
          "70323d503b12f6fa941612080e29bf87ae9ca7c46d5d0b6140229f17013fdcce"),
     "raylib-p4-world-20.png":
         ((1280, 720),
-         "f380543eee1f8b5d750f1020ee4dfbf7d34f36f3a4d48cbc2d2a421b30dac10d"),
+         "32e1832b59bd8d51906b9256c85a3263b03a4e53fb56a368b1bdb7cd50ced730"),
     "raylib-p4-world-100.png":
         ((1280, 720),
-         "c49ebfd09f575a971810ee6812a34d810d39bee37b12ed39d3fa957e1d06a9cf"),
+         "e3ce961ed092e2735be9a486ab3550f4f4a72e4e1b56cfb78a67d34fb25ce998"),
     "raylib-p4-world-450.png":
         ((1280, 720),
-         "2864889de6d4bce82be99cdf166fe92277be200e62c55c1feced2fed69881400"),
+         "c918b030ae433c9fdaba348e9f61e060c95d40ed0e78277886767bb97280d9a6"),
     "raylib-p4-select.png":
         ((1280, 720),
-         "3b8c0b74f62de00e926a1ef1a2f33a31908fd4510273ffe985e367930cbd8831"),
+         "904341037572539d655712d0b2e8d415022d227fa5e03f9552cbd6ac44121840"),
     "raylib-p4-dusk.png":
         ((1280, 720),
-         "22014d9f33ae22646433b57a1b1f27862537fa26378ad98a4d3e7316f6cc63a8"),
+         "5f4ab37600a44df30168d01487cbbc2316aa7957fe24d1cefa7f80cc73145f01"),
     "raylib-p5-hud-2x.png":
         ((1280, 720),
-         "bbe6f2017d1900805dd4067fc570a2040c91883a616370b9c07779fa5cb2a6ce"),
+         "06b36d1ecad6b0b2e1aa6436a3fbb8bc6f0492210234e52b30b9f7ed30a83ed9"),
     "raylib-p5-hud-4x.png":
         ((1920, 1080),
-         "080a7daf8639cb0e73c9318c6f28f7ae25bd8d43b8903c7c3fb15833d65a67eb"),
+         "c2f9a43b8295907e5131075ee0e7460a3cac46476727f872758497a91250ead5"),
 }
 M32_START = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
 ANCHOR = (64, 40)
@@ -136,8 +136,8 @@ def main() -> int:
     clock, anim_clock = evidence_clock()
 
     p1 = load(P1)
-    if p1.get("drawings") != 130:
-        fail("P1: Zeichnungszahl nicht 130")
+    if p1.get("drawings") != 226:
+        fail("P1: Zeichnungszahl nicht 226")
     if png_size(OUT / "raylib-p1-assets.png") != (960, 540):
         fail("P1: PNG nicht 960x540")
     if [round(float(value), 2) for value in p1.get("clock") or []] != [
@@ -201,7 +201,7 @@ def main() -> int:
     check_coverage(p1, p5)
     check_pixels()
 
-    print("M4 PASS  P1 Atlas 130 Zeichnungen, PNG 960x540")
+    print("M4 PASS  P1 Atlas 226 Zeichnungen, PNG 960x540")
     print("M4 PASS  P2 Feldkarte 128x80 v1, Anker", ANCHOR, "Digest", digest)
     print("M4 PASS  P3 Kern-Digest gleich P2, Hash stabil", p4["hashBefore"])
     print("M4 PASS  P4 Sichten 20/100/450, Klick Site", p4["click"]["site"])

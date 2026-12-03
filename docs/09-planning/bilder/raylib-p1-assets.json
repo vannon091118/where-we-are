@@ -6,7 +6,7 @@
   "clock": [0.55, 1.03],
   "atlas": "build/assets/atlas.png",
   "index": "build/assets/atlas.bin",
-  "drawings": 130,
+  "drawings": 226,
   "proof": ["tree", "human-worker-walk", "raum-boden", "store-tent", "firepit", "field", "grass-wildflower", "forest-floor-roots", "sand-pebbles"],
   "animated": ["water-shallow", "water-deep", "water-glint", "grass-wind"],
   "animationCapture": "docs/09-planning/bilder/raylib-visual-foundation-anim.png"

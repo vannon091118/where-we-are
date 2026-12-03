@@ -48,14 +48,14 @@ und zeigt Snapshots.
 
 Die Spalte „Raylib heute“ nennt vorhandene Dateien unter `host/`. Die Spalte
 „Beleg heute“ nennt das vorhandene Prüfsignal; wo M5 die Lücke schließt, ist das
-der neue M5-Verifier aus M5.5. Die Atlaszahl 130 prüft `scripts/verify_m4.py`
+der neue M5-Verifier aus M5.5. Die Atlaszahl 226 prüft `scripts/verify_m4.py`
 gegen `build/assets/manifest.json`.
 
 | Fähigkeit | Preview | Raylib heute | M5-Ziel | Wahrheit | Beleg heute |
 |---|---|---|---|---|---|
 | Gelände, Wasser, Chunks | Canvas | `host/world_chunks.c`, `host/world_view.c` | bleibt | Kern-View | `scripts/verify_m4.py` |
 | Stätten, Bürger, Schatten | Canvas | `host/world_view.c` | bleibt | Kern-View | `scripts/verify_m4.py` |
-| Atlas und Animationen | JS-Atlas | `host/assets.c`, gleicher Atlas | bleibt | Atlas-Build | `scripts/verify_m4.py` (P1: 130 Zeichnungen) |
+| Atlas und Animationen | JS-Atlas | `host/assets.c`, gleicher Atlas | bleibt | Atlas-Build | `scripts/verify_m4.py` (P1: 226 Zeichnungen) |
 | Kamera, Zoom, Pan | ja | `host/world_demo.c` (`--world-live`) | bleibt | Anzeigezustand | `scripts/verify_m4.py` (P4-Sichten) |
 | Stättenklick | ja | `host/world_view.c` | Auswahl für Aktionen nutzen | Anzeigezustand | `scripts/verify_m4.py` |
 | HUD | ja | `host/hud.c`, `host/world_hud.c` | Zoom, Auswahl, Meldung, Status | Anzeigezustand | `scripts/verify_m5.py` |

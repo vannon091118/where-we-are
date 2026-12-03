@@ -36,9 +36,15 @@ def fail(errors: list[str], text: str) -> None:
 
 
 def build(errors: list[str]) -> None:
+    from toolchain import finde_make, make_env
+    make_pfad, _, _, _ = finde_make(ROOT)
+    if not make_pfad:
+        fail(errors, "Build-Toolchain fehlt: make nicht gefunden")
+        return
     try:
-        result = subprocess.run(["make", "-C", "host"], cwd=ROOT,
-                                capture_output=True, text=True, timeout=180)
+        result = subprocess.run([make_pfad, "-C", "host"], cwd=ROOT,
+                                capture_output=True, text=True, timeout=180,
+                                env=make_env(make_pfad))
     except (OSError, subprocess.TimeoutExpired) as exc:
         fail(errors, f"Host-Build nicht ausfuehrbar: {exc}")
         return

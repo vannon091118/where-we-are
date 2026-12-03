@@ -1,6 +1,6 @@
 # Index
 
-Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Kanons.
+Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `docs/artifacts/` (Preflight- und Longturn-Ausgaben). Eine Datei ohne Zeile ist nicht Teil des Kanons.
 
 - [INDEX](00-governance/INDEX.md)
 - [master-blueprint](00-governance/master-blueprint.md)

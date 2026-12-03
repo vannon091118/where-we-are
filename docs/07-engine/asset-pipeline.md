@@ -26,9 +26,9 @@ Audio bleibt außen vor, bis ein Vertrag es benötigt. Hier wird keines nebenbei
 
 ## Bestand
 
-`assets/drawings/world/` enthält je Site-Typ eine Zeichnung: `tree`, `stone_scatter`, `bush`, `bush_empty`, `ore_node`, `coal_node`, `clear_ground`, `field`, `firepit`, `store_tent`, `forge`, `engineering_shop`. `assets/drawings/human/` enthält `human-worker-walk` und `human-worker-carry`, `examples/` die ruhende Figur. Der Atlas fasst jetzt 130 Zeichnungen zusammen; die Figuren `human-worker-idle`, `-walk`, `-carry`, `-eat` und `-rest` sind im P4-Weltbild verdrahtet.
+`assets/drawings/world/` enthält je Site-Typ eine Zeichnung: `tree`, `stone_scatter`, `bush`, `bush_empty`, `ore_node`, `coal_node`, `clear_ground`, `field`, `firepit`, `store_tent`, `forge`, `engineering_shop`. `assets/drawings/human/` enthält `human-worker-walk` und `human-worker-carry`, `examples/` die ruhende Figur. Der Atlas fasst 226 Zeichnungen zusammen: 124 Katalogzeichnungen, sechs Clip-Zeichnungen und 96 Figuren-Assets (sechs Aktionen in vier Richtungen, je vier Outfits). Die Figuren `human-worker-idle`, `-walk`, `-carry`, `-work`, `-eat` und `-rest` sind im P4-Weltbild verdrahtet.
 
-Der Preflight prüft jede Zeichnung: Maße, Zeilenbreite, Palettenzeichen, Frame-Dauer, Anker innerhalb der Fläche und mindestens einen Frame. Er prüft außerdem, dass jede Site-Regel aus `content/sites.json` eine Zeichnung hat und dass die drei Figurenanimationen vorhanden sind. Eine fehlende Zeichnung ist eine Blockade, kein stiller Platzhalter.
+Der Preflight prüft jede Zeichnung: Maße, Zeilenbreite, Palettenzeichen, Frame-Dauer, Anker innerhalb der Fläche und mindestens einen Frame. Er prüft außerdem, dass jede Site-Regel aus `content/sites.json` eine Zeichnung hat und dass die fuenf Figurenanimationen (idle, walk, carry, eat, rest) vorhanden und in der Darstellung verwendet werden; `human-worker-work` ist zusaetzlich im P4-Weltbild verdrahtet, aber keine Preflight-Pflicht. Eine fehlende Zeichnung ist eine Blockade, kein stiller Platzhalter.
 
 ## Animationen
 

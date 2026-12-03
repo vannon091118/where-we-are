@@ -1,6 +1,7 @@
 /* Phase 6: belegt den Desktop-SaveStore mit drei Slots, atomarem Ersatz,
    Korruptionserkennung und einem gerenderten Speichermenue. */
 #include "assets.h"
+#include "evidence_time.h"
 #include "font.h"
 #include "save_menu.h"
 #include "save_store.h"
@@ -101,7 +102,8 @@ static bool capture_menu(host_world_view_t *view, simcore_world_t *world,
     host_camera_set(&view->camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
     view->hud = true;
     for (int frame = 0; frame < 3; ++frame) {
-        host_world_view_draw(view, world, (float)GetTime());
+        /* Belegbild: fester Takt statt Wanduhr, damit der Lauf reproduzierbar bleibt. */
+        host_world_view_draw(view, world, HOST_EVIDENCE_SECONDS);
         BeginTextureMode(view->target);
         host_save_menu_draw(menu);
         EndTextureMode();

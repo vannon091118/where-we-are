@@ -11,7 +11,7 @@
     {"id": 2, "type": "Feld", "col": 66, "row": 38, "occupiedRetry": -15},
     {"id": 3, "type": "Werkstatt", "col": 65, "row": 42, "occupiedRetry": -15}
   ],
-  "roofOrder": {"order": "actors->roofs", "roofsAfterActors": true, "suppressed": 1, "available": true, "different": true, "roofPoint": [244,141], "actorPoint": [240,135], "roofPixel": [230,210,160], "actorPixel": [140,74,50]},
+  "roofOrder": {"order": "actors->roofs", "roofsAfterActors": true, "suppressed": 1, "available": true, "different": true, "roofPoint": [244,141], "actorPoint": [240,135], "roofPixel": [138,144,148], "actorPixel": [52,58,56]},
   "roofConstruction": {"canvas": "480x270",
     "firstRects": [{"rect":[232,135,24,8],"color":[160,100,56]},{"rect":[248,159,32,8],"color":[26,22,18]}],
     "eaveRects": [{"rect":[232,127,24,8],"color":[26,22,18]},{"rect":[232,143,24,8],"color":[26,22,18]},{"rect":[248,151,32,8],"color":[26,22,18]},{"rect":[248,167,32,8],"color":[26,22,18]}]

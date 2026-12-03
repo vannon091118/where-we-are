@@ -109,6 +109,9 @@ def write_register(start_change: str | None, authorization: str | None = None) -
         payload["startChange"] = f"{ident} {start_change}"
     if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
         payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
+    elif previous.get("contractAuthorization"):
+        # Der Kern ist unveraendert; die bestehende Freigabe bleibt als Herkunft stehen.
+        payload["contractAuthorization"] = previous["contractAuthorization"]
     REGISTER.write_text(parity.dump(payload), encoding="utf-8")
     print(f"GOLDEN geschrieben: start={live['startHash']} result={live['coreHash']} saveSize={live['saveSize']}")
     return 0
