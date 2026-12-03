@@ -216,7 +216,20 @@ def self_test() -> None:
         assert "D-7-003" in ids and len(ids) == len(set(ids)), ids
         assert not any("jobs/003" in item for item in fehler), fehler
 
-        # meta.json ohne exit ist kein Absturz; der Status bleibt benannt.
+        bool_pfad = root / JOBS / "true" / "jobs" / "001"
+        bool_pfad.mkdir(parents=True)
+        (root / JOBS / "true" / "manifest.json").write_text(
+            '{"run": true, "jobs": [{"nr": "001", "rolle": "distill"}]}', encoding="utf-8"
+        )
+        (bool_pfad / "meta.json").write_text(
+            '{"rolle": "distill", "id": 1, "exit": 0}', encoding="utf-8"
+        )
+        (bool_pfad / "result.md").write_text("report", encoding="utf-8")
+        ids, fehler = _scan(root)
+        assert not any(id_.startswith("D-1-") for id_ in ids), ids
+        assert any("run darf kein bool sein" in item for item in fehler), fehler
+
+        # A-43: `run: true` ist kein Lauf 1; meta ohne exit bleibt benannt.
         _job(root, "35", "001", manifest={
             "run": 35, "beendet": "2026-12-03T11:00:00Z",
             "jobs": [{"nr": "001", "rolle": "distill"}],

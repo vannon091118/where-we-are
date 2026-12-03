@@ -64,6 +64,9 @@ def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
             continue
         lauf = manifest.get("run")
         name = pfad.parent.name
+        if isinstance(lauf, bool):
+            fehler.append(f"{rel}: run darf kein bool sein")
+            continue
         if str(lauf) == name:
             laeufe.append({"ordner": pfad.parent, "lauf": str(lauf), "manifest": manifest})
             continue
@@ -80,7 +83,7 @@ def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
 
 
 def _jobs(eintrag: dict) -> tuple[list[str], str | None]:
-    """Jobnummern: das Manifest ist die Quelle, die Ordnerliste nur Nachweis."""
+    """Jobnummern ausschliesslich aus der `jobs`-Liste des Manifests."""
     jobs = [
         str(job["nr"]) for job in (eintrag["manifest"].get("jobs") or [])
         if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")
@@ -162,6 +165,7 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
         return out, fehler
     laeufe, manifest_fehler = _laeufe(res)
     fehler.extend(manifest_fehler)
+    gemeldet: set[tuple[str, str]] = set()
     for meta in sorted(res.rglob("meta.json")):
         daten, meta_fehler = _json(meta)
         if meta_fehler:
@@ -176,9 +180,11 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
             continue
         lauf, nr, manifest, zuordnung = _zu_meta(meta, laeufe)
         if zuordnung:
-            fehler.append(
-                f"{ergebnis.relative_to(root).as_posix()}: {zuordnung}"
-            )
+            # Gleiche Ursache je Lauf einmal melden, nicht je Job.
+            paar = (lauf, zuordnung)
+            if paar not in gemeldet:
+                gemeldet.add(paar)
+                fehler.append(f"Lauf {lauf}: {zuordnung}")
             continue
         if manifest.get("status") == "running":
             if ergebnis.is_file():

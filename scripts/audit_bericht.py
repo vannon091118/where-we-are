@@ -40,6 +40,61 @@ CI_DATEIEN = re.compile(
 )
 
 
+WHITELIST = (
+    "python3 scripts/preflight.py",
+    "make audit",
+    "python3 scripts/preflight_verlauf.py --self-test",
+    "python3 scripts/audit_pruefen.py --self-test",
+    "python3 scripts/audit_abnahme.py --self-test",
+    "bash -n scripts/abnahme_merge.sh",
+)
+WHITELIST_PRAEFIX = (
+    "git ls-files", "git show", "git config", "git rev-parse", "git status",
+    "git log", "wc -l", "grep ", "rg ",
+)
+
+
+def beleg_erlaubt(cmd: str) -> bool:
+    """Nur lesende oder bereits vorhandene Gate-Kommandos sind ausfuehrbar."""
+    return cmd in WHITELIST or cmd.startswith(WHITELIST_PRAEFIX)
+
+
+def belege_ausfuehren(wurzel: Path, eintraege: dict[str, int]) -> list[str]:
+    """Fuehrt jede Protokollzeile aus und vergleicht den Exit-Code."""
+    fehler: list[str] = []
+    for cmd, soll in eintraege.items():
+        if not beleg_erlaubt(cmd):
+            fehler.append(f"Beleg '{cmd}' steht nicht auf der Whitelist")
+            continue
+        try:
+            ist = subprocess.run(
+                cmd, shell=True, cwd=wurzel, capture_output=True, text=True,
+                env=GIT_ENV, timeout=300,
+            ).returncode
+        except (OSError, subprocess.SubprocessError) as exc:
+            fehler.append(f"Beleg '{cmd}' nicht ausfuehrbar ({exc.__class__.__name__})")
+            continue
+        if ist != soll:
+            fehler.append(f"Beleg '{cmd}' Exit {ist} != Protokoll {soll}")
+    return fehler
+
+
+def stand_gebunden(wurzel: Path, sha: str) -> str | None:
+    """`Stand:` muss ein Commit sein, der von HEAD erreichbar ist."""
+    if not re.fullmatch(r"[0-9a-f]{7,40}", sha):
+        return f"Stand {sha} ist kein Commit-Hash"
+    try:
+        if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=wurzel,
+                          capture_output=True, env=GIT_ENV).returncode != 0:
+            return None
+        if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=wurzel,
+                          capture_output=True, env=GIT_ENV).returncode != 0:
+            return f"Stand {sha} ist kein Vorfahr von HEAD"
+    except OSError as exc:
+        return f"Git nicht ausfuehrbar: {exc}"
+    return None
+
+
 def kein_ci(wurzel: Path) -> list[str]:
     """Kein CI im Baum: eine getrackte Workflow-Datei ist eine Blockade."""
     try:

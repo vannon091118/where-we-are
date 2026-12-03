@@ -15,7 +15,7 @@ from pathlib import Path
 
 from audit_bericht import (
     AUFTRAG, GESAMT, KATEGORIEN, STAND, auswertung, belege_gebunden, berichte,
-    kette, kein_ci, protokoll, vorige,
+    kette, kein_ci, protokoll, stand_gebunden, vorige,
 )
 
 
@@ -24,8 +24,12 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
     if pfad.name.startswith("9999"):
         return [f"{rel}: Probebericht (Dateiname 9999*) zaehlt nicht als Audit"]
     text = pfad.read_text(encoding="utf-8")
-    if not STAND.search(text):
+    stand = STAND.search(text)
+    if not stand:
         return [f"{rel}: 'Stand: <sha>' fehlt"]
+    gebunden = stand_gebunden(wurzel, stand.group(1))
+    if gebunden:
+        return [f"{rel}: {gebunden}"]
     _, gesamt, fehler, teile = auswertung(text, rel)
     if fehler:
         return list(dict.fromkeys(fehler))
@@ -39,11 +43,9 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
         if len(satz.strip()) < 12:
             fehler.append(f"{rel}: Auftrag {id_} ist kein umsetzbarer Satz")
 
-    stand = STAND.search(text)
-    if stand:
-        kettenfehler = kette(teile, stand.group(1), wurzel, pfad)
-        if kettenfehler:
-            fehler.append(f"{rel}: {kettenfehler}")
+    kettenfehler = kette(teile, stand.group(1), wurzel, pfad)
+    if kettenfehler:
+        fehler.append(f"{rel}: {kettenfehler}")
 
     eintraege, protokollfehler = protokoll(wurzel, pfad)
     if protokollfehler:
@@ -59,14 +61,6 @@ def check(wurzel: Path, blocking: list[str]) -> None:
     blocking.extend(kein_ci(wurzel))
     for pfad in berichte(wurzel):
         try:
-            stand = STAND.search(pfad.read_text(encoding="utf-8"))
-            if not stand:
-                blocking.append(f"{pfad.name}: 'Stand: <sha>' fehlt")
-            elif subprocess.run(
-                ["git", "merge-base", "--is-ancestor", stand.group(1), "HEAD"],
-                cwd=wurzel, capture_output=True,
-            ).returncode != 0:
-                blocking.append(f"{pfad.name}: Stand {stand.group(1)} ist kein Vorfahr von HEAD")
             blocking.extend(pruefen(pfad, wurzel))
         except (OSError, UnicodeDecodeError) as exc:
             blocking.append(f"{pfad.name}: unlesbar ({exc.__class__.__name__})")
@@ -128,6 +122,9 @@ def self_test() -> None:
         assert pruefen(datei, root) == [], pruefen(datei, root)
         datei.write_text(neu.replace("Letztes Audit: audit/alt.md", "Letztes Audit: keins"), encoding="utf-8")
         assert any("Vorgaengerbericht" in item for item in pruefen(datei, root))
+        fremd = neu.replace(f"Stand: {sha}", "Stand: deadbeef")
+        datei.write_text(fremd, encoding="utf-8")
+        assert any("kein Vorfahr" in item or "kein Commit-Hash" in item for item in pruefen(datei, root)), pruefen(datei, root)
 
         # Eine getrackte CI-Datei ist eine Blockade, eine ungetrackte nicht.
         ci = root / ".github" / "workflows" / "ci.yml"

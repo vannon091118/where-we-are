@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 
 from audit_bericht import (
-    MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, berichte, kein_ci,
-    stand_aktuell, vorige,
+    MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, belege_ausfuehren, berichte,
+    kein_ci, protokoll, stand_aktuell, vorige,
 )
 from audit_pruefen import pruefen
 
@@ -38,6 +38,8 @@ def abnahme(wurzel: Path, stufe: str) -> int:
     noten, gesamt, fehler, teile = auswertung(text, pfad.name)
     offen, _ = vorige(teile, wurzel, pfad.name)
     fehler = list(dict.fromkeys(fehler + pruefen(pfad, wurzel)))
+    eintraege, _ = protokoll(wurzel, pfad)
+    fehler = list(dict.fromkeys(fehler + belege_ausfuehren(wurzel, eintraege)))
     if fehler or gesamt is None:
         for item in fehler:
             print(f"BLOCK: {item}")
@@ -71,8 +73,10 @@ def self_test() -> None:
         git("config", "user.name", "Probe")
         git("config", "user.email", "probe@example.invalid")
         (root / "scripts" / "gate.py").write_text("print('ok')\n", encoding="utf-8")
-        (root / "audit" / "belege" / "probe.txt").write_text("- make audit => Exit 0\n", encoding="utf-8")
-        zeilen = "\n".join(f"| {k} | 10.00 | `make audit` Exit 0 |" for k in KATEGORIEN)
+        (root / "audit" / "belege" / "probe.txt").write_text(
+            "- git status --porcelain => Exit 0\n", encoding="utf-8"
+        )
+        zeilen = "\n".join(f"| {k} | 10.00 | `git status --porcelain` Exit 0 |" for k in KATEGORIEN)
         bericht = (
             "## User Aufgabe\nAuftrag.\n\n## Ergebnis letztes Audit\nLetztes Audit: keins\n\n"
             f"## Audit\n| Kategorie | Note | Begruendung |\n|---|---|---|\n{zeilen}\n\n"
@@ -98,6 +102,14 @@ def self_test() -> None:
             VORLAGE + "\n## User Aufgabe\n", encoding="utf-8"
         )
         assert abnahme(root, "pr") == 1
+        # A-41: Protokoll wird ausgefuehrt, nicht geglaubt.
+        assert belege_ausfuehren(root, {"git status --porcelain": 1}) == [
+            "Beleg 'git status --porcelain' Exit 0 != Protokoll 1"
+        ]
+        assert belege_ausfuehren(root, {"git status --porcelain": 0}) == []
+        assert belege_ausfuehren(root, {"rm -rf /": 0}) == [
+            "Beleg 'rm -rf /' steht nicht auf der Whitelist"
+        ]
     print("audit_abnahme: Selbsttest bestanden")
 
 
