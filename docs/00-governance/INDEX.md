@@ -3,6 +3,7 @@
 - [Master Blueprint](master-blueprint.md)
 - [Agentenmodell](agent-operating-model.md)
 - [Arbeitsablauf](agent-workflow.md)
+- [Verlauf](agent-verlauf.md)
 - [Entscheidungen](decision-management.md)
 - [Definition of Done](definition-of-done.md)
 - [Guardrails](engineering-guardrails.md)
