@@ -1,8 +1,12 @@
-# Gate: CircleCI und lokal
+# Gate: lokal im Pre-Commit
 
-Stand 01.12.2026. GitHub Actions ist in diesem Repository **kein Gate**. Es wird
-nicht repariert, sondern akzeptiert; die verbindlichen Prüfungen laufen bei
-CircleCI und lokal. Diese Datei hält Befund, Folgen und Grenzen fest.
+Stand 03.12.2026. Autoritativ sind die Pruefungen, die der Pre-Commit-Hook
+lokal ausfuehrt: `preflight.py` mit Build, Kern-Tests, Paritaet und Goldwerten,
+gebunden an einen passenden `config/run-evidence.json`. Weder GitHub Actions
+noch CircleCI sind autoritativ; sie spiegeln hoechstens dieselbe Kette in einer
+fremden Umgebung. Ein gruener CI-Status ist kein Ersatz fuer einen lokalen
+Lauf, ein roter CI-Status hebt einen lokalen PASS nicht auf. Diese Datei haelt
+Befund, Folgen und Grenzen fest.
 
 ## Befund
 
@@ -49,13 +53,13 @@ Lauf lokal und in CircleCI definiert; die frueheren Aussagen "keine
 
 ## Verbindliches Gate
 
-Zwei Stufen; die lokale Kette ist die reproduzierbare Fassung.
+Eine Stufe, lokal, vor dem Commit. Alles andere ist Beobachtung.
 
 | Stufe | Was zählt | Beleg |
 |---|---|---|
-| Lokal | `make gate`: Kern bauen und testen, Preflight, Parität, Goldwerte, SSOT | Exit 0 und Bericht aus demselben Baum |
-| CircleCI | Status-Kontext `ci/circleci: build-and-test` am PR-Kopf, nur `success` | Commit-Status am PR; zuletzt `c2dd387` = success |
+| Lokal, autoritativ | `pre-commit` ruft `preflight.py`: Kern bauen und testen, Parität, Goldwerte, SSOT, Belegpflicht, Commit-Kette | Exit 0 und Bericht aus demselben Baum, vor dem Commit |
 | Beleg | `config/run-evidence.json` mit `stand` ueber den Arbeitsstand | `pre-commit` blockt ohne passenden Beleg; `--stempel` erneuert ihn; auf sauberem Baum prueft Preflight die Commit-Kette |
+| Beobachtung | CircleCI `ci/circleci: build-and-test` und GitHub Actions | Kein Gate: gleicher Befehl, andere Umgebung; ein Ausfall dort blockt keinen Commit und keinen Merge |
 
 `make gate` ist die versionierte Kette; der `pre-commit`-Hook führt Preflight
 zusätzlich bei jedem Commit aus. Voraussetzung ist `make hooks`: ohne Hooks
@@ -87,10 +91,11 @@ sie ist kein Kern- und kein Host-Beleg ([Teststrategie](testing-strategy.md)).
 - `visual-assets.yml` wäre der einzige Ort mit Raylib, Xvfb und Chromium. Weil
   der Workflow nicht startet, gibt es keinen CI-Beleg für Host, Dach-LOD oder
   Bildmatrix; diese Läufe bleiben lokal und auf der Referenzmaschine.
-- Der CircleCI-GitHub-App-Kontext `CircleCI Pipeline` meldet am 01.12.2026
+- Der CircleCI-GitHub-App-Kontext `CircleCI Pipeline` meldete am 01.12.2026
   `error` ("No configuration was found in your project"), weil im Repo keine
-  `.circleci/config.yml` liegt. Er ist kein Gate und blockiert keinen Merge;
-  das Gate bleibt der Status-Kontext `ci/circleci: build-and-test`.
+  `.circleci/config.yml` lag. Seit dem 03.12. ist die Konfiguration versioniert;
+  der Befund entfaellt. Weder dieser Kontext noch `build-and-test` ist ein
+  Gate; autoritativ bleibt der lokale Pre-Commit.
 - Ohne X11 und GL läuft hier kein Host. Die Prüfungen `verify_m1` bis
   `verify_m34_visible` sind nicht ausführbar; ein fehlender Host-Lauf ist eine
   Umgebungsgrenze und kein grünes Ergebnis.
@@ -99,6 +104,6 @@ sie ist kein Kern- und kein Host-Beleg ([Teststrategie](testing-strategy.md)).
 
 ## Änderung
 
-Eine Reaktivierung von Actions ist eine neue Entscheidung mit eigenem Befund:
-Der Workflow startet, Jobs erscheinen als Check-Runs, und erst dann darf diese
-Datei Actions als Gate nennen. Vorher bleibt es beim dokumentierten Verzicht.
+Eine Reaktivierung von Actions oder eine neue CI-Stufe ist eine neue
+Entscheidung mit eigenem Befund. Sie wird nie Gate: autoritativ bleibt der
+lokale Pre-Commit, weil nur er im selben Baum mit demselben Beleg laeuft.
