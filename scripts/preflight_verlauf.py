@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -103,6 +104,21 @@ def sammeln(root: Path) -> int:
     return 0
 
 
+def _in_head(root: Path, pfad: str) -> bool:
+    """Datei existiert im HEAD-Commit, nicht nur auf der Platte."""
+    result = subprocess.run(
+        ["git", "cat-file", "-e", f"HEAD:{pfad}"], cwd=root, capture_output=True
+    )
+    return result.returncode == 0
+
+
+def _zeile_in_head(root: Path, id_: str) -> bool:
+    result = subprocess.run(
+        ["git", "show", f"HEAD:{VERLAUF}"], cwd=root, capture_output=True, text=True
+    )
+    return result.returncode == 0 and id_ in _tabelle(result.stdout)[0]
+
+
 def prune(root: Path) -> int:
     """Loescht lokale Kompressionen, deren Dokument mit Digest committet ist.
 
@@ -128,6 +144,7 @@ def prune(root: Path) -> int:
         if eintrag["art"] != "Kompression" or eintrag["id"] not in vorhanden:
             continue
         dokument = root / DOKUMENTE / f"{eintrag['id']}.md"
+        relativ = dokument.relative_to(root).as_posix()
         try:
             inhalt = dokument.read_text(encoding="utf-8")
         except OSError:
@@ -135,6 +152,9 @@ def prune(root: Path) -> int:
             continue
         if f"Inhalt sha256: `{eintrag['digest']}`" not in inhalt:
             print(f"uebersprungen (Dokument veraltet): {eintrag['quelle']}")
+            continue
+        if not _in_head(root, relativ) or not _zeile_in_head(root, eintrag["id"]):
+            print(f"uebersprungen (nicht in HEAD committet): {eintrag['quelle']}")
             continue
         (root / eintrag["quelle"]).unlink(missing_ok=True)
         entfernt += 1

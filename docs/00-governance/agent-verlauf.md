@@ -50,8 +50,9 @@ nichts zu pruefen; der Lauf meldet dann keine Blockade und keine fremde
 Pruefung.
 
 Aufraeumen ist opt-in: `--prune` loescht lokale Kompressionen nur dann, wenn
-Dokument und Digest im Repo stehen; veraltete Dokumente oder fehlende Zeilen
-lassen die Datei stehen. Lauf-Ordner bleiben lokal, weil die Runtime sie
+Dokument und Tabellenzeile in `HEAD` committet sind und der Digest passt.
+Veraltete Dokumente, fehlende Zeilen oder nur gestagte Aenderungen lassen die
+Datei stehen ("nicht in HEAD committet"). Lauf-Ordner bleiben lokal, weil die Runtime sie
 archiviert und rotiert (`AGENT_RESULT_KEEP`).
 
 ## Eintraege

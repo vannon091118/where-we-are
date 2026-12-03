@@ -5,7 +5,7 @@ Rohdaten bleiben geraeteabhaengig lokal: `.agents/kompression/` und
 `.agents_factory/agent_result/`. Erkannt wird an dem, was die Runtime
 schreibt: `meta.json` mit `rolle`, `exit`, `manifest.json` mit `run` und
 `status`, Job-Ordner `<lauf>/jobs/<nr>` (flache Jobs direkt im Lauf, Archiv
-unter `agent_result/jobs/<lauf>/`).
+unter `agent_result/jobs/<lauf>/jobs/<nr>/`).
 """
 from __future__ import annotations
 
