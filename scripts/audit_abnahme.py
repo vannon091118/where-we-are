@@ -110,6 +110,12 @@ def self_test() -> None:
         assert belege_ausfuehren(root, {"rm -rf /": 0}) == [
             "Beleg 'rm -rf /' steht nicht auf der Whitelist"
         ]
+        assert any("Shell-Metazeichen" in item for item in belege_ausfuehren(
+            root, {"git status --porcelain; exit 7": 0}
+        )), belege_ausfuehren(root, {"git status --porcelain; exit 7": 0})
+        assert any("Whitelist" in item for item in belege_ausfuehren(
+            root, {"git config core.hooksPath /dev/null": 0}
+        ))
     print("audit_abnahme: Selbsttest bestanden")
 
 

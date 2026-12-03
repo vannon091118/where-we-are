@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -40,35 +41,57 @@ CI_DATEIEN = re.compile(
 )
 
 
-WHITELIST = (
-    "python3 scripts/preflight.py",
-    "make audit",
-    "python3 scripts/preflight_verlauf.py --self-test",
-    "python3 scripts/audit_pruefen.py --self-test",
-    "python3 scripts/audit_abnahme.py --self-test",
-    "bash -n scripts/abnahme_merge.sh",
+WHITELIST_ARGV = (
+    ("python3", "scripts/preflight.py"),
+    ("make", "audit"),
+    ("python3", "scripts/preflight_verlauf.py", "--self-test"),
+    ("python3", "scripts/audit_pruefen.py", "--self-test"),
+    ("python3", "scripts/audit_abnahme.py", "--self-test"),
+    ("bash", "-n", "scripts/abnahme_merge.sh"),
 )
-WHITELIST_PRAEFIX = (
-    "git ls-files", "git show", "git config", "git rev-parse", "git status",
-    "git log", "wc -l", "grep ", "rg ",
+WHITELIST_PRAEFIX_ARGV = (
+    ("git", "ls-files"), ("git", "show"), ("git", "rev-parse"),
+    ("git", "status"), ("git", "log"), ("grep",), ("rg",),
 )
+GIT_CONFIG_LESEND = ("--get", "--get-regexp", "--list")
+SHELL_META = (";", "|", "&", ">", "<", "$", "`", "\n", "\\")
+MAX_BELEGE = 40
 
 
-def beleg_erlaubt(cmd: str) -> bool:
-    """Nur lesende oder bereits vorhandene Gate-Kommandos sind ausfuehrbar."""
-    return cmd in WHITELIST or cmd.startswith(WHITELIST_PRAEFIX)
+def beleg_argv(cmd: str) -> tuple[list[str] | None, str | None]:
+    """Zerlegt eine Belegzeile in Argumente; alles andere ist keine Belegzeile."""
+    if any(zeichen in cmd for zeichen in SHELL_META):
+        return None, f"Beleg '{cmd}' enthaelt Shell-Metazeichen"
+    try:
+        argv = shlex.split(cmd)
+    except ValueError as exc:
+        return None, f"Beleg '{cmd}' nicht zerlegbar ({exc})"
+    if not argv:
+        return None, "leere Belegzeile"
+    if tuple(argv) in WHITELIST_ARGV:
+        return argv, None
+    if tuple(argv[:2]) in WHITELIST_PRAEFIX_ARGV:
+        return argv, None
+    if tuple(argv[:1]) in WHITELIST_PRAEFIX_ARGV:
+        return argv, None
+    if len(argv) >= 3 and argv[:2] == ["git", "config"] and argv[2] in GIT_CONFIG_LESEND:
+        return argv, None
+    return None, f"Beleg '{cmd}' steht nicht auf der Whitelist"
 
 
 def belege_ausfuehren(wurzel: Path, eintraege: dict[str, int]) -> list[str]:
-    """Fuehrt jede Protokollzeile aus und vergleicht den Exit-Code."""
+    """Fuehrt jede Protokollzeile als Argumentvektor aus und vergleicht den Exit."""
     fehler: list[str] = []
+    if len(eintraege) > MAX_BELEGE:
+        fehler.append(f"Protokoll hat {len(eintraege)} Zeilen (max {MAX_BELEGE})")
     for cmd, soll in eintraege.items():
-        if not beleg_erlaubt(cmd):
-            fehler.append(f"Beleg '{cmd}' steht nicht auf der Whitelist")
+        argv, problem = beleg_argv(cmd)
+        if problem:
+            fehler.append(problem)
             continue
         try:
             ist = subprocess.run(
-                cmd, shell=True, cwd=wurzel, capture_output=True, text=True,
+                argv, cwd=wurzel, capture_output=True, text=True,
                 env=GIT_ENV, timeout=300,
             ).returncode
         except (OSError, subprocess.SubprocessError) as exc:

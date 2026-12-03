@@ -76,6 +76,19 @@ ist oder seit dem nur `audit/`, Belege und der Stempel geaendert wurden. Ein
 10.00-Bericht fuer alten Code ist damit wertlos; ein Bericht ausser dem
 aeltesten muss seinen Vorgaenger nennen (Kette).
 
+## Belege werden ausgefuehrt, nicht geglaubt
+
+Jede Zeile in `audit/belege/<phase>.txt` (`- <kommando> => Exit <n>`) wird bei
+`--abnahme` tatsaechlich gestartet und ihr Exit mit dem behaupteten Wert
+verglichen. Die Whitelist steht als Argumentvektor in
+`scripts/audit_bericht.py` (`WHITELIST_ARGV`): Preflight, `make audit`, beide
+Selbsttests, `bash -n scripts/abnahme_merge.sh` sowie lesende `git ls-files`,
+`git show`, `git rev-parse`, `git status`, `git log`, `grep`, `rg` und
+`git config --get/--get-regexp/--list`. Alles andere, Shell-Metazeichen,
+fehlende Exit-Angaben und mehr als 40 Zeilen blocken benannt. Ausgefuehrt wird
+ohne Shell (`subprocess.run(argv)`), damit ein Bericht keine zweiten Kommandos
+anhängen kann.
+
 ## Akzeptierte Grenze: kein Server-Gate
 
 Der Nutzer hat GitHub Actions, CircleCI, GitLab CI und jede andere
