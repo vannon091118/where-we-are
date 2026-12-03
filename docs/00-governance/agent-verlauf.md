@@ -35,6 +35,10 @@ abgebrochener Distill-Report ist damit sichtbar und nicht als Erfolg getarnt.
 Das Datum kommt aus `manifest.json` (`beendet`/`gestartet`), sonst aus der
 Dateizeit.
 
+Laufende Jobs (`manifest.status: running`) sind nicht fertig und kommen nicht
+in den Verlauf; ein Report ohne `exit` blockt mit "nicht abgeschlossen", eine
+unlesbare Datei blockt mit ihrem Pfad statt mit einem Absturz.
+
 `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende Dokumente
 und Zeilen. Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige
 lokale Datei ohne Zeile oder Dokument blockt, ein Dokument mit falschem

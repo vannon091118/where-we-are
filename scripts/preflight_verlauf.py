@@ -1,116 +1,29 @@
 #!/usr/bin/env python3
 """Verlauf: Kompressionen und Distill-Reports als committete Dokumente.
 
-Rohdaten bleiben geraeteabhaengig lokal: `.agents/kompression/` und
-`.agents_factory/agent_result/` sind gitignored und gehoeren je Umgebung dem
-Rechner, auf dem sie entstanden sind. Geteilt wird der Inhalt: je Artefakt
-liegt unter `docs/00-governance/verlauf/` ein Dokument mit Kopf, Inhalt und
-Digest, verlinkt aus `docs/00-governance/agent-verlauf.md`.
-
-`--sammeln` legt fehlende Dokumente und Tabellenzeilen an. `--check` blockt,
-wenn eine lokale fertige Datei kein Dokument hat, das Dokument fehlt oder der
-Digest nicht mehr zum lokalen Inhalt passt. Die Pruefung ist fail-closed fuer
-fertige Dateien und still, solange eine Umgebung keine lokalen Artefakte hat.
+Geteilt wird der Inhalt: je Artefakt liegt unter `verlauf/` ein Dokument mit
+Kopf, Inhalt und Digest, verlinkt aus `docs/00-governance/agent-verlauf.md`.
+`--sammeln` legt fehlende Dokumente und Zeilen an; `--check` blockt, wenn eine
+lokale fertige Datei fehlt, ein Dokument fehlt oder sein Digest nicht mehr
+zum lokalen Inhalt passt. Die Erkennung liegt in `verlauf_daten.scan`.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import tempfile
 from collections import Counter
-from datetime import date
 from pathlib import Path
+
+from verlauf_daten import JOBS, KOMPRESSION, scan
 
 VERLAUF = "docs/00-governance/agent-verlauf.md"
 DOKUMENTE = "verlauf"
-KOMPRESSION = ".agents/kompression"
-JOBS = ".agents_factory/agent_result"
 SPALTEN = 6
 KOPF = "| ID | Datum | Art | Lauf | Status | Dokument |"
 TRENNER = "|---|---|---|---|---|---|"
 FENCE = "~~~~"
-
-
-def _json(pfad: Path) -> dict:
-    try:
-        daten = json.loads(pfad.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return {}
-    return daten if isinstance(daten, dict) else {}
-
-
-def _digest(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
-    stamp = str(manifest.get("beendet") or manifest.get("gestartet") or "")
-    if len(stamp) >= 10 and stamp[4] == "-":
-        return stamp[:10]
-    try:
-        return date.fromtimestamp(pfad.stat().st_mtime).isoformat()
-    except OSError:
-        return fallback.isoformat()
-
-
-def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict]:
-    """Lauf, Jobnummer und Manifest aus dem echten Ablage-Layout."""
-    rel = meta.relative_to(res).parts
-    archiv = rel[0] == "jobs"
-    lauf = rel[1] if archiv else rel[0]
-    nr = rel[2] if archiv and len(rel) > 3 else (
-        rel[2] if not archiv and len(rel) > 3 and rel[1] == "jobs" else ""
-    )
-    run_dir = res / "jobs" if archiv else res
-    manifest = _json(run_dir / lauf / "manifest.json")
-    if manifest.get("run") is not None:
-        lauf = str(manifest["run"])
-    if not nr:
-        jobs = manifest.get("jobs") or []
-        nr = next(
-            (str(job["nr"]) for job in jobs
-             if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")),
-            "flach",
-        )
-    return lauf, nr, manifest
-
-
-def _scan(root: Path) -> list[dict[str, str]]:
-    """Alle fertigen Artefakte dieser Umgebung; leer heisst nichts zu pruefen."""
-    heute = date.today()
-    out: list[dict[str, str]] = []
-    kompression = root / KOMPRESSION
-    if kompression.is_dir():
-        for pfad in sorted(kompression.glob("*.md")):
-            inhalt = pfad.read_text(encoding="utf-8")
-            out.append({
-                "id": f"K-{pfad.stem}", "datum": _datum(pfad, {}, heute),
-                "art": "Kompression", "lauf": pfad.stem, "status": "fertig",
-                "quelle": f"{KOMPRESSION}/{pfad.name}", "inhalt": inhalt,
-                "digest": _digest(inhalt),
-            })
-    res = root / JOBS
-    if res.is_dir():
-        for meta in sorted(res.rglob("meta.json")):
-            daten = _json(meta)
-            if daten.get("rolle") != "distill":
-                continue
-            ergebnis = meta.parent / "result.md"
-            if not ergebnis.is_file():
-                continue
-            inhalt = ergebnis.read_text(encoding="utf-8")
-            lauf, nr, manifest = _lauf_und_nr(meta, res)
-            exit_code = daten.get("exit")
-            out.append({
-                "id": f"D-{lauf}-{nr}", "datum": _datum(ergebnis, manifest, heute),
-                "art": "Distill-Report", "lauf": lauf,
-                "status": "ok" if exit_code == 0 else f"exit={exit_code}",
-                "quelle": ergebnis.relative_to(root).as_posix(), "inhalt": inhalt,
-                "digest": _digest(inhalt),
-            })
-    return out
 
 
 def _tabelle(text: str) -> tuple[list[str], str | None]:
@@ -167,8 +80,13 @@ def sammeln(root: Path) -> int:
     if fehler:
         print(f"BLOCK: {VERLAUF}: {fehler}")
         return 1
+    gefunden, lesefehler = scan(root)
+    if lesefehler:
+        for item in lesefehler:
+            print(f"BLOCK: {item}")
+        return 1
     vorhanden = set(ids)
-    offen = [eintrag for eintrag in _scan(root) if eintrag["id"] not in vorhanden]
+    offen = [eintrag for eintrag in gefunden if eintrag["id"] not in vorhanden]
     if not offen:
         print("Verlauf: keine neuen fertigen Artefakte")
         return 0
@@ -198,8 +116,10 @@ def check(root: Path, blocking: list[str]) -> None:
     doppelt = sorted(id_ for id_, anzahl in Counter(ids).items() if anzahl > 1)
     if doppelt:
         blocking.append(f"Verlauf doppelt: {', '.join(doppelt)}")
+    gefunden, lesefehler = scan(root)
+    blocking.extend(lesefehler)
     vorhanden = set(ids)
-    for eintrag in _scan(root):
+    for eintrag in gefunden:
         if eintrag["id"] not in vorhanden:
             blocking.append(
                 f"Verlauf fehlt: {eintrag['id']} ({eintrag['art']}, {eintrag['quelle']}); "
@@ -252,11 +172,13 @@ def self_test() -> None:
         )
         (archiv / "result.md").write_text("report 6", encoding="utf-8")
 
-        gefunden = {eintrag["id"]: eintrag for eintrag in _scan(root)}
-        assert set(gefunden) == {"K-2026-12-03-0817-thema", "D-7-003", "D-9-001", "D-6-003"}, gefunden
-        assert gefunden["D-7-003"]["datum"] == "2026-12-03"
-        assert gefunden["D-7-003"]["status"] == "ok"
-        assert gefunden["D-9-001"]["status"] == "exit=96"
+        gefunden, fehler = scan(root)
+        assert fehler == [], fehler
+        ids = {eintrag["id"]: eintrag for eintrag in gefunden}
+        assert set(ids) == {"K-2026-12-03-0817-thema", "D-7-003", "D-9-001", "D-6-003"}, ids
+        assert ids["D-7-003"]["datum"] == "2026-12-03"
+        assert ids["D-7-003"]["status"] == "ok"
+        assert ids["D-9-001"]["status"] == "exit=96"
 
         bloecke: list[str] = []
         check(root, bloecke)
@@ -284,6 +206,26 @@ def self_test() -> None:
         bloecke = []
         check(root, bloecke)
         assert any("Spalten" in item for item in bloecke), bloecke
+        (root / VERLAUF).write_text(text, encoding="utf-8")
+
+        # Laufender Job ist nicht fertig und wird nicht gesammelt.
+        job("12", "001", False, 0)
+        (root / JOBS / "12" / "meta.json").write_text(
+            '{"rolle": "distill", "id": 12}', encoding="utf-8"
+        )
+        (root / JOBS / "12" / "manifest.json").write_text(
+            '{"run": 12, "status": "running"}', encoding="utf-8"
+        )
+        gefunden, fehler = scan(root)
+        assert "D-12-001" not in {eintrag["id"] for eintrag in gefunden}
+        assert fehler == [], fehler
+
+        # Unlesbare Datei ist eine benannte Blockade, kein Absturz.
+        (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").write_bytes(b"\xff\xfe")
+        bloecke = []
+        check(root, bloecke)
+        assert any("unlesbar" in item for item in bloecke), bloecke
+        assert sammeln(root) == 1
     print("preflight_verlauf: Selbsttest bestanden")
 
 

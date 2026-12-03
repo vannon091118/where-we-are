@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Erkennung lokaler fertiger Artefakte fuer den Verlauf.
+
+Rohdaten bleiben geraeteabhaengig lokal: `.agents/kompression/` und
+`.agents_factory/agent_result/`. Erkannt wird an dem, was die Runtime
+schreibt: `meta.json` mit `rolle`, `exit`, `manifest.json` mit `run` und
+`status`, Job-Ordner `<lauf>/jobs/<nr>` (flache Jobs direkt im Lauf, Archiv
+unter `agent_result/jobs/<lauf>/`).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import date
+from pathlib import Path
+
+KOMPRESSION = ".agents/kompression"
+JOBS = ".agents_factory/agent_result"
+
+
+def _json(pfad: Path) -> dict:
+    try:
+        daten = json.loads(pfad.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    return daten if isinstance(daten, dict) else {}
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
+    stamp = str(manifest.get("beendet") or manifest.get("gestartet") or "")
+    if len(stamp) >= 10 and stamp[4] == "-":
+        return stamp[:10]
+    try:
+        return date.fromtimestamp(pfad.stat().st_mtime).isoformat()
+    except OSError:
+        return fallback.isoformat()
+
+
+def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict]:
+    """Lauf, Jobnummer und Manifest aus dem echten Ablage-Layout."""
+    rel = meta.relative_to(res).parts
+    archiv = rel[0] == "jobs"
+    lauf = rel[1] if archiv else rel[0]
+    nr = rel[2] if archiv and len(rel) > 3 else (
+        rel[2] if not archiv and len(rel) > 3 and rel[1] == "jobs" else ""
+    )
+    run_dir = res / "jobs" if archiv else res
+    manifest = _json(run_dir / lauf / "manifest.json")
+    if manifest.get("run") is not None:
+        lauf = str(manifest["run"])
+    if not nr:
+        jobs = manifest.get("jobs") or []
+        nr = next(
+            (str(job["nr"]) for job in jobs
+             if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")),
+            "flach",
+        )
+    return lauf, nr, manifest
+
+
+def _kompressionen(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
+    out: list[dict[str, str]] = []
+    fehler: list[str] = []
+    ordner = root / KOMPRESSION
+    if not ordner.is_dir():
+        return out, fehler
+    for pfad in sorted(ordner.glob("*.md")):
+        try:
+            inhalt = pfad.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            fehler.append(f"{KOMPRESSION}/{pfad.name}: unlesbar ({exc.__class__.__name__})")
+            continue
+        out.append({
+            "id": f"K-{pfad.stem}", "datum": _datum(pfad, {}, heute),
+            "art": "Kompression", "lauf": pfad.stem, "status": "fertig",
+            "quelle": f"{KOMPRESSION}/{pfad.name}", "inhalt": inhalt,
+            "digest": digest(inhalt),
+        })
+    return out, fehler
+
+
+def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
+    out: list[dict[str, str]] = []
+    fehler: list[str] = []
+    res = root / JOBS
+    if not res.is_dir():
+        return out, fehler
+    for meta in sorted(res.rglob("meta.json")):
+        daten = _json(meta)
+        if daten.get("rolle") != "distill":
+            continue
+        ergebnis = meta.parent / "result.md"
+        if not ergebnis.is_file():
+            continue
+        lauf, nr, manifest = _lauf_und_nr(meta, res)
+        if manifest.get("status") == "running":
+            continue
+        exit_code = daten.get("exit")
+        quelle = ergebnis.relative_to(root).as_posix()
+        if exit_code is None:
+            fehler.append(f"{quelle}: ohne exit, nicht abgeschlossen")
+            continue
+        try:
+            inhalt = ergebnis.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            fehler.append(f"{quelle}: unlesbar ({exc.__class__.__name__})")
+            continue
+        out.append({
+            "id": f"D-{lauf}-{nr}", "datum": _datum(ergebnis, manifest, heute),
+            "art": "Distill-Report", "lauf": lauf,
+            "status": "ok" if exit_code == 0 else f"exit={exit_code}",
+            "quelle": quelle, "inhalt": inhalt, "digest": digest(inhalt),
+        })
+    return out, fehler
+
+
+def scan(root: Path) -> tuple[list[dict[str, str]], list[str]]:
+    """Fertige Artefakte und Lesefehler dieser Umgebung."""
+    heute = date.today()
+    kompression, fehler = _kompressionen(root, heute)
+    distill, distill_fehler = _distill(root, heute)
+    return kompression + distill, fehler + distill_fehler
