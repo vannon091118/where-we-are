@@ -94,7 +94,8 @@ def measure() -> dict:
     }
 
 
-def write_register(start_change: str | None, authorization: str | None = None) -> int:
+def write_register(start_change: str | None, authorization: str | None = None,
+                   start_authorization: str | None = None) -> int:
     live = measure()
     previous = head_payload(REGISTER) or {}
     payload = {
@@ -105,7 +106,7 @@ def write_register(start_change: str | None, authorization: str | None = None) -
         **live,
     }
     if start_change:
-        ident = authorizations.require(ROOT, authorization, "start")
+        ident = authorizations.require(ROOT, start_authorization or authorization, "start")
         payload["startChange"] = f"{ident} {start_change}"
     if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
         payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
@@ -164,11 +165,13 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="Register aus der heutigen Messung schreiben")
     parser.add_argument("--check", action="store_true", help="Register gegen HEAD und Messung pruefen")
     parser.add_argument("--start-change", default=None, help="Grund fuer eine bewusste Aenderung des Startzustands")
-    parser.add_argument("--authorization", default=None, help="Freigabe-ID aus config/change-authorizations.json (HEAD)")
+    parser.add_argument("--authorization", default=None, help="Freigabe-ID (contract) aus config/change-authorizations.json (HEAD)")
+    parser.add_argument("--start-authorization", default=None,
+                        help="Freigabe-ID (start) aus config/change-authorizations.json (HEAD); ohne Angabe gilt --authorization")
     args = parser.parse_args()
     self_test()
     if args.write:
-        return write_register(args.start_change, args.authorization)
+        return write_register(args.start_change, args.authorization, args.start_authorization)
     blocking: list[str] = []
     check_register(ROOT, blocking)
     for item in blocking:

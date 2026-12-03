@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import kernel_capacity
 from preflight_kernel_contract import check_kernel_core_contract
 
 BANNED = ("ENTSCIEDEN", "DORMANT", "Math.random", "OPEN-", "Neues Spiel", "10 Phasen", "zehn Phasen")
@@ -68,6 +69,7 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
         "content/kernel.json", "content/recipes.json", "content/resources.json",
         "content/discoveries.json", "content/start-state.json", "content/sites.json", "content/site-instances.json",
         "assets/drawings/examples/human-worker-idle.json", "assets/palettes/base-palette.json",
+        "content/strings.json",
     ]
     missing = [rel for rel in required if rel not in contents]
     if missing:
@@ -106,12 +108,7 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
                         f"Site-Regel {rule.get('id')} ist nicht-renewable, aber "
                         f"sites.json hat keine gueltige quantity"
                     )
-        resource_numeric_ids = [item["numericId"] for item in json.loads(contents["content/resources.json"])["items"]]
-        site_numeric_ids = [item["numericId"] for item in site_rules]
-        if set(resource_numeric_ids) != set(range(len(resource_numeric_ids))) or len(resource_numeric_ids) != 23:
-            blocking.append("Ressourcen numericId muss lückenlos 0..22 sein (C-Kernkapazität)")
-        if set(site_numeric_ids) != set(range(len(site_numeric_ids))) or len(site_numeric_ids) != 11:
-            blocking.append("Site numericId muss lückenlos 0..10 sein (C-Kernkapazität)")
+        kernel_capacity.pruefe_vertrag(root, contents, site_rules, site_instances, blocking)
         modeled = kernel["citizenNeeds"]["modeledCitizens"]
         if modeled != start["adults"] + start["children"]:
             blocking.append(
@@ -134,8 +131,6 @@ def check_content_contracts(root: Path, files: list[tuple[str, Path]], contents:
                 blocking.append(f"Startrezept unbekannt: {recipe_id}")
         if start.get("siteInstancesFile") != "/content/site-instances.json":
             blocking.append("Startzustand muss auf /content/site-instances.json zeigen")
-        if len(site_instances) > 32:
-            blocking.append("Zu viele Site-Instanzen: C-Kern unterstützt maximal 32")
         seen_site_ids = set()
         for site in site_instances:
             site_id = site.get("id")

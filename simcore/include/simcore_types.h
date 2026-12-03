@@ -8,7 +8,7 @@ extern "C" {
 
 #define SIMCORE_MAX_SITES 32
 #define SIMCORE_MAX_CITIZENS 192
-#define SIMCORE_MAX_RECIPES 16
+#define SIMCORE_MAX_RECIPES 21
 /* Weltkarte: feste Regionen in einem Raster. Die Zahl ist Teil des Vertrags. */
 #define SIMCORE_MAX_REGIONS 12
 #define SIMCORE_REGION_COLS 4

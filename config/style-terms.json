@@ -1,0 +1,31 @@
+{
+  "hinweis": "Einzige Wortliste des Stilvertrags. Der Vertrag steht in docs/00-governance/style-contract.md; Wortliste und Vertrag werden im selben Commit geaendert.",
+  "bannedTerms": [
+    "api",
+    "build",
+    "byte",
+    "c-abi",
+    "c11",
+    "client",
+    "command",
+    "debug",
+    "engine",
+    "fps",
+    "frame",
+    "gpu",
+    "hash",
+    "id",
+    "json",
+    "kernel",
+    "log",
+    "patch",
+    "pixel",
+    "raylib",
+    "renderpuffer",
+    "root",
+    "server",
+    "simcore",
+    "socket",
+    "tick"
+  ]
+}

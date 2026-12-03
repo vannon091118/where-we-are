@@ -35,6 +35,15 @@ static simcore_world_t *build(bool use_map) {
             return NULL;
         }
     }
+    for (size_t i = 0; i < HOST_RECIPE_INPUT_COUNT; ++i) {
+        const host_recipe_input_def_t *input = &HOST_RECIPE_INPUTS[i];
+        if (simcore_add_recipe_input(world, input->recipe, input->resource,
+                                      input->amount) != SIMCORE_OK) {
+            fprintf(stderr, "BLOCK: simcore_add_recipe_input\n");
+            simcore_destroy(world);
+            return NULL;
+        }
+    }
     for (size_t i = 0; i < HOST_DISCOVERY_COUNT; ++i) {
         const host_discovery_def_t *d = &HOST_DISCOVERIES[i];
         simcore_discovery_t discovery = {

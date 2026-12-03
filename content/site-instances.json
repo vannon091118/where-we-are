@@ -20,6 +20,7 @@
     {
       "id": 2,
       "type": "tree",
+      "stockpile": { "branch": 24000 },
       "x": 2,
       "y": 0,
       "mapX": 58,
@@ -28,6 +29,7 @@
     {
       "id": 3,
       "type": "stone_scatter",
+      "stockpile": { "flint": 1000 },
       "x": 3,
       "y": 0,
       "mapX": 74,
@@ -36,6 +38,7 @@
     {
       "id": 4,
       "type": "bush",
+      "stockpile": { "berry": 42000, "fiber": 2000 },
       "x": 4,
       "y": 0,
       "mapX": 65,

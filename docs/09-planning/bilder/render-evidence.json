@@ -130,10 +130,10 @@
     "docs/09-planning/bilder/raylib-visual-foundation-anim.png": "093f18b6ff16d3c9d495d498bcc20e992bce1cc11f8c93331943e8867c6292ae",
     "docs/09-planning/bilder/save-store-menu-1920x1080.png": "4f8fd83af7de83c071ade5a70777902a9b38d1aea5a8c8aa2559f06343f87c36"
   },
-  "contentDigest": "c5a18776a6ad62e58692b1eab6d33d6929e968f2574cf81876bac72c1092d2c4",
-  "coreHash": "1552f43d5d0ac179d141136f2ba49ca531e357b80c1d953d639a6dda6c4e2f92",
+  "contentDigest": "9c46d845637f755f170cc511f0cad59a506677f0c1617a2afbd2bbdff8d42868",
+  "coreHash": "372fb61a8363356e6fd4b0ddbd270e15428478053daa8860199cc02dcc9a990e",
   "generatedAt": "2026-12-03",
-  "gitSha": "1c5232e1965f0210e9ac5b95ede463a702f349b8",
+  "gitSha": "ac485b43fd5b868b9a45e7adaf19fc3d7e458318",
   "renderer": "Referenzmaschine (Windows, OpenGL) - hier nicht reproduzierbar",
   "schemaVersion": 1
 }

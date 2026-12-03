@@ -6,7 +6,7 @@ lokal, im Hintergrund oder als CI-Matrix. Fuer Pruefungen von Datenlieferung,
 Contracts, Status und Metadaten werden deterministische Stubs/Mocks oder
 granulare Checks benutzt; der echte NVIDIA-Endpunkt ist der Abnahmefall, nicht
 der Standardtest. Die Rollen schreiben nicht in den Baum: sie lesen, suchen,
-pruefen und berichten. Basher, Preflight, Gate und Test-Agent fuehren echte
+pruefen und berichten. Basher, Gate und Test-Agent fuehren echte
 Befehle nur mit ausdruecklicher Main-Freigabe aus; der Basher darf dann bauen
 (make) und mehrere gezielte Laeufe kombinieren, aber keine Schreibbefehle,
 Umleitungen oder Secret-Pfade. Die Runtime bleibt der einzige Orchestrator.
@@ -54,6 +54,22 @@ nie: die Sperre tragen `pre-commit`, `pre-push` und `pre-merge-commit`,
 `.agents_factory/hooks` an und setzt `core.hooksPath`; `doctor.mjs` meldet den
 Stand, ohne etwas zu aendern.
 
+Gates vor dem Commit
+--------------------
+`pre-commit` fuehrt Checkpoint und Preflight aus; `commit-msg` prueft Autor,
+Committer, nichtleeren Changelog und die verbotenen Zeilen. Voraussetzung ist
+`core.hooksPath=.agents_factory/hooks`; Preflight blockt, wenn der Wert fehlt
+oder abweicht. Kanonischer Einstieg ist `python3 scripts/preflight.py`,
+`scripts/preflight.ps1` ist nur ein optionaler Windows-Wrapper. Preflight
+prueft zusaetzlich Hooks und Identitaet, die Werkbank (JSON, `node --check`,
+Rollen gegen Jobvorlagen), den Stiltext, `Last run` gegen das lokale Manifest,
+das Verifier-Inventar in `config/evidence-map.json`, den Beleg je Arbeitsstand
+in `config/run-evidence.json` (Hash ueber alle Aenderungen;
+`python3 scripts/preflight_run_evidence.py --stempel` setzt ihn), die
+Hotzone-Owner gegen
+das Systeminventar und neue Regelzitate im Diff. Die versionierte Gesamtkette
+ist `make gate`.
+
 Der Distill-Report traegt eine TODO-Liste mit stabilen IDs. `finalisiere()`
 legt beim ersten Durchlauf Bestand und SHA-256 der normalisierten Aufgabenliste
 im Manifest ab (`checkpoint`) und gibt nicht frei. Der Main-Agent liest den
@@ -94,8 +110,9 @@ Was Freebuff selbst kann, wird hier nicht nachgebaut
 - Denken, Planen und Editieren am Baum: der Root-Agent.
 
 Die Werkbank deckt die fehlenden Spawn-Rollen ab: Kontextsammler, Denker,
-Code-Recherche, Editor (nur Diff-Vorschlag), Dateifinder, Basher, Code-Sucher,
-Preflight und Gate.
+Code-Recherche, Editor (nur Diff-Vorschlag), Dateifinder, Basher, Code-Sucher
+und Gate. Preflight ist keine Rolle mehr: die Repository-Pruefung laeuft nur
+im Main-Agent (AGENTS.md Regel 2).
 
 Rollen-Matrix
 -------------
@@ -121,7 +138,6 @@ Rollen-Matrix
 | editor          | schlaegt einen Unified-Diff vor, schreibt ihn nicht          | read_file, search_code, list_dir   |
 | basher          | beweist Builds/Tests mit Freigabe und Exit-Codes              | run_command                        |
 | test-agent      | fuehrt gezielte Tests mit Freigabe aus, belegt Exit-Code/Log | run_command, read_file, search_code|
-| preflight       | fuehrt eine Repository-Pruefung aus und berichtet das Urteil | run_command                        |
 | gate            | fuehrt eine benannte Abnahme aus und berichtet PASS/FAIL     | run_command                        |
 | distill         | schreibt den lueckenlosen Abschlussreport aller Jobs         | read_file, search_code, list_dir   |
 
@@ -208,11 +224,14 @@ anfordern und erben keine Freigabe; `check` ist nur aus einem Main-Plan oder
 direkten Main-Aufruf erlaubt. Jeder Job dokumentiert `freigaben` in job.json
 und meta.json; fehlende Liste bedeutet keine Freigabe.
 
+Der Guard wirkt nur im Werkbank-Runner. Ausserhalb der Werkbank hat ein Agent
+seine eigene Shell; das ist eine Grenze des Verfahrens, keine Durchsetzung.
+
 Modi
 ----
 - llm:  Standard. Agentenschleife gegen NVIDIA mit der Werkzeugliste der Rolle.
 - dry:  Prompt rendern, nichts ausfuehren.
-- check: festes Skript ausfuehren; braucht das Feld befehl (basher, preflight, gate) und ist nur dem Main-Agenten erlaubt.
+- check: festes Skript ausfuehren; braucht das Feld befehl (basher, gate) und ist nur dem Main-Agenten erlaubt.
 
 Pruefstrategie (mock/granular zuerst)
 ------------------------------------
@@ -249,7 +268,7 @@ Werkzeugaufrufe und -ausgaben), `exit.json` Exit und Contract-Pruefung,
 `result.md` erhalten; der korrigierte Contract wird angehaengt. Direkte Einzelaufrufe laufen ebenfalls ueber die Runtime und
 landen in einem Run unter `<run>/`. Laufdaten
 (Prompt, Rohlog, PID) stehen unter artifacts/agents/runs/<id>/ und sind
-gitignored. Check-Laeufe (basher, gate, preflight) veroeffentlichen Exit-Code
+gitignored. Check-Laeufe (basher, gate) veroeffentlichen Exit-Code
 und Protokoll ebenfalls. Ein Fehllauf laesst das letzte gute Ergebnis
 unangetastet; die 24-h-Loeschroutine existiert nicht mehr.
 
@@ -413,7 +432,8 @@ Belege (01.12.2026)
   verwaister Kindprozess gestoppt, Exit 130, completed_with_errors,
   kein CONTRACT. Damals unter jobs/36, heute nicht mehr im Archiv; kein Erfolg.
 - Rollen: file-picker, kontext, code-researcher, thinker, editor,
-  code-searcher, basher, gate und preflight mit Exit 0 belegt; die neuen
+  code-searcher, basher und gate mit Exit 0 belegt; die Rolle preflight ist
+  entfernt, ihr Alterbeleg bleibt historisch. Die neuen
   Spezialisten sind ueber Rollen, Skills und Jobvorlagen verdrahtet.
 - ROUTE-TEST: Runs 37 und 39 starten einen Direktaufruf ueber die Runtime
   (Stub, kein echter Modellbeleg); Run 39 success mit kanonischem Satz.
@@ -493,7 +513,7 @@ Belege (01.12.2026)
   363db09 zugunsten von Job 004 auf: bei Run 73 trugen
   `.git/refs/heads/main` und `.git/refs/remotes/origin/main` die SHA.
   Last run 73.
-- ROLLEN: 23 Rollendateien und 23 Datenzeilen in der Matrix; die Zahl 18 aus
+- ROLLEN: 22 Rollendateien und 22 Datenzeilen in der Matrix; die Zahl 18 aus
   Job 001 war ein Zaehlfehler des Modells, keine Aussage der Datei.
 - ENTSCHEIDUNG: Von den Optionen O1-O4 aus Job 002 ist O4 umgesetzt
   (Konsolidierung von AGENTS.md und README), weil die Widersprueche belegt

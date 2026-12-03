@@ -24,10 +24,20 @@ from preflight_config import (
     self_test as config_self_test,
     validate_config,
 )
+import gitquery
+import kernel_capacity
+import style_check
 from preflight_build import run_build_checks
+from preflight_commit_chain import self_test as chain_self_test
 from preflight_contracts import BANNED, check_content_contracts, check_decision_register, self_test as contracts_self_test
-from preflight_docids import check_doc_registry, self_test as docids_self_test
+from preflight_docids import check_doc_registry, check_new_comment_ids, self_test as docids_self_test
 from preflight_docpaths import check_host_paths, self_test as docpaths_self_test
+from preflight_evidence import run as evidence_check, self_test as evidence_self_test
+from preflight_hooks import run as hooks_check, self_test as hooks_self_test
+from preflight_owners import run as owners_check, self_test as owners_self_test
+from preflight_pipeline import run as pipeline_check, self_test as pipeline_self_test
+from preflight_run_evidence import run as run_evidence_check, self_test as run_evidence_self_test
+from preflight_werkbank import run as werkbank_check, self_test as werkbank_self_test
 from preflight_files import (
     collect_files,
     excluded,
@@ -71,6 +81,17 @@ def self_test() -> None:
     docids_self_test()
     docpaths_self_test()
     toolchain_self_test()
+    hooks_self_test()
+    werkbank_self_test()
+    pipeline_self_test()
+    run_evidence_self_test()
+    chain_self_test()
+    gitquery.self_test()
+    evidence_self_test()
+    owners_self_test()
+    kernel_capacity.self_test()
+    style_check.self_test()
+    warnings_model.self_test()
 
 
 def repo_root() -> Path:
@@ -186,6 +207,9 @@ def main() -> int:
     hotzone_paths = {rel for rel, path in files if path.suffix.lower() in extensions}
     for path in sorted({normalize(item["path"]) for item in exceptions} - hotzone_paths):
         blocking.append(f"Ausnahme zeigt auf keine Hotzone-Datei: {path}")
+    for category in categories:
+        if stats.get(category["id"], {}).get("files", 0) == 0:
+            budget_notes.append(f"Kategorie {category['label']}: keine Dateien (inaktiv)")
 
     index_rel = normalize(cfg["index_file"])
     index_text = contents.get(index_rel, "")
@@ -215,13 +239,22 @@ def main() -> int:
     check_content_contracts(root, files, contents, blocking)
     check_decision_register(contents, blocking)
     check_doc_registry(contents, blocking)
+    check_new_comment_ids(root, contents, blocking)
     check_host_paths(root, contents, blocking)
+    style_check.run(blocking)
+    hooks_check(root, blocking)
+    werkbank_check(root, blocking)
+    owners_check(root, contents, blocking)
+    pipeline_check(root, contents, blocking)
+    run_evidence_check(root, blocking, raw_changes)
+    evidence_check(root, blocking, changes, budget_notes)
 
     build_summary = run_build_checks(root, blocking); parity_gate(root, blocking); golden_gate(root, blocking)
 
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
 
+    blocking.extend(warnings_model.validate(root))
     open_warns, released, expired = warnings_model.split(root, warnings)
     blocking.extend(expired); warnings = open_warns
     status_name = warnings_model.status(blocking, open_warns, released)

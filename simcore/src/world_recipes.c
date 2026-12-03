@@ -24,13 +24,30 @@ static simcore_site_t *first_site_of_type(simcore_world_t *world, uint32_t type_
     return NULL;
 }
 
-/* Prüft, ob alle Zutaten (primär plus Zusatzmaterialien) im Lager sind. */
+/* Natürliche Stätte: der Ort selbst ist die Quelle des Primaerinputs. */
+static int natural_source_site(const simcore_site_t *site) {
+    return site && (site->type_id == SIMCORE_SITE_TREE
+        || site->type_id == SIMCORE_SITE_STONE_SCATTER
+        || site->type_id == SIMCORE_SITE_BUSH);
+}
+
+/* Werkzeugrezept an einer Naturstaette: der Primaerinput wird am Ort
+   verbraucht, nicht aus dem Siedlungslager. Das gilt fuer `chop_log` am Baum. */
+static int consumes_site_source(const simcore_site_t *site,
+                                const simcore_recipe_t *recipe) {
+    return natural_source_site(site) && recipe->input >= 0 && recipe->tool >= 0;
+}
+
+/* Prüft, ob alle Zutaten (primär plus Zusatzmaterialien) verfügbar sind.
+   Naturquellen liefern den Primaerinput selbst; Zusatzmaterial bleibt Lagerware. */
 static int recipe_inputs_available(const simcore_world_t *world,
+                                   const simcore_site_t *site,
                                    const simcore_site_t *store,
                                    const simcore_recipe_t *recipe,
                                    uint32_t recipe_index) {
+    const simcore_site_t *source = consumes_site_source(site, recipe) ? site : store;
     if (recipe->input >= 0 && recipe->input_amount > 0
-        && store->lots[recipe->input] < recipe->input_amount) {
+        && source->lots[recipe->input] < recipe->input_amount) {
         return 0;
     }
     for (uint32_t j = 0; j < world->recipe_extra_count[recipe_index]; ++j) {
@@ -43,13 +60,16 @@ static int recipe_inputs_available(const simcore_world_t *world,
     return 1;
 }
 
-/* Bucht alle Zutaten vom Lager ab. */
+/* Bucht alle Zutaten ab: Primaerinput an der Naturquelle, Zusatzmaterial
+   aus dem Lager. */
 static void consume_recipe_inputs(simcore_world_t *world,
+                                  simcore_site_t *site,
                                   simcore_site_t *store,
                                   const simcore_recipe_t *recipe,
                                   uint32_t recipe_index) {
+    simcore_site_t *source = consumes_site_source(site, recipe) ? site : store;
     if (recipe->input >= 0 && recipe->input_amount > 0) {
-        store->lots[recipe->input] -= recipe->input_amount;
+        source->lots[recipe->input] -= recipe->input_amount;
     }
     for (uint32_t j = 0; j < world->recipe_extra_count[recipe_index]; ++j) {
         store->lots[world->recipe_extra_input[recipe_index][j]]
@@ -69,7 +89,7 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (!world_recipe_unlocked(world, recipe)) {
         return;
     }
-    const simcore_site_t *site = find_site_const(world, citizen->workplace);
+    simcore_site_t *site = find_site(world, citizen->workplace);
     if (!site || site->type_id != (uint32_t)recipe->site_type) {
         return;
     }
@@ -90,7 +110,16 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
             break;
         }
     }
-    if (!found || !recipe_inputs_available(world, store, recipe, recipe_index)) {
+    if (!found || !recipe_inputs_available(world, site, store, recipe, recipe_index)) {
+        return;
+    }
+    /* Handsammeln: die Stätte selbst ist die Quelle. Ohne Vorrat an der
+       Stätte gibt es keinen Ertrag; der Bestand wird dort abgebucht. */
+    int hand_source = recipe->input < 0 && recipe->tool < 0
+        && (site->type_id == SIMCORE_SITE_TREE
+            || site->type_id == SIMCORE_SITE_STONE_SCATTER
+            || site->type_id == SIMCORE_SITE_BUSH);
+    if (hand_source && site->lots[recipe->output] < recipe->output_amount) {
         return;
     }
     /* Erkannte Verfahren gelingen besser: Können und Pool heben den Ertrag.
@@ -105,7 +134,10 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (store->lots[recipe->output] > INT64_MAX - amount) {
         return;
     }
-    consume_recipe_inputs(world, store, recipe, recipe_index);
+    consume_recipe_inputs(world, site, store, recipe, recipe_index);
+    if (hand_source) {
+        site->lots[recipe->output] -= recipe->output_amount;
+    }
     store->lots[recipe->output] += amount;
 }
 
@@ -163,7 +195,7 @@ static simcore_result_t assign_recipe(simcore_world_t *world, uint32_t citizen_i
         }
     }
     if (found
-        && !recipe_inputs_available(world, store, recipe, recipe_index)) {
+        && !recipe_inputs_available(world, site, store, recipe, recipe_index)) {
         return SIMCORE_ERR_INSUFFICIENT_RESOURCE;
     }
     citizen->workplace = site->id;

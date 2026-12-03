@@ -2,9 +2,62 @@
 
 ## Einstieg
 
-`scripts/preflight.ps1` sucht `python3`, dann `python`, dann `py`, und führt `scripts/preflight.py` aus. Mehr Logik hat die PowerShell-Datei nicht. So gibt es keine zweite, abweichende Prüfung. Die Prüfteile sind getrennt: `scripts/preflight_files.py` sammelt Dateien und Pfade, `scripts/preflight_syntax.py` prüft Syntax und lokale Links, `scripts/preflight_build.py` führt Build, SSOT und C-Tests aus; `scripts/preflight.py` orchestriert sie.
+Kanonisch ist `python3 scripts/preflight.py`. `scripts/preflight.ps1` ist ein
+optionaler Wrapper für Windows: er sucht `python3`, dann `python`, dann `py`,
+und startet dasselbe Skript. Er ist keine Vorschrift und enthält keine eigene
+Prüfung. Die Prüfteile sind getrennt: `scripts/preflight_files.py` sammelt
+Dateien und Pfade, `scripts/preflight_syntax.py` prüft Syntax und lokale Links,
+`scripts/preflight_build.py` führt Build, SSOT und C-Tests aus;
+`scripts/preflight.py` orchestriert sie.
 
-Fehlt der Interpreter, ist das Ergebnis BLOCK. Eine nicht lesbare Datei ist BLOCK. Ein leerer Fehlerfänger, der die Datei für sauber erklärt, ist verboten.
+Fehlt der Interpreter, ist das Ergebnis BLOCK. Eine nicht lesbare Datei ist
+BLOCK. Ein leerer Fehlerfänger, der die Datei für sauber erklärt, ist verboten.
+
+## Vor dem Commit
+
+Der `pre-commit`-Hook führt zuerst den Checkpoint und danach Preflight aus; ein
+Commit ohne PASS ist nicht möglich. Der Hook ist nur wirksam, wenn
+`core.hooksPath` auf `.agents_factory/hooks` steht. Preflight prüft das selbst
+und blockt, wenn der Wert fehlt oder abweicht; `make hooks` setzt ihn (fuehrt `run.mjs --init` aus) und legt `COMMIT.OK` leer an. Ein frischer Klon ist ohne diesen Schritt absichtlich BLOCK.
+
+Der `commit-msg`-Hook prüft Autor und Committer gegen
+`VANNON091118 <vannon091118@users.noreply.github.com>`, verlangt einen
+nichtleeren Changelog und lehnt `Co-Authored-By`, `Generated with`, fremde
+Identitäten und das Roboter-Emoji ab; von Git erzeugte Merge- und
+Revert-Nachrichten sind von der Body-Pflicht ausgenommen, nicht von der
+Identitätsprüfung. Preflight prüft dieselbe Identität in der Git-Konfiguration,
+damit ein fehlender Hook nicht still durchrutscht.
+
+## Stufen
+
+Preflight prüft zusätzlich zu Dateien, Syntax, Kanon und Hotzone:
+
+| Stufe | Modul | Blockt bei |
+|---|---|---|
+| Hooks und Identität | `preflight_hooks` | fehlendem `core.hooksPath`, fehlenden Hookdateien, fremder Git-Identität |
+| Werkbank | `preflight_werkbank` | unlesbarem JSON, `node --check`-Fehler, Rolle ohne Jobvorlage oder Jobvorlage ohne Rolle |
+| Stil | `style_check.run` | verbotenem Begriff, Dublette über beide Quellen, undokumentiertem Platzhalter |
+| Pipeline | `preflight_pipeline` | fallender `Last run`-ID, Aenderung bei offenem Checkpoint, ID aelter als der lokale Archivstand |
+| Beleg je Arbeitsstand | `preflight_run_evidence`, `preflight_commit_chain` | fehlendem oder veraltetem `config/run-evidence.json`, falschem `stand`, `factory` ohne abgeschlossenen Lauf, Ersatz ohne Grund, Werkzeug-Ergebnis oder Agenten |
+| Belege | `preflight_evidence` | Verifier ohne Inventareintrag, geänderter Quelle ohne Pflichtbeleg |
+| Owner | `preflight_owners` | Hotzone-Owner, der nicht im Systeminventar steht |
+| Doc-IDs im Diff | `preflight_docids` | neuer Regelzitat-Kommentar ohne registrierte ID |
+
+Der Beleg bindet den Stand, nicht den Tag: gestagte Pfade zählen mit ihrem
+Index-Inhalt, sonst der Arbeitsbaum. Auf sauberem Baum prüft Preflight jeden
+Commit seit dem ersten Stand-Beleg gegen dessen eigenen Diff, Seitenzweige
+eingeschlossen; Commits, die auf `main` liegen, bleiben außen vor.
+`git commit --no-verify` umgeht die Hooks, nicht diese Prüfung: der nächste
+Preflight-Lauf oder `make gate` meldet den fehlenden oder falschen
+Commit-Beleg, auch nach einem `--no-ff`-Merge. Bewusste Grenze: Historie vor
+dem ersten Stand-Beleg wird nicht nachträglich geprüft. In einem
+Shallow-Klon hat der oberste Commit keinen erreichbaren Elternteil; dort
+prüft die Stufe seine Pflichtfelder, nicht den Hash, weil sein Diff nicht
+rekonstruierbar ist.
+
+Jede Stufe hat einen deterministischen Selbsttest und läuft ohne Netz. Fehlt
+für eine Stufe die Umgebung (kein Git, kein Node), ist das eine benannte
+Blockade oder ein benannter Hinweis — nie ein stilles Überspringen.
 
 ## Build-Toolchain
 
@@ -99,9 +152,10 @@ Zusätzlich, jedes Mal, über den ganzen Baum:
 
 ## Ergebnis
 
-- PASS: nichts Harte, keine Warnung
+- PASS: nichts Harte, keine Warnung, alle Stufen gelaufen
 - WARN_OPEN blockt (auch Bootstrap ohne Git); eine Freigabe in `config/accepted-warnings.json` mit Owner, Grund und Ablaufdatum macht daraus WARN_ACCEPTED, nach Ablauf blockt sie wieder
 - BLOCK: defektes JSON, toter Link, Marker, Konfliktmarker am Zeilenanfang (`<<<<<<<`), Scratch-Datei, harte Kategorie-Grenze überschritten, Hotzone-Wachstum, neue Datei in der Hotzone, Ausnahme abgelaufen, keine Kategorie, Scannerfehler, fehlende, leere oder kaputte Dateibaseline, `hard_cap` überschritten, Kanonbruch, SSOT-Verstoß, unlesbare Datei
+- BLOCK zusätzlich: fehlender oder falscher `core.hooksPath`, fehlende Hookdatei, fremde Git-Identität, kaputtes Werkbank-JSON, `node --check`-Fehler, Stilverstoß, fallende `Last run`-ID, Verifier ohne Inventar, fehlender Pflichtbeleg, unbekannter Owner, Regelzitat ohne Doc-ID, abgebrochener Gate-Unterprozess
 
 Konfliktmarker werden als sieben öffnende Winkel am Zeilenanfang erkannt. Diese Vertragsdatei enthält die Zeichenfolge nicht.
 

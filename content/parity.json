@@ -1,5 +1,5 @@
 {
-  "authorization": "CHG-5",
+  "authorization": "CHG-7",
   "commands": [
     {
       "id": 1,
@@ -52,9 +52,8 @@
       "y": 36
     },
     {
-      "amount": 6000,
-      "cap": 24000,
-      "op": "yield",
+      "amount": 24000,
+      "op": "add",
       "resource": 0,
       "site": 2
     },
@@ -64,6 +63,19 @@
       "type": 1,
       "x": 74,
       "y": 42
+    },
+    {
+      "amount": 1000,
+      "op": "add",
+      "resource": 3,
+      "site": 3
+    },
+    {
+      "amount": 1000,
+      "cap": 4000,
+      "op": "yield",
+      "resource": 3,
+      "site": 3
     },
     {
       "amount": 4000,
@@ -80,10 +92,29 @@
       "y": 41
     },
     {
+      "amount": 42000,
+      "op": "add",
+      "resource": 4,
+      "site": 4
+    },
+    {
+      "amount": 2000,
+      "op": "add",
+      "resource": 5,
+      "site": 4
+    },
+    {
       "amount": 50000,
       "cap": 120000,
       "op": "yield",
       "resource": 4,
+      "site": 4
+    },
+    {
+      "amount": 20000,
+      "cap": 40000,
+      "op": "yield",
+      "resource": 5,
       "site": 4
     },
     {
@@ -215,12 +246,12 @@
     "tickLength": 10,
     "ticksPerDay": 144
   },
-  "contentDigest": "c5a18776a6ad62e58692b1eab6d33d6929e968f2574cf81876bac72c1092d2c4",
+  "contentDigest": "9c46d845637f755f170cc511f0cad59a506677f0c1617a2afbd2bbdff8d42868",
   "expected": {
-    "coreHash": "1552f43d5d0ac179d141136f2ba49ca531e357b80c1d953d639a6dda6c4e2f92",
+    "coreHash": "372fb61a8363356e6fd4b0ddbd270e15428478053daa8860199cc02dcc9a990e",
     "day": 3,
     "saveRoundTrip": 1,
-    "saveSha256": "7f163c1583f692bb515aa5a5d0ce5795b46bae5004933abf7af1e739c1f95834",
+    "saveSha256": "5830965eb4bd73a67e735fd6f96051ea1f290c4494e74204ad03b435201b6577",
     "saveSize": 67166,
     "tick": 432
   },

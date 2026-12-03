@@ -39,6 +39,13 @@
       "date": "2026-12-03"
     },
     {
+      "id": "CHG-6",
+      "kind": "contract",
+      "reason": "Holzlimit im Paritaetsvektor belegen: chop_log verbraucht am Baum einen Ast, der Baum hat 24000 Aeste Startvorrat und waechst nicht nach; der Vektor muss Rezept-Eingang, Quelle und endlichen Startbestand abbilden.",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
+    },
+    {
       "id": "CHG-7",
       "kind": "contract",
       "reason": "Merge von main in den Menue-Branch: Paritaetsvertrag und Golden-Register werden nach dem Zusammenfuehren beider Content-Staende neu geschrieben; dieselbe Freigabe deckt Vertrag und Startzustand.",

@@ -135,9 +135,7 @@ def add_struct(name: str, *fields: str) -> None:
     add("")
 
 
-add_struct("host_recipe_def_t", "uint32_t id", "int32_t site_type", "int32_t tool",
-           "int32_t input", "int64_t input_amount", "int32_t output",
-           "int64_t output_amount", "int32_t domain", "uint32_t requires")
+add_struct("host_recipe_def_t", "uint32_t id", "int32_t site_type", "int32_t tool", "int32_t input", "int64_t input_amount", "int32_t output", "int64_t output_amount", "int32_t domain", "uint32_t requires", "const char *content_id")
 add_struct("host_recipe_input_def_t", "uint32_t recipe", "int32_t resource",
            "int64_t amount")
 add_struct("host_discovery_def_t", "uint32_t id", "int32_t domain",
@@ -168,16 +166,15 @@ add("};")
 add("#define HOST_RESOURCE_COUNT (sizeof(HOST_RESOURCES) / sizeof(HOST_RESOURCES[0]))")
 add("")
 add("static const host_recipe_def_t HOST_RECIPES[] = {")
-for recipe in sc.RECIPES:
-    add("    { %d, %d, %d, %d, %d, %d, %d, %d, %d }," % (
-        recipe["id"], recipe["siteTypeId"], recipe["tool"], recipe["input"],
-        recipe["inputAmount"], recipe["output"], recipe["outputAmount"],
-        recipe["domain"], recipe["requires"]))
+rows = ["    { %d, %d, %d, %d, %d, %d, %d, %d, %d, %s }," % (r["id"], r["siteTypeId"], r["tool"], r["input"], r["inputAmount"], r["output"], r["outputAmount"], r["domain"], r["requires"], c_string(r["contentId"])) for r in sc.RECIPES]
+for start in range(0, len(rows), 3):
+    add("    " + " ".join(rows[start:start + 3]))
 add("};")
 add("#define HOST_RECIPE_COUNT (sizeof(HOST_RECIPES) / sizeof(HOST_RECIPES[0]))")
+add("\nstatic const host_recipe_input_def_t HOST_RECIPE_INPUTS[] = {" + "".join(f" {{ {r['id']}, {p['resource']}, {p['amount']} }}," for r in sc.RECIPES for p in r.get("extras") or []) + "};\n#define HOST_RECIPE_INPUT_COUNT (sizeof(HOST_RECIPE_INPUTS) / sizeof(HOST_RECIPE_INPUTS[0]))")
 add("\nstatic const host_recipe_def_t HOST_M34_RECIPES[] = {")
 for recipe in m34.M34_RECIPES:
-    add("    { %d, %d, %d, %d, %d, %d, %d, %d, %d }," % (
+    add("    { %d, %d, %d, %d, %d, %d, %d, %d, %d, NULL }," % (
         recipe["id"], recipe["siteTypeId"], recipe["tool"],
         recipe["primary"], recipe["primaryAmount"], recipe["output"],
         recipe["outputAmount"], recipe["domain"], recipe["requires"]))
