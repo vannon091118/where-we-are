@@ -69,7 +69,7 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (!world_recipe_unlocked(world, recipe)) {
         return;
     }
-    const simcore_site_t *site = find_site_const(world, citizen->workplace);
+    simcore_site_t *site = find_site(world, citizen->workplace);
     if (!site || site->type_id != (uint32_t)recipe->site_type) {
         return;
     }
@@ -93,6 +93,15 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
     if (!found || !recipe_inputs_available(world, store, recipe, recipe_index)) {
         return;
     }
+    /* Handsammeln: die Stätte selbst ist die Quelle. Ohne Vorrat an der
+       Stätte gibt es keinen Ertrag; der Bestand wird dort abgebucht. */
+    int hand_source = recipe->input < 0 && recipe->tool < 0
+        && (site->type_id == SIMCORE_SITE_TREE
+            || site->type_id == SIMCORE_SITE_STONE_SCATTER
+            || site->type_id == SIMCORE_SITE_BUSH);
+    if (hand_source && site->lots[recipe->output] < recipe->output_amount) {
+        return;
+    }
     /* Erkannte Verfahren gelingen besser: Können und Pool heben den Ertrag.
        Ohne Erkenntnis bleibt der Ertrag, wie er im Rezept steht. */
     int64_t amount = recipe->output_amount;
@@ -106,6 +115,9 @@ void world_run_recipe(simcore_world_t *world, simcore_citizen_t *citizen) {
         return;
     }
     consume_recipe_inputs(world, store, recipe, recipe_index);
+    if (hand_source) {
+        site->lots[recipe->output] -= recipe->output_amount;
+    }
     store->lots[recipe->output] += amount;
 }
 
