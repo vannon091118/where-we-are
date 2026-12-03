@@ -28,14 +28,12 @@ def work_recipe(item: dict, number: int, work_types: dict, site_type_ids: dict,
                 resource_ids: dict, resource_display: dict, domains: dict,
                 discovery_ids: dict, discovery_display: dict,
                 site_display: dict | None = None) -> dict | None:
-    """Ein Rezept, das an einer Stätte läuft. Sammelstätten verlangen ein
-    Werkzeug, Werkstätten (Schmiede, Feuerstelle) nicht; der freie Boden hat
-    mit den Werkzeugrezepten seinen eigenen Weg."""
+    """Ein Rezept, das an einer Stätte läuft. Sammelstätten erlauben auch
+    Arbeit ohne Werkzeug; Werkstätten (Schmiede, Feuerstelle) ebenso; der
+    freie Boden hat mit den Werkzeugrezepten seinen eigenen Weg."""
     outputs = item.get("outputs") or []
     site = item.get("site")
     if site not in site_type_ids or site == "clear_ground" or len(outputs) != 1:
-        return None
-    if site in work_types and not item.get("tool"):
         return None
     names = site_display or {}
     inputs = item.get("inputs") or []

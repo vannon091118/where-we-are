@@ -65,6 +65,24 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--hud") == 0);
 }
 
+static int print_recipes(void) {
+    printf("Rezepte: %zu\n", (size_t)HOST_RECIPE_COUNT);
+    for (size_t i = 0; i < HOST_RECIPE_COUNT; ++i) {
+        const host_recipe_def_t *r = &HOST_RECIPES[i];
+        printf("%u %s site=%d tool=%d input=%d output=%d\n",
+               (unsigned)r->id, r->content_id ? r->content_id : "-",
+               (int)r->site_type, (int)r->tool, (int)r->input,
+               (int)r->output);
+    }
+    printf("Zusatzmaterial: %zu\n", (size_t)HOST_RECIPE_INPUT_COUNT);
+    for (size_t i = 0; i < HOST_RECIPE_INPUT_COUNT; ++i) {
+        const host_recipe_input_def_t *input = &HOST_RECIPE_INPUTS[i];
+        printf("%u resource=%d amount=%lld\n", (unsigned)input->recipe,
+               (int)input->resource, (long long)input->amount);
+    }
+    return 0;
+}
+
 static int run_m4(const char *mode, int argc, char **argv) {
     if (!ensure_dir("docs") || !ensure_dir("docs/09-planning")
         || !ensure_dir(HOST_OUT)) {
@@ -148,6 +166,7 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : NULL;
+    if (mode && strcmp(mode, "--recipes") == 0) return print_recipes();
     if (is_m4_mode(mode)) return run_m4(mode, argc, argv);
 
     bool demo = mode && strcmp(mode, "--demo") == 0; const char *sequence = NULL;

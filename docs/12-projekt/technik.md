@@ -41,7 +41,7 @@ Hash.
 
 ```bash
 make -C cpp-core all      # libsimcore, simcore_cli, Tests, Benchmarks
-make -C cpp-core test     # 377 bestanden, 0 fehlgeschlagen (03.12.2026)
+make -C cpp-core test     # 379 bestanden, 0 fehlgeschlagen (03.12.2026)
 ```
 
 Voraussetzung ist ein C11-Compiler; unter Windows die lokale Toolchain in den
