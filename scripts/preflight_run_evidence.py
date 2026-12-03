@@ -2,11 +2,11 @@
 """Beleg je Arbeitsstand: `config/run-evidence.json` gebunden an Aenderungen.
 
 Der Beleg nennt entweder einen Lauf im lokalen Archiv oder einen Ersatz mit
-Werkzeug-Ergebnis. Beides gilt nur fuer genau den Stand, dessen Dateien er
-abdeckt: `stand` ist der SHA-256 ueber Pfad und Inhalts-Hash jeder Aenderung,
-die Belegdatei selbst ausgenommen. Neue, geaenderte oder
-geloeschte Dateien aendern den Hash und erzwingen einen neuen Beleg. Die
-Stufe laeuft fuer alle Aenderungen, auch fuer `.agents_factory/**`.
+Werkzeug-Ergebnis. `stand` ist der SHA-256 ueber Pfad und Inhalts-Hash jeder
+Aenderung, die Belegdatei ausgenommen. Sind Pfade gestaged, zaehlt der Inhalt
+im Index, also genau das, was `git commit` schreibt; sonst der Arbeitsbaum.
+Auf sauberem Baum prueft die Stufe den Beleg des HEAD-Commits gegen dessen
+eigenen Diff, damit `--no-verify` beim naechsten Lauf auffaellt.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import gitquery
 from preflight_git import git_status
 
 EVIDENZ = "config/run-evidence.json"
@@ -25,27 +26,66 @@ STATUS_OK = {"success", "completed_with_errors"}
 
 
 def stand(zeilen: list[tuple[str, str]]) -> str:
-    """Pfad und Inhalts-Hash, ohne Git-Zustand: der Index darf den Stand nicht aendern."""
     hash_ = hashlib.sha256()
     for rel, inhalt in sorted(zeilen):
         hash_.update(f"{rel}\t{inhalt}\n".encode("utf-8"))
     return hash_.hexdigest()
 
 
+def _staged(root: Path) -> list[str]:
+    roh = gitquery.bytes_out(root, "diff", "--cached", "--name-only", "-z")
+    if not roh:
+        return []
+    return [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
+
+
+def _inhalt(blob: bytes | None) -> str:
+    return hashlib.sha256(blob).hexdigest() if blob is not None else "weg"
+
+
 def stand_aus(root: Path, changes: dict[str, str]) -> str:
+    staged = [rel for rel in _staged(root) if rel != EVIDENZ]
+    if staged:
+        return stand(sorted((rel, _inhalt(gitquery.bytes_out(root, "show", f":{rel}"))) for rel in staged))
     zeilen: list[tuple[str, str]] = []
     for rel in changes:
         if rel == EVIDENZ:
             continue
         pfad = root / rel
         try:
-            inhalt = (
-                hashlib.sha256(pfad.read_bytes()).hexdigest() if pfad.is_file() else "weg"
-            )
+            inhalt = _inhalt(pfad.read_bytes()) if pfad.is_file() else "weg"
         except OSError:
             inhalt = "unlesbar"
         zeilen.append((rel, inhalt))
     return stand(zeilen)
+
+
+def commit_beleg(root: Path) -> list[str]:
+    """Prueft den Beleg des HEAD-Commits gegen genau diesen Commit."""
+    if gitquery.text(root, "rev-parse", "--verify", "HEAD~1") is None:
+        return []
+    roh = gitquery.bytes_out(root, "diff", "--name-only", "-z", "HEAD~1", "HEAD")
+    if roh is None:
+        return []
+    pfade = [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
+    if EVIDENZ not in pfade:
+        return []
+    datei = gitquery.bytes_out(root, "show", f"HEAD:{EVIDENZ}")
+    try:
+        daten = json.loads(datei.decode("utf-8")) if datei else None
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        daten = None
+    if not isinstance(daten, dict):
+        return [f"Beleg im Commit unlesbar: HEAD:{EVIDENZ}"]
+    soll = stand(
+        sorted((rel, _inhalt(gitquery.bytes_out(root, "show", f"HEAD:{rel}"))) for rel in pfade if rel != EVIDENZ)
+    )
+    ist = str((daten.get("arbeit") or {}).get("stand") or "")
+    if ist != soll:
+        return [
+            f"Beleg im Commit beschreibt nicht den Commit ({ist[:12] or 'fehlt'} != {soll[:12]})"
+        ]
+    return []
 
 
 def archiv_ids(root: Path) -> list[int]:
@@ -129,9 +169,9 @@ def _lade(root: Path) -> tuple[dict | None, list[str]]:
 
 
 def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
-    """`changes` ist der ungefilterte Git-Status; die Belegdatei zaehlt nicht mit."""
-    relevant = {rel: zustand for rel, zustand in changes.items() if rel != EVIDENZ}
-    if not relevant:
+    """`changes` ist der ungefilterte Git-Status; die Belegdatei zaehlt nur als Pruefling."""
+    if not changes:
+        blocking.extend(commit_beleg(root))
         return
     eintrag, fehler = _lade(root)
     status, checkpoint = _manifest(root, archiv_ids(root))
@@ -188,7 +228,8 @@ def self_test() -> None:
     }
     assert pruefe(ersatz, [], "abc", heute, [], None, False) == []
     assert any("stand passt nicht" in item for item in pruefe(ersatz, [], "def", heute, [], None, False))
-    assert any("nicht heute" in item for item in pruefe({**ersatz, "arbeit": {**ersatz["arbeit"], "datum": "2026-12-01"}}, [], "abc", heute, [], None, False))
+    alt = {**ersatz, "arbeit": {**ersatz["arbeit"], "datum": "2026-12-01"}}
+    assert any("nicht heute" in item for item in pruefe(alt, [], "abc", heute, [], None, False))
     ohne = {**ersatz, "arbeit": {**ersatz["arbeit"], "beleg": ""}}
     assert any("ohne beleg" in item for item in pruefe(ohne, [], "abc", heute, [], None, False))
     kaputt = {"arbeit": {**ersatz["arbeit"], "art": "fantasie"}}

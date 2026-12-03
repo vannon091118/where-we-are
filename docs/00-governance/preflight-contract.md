@@ -43,6 +43,14 @@ Preflight prüft zusätzlich zu Dateien, Syntax, Kanon und Hotzone:
 | Owner | `preflight_owners` | Hotzone-Owner, der nicht im Systeminventar steht |
 | Doc-IDs im Diff | `preflight_docids` | neuer Regelzitat-Kommentar ohne registrierte ID |
 
+Der Beleg bindet den Stand, nicht den Tag: gestagte Pfade zählen mit ihrem
+Index-Inhalt, sonst der Arbeitsbaum. Auf sauberem Baum prüft Preflight den
+HEAD-Commit gegen dessen eigenen Diff, sobald dieser die Belegdatei enthält.
+`git commit --no-verify` umgeht die Hooks, nicht diese Prüfung: der nächste
+Preflight-Lauf oder `make gate` meldet den fehlenden oder falschen
+Commit-Beleg. Bewusste Grenze: ein Commit ohne Belegdatei und ohne Hooks wird
+nicht nachträglich geprüft; die Belegpflicht greift beim nächsten Commit.
+
 Jede Stufe hat einen deterministischen Selbsttest und läuft ohne Netz. Fehlt
 für eine Stufe die Umgebung (kein Git, kein Node), ist das eine benannte
 Blockade oder ein benannter Hinweis — nie ein stilles Überspringen.

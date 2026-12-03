@@ -28,6 +28,15 @@ def text(root: Path, *args: str, env: dict[str, str] | None = None) -> str | Non
     return ausgabe if code == 0 else None
 
 
+def bytes_out(root: Path, *args: str) -> bytes | None:
+    """Rohbytes eines Git-Objekts, etwa `git show HEAD:datei` oder `:pfad`."""
+    try:
+        ergebnis = subprocess.run(["git", *args], cwd=root, capture_output=True)
+    except OSError:
+        return None
+    return ergebnis.stdout if ergebnis.returncode == 0 else None
+
+
 def self_test() -> None:
     hier = Path(__file__).resolve().parent.parent
     code, ausgabe = lauf(hier, "rev-parse", "--show-toplevel")
