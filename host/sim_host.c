@@ -7,6 +7,7 @@
 #include "assets_demo.h"
 #include "demo.h"
 #include "draw_dump.h"
+#include "field_check.h"
 #include "font.h"
 #include "hud_demo.h"
 #include "m32.h"
@@ -62,6 +63,7 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--longturn-smoke") == 0
                     || strcmp(mode, "--longturn-bench") == 0
                     || strcmp(mode, "--dump-draw") == 0
+                    || strcmp(mode, "--field-check") == 0
                     || strcmp(mode, "--hud") == 0);
 }
 
@@ -94,6 +96,7 @@ static int run_m4(const char *mode, int argc, char **argv) {
     if (strcmp(mode, "--world-live") == 0) return host_run_world_live();
     if (strcmp(mode, "--world-live-check") == 0) return host_run_world_live_check();
     if (strcmp(mode, "--dump-draw") == 0) return host_run_dump_draw();
+    if (strcmp(mode, "--field-check") == 0) return host_run_field_check();
     if (strcmp(mode, "--m51-check") == 0) return host_run_m51_check();
     if (strcmp(mode, "--m52-check") == 0) return host_run_m52_check();
     if (strcmp(mode, "--m6-check") == 0) return host_run_m6_check();

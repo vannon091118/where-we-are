@@ -2,6 +2,7 @@
    sie chunkweise in Texturen und zeichnet Staetten, Streuung und Figuren nach
    Fusslinie. Kamera, Auswahl und Tageslicht sind Anzeigezustand. */
 #include "world_view.h"
+#include "field_geometry.h"
 #include "world_chunks.h"
 #include "world_entities.h"
 #include "world_rooms_view.h"
@@ -103,8 +104,8 @@ uint32_t host_world_view_pick(host_world_view_t *view, simcore_world_t *world,
                               Vector2 view_point) {
     view->selected_site = 0;
     Vector2 world_point = host_camera_view_to_world(&view->camera, view_point);
-    int32_t col = (int32_t)floorf(world_point.x / FIELD_WORLD);
-    int32_t row = (int32_t)floorf(world_point.y / FIELD_WORLD);
+    int32_t col = host_field_col_at(world_point.x);
+    int32_t row = host_field_row_at(world_point.y);
     uint32_t site = 0;
     if (simcore_get_site_at(world, col, row, &site) == SIMCORE_OK) {
         view->selected_site = site;

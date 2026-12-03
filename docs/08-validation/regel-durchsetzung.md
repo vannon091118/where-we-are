@@ -200,6 +200,23 @@ Klon nicht belegbar, weil das Archiv gitignored ist; dort bleibt nur `ersatz`.
   steht hier, weil er die Grenze zeigt: ein Selbsttest, der schreibt, ist
   kein Selbsttest.
 
+## Merge: geerbte Quellen und zwei Freigaben
+
+Ein Merge bringt Aenderungen der anderen Seite mit. Die Belegpflicht prueft
+sie nicht erneut: `preflight_evidence.geerbte` vergleicht den Arbeitsbaum mit
+`MERGE_HEAD` und nimmt Pfade aus, die dort unveraendert stehen. Ohne diese
+Ausnahme verlangte der Merge von `main` Belege fuer Dateien, die `main` selbst
+schon belegt hat (`host/m1_commands.txt` und die drei raylib-Belege).
+
+Zwei Freigaben braucht ein Merge, der Content und Startzustand gleichzeitig
+bewegt: `--authorization` deckt den Vertrag, `--start-authorization` den
+Startzustand. Vorher nahm `golden.py` fuer beides dieselbe ID und konnte
+deshalb nur eine der beiden Aenderungen binden; die zweite blockte.
+
+Die Reihenfolge ist erzwungen, nicht empfohlen: die Freigaben muessen in HEAD
+stehen, bevor `parity.py --write` und `golden.py --write` laufen. Ein Merge
+mit neuem Content braucht deshalb einen Freigabe-Commit davor.
+
 ## Offene Entscheidungen
 
 - PR #105 wurde am 03.12. um 07:02 von aussen auf `68a8b1a` gemerged, ohne

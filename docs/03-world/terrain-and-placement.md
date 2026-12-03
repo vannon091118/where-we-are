@@ -10,10 +10,14 @@ mit einem Byte je Feld. Sie ist materialisierter Weltzustand: sie steht im Save,
 im Hash und in der Bauregel. Die Darstellung liest sie über eine View und
 erzeugt kein zweites Gelände.
 
-Die Erzeugung ist Festkomma und versioniert. Version 1 arbeitet mit Höhe und
+Die Erzeugung ist Festkomma und versioniert. Version 2 arbeitet mit Höhe und
 Feuchte (0..1000), drei Rauschoktaven, einem Flusslauf zum niedrigsten Nachbarn,
 Uferkanten, Klippen am Rand von Massiven, two Passes Glättung und einer
-deterministischen Streuung von Grasbüscheln. Die Zahlen stehen im Kern, nicht in
+deterministischen Streuung von Grasbüscheln. Neu in Version 2: Das Rauschen
+läuft in `x` um, Blur, Fluss, Ufer und Klippen rechnen über die Kante. `x` ist
+damit ein Umlauf, `y` nicht; über den Pol hinaus klemmt der Sampler auf die
+Randzeile. Wer über den Rand sampelt, bekommt die Gegenseite samt Höhe und
+Material (`simcore/include/simcore_field.h`, `simcore/src/world_field.c`). Die Zahlen stehen im Kern, nicht in
 der Anzeige. Eine Änderung der Erzeugung braucht eine neue Version; alte
 Spielstände behalten ihre Karte.
 
@@ -66,8 +70,8 @@ dekorativen Fußweg.
 Save-Version 15 trägt einen Geländeblock: Kennung, Version, Maße, Anker und
 10.240 Felder; der Block ist seit Version 13 unverändert. Der Block steht im festen Teil des Saves und damit in der
 Prüfsumme. Der Hash läuft über dieselbe kanonische Bytefolge. Ältere Saves
-(Version 12 und davor) werden geladen und erhalten Version 1 mit dem
-Standardanker; sie werden nicht still umgedeutet.
+(Version 12 und davor) erhalten beim Laden Version 2 mit dem Standardanker;
+ein Save mit Feldversion 1 wird abgewiesen, weil sich die Kartenform geändert hat.
 
 Ein Wechsel der Generatorversion ist ein eigener Beschluss. Er ändert die
 Baubarkeit und damit den Hash; alte Belege werden ersetzt, nicht weiterzitiert.

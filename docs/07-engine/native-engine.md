@@ -104,8 +104,11 @@ wurden bei der Repo-Hygiene entfernt, `scripts/verify_m33.py` und
 `scripts/verify_m34_visible.py` prüfen die Belege. `--assets` rendert den gemeinsamen Atlas samt Animations-Samples; `--world-live` öffnet die native P4-Weltansicht mit fortlaufender Animationszeit: WASD oder Pfeiltasten verschieben die Kamera zoomabhängig, das Mausrad zoomt zwischen 20 und 450 % um den Zeiger, ein Klick wählt die Stätte unter dem Cursor, das HUD zeigt Zoom und Auswahl, Escape schließt. `--world` schreibt weiterhin P4-Screenshots. Die statischen Belegmodi
 (`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus
 `host/evidence_time.h` und sind byte-reproduzierbar; nur `--world-live` nutzt
-bewusst die Wanduhr. Der M3.1-`--demo`-Lauf ist ein
-archivierter historischer Beleg und wird nicht neu erzeugt.
+bewusst die Wanduhr. `host/world_evidence.c/h` schreibt den passenden JSON-Metakatalog
+(`docs/09-planning/bilder/raylib-p4-world.json`) getrennt vom Zeichenpfad — die
+Projektion zeichnet, der Schreiber dokumentiert nur, was gezeichnet wurde. Der
+M3.1-`--demo`-Lauf ist ein archivierter historischer Beleg und wird nicht neu
+erzeugt.
 
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `cpp-core/build/libsimcore.a` und `build/vendor/raylib-5.5/src/libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
 
@@ -140,6 +143,19 @@ Die M1-/M2-/M3-PNGs entstanden mit `ExportImage(LoadImageFromScreen(), ...)`; Ra
 ## Darstellung
 
 Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn per Kern-View → ganzzahliger Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. M3.1 ergänzt die commandfreie Grund-UI mit Pixel Operator; M3.2 macht Figur, Site und Raum klickbar und zeigt die Ursache am Objekt; M3.3 belegte Arbeit und Bauen am festen Bauplatz 7,0; der S3-Runner ist archiviert, `host/actions.c` steht nicht im Build. M3.4 zeigt Bedürfnisse/Wissen in S4 und belegt die physische Kette zusätzlich headless in S5/S6. Kamera und Karte sind in `--world-live` bedienbar; Arbeit und Bauen am Kartenklick, Räume im Weltbild, Panels und die Dachordnung sind seit M5 belegt. M6 liefert Agentenposition, Route, Wear, Transport und LOD aus dem Kern; der Host interpoliert nur. Die Bildmatrix liegt in 480×270, 960×540 und 1920×1080 vor. Die First-/Traufenkonstruktion ist in `host/world_roof_view.c` umgesetzt und im Dachbild samt negativer Probe belegt. Offen bleiben Android-/Browser-Save, M7 und Touch; der Desktop-SaveStore ist belegt.
+
+## Weltkarte: Planet-Wrap und Oval (T2)
+
+Die Region ist topologisch ein Planet: `x` läuft am Rand um, `y` ist an den
+Polen geklemmt. Der Sampler (`simcore/include/simcore_field.h`,
+`simcore/src/world_field.c`) ist der Owner der Naht im Kern (CLI, Tests); der
+Host hält dieselbe Karte als periodisches Feld und wendet dieselbe Regel über
+`host/field_geometry.c` an, Kamera und Anzeige rechnen nicht selbst. Weltmaße und Oval-Stauchung
+`sqrt(1-lat²)` liegen in `host/field_geometry.c`, die Streifenprojektion in
+`host/world_projection.c`. Feldversion 2 (`SIMCORE_FIELD_VERSION`); ein Save mit
+Feldversion 1 wird abgewiesen. Referenzläufe (Parität, Golden, Belege) behalten
+den Referenzseed 20261128, Spiel-Läufe ziehen einen eigenen Seed. Beleg:
+[T2](../08-validation/t2-planet-wrap.md).
 
 ## Defold ist Archiv
 

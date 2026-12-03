@@ -64,6 +64,24 @@ def _kette(root: Path, basis: str) -> list[str]:
     return list(reversed(revs)) + [basis]
 
 
+def _andere(root: Path, sha: str) -> list[str]:
+    """Dateien eines Commits ohne Beleg: gegen den ersten Elternteil.
+
+    `git show` liefert bei Merge-Commits nur den kombinierten Diff, also die
+    Dateien, die von beiden Seiten abweichen. Der Beleg eines Merges deckt aber
+    den ganzen zusammengefuehrten Stand; deshalb der Vergleich mit dem ersten
+    Elternteil.
+    """
+    eltern = (gitquery.text(root, "rev-list", "--parents", "-n", "1", sha) or "").split()[1:]
+    if eltern:
+        treffer = gitquery.pfade_gegen(root, eltern[0], sha)
+        return sorted(treffer) if treffer is not None else []
+    roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
+    if roh is None:
+        return []
+    return [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
+
+
 def commit_kette(root: Path) -> list[str]:
     """Prueft jeden Commit gegen seinen eigenen Diff und den eigenen Beleg."""
     basis = _erster_beleg_commit(root)
@@ -72,14 +90,7 @@ def commit_kette(root: Path) -> list[str]:
     status, checkpoint = _manifest(root, archiv_ids(root))
     blocks: list[str] = []
     for sha in _kette(root, basis):
-        roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
-        if roh is None:
-            continue
-        andere = [
-            teil.decode("utf-8", "replace")
-            for teil in roh.split(b"\0")
-            if teil and teil.decode("utf-8", "replace") != EVIDENZ
-        ]
+        andere = [rel for rel in _andere(root, sha) if rel != EVIDENZ]
         kurz = sha[:8]
         datei = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
         try:

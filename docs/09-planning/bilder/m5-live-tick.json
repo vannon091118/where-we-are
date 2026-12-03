@@ -3,9 +3,9 @@
   "commandFile": "host/m5_live_commands.txt",
   "commands": ["tick 144", "work 1 4", "tick 50"],
   "tick": 194,
-  "startHash": "b8175f2323568fd0761897627b12f1e8b1bb62f7a10c021adf51fd516da179f9",
-  "hash": "d9366ae7209a4365f3eb14ae274a18acfcf9d0490bff0c099f7f8c7cd0e96ee0",
-  "displayHash": "d9366ae7209a4365f3eb14ae274a18acfcf9d0490bff0c099f7f8c7cd0e96ee0",
-  "hudHash": "d9366ae7209a4365f3eb14ae274a18acfcf9d0490bff0c099f7f8c7cd0e96ee0",
+  "startHash": "5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421",
+  "hash": "5d197bd8cfb8e803803ccc6cb07d80e0f9c1aa073a0c1d1100cdd3f5bb21230f",
+  "displayHash": "5d197bd8cfb8e803803ccc6cb07d80e0f9c1aa073a0c1d1100cdd3f5bb21230f",
+  "hudHash": "5d197bd8cfb8e803803ccc6cb07d80e0f9c1aa073a0c1d1100cdd3f5bb21230f",
   "sameDisplayHash": true
 }

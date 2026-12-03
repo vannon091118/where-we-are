@@ -46,6 +46,7 @@ void run_walk_tests(void);
 void run_agent_tests(void);
 void run_wear_tests(void);
 void run_transport_tests(void);
+void run_field_tests(void);
 
 
 #define CHECK(name, expression) do { \

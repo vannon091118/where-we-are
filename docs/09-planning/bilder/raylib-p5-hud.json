@@ -9,8 +9,8 @@
   "strings": "content/strings.json",
   "font": "Raylib-Grundschrift, Umlaute als Grundbuchstabe mit zwei Punkten",
   "selectedSite": 1,
-  "hashBefore": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
-  "hashAfter": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
+  "hashBefore": "5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421",
+  "hashAfter": "5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421",
   "sameHash": true,
   "devShell": "M3-Hash/Tick bleibt eigene Ansicht"
 }

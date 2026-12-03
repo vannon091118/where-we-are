@@ -92,6 +92,40 @@ void run_store_tests(void) {
         simcore_destroy(rejected);
     }
 
+    /* Feldversion 2: ein Save aus der Zeit vor dem Wrap wird abgewiesen, nicht
+       saniert. Der Block traegt Version, Breite und Hoehe hintereinander. */
+    size_t version_at = 0;
+    for (size_t i = 0; saved && i + 12u <= size; ++i) {
+        if (buffer[i] == 2u && buffer[i + 1] == 0u && buffer[i + 2] == 0u
+            && buffer[i + 3] == 0u && buffer[i + 4] == (uint8_t)SIMCORE_REGION_FIELD_COLS
+            && buffer[i + 5] == 0u && buffer[i + 6] == 0u && buffer[i + 7] == 0u
+            && buffer[i + 8] == (uint8_t)SIMCORE_REGION_FIELD_ROWS
+            && buffer[i + 9] == 0u && buffer[i + 10] == 0u && buffer[i + 11] == 0u) {
+            version_at = i;
+            break;
+        }
+    }
+    uint8_t *stale = version_at > 0 ? (uint8_t *)malloc(size) : NULL;
+    int stale_ready = stale != NULL;
+    if (stale_ready) {
+        memcpy(stale, buffer, size);
+        stale[version_at] = 1u;
+        uint8_t digest[32];
+        if (simcore_sha256(stale, size - 8, digest) == SIMCORE_OK) {
+            memcpy(stale + size - 8, digest, 8);
+        } else {
+            stale_ready = 0;
+        }
+    }
+    simcore_world_t *old_field = NULL;
+    CHECK("store rule: a save from before the wrap is refused",
+        stale_ready && simcore_create(&old_field) == SIMCORE_OK
+        && simcore_load(old_field, stale, size) == SIMCORE_ERR_SAVE_CORRUPT);
+    free(stale);
+    if (old_field) {
+        simcore_destroy(old_field);
+    }
+
     /* Die Reihenfolge der Sites entscheidet nichts: das Lager darf später kommen. */
     simcore_world_t *later = new_world(78);
     create(later, 5, SIMCORE_SITE_TREE, 0, 0);

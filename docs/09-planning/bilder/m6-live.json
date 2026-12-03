@@ -1,7 +1,7 @@
 {
   "slice": "M6.5",
   "citizenCount": 20,
-  "hash": "eb9714f65d75c4f081026213740d2bf8b309cf6b527bec3f829bca19aa223905",
+  "hash": "f9db6d3622b23e0281a571c3b3b27f995b7cc63d92a7ab72d92a3774cff408a1",
   "lod": [
     {"zoom": 0.20, "path": "docs/09-planning/bilder/m6-agents-20.png", "visible": 20, "drawn": 3, "stride": 8},
     {"zoom": 0.45, "path": "docs/09-planning/bilder/m6-agents-45.png", "visible": 20, "drawn": 3, "stride": 8},

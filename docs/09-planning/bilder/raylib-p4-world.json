@@ -1,10 +1,10 @@
 {
   "slice": "P4",
   "seed": 20261128,
-  "hashBefore": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
-  "hashAfter": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
+  "hashBefore": "5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421",
+  "hashAfter": "5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421",
   "sameHash": true,
-  "terrainDigest": "87f1e7fca9cd5a6ca70d9ec1034dc6482f5e442d2573b20b054b36d40f2c5981",
+  "terrainDigest": "eebc8aa3fcb757abcaa8266a2d14581b393a442b867ac8ee892b686b330a760b",
   "canvas": "480x270",
   "window": "1280x720",
   "scale": 2,
@@ -12,6 +12,8 @@
   "clockSource": "HOST_EVIDENCE_SECONDS, kein GetTime",
   "filters": "POINT fuer Welt, Chunks und Figuren",
   "chunk": "16x16 Felder, 256x256 Texel",
+  "projection": {"model": "oval", "wrapX": true, "clampY": true, "squeezeAtClick": 1.000, "squeezeAtPole": 0.000, "wrapZoom": 0.45, "field": [128, 80]},
+  "seam": "docs/09-planning/bilder/raylib-t2-seam.png",
   "views": [
     {"name": "20", "zoom": 0.20, "camera": [2048.0, 1280.0], "path": "docs/09-planning/bilder/raylib-p4-world-20.png"},
     {"name": "100", "zoom": 1.00, "camera": [2064.0, 1296.0], "path": "docs/09-planning/bilder/raylib-p4-world-100.png"},

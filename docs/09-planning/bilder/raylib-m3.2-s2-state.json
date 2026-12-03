@@ -5,7 +5,7 @@
   "day": 1,
   "selected": 0,
   "selection": {"kind": "room", "id": 1},
-  "hash": "9abc1f802a7157ccf4f50ac039f4ded7dfbb42da8fc0c6eb356801887995e63c",
+  "hash": "aaaac9dc06ef496af49ab90b0b1f41678c37b5090e23e0df73638ab6c750cc8b",
   "citizens": [
     {"id": 1, "name": "Person 1", "hunger": 667, "rest": 362, "action": 0, "ticksLeft": 0, "workplace": 4, "workProgress": 58, "workCycles": 3, "workRecipe": 0},
     {"id": 2, "name": "Person 2", "hunger": 702, "rest": 333, "action": 1, "ticksLeft": 6, "workplace": 0, "workProgress": 57, "workCycles": 3, "workRecipe": 0},

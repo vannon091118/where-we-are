@@ -3,12 +3,12 @@
 #include "live_actions.h"
 #include "live_build.h"
 #include "world_rooms_view.h"
+#include "field_geometry.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
-#define FIELD_WORLD 32.0f
 #define TOOLBAR_Y 238.0f
 #define BUTTON_W 70.0f
 #define BUTTON_H 22.0f
@@ -175,8 +175,8 @@ bool host_live_actions_click(host_live_actions_t *state,
     state->notice[0] = '\0';
     state->notice_ok = false;
     Vector2 world_point = host_camera_view_to_world(camera, point);
-    int32_t col = (int32_t)floorf(world_point.x / FIELD_WORLD);
-    int32_t row = (int32_t)floorf(world_point.y / FIELD_WORLD);
+    int32_t col = host_field_col_at(world_point.x);
+    int32_t row = host_field_row_at(world_point.y);
 
     if (state->build_tool) {
         return host_live_build_click(state, world, camera, point);

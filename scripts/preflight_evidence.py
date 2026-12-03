@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+import gitquery
+
 MAP = "config/evidence-map.json"
 UMGEBUNGEN = {"host", "ohne-host", "browser"}
 GATE_RE = re.compile(r"^(preflight(\+ci)?|make:[a-z0-9-]+|extern:(host|ohne-host|browser|ci))$")
@@ -83,11 +85,30 @@ def pruefe_verifier_daten(
     return blocking
 
 
+def geerbte(root: Path, changes: dict[str, str]) -> tuple[set[str], str | None]:
+    """Pfade, die im Merge unveraendert von der anderen Seite kommen.
+
+    Ein Merge bringt fremde Aenderungen mit; deren Belege liegen auf der
+    anderen Seite und muessen hier nicht erneut mitgeaendert werden. Die
+    Ausnahme gilt nur waehrend eines laufenden Merges (`MERGE_HEAD`).
+    Scheitert der Elternvergleich, bleibt die Belegpflicht fuer alle Pfade.
+    """
+    umgebung = gitquery.sauber()
+    if not gitquery.gitquery_ref(root, "MERGE_HEAD", env=umgebung):
+        return set(), None
+    eigene = gitquery.pfade_gegen(root, "MERGE_HEAD", None, env=umgebung)
+    if eigene is None:
+        return set(), "Merge: Elternvergleich fehlgeschlagen; Belegpflicht bleibt fuer alle Pfade"
+    eigene = {normalisiere(rel) for rel in eigene}
+    return {rel for rel in changes if normalisiere(rel) not in eigene}, None
+
+
 def pruefe_pflicht_daten(
     eintraege: list[dict],
     changes: dict[str, str],
     existiert,
     verifier: set[str],
+    geerbt: set[str] | None = None,
 ) -> list[str]:
     blocking: list[str] = []
     for nummer, eintrag in enumerate(eintraege, 1):
@@ -105,7 +126,7 @@ def pruefe_pflicht_daten(
         for beleg in belege:
             if not existiert(normalisiere(beleg)):
                 blocking.append(f"Beleg-Map Pflicht {nummer}: Beleg fehlt: {beleg}")
-        treffer = sorted(rel for rel in changes if pflicht_treffer(quelle, rel))
+        treffer = sorted(rel for rel in changes if rel not in (geerbt or set()) and pflicht_treffer(quelle, rel))
         if not treffer:
             continue
         geaendert = {normalisiere(rel) for rel in changes}
@@ -167,7 +188,10 @@ def run(
         blocking.append("Beleg-Map: pflicht muss eine Liste sein")
         return
     verifier = {normalisiere(eintrag.get("script", "")) for eintrag in eintraege if isinstance(eintrag, dict)}
-    blocking.extend(pruefe_pflicht_daten(pflicht, changes, existiert, verifier))
+    ausnahme, fehler = geerbte(root, changes)
+    if fehler:
+        blocking.append(fehler)
+    blocking.extend(pruefe_pflicht_daten(pflicht, changes, existiert, verifier, ausnahme))
 
 
 def self_test() -> None:
@@ -226,7 +250,48 @@ def self_test() -> None:
     assert mit == []
     fremd = pruefe_pflicht_daten(pflicht, {}, existiert, set())
     assert any("Verifier nicht im Inventar" in item for item in fremd)
+    _merge_probe()
     print("preflight_evidence: Selbsttest bestanden")
+
+
+def _merge_probe() -> None:
+    """Ein echter Merge: nur die eigene Seite zaehlt fuer die Belegpflicht."""
+    import os
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        umgebung = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        umgebung.update({"HOME": tmp, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull})
+
+        def g(*args: str) -> int:
+            return subprocess.run(
+                ["git", *args], cwd=root, capture_output=True, text=True, env=umgebung
+            ).returncode
+
+        assert g("init", "-q", "-b", "main") == 0
+        assert g("config", "user.name", "Probe") == 0
+        assert g("config", "user.email", "probe@example.org") == 0
+        (root / "a.txt").write_text("a\n", encoding="utf-8")
+        (root / "b.txt").write_text("b\n", encoding="utf-8")
+        (root / "c.txt").write_text("c\n", encoding="utf-8")
+        assert g("add", "-A") == 0 and g("commit", "-qm", "Basis") == 0
+        assert g("checkout", "-q", "-b", "zweit") == 0
+        (root / "b.txt").write_text("zweit\n", encoding="utf-8")
+        (root / "c.txt").write_text("nur zweit\n", encoding="utf-8")
+        assert g("add", "-A") == 0 and g("commit", "-qm", "Zweit") == 0
+        assert g("checkout", "-q", "main") == 0
+        (root / "a.txt").write_text("eigen\n", encoding="utf-8")
+        (root / "b.txt").write_text("eigen\n", encoding="utf-8")
+        assert g("add", "-A") == 0 and g("commit", "-qm", "Eigen") == 0
+        g("merge", "zweit")
+        assert (root / ".git" / "MERGE_HEAD").is_file(), "Merge-Konflikt fehlt"
+        ausnahme, fehler = geerbte(root, {"a.txt": "M", "b.txt": "UU", "c.txt": "M"})
+        assert fehler is None, fehler
+        assert ausnahme == {"c.txt"}, ausnahme
+        g("merge", "--abort")
+        assert geerbte(root, {"a.txt": "M"}) == (set(), None)
 
 
 if __name__ == "__main__":

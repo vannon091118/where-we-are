@@ -3,12 +3,11 @@
    aus dem Kern. */
 #include "world_rooms_view.h"
 #include "assets.h"
+#include "field_geometry.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
-#define FIELD_WORLD 32.0f
 
 typedef struct {
     const char *field;

@@ -124,9 +124,10 @@ void host_asset_draw(const host_assets_t *assets, const host_asset_t *asset,
     DrawTexturePro(assets->texture, source, dest, (Vector2){0.0f, 0.0f}, 0.0f, tint);
 }
 
-void host_asset_draw_f(const host_assets_t *assets, const host_asset_t *asset,
-                       int frame, float x, float y, float scale, Color tint) {
-    if (!assets || !asset || scale <= 0.0f) return;
+void host_asset_draw_f_scaled(const host_assets_t *assets, const host_asset_t *asset,
+                              int frame, float x, float y, float scale_x,
+                              float scale_y, Color tint) {
+    if (!assets || !asset || scale_x <= 0.0f || scale_y <= 0.0f) return;
     if (frame < 0 || frame >= asset->frame_count) frame = 0;
     Rectangle source = {
         (float)(asset->x + frame * asset->frame_w),
@@ -137,10 +138,15 @@ void host_asset_draw_f(const host_assets_t *assets, const host_asset_t *asset,
     Rectangle dest = {
         x,
         y,
-        (float)asset->frame_w * scale,
-        (float)asset->frame_h * scale,
+        (float)asset->frame_w * scale_x,
+        (float)asset->frame_h * scale_y,
     };
     DrawTexturePro(assets->texture, source, dest, (Vector2){0.0f, 0.0f}, 0.0f, tint);
+}
+
+void host_asset_draw_f(const host_assets_t *assets, const host_asset_t *asset,
+                       int frame, float x, float y, float scale, Color tint) {
+    host_asset_draw_f_scaled(assets, asset, frame, x, y, scale, scale, tint);
 }
 
 void host_asset_draw_foot(const host_assets_t *assets, const host_asset_t *asset,

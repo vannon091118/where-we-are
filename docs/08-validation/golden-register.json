@@ -1,13 +1,14 @@
 {
-  "contentDigest": "1bb15b4dedc7ef0f937547227210b09c85e559d07fcd0276f9b2eaef1a58b688",
-  "contractAuthorization": "CHG-6",
-  "coreHash": "2f1f1ad12a15aa51fbfdbcdf1ea31723e3d7b16d62cb350bfde7b7338ff76067",
+  "contentDigest": "9c46d845637f755f170cc511f0cad59a506677f0c1617a2afbd2bbdff8d42868",
+  "contractAuthorization": "CHG-7",
+  "coreHash": "372fb61a8363356e6fd4b0ddbd270e15428478053daa8860199cc02dcc9a990e",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "generatedAt": "2026-12-03",
   "kernelPaths": "simcore",
   "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
-  "saveSha256": "b8b8c513484bc52f33efe9aa365ded3085489372a17421f8e4528566bfd85432",
+  "saveSha256": "5830965eb4bd73a67e735fd6f96051ea1f290c4494e74204ad03b435201b6577",
   "saveSize": 67166,
   "schemaVersion": 1,
-  "startHash": "3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa"
+  "startChange": "CHG-8 Merge von main: Planet-Wrap und der Content-Stand aus main vereinigen sich, der Startzustand wird neu gemessen.",
+  "startHash": "7bbd52eb6d8c305d56ec0c89b3030d570142e1e5270416f1eddb66bc49d53231"
 }

@@ -42,6 +42,9 @@ typedef struct Rectangle {
     float height;
 } Rectangle;
 
+/* Raylib liefert WHITE als CLITERAL; im Attrappenheader genuegt das Makro. */
+#define WHITE (Color){ 255, 255, 255, 255 }
+
 typedef enum {
     FLAG_VSYNC_HINT = 0x00000040
 } ConfigFlags;
@@ -62,6 +65,8 @@ void SetWindowMinSize(int width, int height);
 void SetTargetFPS(int fps);
 RenderTexture2D LoadRenderTexture(int width, int height);
 void SetTextureFilter(Texture2D texture, int filter);
+void DrawTexturePro(Texture2D texture, Rectangle source, Rectangle dest,
+                    Vector2 origin, float rotation, Color tint);
 bool WindowShouldClose(void);
 int GetScreenWidth(void);
 int GetScreenHeight(void);

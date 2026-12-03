@@ -5,13 +5,13 @@
 #include "simcore.h"
 #include "assets.h"
 #include "world_view.h"
+#include "field_geometry.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
 /* Ein Feld ist 32 Weltpunkte breit; die Kernkarte bleibt das Mass. */
 #define WORLD_ENTITY_MAX 1024
-#define FIELD_WORLD 32.0f
 
 typedef struct {
     const host_asset_t *asset;

@@ -72,6 +72,7 @@ Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `docs/art
 - [render-snapshot](08-validation/render-snapshot.md)
 - [raylib-m4-evidence](08-validation/raylib-m4-evidence.md)
 - [m5-evidence](08-validation/m5-evidence.md)
+- [t2-planet-wrap](08-validation/t2-planet-wrap.md)
 - [m5-home-position-alternative](08-validation/m5-home-position-alternative.md)
 - [longterm-evidence](08-validation/longterm-evidence.md)
 - [regel-durchsetzung](08-validation/regel-durchsetzung.md)
