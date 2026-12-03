@@ -47,8 +47,10 @@ Rueckfall auf ein veraltetes `exit`.
 `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende Dokumente
 und Zeilen. Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige
 lokale Datei ohne Zeile oder Dokument blockt, ein Dokument mit abweichendem
-Kopf (Datum, Art, Lauf, Status, Quelle), falschem Inhalt oder falschem Digest
-blockt; `--sammeln` repariert ein solches Dokument. Doppelte IDs und kaputte
+Titel, Kopf (Datum, Art, Lauf, Status, Quelle), falschem Inhalt oder falschem
+Digest blockt; `--sammeln` repariert ein solches Dokument. Eine Zeile ohne
+Artefakt und ohne Dokument meldet `--sammeln` und entfernt sie, statt sie
+stillschweigend zu ignorieren. Doppelte IDs und kaputte
 Zeilen blocken ebenfalls. Hat eine Umgebung keine lokalen Artefakte, gibt es
 nichts zu pruefen; der Lauf meldet dann keine Blockade und keine fremde
 Pruefung.
@@ -58,7 +60,8 @@ Dokument und Tabellenzeile in `HEAD` committet **und** im Upstream
 (Remote-Tracking-Ref) veroeffentlicht sind und der Digest passt. Veraltete
 Dokumente, fehlende Zeilen, nur gestagte Aenderungen oder ein lokaler Commit
 ohne Push lassen die Datei stehen ("nicht in HEAD committet" bzw. "nicht im
-Upstream veroeffentlicht"). Lauf-Ordner bleiben lokal, weil die Runtime sie
+Upstream veroeffentlicht"). Fehlt die Upstream-Konfiguration, wird
+`origin/<branch>` verwendet. Lauf-Ordner bleiben lokal, weil die Runtime sie
 archiviert und rotiert (`AGENT_RESULT_KEEP`).
 
 ## Eintraege

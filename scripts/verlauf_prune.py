@@ -29,7 +29,17 @@ def _upstream(root: Path) -> str | None:
         ["git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"],
         cwd=root, capture_output=True, text=True,
     )
-    return result.stdout.strip() if result.returncode == 0 else None
+    if result.returncode == 0:
+        return result.stdout.strip()
+    branch = subprocess.run(
+        ["git", "symbolic-ref", "--short", "HEAD"], cwd=root, capture_output=True, text=True
+    ).stdout.strip()
+    if branch and subprocess.run(
+        ["git", "rev-parse", "--verify", f"refs/remotes/origin/{branch}"],
+        cwd=root, capture_output=True,
+    ).returncode == 0:
+        return f"origin/{branch}"
+    return None
 
 
 def _im_upstream(root: Path, ref: str, pfad: str, id_: str) -> bool:

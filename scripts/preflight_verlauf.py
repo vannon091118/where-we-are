@@ -59,6 +59,9 @@ def _kopf(dokument: str) -> dict[str, str]:
 
 def _pruefe_dokument(dokument: str, eintrag: dict[str, str]) -> str | None:
     """Kopf und Inhalt muessen exakt zum lokalen Artefakt passen."""
+    titel = dokument.splitlines()[0].strip() if dokument.splitlines() else ""
+    if titel != f"# {eintrag['id']}":
+        return f"Titel {titel!r} statt '# {eintrag['id']}'"
     kopf = _kopf(dokument)
     soll = {
         "Datum": eintrag["datum"], "Art": eintrag["art"],
@@ -95,6 +98,20 @@ def _zeile(eintrag: dict[str, str]) -> str:
         f"| {eintrag['id']} | {eintrag['datum']} | {eintrag['art']} | "
         f"{eintrag['lauf']} | {eintrag['status']} | {_link(eintrag['id'])} |"
     )
+
+
+def _ohne(text: str, ids: set[str]) -> str:
+    """Entfernt Eintragszeilen, deren Dokument und Artefakt fehlen."""
+    out: list[str] = []
+    for zeile in text.splitlines():
+        zellen = (
+            [teil.strip() for teil in zeile.strip("|").split("|")]
+            if zeile.startswith("|") else []
+        )
+        if len(zellen) == SPALTEN and zellen[0] in ids:
+            continue
+        out.append(zeile)
+    return "\n".join(out)
 
 
 def _ersetzt(text: str, ersetzen: dict[str, str]) -> str:
@@ -180,16 +197,23 @@ def sammeln(root: Path) -> int:
         for zeile in zeilen
         if zeile["id"] in nach_id and _zeilen_gebunden(root, [zeile])
     ]
-    if not offen and not repariert and not zu_reparieren:
+    verwaist = {
+        zeile["id"] for zeile in zeilen
+        if zeile["id"] not in nach_id
+        and not (root / DOKUMENTE / f"{zeile['id']}.md").is_file()
+    }
+    if not offen and not repariert and not zu_reparieren and not verwaist:
         print("Verlauf: keine neuen fertigen Artefakte")
         return 0
     for eintrag in offen:
         (root / DOKUMENTE / f"{eintrag['id']}.md").write_text(
             _dokument(eintrag), encoding="utf-8"
         )
+    for id_ in sorted(verwaist):
+        print(f"Zeile entfernt (kein Artefakt, kein Dokument): {id_}")
     ersetzen = {zeile["id"]: _zeile(eintrag) for zeile, eintrag in zu_reparieren}
-    neu = _ersetzt(text, ersetzen)
-    repariert += len(ersetzen)
+    neu = _ersetzt(_ohne(text, verwaist), ersetzen)
+    repariert += len(ersetzen) + len(verwaist)
     if offen:
         rows = "\n".join(_zeile(eintrag) for eintrag in offen)
         neu = neu.rstrip("\n") + "\n" + rows

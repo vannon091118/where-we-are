@@ -147,6 +147,38 @@ def self_test() -> None:
         check(root, bloecke)
         assert bloecke == [], bloecke
 
+        # Verwaiste Zeile ohne Dokument und Artefakt wird entfernt, nicht ignoriert.
+        text = (root / VERLAUF).read_text(encoding="utf-8")
+        (root / VERLAUF).write_text(
+            text + "| K-2026-12-03-9999-weg | 2026-12-03 | Kompression | x | fertig | "
+            "[verlauf/K-2026-12-03-9999-weg.md](../../verlauf/K-2026-12-03-9999-weg.md) |\n",
+            encoding="utf-8",
+        )
+        bloecke = []
+        check(root, bloecke)
+        assert any("K-2026-12-03-9999-weg" in item for item in bloecke), bloecke
+        assert sammeln(root) == 0
+        assert "K-2026-12-03-9999-weg" not in (root / VERLAUF).read_text(encoding="utf-8")
+        bloecke = []
+        check(root, bloecke)
+        assert bloecke == [], bloecke
+
+        # Falscher Dokumenttitel blockt.
+        doc = root / DOKUMENTE / "K-2026-12-03-0817-thema.md"
+        doc.write_text(
+            doc.read_text(encoding="utf-8").replace(
+                "# K-2026-12-03-0817-thema", "# irgendwas", 1
+            ),
+            encoding="utf-8",
+        )
+        bloecke = []
+        check(root, bloecke)
+        assert any("Titel" in item for item in bloecke), bloecke
+        assert sammeln(root) == 0
+        bloecke = []
+        check(root, bloecke)
+        assert bloecke == [], bloecke
+
         # Unlesbares Manifest blockt, statt auf meta.exit zurueckzufallen.
         job("21", "001", False, 0)
         (root / JOBS / "21" / "manifest.json").write_text("kaputt {", encoding="utf-8")
