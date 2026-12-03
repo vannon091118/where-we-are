@@ -212,8 +212,10 @@ Baum, gilt der Baum.
 Geteilt wird nicht der Rohordner, sondern das Dokument:
 `docs/00-governance/agent-verlauf.md` nennt je fertiger Kompression und je
 fertigem Distill-Report eine Zeile mit Datum, Art, Lauf und lokalem
-Quellpfad. `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende
-Zeilen an; der Preflight blockt, solange eine fertige lokale Datei fehlt.
+Quellpfad. `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende Dokumente
+und Zeilen; der Preflight blockt, solange eine fertige lokale Datei fehlt.
+`--prune` loescht lokale Kompressionen erst, wenn ihr Dokument mit Digest im
+Repo steht.
 Je Artefakt liegt der vollstaendige Inhalt unter `verlauf/<ID>.md` mit
 Digest; parallele Agenten lesen denselben Verlauf und denselben Report, ohne
 dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.

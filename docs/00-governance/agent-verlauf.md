@@ -24,13 +24,15 @@ sie entstanden sind.
 Erkannt wird, was die Runtime tatsaechlich schreibt: Kompressionen als
 `.agents/kompression/JJJJ-MM-TT-HHMM-<thema>.md`, Distill-Reports ueber
 `meta.json` mit `rolle: distill` im Job-Ordner `<lauf>/jobs/<nr>` (flache Jobs
-direkt im Lauf), Archiv unter `agent_result/jobs/<lauf>/<nr>/`. Lauf und
+direkt im Lauf), Archiv unter `agent_result/jobs/<lauf>/jobs/<nr>/`. Lauf und
 Nummer kommen aus `manifest.json`, nicht aus dem Pfad geraten; ein flacher
 Job ohne Nummer heisst `D-<lauf>-flach`. Die ID ist `D-<lauf>-<nr>`;
 `K-<dateiname>` fuer Kompressionen.
 
 Der Status trennt fertig von erfolgreich: `ok` heisst `exit=0`, jeder andere
 Exit steht als `exit=<nr>` in der Zeile; eine Kompression ist `fertig`. Ein
+Job, den das Manifest als `fehler` fuehrt, wird nicht gesammelt und blockt mit
+seinem Pfad, auch wenn ein altes `exit: 0` im `meta.json` steht. Ein
 abgebrochener Distill-Report ist damit sichtbar und nicht als Erfolg getarnt.
 Das Datum kommt aus `manifest.json` (`beendet`/`gestartet`), sonst aus der
 Dateizeit.
@@ -46,6 +48,11 @@ Digest blockt (Inhalt geaendert, neu sammeln), doppelte IDs und kaputte
 Zeilen blocken ebenfalls. Hat eine Umgebung keine lokalen Artefakte, gibt es
 nichts zu pruefen; der Lauf meldet dann keine Blockade und keine fremde
 Pruefung.
+
+Aufraeumen ist opt-in: `--prune` loescht lokale Kompressionen nur dann, wenn
+Dokument und Digest im Repo stehen; veraltete Dokumente oder fehlende Zeilen
+lassen die Datei stehen. Lauf-Ordner bleiben lokal, weil die Runtime sie
+archiviert und rotiert (`AGENT_RESULT_KEEP`).
 
 ## Eintraege
 

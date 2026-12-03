@@ -45,9 +45,10 @@ def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict]:
     rel = meta.relative_to(res).parts
     archiv = rel[0] == "jobs"
     lauf = rel[1] if archiv else rel[0]
-    nr = rel[2] if archiv and len(rel) > 3 else (
-        rel[2] if not archiv and len(rel) > 3 and rel[1] == "jobs" else ""
-    )
+    if archiv:
+        nr = rel[3] if len(rel) > 4 and rel[2] == "jobs" else (rel[2] if len(rel) > 3 else "")
+    else:
+        nr = rel[2] if len(rel) > 3 and rel[1] == "jobs" else ""
     run_dir = res / "jobs" if archiv else res
     manifest = _json(run_dir / lauf / "manifest.json")
     if manifest.get("run") is not None:
@@ -99,8 +100,16 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
         lauf, nr, manifest = _lauf_und_nr(meta, res)
         if manifest.get("status") == "running":
             continue
-        exit_code = daten.get("exit")
+        job = next(
+            (job for job in (manifest.get("jobs") or [])
+             if isinstance(job, dict) and str(job.get("nr")) == nr),
+            {},
+        )
+        exit_code = job.get("exit", daten.get("exit"))
         quelle = ergebnis.relative_to(root).as_posix()
+        if job.get("status") == "fehler":
+            fehler.append(f"{quelle}: Job im Manifest fehlerhaft, nicht abgeschlossen")
+            continue
         if exit_code is None:
             fehler.append(f"{quelle}: ohne exit, nicht abgeschlossen")
             continue

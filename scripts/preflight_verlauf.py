@@ -103,6 +103,45 @@ def sammeln(root: Path) -> int:
     return 0
 
 
+def prune(root: Path) -> int:
+    """Loescht lokale Kompressionen, deren Dokument mit Digest committet ist.
+
+    Laeufe bleiben lokal: die Runtime rotiert und archiviert sie. Gelöscht wird
+    nur, was der geteilte Verlauf bereits vollstaendig traegt.
+    """
+    text = _lese(root)
+    if text is None:
+        print(f"BLOCK: {VERLAUF} fehlt")
+        return 1
+    ids, fehler = _tabelle(text)
+    if fehler:
+        print(f"BLOCK: {VERLAUF}: {fehler}")
+        return 1
+    gefunden, lesefehler = scan(root)
+    if lesefehler:
+        for item in lesefehler:
+            print(f"BLOCK: {item}")
+        return 1
+    vorhanden = set(ids)
+    entfernt = 0
+    for eintrag in gefunden:
+        if eintrag["art"] != "Kompression" or eintrag["id"] not in vorhanden:
+            continue
+        dokument = root / DOKUMENTE / f"{eintrag['id']}.md"
+        try:
+            inhalt = dokument.read_text(encoding="utf-8")
+        except OSError:
+            print(f"uebersprungen (kein Dokument): {eintrag['quelle']}")
+            continue
+        if f"Inhalt sha256: `{eintrag['digest']}`" not in inhalt:
+            print(f"uebersprungen (Dokument veraltet): {eintrag['quelle']}")
+            continue
+        (root / eintrag["quelle"]).unlink(missing_ok=True)
+        entfernt += 1
+    print(f"Aufgeraeumt: {entfernt} Kompressionen")
+    return 0
+
+
 def check(root: Path, blocking: list[str]) -> None:
     """Jedes lokale Artefakt braucht Dokument, Zeile und passenden Digest."""
     text = _lese(root)
@@ -165,7 +204,7 @@ def self_test() -> None:
         (root / JOBS / "9" / "manifest.json").write_text(
             '{"run": 9, "jobs": [{"nr": "001", "rolle": "distill"}]}', encoding="utf-8"
         )
-        archiv = root / JOBS / "jobs" / "6" / "003"
+        archiv = root / JOBS / "jobs" / "6" / "jobs" / "003"
         archiv.mkdir(parents=True)
         (archiv / "meta.json").write_text(
             '{"rolle": "distill", "id": 6, "exit": 0}', encoding="utf-8"
@@ -226,6 +265,18 @@ def self_test() -> None:
         check(root, bloecke)
         assert any("unlesbar" in item for item in bloecke), bloecke
         assert sammeln(root) == 1
+        (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").unlink()
+
+        # Fehlerhafter Job mit veraltetem exit=0 im Meta darf nicht als ok gelten.
+        job("13", "001", False, 0)
+        (root / JOBS / "13" / "manifest.json").write_text(
+            '{"run": 13, "status": "completed_with_errors", ' +
+            '"jobs": [{"nr": "001", "rolle": "distill", "status": "fehler"}]}',
+            encoding="utf-8",
+        )
+        gefunden, fehler = scan(root)
+        assert "D-13-001" not in {eintrag["id"] for eintrag in gefunden}
+        assert any("fehlerhaft" in item for item in fehler), fehler
     print("preflight_verlauf: Selbsttest bestanden")
 
 
@@ -233,6 +284,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Verlauf gegen lokale fertige Artefakte pruefen")
     parser.add_argument("--sammeln", action="store_true", help="fehlende Dokumente und Zeilen schreiben")
+    parser.add_argument("--prune", action="store_true", help="lokale Kompressionen nach committetem Digest loeschen")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
@@ -241,6 +293,8 @@ def main() -> int:
         return 0
     if args.sammeln:
         return sammeln(root)
+    if args.prune:
+        return prune(root)
     blocking: list[str] = []
     check(root, blocking)
     for item in blocking:

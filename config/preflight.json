@@ -91,7 +91,8 @@
         "purpose": "Ein Thema pro Dokument; Doku bleibt auffindbar.",
         "include": [
           "docs/**",
-          "*.md"
+          "*.md",
+          "verlauf/**"
         ],
         "metric": "lines",
         "limit": 500,
