@@ -40,8 +40,9 @@ Dateizeit.
 Laufende Jobs (`manifest.status: running`) sind nicht fertig und kommen nicht
 in den Verlauf; liegt trotzdem ein `result.md` daneben, blockt der Lauf mit
 "laeuft noch (running)" statt still zu verschwinden. Ein Report ohne `exit`
-blockt mit "nicht abgeschlossen", eine unlesbare Datei blockt mit ihrem Pfad
-statt mit einem Absturz.
+blockt mit "nicht abgeschlossen", eine unlesbare Datei oder ein unlesbares
+Manifest blockt mit ihrem Pfad statt mit einem Absturz oder einem
+Rueckfall auf ein veraltetes `exit`.
 
 `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende Dokumente
 und Zeilen. Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige

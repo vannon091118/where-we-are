@@ -18,12 +18,17 @@ KOMPRESSION = ".agents/kompression"
 JOBS = ".agents_factory/agent_result"
 
 
-def _json(pfad: Path) -> dict:
+def _json(pfad: Path) -> tuple[dict, str | None]:
+    """Fehlende Datei ist kein Fehler, unlesbare schon."""
+    if not pfad.is_file():
+        return {}, None
     try:
         daten = json.loads(pfad.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return {}
-    return daten if isinstance(daten, dict) else {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return {}, f"{pfad.name}: unlesbar ({exc.__class__.__name__})"
+    if not isinstance(daten, dict):
+        return {}, f"{pfad.name}: kein JSON-Objekt"
+    return daten, None
 
 
 def digest(text: str) -> str:
@@ -40,7 +45,7 @@ def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
         return fallback.isoformat()
 
 
-def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict]:
+def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict, str | None]:
     """Lauf, Jobnummer und Manifest aus dem echten Ablage-Layout."""
     rel = meta.relative_to(res).parts
     archiv = rel[0] == "jobs"
@@ -50,7 +55,7 @@ def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict]:
     else:
         nr = rel[2] if len(rel) > 3 and rel[1] == "jobs" else ""
     run_dir = res / "jobs" if archiv else res
-    manifest = _json(run_dir / lauf / "manifest.json")
+    manifest, fehler = _json(run_dir / lauf / "manifest.json")
     if manifest.get("run") is not None:
         lauf = str(manifest["run"])
     if not nr:
@@ -58,9 +63,11 @@ def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict]:
         nr = next(
             (str(job["nr"]) for job in jobs
              if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")),
-            "flach",
+            "",
         )
-    return lauf, nr, manifest
+    if not nr:
+        return lauf, "", manifest, fehler or "Job ohne Nummer im Manifest"
+    return lauf, nr, manifest, fehler
 
 
 def _eintrag(id_: str, datum: str, art: str, lauf: str, status: str,
@@ -98,13 +105,23 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
     if not res.is_dir():
         return out, fehler
     for meta in sorted(res.rglob("meta.json")):
-        daten = _json(meta)
+        daten, meta_fehler = _json(meta)
+        if meta_fehler:
+            fehler.append(
+                f"{meta.relative_to(root).as_posix()}: {meta_fehler}"
+            )
+            continue
         if daten.get("rolle") != "distill":
             continue
         ergebnis = meta.parent / "result.md"
         if not ergebnis.is_file():
             continue
-        lauf, nr, manifest = _lauf_und_nr(meta, res)
+        lauf, nr, manifest, manifest_fehler = _lauf_und_nr(meta, res)
+        if manifest_fehler:
+            fehler.append(
+                f"{ergebnis.relative_to(root).as_posix()}: {manifest_fehler}"
+            )
+            continue
         if manifest.get("status") == "running":
             if ergebnis.is_file():
                 fehler.append(

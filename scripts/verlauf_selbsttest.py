@@ -133,6 +133,27 @@ def self_test() -> None:
         assert sammeln(root) == 1
         (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").unlink()
 
+        # Zeile mit anderem Leerraum und falscher Art muss reparabel sein.
+        text = (root / VERLAUF).read_text(encoding="utf-8")
+        kaputt = text.replace("| Kompression |", "|  Kompression  |").replace(
+            "| fertig |", "| erfunden |"
+        )
+        (root / VERLAUF).write_text(kaputt, encoding="utf-8")
+        bloecke = []
+        check(root, bloecke)
+        assert bloecke, bloecke
+        assert sammeln(root) == 0
+        bloecke = []
+        check(root, bloecke)
+        assert bloecke == [], bloecke
+
+        # Unlesbares Manifest blockt, statt auf meta.exit zurueckzufallen.
+        job("21", "001", False, 0)
+        (root / JOBS / "21" / "manifest.json").write_text("kaputt {", encoding="utf-8")
+        gefunden, fehler = scan(root)
+        assert "D-21-001" not in {eintrag["id"] for eintrag in gefunden}
+        assert any("unlesbar" in item for item in fehler), fehler
+
         # Fehlerhafter Job mit veraltetem exit=0 im Meta darf nicht als ok gelten.
         job("13", "001", False, 0)
         (root / JOBS / "13" / "manifest.json").write_text(
