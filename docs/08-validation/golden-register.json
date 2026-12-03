@@ -1,13 +1,14 @@
 {
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
-  "contractAuthorization": "CHG-7",
-  "coreHash": "372fb61a8363356e6fd4b0ddbd270e15428478053daa8860199cc02dcc9a990e",
+  "contractAuthorization": "CHG-9",
+  "coreHash": "2b6385189c3f570163ea89532e52b9169d0f7c65ac4ad087c95acfea8e1a24bd",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "generatedAt": "2026-12-03",
   "kernelPaths": "simcore",
   "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
-  "saveSha256": "5830965eb4bd73a67e735fd6f96051ea1f290c4494e74204ad03b435201b6577",
+  "saveSha256": "50f1c0b28365fd2c2179168924c6de9b5f788faa1a1ca1fe2e8ed81889f2cbce",
   "saveSize": 67166,
   "schemaVersion": 1,
-  "startHash": "7bbd52eb6d8c305d56ec0c89b3030d570142e1e5270416f1eddb66bc49d53231"
+  "startChange": "CHG-10 SHA-256 im Kern korrigiert: Bit-Laenge big-endian, Startzustand neu gemessen",
+  "startHash": "c3d1a10c972f9ddcf555ce3bb404b221a793556706a03150f99248fcb120c09f"
 }

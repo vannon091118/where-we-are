@@ -4,12 +4,12 @@
   "arbeit": {
     "datum": "2026-12-03",
     "art": "ersatz",
-    "grund": "Korrektur des Freigabe-Ledgers; nativer Repo-Preflight konnte in dieser Ausfuehrungsumgebung nicht gestartet werden.",
-    "beleg": "GitHub-API-Korrektur: CHG-5 auf den urspruenglichen main-Wortlaut zurueckgesetzt; make gate wurde hier nicht ausgefuehrt.",
+    "grund": "SHa-256 im Kern korrigiert (Bit-Laenge big-endian, FIPS 180-4), NIST-Vektor-Test in neuer Testdatei, Bootstrap der Einmal-Freigaben (vorgezogene CHG aus dem Arbeitsbaum), AUS-011 wirkt jetzt im Gate statt nur in check_contract, native meldet WARN_ACCEPTED statt PASS, Red-Team-Voraussetzung meldet TOOLCHAIN statt BLOCK, gesamtes Sitzungs-Delta als .wpatch.json in config/patches.",
+    "beleg": "Preflight EXIT 0 ohne Blockade; make gate rc 0 (parity --check mit AUS-011, golden --check, preflight); Kern 398 passed/0 failed inkl. sha256-Gruppe 3/3 (leer, abc, 56 Byte); determinism_sweep --streng --seeds 1-10 PASS ohne BEFUND save-sha; Suiten patch_tests 41, patch_check_tests 11, patch_validators_tests 16, patch_mirror_tests 10, patch_impact_tests 3, determinism_sweep_tests 9; Red-Team 15/15 (zwei Golden-Faelle SKIP_BASELINE bis zum Commit); Mirror MIRROR_PASS; Rekonstruktion HEAD + 7 Patchdateien byte-identisch; CHG-9/CHG-10 vorgezogen, AUS-011 aktiv bis 2027-03-31; keine GitHub-Workflows, kein CircleCI.",
     "agenten": [
-      "Audit"
+      "Freebuff"
     ],
-    "stand": "917b169c35a1821f818f77b1a7787e069958c93b09cf05bb593df69fd32604f4",
+    "stand": "6dbb9635020613f10202be4bc652b3f8b3bf4fb83ba5131f799987640c115009",
     "standVersion": 2
   }
 }

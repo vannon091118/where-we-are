@@ -27,8 +27,7 @@ meldet PASS: 377 Tests, 0 fehlgeschlagen, Atlas 226 Zeichnungen; `verify_m4`,
 `verify_visual_assets` enden mit Exit 0.
 
 Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
-Das verbindliche Gate ist CircleCI (`ci/circleci: build-and-test`), nicht GitHub Actions.
-Die Actions-Läufe enden laut [ci-gates](../08-validation/ci-gates.md) als Nichtlauf.
+Das verbindliche Gate ist der lokale Lauf `bash scripts/ci_lokal.sh`; externe CI gibt es seit dem 03.12.2026 nicht mehr ([ci-gates](../08-validation/ci-gates.md)).
 
 ## Aufgaben
 

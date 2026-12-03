@@ -60,7 +60,7 @@ Regeln:
 | DOC-012 | docs/02-gameplay/security-and-conflict.md | der-erste-zug-überfall-und-wache | Security | Der Zug steht in der Statusleiste, bevor er ankommt. |
 | DOC-013 | docs/02-gameplay/population-and-identity.md | die-bewohner-in-der-lage | Population | Jede Person steht als eigene Zeile in der Lage. |
 | DOC-014 | docs/02-gameplay/security-and-conflict.md | territoriale-ressourcen | Security | Eine eigene Region liefert täglich den Rohstoff, den die Heimat nicht selbst erzeugt. |
-| DOC-015 | docs/08-validation/ci-gates.md | befund | Kernel | GitHub Actions ist kein Gate; CircleCI und die lokale Kette sind es. |
+| DOC-015 | docs/08-validation/ci-gates.md | befund | Kernel | Es gibt kein externes CI; das Gate ist der lokale Bash-Lauf. |
 | DOC-016 | docs/09-planning/sprachplan.md | zielbild | Kernel | Registertrennung, Satzmuster und Sprachprofile als Vorhaben. |
 | DOC-017 | docs/09-planning/audit-register.md | befunde | Kernel | Belegte Befunde und konsolidierte Arbeitsliste. |
 | DOC-018 | docs/11-interfaces/sprachmuster.md | aufbau | Kernel | Config-Vertrag der Sprachmuster und Sprachprofile. |

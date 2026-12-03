@@ -1,6 +1,6 @@
 # Index
 
-Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `docs/artifacts/` (Preflight- und Longturn-Ausgaben). Eine Datei ohne Zeile ist nicht Teil des Kanons.
+Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `artifacts/` (Preflight- und Longturn-Ausgaben). Eine Datei ohne Zeile ist nicht Teil des Kanons.
 
 - [INDEX](00-governance/INDEX.md)
 - [master-blueprint](00-governance/master-blueprint.md)
@@ -12,6 +12,7 @@ Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `docs/art
 - [engineering-guardrails](00-governance/engineering-guardrails.md)
 - [preflight-contract](00-governance/preflight-contract.md)
 - [doc-id-contract](00-governance/doc-id-contract.md)
+- [patch-protocol](00-governance/patch-protocol.md)
 - [ssot-constants](00-governance/ssot-constants.md)
 - [style-contract](00-governance/style-contract.md)
 - [design-pillars](01-vision/design-pillars.md)
@@ -58,7 +59,9 @@ Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `docs/art
 - [asset-contract](07-engine/asset-contract.md)
 - [presentation-contract](07-engine/presentation-contract.md)
 - [testing-strategy](08-validation/testing-strategy.md)
+- [phase-audit](08-validation/phase-audit.md)
 - [ci-gates](08-validation/ci-gates.md)
+- [cross-platform-plan](08-validation/cross-platform-plan.md)
 - [ux-playtest](08-validation/ux-playtest.md)
 - [raylib-m1-evidence](08-validation/raylib-m1-evidence.md)
 - [raylib-m2-evidence](08-validation/raylib-m2-evidence.md)

@@ -1,0 +1,66 @@
+{
+  "format": "where-we-are.patch",
+  "schema_version": 1,
+  "id": "07-root",
+  "task": "Phase 5 Abschluss: 07-root (rekonstruierbarer Arbeitsstand)",
+  "base_revision": "c62de712ac6812bcb1bad4732de5858092a59dca",
+  "created": {
+    "at": "2026-12-03T21:30:00Z",
+    "by": "VANNON091118",
+    "tool": "scripts/patcher/patch_cli.py"
+  },
+  "contracts": [],
+  "checks": [],
+  "operations": [
+    {
+      "op": "MODIFY",
+      "path": ".agents_factory/ci/hooks.mjs",
+      "base_sha256": "3bcca381b1c79bc10bb733a2b0ebe78d8e0dd6b1d92bc42450289bc0c4ed7985",
+      "diff": "--- a/.agents_factory/ci/hooks.mjs\n+++ b/.agents_factory/ci/hooks.mjs\n@@ -24,5 +24,5 @@\n     `COMMIT.OK=${stand.commitOk.vorhanden ? (stand.commitOk.leer ? 'leer' : 'nicht leer') : 'fehlt'}`,\n )\n console.error('Git-Schreibzugriff gibt es nur mit Status.0 und leerem COMMIT.OK ohne Status.1.')\n-console.error('Der Main-Agent setzt die Freigabe ueber den Finalizer (--resume) nach quittiertem Distill-Report.')\n+console.error('Die Freigabe setzt der Audit-Sub-Agent in der VM (leeres COMMIT.OK); der Finalizer setzt die Lauf-ID nach quittiertem Distill-Report.')\n process.exit(1)\n"
+    },
+    {
+      "op": "DELETE",
+      "path": ".circleci/config.yml",
+      "base_sha256": "c9d5cda3356928b4f73334ae96dca8940f12b2bb4fb70798897181b5e66bbebf"
+    },
+    {
+      "op": "DELETE",
+      "path": ".circleci/test-suites.yml",
+      "base_sha256": "5bc3b8383e4cb7718774e7b561a9ed21952686c19698da1aa679167cf9e9296d"
+    },
+    {
+      "op": "DELETE",
+      "path": ".github/workflows/ci.yml",
+      "base_sha256": "1e5488212057871038c44081848a0fec78cfa27e66dde19f7115db44dce0a091"
+    },
+    {
+      "op": "DELETE",
+      "path": ".github/workflows/visual-assets.yml",
+      "base_sha256": "7fa65e8c25197e7a03b8e616b88a11be17174d86cd49f4f28aa63b3e595173c3"
+    },
+    {
+      "op": "MODIFY",
+      "path": "AGENTS.md",
+      "base_sha256": "114402007b8b7e87e8bfe9e03bb553680c577e46a671153a80323021fb95d76e",
+      "diff": "--- a/AGENTS.md\n+++ b/AGENTS.md\n@@ -41,6 +41,47 @@\n - Ein eigener Plan (`--submit`/`--plan`) ist erlaubt und ersetzt den Standardzyklus, wenn er die Pflichtpruefungen enthaelt. `evil-twin` und `red-team` sind zusaetzliche Gegenpruefungen, kein Ersatz fuer `crosscheck`.\n - Ein Plan enthaelt keinen eigenen `distill`; die Runtime haengt ihn an. Handoffs duerfen ihn nicht anfordern.\n - Reine `check`-Laeufe (Gate, CI) bleiben modellfrei und bekommen keinen `distill`.\n+\n+## Patch-Artefakte (P1, gilt fuer Agenten und Maintainer)\n+\n+Agenten aendern den Arbeitsbaum nicht direkt. Ein Ergebnis ist ein Patch\n+`*.wpatch.json` (Format `where-we-are.patch`, Schema-Version 1) mit\n+Basisrevision, geordneten Dateioperationen und SHA-256 des Ausgangsinhalts.\n+\n+1. `make patch-check PATCH=<datei>` prueft Schema, Basis, Hashes, Impact und\n+   Sprachvalidatoren, ohne den Arbeitsbaum zu aendern.\n+2. `make patch-check-vm PATCH=<datei>` ergaenzt die native Referenz;\n+   `MIRROR_PASS` ist keine C-Build-Freigabe.\n+3. `make patch-check-native PATCH=<datei>` wendet den Patch in einer Kopie an\n+   und fuehrt C11-Build, Kerntests, Parity und Golden aus. Ohne diesen Lauf\n+   bleibt eine C11-Aenderung `NATIVE_REQUIRED`.\n+4. `make patch-apply PATCH=<datei>` wendet nur vollstaendig gepruefte Patches an,\n+   rollt bei Fehlern zurueck und setzt den Run-Evidence-Stempel.\n+\n+Kein Apply ohne gruenen Check, kein automatischer Commit, kein Push. Ein Patch\n+mit falscher Basis oder falschem Dateihash wird abgelehnt. Details:\n+`docs/00-governance/patch-protocol.md`.\n+\n+## Phasen-Audit (P0, am Ende jeder Phase)\n+\n+Jede Phase endet mit einem Audit durch einen eigenen Sub-Agenten, bevor ein PR\n+oder Merge freigegeben wird. Der Agent liest, fuehrt hoechstens lesende Befehle\n+aus und hat genau eine Schreiboperation: er legt in der VM die leere\n+Freigabedatei `COMMIT.OK` an, wenn die Schwelle erreicht ist. Sonst legt er sie\n+nicht an und liefert nur Auftraege.\n+\n+- Zehn feste Kategorien K1-K10, je `0.00` bis `10.00` mit Begruendung und Beleg.\n+- Er prueft zuerst, ob die Auftraege des vorherigen Audits erledigt sind.\n+- PR und Merge nur bei Mittelwert `>= 8.50`, keiner Kategorie `< 7.00`, kein\n+  offener P0/P1-Punkt und alle vorherigen Auftraege erledigt.\n+- Sonst keine Freigabe, sondern ausschliesslich nummerierte Umsetzungsauftraege\n+  mit Datei, Aenderung, Abnahmekriterium und Schwere.\n+- Die Freigabedatei `COMMIT.OK` entsteht ausschliesslich durch diesen\n+  Sub-Agenten in der VM. Der Main-Agent legt sie nicht an, kopiert sie nicht aus\n+  einem anderen Lauf und entfernt sie nach dem Commit wieder.\n+\n+Kategorien, Schwelle, Auftragsformat und Ledger:\n+`docs/08-validation/phase-audit.md`.\n \n ## Pflichtdokumente (Rang = Vorrang bei Konflikt)\n \n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "Makefile",
+      "base_sha256": "20f9f7ba46c042e07155248b9f9a5d1c36859afec925626d6dbdb1ef2f6f2202",
+      "diff": "--- a/Makefile\n+++ b/Makefile\n@@ -1,6 +1,6 @@\n PYTHON ?= python3\n \n-.PHONY: parity parity-check parity-evidence preflight gate hooks core ux-playtest host-live js-kette\n+.PHONY: parity parity-check parity-evidence preflight gate hooks core ux-playtest host-live js-kette patch-search patch-index patch-check patch-check-vm patch-check-native patch-apply patch-doctor\n \n core:\n \t$(MAKE) -C cpp-core build/libsimcore.so\n@@ -50,7 +50,28 @@\n hooks:\n \tnode .agents_factory/ci/run.mjs --init\n \n+patch-search:\n+\t$(PYTHON) scripts/patcher/search_cli.py --query \"$(QUERY)\"\n+\n+patch-index:\n+\t$(PYTHON) scripts/patcher/search_cli.py --index\n+\n gate: core\n \t$(PYTHON) scripts/preflight.py\n \t$(PYTHON) scripts/parity.py --check\n \t$(PYTHON) scripts/golden.py --check\n+\n+patch-check:\n+\t$(PYTHON) scripts/patcher/patch_check.py --mode static --patch \"$(PATCH)\"\n+\n+patch-check-vm:\n+\t$(PYTHON) scripts/patcher/patch_check.py --mode vm --patch \"$(PATCH)\"\n+\n+patch-check-native:\n+\t$(PYTHON) scripts/patcher/patch_check.py --mode native --patch \"$(PATCH)\"\n+\n+patch-apply:\n+\t$(PYTHON) scripts/patcher/patch_apply.py --patch \"$(PATCH)\"\n+\n+patch-doctor:\n+\t$(PYTHON) scripts/patcher/patch_doctor.py\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "README.md",
+      "base_sha256": "3aef70277c577adc45e09a6edb6907bea83cf4e7f1dc1062268063d961a09ce6",
+      "diff": "--- a/README.md\n+++ b/README.md\n@@ -95,8 +95,8 @@\n \n Der Kern baut im Prueflauf, 380 Tests laufen durch, Preflight meldet PASS;\n verbindliches Gate ist die lokale Kette `make gate`, der `pre-commit`-Hook\n-erzwingt Preflight. CircleCI bleibt der externe Status, die\n-GitHub-Actions-Laeufe sind keines. Die\n+erzwingt Preflight. Ein externes CI gibt es nicht; das Gate ist\n+`bash scripts/ci_lokal.sh`. Die\n Arbeit laeuft ueber die Agent-Factory in `.agents_factory`: Rollen lesen und\n pruefen, der Main-Agent setzt um, jeder Zyklus endet mit einem Destillat. Der\n aktuelle Zyklusstand steht in [AGENTS.md](AGENTS.md), die Mechanik in\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "content/parity.json",
+      "base_sha256": "5f54b881d43cb7044022178d7fd8356f0c6f60283136e363de9c1a2f3338f9f5",
+      "diff": "--- a/content/parity.json\n+++ b/content/parity.json\n@@ -1,4 +1,5 @@\n {\n+  \"authorization\": \"CHG-9\",\n   \"commands\": [\n     {\n       \"id\": 1,\n@@ -247,10 +248,10 @@\n   },\n   \"contentDigest\": \"8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8\",\n   \"expected\": {\n-    \"coreHash\": \"372fb61a8363356e6fd4b0ddbd270e15428478053daa8860199cc02dcc9a990e\",\n+    \"coreHash\": \"2b6385189c3f570163ea89532e52b9169d0f7c65ac4ad087c95acfea8e1a24bd\",\n     \"day\": 3,\n     \"saveRoundTrip\": 1,\n-    \"saveSha256\": \"5830965eb4bd73a67e735fd6f96051ea1f290c4494e74204ad03b435201b6577\",\n+    \"saveSha256\": \"50f1c0b28365fd2c2179168924c6de9b5f788faa1a1ca1fe2e8ed81889f2cbce\",\n     \"saveSize\": 67166,\n     \"tick\": 432\n   },\n"
+    }
+  ]
+}

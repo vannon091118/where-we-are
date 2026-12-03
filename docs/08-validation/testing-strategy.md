@@ -15,12 +15,29 @@ Jeder Test muss die Umsetzung belegen **und widerlegen**. Ein grüner Happy Path
 - **Vor Merge:** `python scripts/adversarial_review.py` (oder `scripts/pre_merge_gate.py <befehl>`) prüft Preflight, Parity, Golden und ausgewählte Red-Team-Fälle in einem Lauf; beide sind Standalone-Werkzeuge ohne automatische Verdrahtung.
 - **Umgebung:** eigener Git-Worktree auf HEAD, Arbeitsbaum unberührt, lokal, kein CI, kein Workflow.
 
+## Patch-Validatoren und Mirror
+
+Jeder Patch wird nach betroffenen Sprachen geprueft
+(`scripts/patcher/patch_validators.py`): Python (Syntax, lokale Importe), JSON
+(Parser), Markdown (Ueberschrift, lokale Links), HTML (Tag-Ausgleich),
+JavaScript (`node --check`), C (nur nativer Build). Fehlende Werkzeuge melden
+`TOOLCHAIN_REQUIRED`, unbekannte Endungen `UNSUPPORTED`; kein Typ gilt still als
+bestanden. `scripts/patcher/patch_check.py` fuehrt zusaetzlich Basis-, Hash- und
+Impact-Pruefung aus (`config/patch-contracts.json`).
+
+Die native Referenz (`docs/08-validation/patch-mirror.json`,
+`scripts/patcher/patch_mirror.py`) entsteht nur aus echten C-Laeufen. Gegenproben
+in `scripts/redteam.py`: verdrehter `referenzHash` (`MIRROR_INVALID`), geaenderte
+Kernquelle (`MIRROR_STALE`) und kaputtes JSON (`json_syntax`). Die Draw-Paritaet
+vergleicht nur `id`, `x`, `y`, `frame`, `layer`; Pixelgleichheit und
+Desktop-/Browser-Paritaet sind damit nicht belegt.
+
 ## Gate 0: Desktop-Host
 
 Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht aus einer Behauptung:
 
 1. Der Host baut aus dem gepinnten Raylib 5.5 und dem aktuellen `libsimcore.a`.
-2. `host/build/where-we-are-host.exe` öffnet ein Fenster mit 1280×720.
+2. `host/build/where-we-are-host` öffnet ein Fenster mit 1280×720.
 3. `artifacts/evidence/M0/window.png` ist ein echtes 1280×720-PNG aus dem Fensterpuffer; die Sichtprüfung ist erfolgt.
 4. `artifacts/evidence/M0/run.json` nennt Raylib 5.5, OpenGL 2.1, Fenstergröße und `core: linked`.
 
@@ -84,7 +101,7 @@ inklusive Wiederholung belegt sind:
 
 1. `make -C host all` baut gegen `libsimcore.a`; das interaktive Fenster
    öffnet den M3.2-Zustand ohne Command.
-2. `./host/build/where-we-are-host.exe --sequence S1` und `--sequence S2`
+2. `./host/build/where-we-are-host --sequence S1` und `--sequence S2`
    schreiben je `run.json`, `state.json`, neun PNGs und neun UI-Dumps.
 3. `python scripts/verify_sequence.py` prüft Seed, Command-Allowlist,
    Tick-Summe, erwartete Diffs, Start-/End-Hashes, State↔Inspektor,
@@ -108,7 +125,7 @@ jeweils über echte Kern-Commands und mit byte-identischer Wiederholung:
 
 1. `make -C host all` baut gegen `libsimcore.a`; das interaktive Fenster
    öffnet den M3.3-Zustand ohne Command.
-2. `./host/build/where-we-are-host.exe --sequence S3` spielt sechs sichtbare
+2. `./host/build/where-we-are-host --sequence S3` spielt sechs sichtbare
    Klicks und neun Shots über `host/s3_commands.txt` und schreibt
    `raylib-m3.3-s3-run.json`, `-state.json`, neun PNGs und neun UI-Dumps.
 3. `python scripts/verify_m33.py` prüft Seed, Command-Datei, Start-/End-Hash,
@@ -134,7 +151,7 @@ Wissen aus echten Kern-Views zeigt und die neun Bilder in drei Auflösungen
 sauber sind:
 
 1. `make -C host all` baut den M3.4-Modus gegen `libsimcore.a`.
-2. `./host/build/where-we-are-host.exe --sequence S4` spielt
+2. `./host/build/where-we-are-host --sequence S4` spielt
    `host/s4_commands.txt`: Person wählen, Ticks, Arbeit an Busch/Baum/Stein,
    Rezepte 19/15/10/12, Erzgräber an Site #5. Jede Zeile ist ein echter
    Kern-Command; es gibt keine gesetzten Pools oder direkten Zustandsgriffe.

@@ -39,7 +39,7 @@ Playtest mit einer Person Teil der Abnahme von R8, nicht ein Nice-to-have.
 | Version | `VERSION` = `0.0.1`; keine Versionsressource, kein Icon | `VERSION` |
 | Lizenzen | keine `LICENSE`/`NOTICE` im Wurzelverzeichnis; Raylib zlib, Pixel Operator CC0 verlangen Beilegung | `docs/07-engine/third-party.md` |
 | Save-Schema | v15, keine Kompatibilitätszusage; unbekannte Version gilt als beschädigt | `docs/06-data/persistence-and-replay.md` |
-| CI | nur `.circleci/test-suites.yml` (Kern-Suite); keine `config.yml` im Baum, kein Host-Build | `.circleci/` |
+| CI | kein externes CI im Baum; lokales Gate `scripts/ci_lokal.sh` mit Preflight, Vektor, Goldwerten, Patch-Suiten und Red-Team | `scripts/ci_lokal.sh` |
 | Gates | **Preflight PASS** und **UX-Suite 13 Reisen, 0 Fehler** am 01.12.2026 gemessen; ein Lauf danach meldet wieder Render-Belegdrift | `artifacts/preflight-report.md`, `build/ux-playtest/report.json` |
 
 Drei Folgen, hart formuliert: Ein Doppelklick startet heute das falsche

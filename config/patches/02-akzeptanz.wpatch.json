@@ -1,0 +1,70 @@
+{
+  "format": "where-we-are.patch",
+  "schema_version": 1,
+  "id": "02-akzeptanz",
+  "task": "Phase 5 Abschluss: 02-akzeptanz (rekonstruierbarer Arbeitsstand)",
+  "base_revision": "c62de712ac6812bcb1bad4732de5858092a59dca",
+  "created": {
+    "at": "2026-12-03T21:30:00Z",
+    "by": "VANNON091118",
+    "tool": "scripts/patcher/patch_cli.py"
+  },
+  "contracts": [],
+  "checks": [],
+  "operations": [
+    {
+      "op": "MODIFY",
+      "path": "cpp-core/Makefile",
+      "base_sha256": "bd0419909ea299b492cd3f15eb7fba35a680335ed22c0a97ea6a2ada204319bc",
+      "diff": "--- a/cpp-core/Makefile\n+++ b/cpp-core/Makefile\n@@ -19,11 +19,11 @@\n TEST_SRC := $(TEST_DIR)/test_runner.c $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \\\n \t$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \\\n \t$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \\\n-\t$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c $(TEST_DIR)/test_walk.c $(TEST_DIR)/test_agent.c $(TEST_DIR)/test_wear.c \t$(TEST_DIR)/test_transport.c $(TEST_DIR)/test_field.c\n+\t$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c $(TEST_DIR)/test_walk.c $(TEST_DIR)/test_agent.c $(TEST_DIR)/test_wear.c \t$(TEST_DIR)/test_transport.c $(TEST_DIR)/test_field.c $(TEST_DIR)/test_sha256.c\n LIB := $(BUILD_DIR)/libsimcore.so\n STATIC := $(BUILD_DIR)/libsimcore.a\n CLI := $(BUILD_DIR)/simcore_cli\n-CLI_SRC := acceptance/simcore_cli.c acceptance/state_json.c acceptance/state_json_rooms.c acceptance/state_json_territory.c acceptance/longterm_json.c acceptance/cli_site.c\n+CLI_SRC := acceptance/simcore_cli.c acceptance/cli_export.c acceptance/state_json.c acceptance/state_json_rooms.c acceptance/state_json_territory.c acceptance/longterm_json.c acceptance/cli_site.c\n BENCH := $(BUILD_DIR)/bench_tick\n BENCH_SRC := bench/bench_tick.c\n NPC_BENCH := $(BUILD_DIR)/bench_npc\n"
+    },
+    {
+      "op": "CREATE",
+      "path": "cpp-core/acceptance/abi_asserts.h",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diff": "--- a/cpp-core/acceptance/abi_asserts.h\n+++ b/cpp-core/acceptance/abi_asserts.h\n@@ -0,0 +1,20 @@\n+#ifndef SIMCORE_ABI_ASSERTS_H\n+#define SIMCORE_ABI_ASSERTS_H\n+\n+/* Gemessen am 03.12.2026 auf x86_64 mit cc -std=c11. Die Werte sind die\n+   Schnittstelle zu ctypes, Host und spaeter JNI/WASM; ein Bruch muss den\n+   Build stoppen, nicht den Adapter. */\n+#include <limits.h>\n+#include <stddef.h>\n+#include <stdint.h>\n+\n+_Static_assert(CHAR_BIT == 8, \"8-Bit-Bytes\");\n+_Static_assert(sizeof(int32_t) == 4, \"int32_t ist 4 Byte\");\n+_Static_assert(sizeof(int64_t) == 8, \"int64_t ist 8 Byte\");\n+_Static_assert(sizeof(uint64_t) == 8, \"uint64_t ist 8 Byte\");\n+_Static_assert(sizeof(simcore_command_t_payload) == 40, \"ABI Command-Payload\");\n+_Static_assert(offsetof(simcore_command_t_payload, arg1) == 8, \"ABI Command arg1\");\n+_Static_assert(sizeof(simcore_config_t) == 56, \"ABI Config\");\n+_Static_assert(sizeof(simcore_command_t) == 4, \"ABI Command-Id\");\n+\n+#endif /* SIMCORE_ABI_ASSERTS_H */\n"
+    },
+    {
+      "op": "CREATE",
+      "path": "cpp-core/acceptance/cli_export.c",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diff": "--- a/cpp-core/acceptance/cli_export.c\n+++ b/cpp-core/acceptance/cli_export.c\n@@ -0,0 +1,56 @@\n+#include \"cli_export.h\"\n+\n+#include <inttypes.h>\n+#include <stdio.h>\n+#include <stdlib.h>\n+#include <string.h>\n+\n+static void emit_hex(const uint8_t digest[32]) {\n+    for (int i = 0; i < 32; ++i) {\n+        printf(\"%02x\", (unsigned)digest[i]);\n+    }\n+}\n+\n+void cli_emit_savecheck(simcore_world_t *world) {\n+    size_t size = 0;\n+    if (simcore_save_size(world, &size) != SIMCORE_OK) { printf(\"{\\\"error\\\":\\\"size\\\"}\\n\"); return; }\n+    uint8_t *buffer = (uint8_t *)malloc(size);\n+    if (!buffer) { printf(\"{\\\"error\\\":\\\"memory\\\"}\\n\"); return; }\n+    uint8_t digest[32];\n+    simcore_world_t *copy = NULL;\n+    simcore_config_t config = { 0u, 10, 144, 42000, SIMCORE_RES_BERRY, 875, 1000, 400, 700, 300 };\n+    int saved = simcore_save(world, buffer, size) == SIMCORE_OK\n+        && simcore_sha256(buffer, size, digest) == SIMCORE_OK;\n+    int equal = 0;\n+    if (saved && simcore_create(&copy) == SIMCORE_OK) {\n+        if (simcore_init(copy, &config) == SIMCORE_OK && simcore_load(copy, buffer, size) == SIMCORE_OK) {\n+            uint8_t left[32], right[32];\n+            equal = simcore_get_hash(world, left) == SIMCORE_OK\n+                && simcore_get_hash(copy, right) == SIMCORE_OK && memcmp(left, right, 32) == 0;\n+        }\n+        simcore_destroy(copy);\n+    }\n+    free(buffer);\n+    printf(\"{\\\"size\\\":%zu,\\\"equal\\\":%d,\\\"sha\\\":\\\"\", size, equal);\n+    if (saved) emit_hex(digest);\n+    printf(\"\\\"}\\n\");\n+}\n+\n+void cli_emit_views(simcore_world_t *world) {\n+    uint32_t count = 0;\n+    if (simcore_get_citizen_count(world, &count) != SIMCORE_OK) { printf(\"{\\\"error\\\":\\\"count\\\"}\\n\"); return; }\n+    simcore_agent_view_t *views = count ? calloc((size_t)count, sizeof(*views)) : NULL;\n+    if (count && !views) { printf(\"{\\\"error\\\":\\\"memory\\\"}\\n\"); return; }\n+    printf(\"{\\\"views\\\":[\");\n+    for (uint32_t i = 0; i < count; ++i) {\n+        if (simcore_get_agent(world, i, &views[i]) != SIMCORE_OK) { free(views); printf(\"{\\\"error\\\":\\\"agent\\\"}\\n\"); return; }\n+        const simcore_agent_view_t *v = &views[i];\n+        printf(\"%s{\\\"id\\\":%\" PRIu32 \",\\\"action\\\":%\" PRId32 \",\\\"col\\\":%\" PRId32 \",\\\"row\\\":%\" PRId32\n+               \",\\\"next_col\\\":%\" PRId32 \",\\\"next_row\\\":%\" PRId32 \",\\\"dir\\\":%\" PRId32\n+               \",\\\"progress_milli\\\":%\" PRId32 \",\\\"segment_milli\\\":%\" PRId32 \",\\\"moving\\\":%\" PRId32 \"}\",\n+               i ? \",\" : \"\", v->id, v->action, v->col, v->row, v->next_col, v->next_row,\n+               v->dir, v->progress_milli, v->segment_milli, v->moving);\n+    }\n+    printf(\"]}\\n\");\n+    free(views);\n+}\n"
+    },
+    {
+      "op": "CREATE",
+      "path": "cpp-core/acceptance/cli_export.h",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diff": "--- a/cpp-core/acceptance/cli_export.h\n+++ b/cpp-core/acceptance/cli_export.h\n@@ -0,0 +1,11 @@\n+#ifndef SIMCORE_CLI_EXPORT_H\n+#define SIMCORE_CLI_EXPORT_H\n+\n+#include \"simcore.h\"\n+\n+/* Native Exporte der Abnahme-CLI: Save-SHA und Agent-Views. Getrennt von\n+   simcore_cli.c, damit die Hotzone der CLI nicht waechst. */\n+void cli_emit_savecheck(simcore_world_t *world);\n+void cli_emit_views(simcore_world_t *world);\n+\n+#endif /* SIMCORE_CLI_EXPORT_H */\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "cpp-core/acceptance/simcore_cli.c",
+      "base_sha256": "220725affea7ff9b217c8ae43b1b3ee92d8b34d21017921391eb548a3cdcc396",
+      "diff": "--- a/cpp-core/acceptance/simcore_cli.c\n+++ b/cpp-core/acceptance/simcore_cli.c\n@@ -1,6 +1,8 @@\n #include \"simcore.h\"\n #include \"state_json.h\"\n #include \"longterm_json.h\"\n+#include \"abi_asserts.h\"\n+#include \"cli_export.h\"\n \n #include <inttypes.h>\n #include <stdio.h>\n@@ -12,39 +14,6 @@\n    dem einen Weltobjekt und der Liste der angelegten Sites. */\n \n #define MAX_TRACKED_SITES 32\n-\n-static void emit_savecheck(simcore_world_t *world) {\n-    size_t size = 0;\n-    if (simcore_save_size(world, &size) != SIMCORE_OK) {\n-        printf(\"{\\\"error\\\":\\\"size\\\"}\\n\");\n-        return;\n-    }\n-    uint8_t *buffer = (uint8_t *)malloc(size);\n-    if (!buffer) {\n-        printf(\"{\\\"error\\\":\\\"memory\\\"}\\n\");\n-        return;\n-    }\n-    int equal = 0;\n-    if (simcore_save(world, buffer, size) == SIMCORE_OK) {\n-        simcore_world_t *copy = NULL;\n-        simcore_config_t config = { 0u, 10, 144, 42000, SIMCORE_RES_BERRY, 875, 1000, 400, 700, 300 };\n-        if (simcore_create(&copy) == SIMCORE_OK) {\n-            if (simcore_init(copy, &config) == SIMCORE_OK\n-                && simcore_load(copy, buffer, size) == SIMCORE_OK) {\n-                uint8_t left[32];\n-                uint8_t right[32];\n-                if (simcore_get_hash(world, left) == SIMCORE_OK\n-                    && simcore_get_hash(copy, right) == SIMCORE_OK\n-                    && memcmp(left, right, sizeof(left)) == 0) {\n-                    equal = 1;\n-                }\n-            }\n-            simcore_destroy(copy);\n-        }\n-    }\n-    free(buffer);\n-    printf(\"{\\\"size\\\":%zu,\\\"equal\\\":%d}\\n\", size, equal);\n-}\n \n int main(void) {\n     char line[256];\n@@ -322,8 +291,10 @@\n                 }\n                 free(records);\n             }\n+        } else if (strcmp(name, \"views\") == 0) {\n+            cli_emit_views(world);\n         } else if (strcmp(name, \"savecheck\") == 0) {\n-            emit_savecheck(world);\n+            cli_emit_savecheck(world);\n         } else if (strcmp(name, \"quit\") == 0) {\n             break;\n         } else {\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "cpp-core/tests/test_harness.h",
+      "base_sha256": "97708ea6b7789abe3719496596daab67b38ca1733b8e4e9b6a79ac6192963cb1",
+      "diff": "--- a/cpp-core/tests/test_harness.h\n+++ b/cpp-core/tests/test_harness.h\n@@ -47,6 +47,7 @@\n void run_wear_tests(void);\n void run_transport_tests(void);\n void run_field_tests(void);\n+void run_sha256_tests(void);\n \n \n #define CHECK(name, expression) do { \\\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "cpp-core/tests/test_perf.c",
+      "base_sha256": "ff19f12493b87f7b2e4abd0968e4f559f1d1038a6327e08e5bf3fcdc27e9b219",
+      "diff": "--- a/cpp-core/tests/test_perf.c\n+++ b/cpp-core/tests/test_perf.c\n@@ -28,9 +28,9 @@\n    (D-72), mit Feldversion 2 (D-81) wird sie in x periodisch; die Regel bleibt\n    gleich, nur die Feldbytes ändern sich, deshalb am 03.12.2026 neu gemessen. */\n static const char *GOLDEN_WORK =\n-    \"6ac2c186cca14f14120ba398e47ce4d4c4048dd94ddcb2629b1bc13726f85e46\";\n+    \"052835e6d25c355cbfecad91160f3e9e9efe4467f48a19dab772f79698e2c7e0\";\n static const char *GOLDEN_IDLE =\n-    \"7d64b0c3250fd099ac80fab9b751344a91a24edc2d79526c08598fd51192e062\";\n+    \"5abc7402dad78add12945827c934ca1e543328c55b9b838f49e1c699d48f5ff7\";\n \n static void hex_of(const uint8_t hash[32], char out[65]) {\n     static const char digits[] = \"0123456789abcdef\";\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "cpp-core/tests/test_runner.c",
+      "base_sha256": "d6b5e47fe16def32743d22ea8f3110b340dba2d37ec579c60948026c0f33e265",
+      "diff": "--- a/cpp-core/tests/test_runner.c\n+++ b/cpp-core/tests/test_runner.c\n@@ -11,12 +11,11 @@\n     void (*run)(void);\n } test_suite_t;\n \n-static void run_core_group(void) {\n-    (void)run_core_tests();\n-}\n+static void run_core_group(void) { (void)run_core_tests(); }\n \n static const test_suite_t suites[] = {\n     { \"core\", run_core_group },\n+    { \"sha256\", run_sha256_tests },\n     { \"needs\", run_needs_tests },\n     { \"world\", run_world_tests },\n     { \"build\", run_build_tests },\n"
+    },
+    {
+      "op": "CREATE",
+      "path": "cpp-core/tests/test_sha256.c",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diff": "--- a/cpp-core/tests/test_sha256.c\n+++ b/cpp-core/tests/test_sha256.c\n@@ -0,0 +1,31 @@\n+/* FIPS 180-4: der Kern-Hash ist SHA-256, nicht \"32 Byte irgendwas\".\n+   Der Save-Vergleich gegen hashlib hat den little-endian-Laengenfehler gefunden. */\n+#include \"test_harness.h\"\n+\n+static void hex(const uint8_t digest[32], char out[65]) {\n+    for (int i = 0; i < 32; ++i) {\n+        snprintf(out + i * 2, 3, \"%02x\", (unsigned)digest[i]);\n+    }\n+    out[64] = '\\0';\n+}\n+\n+static void pruefe(const char *text, const char *soll) {\n+    uint8_t summe[32];\n+    char ist[65];\n+    const char *wort = text ? text : \"\";\n+    int ok = simcore_sha256((const uint8_t *)wort, strlen(wort), summe) == SIMCORE_OK;\n+    if (!ok) {\n+        CHECK(\"sha256: Aufruf\", 0);\n+        return;\n+    }\n+    hex(summe, ist);\n+    printf(\"  %s -> %s\\n\", wort[0] ? wort : \"(leer)\", ist);\n+    CHECK(\"sha256: FIPS-180-4-Vektor\", strcmp(ist, soll) == 0);\n+}\n+\n+void run_sha256_tests(void) {\n+    pruefe(\"\", \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\");\n+    pruefe(\"abc\", \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\");\n+    pruefe(\"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq\",\n+           \"248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1\");\n+}\n"
+    }
+  ]
+}

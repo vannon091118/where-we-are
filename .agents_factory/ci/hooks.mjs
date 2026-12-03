@@ -24,5 +24,5 @@ console.error(
     `COMMIT.OK=${stand.commitOk.vorhanden ? (stand.commitOk.leer ? 'leer' : 'nicht leer') : 'fehlt'}`,
 )
 console.error('Git-Schreibzugriff gibt es nur mit Status.0 und leerem COMMIT.OK ohne Status.1.')
-console.error('Der Main-Agent setzt die Freigabe ueber den Finalizer (--resume) nach quittiertem Distill-Report.')
+console.error('Die Freigabe setzt der Audit-Sub-Agent in der VM (leeres COMMIT.OK); der Finalizer setzt die Lauf-ID nach quittiertem Distill-Report.')
 process.exit(1)

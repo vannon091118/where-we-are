@@ -1,6 +1,8 @@
 #include "simcore.h"
 #include "state_json.h"
 #include "longterm_json.h"
+#include "abi_asserts.h"
+#include "cli_export.h"
 
 #include <inttypes.h>
 #include <stdio.h>
@@ -12,39 +14,6 @@
    dem einen Weltobjekt und der Liste der angelegten Sites. */
 
 #define MAX_TRACKED_SITES 32
-
-static void emit_savecheck(simcore_world_t *world) {
-    size_t size = 0;
-    if (simcore_save_size(world, &size) != SIMCORE_OK) {
-        printf("{\"error\":\"size\"}\n");
-        return;
-    }
-    uint8_t *buffer = (uint8_t *)malloc(size);
-    if (!buffer) {
-        printf("{\"error\":\"memory\"}\n");
-        return;
-    }
-    int equal = 0;
-    if (simcore_save(world, buffer, size) == SIMCORE_OK) {
-        simcore_world_t *copy = NULL;
-        simcore_config_t config = { 0u, 10, 144, 42000, SIMCORE_RES_BERRY, 875, 1000, 400, 700, 300 };
-        if (simcore_create(&copy) == SIMCORE_OK) {
-            if (simcore_init(copy, &config) == SIMCORE_OK
-                && simcore_load(copy, buffer, size) == SIMCORE_OK) {
-                uint8_t left[32];
-                uint8_t right[32];
-                if (simcore_get_hash(world, left) == SIMCORE_OK
-                    && simcore_get_hash(copy, right) == SIMCORE_OK
-                    && memcmp(left, right, sizeof(left)) == 0) {
-                    equal = 1;
-                }
-            }
-            simcore_destroy(copy);
-        }
-    }
-    free(buffer);
-    printf("{\"size\":%zu,\"equal\":%d}\n", size, equal);
-}
 
 int main(void) {
     char line[256];
@@ -322,8 +291,10 @@ int main(void) {
                 }
                 free(records);
             }
+        } else if (strcmp(name, "views") == 0) {
+            cli_emit_views(world);
         } else if (strcmp(name, "savecheck") == 0) {
-            emit_savecheck(world);
+            cli_emit_savecheck(world);
         } else if (strcmp(name, "quit") == 0) {
             break;
         } else {

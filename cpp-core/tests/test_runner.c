@@ -11,12 +11,11 @@ typedef struct {
     void (*run)(void);
 } test_suite_t;
 
-static void run_core_group(void) {
-    (void)run_core_tests();
-}
+static void run_core_group(void) { (void)run_core_tests(); }
 
 static const test_suite_t suites[] = {
     { "core", run_core_group },
+    { "sha256", run_sha256_tests },
     { "needs", run_needs_tests },
     { "world", run_world_tests },
     { "build", run_build_tests },

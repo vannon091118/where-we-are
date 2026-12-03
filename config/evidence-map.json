@@ -266,6 +266,30 @@
       "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Prueft Asset-Quelle und ihre Browser-/Raylib-Verdrahtung, ohne Lauf."
+    },
+    {
+      "script": "scripts/patcher/patch_validators.py",
+      "belege": ["scripts/patcher/patch_validators_tests.py"],
+      "umgebung": "ohne-host",
+      "gate": "make:patch-check",
+      "owner": "Kernel",
+      "grund": "Sprachpruefungen fuer Patchinhalte: C bleibt ohne nativen Lauf NATIVE_REQUIRED, unbekannte Typen sind UNSUPPORTED."
+    },
+    {
+      "script": "scripts/patcher/patch_check.py",
+      "belege": ["scripts/patcher/patch_check_tests.py"],
+      "umgebung": "ohne-host",
+      "gate": "make:patch-check",
+      "owner": "Kernel",
+      "grund": "Prueft Schema, Basis, Hashes, Impact und Validatoren, ohne den Arbeitsbaum zu aendern."
+    },
+    {
+      "script": "scripts/patcher/patch_mirror.py",
+      "belege": ["docs/08-validation/patch-mirror.json"],
+      "umgebung": "ohne-host",
+      "gate": "make:patch-check-vm",
+      "owner": "Kernel",
+      "grund": "Native Referenz aus echten C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe."
     }
   ],
   "pflicht": [

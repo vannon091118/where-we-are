@@ -90,8 +90,8 @@ simcore_result_t simcore_sha256(const uint8_t *data, size_t len, uint8_t out_has
         memset(block + rest + 1, 0, 56 - rest - 1);
     }
     uint64_t bit_len = (uint64_t)len * 8;
-    for (int i = 7; i >= 0; i--)
-        block[56 + i] = (uint8_t)(bit_len >> (i * 8));
+    for (int i = 0; i < 8; ++i)
+        block[56 + i] = (uint8_t)(bit_len >> ((7 - i) * 8));
     sha256_block(state, block);
     for (int i = 0; i < 8; i++)
         store_be32(out_hash + i * 4, state[i]);

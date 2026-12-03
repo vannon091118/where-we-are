@@ -1,0 +1,40 @@
+{
+  "format": "where-we-are.patch",
+  "schema_version": 1,
+  "id": "05-config",
+  "task": "Phase 5 Abschluss: 05-config (rekonstruierbarer Arbeitsstand)",
+  "base_revision": "c62de712ac6812bcb1bad4732de5858092a59dca",
+  "created": {
+    "at": "2026-12-03T21:30:00Z",
+    "by": "VANNON091118",
+    "tool": "scripts/patcher/patch_cli.py"
+  },
+  "contracts": [],
+  "checks": [],
+  "operations": [
+    {
+      "op": "MODIFY",
+      "path": "config/change-authorizations.json",
+      "base_sha256": "19e979eccf7918035e8b8b15b6e29b2fff0310c01e15e088bf0a6a2c9af2f767",
+      "diff": "--- a/config/change-authorizations.json\n+++ b/config/change-authorizations.json\n@@ -58,6 +58,20 @@\n       \"reason\": \"Merge von main in den Menue-Branch: der Startzustand vereinigt Planet-Wrap mit den Aenderungen aus main und wird nach dem Zusammenfuehren neu gemessen.\",\n       \"authorizedBy\": \"owner\",\n       \"date\": \"2026-12-03\"\n+    },\n+    {\n+      \"id\": \"CHG-9\",\n+      \"kind\": \"contract\",\n+      \"reason\": \"SHA-256-Korrektur im Kern: simcore_sha256 schrieb die Bit-Laenge little-endian in den Pad-Block, jeder Digest ausser dem Leervektor war falsch; Vertrag und Golden-Register werden neu gebunden.\",\n+      \"authorizedBy\": \"owner\",\n+      \"date\": \"2026-12-03\"\n+    },\n+    {\n+      \"id\": \"CHG-10\",\n+      \"kind\": \"start\",\n+      \"reason\": \"SHA-256-Korrektur im Kern: der Startzustand wird nach dem korrigierten Digest neu gemessen (coreHash, startHash, saveSha256).\",\n+      \"authorizedBy\": \"owner\",\n+      \"date\": \"2026-12-03\"\n     }\n   ]\n }\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "config/evidence-map.json",
+      "base_sha256": "6c05aefe6d23b16287643d762f486658341db4b8633395a32fc71c21b3516e15",
+      "diff": "--- a/config/evidence-map.json\n+++ b/config/evidence-map.json\n@@ -266,6 +266,30 @@\n       \"gate\": \"extern:ohne-host\",\n       \"owner\": \"Presentation\",\n       \"grund\": \"Prueft Asset-Quelle und ihre Browser-/Raylib-Verdrahtung, ohne Lauf.\"\n+    },\n+    {\n+      \"script\": \"scripts/patcher/patch_validators.py\",\n+      \"belege\": [\"scripts/patcher/patch_validators_tests.py\"],\n+      \"umgebung\": \"ohne-host\",\n+      \"gate\": \"make:patch-check\",\n+      \"owner\": \"Kernel\",\n+      \"grund\": \"Sprachpruefungen fuer Patchinhalte: C bleibt ohne nativen Lauf NATIVE_REQUIRED, unbekannte Typen sind UNSUPPORTED.\"\n+    },\n+    {\n+      \"script\": \"scripts/patcher/patch_check.py\",\n+      \"belege\": [\"scripts/patcher/patch_check_tests.py\"],\n+      \"umgebung\": \"ohne-host\",\n+      \"gate\": \"make:patch-check\",\n+      \"owner\": \"Kernel\",\n+      \"grund\": \"Prueft Schema, Basis, Hashes, Impact und Validatoren, ohne den Arbeitsbaum zu aendern.\"\n+    },\n+    {\n+      \"script\": \"scripts/patcher/patch_mirror.py\",\n+      \"belege\": [\"docs/08-validation/patch-mirror.json\"],\n+      \"umgebung\": \"ohne-host\",\n+      \"gate\": \"make:patch-check-vm\",\n+      \"owner\": \"Kernel\",\n+      \"grund\": \"Native Referenz aus echten C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe.\"\n     }\n   ],\n   \"pflicht\": [\n"
+    },
+    {
+      "op": "CREATE",
+      "path": "config/patch-contracts.json",
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diff": "--- a/config/patch-contracts.json\n+++ b/config/patch-contracts.json\n@@ -0,0 +1,50 @@\n+{\n+  \"schemaVersion\": 1,\n+  \"zweck\": \"Impact Mapping fuer Patch-Pruefungen: Pfadmuster, Vertraege, erforderliche Pruefungen. Ergaenzt config/evidence-map.json, ersetzt sie nicht.\",\n+  \"regeln\": [\n+    {\n+      \"id\": \"simcore\",\n+      \"muster\": [\"simcore/**\"],\n+      \"vertraege\": [\"C11\", \"ABI\", \"determinismus\", \"commands\", \"tick\", \"save-load\"],\n+      \"pruefungen\": [\"validators\", \"native\", \"parity\", \"golden\", \"mirror\"]\n+    },\n+    {\n+      \"id\": \"cpp-core\",\n+      \"muster\": [\"cpp-core/**\"],\n+      \"vertraege\": [\"C11\", \"cli\", \"serialisierung\", \"akzeptanz\"],\n+      \"pruefungen\": [\"validators\", \"native\", \"parity\", \"golden\", \"mirror\"]\n+    },\n+    {\n+      \"id\": \"host\",\n+      \"muster\": [\"host/**\"],\n+      \"vertraege\": [\"c-abi\", \"views\", \"eingabe\", \"draw\"],\n+      \"pruefungen\": [\"validators\", \"native\", \"draw\", \"mirror\"]\n+    },\n+    {\n+      \"id\": \"preview\",\n+      \"muster\": [\"preview/**\"],\n+      \"vertraege\": [\"adapter\", \"keine-zweite-wahrheit\"],\n+      \"pruefungen\": [\"validators\", \"draw\"]\n+    },\n+    {\n+      \"id\": \"content\",\n+      \"muster\": [\"content/**\"],\n+      \"vertraege\": [\"schema\", \"digest\", \"parity\", \"startzustand\"],\n+      \"pruefungen\": [\"validators\", \"parity\", \"golden\", \"mirror\"]\n+    },\n+    {\n+      \"id\": \"scripts\",\n+      \"muster\": [\"scripts/**\"],\n+      \"vertraege\": [\"tooling\"],\n+      \"pruefungen\": [\"validators\"]\n+    },\n+    {\n+      \"id\": \"governance\",\n+      \"muster\": [\"config/**\", \"docs/**\", \"AGENTS.md\", \"CLAUDE.md\", \"README.md\", \"CHANGELOG.md\",\n+                 \"VERSION\", \"Status.*\", \"Makefile\", \"assets/**\", \".agents_factory/**\",\n+                 \".agents/**\", \".github/**\", \".circleci/**\"],\n+      \"vertraege\": [\"governance\", \"belege\"],\n+      \"pruefungen\": [\"validators\"]\n+    }\n+  ]\n+}\n"
+    },
+    {
+      "op": "MODIFY",
+      "path": "config/run-evidence.json",
+      "base_sha256": "bf20470f48704eaa4be8d77252b9b5e75e5579603fc6dcad7649c8c3d7a33706",
+      "diff": "--- a/config/run-evidence.json\n+++ b/config/run-evidence.json\n@@ -4,12 +4,12 @@\n   \"arbeit\": {\n     \"datum\": \"2026-12-03\",\n     \"art\": \"ersatz\",\n-    \"grund\": \"Korrektur des Freigabe-Ledgers; nativer Repo-Preflight konnte in dieser Ausfuehrungsumgebung nicht gestartet werden.\",\n-    \"beleg\": \"GitHub-API-Korrektur: CHG-5 auf den urspruenglichen main-Wortlaut zurueckgesetzt; make gate wurde hier nicht ausgefuehrt.\",\n+    \"grund\": \"SHa-256 im Kern korrigiert (Bit-Laenge big-endian, FIPS 180-4), NIST-Vektor-Test in neuer Testdatei, Bootstrap der Einmal-Freigaben (vorgezogene CHG aus dem Arbeitsbaum), AUS-011 wirkt jetzt im Gate statt nur in check_contract, native meldet WARN_ACCEPTED statt PASS, Red-Team-Voraussetzung meldet TOOLCHAIN statt BLOCK, gesamtes Sitzungs-Delta als .wpatch.json in config/patches.\",\n+    \"beleg\": \"Preflight EXIT 0 ohne Blockade; make gate rc 0 (parity --check mit AUS-011, golden --check, preflight); Kern 398 passed/0 failed inkl. sha256-Gruppe 3/3 (leer, abc, 56 Byte); determinism_sweep --streng --seeds 1-10 PASS ohne BEFUND save-sha; Suiten patch_tests 41, patch_check_tests 11, patch_validators_tests 16, patch_mirror_tests 10, patch_impact_tests 3, determinism_sweep_tests 9; Red-Team 15/15 (zwei Golden-Faelle SKIP_BASELINE bis zum Commit); Mirror MIRROR_PASS; Rekonstruktion HEAD + 7 Patchdateien byte-identisch; CHG-9/CHG-10 vorgezogen, AUS-011 aktiv bis 2027-03-31; keine GitHub-Workflows, kein CircleCI.\",\n     \"agenten\": [\n-      \"Audit\"\n+      \"Freebuff\"\n     ],\n-    \"stand\": \"917b169c35a1821f818f77b1a7787e069958c93b09cf05bb593df69fd32604f4\",\n+    \"stand\": \"e7b175fa172560e4c3af61f5bc7462fa09fa201564f13904c86e4653a8948d6a\",\n     \"standVersion\": 2\n   }\n }\n"
+    }
+  ]
+}

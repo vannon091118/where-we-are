@@ -58,6 +58,20 @@
       "reason": "Merge von main in den Menue-Branch: der Startzustand vereinigt Planet-Wrap mit den Aenderungen aus main und wird nach dem Zusammenfuehren neu gemessen.",
       "authorizedBy": "owner",
       "date": "2026-12-03"
+    },
+    {
+      "id": "CHG-9",
+      "kind": "contract",
+      "reason": "SHA-256-Korrektur im Kern: simcore_sha256 schrieb die Bit-Laenge little-endian in den Pad-Block, jeder Digest ausser dem Leervektor war falsch; Vertrag und Golden-Register werden neu gebunden.",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "CHG-10",
+      "kind": "start",
+      "reason": "SHA-256-Korrektur im Kern: der Startzustand wird nach dem korrigierten Digest neu gemessen (coreHash, startHash, saveSha256).",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
     }
   ]
 }
