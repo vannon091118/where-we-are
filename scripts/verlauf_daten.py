@@ -76,18 +76,31 @@ def _zu_meta(meta: Path, laeufe: list[dict]) -> tuple[str, str, dict, str | None
     if not treffer:
         return "", "", {}, "kein Manifest fuer diesen Job"
     eintrag = max(treffer, key=lambda lauf: len(lauf["ordner"].parts))
-    rel = meta.relative_to(eintrag["ordner"]).parts
-    nr = rel[1] if len(rel) >= 2 and rel[0] == "jobs" else ""
-    if not nr:
-        jobs = eintrag["manifest"].get("jobs") or []
-        nr = next(
-            (str(job["nr"]) for job in jobs
-             if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")),
-            "",
+    jobs = [
+        str(job["nr"]) for job in (eintrag["manifest"].get("jobs") or [])
+        if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")
+    ]
+    if not jobs:
+        jobs = sorted(
+            kind.name for kind in (eintrag["ordner"] / "jobs").glob("*")
+            if kind.is_dir() and kind.name.isdigit()
         )
-    if not nr:
-        return eintrag["lauf"], "", eintrag["manifest"], "Job ohne Nummer im Manifest"
-    return eintrag["lauf"], nr, eintrag["manifest"], None
+    ordner_name = meta.parent.name
+    if meta.parent == eintrag["ordner"]:
+        if len(jobs) == 1:
+            return eintrag["lauf"], jobs[0], eintrag["manifest"], None
+        if not jobs:
+            return eintrag["lauf"], "", eintrag["manifest"], "Job ohne Nummer im Manifest"
+        return (
+            eintrag["lauf"], "", eintrag["manifest"],
+            "flacher Lauf mit mehreren Jobs im Manifest",
+        )
+    if ordner_name in jobs:
+        return eintrag["lauf"], ordner_name, eintrag["manifest"], None
+    return (
+        eintrag["lauf"], "", eintrag["manifest"],
+        f"Job {ordner_name} nicht im Manifest" if jobs else "Job ohne Nummer im Manifest",
+    )
 
 
 def _eintrag(id_: str, datum: str, art: str, lauf: str, status: str,

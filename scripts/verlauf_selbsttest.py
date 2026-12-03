@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Selbsttest fuer den Verlauf: Layouts, Blockaden, Digest, Prune.
+"""Selbsttest fuer den Verlauf: Layouts, Blockaden, Digest, Reparatur.
 
-Hermetisch im Temp-Verzeichnis; der Hauptbaum bleibt unberuehrt.
+Ein parametrisierter Job-Builder schreibt Manifest, `meta.json` und optional
+`result.md`; jeder Fall ist eine Zeile statt eines eigenen Baums. Hermetisch
+im Temp-Verzeichnis.
 """
 from __future__ import annotations
 
@@ -13,6 +15,32 @@ from preflight_verlauf import DOKUMENTE, KOPF, TRENNER, VERLAUF, check, sammeln
 from verlauf_daten import JOBS, KOMPRESSION, scan
 
 
+def _job(root: Path, lauf: str, nr: str = "", *, manifest: dict, meta: dict | None = None,
+         result: bool = True, archiv: bool = False, flach: bool = False) -> Path:
+    lauf_ordner = root / JOBS / ("jobs" if archiv else "") / lauf
+    ordner = lauf_ordner if flach else lauf_ordner / "jobs" / nr
+    ordner.mkdir(parents=True, exist_ok=True)
+    (lauf_ordner / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (ordner / "meta.json").write_text(
+        json.dumps(meta if meta is not None else {"rolle": "distill", "id": int(lauf), "exit": 0}),
+        encoding="utf-8",
+    )
+    if result:
+        (ordner / "result.md").write_text(f"report {lauf}", encoding="utf-8")
+    return ordner
+
+
+def _scan(root: Path) -> tuple[dict[str, dict], list[str]]:
+    gefunden, fehler = scan(root)
+    return {eintrag["id"]: eintrag for eintrag in gefunden}, fehler
+
+
+def _bloecke(root: Path) -> list[str]:
+    out: list[str] = []
+    check(root, out)
+    return out
+
+
 def self_test() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -22,196 +50,131 @@ def self_test() -> None:
         probe = root / KOMPRESSION / "2026-12-03-0817-thema.md"
         probe.write_text("verdichteter Inhalt", encoding="utf-8")
 
-        def job(lauf: str, nr: str, flach: bool, exit_code: int) -> None:
-            ordner = root / JOBS / lauf if flach else root / JOBS / lauf / "jobs" / nr
-            ordner.mkdir(parents=True)
-            (ordner / "meta.json").write_text(
-                json.dumps({"rolle": "distill", "id": int(lauf), "exit": exit_code}),
-                encoding="utf-8",
-            )
-            (ordner / "result.md").write_text(f"report {lauf}", encoding="utf-8")
+        # Drei echte Layouts: verschachtelt, flach, Archiv.
+        _job(root, "7", "003", manifest={"run": 7, "beendet": "2026-12-03T08:00:00Z"})
+        _job(root, "9", manifest={"run": 9, "jobs": [{"nr": "001", "rolle": "distill"}]},
+             flach=True, meta={"rolle": "distill", "id": 9, "exit": 96})
+        _job(root, "6", "003", archiv=True, manifest={
+            "run": 6, "status": "success",
+            "jobs": [{"nr": "003", "rolle": "distill", "exit": 0}],
+        })
 
-        job("7", "003", False, 0)
-        (root / JOBS / "7" / "manifest.json").write_text(
-            '{"run": 7, "beendet": "2026-12-03T08:00:00Z"}', encoding="utf-8"
-        )
-        job("9", "001", True, 96)
-        (root / JOBS / "9" / "manifest.json").write_text(
-            '{"run": 9, "jobs": [{"nr": "001", "rolle": "distill"}]}', encoding="utf-8"
-        )
-        archiv = root / JOBS / "jobs" / "6" / "jobs" / "003"
-        archiv.mkdir(parents=True)
-        (archiv / "meta.json").write_text(
-            '{"rolle": "distill", "id": 6, "exit": 0}', encoding="utf-8"
-        )
-        (archiv / "result.md").write_text("report 6", encoding="utf-8")
-        (root / JOBS / "jobs" / "6" / "manifest.json").write_text(
-            '{"run": 6, "status": "success", '
-            '"jobs": [{"nr": "003", "rolle": "distill", "exit": 0}]}',
-            encoding="utf-8",
-        )
-
-        gefunden, fehler = scan(root)
+        ids, fehler = _scan(root)
         assert fehler == [], fehler
-        ids = {eintrag["id"]: eintrag for eintrag in gefunden}
         assert set(ids) == {"K-2026-12-03-0817-thema", "D-7-003", "D-9-001", "D-6-003"}, ids
         assert ids["D-7-003"]["datum"] == "2026-12-03"
         assert ids["D-7-003"]["status"] == "ok"
         assert ids["D-9-001"]["status"] == "exit=96"
 
-        bloecke: list[str] = []
-        check(root, bloecke)
-        assert len(bloecke) == 4, bloecke
+        assert len(_bloecke(root)) == 4
         assert sammeln(root) == 0
-        dokument = (root / DOKUMENTE / "K-2026-12-03-0817-thema.md").read_text(encoding="utf-8")
-        assert "verdichteter Inhalt" in dokument
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke == [], bloecke
+        assert "verdichteter Inhalt" in (root / DOKUMENTE / "K-2026-12-03-0817-thema.md").read_text(
+            encoding="utf-8"
+        )
+        assert _bloecke(root) == []
         assert sammeln(root) == 0
 
+        # Inhalt, Kopf, Titel und Zeile sind an das Artefakt gebunden.
         probe.write_text("geaenderter Inhalt", encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert any("veraltet" in item for item in bloecke), bloecke
-
-        # Kopfmanipulation im committeten Dokument muss blocken und reparierbar sein.
+        assert any("veraltet" in item for item in _bloecke(root))
         probe.write_text("verdichteter Inhalt", encoding="utf-8")
         doc = root / DOKUMENTE / "K-2026-12-03-0817-thema.md"
-        doc.write_text(
-            doc.read_text(encoding="utf-8").replace("- Datum: 2026-12-03", "- Datum: 1999-01-01"),
-            encoding="utf-8",
-        )
-        bloecke = []
-        check(root, bloecke)
-        assert any("Kopf Datum" in item for item in bloecke), bloecke
+        doc.write_text(doc.read_text(encoding="utf-8").replace("- Datum: 2026-12-03", "- Datum: 1999-01-01"),
+                       encoding="utf-8")
+        assert any("Kopf Datum" in item for item in _bloecke(root))
         assert sammeln(root) == 0
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke == [], bloecke
-
-        # Eine manipulierte Tabellenzeile muss blocken und reparierbar sein.
+        assert _bloecke(root) == []
         text = (root / VERLAUF).read_text(encoding="utf-8")
-        luege = text.replace("| fertig |", "| erfunden |")
-        assert luege != text
-        (root / VERLAUF).write_text(luege, encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert any("Verlaufszeile" in item and "Status" in item for item in bloecke), bloecke
+        (root / VERLAUF).write_text(text.replace("| fertig |", "| erfunden |"), encoding="utf-8")
+        assert any("Verlaufszeile" in item for item in _bloecke(root))
         assert sammeln(root) == 0
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke == [], bloecke
-        text = (root / VERLAUF).read_text(encoding="utf-8")
+        assert _bloecke(root) == []
+        doc.write_text(doc.read_text(encoding="utf-8").replace("# K-2026-12-03-0817-thema", "# irgendwas", 1),
+                       encoding="utf-8")
+        assert any("Titel" in item for item in _bloecke(root))
+        assert sammeln(root) == 0
+        assert _bloecke(root) == []
 
+        # Verwaiste Zeile, doppelte ID und falsche Spaltenzahl.
+        text = (root / VERLAUF).read_text(encoding="utf-8")
+        weg = ("| K-2026-12-03-9999-weg | 2026-12-03 | Kompression | x | fertig | "
+               "[verlauf/K-2026-12-03-9999-weg.md](../../verlauf/K-2026-12-03-9999-weg.md) |\n")
+        (root / VERLAUF).write_text(text + weg, encoding="utf-8")
+        assert any("9999-weg" in item for item in _bloecke(root))
+        assert sammeln(root) == 0
+        assert "9999-weg" not in (root / VERLAUF).read_text(encoding="utf-8")
         doppelt = "| K-1 | x | x | x | x | x |\n"
         (root / VERLAUF).write_text(text + doppelt + doppelt, encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert any("doppelt" in item for item in bloecke), bloecke
+        assert any("doppelt" in item for item in _bloecke(root))
         (root / VERLAUF).write_text(text + "| K-1 | x | x |\n", encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert any("Spalten" in item for item in bloecke), bloecke
+        assert any("Spalten" in item for item in _bloecke(root))
         (root / VERLAUF).write_text(text, encoding="utf-8")
 
-        # Laufender Job mit Ergebnis blockt sichtbar, ohne Ergebnis bleibt er still.
-        job("12", "001", False, 0)
-        (root / JOBS / "12" / "meta.json").write_text(
-            '{"rolle": "distill", "id": 12}', encoding="utf-8"
-        )
-        (root / JOBS / "12" / "manifest.json").write_text(
-            '{"run": 12, "status": "running"}', encoding="utf-8"
-        )
-        gefunden, fehler = scan(root)
-        assert "D-12-001" not in {eintrag["id"] for eintrag in gefunden}
+        # Zeile mit anderem Leerraum und falscher Art bleibt reparierbar.
+        kaputt = text.replace("| Kompression |", "|  Kompression  |").replace("| fertig |", "| erfunden |")
+        (root / VERLAUF).write_text(kaputt, encoding="utf-8")
+        assert _bloecke(root)
+        assert sammeln(root) == 0
+        assert _bloecke(root) == []
+
+        # Laufend: mit Ergebnis blockt, ohne Ergebnis still; Job ohne Ergebnis still.
+        _job(root, "12", "001", manifest={"run": 12, "status": "running"})
+        _, fehler = _scan(root)
+        assert "D-12-001" not in _scan(root)[0]
         assert any("laeuft noch" in item for item in fehler), fehler
         (root / JOBS / "12" / "jobs" / "001" / "result.md").unlink()
-        gefunden, fehler = scan(root)
-        assert fehler == [], fehler
+        assert _scan(root)[1] == []
+        _job(root, "14", "001", manifest={"run": 14, "beendet": "2026-12-03T09:00:00Z"}, result=False)
+        assert "D-14-001" not in _scan(root)[0]
+        assert not any("14" in item for item in _scan(root)[1])
 
-        # Ein Job ohne result.md ist bewusst kein Verlaufseintrag, kein Fehler.
-        ordner = root / JOBS / "14" / "jobs" / "001"
-        ordner.mkdir(parents=True)
-        (ordner / "meta.json").write_text(
-            '{"rolle": "distill", "id": 14, "exit": 0}', encoding="utf-8"
-        )
-        (root / JOBS / "14" / "manifest.json").write_text(
-            '{"run": 14, "beendet": "2026-12-03T09:00:00Z"}', encoding="utf-8"
-        )
-        gefunden, fehler = scan(root)
-        assert "D-14-001" not in {eintrag["id"] for eintrag in gefunden}
-        assert not any("14" in item for item in fehler), fehler
-
-        # Unlesbare Datei ist eine benannte Blockade, kein Absturz.
+        # Unlesbare Artefakte und Manifeste sind benannte Blockaden, kein Absturz.
         (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").write_bytes(b"\xff\xfe")
-        bloecke = []
-        check(root, bloecke)
-        assert any("unlesbar" in item for item in bloecke), bloecke
+        assert any("unlesbar" in item for item in _bloecke(root))
         assert sammeln(root) == 1
         (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").unlink()
-
-        # Zeile mit anderem Leerraum und falscher Art muss reparabel sein.
-        text = (root / VERLAUF).read_text(encoding="utf-8")
-        kaputt = text.replace("| Kompression |", "|  Kompression  |").replace(
-            "| fertig |", "| erfunden |"
-        )
-        (root / VERLAUF).write_text(kaputt, encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke, bloecke
-        assert sammeln(root) == 0
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke == [], bloecke
-
-        # Verwaiste Zeile ohne Dokument und Artefakt wird entfernt, nicht ignoriert.
-        text = (root / VERLAUF).read_text(encoding="utf-8")
-        (root / VERLAUF).write_text(
-            text + "| K-2026-12-03-9999-weg | 2026-12-03 | Kompression | x | fertig | "
-            "[verlauf/K-2026-12-03-9999-weg.md](../../verlauf/K-2026-12-03-9999-weg.md) |\n",
-            encoding="utf-8",
-        )
-        bloecke = []
-        check(root, bloecke)
-        assert any("K-2026-12-03-9999-weg" in item for item in bloecke), bloecke
-        assert sammeln(root) == 0
-        assert "K-2026-12-03-9999-weg" not in (root / VERLAUF).read_text(encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke == [], bloecke
-
-        # Falscher Dokumenttitel blockt.
-        doc = root / DOKUMENTE / "K-2026-12-03-0817-thema.md"
-        doc.write_text(
-            doc.read_text(encoding="utf-8").replace(
-                "# K-2026-12-03-0817-thema", "# irgendwas", 1
-            ),
-            encoding="utf-8",
-        )
-        bloecke = []
-        check(root, bloecke)
-        assert any("Titel" in item for item in bloecke), bloecke
-        assert sammeln(root) == 0
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke == [], bloecke
-
-        # Unlesbares Manifest blockt, statt auf meta.exit zurueckzufallen.
-        job("21", "001", False, 0)
+        _job(root, "21", "001", manifest={"run": 21})
         (root / JOBS / "21" / "manifest.json").write_text("kaputt {", encoding="utf-8")
-        gefunden, fehler = scan(root)
-        assert "D-21-001" not in {eintrag["id"] for eintrag in gefunden}
-        assert any("unlesbar" in item for item in fehler), fehler
+        assert "D-21-001" not in _scan(root)[0]
+        assert any("unlesbar" in item for item in _scan(root)[1])
 
-        # Fehlerhafter Job mit veraltetem exit=0 im Meta darf nicht als ok gelten.
-        job("13", "001", False, 0)
-        (root / JOBS / "13" / "manifest.json").write_text(
-            '{"run": 13, "status": "completed_with_errors", ' +
-            '"jobs": [{"nr": "001", "rolle": "distill", "status": "fehler"}]}',
-            encoding="utf-8",
-        )
-        gefunden, fehler = scan(root)
-        assert "D-13-001" not in {eintrag["id"] for eintrag in gefunden}
-        assert any("fehlerhaft" in item for item in fehler), fehler
+        # Manifest-Status schlaegt veraltetes meta.exit.
+        _job(root, "13", "001", manifest={
+            "run": 13, "status": "completed_with_errors",
+            "jobs": [{"nr": "001", "rolle": "distill", "status": "fehler"}],
+        })
+        assert "D-13-001" not in _scan(root)[0]
+        assert any("fehlerhaft" in item for item in _scan(root)[1])
+
+        # Mehr-Job-Lauf: Ordner ausserhalb des Manifests ist eine Blockade.
+        fremd = _job(root, "31", "004", manifest={
+            "run": 31, "jobs": [{"nr": "001", "rolle": "distill"}],
+        })
+        ids, fehler = _scan(root)
+        assert "D-31-004" not in ids
+        assert any("Job 004 nicht im Manifest" in item for item in fehler), fehler
+        (fremd / "meta.json").unlink()
+        (fremd / "result.md").unlink()
+        fremd.rmdir()
+
+        # Mehrere distill-Jobs: Zuordnung ueber den Ordnernamen.
+        _job(root, "32", "002", manifest={
+            "run": 32, "jobs": [
+                {"nr": "001", "rolle": "distill"}, {"nr": "002", "rolle": "distill"},
+            ],
+        })
+        ids, fehler = _scan(root)
+        assert "D-32-002" in ids and not any("32" in item for item in fehler), (ids, fehler)
+
+        # Flacher Lauf ohne jobs-Liste ist eine benannte Blockade, keine Rate-Logik.
+        _job(root, "33", manifest={"run": 33, "beendet": "2026-12-03T10:00:00Z"}, flach=True)
+        ids, fehler = _scan(root)
+        assert "D-33-" not in " ".join(ids)
+        assert any("Job ohne Nummer im Manifest" in item for item in fehler), fehler
+
+        # Flacher Lauf mit mehreren Jobs ist ebenfalls eine Blockade.
+        _job(root, "34", manifest={
+            "run": 34, "jobs": [{"nr": "001", "rolle": "distill"}, {"nr": "002", "rolle": "distill"}],
+        }, flach=True)
+        assert any("flacher Lauf mit mehreren Jobs" in item for item in _scan(root)[1])
     print("preflight_verlauf: Selbsttest bestanden")

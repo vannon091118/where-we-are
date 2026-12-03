@@ -12,13 +12,18 @@ import sys
 from pathlib import Path
 
 from audit_bericht import (
-    MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, berichte, stand_aktuell,
-    vorige,
+    MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, berichte, kein_ci,
+    stand_aktuell, vorige,
 )
 from audit_pruefen import pruefen
 
 
 def abnahme(wurzel: Path, stufe: str) -> int:
+    ci = kein_ci(wurzel)
+    if ci:
+        for item in ci:
+            print(f"BLOCK: {item}")
+        return 1
     kandidaten = []
     for pfad in berichte(wurzel):
         stand = STAND.search(pfad.read_text(encoding="utf-8"))

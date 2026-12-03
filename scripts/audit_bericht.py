@@ -33,6 +33,26 @@ GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 ERLAUBT_NACH_STAND = ("audit/", "config/run-evidence.json", "docs/00-governance/agent-verlauf.md")
 
 
+CI_DATEIEN = re.compile(
+    r"(^|/)(\.github/workflows/.+\.ya?ml|\.circleci/.+\.ya?ml|"
+    r"\.gitlab-ci\.ya?ml|azure-pipelines\.ya?ml|\.gitlab/ci/.+|Jenkinsfile)$",
+    re.I,
+)
+
+
+def kein_ci(wurzel: Path) -> list[str]:
+    """Kein CI im Baum: eine getrackte Workflow-Datei ist eine Blockade."""
+    try:
+        liste = subprocess.run(
+            ["git", "ls-files"], cwd=wurzel, capture_output=True, text=True, env=GIT_ENV
+        )
+    except OSError as exc:
+        return [f"git ls-files nicht ausfuehrbar: {exc}"]
+    if liste.returncode != 0:
+        return [f"git ls-files Exit {liste.returncode}"]
+    return [f"CI-Konfiguration im Baum: {pfad}" for pfad in liste.stdout.splitlines() if CI_DATEIEN.search(pfad)]
+
+
 def abschnitte(text: str) -> tuple[dict[str, str], list[str]]:
     out: dict[str, str] = {}
     doppelt: list[str] = []

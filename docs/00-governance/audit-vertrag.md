@@ -76,6 +76,27 @@ ist oder seit dem nur `audit/`, Belege und der Stempel geaendert wurden. Ein
 10.00-Bericht fuer alten Code ist damit wertlos; ein Bericht ausser dem
 aeltesten muss seinen Vorgaenger nennen (Kette).
 
+## Akzeptierte Grenze: kein Server-Gate
+
+Der Nutzer hat GitHub Actions, CircleCI, GitLab CI und jede andere
+Server-Pipeline ausdruecklich ausgeschlossen (Entscheidung vom 03.12.2026).
+Damit ist eine Grenze akzeptiert, nicht offen:
+
+- Ein Push oder Merge am Abnahmeskript vorbei ist lokal nicht verhinderbar.
+  Der Vertrag nennt das einen Verstoss; er tut nicht so, als koenne ein Skript
+  einen entfernten Server zwingen.
+- Ein Auditbericht fuehrt diesen Punkt deshalb nicht als Finding (kein A-NN)
+  und nicht als Abnahmeblocker. Er darf nur als bewusste Grenze mit Beleg
+  auftauchen; ein Bericht, der ihn als Auftrag fordert, ist falsch.
+- Mechanisch geprueft wird das, was lokal pruefbar ist: `kein_ci()` in
+  `scripts/audit_bericht.py` liest `git ls-files` und blockt Preflight wie
+  Abnahme, sobald eine Workflow- oder Pipeline-Datei getrackt ist. Beleg:
+  `python3 -c "from audit_bericht import kein_ci; from pathlib import Path;
+  print(kein_ci(Path('.')))"` liefert `[]`.
+- Wird CI doch wieder eingefuehrt, ist das eine neue Entscheidung mit neuem
+  Befund; sie wird nie Gate, weil nur der lokale Pre-Commit im selben Baum mit
+  demselben Beleg laeuft.
+
 ## Ablauf je Phase
 
 1. Umsetzung und lokales Gate (`python3 scripts/preflight.py`) sind fertig.

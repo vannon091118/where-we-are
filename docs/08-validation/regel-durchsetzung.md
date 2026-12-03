@@ -15,8 +15,8 @@ als Grenze da und nicht als erledigt.
 - Negative Probe: `core.hooksPath` entfernt, Preflight erneut gestartet. Der
   Lauf meldet `BLOCK` mit der Aktion `make hooks`, danach wurde der Pfad
   wiederhergestellt.
-- Nicht ausgefuehrt: echter Modellauf, CircleCI, Windows, Bildbeleg. Das bleibt
-  als Grenze markiert.
+- Nicht ausgefuehrt: echter Modellauf, Windows, Bildbeleg. Das bleibt als
+  Grenze markiert; CI ist keine Grenze mehr, sondern entfernt (kein Server-Gate).
 
 ## Der Stand in einem Satz
 

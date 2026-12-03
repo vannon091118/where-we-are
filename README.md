@@ -93,10 +93,11 @@ Mensch am Bildschirm; die Grenze steht im
 [UX-Playtest](docs/08-validation/ux-playtest.md). Ein echter Playtest bleibt
 offen.
 
-Der Kern baut im Prueflauf, 380 Tests laufen durch, Preflight meldet PASS;
+Der Kern baut im Prueflauf, 395 Tests laufen durch, Preflight meldet PASS;
 verbindliches Gate ist die lokale Kette `make gate`, der `pre-commit`-Hook
-erzwingt Preflight. CircleCI bleibt der externe Status, die
-GitHub-Actions-Laeufe sind keines. Die
+erzwingt Preflight. Ein CI gibt es nicht: Workflow- und
+Pipeline-Konfigurationen sind entfernt, der Merge laeuft ausschliesslich ueber
+`scripts/abnahme_merge.sh`. Die
 Arbeit laeuft ueber die Agent-Factory in `.agents_factory`: Rollen lesen und
 pruefen, der Main-Agent setzt um, jeder Zyklus endet mit einem Destillat. Der
 aktuelle Zyklusstand steht in [AGENTS.md](AGENTS.md), die Mechanik in

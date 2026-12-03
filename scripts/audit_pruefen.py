@@ -15,7 +15,7 @@ from pathlib import Path
 
 from audit_bericht import (
     AUFTRAG, GESAMT, KATEGORIEN, STAND, auswertung, belege_gebunden, berichte,
-    kette, protokoll, vorige,
+    kette, kein_ci, protokoll, vorige,
 )
 
 
@@ -52,6 +52,7 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
 def check(wurzel: Path, blocking: list[str]) -> None:
     import subprocess
 
+    blocking.extend(kein_ci(wurzel))
     for pfad in berichte(wurzel):
         try:
             stand = STAND.search(pfad.read_text(encoding="utf-8"))
@@ -115,6 +116,17 @@ def self_test() -> None:
         assert pruefen(datei, root) == [], pruefen(datei, root)
         datei.write_text(neu.replace("Letztes Audit: audit/alt.md", "Letztes Audit: keins"), encoding="utf-8")
         assert any("Vorgaengerbericht" in item for item in pruefen(datei, root))
+
+        # Eine getrackte CI-Datei ist eine Blockade, eine ungetrackte nicht.
+        ci = root / ".github" / "workflows" / "ci.yml"
+        ci.parent.mkdir(parents=True)
+        ci.write_text("on: push\n", encoding="utf-8")
+        assert kein_ci(root) == [], kein_ci(root)
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True, env=env)
+        subprocess.run(["git", "commit", "-qm", "CI"], cwd=root, check=True, env=env)
+        assert kein_ci(root) == ["CI-Konfiguration im Baum: .github/workflows/ci.yml"], kein_ci(root)
+        subprocess.run(["git", "rm", "-q", str(ci.relative_to(root))], cwd=root, check=True, env=env)
+        assert kein_ci(root) == [], kein_ci(root)
         assert GESAMT.search(neu).group(1) == "10.00"
     print("audit_pruefen: Selbsttest bestanden")
 
