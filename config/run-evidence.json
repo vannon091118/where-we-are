@@ -4,12 +4,12 @@
   "arbeit": {
     "datum": "2026-12-03",
     "art": "ersatz",
-    "grund": "Korrektur des Freigabe-Ledgers; nativer Repo-Preflight konnte in dieser Ausfuehrungsumgebung nicht gestartet werden.",
-    "beleg": "GitHub-API-Korrektur: CHG-5 auf den urspruenglichen main-Wortlaut zurueckgesetzt; make gate wurde hier nicht ausgefuehrt.",
+    "grund": "Git-Konsolidierung: Uebernahme der zwei noch wertvollen Aenderungen aus dem Menue-Branch nach Konfliktaufloesung; die CI-Konfiguration bleibt nach der spaeteren Nutzerentscheidung entfernt.",
+    "beleg": "Preflight PASS auf dem Stand (804 Dateien); Build mit winlibs gcc 16.2, test_simcore 395/395 gruen, golden --check PASS. Audit-Abnahme fuer HEAD blockt: kein Bericht fuer HEAD, letzter Bericht 6.95 / 10.00; parity --check blockt an der Referenzmaschine.",
     "agenten": [
       "Audit"
     ],
-    "stand": "354dacd5b1388996bc797b8071384432cef79ea7b928c9b41a4a88504308bd4f",
+    "stand": "19ad086184ee4a750c232a98698bf2d2052643cfcdc9839c917a9d2690e8e2d9",
     "standVersion": 2
   }
 }

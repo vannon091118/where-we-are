@@ -213,7 +213,7 @@ def main() -> int:
     parser.add_argument("--start-change", default=None, help="Grund fuer eine bewusste Aenderung des Startzustands")
     parser.add_argument("--authorization", default=None, help="Freigabe-ID (contract) aus config/change-authorizations.json (HEAD)")
     parser.add_argument("--start-authorization", default=None,
-                        help="Freigabe-ID (start) aus config/change-authorizations.json (HEAD); ohne Angabe gilt --authorization")
+                        help="Freigabe-ID (start) aus config/change-authorizations.json (HEAD); Pflicht bei --start-change, muss von --authorization abweichen")
     args = parser.parse_args()
     self_test()
     if args.write:
