@@ -35,6 +35,7 @@ Jede Aufgabe laeuft durch die Agent Factory. Niemand wartet auf eine Aufforderun
 
 Regeln:
 
+- Beleg je Arbeitsstand: jede Aenderung braucht `config/run-evidence.json` mit Datum und `stand`, dem Hash ueber Pfad und Inhalt aller Aenderungen. `python3 scripts/preflight_run_evidence.py --stempel` setzt ihn; fehlend, veraltet oder nach jeder weiteren Aenderung blockt Preflight, auch fuer `.agents_factory/**`.
 - Agenten werden ohne Aufforderung genutzt: Arbeit verifizieren, Entscheidungen legitimieren, Follow-ups planen.
 - Parallel heisst im selben Lauf, nicht nacheinander.
 - Ein eigener Plan (`--submit`/`--plan`) ist erlaubt und ersetzt den Standardzyklus, wenn er die Pflichtpruefungen enthaelt. `evil-twin` und `red-team` sind zusaetzliche Gegenpruefungen, kein Ersatz fuer `crosscheck`.

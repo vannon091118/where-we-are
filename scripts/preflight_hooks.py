@@ -19,14 +19,12 @@ SOLL_NAME = "VANNON091118"
 SOLL_MAIL = "vannon091118@users.noreply.github.com"
 
 
+from gitquery import lauf as _git_lauf
+
+
 def _git(root: Path, *args: str, env: dict[str, str] | None = None) -> tuple[int, str]:
-    try:
-        lauf = subprocess.run(
-            ["git", *args], cwd=root, capture_output=True, text=True, env=env
-        )
-    except OSError as exc:
-        return 127, str(exc)
-    return lauf.returncode, (lauf.stdout or "").strip()
+    code, ausgabe = _git_lauf(root, *args, env=env)
+    return code, ausgabe.strip()
 
 
 def _hook_ausfuehrbar(pfad: Path) -> bool:

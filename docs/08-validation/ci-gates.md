@@ -41,6 +41,7 @@ Zwei Stufen; die lokale Kette ist die reproduzierbare Fassung.
 |---|---|---|
 | Lokal | `make gate`: Kern bauen und testen, Preflight, Parität, Goldwerte, SSOT | Exit 0 und Bericht aus demselben Baum |
 | CircleCI | Status-Kontext `ci/circleci: build-and-test` am PR-Kopf, nur `success` | Commit-Status am PR; zuletzt `c2dd387` = success |
+| Beleg | `config/run-evidence.json` mit `stand` ueber den Arbeitsstand | `make gate` blockt ohne passenden Beleg; `--stempel` erneuert ihn |
 
 `make gate` ist die versionierte Kette; der `pre-commit`-Hook führt Preflight
 zusätzlich bei jedem Commit aus. Voraussetzung ist `make hooks`: ohne Hooks

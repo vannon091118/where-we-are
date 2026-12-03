@@ -38,6 +38,7 @@ Preflight prüft zusätzlich zu Dateien, Syntax, Kanon und Hotzone:
 | Werkbank | `preflight_werkbank` | unlesbarem JSON, `node --check`-Fehler, Rolle ohne Jobvorlage oder Jobvorlage ohne Rolle |
 | Stil | `style_check.run` | verbotenem Begriff, Dublette über beide Quellen, undokumentiertem Platzhalter |
 | Pipeline | `preflight_pipeline` | fallender `Last run`-ID, Aenderung bei offenem Checkpoint, ID aelter als der lokale Archivstand |
+| Beleg je Arbeitsstand | `preflight_run_evidence` | fehlendem oder veraltetem `config/run-evidence.json`, falschem `stand`, `factory` ohne abgeschlossenen Lauf, Ersatz ohne Grund, Werkzeug-Ergebnis oder Agenten |
 | Belege | `preflight_evidence` | Verifier ohne Inventareintrag, geänderter Quelle ohne Pflichtbeleg |
 | Owner | `preflight_owners` | Hotzone-Owner, der nicht im Systeminventar steht |
 | Doc-IDs im Diff | `preflight_docids` | neuer Regelzitat-Kommentar ohne registrierte ID |

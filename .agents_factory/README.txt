@@ -63,7 +63,10 @@ oder abweicht. Kanonischer Einstieg ist `python3 scripts/preflight.py`,
 `scripts/preflight.ps1` ist nur ein optionaler Windows-Wrapper. Preflight
 prueft zusaetzlich Hooks und Identitaet, die Werkbank (JSON, `node --check`,
 Rollen gegen Jobvorlagen), den Stiltext, `Last run` gegen das lokale Manifest,
-das Verifier-Inventar in `config/evidence-map.json`, die Hotzone-Owner gegen
+das Verifier-Inventar in `config/evidence-map.json`, den Beleg je Arbeitsstand
+in `config/run-evidence.json` (Hash ueber alle Aenderungen;
+`python3 scripts/preflight_run_evidence.py --stempel` setzt ihn), die
+Hotzone-Owner gegen
 das Systeminventar und neue Regelzitate im Diff. Die versionierte Gesamtkette
 ist `make gate`.
 

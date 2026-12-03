@@ -29,6 +29,8 @@ SYNTAX_RE = re.compile(
 ROW_RE = re.compile(r"^\|\s*((?:DOC|INV)-\d{3})\s*\|")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 MARKERS = {suffix: ("//",) for suffix in C_SUFFIXES}
+# Blockkommentare gelten fuer den Regelzwang, nicht fuer die Syntaxzeile.
+BLOCK = ("/*", "*")
 MARKERS.update({".py": ("#",), ".ps1": ("#",), ".lua": ("--",)})
 # Ein Regelzitat nennt die Langfassung. Reine Implementierungskommentare nicht.
 # Wortgrenzen: die Mehrzahl trifft, 'kanonisch' nicht. Docstrings zaehlen mit.
@@ -187,7 +189,7 @@ def check_new_comment_ids(root: Path, contents: dict[str, str], blocking: list[s
         markers = MARKERS.get(Path(rel).suffix.lower())
         text = line.lstrip()
         kommentar = bool(markers) and (
-            text.startswith(markers) or text.startswith(DOCSTRING)
+            text.startswith(markers) or text.startswith(DOCSTRING) or text.startswith(BLOCK)
         ) and not text.startswith(HEADER)
         if not kommentar or not REGEL_RE.search(line):
             continue

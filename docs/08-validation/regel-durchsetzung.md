@@ -117,11 +117,17 @@ werden nicht als gelaufen behauptet.
 
 Ein Commit mit Aenderungen braucht einen Beleg: `config/run-evidence.json`
 nennt entweder einen Lauf (`art: factory`, dann muessen Archiv, Manifest-Status
-und Checkpoint passen) oder einen Ersatz (`art: ersatz`). Der Ersatz verlangt
-Grund, Werkzeug-Ergebnis und die beteiligten Agenten, und das Datum muss der
-heutige Tag sein. Damit ist der Ausweg dokumentiert und maschinell geprueft,
-statt still zu passieren: dieser Stand traegt `doctor.mjs -> SCHLUESSEL=0` als
-Ergebnis und sieben Agentenpakete.
+und Checkpoint passen) oder einen Ersatz (`art: ersatz`, dann Grund,
+Werkzeug-Ergebnis und Agentenliste). Der Beleg gilt fuer genau einen Stand:
+`stand` ist der SHA-256 ueber Pfad und Inhalts-Hash jeder Aenderung, die
+Belegdatei ausgenommen. Der Git-Index zaehlt bewusst nicht mit, sonst
+zerbraeche derselbe Stand zwischen `--stempel` und `pre-commit`. `python3
+scripts/preflight_run_evidence.py --stempel` schreibt Datum und Hash; jede
+weitere Aenderung macht ihn ungueltig. Die Stufe sieht den ungefilterten
+Git-Status, also auch `.agents_factory/**`; die Werkbank kann sich nicht
+selbst ausnehmen. Dieser Stand traegt `doctor.mjs -> SCHLUESSEL=0` als
+Ergebnis und sieben Agentenpakete. Grenze: `factory` ist in einem frischen
+Klon nicht belegbar, weil das Archiv gitignored ist; dort bleibt nur `ersatz`.
 
 ## Pruefprotokoll dieses Stands
 
@@ -141,6 +147,20 @@ Ergebnis und sieben Agentenpakete.
   mit `Arbeitsstand ohne Beleg`; `# Regeln gelten.` und `"""Kanon gilt."""`
   blocken mit `Regelzitat ohne genau eine Doc-ID`; beide Proben wurden
   zurueckgenommen, der Baum ist sauber.
+- Zweites Audit: 6,5/10. Beanstandet wurden der tages- statt standgebundene
+  Beleg, die Ausnahme der Werkbank von ihrer eigenen Regel, der Bypass
+  `/* Regel 7 gilt. */`, fehlende Doku des Mechanismus und die Ueberladung
+  der Pipeline-Stufe. Danach: eigene Stufe `preflight_run_evidence` mit
+  Stand-Hash, ungefilterter Git-Status, Blockkommentare im Regelzwang,
+  `gitquery` als einziger Git-Zugriff, `run-evidence` in AGENTS.md,
+  Preflight-Vertrag, ci-gates und README.txt.
+- Proben nach dem zweiten Audit: Aenderung an `.agents_factory/roles/basher.txt`
+  blockt mit `stand passt nicht`; `/* Regel 7 gilt. */` blockt; der Baum ist
+  sauber, der Stempel steht.
+- Der erste Commit dieser Runde wurde vom `pre-commit`-Hook blockt: der Hash
+  enthielt noch den Git-Zustand, und `git add` aendert ihn von `??` auf `A `.
+  Damit war der Hook kein Dekor. Der Hash zaehlt jetzt nur Pfad und Inhalt;
+  dieselbe Probe (stempeln, stagen, committen) laeuft durch.
 - Selbsttest-Zwischenfall: Der erste Commit-Versuch liess den Doc-ID-Selbsttest
   im Hauptbaum committen (Commit `Basis`, Committer `Test <t@example.org>`),
   weil die Testumgebung nicht hermetisch war. Commit zurueckgerollt, Test
