@@ -96,16 +96,12 @@ def _jobs(eintrag: dict) -> tuple[list[str], str | None]:
 def _nr_flach(jobs: list[str]) -> tuple[str, str | None]:
     if len(jobs) == 1:
         return jobs[0], None
-    if not jobs:
-        return "", "Job ohne Nummer im Manifest"
     return "", "flacher Lauf mit mehreren Jobs im Manifest"
 
 
 def _nr_verschachtelt(ordner_name: str, jobs: list[str]) -> tuple[str, str | None]:
     if ordner_name in jobs:
         return ordner_name, None
-    if not jobs:
-        return "", "Job ohne Nummer im Manifest"
     return "", f"Job {ordner_name} nicht im Manifest"
 
 

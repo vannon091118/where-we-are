@@ -48,14 +48,18 @@ WHITELIST_ARGV = (
     ("python3", "scripts/audit_pruefen.py", "--self-test"),
     ("python3", "scripts/audit_abnahme.py", "--self-test"),
     ("bash", "-n", "scripts/abnahme_merge.sh"),
+    ("git", "ls-files"),
+    ("git", "status"),
+    ("git", "status", "--porcelain"),
+    ("git", "status", "--short"),
 )
-WHITELIST_PRAEFIX_ARGV = (
-    ("git", "ls-files"), ("git", "show"), ("git", "rev-parse"),
-    ("git", "status"), ("git", "log"), ("grep",), ("rg",),
-)
-GIT_CONFIG_LESEND = ("--get", "--get-regexp", "--list")
-SHELL_META = (";", "|", "&", ">", "<", "$", "`", "\n", "\\")
+SHELL_META = (";", "|", "&", ">", "<", "$", "`", "\n", "\\\\")
 MAX_BELEGE = 40
+
+
+def _beleg_token(token: str) -> bool:
+    """Ein Argument ohne Option, Zuweisung oder Metazeichen."""
+    return bool(token) and not token.startswith("-") and "=" not in token
 
 
 def beleg_argv(cmd: str) -> tuple[list[str] | None, str | None]:
@@ -70,11 +74,23 @@ def beleg_argv(cmd: str) -> tuple[list[str] | None, str | None]:
         return None, "leere Belegzeile"
     if tuple(argv) in WHITELIST_ARGV:
         return argv, None
-    if tuple(argv[:2]) in WHITELIST_PRAEFIX_ARGV:
-        return argv, None
-    if tuple(argv[:1]) in WHITELIST_PRAEFIX_ARGV:
-        return argv, None
-    if len(argv) >= 3 and argv[:2] == ["git", "config"] and argv[2] in GIT_CONFIG_LESEND:
+    if argv[0] == "git" and len(argv) >= 2:
+        rest = argv[2:]
+        if argv[1] == "show" and rest[:1] == ["--stat"] and all(_beleg_token(t) for t in rest[1:]):
+            return argv, None
+        if argv[1] == "rev-parse" and rest and all(
+            t in ("--short", "--verify") or _beleg_token(t) for t in rest
+        ):
+            return argv, None
+        if argv[1] == "log" and all(
+            t == "--oneline" or re.fullmatch(r"-\d+", t) for t in rest
+        ):
+            return argv, None
+        if argv[1] == "config" and len(rest) >= 2 and rest[0] in ("--get", "--get-regexp"):
+            return argv, None
+        if argv[1] == "config" and rest[:1] == ["--list"]:
+            return argv, None
+    if argv[0] == "grep":
         return argv, None
     return None, f"Beleg '{cmd}' steht nicht auf der Whitelist"
 
