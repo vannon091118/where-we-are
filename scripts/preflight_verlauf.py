@@ -42,9 +42,27 @@ def _datum(pfad: Path, fallback: date) -> str:
         return fallback.isoformat()
 
 
-def _lauf_aus(meta: Path, res: Path) -> str:
+def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str]:
+    """Lauf und Jobnummer aus Manifest, sonst aus dem Pfad; flach ohne nr."""
     rel = meta.relative_to(res).parts
-    return rel[1] if rel[0] == "jobs" and len(rel) > 1 else rel[0]
+    archiv = rel[0] == "jobs"
+    lauf = rel[1] if archiv else rel[0]
+    if archiv:
+        nr = rel[2] if len(rel) > 3 else ""
+    else:
+        nr = rel[2] if len(rel) > 3 and rel[1] == "jobs" else ""
+    run_dir = res / "jobs" if archiv else res
+    manifest = _meta(run_dir / lauf / "manifest.json")
+    if manifest.get("run") is not None:
+        lauf = str(manifest["run"])
+    if not nr:
+        jobs = manifest.get("jobs") or []
+        nr = next(
+            (str(job.get("nr")) for job in jobs
+             if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")),
+            "flach",
+        )
+    return lauf, nr
 
 
 def _meta(pfad: Path) -> dict:
@@ -68,8 +86,7 @@ def _distill_jobs(root: Path) -> list[dict[str, str]]:
         ergebnis = meta_pfad.parent / "result.md"
         if not ergebnis.is_file():
             continue
-        lauf = _lauf_aus(meta_pfad, res)
-        nummer = meta_pfad.parent.name if meta_pfad.parent.name.isdigit() else "flach"
+        lauf, nummer = _lauf_und_nr(meta_pfad, res)
         out.append({
             "id": f"D-{lauf}-{nummer}",
             "datum": _datum(ergebnis, date.today()),
@@ -190,16 +207,27 @@ def self_test() -> None:
             '{"rolle": "distill", "id": 6, "exit": 0}', encoding="utf-8"
         )
         (archiv / "result.md").write_text("report", encoding="utf-8")
+        # Flacher Lauf: Job direkt im Lauf, Nummer steht im Manifest.
+        flach = root / JOBS / "9"
+        flach.mkdir(parents=True)
+        (flach / "manifest.json").write_text(
+            '{"run": 9, "jobs": [{"nr": "001", "rolle": "distill"}]}', encoding="utf-8"
+        )
+        (flach / "meta.json").write_text(
+            '{"rolle": "distill", "id": 9, "exit": 0}', encoding="utf-8"
+        )
+        (flach / "result.md").write_text("report", encoding="utf-8")
 
         gefunden = {eintrag["id"]: eintrag for eintrag in artefakte(root)}
         assert set(gefunden) == {
-            "K-2026-12-03-0817-thema", "D-7-003", "D-6-003"
+            "K-2026-12-03-0817-thema", "D-7-003", "D-6-003", "D-9-001"
         }, gefunden
         assert gefunden["D-7-003"]["lauf"] == "7"
+        assert gefunden["D-9-001"]["lauf"] == "9"
 
         bloecke: list[str] = []
         check(root, bloecke)
-        assert len(bloecke) == 3, bloecke
+        assert len(bloecke) == 4, bloecke
         assert sammeln(root) == 0
         bloecke = []
         check(root, bloecke)

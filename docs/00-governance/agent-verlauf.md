@@ -24,8 +24,10 @@ sind ausdruecklich lokal.
 Erkannt wird, was die Runtime tatsaechlich schreibt: Kompressionen als
 `.agents/kompression/JJJJ-MM-TT-HHMM-<thema>.md`, Distill-Reports ueber
 `meta.json` mit `rolle: distill` im Job-Ordner `<lauf>/jobs/<nr>` (flache Jobs
-direkt im Lauf), Archiv unter `agent_result/jobs/<lauf>/<nr>/`. Die ID ist
-`D-<lauf>-<nr>`; `K-<dateiname>` fuer Kompressionen.
+direkt im Lauf), Archiv unter `agent_result/jobs/<lauf>/<nr>/`. Lauf und
+Nummer kommen aus `manifest.json`, nicht aus dem Pfad geraten; ein flacher
+Job ohne Nummer heisst `D-<lauf>-flach`. Die ID ist `D-<lauf>-<nr>`;
+`K-<dateiname>` fuer Kompressionen.
 
 `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende Zeilen an.
 Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige lokale
