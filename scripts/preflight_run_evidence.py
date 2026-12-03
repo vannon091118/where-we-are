@@ -60,91 +60,6 @@ def stand_aus(root: Path, changes: dict[str, str]) -> str:
     return stand(zeilen)
 
 
-def _erster_beleg_commit(root: Path) -> str | None:
-    """Erster Commit der ersten Elternkette, dessen Beleg ein `stand`-Feld traegt."""
-    revs = (gitquery.text(root, "rev-list", "--first-parent", "--reverse", "HEAD") or "").split()
-    for sha in revs:
-        blob = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
-        if not blob:
-            continue
-        try:
-            arbeit = (json.loads(blob.decode("utf-8")).get("arbeit") or {})
-        except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
-            continue
-        if isinstance(arbeit, dict) and "stand" in arbeit:
-            return sha
-    return None
-
-
-def _main_ref(root: Path) -> str | None:
-    for ref in ("origin/main", "main"):
-        if gitquery.text(root, "rev-parse", "--verify", "-q", ref):
-            return ref
-    return None
-
-
-def _kette(root: Path, basis: str) -> list[str]:
-    """Alle Commits seit der Basis, die nicht schon auf main liegen.
-
-    `--no-merges` ueberspringt den Merge selbst; die Seitenzweige kommen
-    trotzdem mit. Wer auf main liegt, ist nicht Teil dieses Arbeitsstands.
-    """
-    revs = (gitquery.text(root, "rev-list", "--no-merges", f"{basis}..HEAD") or "").split()
-    main = _main_ref(root)
-    gabel = (gitquery.text(root, "merge-base", "HEAD", main) or "").strip() if main else ""
-    if gabel:
-        revs = [
-            sha for sha in revs
-            if gitquery.lauf(root, "merge-base", "--is-ancestor", sha, gabel)[0] != 0
-        ]
-    else:
-        erste = set((gitquery.text(root, "rev-list", "--first-parent", f"{basis}..HEAD") or "").split())
-        revs = [sha for sha in revs if sha in erste]
-    return list(reversed(revs)) + [basis]
-
-
-def commit_kette(root: Path) -> list[str]:
-    """Jeder Commit seit dem ersten Stand-Beleg braucht einen gueltigen Beleg.
-
-    Fasst ein Commit nur die Belegdatei an, entfaellt die Hash-Pruefung, nicht
-    die Feldpruefung. Ein Code-Commit ohne Belegdatei blockt auch dann, wenn er
-    per `--no-verify` an den Hooks vorbeiging.
-    """
-    basis = _erster_beleg_commit(root)
-    if basis is None:
-        return []
-    kette = _kette(root, basis)
-    status, checkpoint = _manifest(root, archiv_ids(root))
-    blocks: list[str] = []
-    for sha in kette:
-        roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
-        if roh is None:
-            continue
-        pfade = [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
-        andere = [rel for rel in pfade if rel != EVIDENZ]
-        kurz = sha[:8]
-        datei = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
-        try:
-            daten = json.loads(datei.decode("utf-8")) if datei else None
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            daten = None
-        if daten is None:
-            if andere:
-                blocks.append(f"Commit {kurz} ohne {EVIDENZ}")
-            continue
-        soll = None
-        if andere:
-            soll = stand(
-                sorted((rel, _inhalt(gitquery.bytes_out(root, "show", f"{sha}:{rel}"))) for rel in andere)
-            )
-        datum = (gitquery.text(root, "log", "-1", "--format=%cs", sha) or "").strip()
-        blocks.extend(
-            f"Commit {kurz}: {item}"
-            for item in pruefe(daten, [], soll, datum, archiv_ids(root), status, checkpoint)
-        )
-    return blocks
-
-
 def archiv_ids(root: Path) -> list[int]:
     basis = root / ARCHIV
     if not basis.is_dir():
@@ -228,6 +143,8 @@ def _lade(root: Path) -> tuple[dict | None, list[str]]:
 def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
     """`changes` ist der ungefilterte Git-Status; die Belegdatei zaehlt nur als Pruefling."""
     if not changes:
+        from preflight_commit_chain import commit_kette
+
         blocking.extend(commit_kette(root))
         return
     eintrag, fehler = _lade(root)

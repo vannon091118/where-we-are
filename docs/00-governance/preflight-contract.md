@@ -38,7 +38,7 @@ Preflight prüft zusätzlich zu Dateien, Syntax, Kanon und Hotzone:
 | Werkbank | `preflight_werkbank` | unlesbarem JSON, `node --check`-Fehler, Rolle ohne Jobvorlage oder Jobvorlage ohne Rolle |
 | Stil | `style_check.run` | verbotenem Begriff, Dublette über beide Quellen, undokumentiertem Platzhalter |
 | Pipeline | `preflight_pipeline` | fallender `Last run`-ID, Aenderung bei offenem Checkpoint, ID aelter als der lokale Archivstand |
-| Beleg je Arbeitsstand | `preflight_run_evidence` | fehlendem oder veraltetem `config/run-evidence.json`, falschem `stand`, `factory` ohne abgeschlossenen Lauf, Ersatz ohne Grund, Werkzeug-Ergebnis oder Agenten |
+| Beleg je Arbeitsstand | `preflight_run_evidence`, `preflight_commit_chain` | fehlendem oder veraltetem `config/run-evidence.json`, falschem `stand`, `factory` ohne abgeschlossenen Lauf, Ersatz ohne Grund, Werkzeug-Ergebnis oder Agenten |
 | Belege | `preflight_evidence` | Verifier ohne Inventareintrag, geänderter Quelle ohne Pflichtbeleg |
 | Owner | `preflight_owners` | Hotzone-Owner, der nicht im Systeminventar steht |
 | Doc-IDs im Diff | `preflight_docids` | neuer Regelzitat-Kommentar ohne registrierte ID |
@@ -50,7 +50,10 @@ eingeschlossen; Commits, die auf `main` liegen, bleiben außen vor.
 `git commit --no-verify` umgeht die Hooks, nicht diese Prüfung: der nächste
 Preflight-Lauf oder `make gate` meldet den fehlenden oder falschen
 Commit-Beleg, auch nach einem `--no-ff`-Merge. Bewusste Grenze: Historie vor
-dem ersten Stand-Beleg wird nicht nachträglich geprüft.
+dem ersten Stand-Beleg wird nicht nachträglich geprüft. In einem
+Shallow-Klon hat der oberste Commit keinen erreichbaren Elternteil; dort
+prüft die Stufe seine Pflichtfelder, nicht den Hash, weil sein Diff nicht
+rekonstruierbar ist.
 
 Jede Stufe hat einen deterministischen Selbsttest und läuft ohne Netz. Fehlt
 für eine Stufe die Umgebung (kein Git, kein Node), ist das eine benannte

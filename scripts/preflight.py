@@ -28,6 +28,7 @@ import gitquery
 import kernel_capacity
 import style_check
 from preflight_build import run_build_checks
+from preflight_commit_chain import self_test as chain_self_test
 from preflight_contracts import BANNED, check_content_contracts, check_decision_register, self_test as contracts_self_test
 from preflight_docids import check_doc_registry, check_new_comment_ids, self_test as docids_self_test
 from preflight_docpaths import check_host_paths, self_test as docpaths_self_test
@@ -84,6 +85,7 @@ def self_test() -> None:
     werkbank_self_test()
     pipeline_self_test()
     run_evidence_self_test()
+    chain_self_test()
     gitquery.self_test()
     evidence_self_test()
     owners_self_test()
