@@ -64,7 +64,7 @@ def _kette(root: Path, basis: str) -> list[str]:
     return list(reversed(revs)) + [basis]
 
 
-def _andere(root: Path, sha: str) -> list[str]:
+def _andere(root: Path, sha: str) -> list[str] | None:
     """Dateien eines Commits ohne Beleg: gegen den ersten Elternteil.
 
     `git show` liefert bei Merge-Commits nur den kombinierten Diff, also die
@@ -75,10 +75,10 @@ def _andere(root: Path, sha: str) -> list[str]:
     eltern = (gitquery.text(root, "rev-list", "--parents", "-n", "1", sha) or "").split()[1:]
     if eltern:
         treffer = gitquery.pfade_gegen(root, eltern[0], sha)
-        return sorted(treffer) if treffer is not None else []
+        return sorted(treffer) if treffer is not None else None
     roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
     if roh is None:
-        return []
+        return None
     return [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
 
 
@@ -90,8 +90,14 @@ def commit_kette(root: Path) -> list[str]:
     status, checkpoint = _manifest(root, archiv_ids(root))
     blocks: list[str] = []
     for sha in _kette(root, basis):
-        andere = [rel for rel in _andere(root, sha) if rel != EVIDENZ]
+        eigene = _andere(root, sha)
         kurz = sha[:8]
+        if eigene is None:
+            blocks.append(
+                f"Commit {kurz}: Elternvergleich fehlgeschlagen; Stand nicht pruefbar"
+            )
+            continue
+        andere = [rel for rel in eigene if rel != EVIDENZ]
         datei = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
         try:
             daten = json.loads(datei.decode("utf-8")) if datei else None
@@ -176,6 +182,12 @@ def _repo_probe() -> None:
             os.environ.update(gerettet)
         assert any("stand passt nicht" in item for item in blocks), blocks
         assert flach_blocks == [], flach_blocks
+        original = gitquery.pfade_gegen
+        gitquery.pfade_gegen = lambda *args, **kwargs: None
+        try:
+            assert _andere(root, "HEAD") is None
+        finally:
+            gitquery.pfade_gegen = original
 
 
 def self_test() -> None:

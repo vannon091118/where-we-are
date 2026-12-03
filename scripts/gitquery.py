@@ -30,7 +30,7 @@ def text(root: Path, *args: str, env: dict[str, str] | None = None) -> str | Non
 
 
 def sauber() -> dict[str, str]:
-    """Umgebung ohne GIT_*-Steuerung; ein Selbsttest darf nicht im Hauptbaum landen."""
+    """Umgebung ohne GIT_*-Steuerung, damit ein Aufruf im Zielrepo bleibt."""
     return {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
 
 

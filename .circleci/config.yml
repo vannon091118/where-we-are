@@ -4,15 +4,17 @@ version: 2.1
 jobs:
   build-and-test:
     docker:
-      - image: cimg/node:22.14.0
+      - image: cimg/python:3.12-node
     resource_class: medium
     steps:
       - checkout
       - run:
           name: Werkzeuge
           command: |
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends build-essential python3
+            python3 --version
+            node --version
+            make --version
+            gcc --version | head -1
       - run:
           name: Hooks und Identitaet
           command: |
