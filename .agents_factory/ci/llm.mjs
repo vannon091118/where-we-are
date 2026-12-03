@@ -1,6 +1,6 @@
 // Ein Lauf ohne Freebuff: Prompt, Key-Routing, read-only Werkzeuge, ein Protokoll.
 import { createWriteStream } from 'node:fs'
-import { closeSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -334,6 +334,18 @@ async function runde(nachrichten, schluesselWert, mitWerkzeugen = true) {
   // Atomar ueber 'wx' in checkpoint.mjs; parallele Jobs sehen EEXIST.
   if (!modelllaufMarkiert) {
     beginneModelllauf(id)
+    // E5: Ein Lauf ohne diesen Marker hat kein Modell gestartet. Die Pipeline
+    // oeffnet dann keinen Checkpoint und gibt auch nichts frei. Der Marker
+    // liegt im Run-Ordner und, falls die Pipeline einen Job-Ordner uebergibt,
+    // zusaetzlich dort; so ueberlebt die Evidenz auch einen Absturz vor der
+    // Zuweisung von job.runId.
+    const marker = `${JSON.stringify({ runId: id, zeit: new Date().toISOString(), pid: process.pid })}\n`
+    writeFileSync(path.join(dir, 'modellstart.json'), marker, 'utf8')
+    if (process.env.AGENT_RESULT_DIR) {
+      const jobDir = path.resolve(ROOT, process.env.AGENT_RESULT_DIR)
+      mkdirSync(jobDir, { recursive: true })
+      writeFileSync(path.join(jobDir, 'modellstart.json'), marker, 'utf8')
+    }
     modelllaufMarkiert = true
   }
   const steuerung = new AbortController()

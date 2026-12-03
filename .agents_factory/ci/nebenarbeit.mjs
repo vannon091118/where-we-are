@@ -1,5 +1,6 @@
-// Slot-B-Auswahl: Review vor Hygiene vor Fallback. Rein entscheidend, damit
-// der Scheduler und der Test dieselbe Funktion benutzen.
+// Nebenarbeits-Auswahl fuer den Nachlauf: Review vor Hygiene vor Fallback.
+// Der Scheduler oeffnet Slot B nur bei Review; ohne Review laeuft diese
+// Funktion erst nach dem letzten Hauptjob und liefert dann Hygiene/Fallback.
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

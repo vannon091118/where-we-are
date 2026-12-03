@@ -18,12 +18,13 @@ payload=$(node -e 'const [befehl, branch] = process.argv.slice(1); process.stdou
 }
 printf '%s\n' "$payload" | "$wrapper" after terminal-command
 status=$?
-mkdir -p "$root/.agents_factory/state"
+state_dir=${AGENT_STATE_DIR:-$root/.agents_factory/state}
+mkdir -p "$state_dir"
 node -e '
 const fs = require("node:fs")
 const [datei, event, befehl, branch, status] = process.argv.slice(1)
 const zeit = new Date().toISOString().replace(/\.\d{3}Z$/, "Z")
 const zeile = { zeit, quelle: `git-${event}`, ereignis: "git-hook-exit", befehl, branch, exit: Number(status) }
 fs.appendFileSync(datei, `${JSON.stringify(zeile)}\n`)
-' "$root/.agents_factory/state/hooks.jsonl" "$event" "$befehl" "$branch" "$status" || true
+' "$state_dir/hooks.jsonl" "$event" "$befehl" "$branch" "$status" || true
 exit "$status"

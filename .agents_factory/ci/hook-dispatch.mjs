@@ -4,16 +4,16 @@
 // Claude-/Freebuff-Payload kommt als JSON von stdin, Exit 2 blockiert.
 // Die Hooks sind ein mechanischer Riegel, keine Sicherheitsgrenze.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pruefeFreigabe } from './checkpoint.mjs'
-import { aktuellerRequest, blockerAktualisieren, blockerPruefen, freigabePruefen, offeneBlocker, reviewAnfordern } from './reviews.mjs'
+import { STATE_BASIS, aktuellerRequest, blockerAktualisieren, blockerPruefen, freigabePruefen, offeneBlocker, reviewAnfordern } from './reviews.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const SPUR = path.join(ROOT, '.agents_factory', 'state', 'hooks.jsonl')
+const SPUR = path.join(STATE_BASIS, 'hooks.jsonl')
 const LOCK = path.join(ROOT, '.agents_factory', 'runtime.lock', 'pid.json')
-const TYPEN = new Set(['any-tool', 'terminal-command', 'file-change', 'file-edit', 'file-write', 'file-read', 'other'])
+const TYPEN = new Set(['all', 'any-tool', 'terminal-command', 'file-change', 'file-edit', 'file-write', 'file-read', 'other'])
 
 const [zeitpunkt, typ] = process.argv.slice(2)
 if ((zeitpunkt !== 'before' && zeitpunkt !== 'after') || !TYPEN.has(typ)) {
@@ -54,7 +54,7 @@ const payload = liesEingabe()
 if (process.env.HOOK_TRACE) {
   try {
     mkdirSync(path.dirname(process.env.HOOK_TRACE), { recursive: true })
-    appendFileSync(process.env.HOOK_TRACE, `${JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd(), envRequest: process.env.AGENT_REQUEST ?? null, payload })}\n`, 'utf8')
+    appendFileSync(process.env.HOOK_TRACE,       `${JSON.stringify({ pid: process.pid, argv: process.argv.slice(2), cwd: process.cwd(), envRequest: process.env.AGENT_REQUEST ?? null, payload })}\n`, 'utf8')
   } catch {
     // Protokoll ist Beweis, keine Pflicht.
   }
@@ -113,11 +113,22 @@ function geaenderteDateien() {
   }
 }
 
+function klassifiziere(t) {
+  const terminal = t === 'terminal-command' || (t === 'all' && werkzeug === 'Bash')
+  const datei =
+    t === 'file-change' ||
+    t === 'file-edit' ||
+    t === 'file-write' ||
+    (t === 'all' && ['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(werkzeug))
+  return { terminal, datei, other: t === 'other' || (t === 'all' && !terminal && !datei) }
+}
+
 function before() {
   // Erfuellte Blocker (neuer GO + abgehakter TODO) werden vor jeder Pruefung
   // geschlossen; sonst bliebe das Repository trotz erledigter Korrektur zu.
   blockerAktualisieren()
-  if (typ === 'terminal-command') {
+  const { terminal: istTerminal, datei: istDatei, other: istOther } = klassifiziere(typ)
+  if (istTerminal) {
     const art = gitAktion(eingabe.command)
     if (!art) return 0
     const alt = pruefeFreigabe()
@@ -137,7 +148,7 @@ function before() {
     return 0
   }
 
-  if (typ === 'file-change' || typ === 'file-edit' || typ === 'file-write') {
+  if (istDatei) {
     const zielPfad = ziel(eingabe)
     const relativ = zielPfad ? path.relative(ROOT, zielPfad).split(path.sep).join('/') : ''
     if (relativ.split('/')[0] === '.agents_factory' && laufAktiv()) {
@@ -148,7 +159,7 @@ function before() {
     return 0
   }
 
-  if (typ === 'other') {
+  if (istOther) {
     // spawn_agents startet Reviewer und darf nie an einem Blocker scheitern.
     if (werkzeug === 'spawn_agents') return 0
     // Geschuetzte Abschluss-/Handoff-Aktionen pruefen ihren konkreten Zweck.
@@ -166,24 +177,15 @@ function before() {
 }
 
 function after() {
-  if (typ === 'file-edit' || typ === 'file-write' || typ === 'file-change') {
+  const { datei: istDatei } = klassifiziere(typ)
+  if (istDatei) {
     const datei = ziel(eingabe)
     const relativ = datei ? path.relative(ROOT, datei).split(path.sep).join('/') : ''
     if (relativ && existsSync(datei) && !relativ.startsWith('.agents_factory/state/')) {
       const anfrage = reviewAnfordern({ request, datei: relativ, rolle: 'main' })
       protokolliere({ ereignis: 'review', datei: relativ, hash: anfrage.hash, uebersprungen: Boolean(anfrage.uebersprungen) })
-      // Ohne aktive Pipeline wird die Review-Queue sofort durch den CLI-Pfad
-      // abgearbeitet; der Hook wartet nicht auf einen spaeteren Lauf.
-      if (!anfrage.uebersprungen && !laufAktiv()) {
-        const kind = spawn(process.execPath, [path.join(ROOT, '.agents_factory', 'ci', 'pipeline.mjs'), '--review'], {
-          cwd: ROOT,
-          detached: true,
-          stdio: 'ignore',
-          windowsHide: true,
-        })
-        kind.unref()
-        protokolliere({ ereignis: 'review-cli', gestartet: true })
-      }
+      // E2: Der After-Hook sammelt nur. Den Pruefprozess startet ausschliesslich
+      // `pipeline --review` oder der Scheduler, nie der Edit-Hook.
       return 0
     }
     return 0
@@ -191,7 +193,7 @@ function after() {
 
   const ergebnis = payload.tool_response ?? payload.tool_result ?? null
   const exit = ergebnis && typeof ergebnis === 'object' ? ergebnis.exit_code ?? ergebnis.exit ?? null : null
-  const befehl = typ === 'terminal-command' ? String(eingabe.command ?? '') : undefined
+  const befehl = typ === 'terminal-command' || (typ === 'all' && werkzeug === 'Bash') ? String(eingabe.command ?? '') : undefined
   const branch = typeof payload.branch === 'string' ? payload.branch : undefined
   protokolliere({ werkzeug, befehl, branch, datei: ziel(eingabe) || undefined, exit })
   return 0

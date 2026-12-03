@@ -25,7 +25,7 @@ const storePaare = Object.values(store.hooks ?? {})
 const erwartetPaare = Object.values(hookEintraege().hooks)
   .flat()
   .flatMap((g) => (g.hooks ?? []).map((h) => `${g.matcher}|${h.command}`))
-ok(fabrik.length === 14, 'Store: 14 Factory-Hooks vollstaendig')
+ok(fabrik.length === erwartetHooks.length, 'Store: Factory-Hooks vollstaendig')
 ok(JSON.stringify(storePaare) === JSON.stringify(erwartetPaare), 'Store: Matcher und Commands entsprechen der Quelle')
 ok(fabrik.every((h) => !String(h.command).includes('\\')), 'Store: keine Backslash-Pfade')
 ok(fabrik.every((h) => String(h.command).startsWith(WRAPPER)), 'Store: Wrapper entspricht der kanonischen Quelle')
@@ -93,7 +93,7 @@ ok(
   'Sync: RTK-Commands erhalten',
 )
 ok(!nachHooks.some((h) => String(h.command).includes('old')), 'Sync: alte Factory-Commands ersetzt')
-ok(nachHooks.filter((h) => istFactoryCommand(h.command)).length === 14, 'Sync: 14 kanonische Factory-Commands')
+ok(nachHooks.filter((h) => istFactoryCommand(h.command)).length === erwartetHooks.length, 'Sync: kanonische Factory-Commands')
 const gemischt = nachSync.hooks.PreToolUse.find((g) => (g.hooks ?? []).some((h) => h.command === 'gemischt fremd'))
 ok(
   gemischt?.hooks?.length === 1 && gemischt.hooks[0].command === 'gemischt fremd',
@@ -120,7 +120,7 @@ const gemischtHooks = Object.values(gemischtKonfig.hooks ?? {}).flat().flatMap((
 ok(
   gemischtKonfig.theme === 'dark' &&
     gemischtHooks.some((h) => h.command === 'fremd notification') &&
-    gemischtHooks.filter((h) => istFactoryCommand(h.command)).length === 14,
+    gemischtHooks.filter((h) => istFactoryCommand(h.command)).length === erwartetHooks.length,
   'Settings: fremde Einstellungen bleiben erhalten',
 )
 rmSync(tmpMerge, { recursive: true, force: true })

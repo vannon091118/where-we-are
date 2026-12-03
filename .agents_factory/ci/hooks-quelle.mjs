@@ -23,13 +23,11 @@ export function normalisiereWrapper(wert) {
 // Absoluter Wrapper: funktioniert ohne PATH-Abhaengigkeit in cmd und der App.
 export const WRAPPER = normalisiereWrapper(process.env.HOOK_WRAPPER || path.join(ROOT, 'factory-hook.cmd'))
 
-const TYPEN = [
-  ['any-tool', '*'],
-  ['terminal-command', 'Bash'],
-  ['file-change', 'Edit|Write'],
-  ['file-read', 'Read'],
-  ['other', 'spawn_agents'],
-]
+// Eine Gruppe pro Phase. Der Dispatcher entscheidet anhand des Payloads, ob
+// ein Bash-, Datei- oder sonstiger Aufruf vorliegt. Das Harness startet fuer
+// PreToolUse und PostToolUse je einen Prozess; mehr Gruppen wuerden pro Edit
+// nur zusaetzliche Prozesse starten.
+const TYPEN = [['all', '*']]
 
 export function hookEintraege(wrapper = WRAPPER) {
   const befehlWrapper = normalisiereWrapper(wrapper)

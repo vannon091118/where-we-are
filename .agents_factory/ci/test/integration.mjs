@@ -1,5 +1,7 @@
 // Integrationstests: echter Review-CLI-Prozess, echte Queue, echte Checkpoints.
 // Der Reviewer wird ueber REVIEW_MOCK_RESULT eingespeist; kein Modellaufruf.
+// Der State liegt in einem temporaeren Verzeichnis (E9), nie im Produktions-State.
+import './isolated-state.mjs'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -7,8 +9,9 @@ import os from 'node:os'
 import { spawn } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { seitenlauf } from '../prozess.mjs'
-import { ROOT, checkpointSchreiben, dateiHash, freigabePruefen, naechsteReview, offeneBlocker, queueAbschliessen, recycling, reviewAnfordern, validiereReview } from '../reviews.mjs'
+import { ROOT, STATE, checkpointSchreiben, dateiHash, freigabePruefen, naechsteReview, offeneBlocker, queueAbschliessen, recycling, reviewAnfordern, reviewVorhanden, validiereReview } from '../reviews.mjs'
 import { naechsteNebenarbeit } from '../nebenarbeit.mjs'
+import { hashTodos, leseTodos, setzeQuittung } from '../checkpoint.mjs'
 import { pruefeLease } from '../leases.mjs'
 
 const request = `itest-${Date.now()}`
@@ -24,10 +27,11 @@ const ok = (bedingung, name) => {
   console.log(`OK ${n}: ${name}`)
 }
 const queue = () => reviewAnfordern({ request, datei, rolle: 'test', auftrag: 'Datei muss Fassung eins enthalten.' })
-const QUEUE_DIR = path.join(ROOT, '.agents_factory', 'state', 'reviews', 'queue')
-const INFLIGHT_DIR = path.join(ROOT, '.agents_factory', 'state', 'reviews', 'inflight')
-const QUARANTINE_DIR = path.join(ROOT, '.agents_factory', 'state', 'reviews', 'quarantine')
-const DONE_DIR = path.join(ROOT, '.agents_factory', 'state', 'reviews', 'done')
+const QUEUE_DIR = path.join(STATE, 'queue')
+const INFLIGHT_DIR = path.join(STATE, 'inflight')
+const QUARANTINE_DIR = path.join(STATE, 'quarantine')
+const DONE_DIR = path.join(STATE, 'done')
+for (const ordner of [QUEUE_DIR, INFLIGHT_DIR, QUARANTINE_DIR, DONE_DIR, path.join(STATE, 'fixes'), path.join(STATE, 'checkpoints')]) mkdirSync(ordner, { recursive: true })
 const leereInflight = () => {
   for (const name of readdirSync(INFLIGHT_DIR).filter((n) => n.endsWith('.json') || n.endsWith('.lock'))) rmSync(path.join(INFLIGHT_DIR, name), { force: true })
 }
@@ -81,7 +85,7 @@ ok(!freigabePruefen(request, [datei]).ok, 'Aenderung nach GO invalidiert den Che
 lauf = await reviewMit((a) => mock(a, 'NO_GO', [{ id: 'F1', severity: 'blocking', problem: 'Fassung zwei falsch' }]))
 const blocker = offeneBlocker(request)
 ok(lauf.exit === 0 && blocker.length === 1, 'NO_GO erzeugt genau einen Blocker')
-const fixDatei = path.join(ROOT, '.agents_factory', 'state', 'reviews', 'fixes', `${request}.md`)
+const fixDatei = path.join(STATE, 'fixes', `${request}.md`)
 ok(existsSync(fixDatei) && /REVIEW-FIX:/.test(readFileSync(fixDatei, 'utf8')), 'Fix-TODO wird geschrieben')
 ok(!freigabePruefen(request, [datei]).ok, 'Blocker sperrt die Freigabe')
 
@@ -399,7 +403,33 @@ const ohne = reviewAnfordern({ request: null, datei: 'AGENTS.md' })
 ok(ohne.request === 'unassigned', 'fehlender Request wird nicht als main erfunden')
 for (const name of readdirSync(QUEUE_DIR)) rmSync(path.join(QUEUE_DIR, name), { force: true })
 
-// Slot-B-Prioritaet.
+// E6: Quittung per Kommando setzt nur genannte IDs, ohne den Hash zu aendern.
+const report = '# Report\n\n- [ ] T-001 erster Punkt\n- [ ] T-002 zweiter Punkt\n'
+const quittung = setzeQuittung(report, ['T-001'])
+const quittungTodos = leseTodos(quittung.text)
+ok(quittung.ok && quittungTodos.find((t) => t.id === 'T-001')?.erledigt === true, 'E6: --quittieren setzt die genannte TODO')
+ok(quittungTodos.find((t) => t.id === 'T-002')?.erledigt === false, 'E6: --quittieren laesst andere TODOs unberuehrt')
+ok(hashTodos(leseTodos(quittung.text)) === hashTodos(leseTodos(report)), 'E6: Quittung veraendert den normalisierten Report-Hash nicht')
+ok(setzeQuittung(report, ['T-999']).ok === false, 'E6: unbekannte TODO-ID wird abgelehnt')
+
+// E4: Slot B oeffnet nur bei Review; danach folgt der Nachlauf.
+leereQueue()
+leereInflight()
+ok(reviewVorhanden() === false, 'E4a: leere Queue und kein Claim oeffnen Slot B nicht')
+queue()
+ok(reviewVorhanden() === true, 'E4a: eine Review-Anfrage oeffnet Slot B')
+// Ein veralteter Hash ist keine Arbeit und darf keinen Slot oeffnen.
+const staleDatei = `artifacts/agents/${request}-stale.md`
+const staleVoll = path.join(ROOT, staleDatei)
+writeFileSync(staleVoll, 'Stale Fassung eins\n', 'utf8')
+leereQueue()
+const stale = reviewAnfordern({ request, datei: staleDatei, rolle: 'test' })
+writeFileSync(staleVoll, 'Stale Fassung zwei\n', 'utf8')
+ok(!stale.uebersprungen && reviewVorhanden() === false, 'E4a: veralteter Hash oeffnet Slot B nicht')
+rmSync(path.join(QUEUE_DIR, `${stale.id}.json`), { force: true })
+rmSync(staleVoll, { force: true })
+leereQueue()
+leereInflight()
 ok(naechsteNebenarbeit({ reviewVorhanden: true, hygieneNoetig: true }) === 'review', 'Review hat Vorrang vor Hygiene')
 ok(naechsteNebenarbeit({ reviewVorhanden: false, hygieneNoetig: true }) === 'hygiene', 'ohne Review folgt Hygiene')
 ok(naechsteNebenarbeit({ reviewVorhanden: false, hygieneNoetig: false }) === 'fallback', 'ohne beides folgt Fallback')
