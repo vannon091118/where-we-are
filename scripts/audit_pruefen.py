@@ -24,6 +24,8 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
     if pfad.name.startswith("9999"):
         return [f"{rel}: Probebericht (Dateiname 9999*) zaehlt nicht als Audit"]
     text = pfad.read_text(encoding="utf-8")
+    if not STAND.search(text):
+        return [f"{rel}: 'Stand: <sha>' fehlt"]
     _, gesamt, fehler, teile = auswertung(text, rel)
     if fehler:
         return list(dict.fromkeys(fehler))
@@ -80,7 +82,7 @@ def self_test() -> None:
         (root / "audit" / "belege").mkdir(parents=True)
         zeilen = "\n".join(f"| {k} | 10.00 | `make audit` Exit 0 |" for k in KATEGORIEN)
         gut = (
-            "## User Aufgabe\nAuftrag.\n\n## Ergebnis letztes Audit\nLetztes Audit: keins\n\n"
+            "## User Aufgabe\nStand: 0000000\nAuftrag.\n\n## Ergebnis letztes Audit\nLetztes Audit: keins\n\n"
             f"## Audit\n| Kategorie | Note | Begruendung |\n|---|---|---|\n{zeilen}\n\n"
             "## Gesamtbewertung\nGesamt: 10.00 / 10.00\n\n"
             "## Umsetzungsauftraege\n- A-01: Nichts offen, Abnahme erteilt.\n"
@@ -105,6 +107,10 @@ def self_test() -> None:
         probe.write_text(gut, encoding="utf-8")
         assert any("Probebericht" in item for item in pruefen(probe, root)), pruefen(probe, root)
         probe.unlink()
+        ohne = root / "audit" / "ohne-stand.md"
+        ohne.write_text(gut.replace("Stand: 0000000\n", ""), encoding="utf-8")
+        assert any("'Stand: <sha>' fehlt" in item for item in pruefen(ohne, root)), pruefen(ohne, root)
+        ohne.unlink()
         (root / "audit" / "vorlage.md").write_text("<!-- vorlage -->\n## User Aufgabe\n", encoding="utf-8")
         datei.write_text(gut.replace("Gesamt: 10.00 / 10.00", "Gesamt: 10.00 / 10.00"), encoding="utf-8")
         assert pruefen(datei, root) == [], pruefen(datei, root)
@@ -115,7 +121,7 @@ def self_test() -> None:
         subprocess.run(["git", "add", "-A"], cwd=root, check=True, env=env)
         subprocess.run(["git", "commit", "-qm", "Basis"], cwd=root, check=True, env=env)
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, env=env).stdout.strip()
-        alt = gut.replace("## User Aufgabe\n", f"## User Aufgabe\nStand: {sha}\n")
+        alt = gut.replace("Stand: 0000000", f"Stand: {sha}")
         (root / "audit" / "alt.md").write_text(alt, encoding="utf-8")
         neu = alt.replace("Letztes Audit: keins", "Letztes Audit: audit/alt.md\n- A-01: erledigt, Beleg da.")
         datei.write_text(neu, encoding="utf-8")
