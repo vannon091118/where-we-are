@@ -13,6 +13,7 @@ from pathlib import Path
 
 from audit_bericht import (
     MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, berichte, stand_aktuell,
+    vorige,
 )
 from audit_pruefen import pruefen
 
@@ -29,7 +30,8 @@ def abnahme(wurzel: Path, stufe: str) -> int:
         return 1
     pfad = max(kandidaten, key=lambda p: STAND.search(p.read_text(encoding="utf-8")).group(1))
     text = pfad.read_text(encoding="utf-8")
-    noten, gesamt, fehler, _ = auswertung(text, pfad.name)
+    noten, gesamt, fehler, teile = auswertung(text, pfad.name)
+    offen, _ = vorige(teile, wurzel, pfad.name)
     fehler = list(dict.fromkeys(fehler + pruefen(pfad, wurzel)))
     if fehler or gesamt is None:
         for item in fehler:
@@ -37,9 +39,9 @@ def abnahme(wurzel: Path, stufe: str) -> int:
         return 1
     minimum = min(noten.values())
     schwelle = PR_SCHWELLE if stufe == "pr" else MERGE_SCHWELLE
-    frei = gesamt >= schwelle[0] and minimum >= schwelle[1]
-    print(f"{pfad.name}: Gesamt {gesamt:.2f}, Minimum {minimum:.2f}; "
-          f"{stufe.upper()} {'frei' if frei else 'blockiert'}")
+    frei = gesamt >= schwelle[0] and minimum >= schwelle[1] and offen == 0
+    print(f"{pfad.name}: Gesamt {gesamt:.2f}, Minimum {minimum:.2f}, "
+          f"offene Vorgaengerpunkte {offen}; {stufe.upper()} {'frei' if frei else 'blockiert'}")
     return 0 if frei else 1
 
 

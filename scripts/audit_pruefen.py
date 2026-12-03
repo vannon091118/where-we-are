@@ -25,7 +25,7 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
     _, gesamt, fehler, teile = auswertung(text, rel)
     if fehler:
         return list(dict.fromkeys(fehler))
-    offen, vorige_fehler = vorige(teile, wurzel, rel)
+    _, vorige_fehler = vorige(teile, wurzel, rel)
     fehler.extend(vorige_fehler)
 
     auftraege = AUFTRAG.findall(teile["Umsetzungsauftraege"])
@@ -46,8 +46,6 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
         fehler.append(f"{rel}: {protokollfehler}")
     else:
         fehler.extend(belege_gebunden(text, eintraege, rel))
-    if offen:
-        fehler.append(f"{rel}: {offen} offene Punkte aus dem letzten Audit")
     return list(dict.fromkeys(fehler))
 
 
