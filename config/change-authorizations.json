@@ -34,7 +34,7 @@
     {
       "id": "CHG-5",
       "kind": "contract",
-      "reason": "T2/D-81: Der Gelaendegenerator wird in x periodisch (Planet-Wrap) und traegt Feldversion 2. Eine Aenderung, zwei Gates: dieselbe Freigabe deckt den Vertrag und den Startzustand, weil beide aus derselben Kartengeometrie folgen.",
+      "reason": "Handsammeln im Paritaetsvektor belegen: die fuenf hand_gather-Rezepte kommen ohne Werkzeug aus, verbrauchen ihre Quelle und der Host meldet die Zusatzmaterialien an; der Vektor muss den neuen Rezeptstand und die Quellenertzuege abbilden.",
       "authorizedBy": "owner",
       "date": "2026-12-03"
     },
