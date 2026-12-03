@@ -10,7 +10,6 @@ zum lokalen Inhalt passt. Die Erkennung liegt in `verlauf_daten.scan`.
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -25,11 +24,11 @@ TRENNER = "|---|---|---|---|---|---|"
 FENCE = "~~~~"
 
 
-def _tabelle(text: str) -> tuple[list[str], str | None]:
+def _tabelle(text: str) -> tuple[list[dict[str, str]], str | None]:
     """Nur Eintragszeilen; andere Tabellen im Dokument bleiben unberuehrt."""
     if KOPF not in text or TRENNER not in text:
         return [], "keine Eintraege-Tabelle"
-    ids: list[str] = []
+    zeilen: list[dict[str, str]] = []
     for zeile in text.splitlines():
         if not zeile.startswith("|"):
             continue
@@ -38,8 +37,14 @@ def _tabelle(text: str) -> tuple[list[str], str | None]:
             continue
         if len(spalten) != SPALTEN:
             return [], f"Zeile mit {len(spalten)} statt {SPALTEN} Spalten: {zeile[:60]}"
-        ids.append(spalten[0])
-    return ids, None
+        zeilen.append(dict(zip(
+            ("id", "datum", "art", "lauf", "status", "dokument"), spalten
+        )))
+    return zeilen, None
+
+
+def _link(id_: str) -> str:
+    return f"[verlauf/{id_}.md](../../verlauf/{id_}.md)"
 
 
 def _kopf(dokument: str) -> dict[str, str]:
@@ -88,9 +93,35 @@ def _dokument(eintrag: dict[str, str]) -> str:
 def _zeile(eintrag: dict[str, str]) -> str:
     return (
         f"| {eintrag['id']} | {eintrag['datum']} | {eintrag['art']} | "
-        f"{eintrag['lauf']} | {eintrag['status']} | "
-        f"[verlauf/{eintrag['id']}.md](../../verlauf/{eintrag['id']}.md) |"
+        f"{eintrag['lauf']} | {eintrag['status']} | {_link(eintrag['id'])} |"
     )
+
+
+def _zeilen_gebunden(root: Path, zeilen: list[dict[str, str]]) -> list[str]:
+    """Die sichtbare Zeile muss exakt zum Kopf des verlinkten Dokuments passen."""
+    abweichungen: list[str] = []
+    for zeile in zeilen:
+        id_ = zeile["id"]
+        if zeile["dokument"] != _link(id_):
+            abweichungen.append(
+                f"Verlaufszeile {id_}: Link {zeile['dokument']!r} statt {_link(id_)!r}"
+            )
+            continue
+        try:
+            dokument = (root / DOKUMENTE / f"{id_}.md").read_text(encoding="utf-8")
+        except OSError:
+            abweichungen.append(f"Verlaufszeile {id_}: Dokument fehlt")
+            continue
+        kopf = _kopf(dokument)
+        for name, schluessel in (
+            ("Datum", "datum"), ("Art", "art"), ("Lauf", "lauf"), ("Status", "status"),
+        ):
+            if kopf.get(name) != zeile[schluessel]:
+                abweichungen.append(
+                    f"Verlaufszeile {id_}: {name}={zeile[schluessel]!r} "
+                    f"statt Kopf {kopf.get(name)!r}"
+                )
+    return abweichungen
 
 
 def _lese(root: Path) -> str | None:
@@ -105,7 +136,7 @@ def sammeln(root: Path) -> int:
     if text is None:
         print(f"BLOCK: {VERLAUF} fehlt; Verlauf ist Pflicht")
         return 1
-    ids, fehler = _tabelle(text)
+    zeilen, fehler = _tabelle(text)
     if fehler:
         print(f"BLOCK: {VERLAUF}: {fehler}")
         return 1
@@ -114,7 +145,8 @@ def sammeln(root: Path) -> int:
         for item in lesefehler:
             print(f"BLOCK: {item}")
         return 1
-    vorhanden = set(ids)
+    vorhanden = {zeile["id"] for zeile in zeilen}
+    nach_id = {eintrag["id"]: eintrag for eintrag in gefunden}
     offen = [eintrag for eintrag in gefunden if eintrag["id"] not in vorhanden]
     (root / DOKUMENTE).mkdir(parents=True, exist_ok=True)
     repariert = 0
@@ -130,78 +162,31 @@ def sammeln(root: Path) -> int:
             continue
         pfad.write_text(_dokument(eintrag), encoding="utf-8")
         repariert += 1
-    if not offen and not repariert:
+    zu_reparieren = [
+        (zeile, nach_id[zeile["id"]])
+        for zeile in zeilen
+        if zeile["id"] in nach_id and _zeilen_gebunden(root, [zeile])
+    ]
+    if not offen and not repariert and not zu_reparieren:
         print("Verlauf: keine neuen fertigen Artefakte")
         return 0
     for eintrag in offen:
         (root / DOKUMENTE / f"{eintrag['id']}.md").write_text(
             _dokument(eintrag), encoding="utf-8"
         )
+    neu = text
+    for zeile, eintrag in zu_reparieren:
+        alt = "| " + " | ".join(zeile.values()) + " |"
+        neu = neu.replace(alt, _zeile(eintrag))
+        repariert += 1
     if offen:
         rows = "\n".join(_zeile(eintrag) for eintrag in offen)
-        (root / VERLAUF).write_text(text.rstrip("\n") + "\n" + rows + "\n", encoding="utf-8")
+        neu = neu.rstrip("\n") + "\n" + rows
+    if neu != text:
+        (root / VERLAUF).write_text(neu + "\n", encoding="utf-8")
     print(f"Verlauf ergaenzt: {len(offen)} Dokumente, repariert: {repariert}")
     for eintrag in offen:
         print(f"- {eintrag['id']} ({eintrag['art']}, {eintrag['status']})")
-    return 0
-
-
-def _in_head(root: Path, pfad: str) -> bool:
-    """Datei existiert im HEAD-Commit, nicht nur auf der Platte."""
-    result = subprocess.run(
-        ["git", "cat-file", "-e", f"HEAD:{pfad}"], cwd=root, capture_output=True
-    )
-    return result.returncode == 0
-
-
-def _zeile_in_head(root: Path, id_: str) -> bool:
-    result = subprocess.run(
-        ["git", "show", f"HEAD:{VERLAUF}"], cwd=root, capture_output=True, text=True
-    )
-    return result.returncode == 0 and id_ in _tabelle(result.stdout)[0]
-
-
-def prune(root: Path) -> int:
-    """Loescht lokale Kompressionen, deren Dokument mit Digest committet ist.
-
-    Laeufe bleiben lokal: die Runtime rotiert und archiviert sie. Gelöscht wird
-    nur, was der geteilte Verlauf bereits vollstaendig traegt.
-    """
-    text = _lese(root)
-    if text is None:
-        print(f"BLOCK: {VERLAUF} fehlt")
-        return 1
-    ids, fehler = _tabelle(text)
-    if fehler:
-        print(f"BLOCK: {VERLAUF}: {fehler}")
-        return 1
-    gefunden, lesefehler = scan(root)
-    if lesefehler:
-        for item in lesefehler:
-            print(f"BLOCK: {item}")
-        return 1
-    vorhanden = set(ids)
-    entfernt = 0
-    for eintrag in gefunden:
-        if eintrag["art"] != "Kompression" or eintrag["id"] not in vorhanden:
-            continue
-        dokument = root / DOKUMENTE / f"{eintrag['id']}.md"
-        relativ = dokument.relative_to(root).as_posix()
-        try:
-            inhalt = dokument.read_text(encoding="utf-8")
-        except OSError:
-            print(f"uebersprungen (kein Dokument): {eintrag['quelle']}")
-            continue
-        abweichung = _pruefe_dokument(inhalt, eintrag)
-        if abweichung:
-            print(f"uebersprungen (Dokument veraltet: {abweichung}): {eintrag['quelle']}")
-            continue
-        if not _in_head(root, relativ) or not _zeile_in_head(root, eintrag["id"]):
-            print(f"uebersprungen (nicht in HEAD committet): {eintrag['quelle']}")
-            continue
-        (root / eintrag["quelle"]).unlink(missing_ok=True)
-        entfernt += 1
-    print(f"Aufgeraeumt: {entfernt} Kompressionen")
     return 0
 
 
@@ -211,13 +196,15 @@ def check(root: Path, blocking: list[str]) -> None:
     if text is None:
         blocking.append(f"{VERLAUF} fehlt; Verlauf ist Pflicht")
         return
-    ids, fehler = _tabelle(text)
+    zeilen, fehler = _tabelle(text)
     if fehler:
         blocking.append(f"{VERLAUF}: {fehler}")
         return
+    ids = [zeile["id"] for zeile in zeilen]
     doppelt = sorted(id_ for id_, anzahl in Counter(ids).items() if anzahl > 1)
     if doppelt:
         blocking.append(f"Verlauf doppelt: {', '.join(doppelt)}")
+    blocking.extend(_zeilen_gebunden(root, zeilen))
     gefunden, lesefehler = scan(root)
     blocking.extend(lesefehler)
     vorhanden = set(ids)
@@ -257,6 +244,7 @@ def main() -> int:
     if args.sammeln:
         return sammeln(root)
     if args.prune:
+        from verlauf_prune import prune
         return prune(root)
     blocking: list[str] = []
     check(root, blocking)

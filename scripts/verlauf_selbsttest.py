@@ -85,7 +85,20 @@ def self_test() -> None:
         check(root, bloecke)
         assert bloecke == [], bloecke
 
+        # Eine manipulierte Tabellenzeile muss blocken und reparierbar sein.
         text = (root / VERLAUF).read_text(encoding="utf-8")
+        luege = text.replace("| fertig |", "| erfunden |")
+        assert luege != text
+        (root / VERLAUF).write_text(luege, encoding="utf-8")
+        bloecke = []
+        check(root, bloecke)
+        assert any("Verlaufszeile" in item and "Status" in item for item in bloecke), bloecke
+        assert sammeln(root) == 0
+        bloecke = []
+        check(root, bloecke)
+        assert bloecke == [], bloecke
+        text = (root / VERLAUF).read_text(encoding="utf-8")
+
         doppelt = "| K-1 | x | x | x | x | x |\n"
         (root / VERLAUF).write_text(text + doppelt + doppelt, encoding="utf-8")
         bloecke = []

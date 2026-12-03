@@ -36,7 +36,7 @@ Preflight prüft zusätzlich zu Dateien, Syntax, Kanon und Hotzone:
 |---|---|---|
 | Hooks und Identität | `preflight_hooks` | fehlendem `core.hooksPath`, fehlenden Hookdateien, fremder Git-Identität |
 | Werkbank | `preflight_werkbank` | unlesbarem JSON, `node --check`-Fehler, Rolle ohne Jobvorlage oder Jobvorlage ohne Rolle |
-| Verlauf | `preflight_verlauf` | fertiger lokaler Kompression oder Distill-Report ohne Zeile in `docs/00-governance/agent-verlauf.md` |
+| Verlauf | `preflight_verlauf` | fertiger lokaler Kompression oder Distill-Report ohne Zeile in `docs/00-governance/agent-verlauf.md`; Dokumentkopf oder Tabellenzeile weicht vom Artefakt ab; laufender Lauf mit Ergebnis |
 | Stil | `style_check.run` | verbotenem Begriff, Dublette über beide Quellen, undokumentiertem Platzhalter |
 | Pipeline | `preflight_pipeline` | fallender `Last run`-ID, Aenderung bei offenem Checkpoint, ID aelter als der lokale Archivstand |
 | Beleg je Arbeitsstand | `preflight_run_evidence`, `preflight_commit_chain` | fehlendem oder veraltetem `config/run-evidence.json`, falschem `stand`, `factory` ohne abgeschlossenen Lauf, Ersatz ohne Grund, Werkzeug-Ergebnis oder Agenten |
