@@ -1,0 +1,33 @@
+# Verlauf: Kompressionen und Distill-Reports
+
+Dieses Dokument ist der geteilte Verlauf. Die Rohdaten sind es nicht.
+
+## Zwei Ablagen, zwei Reichweiten
+
+- **Lokal, geraeteabhaengig:** `.agents/kompression/` und
+  `.agents_factory/agent_result/` (samt `jobs/` und Archiv-Rotation) liegen
+  gitignored im Arbeitsverzeichnis der jeweiligen Umgebung. Jede Maschine hat
+  ihre eigenen Laeufe, Exits und Kompressionen; ein Pfad aus einem fremden
+  Rechner existiert hier nicht und wird hier nicht behauptet.
+- **Geteilt, committet:** dieses Dokument. Es nennt je abgeschlossenem
+  Artefakt eine Zeile mit Datum, Art, Lauf und lokalem Quellpfad. Der Verlauf
+  waechst nur durch Anhaengen (`--sammeln`), nie durch Umschreiben alter
+  Zeilen; damit bleiben parallele Agenten auf anderen Systemen orientiert,
+  ohne fremde Job-Ordner zu erwarten.
+
+Ein Eintrag belegt, dass das Artefakt fertig war und in den Verlauf gehoert.
+Er belegt nicht, dass eine andere Umgebung denselben Lauf hatte: die Quellen
+sind ausdruecklich lokal.
+
+## Mechanik
+
+`python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende Zeilen an.
+Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige lokale
+Kompression oder ein fertiger Distill-Report ohne Zeile blockt. Hat eine
+Umgebung keine lokalen Artefakte, gibt es nichts zu pruefen; der Lauf meldet
+dann keine Blockade und keine fremde Pruefung.
+
+## Eintraege
+
+| ID | Datum | Art | Lauf | Quelle (lokal) |
+|---|---|---|---|---|

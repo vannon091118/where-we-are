@@ -74,7 +74,7 @@ Diese Tabelle ist die einzige Rangliste. `CLAUDE.md` verweist darauf und wiederh
 3. Fehlende oder beschaedigte Resultate als Blockade melden, nicht als gelesen.
 4. Nichts als geprueft betrachten, bevor es tatsaechlich geprueft wurde.
 5. `completed_with_errors` ist ein abgeschlossener Run mit bekannten Fehlern; `running` ist kein Abschluss.
-6. Die Ergebnisse sind gitignored: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht.
+6. Die Rohdaten der Runs sind gitignored und geraeteabhaengig: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht. Geteilt wird der Verlauf in `docs/00-governance/agent-verlauf.md` (Regel 12); fertige Distill-Reports stehen dort mit Zeile, nicht als fremder Run-Ordner.
 
 Die `.agents_factory`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene. Seit dem Workflow-Checkpoint setzt der Finalizer die ID erst, wenn der Distill-Report quittiert ist; der Zustand steht im Manifest (`checkpoint`), nicht als zweite Statusliste in dieser Datei.
 
@@ -190,12 +190,13 @@ Pre-0.1 hat keine offenen Produktentscheidungen. Eine neue Unklarheit wird ein E
 
 Ein Kommentar, der eine Regel zitiert (Regel, Vertrag, Invariante, Kanon), nennt genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Reine Implementierungskommentare bleiben frei. Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner und prueft im Diff jedes neue Regelzitat gegen die Registry. Bestehende Kommentare bleiben unangetastet.
 
-## Regel 12: Kontext-Kompression dokumentieren (lokale Praxis)
+## Regel 12: Kontext-Kompression und Distill-Reports im Verlauf (Pflicht)
 
 Jede Kontext-Kompression dieses Chats wird als eigene Datei unter
 `.agents/kompression/` abgelegt: `JJJJ-MM-TT-HHMM-<kurzthema>.md`. Der Ordner
-ist lokale Ablage nach Regel 0e, gitignored, kein Runtime-Pfad und kein
-Cleanup-Rest.
+ist lokale Ablage nach Regel 0e, gitignored und geraeteabhaengig: jede
+Umgebung hat ihre eigenen Dateien, ein Pfad aus einem anderen Rechner ist hier
+keine Wahrheit.
 
 - Jede Datei traegt den vollstaendigen Verlauf in verdichteter Form: Auftrag,
 gelesene Regeln und Vertraege, Stand von Baum und Pipeline (Last run, Runs,
@@ -207,9 +208,11 @@ langen Laeufen die letzten beiden, gegen den Baum. Was dort steht und nicht
 mehr stimmt, wird korrigiert.
 - Die Ablage ist ein Protokoll, keine zweite Wahrheit: widerspricht sie dem
 Baum, gilt der Baum.
-- Der Zweck ist Erinnerung, nicht Buerokratie: kein Punkt darf zwischen zwei
-Kompressen verschwinden.
 
-Die Regel ist lokale Praxis und kein Gate: `.agents/` ist gitignored, damit
-weder historisch noch maschinell pruefbar. Sie erzeugt keine Blockade und
-keinen Bericht; wer sie nicht befolgt, verliert Erinnerung, nicht die Abnahme.
+Geteilt wird nicht der Rohordner, sondern das Dokument:
+`docs/00-governance/agent-verlauf.md` nennt je fertiger Kompression und je
+fertigem Distill-Report eine Zeile mit Datum, Art, Lauf und lokalem
+Quellpfad. `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende
+Zeilen an; der Preflight blockt, solange eine fertige lokale Datei fehlt.
+Damit sehen parallele Agenten auf anderen Systemen denselben Verlauf, ohne
+dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.
