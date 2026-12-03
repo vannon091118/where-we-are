@@ -214,5 +214,6 @@ Geteilt wird nicht der Rohordner, sondern das Dokument:
 fertigem Distill-Report eine Zeile mit Datum, Art, Lauf und lokalem
 Quellpfad. `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende
 Zeilen an; der Preflight blockt, solange eine fertige lokale Datei fehlt.
-Damit sehen parallele Agenten auf anderen Systemen denselben Verlauf, ohne
+Je Artefakt liegt der vollstaendige Inhalt unter `verlauf/<ID>.md` mit
+Digest; parallele Agenten lesen denselben Verlauf und denselben Report, ohne
 dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.

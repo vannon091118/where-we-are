@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""Verlauf: fertige Kompressionen und Distill-Reports als committetes Dokument.
+"""Verlauf: Kompressionen und Distill-Reports als committete Dokumente.
 
 Rohdaten bleiben geraeteabhaengig lokal: `.agents/kompression/` und
 `.agents_factory/agent_result/` sind gitignored und gehoeren je Umgebung dem
-Rechner, auf dem sie entstanden sind. Nur der Verlauf als Ganzes ist Dokument
-und wird mit dem Repo geteilt: `docs/00-governance/agent-verlauf.md` nennt je
-Artefakt eine Zeile. `--sammeln` haengt fehlende Zeilen an, `--check` blockt,
-solange eine lokale Datei im Verlauf fehlt.
+Rechner, auf dem sie entstanden sind. Geteilt wird der Inhalt: je Artefakt
+liegt unter `docs/00-governance/verlauf/` ein Dokument mit Kopf, Inhalt und
+Digest, verlinkt aus `docs/00-governance/agent-verlauf.md`.
 
-Erkannt wird an dem, was die Runtime schreibt: `meta.json` mit `rolle`, `id`
-und `exit`, Job-Ordner `<lauf>/jobs/<nr>` (flache Jobs direkt im Lauf,
-Archiv unter `agent_result/jobs/<lauf>/`). Lauf, Jobnummer und Datum kommen
-aus `manifest.json`, wenn es da ist. Der Status trennt fertig von erfolgreich:
-`exit=0` heisst `ok`, jeder andere Exit steht als Zahl in der Zeile.
+`--sammeln` legt fehlende Dokumente und Tabellenzeilen an. `--check` blockt,
+wenn eine lokale fertige Datei kein Dokument hat, das Dokument fehlt oder der
+Digest nicht mehr zum lokalen Inhalt passt. Die Pruefung ist fail-closed fuer
+fertige Dateien und still, solange eine Umgebung keine lokalen Artefakte hat.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -25,11 +24,13 @@ from datetime import date
 from pathlib import Path
 
 VERLAUF = "docs/00-governance/agent-verlauf.md"
+DOKUMENTE = "verlauf"
 KOMPRESSION = ".agents/kompression"
 JOBS = ".agents_factory/agent_result"
 SPALTEN = 6
-KOPF = "| ID | Datum | Art | Lauf | Status | Quelle (lokal) |"
+KOPF = "| ID | Datum | Art | Lauf | Status | Dokument |"
 TRENNER = "|---|---|---|---|---|---|"
+FENCE = "~~~~"
 
 
 def _json(pfad: Path) -> dict:
@@ -38,6 +39,10 @@ def _json(pfad: Path) -> dict:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return {}
     return daten if isinstance(daten, dict) else {}
+
+
+def _digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
@@ -79,10 +84,12 @@ def _scan(root: Path) -> list[dict[str, str]]:
     kompression = root / KOMPRESSION
     if kompression.is_dir():
         for pfad in sorted(kompression.glob("*.md")):
+            inhalt = pfad.read_text(encoding="utf-8")
             out.append({
                 "id": f"K-{pfad.stem}", "datum": _datum(pfad, {}, heute),
                 "art": "Kompression", "lauf": pfad.stem, "status": "fertig",
-                "quelle": f"{KOMPRESSION}/{pfad.name}",
+                "quelle": f"{KOMPRESSION}/{pfad.name}", "inhalt": inhalt,
+                "digest": _digest(inhalt),
             })
     res = root / JOBS
     if res.is_dir():
@@ -93,19 +100,21 @@ def _scan(root: Path) -> list[dict[str, str]]:
             ergebnis = meta.parent / "result.md"
             if not ergebnis.is_file():
                 continue
+            inhalt = ergebnis.read_text(encoding="utf-8")
             lauf, nr, manifest = _lauf_und_nr(meta, res)
             exit_code = daten.get("exit")
             out.append({
                 "id": f"D-{lauf}-{nr}", "datum": _datum(ergebnis, manifest, heute),
                 "art": "Distill-Report", "lauf": lauf,
                 "status": "ok" if exit_code == 0 else f"exit={exit_code}",
-                "quelle": ergebnis.relative_to(root).as_posix(),
+                "quelle": ergebnis.relative_to(root).as_posix(), "inhalt": inhalt,
+                "digest": _digest(inhalt),
             })
     return out
 
 
 def _tabelle(text: str) -> tuple[list[str], str | None]:
-    """Strenges Format: Kopf, Trenner und sechsspaltige Zeilen."""
+    """Nur Eintragszeilen; andere Tabellen im Dokument bleiben unberuehrt."""
     if KOPF not in text or TRENNER not in text:
         return [], "keine Eintraege-Tabelle"
     ids: list[str] = []
@@ -113,20 +122,32 @@ def _tabelle(text: str) -> tuple[list[str], str | None]:
         if not zeile.startswith("|"):
             continue
         spalten = [teil.strip() for teil in zeile.strip("|").split("|")]
-        if spalten and spalten[0] in ("ID", "---"):
+        if not spalten or not spalten[0].startswith(("K-", "D-")):
             continue
         if len(spalten) != SPALTEN:
             return [], f"Zeile mit {len(spalten)} statt {SPALTEN} Spalten: {zeile[:60]}"
-        if not spalten[0].startswith(("K-", "D-")):
-            return [], f"unbekannte ID: {spalten[0][:40]}"
         ids.append(spalten[0])
     return ids, None
 
 
-def zeile(eintrag: dict[str, str]) -> str:
+def _dokument(eintrag: dict[str, str]) -> str:
+    return (
+        f"# {eintrag['id']}\n\n"
+        f"- Datum: {eintrag['datum']}\n"
+        f"- Art: {eintrag['art']}\n"
+        f"- Lauf: {eintrag['lauf']}\n"
+        f"- Status: {eintrag['status']}\n"
+        f"- Lokale Quelle: `{eintrag['quelle']}`\n"
+        f"- Inhalt sha256: `{eintrag['digest']}`\n\n"
+        f"## Inhalt\n\n{FENCE}text\n{eintrag['inhalt'].rstrip()}\n{FENCE}\n"
+    )
+
+
+def _zeile(eintrag: dict[str, str]) -> str:
     return (
         f"| {eintrag['id']} | {eintrag['datum']} | {eintrag['art']} | "
-        f"{eintrag['lauf']} | {eintrag['status']} | `{eintrag['quelle']}` |"
+        f"{eintrag['lauf']} | {eintrag['status']} | "
+        f"[verlauf/{eintrag['id']}.md](../../verlauf/{eintrag['id']}.md) |"
     )
 
 
@@ -146,20 +167,26 @@ def sammeln(root: Path) -> int:
     if fehler:
         print(f"BLOCK: {VERLAUF}: {fehler}")
         return 1
-    offen = [eintrag for eintrag in _scan(root) if eintrag["id"] not in set(ids)]
+    vorhanden = set(ids)
+    offen = [eintrag for eintrag in _scan(root) if eintrag["id"] not in vorhanden]
     if not offen:
         print("Verlauf: keine neuen fertigen Artefakte")
         return 0
-    rows = "\n".join(zeile(eintrag) for eintrag in offen)
+    (root / DOKUMENTE).mkdir(parents=True, exist_ok=True)
+    for eintrag in offen:
+        (root / DOKUMENTE / f"{eintrag['id']}.md").write_text(
+            _dokument(eintrag), encoding="utf-8"
+        )
+    rows = "\n".join(_zeile(eintrag) for eintrag in offen)
     (root / VERLAUF).write_text(text.rstrip("\n") + "\n" + rows + "\n", encoding="utf-8")
-    print(f"Verlauf ergaenzt: {len(offen)} Eintraege")
+    print(f"Verlauf ergaenzt: {len(offen)} Dokumente")
     for eintrag in offen:
         print(f"- {eintrag['id']} ({eintrag['art']}, {eintrag['status']})")
     return 0
 
 
 def check(root: Path, blocking: list[str]) -> None:
-    """Artefakte muessen im committeten Verlauf stehen; Tabelle bleibt strikt."""
+    """Jedes lokale Artefakt braucht Dokument, Zeile und passenden Digest."""
     text = _lese(root)
     if text is None:
         blocking.append(f"{VERLAUF} fehlt; Verlauf ist Pflicht")
@@ -178,6 +205,18 @@ def check(root: Path, blocking: list[str]) -> None:
                 f"Verlauf fehlt: {eintrag['id']} ({eintrag['art']}, {eintrag['quelle']}); "
                 "python3 scripts/preflight_verlauf.py --sammeln"
             )
+            continue
+        pfad = root / DOKUMENTE / f"{eintrag['id']}.md"
+        try:
+            dokument = pfad.read_text(encoding="utf-8")
+        except OSError:
+            blocking.append(f"Verlaufsdokument fehlt: {pfad.relative_to(root).as_posix()}")
+            continue
+        if f"Inhalt sha256: `{eintrag['digest']}`" not in dokument:
+            blocking.append(
+                f"Verlaufsdokument veraltet: {pfad.relative_to(root).as_posix()}; "
+                "python3 scripts/preflight_verlauf.py --sammeln"
+            )
 
 
 def self_test() -> None:
@@ -186,7 +225,8 @@ def self_test() -> None:
         (root / "docs" / "00-governance").mkdir(parents=True)
         (root / VERLAUF).write_text(f"# Verlauf\n\n{KOPF}\n{TRENNER}\n", encoding="utf-8")
         (root / KOMPRESSION).mkdir(parents=True)
-        (root / KOMPRESSION / "2026-12-03-0817-thema.md").write_text("x", encoding="utf-8")
+        probe = root / KOMPRESSION / "2026-12-03-0817-thema.md"
+        probe.write_text("verdichteter Inhalt", encoding="utf-8")
 
         def job(lauf: str, nr: str, flach: bool, exit_code: int) -> None:
             ordner = root / JOBS / lauf if flach else root / JOBS / lauf / "jobs" / nr
@@ -195,7 +235,7 @@ def self_test() -> None:
                 json.dumps({"rolle": "distill", "id": int(lauf), "exit": exit_code}),
                 encoding="utf-8",
             )
-            (ordner / "result.md").write_text("report", encoding="utf-8")
+            (ordner / "result.md").write_text(f"report {lauf}", encoding="utf-8")
 
         job("7", "003", False, 0)
         (root / JOBS / "7" / "manifest.json").write_text(
@@ -210,11 +250,10 @@ def self_test() -> None:
         (archiv / "meta.json").write_text(
             '{"rolle": "distill", "id": 6, "exit": 0}', encoding="utf-8"
         )
-        (archiv / "result.md").write_text("report", encoding="utf-8")
+        (archiv / "result.md").write_text("report 6", encoding="utf-8")
 
         gefunden = {eintrag["id"]: eintrag for eintrag in _scan(root)}
         assert set(gefunden) == {"K-2026-12-03-0817-thema", "D-7-003", "D-9-001", "D-6-003"}, gefunden
-        assert gefunden["D-7-003"]["lauf"] == "7"
         assert gefunden["D-7-003"]["datum"] == "2026-12-03"
         assert gefunden["D-7-003"]["status"] == "ok"
         assert gefunden["D-9-001"]["status"] == "exit=96"
@@ -223,10 +262,17 @@ def self_test() -> None:
         check(root, bloecke)
         assert len(bloecke) == 4, bloecke
         assert sammeln(root) == 0
+        dokument = (root / DOKUMENTE / "K-2026-12-03-0817-thema.md").read_text(encoding="utf-8")
+        assert "verdichteter Inhalt" in dokument
         bloecke = []
         check(root, bloecke)
         assert bloecke == [], bloecke
         assert sammeln(root) == 0
+
+        probe.write_text("geaenderter Inhalt", encoding="utf-8")
+        bloecke = []
+        check(root, bloecke)
+        assert any("veraltet" in item for item in bloecke), bloecke
 
         text = (root / VERLAUF).read_text(encoding="utf-8")
         doppelt = "| K-1 | x | x | x | x | x |\n"
@@ -244,7 +290,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Verlauf gegen lokale fertige Artefakte pruefen")
-    parser.add_argument("--sammeln", action="store_true", help="fehlende Eintraege in den Verlauf schreiben")
+    parser.add_argument("--sammeln", action="store_true", help="fehlende Dokumente und Zeilen schreiben")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent

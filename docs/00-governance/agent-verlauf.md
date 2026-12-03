@@ -9,15 +9,15 @@ Dieses Dokument ist der geteilte Verlauf. Die Rohdaten sind es nicht.
   gitignored im Arbeitsverzeichnis der jeweiligen Umgebung. Jede Maschine hat
   ihre eigenen Laeufe, Exits und Kompressionen; ein Pfad aus einem fremden
   Rechner existiert hier nicht und wird hier nicht behauptet.
-- **Geteilt, committet:** dieses Dokument. Es nennt je abgeschlossenem
-  Artefakt eine Zeile mit Datum, Art, Lauf und lokalem Quellpfad. Der Verlauf
-  waechst nur durch Anhaengen (`--sammeln`), nie durch Umschreiben alter
-  Zeilen; damit bleiben parallele Agenten auf anderen Systemen orientiert,
-  ohne fremde Job-Ordner zu erwarten.
+- **Geteilt, committet:** dieses Dokument und je Artefakt eine Datei unter
+  `verlauf/<ID>.md`. Sie enthaelt Kopf (Datum, Art, Lauf, Status, lokale
+  Quelle), den vollstaendigen Inhalt und seinen `sha256`. Die Tabelle hier
+  verlinkt das Dokument. Damit liegt der Report selbst im Repo, nicht nur ein
+  Zeiger auf einen Pfad, den es auf einem anderen Rechner nicht gibt.
 
-Ein Eintrag belegt, dass das Artefakt fertig war und in den Verlauf gehoert.
-Er belegt nicht, dass eine andere Umgebung denselben Lauf hatte: die Quellen
-sind ausdruecklich lokal.
+Der Verlauf waechst durch Anhaengen (`--sammeln`): neue Datei, neue Zeile.
+Alte Dokumente bleiben stehen; ihr Digest bindet sie an den Inhalt, aus dem
+sie entstanden sind.
 
 ## Mechanik
 
@@ -35,13 +35,15 @@ abgebrochener Distill-Report ist damit sichtbar und nicht als Erfolg getarnt.
 Das Datum kommt aus `manifest.json` (`beendet`/`gestartet`), sonst aus der
 Dateizeit.
 
-`python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende Zeilen an.
-Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige lokale
-Kompression oder ein fertiger Distill-Report ohne Zeile blockt, doppelte IDs
-blocken ebenfalls. Hat eine Umgebung keine lokalen Artefakte, gibt es nichts
-zu pruefen; der Lauf meldet dann keine Blockade und keine fremde Pruefung.
+`python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende Dokumente
+und Zeilen. Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige
+lokale Datei ohne Zeile oder Dokument blockt, ein Dokument mit falschem
+Digest blockt (Inhalt geaendert, neu sammeln), doppelte IDs und kaputte
+Zeilen blocken ebenfalls. Hat eine Umgebung keine lokalen Artefakte, gibt es
+nichts zu pruefen; der Lauf meldet dann keine Blockade und keine fremde
+Pruefung.
 
 ## Eintraege
 
-| ID | Datum | Art | Lauf | Status | Quelle (lokal) |
+| ID | Datum | Art | Lauf | Status | Dokument |
 |---|---|---|---|---|---|
