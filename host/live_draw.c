@@ -4,11 +4,11 @@
 #include "live_build.h"
 #include "ui_inspector.h"
 #include "font.h"
+#include "field_geometry.h"
 
 #include <math.h>
 #include <stdio.h>
 
-#define FIELD_WORLD 32.0f
 #define TOOLBAR_Y 238.0f
 #define BUTTON_W 70.0f
 #define BUTTON_H 22.0f

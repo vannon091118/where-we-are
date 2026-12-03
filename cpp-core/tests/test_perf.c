@@ -25,12 +25,12 @@
    gegen denselben Lauf (20000 Ticks, Seed 2026, gesättigte Welt) gemessen.
    Mit Version 12 trägt der Save Anschluss und Tribut; die Hashes sind deshalb
    einmalig neu gemessen. Mit Version 13 trägt der Hash zusätzlich die Feldkarte
-   (D-72); die Regel selbst ist unverändert, beide Welten halten keine Wachen und
-   kaufen keinen Frieden, der Wehrblock fehlt also. */
+   (D-72), mit Feldversion 2 (D-81) wird sie in x periodisch; die Regel bleibt
+   gleich, nur die Feldbytes ändern sich, deshalb am 03.12.2026 neu gemessen. */
 static const char *GOLDEN_WORK =
-    "f5ea59023d940e07677d725a28562eb1edca2150fdabfcbbc4f646a4480d8276";
+    "6ac2c186cca14f14120ba398e47ce4d4c4048dd94ddcb2629b1bc13726f85e46";
 static const char *GOLDEN_IDLE =
-    "6d9b805694b8bccf4dcd7995bd5036fb2c39cff3e15b47f96fd0d8160478e3ba";
+    "7d64b0c3250fd099ac80fab9b751344a91a24edc2d79526c08598fd51192e062";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";
@@ -114,6 +114,7 @@ void run_perf_tests(void) {
     work_ok = work_ok && simcore_get_hash(work, hash) == SIMCORE_OK;
     if (work_ok) {
         hex_of(hash, hex);
+        printf("INFO: Arbeitswelt-Hash %s\n", hex);
     }
     CHECK("hash: full load with work is unchanged",
         work_ok && strcmp(hex, GOLDEN_WORK) == 0);
@@ -124,6 +125,7 @@ void run_perf_tests(void) {
     idle_ok = idle_ok && simcore_get_hash(idle, hash) == SIMCORE_OK;
     if (idle_ok) {
         hex_of(hash, hex);
+        printf("INFO: Ruhewelt-Hash %s\n", hex);
     }
     CHECK("hash: full load without work is unchanged",
         idle_ok && strcmp(hex, GOLDEN_IDLE) == 0);

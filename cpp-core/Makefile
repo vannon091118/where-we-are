@@ -19,7 +19,7 @@ M6_PROBE_SRC := acceptance/m6_probe.c
 TEST_SRC := $(TEST_DIR)/test_runner.c $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
 	$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \
 	$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \
-	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c $(TEST_DIR)/test_walk.c $(TEST_DIR)/test_agent.c $(TEST_DIR)/test_wear.c $(TEST_DIR)/test_transport.c
+	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c $(TEST_DIR)/test_walk.c $(TEST_DIR)/test_agent.c $(TEST_DIR)/test_wear.c 	$(TEST_DIR)/test_transport.c $(TEST_DIR)/test_field.c
 LIB := $(BUILD_DIR)/libsimcore.so
 STATIC := $(BUILD_DIR)/libsimcore.a
 CLI := $(BUILD_DIR)/simcore_cli
@@ -85,13 +85,21 @@ verify-m6: $(TEST) $(M6_PROBE)
 # Headless-Host: die echte sim_host.c mit Fassade statt Raylib.
 # Der Fensterzweig wird nicht erreicht; --dump-draw kehrt vorher zurueck.
 HOST_HEADLESS := $(BUILD_DIR)/host_headless
-HEADLESS_OBJS := $(BUILD_DIR)/sim_host_headless.o $(BUILD_DIR)/draw_dump_host.o $(BUILD_DIR)/raylib_stub.o
+HEADLESS_OBJS := $(BUILD_DIR)/sim_host_headless.o $(BUILD_DIR)/draw_dump_host.o $(BUILD_DIR)/raylib_stub.o $(BUILD_DIR)/field_check.o $(BUILD_DIR)/field_geometry.o $(BUILD_DIR)/camera.o $(BUILD_DIR)/world_projection.o
 HEADLESS_FLAGS := -ffunction-sections -fdata-sections -I ../host -I ../host/headless
 $(BUILD_DIR)/sim_host_headless.o: ../host/sim_host.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
 $(BUILD_DIR)/draw_dump_host.o: ../host/draw_dump.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
 $(BUILD_DIR)/raylib_stub.o: ../host/headless/raylib_stub.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
+$(BUILD_DIR)/field_check.o: ../host/field_check.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
+$(BUILD_DIR)/field_geometry.o: ../host/field_geometry.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
+$(BUILD_DIR)/camera.o: ../host/camera.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
+$(BUILD_DIR)/world_projection.o: ../host/world_projection.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(HEADLESS_FLAGS) -c $< -o $@
 $(HOST_HEADLESS): $(HEADLESS_OBJS) $(OBJS)
 	$(CC) -Wl,--gc-sections -Wl,--unresolved-symbols=ignore-all $(HEADLESS_OBJS) $(OBJS) -o $@$(EXE) $(LDFLAGS)

@@ -5,6 +5,14 @@ keine Leerzeichen und Kommas; das ist die Uebersetzung des Auftragsnamens).
 Stand 03.12.2026. Dieser Plan ist die Arbeitsgrundlage des Branches; gemergt
 wird erst, wenn alle Tasks ihr Abnahmekriterium erfuellen.
 
+## Branch-Name
+
+Der Branch heisst `feat/main-menue-intro-weltkarte-sicherheitsnachweise`. Der
+Auftrag nannte ihn "Feat, Main menü, Intro, Dynamische Weltkarten intigration
+und sichetnachweise"; Git erlaubt weder Kommas noch Leerzeichen noch Umlaute in
+Ref-Namen, deshalb die ASCII-Kurzform. Gemeint ist derselbe Branch; `main`
+bleibt unberuehrt, gemergt wird erst nach T1-T9.
+
 ## Bestand (nicht neu bauen)
 
 - `simcore_longterm_run` rechnet Regionen, Bevoelkerung, Vorraete, Handel,
@@ -39,22 +47,41 @@ wird erst, wenn alle Tasks ihr Abnahmekriterium erfuellen.
 Branch angelegt, Altbestaende geprueft und entfernt, Plan geschrieben.
 Abnahme: Branch existiert, `main` bleibt unberuehrt.
 
-### T2 — Planet-Wrap in der Karte
+### T2 — Planet-Wrap in der Karte (erledigt)
 
 Die Karte ist eine Roehre: `x` laeuft am Rand auf die andere Seite, `y` nicht.
 Die Anzeige projiziert sie als Oval (aufgeschnitten und ausgerollt).
 Abhaengig von: nichts. Betroffen: `world_terrain`, Kartenansicht, Kamera.
-Die Naht gehoert dem Sampler in `world_terrain`, nicht der Anzeige: die Kamera
-fragt nur, die Karte zeichnet nur. `FIELD_WORLD` liegt heute in sieben Dateien
-(`live_actions`, `live_build`, `live_draw`, `world_chunks`, `world_entities.h`,
-`world_roof_view`, `world_rooms_view`); T2 gibt der Konstante einen Owner
-(geplant: eine eigene Kopfdatei unter `host/`, Name `field_geometry.h`) und
-zieht alle sieben nach.
-Abnahme: eine Abfrage an `x = -1` liefert dasselbe Feld wie `x = breite - 1`;
-zwei Nachbarfelder ueber die Naht haben zusammenhaengendes Gelaende; ein
-Verifier prueft die Naht an allen Zeilen; Bild der Naht. Weil der Generator
-seine Form aendert, gehoert dazu eine Generatorversion (D-77) und das
-Neu-Binden von Paritaet, Golden und Belegen im selben Task (V-47).
+
+Naht-Owner ist der Sampler: `simcore/src/world_field.c` mit
+`simcore/include/simcore_field.h` wickelt `x` modulo der Breite, klemmt `y` auf
+die Randzeile und liefert Hoehe, Material und Biom-Vorbereitung aus derselben
+Basisfunktion. Kamera (`host/camera.c`) und Anzeige (`host/world_projection.c`)
+fragen nur; sie rechnen keine zweite Wahrheit. `FIELD_WORLD` hat einen Owner
+(`host/field_geometry.h`); die sieben Kopien in `live_actions`, `live_build`,
+`live_draw`, `world_chunks`, `world_entities.h`, `world_roof_view` und
+`world_rooms_view` sind ersetzt. `grep -rn "define FIELD_WORLD"` findet genau
+eine Zeile.
+
+Abnahme (Stand 03.12.2026 erfuellt): `x = -1` liefert dasselbe Feld wie
+`x = breite - 1`, `x = breite` dasselbe wie `x = 0`, inklusive Hoehe und
+Material; ueber 80 Zeilen zeigt die Naht 31 Wechsel gegen 25 im Binnenraum
+(Toleranz +12). `y = -1` und `y = hoehe` klemmen auf die Randzeilen, Nord und
+Sued bleiben verschiedene Zeilen. `--field-check` prueft zusaetzlich den
+Kamera-Umlauf (eine volle Breite bewegt nichts, ein Feld darueber landet
+gegenueber), die Klemmung an beiden Polen, die Projektion (beide Schnittkanten
+fallen auf denselben Punkt, der Aequator wird nicht gestaucht), Picking und den
+Seed-Vertrag. Belege: [T2-Beleg](../08-validation/t2-planet-wrap.md),
+`raylib-t2-seam.png`, `raylib-p4-world-20.png`.
+
+Polar-Abnahme (T2/T3 gemeinsam): der Rand von `y` ist der Pol, kein Umlauf. T2
+belegt die Klemmung und die Biom-Vorbereitung am Rand; T3 belegt Eis- und
+Schneeguertel sowie die Gewichte. Kein Test darf `y` umlaufend sampeln.
+
+Weil der Generator seine Form aendert, gehoert dazu die Generatorversion 2
+(D-81) und das Neu-Binden von Paritaet, Golden und Belegen im selben Task
+(V-47). Referenzlaeufe behalten den Referenzseed 20261128; Spiel-Laeufe ziehen
+einen eigenen Seed.
 
 ### T3 — Neue Karte je Lauf
 
@@ -83,10 +110,15 @@ Beim Start laeuft `simcore_longterm_run` mit `years = 100` ueber die neue
 Karte, bevor der Spieler eingreift. Die sichtbaren Weltveraenderungen
 (Bevoelkerung, Siedlungen, Grenzen, Kriege) stammen aus diesem Lauf.
 Abhaengig von: T3. Betroffen: Startpfad im Host, `world_longterm`.
-Der View des Langzeitlaufs ist eine Summe, keine Karte. T5 braucht deshalb
-einen ausdruecklichen Datenpfad: Regionen und ihre Zustaende werden auf
-Kartenkacheln abgebildet (Region je Kachel, Werte gelesen, nicht neu
-gerechnet), und die Anzeige liest nur diese Abbildung.
+Der View des Langzeitlaufs ist eine Summe, keine Karte. Der Karten-Layer
+liest deshalb je Kachel genau einen Regionszustand: die 12 Regionen liegen
+im 4×3-Raster, Region `r` deckt die Feldspalten `(r % 4) * 32` bis
+`(r % 4) * 32 + 31` und die Feldzeilen `(r / 4) * 27` bis `(r / 4) * 27 + 26`
+(die letzte Zeile endet bei 79). Der Host faerbt die Kachel nach Bevoelkerung,
+Siedlungen, Grenze und Kriegsstatus und schreibt nichts zurueck; der Kern
+bleibt die einzige Quelle. Bei 20 % Zoom genuegt eine Kachel je Region, bei
+100 % wird dieselbe Abbildung feiner gezeichnet. Das ist die Skizze fuer den
+Karten-Layer; die Regionswerte selbst kommen aus dem Langzeit-View.
 Abnahme: derselbe Seed ergibt denselben Zustand und dieselbe Kette; der
 Startzustand des Spielers bleibt unberuehrt; die Karte nach 100 Jahren zeigt
 die Regionen aus dem View (Stichprobe: Bevoelkerung je Region gleich View);

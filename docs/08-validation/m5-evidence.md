@@ -48,8 +48,8 @@ feste Lauf `host/m5_live_commands.txt` (`tick 144`, `work 1 4`, `tick 50`) endet
 nach 194 Ticks auf demselben Hash wie `simcore_cli`:
 
 ```text
-Start  bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2
-Ende   653e9536525447d53bb0d8b51923ebdb304fbf5365c9bcf67706eaf84ef719df
+Start  5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421
+Ende   5d197bd8cfb8e803803ccc6cb07d80e0f9c1aa073a0c1d1100cdd3f5bb21230f
 ```
 
 Kamera, Zoom und Auswahl ändern den Hash nicht; `verify_m50.py` prüft Host-Lauf,

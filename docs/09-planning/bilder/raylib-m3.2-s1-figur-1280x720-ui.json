@@ -4,7 +4,7 @@
   "selection": {"kind": "person", "id": 1},
   "interaction": {"type": "click", "screen": [236.00, 434.00], "virtual": [38.00, 172.00], "hit": true, "outside": false, "widget": "world.person.1", "hitbox": [12, 162, 52, 20]},
   "tick": 144,
-  "hash": "33a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde",
+  "hash": "b399511cda3dcc5ad015f754d6f085dc53db2a28ecb2145f5485782229cb3fc4",
   "resolution": "1280x720",
   "scale": 2,
   "letterbox": [160, 90],
@@ -98,7 +98,7 @@
     {"id": "toolbar.3", "role": "button", "rect": [282, 214, 86, 14], "text": "Karte", "fontSize": 8, "textBounds": [282, 214, 34, 8], "fits": true, "focus": false, "disabled": true, "reason": "folgt M3.5", "hitbox": [282, 214, 86, 14]},
     {"id": "toolbar.4", "role": "button", "rect": [372, 214, 86, 14], "text": "Hilfe", "fontSize": 8, "textBounds": [372, 214, 30, 8], "fits": true, "focus": false, "disabled": true, "reason": "Fokus: Auswahl", "hitbox": [372, 214, 86, 14]},
     {"id": "toolbar.reason", "role": "text", "rect": [12, 231, 456, 10], "text": "FOKUS: WELTOBJEKT · WERKZEUGE GESPERRT", "fontSize": 8, "textBounds": [12, 231, 254, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
-    {"id": "footer.hash", "role": "text", "rect": [8, 243, 100, 10], "text": "START 33a48ac0", "fontSize": 8, "textBounds": [8, 243, 95, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
+    {"id": "footer.hash", "role": "text", "rect": [8, 243, 100, 10], "text": "START b399511c", "fontSize": 8, "textBounds": [8, 243, 95, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "footer.meta", "role": "text", "rect": [110, 243, 300, 10], "text": "M3.2 · S1 · TICK 144 · PIXEL OPERATOR 8/16", "fontSize": 8, "textBounds": [110, 243, 255, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "footer.scale", "role": "text", "rect": [412, 255, 60, 10], "text": "SKALA 2x", "fontSize": 8, "textBounds": [412, 255, 53, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null}
   ]

@@ -49,6 +49,10 @@ void host_asset_draw(const host_assets_t *assets, const host_asset_t *asset,
 /* Fuer die Weltkamera: derselbe Pfad mit gebrochenem Massstab. */
 void host_asset_draw_f(const host_assets_t *assets, const host_asset_t *asset,
                        int frame, float x, float y, float scale, Color tint);
+/* Getrennte Achsen fuer die Ovalprojektion: Breite folgt dem Breitengrad. */
+void host_asset_draw_f_scaled(const host_assets_t *assets, const host_asset_t *asset,
+                              int frame, float x, float y, float scale_x,
+                              float scale_y, Color tint);
 void host_asset_draw_foot_f(const host_assets_t *assets, const host_asset_t *asset,
                             int frame, float foot_x, float foot_y, float scale,
                             Color tint);

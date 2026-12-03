@@ -2,10 +2,9 @@
    Das Verhalten folgt preview/lib/rooms.js; Größe, Feld und Typ kommen aus dem Kern. */
 #include "world_rooms_view.h"
 #include "assets.h"
+#include "field_geometry.h"
 
 #include <math.h>
-
-#define FIELD_WORLD 32.0f
 
 static const char *floor_asset(int32_t type, int32_t x, int32_t y) {
     if (type == SIMCORE_ROOM_ROAD) return "raum-weg";

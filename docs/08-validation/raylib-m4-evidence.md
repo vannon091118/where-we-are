@@ -1,10 +1,15 @@
 # M4-Beleg: Gelände, Stätten, Weltbild und HUD
 
-Stand 29.11.2026. Der Beleg kommt aus dem echten Raylib-Host und aus
+Stand 03.12.2026. Der Beleg kommt aus dem echten Raylib-Host und aus
 `simcore_cli`, nicht aus einer Vorschau oder einem Mock. Grundlage sind D-72,
-D-74, D-75 und D-76 sowie der [Darstellungsvertrag](../07-engine/presentation-contract.md),
+D-74, D-75, D-76 und D-81 sowie der [Darstellungsvertrag](../07-engine/presentation-contract.md),
 der [Assetvertrag](../07-engine/asset-contract.md) und
 [Gelände und Stättenposition](../03-world/terrain-and-placement.md).
+
+Alle Kernwerte, Digests und Pixel-SHAs sind am 03.12.2026 nach der
+T2-Umstellung neu erzeugt (x-periodisches Feld, Feldversion 2,
+Ovalprojektion). Sie ersetzen die Bindung vom 29.11.; Bilder und Zahlen aus
+beiden Ständen zu mischen wäre ein Beleg auf halb umgestellter Geometrie.
 
 ## Prüflauf
 
@@ -58,15 +63,19 @@ Beleg-Takt und hängen am Pixel-SHA (siehe unten).
 
 ## P2 — Gelände im Kern
 
-`simcore/src/world_terrain.c` erzeugt 128 × 80 Felder mit Version 1 aus
+`simcore/src/world_terrain.c` erzeugt 128 × 80 Felder mit Feldversion 2 aus
 Festkomma-Rauschen, Fluss, Teich, Ufern, Klippen, Glättung, Streuung und
 Anker-Constraints; `world_terrain_placement.c` prüft Footprints und stanzt sie,
 `world_terrain.c` prüft die Baubarkeit, `world_terrain_views.c` liefert die
-Lese-APIs. Die Karte ist `uint8`-Weltzustand, steht im Save v13
-(10.264-Byte-Feldblock) und im Hash. Die View heißt
+Lese-APIs. Seit T2 (D-81) ist das Feld in x periodisch: rechts der letzten
+Spalte liegt Spalte 0, das Rauschen läuft über die Kante um, und wer über den
+Rand sampelt, bekommt die Gegenseite samt Höhe und Material. In y gibt es
+keinen Umlauf; über den Pol hinaus klemmt der Sampler auf die Randzeile, dort
+liegen die Eis- und Schneegürtel. Die Karte ist `uint8`-Weltzustand, steht im
+Save v13 (10.264-Byte-Feldblock) und im Hash. Die View heißt
 `simcore_get_field_terrain`; der Digest ist SHA-256 über die Felder.
 
-- Karte mit gestempelten Stätten: `87f1e7fca9cd5a6ca70d9ec1034dc6482f5e442d2573b20b054b36d40f2c5981`
+- Karte mit gestempelten Stätten: `eebc8aa3fcb757abcaa8266a2d14581b393a442b867ac8ee892b686b330a760b`
 - P2 und P4 melden denselben Digest; beide lesen dieselbe M4-Welt.
 - P2-Karte bei 20 %: [`raylib-p2-map.png`](../09-planning/bilder/raylib-p2-map.png),
   Daten: [`raylib-p2-map.json`](../09-planning/bilder/raylib-p2-map.json)
@@ -99,9 +108,9 @@ der Karte, stempelt den Hof und verbindet ihn mit dem Wasser.
 | 9 | Feld | 58/47 |
 
 Die M4-Welt hat den Hash
-`bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`; Kamera,
+`5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421`; Kamera,
 Zoom, Auswahl und Licht ändern ihn nicht. Die M3-Sequenzen behalten ihre
-eigenen Hashes: S1 `33a48ac0…`, S2 `9abc1f80…` (am 29.11. neu erzeugt),
+eigenen Hashes: S1 `b399511c…`, S2 `aaaac9dc…` (am 29.11. neu erzeugt),
 S3 `c0f3e224…`, S4 `1a6d02ea…` → `c8416f86…` (historisch, Runner entfernt). `simcore_get_site_at` liefert zu einem Feld die
 Stätte; der Klick in P4 nutzt ihn statt einer geratenen Zeichnung.
 
@@ -135,7 +144,7 @@ PNGs. `--world-live` behält bewusst die Wanduhr, ist also nicht
 byte-reproduzierbar und schreibt keine Belege; der Live-Modus wird nicht
 "fixiert".
 
-Die fünf Bilder hängen mit ihrem Pixel-SHA (dekodiertes RGBA) in
+Die sechs Bilder (fünf Ansichten plus Naht) hängen mit ihrem Pixel-SHA (dekodiertes RGBA) in
 `scripts/verify_m4.py` (`PIXEL_SHA`): ein abweichendes oder veraltetes Bild ist
 ein BLOCK, bis der Beleg bewusst erneuert wird. Der Lauf bestätigt:
 
@@ -143,14 +152,35 @@ ein BLOCK, bis der Beleg bewusst erneuert wird. Der Lauf bestätigt:
 - Klick auf Weltpunkt (2016, 1248), Feld 63/39 → Stätte #1; der CLI-Lauf über
   `simcore_get_site_at` liefert dieselbe Kennung
 - Hash vor und nach Kamera, Auswahl und Licht:
-  `bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`
+  `5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421`
   Der Hash ist der Kernzustand (`simcore_hash`), nicht das Bild: PNG-Bytes
   und Frame-Phase deckt er nicht ab.
-- Gelände-Digest `87f1e7fc…`, gleich dem Preview-Lauf mit Stätten
+- Gelände-Digest `eebc8aa3…`, gleich dem Preview-Lauf mit Stätten
 - Point-Filter für Atlas, Chunks und Renderziel; Chunk-Bake ohne Allokation je Bild
 - Figuren-Frames kommen aus der Clip-Registry (`HOST_CLIPS`: idle, walk Süd/Nord,
   carry, eat, rest); die Phase liefert der feste Beleg-Takt, die Bilder sind
   deshalb byte-reproduzierbar (siehe unten)
+
+### Oval und Naht (T2)
+
+Die Karte wird nicht als Rechteck gezeichnet: `host/world_projection.c` legt je
+Feldzeile einen Streifen an, dessen Breite mit `sqrt(1-lat²)` um die Mitte
+gestaucht wird. Am Äquator bleibt sie voll, zu den Polen läuft sie auf einen
+Punkt zu (`host_map_squeeze` aus `host/field_geometry.c`). Die Kamera rechnet in
+Weltkoordinaten und wickelt x um (`host_field_wrap_delta`, `host_field_wrap_x`),
+ein Zug über den rechten Rand kommt links wieder herein; in y klemmt
+`host_field_clamp_y` am Pol. Unter 45 % Zoom zeichnet der Host Kopien links und
+rechts, damit das Oval nicht an der Naht abbricht; die 20-%-Übersicht zeigt den
+Planeten genau einmal und bleibt lesbar.
+
+Der Beleg [`raylib-t2-seam.png`](../09-planning/bilder/raylib-t2-seam.png) ist
+die Kamera genau auf der Naht (Feldspalte 127 neben 0): beide Schnittkanten
+zeigen dieselbe Höhe und dasselbe Material, kein Sprung. `--field-check` prüft
+das ohne Fenster: Sampler-Kontinuität über die Kante, Kamera-Umlauf (eine volle
+Breite bewegt nichts, ein Feld darüber landet auf der Gegenseite), Klemmung an
+Nord- und Südpol und die Projektion (beide Schnittkanten fallen auf denselben
+Punkt, der Äquator wird nicht gestaucht). Die Kernsicht dazu ist
+`cpp-core/tests/test_field.c`.
 
 ## Sichtprüfung nach der Clip-Umstellung
 
@@ -213,7 +243,7 @@ Animationsvergleich in `--assets` nutzt zusätzlich 1,03 s). Zwei
 direkt aufeinanderfolgende Läufe von `--assets`, `--map`, `--world`, `--hud`
 und `--sequence S1/S2` erzeugen byte-identische PNGs und Run-JSONs (34 Dateien
 verglichen). Der Takt ist reine Anzeige und geht weder in den Kern noch in den
-Hash ein; der Kernzustand bleibt `bea0b0df…`.
+Hash ein; der Kernzustand bleibt `5fe004ee…`.
 
 `scripts/verify_m4.py` bindet jedes Belegbild dieser Suite über den SHA-256 des
 dekodierten RGBA (`PIXEL_SHA`) und prüft die Taktwerte in den Run-JSONs gegen
@@ -224,14 +254,15 @@ Bild mit weniger als drei Farben gilt als leer und blockiert ebenfalls.
 |---|---|---|---|
 | P1 Atlas | `raylib-p1-assets.png` | 960×540 | `ebe6fcc4…` |
 | P1 Animation | `raylib-visual-foundation-anim.png` | 960×540 | `09678f3d…` |
-| P2 Karte | `raylib-p2-map.png` | 960×540 | `70323d50…` |
-| P4 20 % | `raylib-p4-world-20.png` | 1280×720 | `32e1832b…` |
-| P4 100 % | `raylib-p4-world-100.png` | 1280×720 | `e3ce961e…` |
-| P4 450 % | `raylib-p4-world-450.png` | 1280×720 | `c918b030…` |
-| P4 Auswahl | `raylib-p4-select.png` | 1280×720 | `90434103…` |
-| P4 Abend | `raylib-p4-dusk.png` | 1280×720 | `5f4ab376…` |
-| P5 HUD 2× | `raylib-p5-hud-2x.png` | 1280×720 | `06b36d1e…` |
-| P5 HUD 4× | `raylib-p5-hud-4x.png` | 1920×1080 | `c2f9a43b…` |
+| P2 Karte | `raylib-p2-map.png` | 960×540 | `3fbb3bc8…` |
+| P4 20 % | `raylib-p4-world-20.png` | 1280×720 | `14628233…` |
+| P4 100 % | `raylib-p4-world-100.png` | 1280×720 | `882cef83…` |
+| P4 450 % | `raylib-p4-world-450.png` | 1280×720 | `eb481219…` |
+| P4 Auswahl | `raylib-p4-select.png` | 1280×720 | `338fb3f5…` |
+| P4 Abend | `raylib-p4-dusk.png` | 1280×720 | `dcb6d49e…` |
+| T2 Naht | `raylib-t2-seam.png` | 1280×720 | `9942e2be…` |
+| P5 HUD 2× | `raylib-p5-hud-2x.png` | 1280×720 | `eb295dc6…` |
+| P5 HUD 4× | `raylib-p5-hud-4x.png` | 1920×1080 | `2cf8ec63…` |
 
 `verify_m4.py` prüft zusätzlich, dass jedes in P1, P2 und P5 genannte Belegbild
 einen Eintrag in `PIXEL_SHA` hat. Die Mutationsmatrix in
@@ -262,7 +293,7 @@ keinen Hash und keinen Tick; die M3-Schale bleibt die getrennte Dev-UI.
 Daten: [`raylib-p5-hud.json`](../09-planning/bilder/raylib-p5-hud.json). Beide
 Bilder entstehen mit dem festen Beleg-Takt 0,55 s und hängen am Pixel-SHA.
 Gewählt ist Stätte #1; der Hash ist vor und nach dem HUD-Lauf
-`bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2`.
+`5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421`.
 Das 4×-Fenster ist rahmenlos, damit die Clientfläche wirklich 1920 × 1080 ist;
 mit Titelleiste wäre sie 1920 × 1071 und damit nur 3×.
 

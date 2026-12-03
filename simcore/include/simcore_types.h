@@ -295,7 +295,7 @@ typedef enum {
     SIMCORE_FIELD_COUNT = 23
 } simcore_field_type_t;
 
-#define SIMCORE_FIELD_VERSION 1
+#define SIMCORE_FIELD_VERSION 2
 #define SIMCORE_FIELD_SETTLEMENT_X 64
 #define SIMCORE_FIELD_SETTLEMENT_Y 40
 

@@ -60,6 +60,17 @@ RenderTexture2D LoadRenderTexture(int width, int height) {
     return empty;
 }
 
+void DrawTexturePro(Texture2D texture, Rectangle source, Rectangle dest,
+                    Vector2 origin, float rotation, Color tint) {
+    (void)texture;
+    (void)source;
+    (void)dest;
+    (void)origin;
+    (void)rotation;
+    (void)tint;
+    headless_block("DrawTexturePro");
+}
+
 void SetTextureFilter(Texture2D texture, int filter) {
     (void)texture;
     (void)filter;

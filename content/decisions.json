@@ -472,5 +472,11 @@
     "status": "ABGELEHNT",
     "topic": "Heimatposition",
     "text": "Eine stabile, gespeicherte Heimatposition je Buerger ersetzt M5.3 nicht. Sie braucht dieselbe Walkability-Regel wie der aktuelle Fix; ohne sie entsteht eine Figur unter Dach ohne Weg (zweite Wahrheit). Mit ihr ist sie redundant und kostet Formatversion, Migration, Rebinding und einen neuen M5.2-Hash. Details: docs/08-validation/m5-home-position-alternative.md."
+  },
+  {
+    "id": "D-81",
+    "status": "ENTSCHIEDEN",
+    "topic": "Planet-Wrap",
+    "text": "Die Karte ist topologisch ein Planet: x laeuft am Rand um, y nicht. Der Sampler in simcore/src/world_field.c ist der einzige Owner der Abfrage; er wickelt x modulo der Breite und klemmt y auf die Randzeile. Hoehe, Material und die Biom-Vorbereitung kommen aus derselben Basisfunktion, damit ueber die Kante kein Sprung entsteht. Die Anzeige projiziert die Flaeche als Oval (Breitenstauchung sqrt(1-lat^2) um die Kamera, host/world_projection.c), Kamera und Eingabe respektieren den Umlauf (host/field_geometry.c, host/camera.c). FIELD_WORLD hat genau einen Owner (host/field_geometry.h); die sieben verstreuten Kopien sind ersetzt. Die Generatorversion ist 2 (SIMCORE_FIELD_VERSION); ein Save mit Feldversion 1 wird abgewiesen, weil sich die Kartenform geaendert hat. Referenzlaeufe (Paritaet, Golden, Belege) behalten den Referenzseed 20261128, Spiel-Laeufe ziehen einen eigenen Seed. Parity, Golden und Belege sind im selben Task neu gebunden. Details: docs/08-validation/t2-planet-wrap.md."
   }
 ]

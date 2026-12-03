@@ -46,28 +46,31 @@ PIXEL_SHA = {
          "09678f3d989cd62a5a65783eb14a234375164f37c92fb531e5f844ad1b6546a6"),
     "raylib-p2-map.png":
         ((960, 540),
-         "70323d503b12f6fa941612080e29bf87ae9ca7c46d5d0b6140229f17013fdcce"),
+         "3fbb3bc819c512c99b6b984293c329fbff27595d289685fa94c7a4c4cadcd1c0"),
     "raylib-p4-world-20.png":
         ((1280, 720),
-         "32e1832b59bd8d51906b9256c85a3263b03a4e53fb56a368b1bdb7cd50ced730"),
+         "146282331a3ff766259439bea0a2e4832c672b2686b4b0d5626ec6f157ca59bc"),
     "raylib-p4-world-100.png":
         ((1280, 720),
-         "e3ce961ed092e2735be9a486ab3550f4f4a72e4e1b56cfb78a67d34fb25ce998"),
+         "882cef8334786aec1b9f39cc96d89af14e23b2f515e3e22dfeffb3494aec9e19"),
     "raylib-p4-world-450.png":
         ((1280, 720),
-         "c918b030ae433c9fdaba348e9f61e060c95d40ed0e78277886767bb97280d9a6"),
+         "eb481219321e7a0a43c915950fb82b0d825b29845bb0a4c88c90c774bc63af8b"),
     "raylib-p4-select.png":
         ((1280, 720),
-         "904341037572539d655712d0b2e8d415022d227fa5e03f9552cbd6ac44121840"),
+         "338fb3f52591c1dd7409ff5375f309a25f655fba3e28ff1ed491c9de5e6b8521"),
     "raylib-p4-dusk.png":
         ((1280, 720),
-         "5f4ab37600a44df30168d01487cbbc2316aa7957fe24d1cefa7f80cc73145f01"),
+         "dcb6d49e02e2a454087f7b839f3c4cc300e2a4a077c1f0e43b401d9249220aa1"),
     "raylib-p5-hud-2x.png":
         ((1280, 720),
-         "06b36d1ecad6b0b2e1aa6436a3fbb8bc6f0492210234e52b30b9f7ed30a83ed9"),
+         "eb295dc6b00c33aed5bfcef6b29b441e617eeff2920d7987857c503fe52dab3c"),
     "raylib-p5-hud-4x.png":
         ((1920, 1080),
-         "c2f9a43b8295907e5131075ee0e7460a3cac46476727f872758497a91250ead5"),
+         "2cf8ec635443d15dc9fb8af35cc7ade34f7c7cbcbec337b851f77709152306bc"),
+    "raylib-t2-seam.png":
+        ((1280, 720),
+         "9942e2be1eca8f9faf36fc69bd3e6dfe8f76dafe7f3b3bd51db09a560d54b819"),
 }
 M32_START = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
 ANCHOR = (64, 40)
@@ -147,8 +150,8 @@ def main() -> int:
     p2 = load(P2)
     if p2.get("width") != 128 or p2.get("height") != 80:
         fail("P2: Feldmaße falsch")
-    if p2.get("version") != 1:
-        fail("P2: Feldversion nicht 1")
+    if p2.get("version") != 2:
+        fail("P2: Feldversion nicht 2 (Planet-Wrap)")
     if tuple(p2.get("anchor") or ()) != ANCHOR:
         fail("P2: Siedlungsanker weicht ab")
     digest = p2.get("digest")
@@ -202,7 +205,7 @@ def main() -> int:
     check_pixels()
 
     print("M4 PASS  P1 Atlas 226 Zeichnungen, PNG 960x540")
-    print("M4 PASS  P2 Feldkarte 128x80 v1, Anker", ANCHOR, "Digest", digest)
+    print("M4 PASS  P2 Feldkarte 128x80 v2, Anker", ANCHOR, "Digest", digest)
     print("M4 PASS  P3 Kern-Digest gleich P2, Hash stabil", p4["hashBefore"])
     print("M4 PASS  P4 Sichten 20/100/450, Klick Site", p4["click"]["site"])
     print("M4 PASS  P5 HUD 2x/4x, Strings aus Content, Hash stabil")

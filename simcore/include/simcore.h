@@ -5,6 +5,7 @@ extern "C" {
 #endif
 #include "simcore_views.h"
 #include "simcore_agent_view.h"
+#include "simcore_field.h"
 
 /* Platz für den Prüfbestand von 150 Individuen, die 48 Startpersonen und
    Reserve für Geburten. Die Siedlung und der Prüfbestand stehen nie zusammen. */

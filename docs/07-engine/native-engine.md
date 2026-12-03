@@ -141,6 +141,18 @@ Die M1-/M2-/M3-PNGs entstanden mit `ExportImage(LoadImageFromScreen(), ...)`; Ra
 
 Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn per Kern-View → ganzzahliger Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. M3.1 ergänzt die commandfreie Grund-UI mit Pixel Operator; M3.2 macht Figur, Site und Raum klickbar und zeigt die Ursache am Objekt; M3.3 belegte Arbeit und Bauen am festen Bauplatz 7,0; der S3-Runner ist archiviert, `host/actions.c` steht nicht im Build. M3.4 zeigt Bedürfnisse/Wissen in S4 und belegt die physische Kette zusätzlich headless in S5/S6. Kamera und Karte sind in `--world-live` bedienbar; Arbeit und Bauen am Kartenklick, Räume im Weltbild, Panels und die Dachordnung sind seit M5 belegt. M6 liefert Agentenposition, Route, Wear, Transport und LOD aus dem Kern; der Host interpoliert nur. Die Bildmatrix liegt in 480×270, 960×540 und 1920×1080 vor. Die First-/Traufenkonstruktion ist in `host/world_roof_view.c` umgesetzt und im Dachbild samt negativer Probe belegt. Offen bleiben Android-/Browser-Save, M7 und Touch; der Desktop-SaveStore ist belegt.
 
+## Weltkarte: Planet-Wrap und Oval (T2)
+
+Die Region ist topologisch ein Planet: `x` läuft am Rand um, `y` ist an den
+Polen geklemmt. Der Sampler (`simcore/include/simcore_field.h`,
+`simcore/src/world_field.c`) ist der einzige Owner dieser Regel; Kamera und
+Anzeige fragen ihn, statt selbst zu rechnen. Weltmaße und Oval-Stauchung
+`sqrt(1-lat²)` liegen in `host/field_geometry.c`, die Streifenprojektion in
+`host/world_projection.c`. Feldversion 2 (`SIMCORE_FIELD_VERSION`); ein Save mit
+Feldversion 1 wird abgewiesen. Referenzläufe (Parität, Golden, Belege) behalten
+den Referenzseed 20261128, Spiel-Läufe ziehen einen eigenen Seed. Beleg:
+[T2](../08-validation/t2-planet-wrap.md).
+
 ## Defold ist Archiv
 
 Die sieben Defold-Dateien (`legacy/defold/game.project`, `legacy/defold/main/main.collection`, `legacy/defold/main/main.go`, `legacy/defold/main/main.script`, `legacy/defold/simcore/ext.manifest`, `legacy/defold/simcore/ext.properties`, `legacy/defold/simcore/src/simcore_extension.cpp`) liegen seit 30.11.2026 unter `legacy/defold/` (D-79). `legacy/` ist versioniert, steht aber nicht im Scan und nicht im Build. Sie sind ein früher Strukturversuch und werden nicht als aktueller Host ausgegeben. Eine Reaktivierung wäre eine neue Entscheidung mit eigenem Gate; sie erbt keinen Desktop-Beleg. Der Schritt ist in [defold-archive.md](../08-validation/defold-archive.md) belegt.
