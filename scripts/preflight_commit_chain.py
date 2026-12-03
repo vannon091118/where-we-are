@@ -64,24 +64,6 @@ def _kette(root: Path, basis: str) -> list[str]:
     return list(reversed(revs)) + [basis]
 
 
-def _andere(root: Path, sha: str) -> list[str] | None:
-    """Dateien eines Commits ohne Beleg: gegen den ersten Elternteil.
-
-    `git show` liefert bei Merge-Commits nur den kombinierten Diff, also die
-    Dateien, die von beiden Seiten abweichen. Der Beleg eines Merges deckt aber
-    den ganzen zusammengefuehrten Stand; deshalb der Vergleich mit dem ersten
-    Elternteil.
-    """
-    eltern = (gitquery.text(root, "rev-list", "--parents", "-n", "1", sha) or "").split()[1:]
-    if eltern:
-        treffer = gitquery.pfade_gegen(root, eltern[0], sha)
-        return sorted(treffer) if treffer is not None else None
-    roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
-    if roh is None:
-        return None
-    return [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
-
-
 def commit_kette(root: Path) -> list[str]:
     """Prueft jeden Commit gegen seinen eigenen Diff und den eigenen Beleg."""
     basis = _erster_beleg_commit(root)
@@ -90,7 +72,7 @@ def commit_kette(root: Path) -> list[str]:
     status, checkpoint = _manifest(root, archiv_ids(root))
     blocks: list[str] = []
     for sha in _kette(root, basis):
-        eigene = _andere(root, sha)
+        eigene = gitquery.commit_pfade(root, sha)
         kurz = sha[:8]
         if eigene is None:
             blocks.append(
@@ -185,7 +167,9 @@ def _repo_probe() -> None:
         original = gitquery.pfade_gegen
         gitquery.pfade_gegen = lambda *args, **kwargs: None
         try:
-            assert _andere(root, "HEAD") is None
+            assert gitquery.commit_pfade(root, "HEAD") is None
+            kette = commit_kette(root)
+            assert any("Elternvergleich fehlgeschlagen" in item for item in kette), kette
         finally:
             gitquery.pfade_gegen = original
 

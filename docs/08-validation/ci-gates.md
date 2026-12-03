@@ -1,6 +1,6 @@
 # Gate: CircleCI und lokal
 
-Stand 01.12.2026. GitHub Actions ist in diesem Repository **kein Gate**. Es wird
+Stand 03.12.2026. GitHub Actions ist in diesem Repository **kein Gate**. Es wird
 nicht repariert, sondern akzeptiert; die verbindlichen Prüfungen laufen bei
 CircleCI und lokal. Diese Datei hält Befund, Folgen und Grenzen fest.
 
@@ -87,10 +87,11 @@ sie ist kein Kern- und kein Host-Beleg ([Teststrategie](testing-strategy.md)).
 - `visual-assets.yml` wäre der einzige Ort mit Raylib, Xvfb und Chromium. Weil
   der Workflow nicht startet, gibt es keinen CI-Beleg für Host, Dach-LOD oder
   Bildmatrix; diese Läufe bleiben lokal und auf der Referenzmaschine.
-- Der CircleCI-GitHub-App-Kontext `CircleCI Pipeline` meldet am 01.12.2026
+- Der CircleCI-GitHub-App-Kontext `CircleCI Pipeline` meldete am 01.12.2026
   `error` ("No configuration was found in your project"), weil im Repo keine
-  `.circleci/config.yml` liegt. Er ist kein Gate und blockiert keinen Merge;
-  das Gate bleibt der Status-Kontext `ci/circleci: build-and-test`.
+  `.circleci/config.yml` lag. Mit der versionierten Konfiguration vom 03.12.
+  entfaellt dieser Befund; das Gate bleibt der Status-Kontext
+  `ci/circleci: build-and-test`.
 - Ohne X11 und GL läuft hier kein Host. Die Prüfungen `verify_m1` bis
   `verify_m34_visible` sind nicht ausführbar; ein fehlender Host-Lauf ist eine
   Umgebungsgrenze und kein grünes Ergebnis.

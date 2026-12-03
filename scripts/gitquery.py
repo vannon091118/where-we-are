@@ -59,6 +59,25 @@ def gitquery_ref(root: Path, ref: str, env: dict[str, str] | None = None) -> boo
     return code == 0
 
 
+def commit_pfade(root: Path, sha: str, env: dict[str, str] | None = None) -> list[str] | None:
+    """Dateien eines Commits gegen den ersten Elternteil; None bei Git-Fehler.
+
+    Ein Merge zaehlt mit dem ganzen zusammengefuehrten Stand. Elternlose
+    Commits (Wurzel, Shallow) laufen ueber `git show` mit eigener Zerlegung.
+    """
+    code, ausgabe = lauf(root, "rev-list", "--parents", "-n", "1", sha, env=env)
+    if code != 0:
+        return None
+    eltern = ausgabe.split()[1:]
+    if eltern:
+        treffer = pfade_gegen(root, eltern[0], sha, env=env)
+        return sorted(treffer) if treffer is not None else None
+    roh = bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
+    if roh is None:
+        return None
+    return [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
+
+
 def bytes_out(root: Path, *args: str) -> bytes | None:
     """Rohbytes eines Git-Objekts, etwa `git show HEAD:datei` oder `:pfad`."""
     try:
