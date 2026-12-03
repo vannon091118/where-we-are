@@ -21,11 +21,17 @@ sind ausdruecklich lokal.
 
 ## Mechanik
 
+Erkannt wird, was die Runtime tatsaechlich schreibt: Kompressionen als
+`.agents/kompression/JJJJ-MM-TT-HHMM-<thema>.md`, Distill-Reports ueber
+`meta.json` mit `rolle: distill` im Job-Ordner `<lauf>/jobs/<nr>` (flache Jobs
+direkt im Lauf), Archiv unter `agent_result/jobs/<lauf>/<nr>/`. Die ID ist
+`D-<lauf>-<nr>`; `K-<dateiname>` fuer Kompressionen.
+
 `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende Zeilen an.
 Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige lokale
-Kompression oder ein fertiger Distill-Report ohne Zeile blockt. Hat eine
-Umgebung keine lokalen Artefakte, gibt es nichts zu pruefen; der Lauf meldet
-dann keine Blockade und keine fremde Pruefung.
+Kompression oder ein fertiger Distill-Report ohne Zeile blockt, doppelte IDs
+blocken ebenfalls. Hat eine Umgebung keine lokalen Artefakte, gibt es nichts
+zu pruefen; der Lauf meldet dann keine Blockade und keine fremde Pruefung.
 
 ## Eintraege
 

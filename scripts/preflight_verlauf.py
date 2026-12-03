@@ -8,9 +8,11 @@ und wird mit dem Repo geteilt: `docs/00-governance/agent-verlauf.md` nennt je
 abgeschlossenem Artefakt eine Zeile. `--sammeln` haengt fehlende Zeilen an,
 `--check` blockt, solange eine lokale fertige Datei im Verlauf fehlt.
 
-Die Pruefung ist fail-closed fuer fertige Dateien und still, solange eine
-Umgebung keine lokalen Artefakte hat. Sie behauptet nie, ein fremder Rechner
-sei geprueft.
+Erkannt wird an dem, was die Runtime schreibt: `meta.json` mit `rolle`,
+`id` und `exit`, Job-Ordner `<lauf>/jobs/<nr>` (flache Jobs direkt im Lauf),
+Archiv unter `agent_result/jobs/<lauf>/`. Die Pruefung ist fail-closed fuer
+fertige Dateien und still, solange eine Umgebung keine lokalen Artefakte hat.
+Sie behauptet nie, ein fremder Rechner sei geprueft.
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ import json
 import re
 import sys
 import tempfile
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 VERLAUF = "docs/00-governance/agent-verlauf.md"
@@ -40,31 +42,42 @@ def _datum(pfad: Path, fallback: date) -> str:
         return fallback.isoformat()
 
 
-def _distill_jobs(root: Path) -> list[Path]:
-    ergebnisse: set[Path] = set()
-    jobs = root / JOBS
-    if not jobs.is_dir():
+def _lauf_aus(meta: Path, res: Path) -> str:
+    rel = meta.relative_to(res).parts
+    return rel[1] if rel[0] == "jobs" and len(rel) > 1 else rel[0]
+
+
+def _meta(pfad: Path) -> dict:
+    try:
+        daten = json.loads(pfad.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    return daten if isinstance(daten, dict) else {}
+
+
+def _distill_jobs(root: Path) -> list[dict[str, str]]:
+    res = root / JOBS
+    if not res.is_dir():
         return []
-    for meta in jobs.rglob("meta.json"):
-        try:
-            daten = json.loads(meta.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+    out: list[dict[str, str]] = []
+    for meta_pfad in sorted(res.rglob("meta.json")):
+        daten = _meta(meta_pfad)
+        rolle = daten.get("rolle") or daten.get("role")
+        if rolle != "distill":
             continue
-        if isinstance(daten, dict) and daten.get("role") == "distill":
-            ergebnis = meta.parent / "result.md"
-            if ergebnis.is_file():
-                ergebnisse.add(ergebnis)
-    for ergebnis in jobs.rglob("distill*/result.md"):
-        if ergebnis.is_file():
-            ergebnisse.add(ergebnis)
-    return sorted(ergebnisse)
-
-
-def _run_name(pfad: Path) -> str:
-    for elternteil in pfad.parents:
-        if elternteil.name.startswith("distill"):
-            return elternteil.parent.name
-    return pfad.parent.parent.name
+        ergebnis = meta_pfad.parent / "result.md"
+        if not ergebnis.is_file():
+            continue
+        lauf = _lauf_aus(meta_pfad, res)
+        nummer = meta_pfad.parent.name if meta_pfad.parent.name.isdigit() else "flach"
+        out.append({
+            "id": f"D-{lauf}-{nummer}",
+            "datum": _datum(ergebnis, date.today()),
+            "art": "Distill-Report",
+            "lauf": lauf,
+            "quelle": ergebnis.relative_to(root).as_posix(),
+        })
+    return out
 
 
 def artefakte(root: Path) -> list[dict[str, str]]:
@@ -81,24 +94,14 @@ def artefakte(root: Path) -> list[dict[str, str]]:
                 "lauf": pfad.stem,
                 "quelle": f"{KOMPRESSION}/{pfad.name}",
             })
-    for pfad in _distill_jobs(root):
-        relativ = pfad.relative_to(root).as_posix()
-        lauf = _run_name(pfad)
-        out.append({
-            "id": f"D-{relativ.replace('/', '-')}",
-            "datum": _datum(pfad, heute),
-            "art": "Distill-Report",
-            "lauf": lauf,
-            "quelle": relativ,
-        })
-    return out
+    return out + _distill_jobs(root)
 
 
-def eintraege(text: str) -> set[str]:
-    ids: set[str] = set()
+def eintraege(text: str) -> list[str]:
+    ids: list[str] = []
     for zeile in text.splitlines():
         if ID_MUSTER.match(zeile):
-            ids.add(zeile.split("|")[1].strip())
+            ids.append(zeile.split("|")[1].strip())
     return ids
 
 
@@ -109,24 +112,27 @@ def zeile(eintrag: dict[str, str]) -> str:
     )
 
 
-def fehlende(root: Path) -> list[dict[str, str]]:
-    pfad = root / VERLAUF
+def _lese(root: Path) -> str | None:
     try:
-        text = pfad.read_text(encoding="utf-8")
+        return (root / VERLAUF).read_text(encoding="utf-8")
     except OSError:
+        return None
+
+
+def fehlende(root: Path) -> list[dict[str, str]]:
+    text = _lese(root)
+    if text is None:
         return artefakte(root)
-    vorhanden = eintraege(text)
+    vorhanden = set(eintraege(text))
     return [eintrag for eintrag in artefakte(root) if eintrag["id"] not in vorhanden]
 
 
 def sammeln(root: Path) -> int:
-    pfad = root / VERLAUF
-    try:
-        text = pfad.read_text(encoding="utf-8")
-    except OSError:
+    text = _lese(root)
+    if text is None:
         print(f"BLOCK: {VERLAUF} fehlt; Verlauf ist Pflicht")
         return 1
-    if KOPF not in text:
+    if KOPF not in text or TRENNER not in text:
         print(f"BLOCK: {VERLAUF} hat keine Eintraege-Tabelle")
         return 1
     offen = fehlende(root)
@@ -134,7 +140,7 @@ def sammeln(root: Path) -> int:
         print("Verlauf: keine neuen fertigen Artefakte")
         return 0
     rows = "\n".join(zeile(eintrag) for eintrag in offen)
-    pfad.write_text(text.rstrip("\n") + "\n" + rows + "\n", encoding="utf-8")
+    (root / VERLAUF).write_text(text.rstrip("\n") + "\n" + rows + "\n", encoding="utf-8")
     print(f"Verlauf ergaenzt: {len(offen)} Eintraege")
     for eintrag in offen:
         print(f"- {eintrag['id']} ({eintrag['art']})")
@@ -143,10 +149,17 @@ def sammeln(root: Path) -> int:
 
 def check(root: Path, blocking: list[str]) -> None:
     """Fertige lokale Artefakte muessen im committeten Verlauf stehen."""
-    pfad = root / VERLAUF
-    if not pfad.is_file():
+    text = _lese(root)
+    if text is None:
         blocking.append(f"{VERLAUF} fehlt; Verlauf ist Pflicht")
         return
+    if KOPF not in text or TRENNER not in text:
+        blocking.append(f"{VERLAUF} hat keine Eintraege-Tabelle")
+        return
+    ids = eintraege(text)
+    doppelt = sorted({item for item in ids if ids.count(item) > 1})
+    if doppelt:
+        blocking.append(f"Verlauf doppelt: {', '.join(doppelt)}")
     for eintrag in fehlende(root):
         blocking.append(
             f"Verlauf fehlt: {eintrag['id']} ({eintrag['art']}, {eintrag['quelle']}); "
@@ -155,28 +168,49 @@ def check(root: Path, blocking: list[str]) -> None:
 
 
 def self_test() -> None:
-    assert eintraege("| K-1 | 2026 | x | y | z |") == {"K-1"}
-    assert eintraege("| X-1 | 2026 | x | y | z |") == set()
+    assert eintraege("| K-1 | 2026 | x | y | z |") == ["K-1"]
+    assert eintraege("| X-1 | 2026 | x | y | z |") == []
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "docs" / "00-governance").mkdir(parents=True)
         (root / VERLAUF).write_text(f"# Verlauf\n\n{KOPF}\n{TRENNER}\n", encoding="utf-8")
         (root / KOMPRESSION).mkdir(parents=True)
         (root / KOMPRESSION / "2026-12-03-0817-thema.md").write_text("x", encoding="utf-8")
-        job = root / JOBS / "R-1" / "distill"
+        # Layout der Runtime: <lauf>/jobs/<nr>/meta.json mit rolle/id/exit.
+        job = root / JOBS / "7" / "jobs" / "003"
         job.mkdir(parents=True)
-        (job / "meta.json").write_text('{"role": "distill"}', encoding="utf-8")
+        (job / "meta.json").write_text(
+            '{"rolle": "distill", "id": 7, "exit": 0}', encoding="utf-8"
+        )
         (job / "result.md").write_text("report", encoding="utf-8")
+        # Archiv-Layout: agent_result/jobs/<lauf>/<nr>/.
+        archiv = root / JOBS / "jobs" / "6" / "003"
+        archiv.mkdir(parents=True)
+        (archiv / "meta.json").write_text(
+            '{"rolle": "distill", "id": 6, "exit": 0}', encoding="utf-8"
+        )
+        (archiv / "result.md").write_text("report", encoding="utf-8")
+
+        gefunden = {eintrag["id"]: eintrag for eintrag in artefakte(root)}
+        assert set(gefunden) == {
+            "K-2026-12-03-0817-thema", "D-7-003", "D-6-003"
+        }, gefunden
+        assert gefunden["D-7-003"]["lauf"] == "7"
 
         bloecke: list[str] = []
         check(root, bloecke)
-        assert len(bloecke) == 2, bloecke
+        assert len(bloecke) == 3, bloecke
         assert sammeln(root) == 0
         bloecke = []
         check(root, bloecke)
         assert bloecke == [], bloecke
         assert sammeln(root) == 0
-        assert (root / VERLAUF).read_text(encoding="utf-8").count("| K-") == 1
+        zeile_doppelt = "| K-1 | x | x | x | x |\n"
+        text = (root / VERLAUF).read_text(encoding="utf-8")
+        (root / VERLAUF).write_text(text + zeile_doppelt + zeile_doppelt, encoding="utf-8")
+        bloecke = []
+        check(root, bloecke)
+        assert any("doppelt" in item for item in bloecke), bloecke
     print("preflight_verlauf: Selbsttest bestanden")
 
 
