@@ -92,7 +92,8 @@
         "include": [
           "docs/**",
           "*.md",
-          "verlauf/**"
+          "verlauf/**",
+          "audit/**"
         ],
         "metric": "lines",
         "limit": 500,

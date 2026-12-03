@@ -50,6 +50,9 @@ js-kette: core
 hooks:
 	node .agents_factory/ci/run.mjs --init
 
+audit:
+	$(PYTHON) scripts/audit_pruefen.py
+
 gate: core
 	$(PYTHON) scripts/preflight.py
 	$(PYTHON) scripts/parity.py --check

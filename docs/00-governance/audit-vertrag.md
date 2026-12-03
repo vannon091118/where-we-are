@@ -1,0 +1,67 @@
+# Auditvertrag: 10 Kategorien, feste Schwellen
+
+Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md`. Der Bericht
+wird nicht „nach Gefuehl“ abgenommen: `scripts/audit_pruefen.py` prueft ihn bei
+jedem Preflight, `make audit` ist derselbe Lauf von Hand. Die Vorlage steht in
+`audit/VORLAGE.md`.
+
+Ein Audit ist kein Stimmungsbild. Es nennt den Auftrag, das Ergebnis des
+letzten Audits, zehn Noten mit Begruendung, die Gesamtnote und ausschliesslich
+umsetzbare Auftraege. Ein Bericht ohne diese Teile blockt den Preflight.
+
+## Aufbau
+
+1. `## User Aufgabe` — Auftrag und gepruefter Stand (Commit) in wenigen
+   Saetzen, ohne Selbstlob.
+2. `## Ergebnis letztes Audit` — `Letztes Audit: audit/<datei>.md` und je
+   Auftrag aus diesem Bericht eine Zeile mit `erledigt` (mit Beleg) oder
+   `offen` (mit Grund). Ein offener Punkt blockiert PR und Merge.
+3. `## Audit` — Tabelle mit genau diesen zehn Kategorien, Note als Zahl mit
+   zwei Nachkommastellen (0.00–10.00) und einer Begruendung, die auf einem
+   ausgefuehrten Beleg beruht.
+4. `## Gesamtbewertung` — `Gesamt: X.XX / 10.00`, arithmetisches Mittel der
+   zehn Kategorien. Eine abweichende Summe blockt.
+5. `## Umsetzungsauftraege` — nummerierte Auftraege `A-NN` mit einem Satz:
+   was, wo, mit welchem Beleg. Bei einer Gesamtnote unter 10.00 mindestens
+   einer; bei 10.00 darf der Bericht die Abnahme ohne Auftrag aussprechen.
+
+## Die zehn Kategorien und ihre festen Kriterien
+
+| Kategorie | 10.00 bedeutet |
+|---|---|
+| Auftragstreue | Jede geforderte Sache ist umgesetzt, nichts Ungefragtes dazu, nichts Weggelassenes. |
+| Produktvision | Die P0-Vision des Auftrags ist erfuellt; kein Kompromiss, der sie spaeter bricht. |
+| Doku und Stand | Dokumente, Pfade, Indexe und Aussagen stimmen mit dem Baum und dem letzten Lauf ueberein. |
+| Korrektheit | Jeder gemeldete Defekt ist reproduziert, behoben und mit einem ausgefuehrten Beleg widerlegt. |
+| Mechanische Erzwingung | Die Regel sitzt in Skript, Hook oder Gate; keine optionale Konvention, kein Erinnerungssatz. |
+| Kein Parallelsystem | Eine Quelle der Wahrheit; keine zweite Ablage, kein zweiter Lauf, keine Schattenkopie. |
+| Belege | Jede Behauptung hat Kommando, Exit und Kernzeile; nicht Ausgefuehrtes ist als solches benannt. |
+| Sicherheit und Identitaet | Nur die Inhaber-Identitaet, keine Fremdzeichen im Body, keine Geheimnisse im Baum. |
+| Wartbarkeit | Klarer Eigentuemer je Format und Pfad, keine Duplikate, keine Sonderfaelle ohne Test. |
+| Lieferfaehigkeit | Lokales Gate gruen, Baum sauber, Push vorhanden, PR-Body nennt Stand und offene Punkte. |
+
+## Schwellen
+
+Der Validator rechnet, nicht der Auditor:
+
+- **PR-Freigabe:** Gesamt ≥ 9.00, keine Kategorie < 8.00, kein offener Punkt
+  aus dem letzten Audit.
+- **Merge-Freigabe:** Gesamt 10.00, keine Kategorie < 9.50, kein offener
+  Punkt aus dem letzten Audit.
+
+Beide Schwellen stehen als Konstanten in `scripts/audit_pruefen.py`; wer sie
+aendert, aendert Code und Doku im selben Commit. Ein Merge unter der Schwelle
+ist kein Ermessensfall, sondern ein Verstoss.
+
+## Ablauf je Phase
+
+1. Umsetzung und lokales Gate (`python3 scripts/preflight.py`) sind fertig.
+2. Der Audit wird als eigener Subagent gefahren (spawn, nicht Selbstpruefung),
+   mit dem Auftrag, die zehn Kategorien zu bewerten und den Bericht im
+   vorgegebenen Aufbau zu liefern.
+3. Der Main-Agent legt den Bericht als `audit/<phase>.md` ab; der Validator
+   prueft Format, Mittel und Abgleich mit dem letzten Audit.
+4. Unter der PR-Schwelle bleibt der PR offen; die Auftraege gehen in die
+   naechste Phase und stehen dort unter `Ergebnis letztes Audit`.
+5. Erst bei Merge-Schwelle wird gemergt; danach wird auf `main` dasselbe
+   lokale Gate erneut gefahren.

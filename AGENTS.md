@@ -220,3 +220,18 @@ Zeile in `HEAD` committet und im Upstream veroeffentlicht sind.
 Je Artefakt liegt der vollstaendige Inhalt unter `verlauf/<ID>.md` mit
 Digest; parallele Agenten lesen denselben Verlauf und denselben Report, ohne
 dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.
+
+## Regel 13: Audit am Ende jeder Phase (P0)
+
+Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md` nach
+`audit/VORLAGE.md` und `docs/00-governance/audit-vertrag.md`: Auftrag, Ergebnis
+des letzten Audits mit Status je Auftrag, zehn feste Kategorien mit Noten von
+0.00 bis 10.00, Gesamtnote als Mittel und ausschliesslich umsetzbare Auftraege
+`A-NN`. Der Audit kommt von einem Subagenten, nicht vom Main-Agent selbst.
+
+`scripts/audit_pruefen.py` prueft jeden Bericht bei jedem Preflight und ueber
+`make audit`; fehlende Kategorien, falsche Noten, ein abweichendes Mittel oder
+ein fehlender Abgleich mit dem letzten Audit blocken. PR ab Gesamt 9.00 und
+keiner Kategorie unter 8.00, Merge ab 10.00 und keiner unter 9.50, jeweils nur
+ohne offenen Punkt aus dem letzten Audit. Ein Merge unter der Schwelle ist ein
+Verstoss, kein Ermessen.
