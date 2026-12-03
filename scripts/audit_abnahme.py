@@ -8,13 +8,97 @@ Schwelle: PR 9.00/8.00, Merge 10.00/9.50, ohne offenen Vorgaengerpunkt.
 """
 from __future__ import annotations
 
+import contextlib
+import io
+import re
+import shlex
+import subprocess
 import sys
 from pathlib import Path
 
 from audit_bericht import (
-    MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, belege_ausfuehren, berichte,
+    GIT_ENV, MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, berichte,
     kein_ci, protokoll, stand_aktuell, vorige,
 )
+
+WHITELIST_ARGV = (
+    ("python3", "scripts/preflight.py"),
+    ("make", "audit"),
+    ("python3", "scripts/preflight_verlauf.py", "--self-test"),
+    ("python3", "scripts/audit_pruefen.py", "--self-test"),
+    ("python3", "scripts/audit_abnahme.py", "--self-test"),
+    ("bash", "-n", "scripts/abnahme_merge.sh"),
+    ("git", "ls-files"),
+    ("git", "status"),
+    ("git", "status", "--porcelain"),
+    ("git", "status", "--short"),
+)
+SHELL_META = (";", "|", "&", ">", "<", "$", "`", "\n", "\\\\")
+MAX_BELEGE = 40
+
+
+def _beleg_token(token: str) -> bool:
+    """Ein Argument ohne Option, Zuweisung oder Metazeichen."""
+    return bool(token) and not token.startswith("-") and "=" not in token
+
+
+def beleg_argv(cmd: str) -> tuple[list[str] | None, str | None]:
+    """Zerlegt eine Belegzeile in Argumente; alles andere ist keine Belegzeile."""
+    if any(zeichen in cmd for zeichen in SHELL_META):
+        return None, f"Beleg '{cmd}' enthaelt Shell-Metazeichen"
+    try:
+        argv = shlex.split(cmd)
+    except ValueError as exc:
+        return None, f"Beleg '{cmd}' nicht zerlegbar ({exc})"
+    if not argv:
+        return None, "leere Belegzeile"
+    if tuple(argv) in WHITELIST_ARGV:
+        return argv, None
+    if argv[0] == "git" and len(argv) >= 2:
+        rest = argv[2:]
+        if argv[1] == "show" and rest[:1] == ["--stat"] and all(_beleg_token(t) for t in rest[1:]):
+            return argv, None
+        if argv[1] == "rev-parse" and rest and all(
+            t in ("--short", "--verify") or _beleg_token(t) for t in rest
+        ):
+            return argv, None
+        if argv[1] == "log" and all(
+            t == "--oneline" or re.fullmatch(r"-\d+", t) for t in rest
+        ):
+            return argv, None
+        if argv[1] == "config" and len(rest) >= 2 and rest[0] in ("--get", "--get-regexp"):
+            return argv, None
+        if argv[1] == "config" and rest[:1] == ["--list"]:
+            return argv, None
+    if argv[0] == "grep":
+        return argv, None
+    return None, f"Beleg '{cmd}' steht nicht auf der Whitelist"
+
+
+def belege_ausfuehren(wurzel: Path, eintraege: dict[str, int]) -> list[str]:
+    """Fuehrt jede Protokollzeile als Argumentvektor aus und vergleicht den Exit."""
+    fehler: list[str] = []
+    if len(eintraege) > MAX_BELEGE:
+        fehler.append(f"Protokoll hat {len(eintraege)} Zeilen (max {MAX_BELEGE})")
+    for cmd, soll in eintraege.items():
+        argv, problem = beleg_argv(cmd)
+        if problem:
+            fehler.append(problem)
+            continue
+        try:
+            ist = subprocess.run(
+                argv, cwd=wurzel, capture_output=True, text=True,
+                env=GIT_ENV, timeout=300,
+            ).returncode
+        except (OSError, subprocess.SubprocessError) as exc:
+            fehler.append(f"Beleg '{cmd}' nicht ausfuehrbar ({exc.__class__.__name__})")
+            continue
+        if ist != soll:
+            fehler.append(f"Beleg '{cmd}' Exit {ist} != Protokoll {soll}")
+    return fehler
+
+
+
 from audit_pruefen import pruefen
 
 
@@ -93,6 +177,21 @@ def self_test() -> None:
         git("add", "-A")
         git("commit", "-qm", "Bericht")
         assert abnahme(root, "merge") == 0, "10.00 bei aktuellem Stand muss frei sein"
+        # A-44: der ganze Abnahmeweg, nicht nur die Hilfsfunktion.
+        (root / "audit" / "belege" / "probe.txt").write_text(
+            "- git status --porcelain => Exit 1\n", encoding="utf-8"
+        )
+        git("add", "-A")
+        git("commit", "-qm", "Beleg gefaelscht")
+        ausgabe = io.StringIO()
+        with contextlib.redirect_stdout(ausgabe):
+            assert abnahme(root, "merge") == 1
+        assert "!= Protokoll 1" in ausgabe.getvalue(), ausgabe.getvalue()
+        (root / "audit" / "belege" / "probe.txt").write_text(
+            "- git status --porcelain => Exit 0\n", encoding="utf-8"
+        )
+        git("add", "-A")
+        git("commit", "-qm", "Beleg wieder echt")
         (root / "scripts" / "gate.py").write_text("print('anders')\n", encoding="utf-8")
         git("add", "-A")
         git("commit", "-qm", "Code nach Bericht")

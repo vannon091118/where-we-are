@@ -45,7 +45,7 @@ def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
         return fallback.isoformat()
 
 
-def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
+def _laeufe(res: Path) -> tuple[list[dict], list[str], set[str]]:
     """Ein Durchlauf ueber alle Lauf-Manifeste: Lauf, Ordner, Status, Datum.
 
     `run` wird als Zahl verglichen, damit `7` in `007/` kein anderer Lauf ist.
@@ -54,8 +54,9 @@ def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
     """
     laeufe: list[dict] = []
     fehler: list[str] = []
+    verworfen: set[str] = set()
     if not res.is_dir():
-        return laeufe, fehler
+        return laeufe, fehler, verworfen
     for pfad in sorted(res.rglob("manifest.json")):
         manifest, problem = _json(pfad)
         rel = pfad.relative_to(res).as_posix()
@@ -66,6 +67,7 @@ def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
         name = pfad.parent.name
         if isinstance(lauf, bool):
             fehler.append(f"{rel}: run darf kein bool sein")
+            verworfen.add(name)
             continue
         if str(lauf) == name:
             laeufe.append({"ordner": pfad.parent, "lauf": str(lauf), "manifest": manifest})
@@ -79,7 +81,8 @@ def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
             continue
         else:
             fehler.append(f"{rel}: run {lauf} passt nicht zum Ordner {name}")
-    return laeufe, fehler
+            verworfen.add(name)
+    return laeufe, fehler, verworfen
 
 
 def _jobs(eintrag: dict) -> tuple[list[str], str | None]:
@@ -159,7 +162,7 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
     res = root / JOBS
     if not res.is_dir():
         return out, fehler
-    laeufe, manifest_fehler = _laeufe(res)
+    laeufe, manifest_fehler, verworfen = _laeufe(res)
     fehler.extend(manifest_fehler)
     gemeldet: set[tuple[str, str]] = set()
     for meta in sorted(res.rglob("meta.json")):
@@ -174,13 +177,15 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
         ergebnis = meta.parent / "result.md"
         if not ergebnis.is_file():
             continue
+        if verworfen & set(meta.parents[0].parts):
+            continue
         lauf, nr, manifest, zuordnung = _zu_meta(meta, laeufe)
         if zuordnung:
             # Gleiche Ursache je Lauf einmal melden, nicht je Job.
             paar = (lauf, zuordnung)
             if paar not in gemeldet:
                 gemeldet.add(paar)
-                fehler.append(f"Lauf {lauf}: {zuordnung}")
+                fehler.append(f"Lauf {lauf}: {zuordnung}" if lauf else zuordnung)
             continue
         if manifest.get("status") == "running":
             if ergebnis.is_file():
