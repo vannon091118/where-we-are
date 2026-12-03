@@ -111,8 +111,9 @@ liefert nicht die Basis 2.000, sondern bei Fähigkeit 384 **9.680**
 Einheiten — die Erkennung wirkt auf den Ertrag.
 
 **Ausgang (belegt):** S5 Tick 100, `fed = 4.375`, Lager 37.625, Hash
-`04911823…`. S6 Tick 3.415, Barren 1.000, Extraktionspool 9.510,
-Erkenntnis id 4, Hash `653b10cd…` (der frühere Wert `424a6c62…` gehört zum Stand davor). `scripts/verify_m34.py --repeat` PASS,
+`a8c29691…`. S6 Tick 3.415, Barren 1.000, Extraktionspool 9.510,
+Erkenntnis id 4, Baum 24.000 → 16.000 Äste, Hash `c2c71274…` (der frühere
+Wert `653b10cd…` gehört zum Stand vor O-014). `scripts/verify_m34.py --repeat` PASS,
 beide JSON-Belege byte-identisch.
 
 Die sichtbare Fläche ist über **S4** belegt: echte Arbeit am Busch, an Baum
