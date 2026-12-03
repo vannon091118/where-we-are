@@ -24,7 +24,7 @@ Hunger, bucht am Feuer eine Ration aus dem Lager und kehrt zur Arbeit zurück.
 `citizens_fed_milli` wird neu als `provisions.fed` gelesen; es ist dieselbe
 Buchung, die die Tagesration verrechnet, kein zweiter Speicher.
 
-Endhash S5: `c5ca185729122198af1a733ecd6f2fa2f68a7629752d7e2eee992a999e833db2`.
+Endhash S5: `a8c296912707233c022f08076d489218c5879f727d3d8f48abf655e66bdea30c`.
 
 ## S6 — physische Kette Holz, Stein, Eisen
 
@@ -36,13 +36,13 @@ Lots-Zugriff.
 | Phase | Tick | Buchung |
 |---|---:|---|
 | Nahrung am Busch | 1.000 | fünf Personen arbeiten am Busch; Lager 42.000 → **76.125** Beeren |
-| Rohstoffe sammeln | 1.340 | Äste 60 → **6.060**, Stein 80 → **6.080**, Feuerstein 10 → **5.010**; Ast/Stein von ihren Stätten getragen, Feuerstein über `hand_gather_flint` |
-| Spitzhacke, Amboss, Holz | 1.405 | Ast 6.060 → **4.060**, Stein 6.080 → **80**, Feuerstein 5.010 → **4.010**; Holz **2.000**, Spitzhacke **1.000**, Amboss **1.000** |
+| Rohstoffe sammeln | 1.340 | Äste 60 → **6.060**, Stein 80 → **6.080**, Feuerstein 10 → **5.010**; Ast/Stein von ihren Stätten getragen, Feuerstein über `hand_gather_flint`; Baum 24.000 → **18.000** Äste |
+| Spitzhacke, Amboss, Holz | 1.405 | Ast 6.060 → **4.060**, Stein 6.080 → **80**, Feuerstein 5.010 → **4.010**; Holz **2.000**, Spitzhacke **1.000**, Amboss **1.000**; zwei Fällungen am Baum 18.000 → **16.000** Äste |
 | Holzkohle | 1.455 | Holz 2.000 → **0**, Holzkohle **1.000** |
 | Erz hauen | 1.520 | Eisenerz **2.000**; die Spitzhacke bleibt Werkzeug |
 | Barren schmieden | 1.600 | Erz 2.000 → **0**, Holzkohle 1.000 → **0**, Eisenbarren **1.000**; Amboss bleibt Werkzeug |
 | Wissen | 3.400 | Extraktionspool **9.510**; Erkenntnis **Verzimmerter Schacht** (id 4, `known = 1`) |
-| Rezept benutzen | 3.415 | Holz 23.000 → **17.000**, Eisenerz 58.000 → **67.680**; Rezept 14 ist frei, verbraucht sechs Holz und liefert bei Fähigkeit 384 statt der Basis zwei Erze **9.680** |
+| Rezept benutzen | 3.415 | Der Verzimmerte Schacht verbraucht sechs Holz aus laufender Fällung; Eisenerz 58.000 → **67.680**; Rezept 14 ist frei, liefert bei Fähigkeit 384 statt der Basis zwei Erze **9.680**; Baum bleibt bei **16.000** Ästen |
 
 Rezeptkette (Materialposten aus `content/recipes/*.json`):
 
@@ -62,10 +62,12 @@ dann nimmt der Kern die Zuweisung an und verbraucht sechs Holz. Der Ertrag
 ist nicht fest: `9.680` statt `2.000` kommen aus der Regel „Ertrag ×
 (100 + Fähigkeit) / 100", hier Fähigkeit 384 (Können 4 + Pool 380); die Basis bleibt zwei Erze.
 
-Endhash S6: `653b10cd900facdbc0b1e1f29c50c2a1f1d58e91efbbff3b44ef133cc3e15487`.
+Endhash S6: `c2c712749289847dcb40625f0d174bc0116c446f7a142a2db91110b6f625bfe8`.
 
-Diese Werte stammen aus dem Lauf vom 29.11.2026 mit dem aktuellen Kern; beide
-Belege sind über `--repeat` byte-identisch. Die früheren Werte
+Diese Werte stammen aus dem Lauf vom 03.12.2026 mit dem aktuellen Kern; beide
+Belege sind über `--repeat` byte-identisch. Der Baum startet mit 24.000 Ästen,
+verliert bei jeder Fällung einen Ast und wächst nicht nach; `chop_log` verbraucht
+den Ast am Baum, nicht aus dem Lager. Die früheren Werte
 (`221ebda2…`/`04911823…`/`424a6c62…`) gehören zum Stand davor und stehen als
 Historie in Roadmap und Änderungsprotokoll.
 

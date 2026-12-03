@@ -74,6 +74,7 @@ def run_s6() -> dict:
     try:
         start = cli.state()
         start_hash = cli.hash()
+        require(lots(start, TREE)[0] == 24000, "S6: Startvorrat am Baum")
         recipes = {recipe["contentId"]: recipe for recipe in m34.M34_RECIPES}
         pick = recipes["stone_pick"]
         anvil = recipes["anvil"]
