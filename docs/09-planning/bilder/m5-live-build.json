@@ -3,9 +3,9 @@
   "world": "128x80 Karte",
   "commands": ["BUILD_ROOM x3"],
   "rooms": 3,
-  "startHash": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
-  "hash": "da86f357a12694592fa05a79b83c9b21dc3f5316c4eee5e7aa1058bbd01939bc",
-  "costs": {"branchBefore": 60, "branchAfter": 49, "stoneBefore": 80, "stoneAfter": 73},
+  "startHash": "b8175f2323568fd0761897627b12f1e8b1bb62f7a10c021adf51fd516da179f9",
+  "hash": "e1ea09e0be365a5b436f66bf1cd88cda954fe0b2f297e31e87450718ea13b794",
+  "costs": {"branchBefore": 24060, "branchAfter": 24049, "stoneBefore": 80, "stoneAfter": 73},
   "built": [
     {"id": 1, "type": "Haus", "col": 63, "row": 39, "occupiedRetry": -15},
     {"id": 2, "type": "Feld", "col": 66, "row": 38, "occupiedRetry": -15},

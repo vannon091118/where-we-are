@@ -20,6 +20,7 @@
     {
       "id": 2,
       "type": "tree",
+      "stockpile": { "branch": 24000 },
       "x": 2,
       "y": 0,
       "mapX": 58,

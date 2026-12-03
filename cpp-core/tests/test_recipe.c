@@ -141,6 +141,21 @@ void run_recipe_tests(void) {
         && lot(empty, TREE_ID, SIMCORE_RES_BRANCH) == 0;
     CHECK("Ohne Quelle liefert Handsammeln nichts", empty_ready);
 
+    /* Der Baum ist eine endliche Quelle: nach dem Aufbrauchen bleibt er leer,
+       waechst nicht nach, und `chop_log` bucht den Ast-Eingang am Baum ab. */
+    simcore_world_t *finite = workshop(811, 1);
+    int finite_ok = finite
+        && simcore_dispatch(finite, &(simcore_command_t_payload){
+               SIMCORE_CMD_CONSUME_LOT, TREE_ID, SIMCORE_RES_BRANCH, 5000, 0 })
+            == SIMCORE_OK
+        && define(finite, RECIPE_CHOP, SIMCORE_SITE_TREE, SIMCORE_RES_STONE_AXE,
+                  SIMCORE_RES_BRANCH, 500, SIMCORE_RES_WOOD_LOG, 1000) == SIMCORE_OK
+        && craft(finite, 1, RECIPE_CHOP) == SIMCORE_ERR_INSUFFICIENT_RESOURCE
+        && simcore_tick(finite, 144) == SIMCORE_OK
+        && lot(finite, TREE_ID, SIMCORE_RES_BRANCH) == 0
+        && lot(finite, STORE_ID, SIMCORE_RES_BRANCH) == 5000;
+    CHECK("Ein Baum ist endlich und waechst nicht nach", finite_ok);
+
     /* Ablehnungen: unbekanntes Rezept, unbekannte Person, Stätte fehlt. */
     CHECK("Ein unbekanntes Rezept wird abgewiesen",
           world && craft(world, 1, 999) == SIMCORE_ERR_RECIPE_NOT_FOUND
@@ -160,7 +175,7 @@ void run_recipe_tests(void) {
     int64_t branch = lot(world, STORE_ID, SIMCORE_RES_BRANCH);
     int64_t tree = lot(world, TREE_ID, SIMCORE_RES_BRANCH);
     CHECK("Das Rezept erzeugt das Ergebnis statt einer Rohstoffladung",
-          cycled && wood == 1000 && branch == 4500 && tree == 5000);
+          cycled && wood == 1000 && branch == 5000 && tree == 4500);
 
     /* Ohne Rezept bleibt es bei der Rohstoffladung aus der Stätte. */
     simcore_world_t *plain = workshop(803, 1);

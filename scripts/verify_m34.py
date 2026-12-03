@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 from m34_runner import (
     BUSH, CITIZEN_IDS, FOOD, OUT, SEED, STONE, STORE, TREE,
@@ -117,7 +118,9 @@ def run_s6() -> dict:
             "S6: Hacke/Amboss/Holz", step=5, max_ticks=400,
         )
         require(store(made, 0) == store(gathered, 0) - 2000,
-                "S6: Astverbrauch Hacke+Amboss")
+                "S6: Astverbrauch Hacke+Amboss+Holz")
+        require(lots(made, TREE)[0] == lots(gathered, TREE)[0] - 2000,
+                "S6: Astverbrauch am Baum")
         require(store(made, 2) == store(gathered, 2) - 6000,
                 "S6: Steinverbrauch Hacke+Amboss")
         require(store(made, 3) == store(gathered, 3) - 1000,

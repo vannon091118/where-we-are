@@ -39,7 +39,7 @@ Ohne Axt gibt es Äste, keinen Stamm. Die Axt braucht keine Schmiede. Stämme br
 | `stone_pick` | ja | — | 24 | — | clear_ground | — | branch×1, stone×2, flint×1 | stone_pick×1 |
 | `hoe` | ja | — | 16 | — | clear_ground | — | branch×1, stone×1 | hoe×1 |
 | `anvil` | ja | — | 20 | — | clear_ground | — | stone×4, branch×1 | anvil×1 |
-| `chop_log` | ja | — | 24 | stone_axe | tree | — | — | wood_log×1 |
+| `chop_log` | ja | — | 24 | stone_axe | tree | — | branch×1 | wood_log×1 |
 | `charcoal` | ja | — | 24 | — | firepit | — | wood_log×2 | charcoal×1 |
 | `mine_ore` | ja | — | 36 | stone_pick | ore_node | — | — | iron_ore×1 |
 | `iron_bar` | ja | — | 36 | anvil | forge | smithing≥20 | iron_ore×2, charcoal×1 | iron_bar×1 |
@@ -53,6 +53,8 @@ Ohne Axt gibt es Äste, keinen Stamm. Die Axt braucht keine Schmiede. Stämme br
 | `gears` | nein | gears | 60 | — | forge | smithing≥50 | iron_bar×2 | gears×1 |
 | `engineering_shop` | nein | engineering_shop | 120 | — | clear_ground | smithing≥60 | iron_bar×4, wood_log×8 |  |
 
+
+Der Baum ist eine endliche Quelle: `content/site-instances.json` setzt 24.000 Äste als Startvorrat, `chop_log` zieht je Ast einen Ast am Baum ab und der Baum wächst nicht nach. `hand_gather_branch` sammelt aus demselben Vorrat; ist er leer, liefert weder Handsammlung noch Axt Holz. Damit ist Holz die erste wirklich endliche Ressource.
 
 ## Zusätzliche Ketten und Site-Kosten
 
