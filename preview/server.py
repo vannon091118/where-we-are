@@ -9,19 +9,17 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from atlas import load_atlas
-from recipes import build_recipes
 from seed import seed_script
 from server_config import (
     SITES, RESOURCES, SITE_RULES, ROOM_DEFS, ROOM_NAMES, KERNEL, START, RESOURCE_IDS, RESOURCE_NAMES, RESOURCE_DISPLAY, SITE_IDS, SITE_NAMES, SITE_MAP, TICKS_PER_DAY, NEEDS, FOOD_PER_DAY, FOOD_RESOURCE, PEOPLE, WORK_TYPES, WORK_SITES, SITE_TYPE_IDS, RECIPES, RECIPE_BY_CONTENT, CRAFT_RECIPES, DISCOVERIES, DOMAIN_DISPLAY, DOMAIN_NAMES, FIRE_ID, STORE_ID, BUSH_ID, load_json, work_site,
 )
 from checks import edge_cases
+from command_contract import MAX_COMMANDS, MAX_TICK, command_ok
 from longterm import MAX_YEARS, world_age
 from snapshot import ensure_binary, food, replay, run_script
 
@@ -30,9 +28,6 @@ CLI = ROOT / "cpp-core" / "build" / "simcore_cli"
 PORT = int(os.environ.get("PORT", "3000"))
 HOST = os.environ.get("HOST", "127.0.0.1")
 DEFAULT_SEED = 20261128
-COMMAND_RE = re.compile(
-    r"^((tick|transfer|consume|add|create|yield|claim|build|buildsite|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$"
-)
 
 
 def load_assets() -> dict:
@@ -207,10 +202,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/plan":
             commands = payload.get("commands", [])
-            if not isinstance(commands, list) or not all(
-                isinstance(item, str) and COMMAND_RE.match(item) for item in commands
-            ):
+            if not isinstance(commands, list) or not all(command_ok(item) for item in commands):
                 self.send_json(400, {"error": "Diese Handlung kennt das Spiel nicht."})
+                return
+            if len(commands) > MAX_COMMANDS:
+                self.send_json(400, {"error": "Zu viele Schritte auf einmal."})
                 return
             kind = payload.get("type")
             if not isinstance(kind, int) or isinstance(kind, bool):
@@ -228,15 +224,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/game":
             commands = payload.get("commands", [])
-            if not isinstance(commands, list) or not all(
-                isinstance(item, str) and COMMAND_RE.match(item) for item in commands
-            ):
+            if not isinstance(commands, list) or not all(command_ok(item) for item in commands):
                 self.send_json(400, {"error": "Diese Handlung kennt das Spiel nicht."})
                 return
-            if len(commands) > 300:
+            if len(commands) > MAX_COMMANDS:
                 self.send_json(400, {"error": "Zu viele Schritte auf einmal."})
                 return
-            if any(item.startswith("tick") and int(item.split()[1]) > 2000 for item in commands):
+            if any(item.split()[0] == "tick" and int(item.split()[1]) > MAX_TICK for item in commands):
                 self.send_json(400, {"error": "Der Sprung ist zu groß."})
                 return
             self.send_json(200, replay(seed, commands))

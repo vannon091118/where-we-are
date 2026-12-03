@@ -1,0 +1,633 @@
+{
+  "version": 1,
+  "sprache": "de",
+  "zweck": "Grammatikprofil und Satzmuster der Spielsprache. Der Motor kennt nur Rollen, Formen und Strukturmakros; alles Deutsche steht hier.",
+  "register": {
+    "spiel": {
+      "name": "Spielsprache",
+      "verboteneWoerter": [
+        "api",
+        "array",
+        "asset",
+        "boolean",
+        "branch",
+        "buffer",
+        "build",
+        "byte",
+        "c-abi",
+        "c11",
+        "cache",
+        "client",
+        "command",
+        "commit",
+        "compiler",
+        "config",
+        "cpu",
+        "datei",
+        "debug",
+        "deploy",
+        "docker",
+        "editor",
+        "engine",
+        "fps",
+        "frame",
+        "funktion",
+        "gate",
+        "git",
+        "gpu",
+        "hash",
+        "http",
+        "id",
+        "index",
+        "json",
+        "kern",
+        "kernel",
+        "klasse",
+        "klick",
+        "konsole",
+        "log",
+        "makefile",
+        "merge",
+        "methode",
+        "objekt",
+        "parameter",
+        "patch",
+        "pfad",
+        "pixel",
+        "port",
+        "prozess",
+        "python",
+        "raylib",
+        "render",
+        "renderpuffer",
+        "root",
+        "script",
+        "seed",
+        "server",
+        "shader",
+        "simcore",
+        "simulation",
+        "site",
+        "snapshot",
+        "socket",
+        "sql",
+        "string",
+        "terminal",
+        "thread",
+        "tick",
+        "url",
+        "variable",
+        "version"
+      ],
+      "verboteneZeichen": [
+        "!"
+      ],
+      "flexionsendungen": [
+        "en",
+        "es",
+        "er",
+        "n",
+        "s",
+        "e"
+      ],
+      "ausnahmen": [
+        "Kernobst"
+      ]
+    },
+    "prozess": {
+      "name": "Prozesssprache",
+      "hinweis": "Techniksprache ist hier erlaubt; die Prozesssicht wird über die String-Matrix mengengleich gegen die Quelle geprüft."
+    }
+  },
+  "platzhalter": {
+    "speed": {
+      "form": "ZAHL",
+      "numerus": "singular",
+      "genus": "unbekannt",
+      "kasus": "unbekannt",
+      "bedeutung": "Geschwindigkeitsstufe"
+    },
+    "name": {
+      "form": "NP",
+      "numerus": "singular",
+      "genus": "maskulin",
+      "kasus": "nominativ",
+      "bedeutung": "Anzeigename einer Person oder Stätte"
+    },
+    "discovery": {
+      "form": "NP",
+      "numerus": "singular",
+      "genus": "feminin",
+      "kasus": "nominativ",
+      "bedeutung": "Anzeigename einer Erkenntnis"
+    },
+    "missing": {
+      "form": "NP",
+      "numerus": "singular",
+      "genus": "neutrum",
+      "kasus": "nominativ",
+      "bedeutung": "fehlendes Material"
+    },
+    "amount": {
+      "form": "ZAHL",
+      "numerus": "unbekannt",
+      "genus": "unbekannt",
+      "kasus": "unbekannt",
+      "bedeutung": "Menge"
+    },
+    "resource": {
+      "form": "NP",
+      "numerus": "singular",
+      "genus": "maskulin",
+      "kasus": "nominativ",
+      "bedeutung": "Anzeigename eines Rohstoffs"
+    },
+    "demand": {
+      "form": "WORT",
+      "numerus": "singular",
+      "genus": "feminin",
+      "kasus": "nominativ",
+      "bedeutung": "Forderung einer Gruppe"
+    },
+    "threat": {
+      "form": "NP",
+      "numerus": "singular",
+      "genus": "feminin",
+      "kasus": "nominativ",
+      "bedeutung": "Anzeigename einer Bedrohung"
+    },
+    "day": {
+      "form": "ZAHL",
+      "numerus": "singular",
+      "genus": "unbekannt",
+      "kasus": "unbekannt",
+      "bedeutung": "Tagesnummer seit Spielstart"
+    },
+    "level": {
+      "form": "ZAHL",
+      "numerus": "singular",
+      "genus": "unbekannt",
+      "kasus": "unbekannt",
+      "bedeutung": "Stufe des Hungers"
+    },
+    "count": {
+      "form": "ZAHL",
+      "numerus": "unbekannt",
+      "genus": "unbekannt",
+      "kasus": "unbekannt",
+      "bedeutung": "Anzahl Personen"
+    },
+    "zoom": {
+      "form": "ZAHL",
+      "numerus": "singular",
+      "genus": "unbekannt",
+      "kasus": "unbekannt",
+      "bedeutung": "Prozent der Sichtstufe"
+    }
+  },
+  "struktur": {
+    "hinweis": "Vier Strukturmakros gehören dem Motor, weil sie reine Syntax sind. Die Muster unten legen fest, welches Makro in welchem Kontext erlaubt ist.",
+    "makros": {
+      "NP": "Artikel und Adjektive, danach genau ein Nomen",
+      "WERT": "Platzhalter, Zahl oder Nominalphrase",
+      "INHALT": "eine oder mehrere Werten",
+      "PP": "Präposition und Nominalphrase"
+    },
+    "wortarten": [
+      "NOMEN",
+      "EIGENNAME",
+      "ARTIKEL",
+      "PRONOMEN",
+      "ADJEKTIV",
+      "PARTIZIP",
+      "VFIN",
+      "VINF",
+      "KOPULA",
+      "AUX",
+      "PRAEPOSITION",
+      "KONJUNKTION",
+      "ADVERB",
+      "NEGATION",
+      "EXPLETIV",
+      "ZAHL",
+      "PLATZHALTER",
+      "EINHEIT",
+      "DOPPELPUNKT",
+      "SATZZEICHEN",
+      "WORT",
+      "UNBEKANNT"
+    ]
+  },
+  "kontexte": [
+    {
+      "id": "knopf",
+      "praefixe": [
+        "ui.main."
+      ],
+      "beschreibung": "Beschriftung einer Schaltfläche",
+      "muster": [
+        [
+          "NP"
+        ],
+        [
+          "VINF"
+        ],
+        [
+          "ADVERB"
+        ],
+        [
+          "NP",
+          "VINF"
+        ]
+      ]
+    },
+    {
+      "id": "label",
+      "praefixe": [
+        "ui.sim.",
+        "ui.hud.",
+        "ui.site."
+      ],
+      "beschreibung": "Beschriftung einer Anzeige, kein Satz",
+      "muster": [
+        [
+          "NP"
+        ],
+        [
+          "VINF"
+        ],
+        [
+          "ADVERB"
+        ],
+        [
+          "NP",
+          "VINF"
+        ],
+        [
+          "NP",
+          "WERT"
+        ],
+        [
+          "NP",
+          "WERT",
+          "EINHEIT"
+        ],
+        [
+          "WERT",
+          "NP"
+        ],
+        [
+          "NEGATION",
+          "NP"
+        ],
+        [
+          "NP",
+          "DOPPELPUNKT",
+          "WERT"
+        ],
+        [
+          "NP",
+          "DOPPELPUNKT",
+          "WERT",
+          "EINHEIT"
+        ]
+      ]
+    },
+    {
+      "id": "schlagzeile",
+      "praefixe": [
+        "ui.population.",
+        "ui.knowledge.",
+        "ui.logistics.",
+        "ui.social.",
+        "ui.security."
+      ],
+      "beschreibung": "Ereigniszeile: Kopf, optionaler Zustand, Doppelpunkt, Inhalt",
+      "muster": [
+        [
+          "PARTIZIP",
+          "DOPPELPUNKT",
+          "INHALT"
+        ],
+        [
+          "NP",
+          "DOPPELPUNKT",
+          "WERT"
+        ],
+        [
+          "NP",
+          "PARTIZIP",
+          "DOPPELPUNKT",
+          "INHALT"
+        ],
+        [
+          "NP",
+          "VFIN",
+          "DOPPELPUNKT",
+          "WERT"
+        ]
+      ]
+    },
+    {
+      "id": "meldung",
+      "praefixe": [
+        "ui.event.",
+        "ui.dialog."
+      ],
+      "beschreibung": "Vollständiger Aussagesatz",
+      "muster": [
+        [
+          "NP",
+          "VFIN"
+        ],
+        [
+          "NP",
+          "VFIN",
+          "NP"
+        ],
+        [
+          "NP",
+          "KOPULA",
+          "NP"
+        ],
+        [
+          "NP",
+          "KOPULA",
+          "ADJEKTIV"
+        ]
+      ]
+    },
+    {
+      "id": "hinweis",
+      "praefixe": [
+        "ui.hint.",
+        "ui.error."
+      ],
+      "beschreibung": "Hinweis mit Expletiv, nennt die Welt und beschuldigt niemanden",
+      "muster": [
+        [
+          "EXPLETIV",
+          "VFIN",
+          "NP"
+        ],
+        [
+          "EXPLETIV",
+          "VFIN",
+          "NP",
+          "PP"
+        ]
+      ]
+    },
+    {
+      "id": "frage",
+      "praefixe": [
+        "ui.question."
+      ],
+      "beschreibung": "Entscheidungsfrage oder W-Frage",
+      "muster": [
+        [
+          "WORT",
+          "VFIN",
+          "NP?"
+        ],
+        [
+          "KOPULA",
+          "NP",
+          "NP"
+        ],
+        [
+          "VFIN",
+          "NP",
+          "NP?"
+        ]
+      ]
+    }
+  ],
+  "inventar": {
+    "hinweis": "Spieltext lebt in content/strings.json. Diese Dateien zeichnen Spieltext und werden deshalb geprüft.",
+    "dateien": [
+      "host/actions.c",
+      "host/hud.c",
+      "host/live_actions.c",
+      "host/live_build.c",
+      "host/live_draw.c",
+      "host/live_panels.c",
+      "host/m6_live.c",
+      "host/playthrough.c",
+      "host/save_menu.c",
+      "host/save_store.c",
+      "host/selection.c",
+      "host/session.c",
+      "host/ui.c",
+      "host/ui_chrome.c",
+      "host/ui_inspector.c",
+      "host/world_hud.c",
+      "host/world_rooms_view.c",
+      "preview/game.js",
+      "preview/lib/build-ui.js",
+      "preview/lib/controls.js",
+      "preview/lib/day-report.js",
+      "preview/lib/inspector.js",
+      "preview/lib/migration-ui.js",
+      "preview/lib/peace-ui.js",
+      "preview/lib/pressure-ui.js",
+      "preview/lib/save-ui.js",
+      "preview/lib/selection.js",
+      "preview/lib/shot-ui.js",
+      "preview/lib/status-bar.js",
+      "preview/lib/view.js",
+      "preview/lib/work-ui.js",
+      "preview/lib/world-age.js"
+    ]
+  },
+  "sprachen": {
+    "de": {
+      "endungen": {
+        "NOMEN": [
+          "ung",
+          "heit",
+          "keit",
+          "schaft",
+          "tät",
+          "ion",
+          "nis",
+          "ling",
+          "chen",
+          "lein",
+          "e",
+          "er",
+          "en",
+          "el"
+        ],
+        "ADJEKTIV": [
+          "lich",
+          "ig",
+          "isch",
+          "bar",
+          "los",
+          "voll",
+          "sam",
+          "haft"
+        ],
+        "VINF": [
+          "en",
+          "ern",
+          "eln",
+          "ieren"
+        ]
+      },
+      "lexikon": {
+        "neues": "ADJEKTIV",
+        "neue": "ADJEKTIV",
+        "leben": "NOMEN",
+        "laden": "VINF",
+        "optionen": "NOMEN",
+        "pause": "NOMEN",
+        "geschwindigkeit": "NOMEN",
+        "ausgewählt": "PARTIZIP",
+        "erkenntnis": "NOMEN",
+        "herstellung": "NOMEN",
+        "blockiert": "PARTIZIP",
+        "lieferung": "NOMEN",
+        "eingetroffen": "PARTIZIP",
+        "eine": "ARTIKEL",
+        "gruppe": "NOMEN",
+        "fordert": "VFIN",
+        "bedrohung": "NOMEN",
+        "erkannt": "PARTIZIP",
+        "tag": "NOMEN",
+        "lager": "NOMEN",
+        "hunger": "NOMEN",
+        "bürger": "NOMEN",
+        "arbeit": "NOMEN",
+        "bauen": "VINF",
+        "weltkarte": "NOMEN",
+        "zeit": "NOMEN",
+        "anhalten": "VINF",
+        "weiter": "ADVERB",
+        "schritt": "NOMEN",
+        "sicht": "NOMEN",
+        "stätte": "NOMEN",
+        "keine": "NEGATION",
+        "lagerzelt": "NOMEN",
+        "baum": "NOMEN",
+        "stein": "NOMEN",
+        "staude": "NOMEN",
+        "erz": "NOMEN",
+        "kohle": "NOMEN",
+        "boden": "NOMEN",
+        "feuerstelle": "NOMEN",
+        "feld": "NOMEN",
+        "es": "EXPLETIV",
+        "fehlt": "VFIN",
+        "material": "NOMEN",
+        "im": "PRAEPOSITION",
+        "ist": "KOPULA",
+        "der": "ARTIKEL",
+        "die": "ARTIKEL",
+        "das": "ARTIKEL",
+        "ein": "ARTIKEL",
+        "nicht": "NEGATION",
+        "brot": "NOMEN",
+        "mehr": "ADVERB",
+        "kann": "AUX",
+        "was": "WORT",
+        "wer": "WORT",
+        "wie": "WORT",
+        "wo": "WORT",
+        "wann": "WORT",
+        "warum": "WORT",
+        "wohin": "WORT",
+        "woher": "WORT",
+        "wächst": "VFIN",
+        "sammelt": "VFIN",
+        "liefert": "VFIN",
+        "reicht": "VFIN",
+        "hat": "VFIN",
+        "haben": "VFIN",
+        "sind": "VFIN",
+        "hungert": "VFIN",
+        "braucht": "VFIN",
+        "kostet": "VFIN",
+        "dauert": "VFIN",
+        "klein": "ADJEKTIV",
+        "kleine": "ADJEKTIV",
+        "müde": "ADJEKTIV",
+        "schnell": "ADVERB"
+      }
+    }
+  },
+  "selbsttest": [
+    {
+      "kontext": "knopf",
+      "pass": [
+        "Neues Leben",
+        "Laden",
+        "Zeit anhalten",
+        "Weiter"
+      ],
+      "fail": [
+        "Fehler: Log pruefen!"
+      ]
+    },
+    {
+      "kontext": "label",
+      "pass": [
+        "Tag {day}",
+        "{count} Bürger",
+        "keine Stätte",
+        "Sicht {zoom} %",
+        "Kernobst 3"
+      ],
+      "fail": [
+        "Tag: {day}: zu viele Werte",
+        "Tickzahl 3",
+        "Kernhaus",
+        "Simulationsschritt",
+        "Tick_Zahl 3"
+      ]
+    },
+    {
+      "kontext": "schlagzeile",
+      "pass": [
+        "Lieferung eingetroffen: {amount} {resource}",
+        "Eine Gruppe fordert: {demand}"
+      ],
+      "fail": [
+        "eingetroffen Lieferung: {amount}"
+      ]
+    },
+    {
+      "kontext": "meldung",
+      "pass": [
+        "Eine Gruppe fordert Brot.",
+        "Die Stätte ist ein Lager."
+      ],
+      "fail": [
+        "Mehr Brot!"
+      ]
+    },
+    {
+      "kontext": "hinweis",
+      "pass": [
+        "Es fehlt Material im Lager.",
+        "Es fehlt Brot."
+      ],
+      "fail": [
+        "Kern: Material fehlt!"
+      ]
+    },
+    {
+      "kontext": "frage",
+      "pass": [
+        "Was fehlt?",
+        "Ist die Stätte ein Lager?",
+        "Wer sammelt Holz?"
+      ],
+      "fail": [
+        "Die Stätte ist ein Lager.",
+        "Mehr Brot!"
+      ]
+    }
+  ]
+}

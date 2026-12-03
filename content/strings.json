@@ -7,7 +7,11 @@
     "resource": "string, resource display",
     "demand": "string",
     "threat": "string",
-    "missing": "string"
+    "missing": "string",
+    "day": "int, Tagesnummer seit Spielstart",
+    "level": "int, Stufe des Hungers",
+    "count": "int, Anzahl Personen",
+    "zoom": "int, Prozent der Sichtstufe"
   },
   "speedSemantics": {
     "0": "pause",

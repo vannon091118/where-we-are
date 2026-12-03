@@ -249,7 +249,7 @@ def main() -> int:
     run_evidence_check(root, blocking, raw_changes)
     evidence_check(root, blocking, changes, budget_notes)
 
-    build_summary = run_build_checks(root, blocking); parity_gate(root, blocking); golden_gate(root, blocking)
+    build_summary = run_build_checks(root, blocking); parity_gate(root, blocking, budget_notes); golden_gate(root, blocking)
 
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")
