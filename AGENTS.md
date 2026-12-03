@@ -8,7 +8,7 @@ Last run: 77
 - **Keine wiederholten `echo`- oder Statusaufrufe als Warteersatz.** `--status` ist eine Abfrage, kein Polling.
 - **Keine Timeout-Steuerung.** Hook-Timeouts bleiben leer; Jobs, Modellaufrufe und Kommandos enden durch ihren tatsaechlichen Exit.
 - **Ereignisse steuern den Ablauf:** ein beendeter Job, ein Hook-Ergebnis, ein Handoff oder ein Checkpoint loest die naechste zulaessige Aktion aus. Der Scheduler wartet auf `Promise.race` ueber die aktiven Jobs, nicht auf Zeit. Bleibt kein Job aktiv und keine Lease frei, endet der Job mit exit 97.
-- **Slot B:** Ist ein Platz der Zwei-Agenten-Grenze frei, belegt ihn produktive Nebenarbeit: zuerst eine anstehende Review-Anfrage, sonst die Hygiene-Pruefung (Links, Pfade, README), sonst ein begrenzter Fallback. Sie zaehlt gegen dieselbe Grenze, startet keinen dritten Agenten und laeuft hoechstens einmal je Run.
+- **Slot B:** Ist ein Platz der Zwei-Agenten-Grenze frei und liegt eine Review-Anfrage vor, belegt sie genau diesen Platz. Ohne Review bleibt der Platz frei; Hygiene und ein begrenzter Fallback laufen deterministisch erst nach dem letzten Hauptjob, ausserhalb der Zwei-Agenten-Grenze. Slot B startet keinen dritten Agenten und laeuft hoechstens einmal je Run.
 
 ## Waehrend des Laufs: parallele Pflichtarbeit (P0, gilt ab dem Start jedes Laufs)
 
@@ -28,7 +28,7 @@ Die eigentliche Arbeit ist das Ergebnis des Laufs: den Distill-Report vollstaend
 Jede Aufgabe laeuft durch die Agent Factory. Niemand wartet auf eine Aufforderung, niemand prueft sich selbst.
 
 1. **Vorpruefung:** `Last run`, Manifest und jeden Job seit der letzten ID lesen (Regel 0) und Preflight ausfuehren (Regel 2).
-2. **Plan:** `node .agents_factory/ci/pipeline.mjs --zyklus "<Aufgabe>"` legt den Standardzyklus an; `harvest`, `reason` und `editor` planen, sie lesen nur.
+2. **Plan:** `node .agents_factory/ci/pipeline.mjs --zyklus "<Aufgabe>"` legt den Standardzyklus an; `harvest`, `reason` und `editor` planen, sie lesen nur. `--klein` erzeugt fuer Aufgaben ohne Editor-Diff nur zwei Jobs (`harvest`, `reason`); der automatische `distill` kommt wie immer hinzu.
 3. **Umsetzung:** Der Main-Agent setzt den Plan um. Agenten liefern Diffs und Belege, sie schreiben nicht.
 4. **Verifikation:** mindestens zwei unabhaengige Pruefungen laufen **parallel** gegen die Umsetzung (`static-analyst` und `crosscheck`); bei Sicherheits- oder Missbrauchsfragen zusaetzlich `red-team`; `gate` und `preflight` belegen sie. Ein Ergebnis ohne Gegenpruefung ist kein Ergebnis.
 5. **Destillation:** Der letzte Job eines Laufs mit Modellarbeit ist **immer** `distill`. Die Runtime haengt ihn automatisch an, sobald alle anderen Jobs beendet sind; er liest jedes Ergebnis mit Status und Exit und schreibt einen lueckenlosen Report, der Widersprueche aufloest.

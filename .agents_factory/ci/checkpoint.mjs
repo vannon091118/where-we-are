@@ -2,6 +2,7 @@
 // Der Zustand liegt in drei Root-Dateien; die Sperre fuer Git tragen die Hooks.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { cp, rename, rm } from 'node:fs/promises'
 import {
   chmodSync,
   closeSync,
@@ -43,6 +44,23 @@ export function normalisiereTodos(liste) {
 
 // Abhaken aendert den Hash nicht, jede Text- oder ID-Aenderung schon.
 export const hashTodos = (liste) => createHash('sha256').update(normalisiereTodos(liste), 'utf8').digest('hex')
+
+// E6: Quittung als Kommando. Nur benannte IDs werden gesetzt; Text und Hash
+// bleiben unveraendert, weil der Haken nicht in normalisiereTodos eingeht.
+export function setzeQuittung(text, ids) {
+  const gewuenscht = [...new Set(ids.map((id) => String(id).trim()).filter(Boolean))]
+  const vorhanden = new Set(leseTodos(text).map((eintrag) => eintrag.id))
+  const fehlend = gewuenscht.filter((id) => !vorhanden.has(id))
+  if (!gewuenscht.length) return { ok: false, grund: 'keine TODO-ID angegeben' }
+  if (fehlend.length) return { ok: false, grund: `TODO nicht im Report: ${fehlend.join(', ')}` }
+  const menge = new Set(gewuenscht)
+  const zeilen = String(text).split(/\r?\n/).map((zeile) => {
+    const treffer = zeile.match(TODO_ZEILE)
+    if (!treffer || !menge.has(treffer[2])) return zeile
+    return zeile.replace(/\[([ xX])\]/, '[x]')
+  })
+  return { ok: true, text: zeilen.join('\n'), ids: gewuenscht }
+}
 
 export function leseStatus() {
   const status0 = existsSync(STATUS0)
@@ -99,6 +117,19 @@ export function gibFrei() {
 
 export function entferneFreigabe() {
   rmSync(COMMIT_OK, { force: true })
+}
+
+// Status.1 gehoert dem Checkpoint-Owner: das Kommando verschiebt den Marker
+// ueber diese Operation, statt selbst rename/cp/rm zu bauen.
+export async function verschiebeStatus1(ziel) {
+  if (!existsSync(STATUS1)) return false
+  try {
+    await rename(STATUS1, ziel)
+  } catch {
+    await cp(STATUS1, ziel, { force: true })
+    await rm(STATUS1, { force: true })
+  }
+  return true
 }
 
 export function hookStatus() {

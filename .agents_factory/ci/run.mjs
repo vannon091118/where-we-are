@@ -262,7 +262,10 @@ async function start(opt) {
     await schreibeJson(path.join(dir, 'exit.json'), { exit: 0, beendet: new Date().toISOString(), trocken: true })
   } else if (opt.mode === 'llm') {
     const env = {
-      AGENT_RESULT_DIR: path.join('.agents_factory', 'agent_result', id),
+      // Die Pipeline uebergibt den Job-Ordner; direkte Aufrufe behalten den
+      // bisherigen Run-Ordner. Der Modellstart-Marker landet damit dort, wo
+      // die Pipeline ihn auch nach einem Absturz findet.
+      AGENT_RESULT_DIR: process.env.AGENT_RESULT_DIR || path.join('.agents_factory', 'agent_result', id),
       AGENT_KEYS_DIR: path.relative(ROOT, path.join(BASE, 'keys')),
       ...(opt.env ?? {}),
     }

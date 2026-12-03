@@ -163,7 +163,10 @@
       "worktrees",
       "memory",
       ".venv",
-      "rag_input"
+      "rag_input",
+      "rag_storage",
+      "lightrag_storage",
+      "inputs"
     ]
   },
   "wip_markers": [
