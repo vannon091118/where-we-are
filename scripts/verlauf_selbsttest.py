@@ -45,6 +45,11 @@ def self_test() -> None:
             '{"rolle": "distill", "id": 6, "exit": 0}', encoding="utf-8"
         )
         (archiv / "result.md").write_text("report 6", encoding="utf-8")
+        (root / JOBS / "jobs" / "6" / "manifest.json").write_text(
+            '{"run": 6, "status": "success", '
+            '"jobs": [{"nr": "003", "rolle": "distill", "exit": 0}]}',
+            encoding="utf-8",
+        )
 
         gefunden, fehler = scan(root)
         assert fehler == [], fehler

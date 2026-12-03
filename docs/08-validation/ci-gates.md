@@ -8,6 +8,12 @@ fremden Umgebung. Ein gruener CI-Status ist kein Ersatz fuer einen lokalen
 Lauf, ein roter CI-Status hebt einen lokalen PASS nicht auf. Diese Datei haelt
 Befund, Folgen und Grenzen fest.
 
+Eine Ausnahme gibt es nicht: GitHub Actions und CircleCI bleiben ausserhalb
+des Ablaufs. Der Merge nach `main` laeuft ausschliesslich ueber
+`scripts/abnahme_merge.sh` im lokalen Arbeitsbaum; das Skript ruft
+`python3 scripts/audit_pruefen.py --abnahme merge` und bricht bei Exit 1 ab.
+Damit ist die Schwelle lokal erzwungen, ohne einen zweiten Lauf im Netz.
+
 ## Befund
 
 Gemessen am 01.12.2026 am Stand `c2dd387` (Merge von PR #80, `main`):

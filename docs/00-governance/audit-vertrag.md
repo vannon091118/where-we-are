@@ -60,6 +60,15 @@ aendert, aendert Code und Doku im selben Commit. `--abnahme pr` und
 Zahlen nachrechnen muss. Ein Merge unter der Schwelle ist kein
 Ermessensfall, sondern ein Verstoss.
 
+## Merge nur ueber das Skript
+
+GitHub Actions und CircleCI sind kein Gate; es gibt keinen zweiten Lauf im
+Netz. Der Merge nach `main` laeuft ausschliesslich ueber
+`scripts/abnahme_merge.sh`: Es fuehrt `python3 scripts/preflight.py` und
+`python3 scripts/audit_pruefen.py --abnahme merge` aus, bricht bei Exit 1 ab
+und merged erst danach `--ff-only`; anschliessend prueft es das Gate auf
+`main` erneut. Ein Merge von Hand ist ein Verstoss gegen diesen Vertrag.
+
 ## Ablauf je Phase
 
 1. Umsetzung und lokales Gate (`python3 scripts/preflight.py`) sind fertig.

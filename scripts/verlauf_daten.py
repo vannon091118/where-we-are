@@ -45,29 +45,49 @@ def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
         return fallback.isoformat()
 
 
-def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict, str | None]:
-    """Lauf, Jobnummer und Manifest aus dem echten Ablage-Layout."""
-    rel = meta.relative_to(res).parts
-    archiv = rel[0] == "jobs"
-    lauf = rel[1] if archiv else rel[0]
-    if archiv:
-        nr = rel[3] if len(rel) > 4 and rel[2] == "jobs" else (rel[2] if len(rel) > 3 else "")
-    else:
-        nr = rel[2] if len(rel) > 3 and rel[1] == "jobs" else ""
-    run_dir = res / "jobs" if archiv else res
-    manifest, fehler = _json(run_dir / lauf / "manifest.json")
-    if manifest.get("run") is not None:
-        lauf = str(manifest["run"])
+def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
+    """Ein Durchlauf ueber alle Manifeste: Lauf, Ordner, Status, Datum."""
+    laeufe: list[dict] = []
+    fehler: list[str] = []
+    if not res.is_dir():
+        return laeufe, fehler
+    for pfad in sorted(res.rglob("manifest.json")):
+        manifest, problem = _json(pfad)
+        rel = pfad.relative_to(res).as_posix()
+        if problem:
+            fehler.append(f"{rel}: {problem}")
+            continue
+        lauf = manifest.get("run")
+        laeufe.append({
+            "ordner": pfad.parent,
+            "lauf": str(lauf) if lauf is not None else pfad.parent.name,
+            "manifest": manifest,
+        })
+    return laeufe, fehler
+
+
+def _zu_meta(meta: Path, laeufe: list[dict]) -> tuple[str, str, dict, str | None]:
+    """Ordnet einen Job seinem Lauf zu, ohne Pfad zu raten."""
+    ordner = meta.parent
+    treffer = [
+        lauf for lauf in laeufe
+        if ordner == lauf["ordner"] or lauf["ordner"] in ordner.parents
+    ]
+    if not treffer:
+        return "", "", {}, "kein Manifest fuer diesen Job"
+    eintrag = max(treffer, key=lambda lauf: len(lauf["ordner"].parts))
+    rel = meta.relative_to(eintrag["ordner"]).parts
+    nr = rel[1] if len(rel) >= 2 and rel[0] == "jobs" else ""
     if not nr:
-        jobs = manifest.get("jobs") or []
+        jobs = eintrag["manifest"].get("jobs") or []
         nr = next(
             (str(job["nr"]) for job in jobs
              if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")),
             "",
         )
     if not nr:
-        return lauf, "", manifest, fehler or "Job ohne Nummer im Manifest"
-    return lauf, nr, manifest, fehler
+        return eintrag["lauf"], "", eintrag["manifest"], "Job ohne Nummer im Manifest"
+    return eintrag["lauf"], nr, eintrag["manifest"], None
 
 
 def _eintrag(id_: str, datum: str, art: str, lauf: str, status: str,
@@ -104,6 +124,8 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
     res = root / JOBS
     if not res.is_dir():
         return out, fehler
+    laeufe, manifest_fehler = _laeufe(res)
+    fehler.extend(manifest_fehler)
     for meta in sorted(res.rglob("meta.json")):
         daten, meta_fehler = _json(meta)
         if meta_fehler:
@@ -116,10 +138,10 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
         ergebnis = meta.parent / "result.md"
         if not ergebnis.is_file():
             continue
-        lauf, nr, manifest, manifest_fehler = _lauf_und_nr(meta, res)
-        if manifest_fehler:
+        lauf, nr, manifest, zuordnung = _zu_meta(meta, laeufe)
+        if zuordnung:
             fehler.append(
-                f"{ergebnis.relative_to(root).as_posix()}: {manifest_fehler}"
+                f"{ergebnis.relative_to(root).as_posix()}: {zuordnung}"
             )
             continue
         if manifest.get("status") == "running":
