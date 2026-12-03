@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: parity parity-check parity-evidence preflight gate hooks core ux-playtest host-live js-kette
+.PHONY: parity parity-check parity-evidence preflight gate hooks audit core ux-playtest host-live js-kette
 
 core:
 	$(MAKE) -C cpp-core build/libsimcore.so
@@ -49,6 +49,9 @@ js-kette: core
 
 hooks:
 	node .agents_factory/ci/run.mjs --init
+
+audit:
+	$(PYTHON) scripts/audit_pruefen.py
 
 gate: core
 	$(PYTHON) scripts/preflight.py

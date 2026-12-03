@@ -41,8 +41,8 @@ unberührt.
 
 1. `host/Makefile` und `cpp-core/Makefile` nennen keine Extension und bauen sie
    nicht; an beiden Dateien wurde nichts geändert.
-2. `scripts/`, `.github/` und `.circleci/` enthalten keinen Verweis auf
-   `simcore_extension`, `ext.manifest` oder `game.project`.
+2. `scripts/` enthaelt keinen Verweis auf `simcore_extension`, `ext.manifest`
+   oder `game.project`; CI-Verzeichnisse gibt es seit dem 03.12.2026 nicht mehr.
 3. Die aktiven Dokumente nennen die neuen Pfade oder sprechen nur noch vom
    Archiv; die historischen Changelog-Einträge bleiben unverändert.
 4. Preflight vor dem Schritt: PASS. Preflight nach dem Schritt: PASS.
@@ -76,9 +76,9 @@ physische Umsetzung von D-79, keine Änderung aus einem späteren Auftrag.
   die Datei existiert nicht mehr, der Eintrag war wirkungslos.
 - `config/preflight.json` und `.gitignore`: `legacy/` ist bereits aus Scan und
   Versionierung ausgenommen; keine Änderung nötig.
-- `scripts/`, `.github/`, `.circleci/`, `host/Makefile` und `cpp-core/Makefile`:
-  kein Treffer auf `game.project`, `main/main.*`, `simcore/ext.*` oder
-  `simcore_extension`; keine Änderung nötig.
+- `scripts/`, `host/Makefile` und `cpp-core/Makefile`: kein Treffer auf
+  `game.project`, `main/main.*`, `simcore/ext.*` oder `simcore_extension`;
+  keine Änderung nötig.
 - Die aktiven Dokumente nennen die Dateien nur noch als Archiv unter
   `legacy/defold/`.
 

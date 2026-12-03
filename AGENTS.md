@@ -211,8 +211,33 @@ Baum, gilt der Baum.
 
 Geteilt wird nicht der Rohordner, sondern das Dokument:
 `docs/00-governance/agent-verlauf.md` nennt je fertiger Kompression und je
-fertigem Distill-Report eine Zeile mit Datum, Art, Lauf und lokalem
-Quellpfad. `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende
-Zeilen an; der Preflight blockt, solange eine fertige lokale Datei fehlt.
-Damit sehen parallele Agenten auf anderen Systemen denselben Verlauf, ohne
+fertigem Distill-Report eine Zeile mit Datum, Art, Lauf, Status und Link auf
+ihr Dokument. `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende
+Dokumente und Zeilen und repariert abweichende; der Preflight blockt, solange
+eine fertige lokale Datei fehlt, ein Dokument oder eine Zeile nicht zum
+Artefakt passt. `--prune` loescht lokale Kompressionen erst, wenn Dokument und
+Zeile in `HEAD` committet und im Upstream veroeffentlicht sind.
+Je Artefakt liegt der vollstaendige Inhalt unter `verlauf/<ID>.md` mit
+Digest; parallele Agenten lesen denselben Verlauf und denselben Report, ohne
 dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.
+
+## Regel 13: Audit am Ende jeder Phase (P0)
+
+Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md` nach
+`audit/VORLAGE.md` und `docs/00-governance/audit-vertrag.md`: Auftrag, Ergebnis
+des letzten Audits mit Status je Auftrag, zehn feste Kategorien mit Noten von
+0.00 bis 10.00, Gesamtnote als Mittel und ausschliesslich umsetzbare Auftraege
+`A-NN`. Der Audit kommt von einem Subagenten, nicht vom Main-Agent selbst.
+
+`scripts/audit_pruefen.py` prueft jeden Bericht bei jedem Preflight und ueber
+`make audit`; fehlende Kategorien, Noten ausserhalb 0.00-10.00, eine Zeile
+ohne Kommando und `Exit <n>`, ein abweichendes Mittel, ein fehlender oder
+nicht erreichter `Stand:`-Commit oder ein fehlender Abgleich mit dem letzten
+Audit blocken. Vor Push und Merge ist
+`python3 scripts/audit_pruefen.py --abnahme pr` bzw. `--abnahme merge`
+Pflicht; unter der Schwelle endet es mit Exit 1. Der Merge nach `main` laeuft ausschliesslich
+ueber `scripts/abnahme_merge.sh`; es ruft `--abnahme merge` auf und bricht
+unter der Schwelle ab. GitHub Actions und CircleCI bleiben ohne Gate. PR ab Gesamt 9.00 und keiner
+Kategorie unter 8.00, Merge ab 10.00 und keiner unter 9.50, jeweils nur ohne
+offenen Punkt aus dem letzten Audit. Ein Merge unter der Schwelle ist ein
+Verstoss, kein Ermessen.

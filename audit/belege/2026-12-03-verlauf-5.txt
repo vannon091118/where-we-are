@@ -1,0 +1,8 @@
+- git rev-parse --short HEAD => Exit 0
+- git status --porcelain => Exit 0
+- git log --oneline -3 => Exit 0
+- git show --stat 4170744 => Exit 0
+- git rev-parse HEAD => Exit 0
+- grep -c kein_ci scripts/audit_bericht.py => Exit 0
+- git show --stat 7359cc1 => Exit 0
+- git status --short => Exit 0
