@@ -33,6 +33,20 @@ Befund auf `startup_failure`; seitdem ist jeder Lauf ein Nichtlauf.
 3. Der Befund ist eine Momentaufnahme. Ändert sich der Zustand, wird diese Datei
    mit neuem Datum und neuer Messung ersetzt, nicht ergänzt.
 
+## Nachtrag 03.12.2026: Pipeline versioniert
+
+Der GitHub-App-Kontext `CircleCI Pipeline` stand am PR #108 auf `error` mit
+"No configuration was found in your project", weil im Repository keine
+`.circleci/config.yml` lag. Die Pipeline-Definition lebte nur im
+CircleCI-Projekt und war damit weder versioniert noch nachpruefbar.
+
+Seit dem 03.12. liegt `.circleci/config.yml` im Baum. Der Workflow heisst
+`build-and-test`, richtet Identitaet und Hooks ein (`run.mjs --init`) und
+fuehrt `make gate` aus: Preflight (Build, Kern-Tests, SSOT, alle Pflichtstufen)
+und danach `parity.py --check` und `golden.py --check`. Damit ist derselbe
+Lauf lokal und in CircleCI definiert; die frueheren Aussagen "keine
+`config.yml` im Baum" sind ueberholt.
+
 ## Verbindliches Gate
 
 Zwei Stufen; die lokale Kette ist die reproduzierbare Fassung.
@@ -66,11 +80,10 @@ sie ist kein Kern- und kein Host-Beleg ([Teststrategie](testing-strategy.md)).
 
 ## Grenzen
 
-- `.circleci/test-suites.yml` beschreibt nur die Suite `simcore` (Testatome plus
-  JUnit-Ausgabe). Eine `.circleci/config.yml` liegt nicht im Baum; die
-  Pipeline-Definition lebt im CircleCI-Projekt und ist damit nicht versioniert.
-  Der lokale Lauf ersetzt sie, nicht umgekehrt. `make gate` ist der einzige
-  vollständige Prüflauf, der im Repository liegt.
+- `.circleci/test-suites.yml` beschreibt die Suite `simcore` (Testatome plus
+  JUnit-Ausgabe); `.circleci/config.yml` ruft sie nicht auf, weil `make gate`
+  die Kern-Tests direkt ausfuehrt. Beide Dateien liegen im Baum und sind
+  versioniert; die Pipeline-Definition ist damit nachpruefbar.
 - `visual-assets.yml` wäre der einzige Ort mit Raylib, Xvfb und Chromium. Weil
   der Workflow nicht startet, gibt es keinen CI-Beleg für Host, Dach-LOD oder
   Bildmatrix; diese Läufe bleiben lokal und auf der Referenzmaschine.
