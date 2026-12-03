@@ -125,6 +125,19 @@ def self_test() -> None:
         gefunden, fehler = scan(root)
         assert fehler == [], fehler
 
+        # Ein Job ohne result.md ist bewusst kein Verlaufseintrag, kein Fehler.
+        ordner = root / JOBS / "14" / "jobs" / "001"
+        ordner.mkdir(parents=True)
+        (ordner / "meta.json").write_text(
+            '{"rolle": "distill", "id": 14, "exit": 0}', encoding="utf-8"
+        )
+        (root / JOBS / "14" / "manifest.json").write_text(
+            '{"run": 14, "beendet": "2026-12-03T09:00:00Z"}', encoding="utf-8"
+        )
+        gefunden, fehler = scan(root)
+        assert "D-14-001" not in {eintrag["id"] for eintrag in gefunden}
+        assert not any("14" in item for item in fehler), fehler
+
         # Unlesbare Datei ist eine benannte Blockade, kein Absturz.
         (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").write_bytes(b"\xff\xfe")
         bloecke = []

@@ -37,6 +37,11 @@ abgebrochener Distill-Report ist damit sichtbar und nicht als Erfolg getarnt.
 Das Datum kommt aus `manifest.json` (`beendet`/`gestartet`), sonst aus der
 Dateizeit.
 
+Ein Job ohne `result.md` (Abbruch vor dem Schreiben) erscheint nicht im
+Verlauf: ohne Ergebnis gibt es keinen Inhalt, nur einen Zustand. Die Runtime
+fuehrt ihn im Manifest; der geteilte Verlauf traegt ausschliesslich fertige
+Artefakte.
+
 Laufende Jobs (`manifest.status: running`) sind nicht fertig und kommen nicht
 in den Verlauf; liegt trotzdem ein `result.md` daneben, blockt der Lauf mit
 "laeuft noch (running)" statt still zu verschwinden. Ein Report ohne `exit`

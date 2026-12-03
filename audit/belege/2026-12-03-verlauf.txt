@@ -1,0 +1,11 @@
+# Belege zum Audit 2026-12-03-verlauf
+# Format: - <kommando> => Exit <n>
+- python3 scripts/preflight.py => Exit 0
+- python3 scripts/audit_pruefen.py --abnahme pr => Exit 1
+- make audit => Exit 0
+- python3 scripts/preflight_verlauf.py --self-test => Exit 0
+- grep -n "from preflight_verlauf import" scripts/verlauf_prune.py => Exit 1
+- python3 scripts/audit_pruefen.py --pruefen audit/2026-12-03-verlauf.md => Exit 0
+- wc -l scripts/audit_pruefen.py => Exit 0
+- git log --oneline -1 => Exit 0
+- python3 scripts/audit_pruefen.py --self-test => Exit 0
