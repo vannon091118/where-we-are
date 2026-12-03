@@ -4,47 +4,136 @@
   "regeln": [
     {
       "id": "simcore",
-      "muster": ["simcore/**"],
-      "vertraege": ["C11", "ABI", "determinismus", "commands", "tick", "save-load"],
-      "pruefungen": ["validators", "native", "parity", "golden", "mirror"]
+      "muster": [
+        "simcore/**"
+      ],
+      "vertraege": [
+        "C11",
+        "ABI",
+        "determinismus",
+        "commands",
+        "tick",
+        "save-load"
+      ],
+      "pruefungen": [
+        "validators",
+        "native",
+        "parity",
+        "golden",
+        "mirror"
+      ]
     },
     {
       "id": "cpp-core",
-      "muster": ["cpp-core/**"],
-      "vertraege": ["C11", "cli", "serialisierung", "akzeptanz"],
-      "pruefungen": ["validators", "native", "parity", "golden", "mirror"]
+      "muster": [
+        "cpp-core/**"
+      ],
+      "vertraege": [
+        "C11",
+        "cli",
+        "serialisierung",
+        "akzeptanz"
+      ],
+      "pruefungen": [
+        "validators",
+        "native",
+        "parity",
+        "golden",
+        "mirror"
+      ]
     },
     {
       "id": "host",
-      "muster": ["host/**"],
-      "vertraege": ["c-abi", "views", "eingabe", "draw"],
-      "pruefungen": ["validators", "native", "draw", "mirror"]
+      "muster": [
+        "host/**"
+      ],
+      "vertraege": [
+        "c-abi",
+        "views",
+        "eingabe",
+        "draw"
+      ],
+      "pruefungen": [
+        "validators",
+        "native",
+        "draw",
+        "mirror"
+      ]
     },
     {
       "id": "preview",
-      "muster": ["preview/**"],
-      "vertraege": ["adapter", "keine-zweite-wahrheit"],
-      "pruefungen": ["validators", "draw"]
+      "muster": [
+        "preview/**"
+      ],
+      "vertraege": [
+        "adapter",
+        "keine-zweite-wahrheit"
+      ],
+      "pruefungen": [
+        "validators",
+        "draw"
+      ]
     },
     {
       "id": "content",
-      "muster": ["content/**"],
-      "vertraege": ["schema", "digest", "parity", "startzustand"],
-      "pruefungen": ["validators", "parity", "golden", "mirror"]
+      "muster": [
+        "content/**"
+      ],
+      "vertraege": [
+        "schema",
+        "digest",
+        "parity",
+        "startzustand"
+      ],
+      "pruefungen": [
+        "validators",
+        "parity",
+        "golden",
+        "mirror"
+      ]
     },
     {
       "id": "scripts",
-      "muster": ["scripts/**"],
-      "vertraege": ["tooling"],
-      "pruefungen": ["validators"]
+      "muster": [
+        "scripts/**"
+      ],
+      "vertraege": [
+        "tooling"
+      ],
+      "pruefungen": [
+        "validators"
+      ]
     },
     {
       "id": "governance",
-      "muster": ["config/**", "docs/**", "AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md",
-                 "VERSION", "Status.*", "Makefile", "assets/**", ".agents_factory/**",
-                 ".agents/**", ".github/**", ".circleci/**"],
-      "vertraege": ["governance", "belege"],
-      "pruefungen": ["validators"]
+      "muster": [
+        "config/**",
+        "docs/**",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md",
+        "CHANGELOG.md",
+        "VERSION",
+        "Status.*",
+        "Makefile",
+        "assets/**",
+        ".agents_factory/**",
+        ".agents/**",
+        ".github/**",
+        ".circleci/**"
+      ],
+      "vertraege": [
+        "governance",
+        "belege"
+      ],
+      "pruefungen": [
+        "validators"
+      ]
     }
-  ]
+  ],
+  "bundle": {
+    "pfad": "config/patches",
+    "basis": "c62de712ac6812bcb1bad4732de5858092a59dca",
+    "zweck": "Vorgegebene Basis der Rekonstruktion. Sie stammt aus dem Vertrag, nicht aus den Patchdateien, damit ein konsistent gegen einen fremden Commit gebautes Bundle auffaellt."
+  }
 }

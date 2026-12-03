@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 BUNDLE = "config/patches"
+VERTRAG = "config/patch-contracts.json"
 PASS = "BUNDLE_PASS"
 FAIL = "BUNDLE_FAIL"
 FEHLT = "BUNDLE_MISSING"
@@ -24,6 +25,19 @@ AUSGENOMMEN = (".git/", ".wpatch-journal", "config/patches/", "__pycache__/")
 
 def _patches(root: Path) -> list[Path]:
     return sorted((root / BUNDLE).glob("*.wpatch.json"))
+
+
+def _vertragsbasis(root: Path) -> tuple[str | None, str | None]:
+    pfad = root / VERTRAG
+    try:
+        daten = json.loads(pfad.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return None, f"{VERTRAG} nicht lesbar: {exc}"
+    eintrag = daten.get("bundle") if isinstance(daten, dict) else None
+    basis = str((eintrag or {}).get("basis") or "") if isinstance(eintrag, dict) else ""
+    if not basis:
+        return None, f"{VERTRAG}: bundle.basis fehlt; ohne Vorgabe ist keine Basis pruefbar"
+    return basis, None
 
 
 def _basis(patches: list[Path]) -> str | None:
@@ -60,6 +74,14 @@ def pruefe(root: Path) -> tuple[str, list[str]]:
     basis = _basis(patches)
     if basis is None:
         return FAIL, ["Patchdateien nennen keine eindeutige Basis"]
+    erwartet, problem = _vertragsbasis(root)
+    if problem:
+        return FAIL, [problem]
+    if basis != erwartet:
+        return FAIL, [
+            f"Bundle-Basis {basis[:12]} weicht von der Vertragsbasis {erwartet[:12]} ab "
+            f"({VERTRAG}); ein Bundle gegen einen fremden Commit wird nicht anerkannt"
+        ]
     fehler: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         ziel = Path(tmp)
