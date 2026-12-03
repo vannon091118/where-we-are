@@ -43,7 +43,9 @@ Zwei Stufen; die lokale Kette ist die reproduzierbare Fassung.
 | CircleCI | Status-Kontext `ci/circleci: build-and-test` am PR-Kopf, nur `success` | Commit-Status am PR; zuletzt `c2dd387` = success |
 
 `make gate` ist die versionierte Kette; der `pre-commit`-Hook führt Preflight
-zusätzlich bei jedem Commit aus. Die Einzelbefehle, die `make gate` bündelt:
+zusätzlich bei jedem Commit aus. Voraussetzung ist `make hooks`: ohne Hooks
+und Identitaet blockt Preflight absichtlich, auch auf einem frischen Klon. Die
+Einzelbefehle, die `make gate` bündelt:
 
 ```bash
 make -C cpp-core clean all

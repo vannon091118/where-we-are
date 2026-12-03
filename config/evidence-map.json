@@ -6,7 +6,7 @@
       "script": "scripts/verify_asset_lab_browser.py",
       "belege": [],
       "umgebung": "browser",
-      "gate": "lokal mit Browser; visual-assets.yml startet derzeit nicht",
+      "gate": "extern:browser",
       "owner": "Presentation",
       "grund": "Browser-Smoke-Test der Atlas-Galerie, schreibt nur artifacts/visual-asset-lab.png."
     },
@@ -14,7 +14,7 @@
       "script": "scripts/verify_draw_parity.py",
       "belege": [],
       "umgebung": "ohne-host",
-      "gate": "make draw-parity",
+      "gate": "make:draw-parity",
       "owner": "Kernel",
       "grund": "Vergleicht Kern-Draw-Liste und scene.js in Node, ohne Canvas."
     },
@@ -22,7 +22,7 @@
       "script": "scripts/verify_host_live.py",
       "belege": [],
       "umgebung": "host",
-      "gate": "make host-live",
+      "gate": "make:host-live",
       "owner": "Presentation",
       "grund": "Waechter fuer den interaktiven Host; prueft, dass er keine Belegdatei schreibt."
     },
@@ -32,7 +32,7 @@
         "docs/09-planning/bilder/raylib-m3.4-s4-run.json"
       ],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Loest Rezept-IDs in Host-Sequenzen gegen das heutige Register auf."
     },
@@ -40,7 +40,7 @@
       "script": "scripts/verify_longterm_trace.py",
       "belege": [],
       "umgebung": "ohne-host",
-      "gate": "GitHub Actions und lokal",
+      "gate": "extern:ci",
       "owner": "World",
       "grund": "Rechnet Jahres- und Regionsspur aus CSV, ohne Kern und ohne Host."
     },
@@ -48,7 +48,7 @@
       "script": "scripts/verify_longterm_war_scenario.py",
       "belege": [],
       "umgebung": "ohne-host",
-      "gate": "GitHub Actions und lokal",
+      "gate": "extern:ci",
       "owner": "World",
       "grund": "Prueft Extrem- und Kriegslauf aus CSV, ohne Kern und ohne Host."
     },
@@ -56,7 +56,7 @@
       "script": "scripts/verify_longturn.py",
       "belege": [],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Presentation",
       "grund": "Sichtbarer Longturn; Bilder und Benchmark liegen unter artifacts/."
     },
@@ -69,7 +69,7 @@
         "docs/09-planning/bilder/raylib-m1-end.png"
       ],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Archivbeleg M1 gegen die heutige simcore_cli-Sequenz."
     },
@@ -82,7 +82,7 @@
         "docs/09-planning/bilder/raylib-m2-interaction.png"
       ],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Archivbeleg M2 samt Skalierung und Klickpfad."
     },
@@ -95,7 +95,7 @@
         "docs/09-planning/bilder/raylib-m3-events.png"
       ],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Archivbeleg M3: UI-Schale, Arbeit und Ereignisse."
     },
@@ -106,7 +106,7 @@
         "docs/09-planning/bilder/raylib-m3.3-s3-state.json"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Presentation",
       "grund": "Sequenz S3: Arbeit und Bauen, neun Bilder in drei Aufloesungen."
     },
@@ -117,7 +117,7 @@
         "docs/09-planning/bilder/m34-s6-headless.json"
       ],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Kernel",
       "grund": "Headless-Beleg S5 und S6 ohne Fenster- oder GPU-Pfad."
     },
@@ -128,7 +128,7 @@
         "docs/09-planning/bilder/raylib-m3.4-s4-state.json"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Presentation",
       "grund": "Sichtbare Sequenz S4 mit Bildern, Klickpfaden und Textflaechen."
     },
@@ -141,7 +141,7 @@
         "docs/09-planning/bilder/raylib-p5-hud.json"
       ],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Bindet zehn Belegbilder per Pixel-SHA und prueft den Belegtakt."
     },
@@ -152,7 +152,7 @@
         "docs/09-planning/bilder/m5-live-build.json"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Presentation",
       "grund": "Klickpfade, Raeume, Panels und Bildmatrix aus zwei Host-Beleglaeufen."
     },
@@ -162,7 +162,7 @@
         "docs/09-planning/bilder/m5-live-tick.json"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Kernel",
       "grund": "Live-Host und simcore_cli muessen denselben Hash liefern."
     },
@@ -177,7 +177,7 @@
         "docs/09-planning/bilder/m6-agents-450.png"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Presentation",
       "grund": "Route, Agenten, Wear, Transport, LOD und Save-Paritaet."
     },
@@ -188,7 +188,7 @@
         "docs/09-planning/bilder/raylib-p4-world.json"
       ],
       "umgebung": "ohne-host",
-      "gate": "make redteam-mutation",
+      "gate": "make:redteam-mutation",
       "owner": "Kernel",
       "grund": "Rot/Gruen-Matrix gegen verfaelschte Goldwerte in Wegwerf-Kopien."
     },
@@ -203,7 +203,7 @@
         "docs/09-planning/bilder/m6-agents-450.png"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Presentation",
       "grund": "Dachokklusion M5.3 und die vier aktuellen M6-LOD-Stufen."
     },
@@ -211,7 +211,7 @@
       "script": "scripts/verify_roof_negative.py",
       "belege": [],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Negativbeleg der First-/Traufenpruefung, bekommt das Bild als Argument."
     },
@@ -222,7 +222,7 @@
         "docs/09-planning/bilder/save-store-menu-1920x1080.png"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Persistence",
       "grund": "Drei Slots, atomarer Ersatz, Korruptions- und Abbruchtest."
     },
@@ -235,7 +235,7 @@
         "docs/09-planning/bilder/raylib-m3.2-s2-state.json"
       ],
       "umgebung": "host",
-      "gate": "lokal mit Host, kein Make-Ziel",
+      "gate": "extern:host",
       "owner": "Presentation",
       "grund": "Sequenzen S1 und S2 mit Bildern, Dumps und Pixel-SHA-Tabelle."
     },
@@ -243,7 +243,7 @@
       "script": "scripts/verify_ssot.py",
       "belege": [],
       "umgebung": "ohne-host",
-      "gate": "Preflight und GitHub Actions",
+      "gate": "preflight+ci",
       "owner": "Kernel",
       "grund": "Eine Uhr, ein Normalizer, eine Ration; baut nichts und braucht kein Netz."
     },
@@ -255,7 +255,7 @@
         "docs/09-planning/bilder/m5-live-build.json"
       ],
       "umgebung": "host",
-      "gate": "make ux-playtest",
+      "gate": "make:ux-playtest",
       "owner": "Presentation",
       "grund": "Dreizehn Reisen gegen den Host samt Bildmatrix."
     },
@@ -263,7 +263,7 @@
       "script": "scripts/verify_visual_assets.py",
       "belege": [],
       "umgebung": "ohne-host",
-      "gate": "lokal, kein Make-Ziel",
+      "gate": "extern:ohne-host",
       "owner": "Presentation",
       "grund": "Prueft Asset-Quelle und ihre Browser-/Raylib-Verdrahtung, ohne Lauf."
     }

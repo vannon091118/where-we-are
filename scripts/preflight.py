@@ -241,7 +241,7 @@ def main() -> int:
     werkbank_check(root, blocking)
     owners_check(root, contents, blocking)
     pipeline_check(root, contents, blocking, changes)
-    evidence_check(root, blocking, changes)
+    evidence_check(root, blocking, changes, budget_notes)
 
     build_summary = run_build_checks(root, blocking); parity_gate(root, blocking); golden_gate(root, blocking)
 

@@ -31,7 +31,9 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 MARKERS = {suffix: ("//",) for suffix in C_SUFFIXES}
 MARKERS.update({".py": ("#",), ".ps1": ("#",), ".lua": ("--",)})
 # Ein Regelzitat nennt die Langfassung. Reine Implementierungskommentare nicht.
-REGEL_WOERTER = ("regel ", "vertrag", "invariante", "kanon")
+# Wortgrenzen: die Mehrzahl trifft, 'kanonisch' nicht. Docstrings zaehlen mit.
+REGEL_RE = re.compile(r"(?i)\b(regel|regeln|vertrag|vertrags|vertraege|invariante|invarianten|kanon)\b")
+DOCSTRING = ('"""', "'''")
 HEADER = ("#!", "# -*-", "# coding")
 
 
@@ -184,8 +186,10 @@ def check_new_comment_ids(root: Path, contents: dict[str, str], blocking: list[s
     for rel, number, line in _added_lines(root):
         markers = MARKERS.get(Path(rel).suffix.lower())
         text = line.lstrip()
-        kommentar = bool(markers) and text.startswith(markers) and not text.startswith(HEADER)
-        if not kommentar or not any(word in line.lower() for word in REGEL_WOERTER):
+        kommentar = bool(markers) and (
+            text.startswith(markers) or text.startswith(DOCSTRING)
+        ) and not text.startswith(HEADER)
+        if not kommentar or not REGEL_RE.search(line):
             continue
         ids = ID_RE.findall(line)
         if len(ids) != 1:

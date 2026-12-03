@@ -11,11 +11,21 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import re
 import sys
 from pathlib import Path
 
 MAP = "config/evidence-map.json"
 UMGEBUNGEN = {"host", "ohne-host", "browser"}
+GATE_RE = re.compile(r"^(preflight(\+ci)?|make:[a-z0-9-]+|extern:(host|ohne-host|browser|ci))$")
+
+
+def make_ziele(root: Path) -> set[str]:
+    try:
+        text = (root / "Makefile").read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    return set(re.findall(r"^([a-z0-9-]+):", text, re.M))
 
 
 def normalisiere(path: str) -> str:
@@ -33,6 +43,7 @@ def pruefe_verifier_daten(
     vorhanden: list[str],
     eintraege: list[dict],
     existiert,
+    ziele: set[str] | None = None,
 ) -> list[str]:
     blocking: list[str] = []
     genannt: list[str] = []
@@ -54,6 +65,11 @@ def pruefe_verifier_daten(
         for feld in ("gate", "owner", "grund"):
             if not str(eintrag.get(feld, "")).strip():
                 blocking.append(f"Beleg-Map: {script}: {feld} fehlt")
+        gate = str(eintrag.get("gate") or "").strip()
+        if gate and not GATE_RE.match(gate):
+            blocking.append(f"Beleg-Map: {script}: gate ungueltig: {gate}")
+        elif gate.startswith("make:") and ziele is not None and gate[5:] not in ziele:
+            blocking.append(f"Beleg-Map: {script}: Make-Ziel fehlt: {gate[5:]}")
         belege = eintrag.get("belege", [])
         if not isinstance(belege, list):
             blocking.append(f"Beleg-Map: {script}: belege muss eine Liste sein")
@@ -117,7 +133,12 @@ def lade_map(root: Path, blocking: list[str]) -> dict | None:
     return payload
 
 
-def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
+def run(
+    root: Path,
+    blocking: list[str],
+    changes: dict[str, str],
+    notes: list[str] | None = None,
+) -> None:
     """Prueft Inventar und Pflichtbelege. `changes` kommt aus preflight_git."""
     payload = lade_map(root, blocking)
     if payload is None:
@@ -130,7 +151,17 @@ def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
     if not isinstance(eintraege, list) or not eintraege:
         blocking.append("Beleg-Map: verifiers muss eine nichtleere Liste sein")
         eintraege = []
-    blocking.extend(pruefe_verifier_daten(vorhanden, eintraege, existiert))
+    blocking.extend(pruefe_verifier_daten(vorhanden, eintraege, existiert, make_ziele(root)))
+    if notes is not None:
+        aussen = [
+            eintrag for eintrag in eintraege
+            if isinstance(eintrag, dict) and str(eintrag.get("gate", "")).startswith("extern:")
+        ]
+        if aussen:
+            notes.append(
+                f"Belege: {len(aussen)} von {len(eintraege)} Verifiern ausserhalb des Gates "
+                "(extern:host, extern:ohne-host, extern:browser, extern:ci)"
+            )
     pflicht = payload.get("pflicht", [])
     if not isinstance(pflicht, list):
         blocking.append("Beleg-Map: pflicht muss eine Liste sein")
@@ -151,7 +182,7 @@ def self_test() -> None:
             "script": "scripts/verify_a.py",
             "belege": ["docs/beleg.json"],
             "umgebung": "ohne-host",
-            "gate": "make a",
+            "gate": "make:a",
             "owner": "Kernel",
             "grund": "Test",
         },
@@ -159,7 +190,7 @@ def self_test() -> None:
             "script": "scripts/verify_b.py",
             "belege": [],
             "umgebung": "host",
-            "gate": "lokal",
+            "gate": "extern:host",
             "owner": "Presentation",
             "grund": "Test",
         },

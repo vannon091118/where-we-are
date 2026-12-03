@@ -30,7 +30,7 @@ Jede Aufgabe laeuft durch die Agent Factory. Niemand wartet auf eine Aufforderun
 1. **Vorpruefung:** `Last run`, Manifest und jeden Job seit der letzten ID lesen (Regel 0) und Preflight ausfuehren (Regel 2).
 2. **Plan:** `node .agents_factory/ci/pipeline.mjs --zyklus "<Aufgabe>"` legt den Standardzyklus an; `harvest`, `reason` und `editor` planen, sie lesen nur. `--klein` erzeugt fuer Aufgaben ohne Editor-Diff nur zwei Jobs (`harvest`, `reason`); der automatische `distill` kommt wie immer hinzu.
 3. **Umsetzung:** Der Main-Agent setzt den Plan um. Agenten liefern Diffs und Belege, sie schreiben nicht.
-4. **Verifikation:** mindestens zwei unabhaengige Pruefungen laufen **parallel** gegen die Umsetzung (`static-analyst` und `crosscheck`); bei Sicherheits- oder Missbrauchsfragen zusaetzlich `red-team`; `gate` und `preflight` belegen sie. Ein Ergebnis ohne Gegenpruefung ist kein Ergebnis.
+4. **Verifikation:** mindestens zwei unabhaengige Pruefungen laufen **parallel** gegen die Umsetzung (`static-analyst` und `crosscheck`); bei Sicherheits- oder Missbrauchsfragen zusaetzlich `red-team`; `gate` belegt sie. Ein Ergebnis ohne Gegenpruefung ist kein Ergebnis.
 5. **Destillation:** Der letzte Job eines Laufs mit Modellarbeit ist **immer** `distill`. Die Runtime haengt ihn automatisch an, sobald alle anderen Jobs beendet sind; er liest jedes Ergebnis mit Status und Exit und schreibt einen lueckenlosen Report, der Widersprueche aufloest.
 
 Regeln:

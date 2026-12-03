@@ -41,7 +41,8 @@ mit Host und Bildschirm und ein Modellauf ohne Schluessel.
 |---|---|---|---|
 | Identitaet und Body | mechanisch | `commit-msg`, `preflight_hooks` | sechs Faelle im Hook-Test, Identitaetsblock in Preflight |
 | Stilvertrag | mechanisch | `style_check.run` in Preflight | echter Fund `Laden`, danach behoben |
-| Pipeline und `Last run` | mechanisch | `preflight_pipeline` | Rueckwaerts- und Checkpoint-Pruefung |
+| Pipeline und `Last run` | mechanisch | `preflight_pipeline` | Rueckwaerts-, Checkpoint- und Archivpruefung |
+| Beleg je Arbeitsstand | mechanisch | `config/run-evidence.json` | Ersatzbeleg mit Werkzeug-Ergebnis, Datum muss heute sein |
 | Werkbank ohne Pruefung | mechanisch | `preflight_werkbank` | JSON, `node --check`, 22 Rollen und 22 Vorlagen |
 | Prozessgrenze | Doku korrigiert | Rolle `preflight` entfernt | Pipeline-Rollenliste, `AGENTS.md` Regel 0b |
 | Timeout-Widerspruch | Doku korrigiert | Regel 0c trennt Agenten und Gate | `AGENTS.md`, `preflight-contract.md` |
@@ -90,11 +91,14 @@ reduziert: C-Enum und Inhalt, mit einer Pruefung dazwischen.
 
 ## Belege ohne Host
 
-`config/evidence-map.json` inventarisiert jeden Verifier mit Umgebung,
-Aufrufort, Owner und Grund. Fehlt ein Eintrag, blockt Preflight. Fuer fuenf
+`config/evidence-map.json` inventarisiert jeden Verifier mit Umgebung, Gate,
+Owner und Grund. Das Gate ist ein Token, kein Freitext: `preflight+ci`,
+`make:<ziel>` mit existierendem Make-Ziel, oder `extern:host`,
+`extern:ohne-host`, `extern:browser`, `extern:ci`. Fehlt ein Eintrag, ist das
+Token ungueltig oder das Make-Ziel unbekannt, blockt Preflight. Fuer fuenf
 Paare gilt zusaetzlich: aendert sich die Quelle, muss der Beleg im selben
-Aenderungssatz stehen. Was nur mit Host und Bildschirm laeuft, steht als
-solches im Inventar und wird nicht als gelaufen behauptet.
+Aenderungssatz stehen. Verifier ausserhalb des Gates zaehlt der Bericht; sie
+werden nicht als gelaufen behauptet.
 
 ## Grenzen, die bleiben
 
@@ -109,6 +113,16 @@ solches im Inventar und wird nicht als gelaufen behauptet.
   liefen sechs parallele Subagenten fuer die Pakete, das ist der dokumentierte
   Ersatz, kein stiller Verzicht.
 
+## Beleg je Arbeitsstand
+
+Ein Commit mit Aenderungen braucht einen Beleg: `config/run-evidence.json`
+nennt entweder einen Lauf (`art: factory`, dann muessen Archiv, Manifest-Status
+und Checkpoint passen) oder einen Ersatz (`art: ersatz`). Der Ersatz verlangt
+Grund, Werkzeug-Ergebnis und die beteiligten Agenten, und das Datum muss der
+heutige Tag sein. Damit ist der Ausweg dokumentiert und maschinell geprueft,
+statt still zu passieren: dieser Stand traegt `doctor.mjs -> SCHLUESSEL=0` als
+Ergebnis und sieben Agentenpakete.
+
 ## Pruefprotokoll dieses Stands
 
 - `python3 -m py_compile scripts/*.py`: Exit 0.
@@ -120,6 +134,13 @@ solches im Inventar und wird nicht als gelaufen behauptet.
   Paritaet und Goldwerte gruen.
 - Negative Probe ohne `core.hooksPath`: `BLOCK`, Exit 1, Meldung mit
   Reparaturweg.
+- Erstes Audit: 6,75/10. Danach kam der Belegzwang je Arbeitsstand, die
+  Wortgrenzen in der Doc-ID-Regel (Mehrzahl trifft, `kanonisch` nicht,
+  Docstrings zaehlen) und Gate-Token statt Freitext in der Beleg-Map.
+- Negative Proben danach: ohne `config/run-evidence.json` blockt Preflight
+  mit `Arbeitsstand ohne Beleg`; `# Regeln gelten.` und `"""Kanon gilt."""`
+  blocken mit `Regelzitat ohne genau eine Doc-ID`; beide Proben wurden
+  zurueckgenommen, der Baum ist sauber.
 - Selbsttest-Zwischenfall: Der erste Commit-Versuch liess den Doc-ID-Selbsttest
   im Hauptbaum committen (Commit `Basis`, Committer `Test <t@example.org>`),
   weil die Testumgebung nicht hermetisch war. Commit zurueckgerollt, Test
@@ -132,5 +153,6 @@ solches im Inventar und wird nicht als gelaufen behauptet.
 
 ## Offene Entscheidungen
 
-- Der Merge in `main` wartet auf das Audit-Urteil; die PR nennt den Zustand.
+- Der Merge in `main` wartet auf das zweite Audit mit 10/10; die PR nennt den
+  Zustand, nicht die Reihenfolge der Commits.
 - `build/`-Artefakte und Laufdaten bleiben gitignored; sie sind kein Beleg.
