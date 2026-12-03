@@ -129,7 +129,8 @@ int host_run_world_demo(void) {
     if (simcore_get_terrain_digest(world, raw_digest) != SIMCORE_OK) ok = false;
     hex_digest(raw_digest, digest);
     bool json = host_world_write_evidence(before, after, digest, shots, selected,
-                                          click_world, click_view);
+                                          click_world.x, click_world.y,
+                                          click_view.x, click_view.y);
     if (!json) ok = false;
     printf("P4 hashBefore=%s\nP4 hashAfter=%s\nP4 sameHash=%s\nP4 digest=%s\n",
            before, after, same ? "true" : "false", digest);

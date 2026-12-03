@@ -118,3 +118,7 @@ im Sampler-Vertrag.
 - Der Kern-Sampler hat keinen Produktionsaufrufer: Bake liest das periodische
   Feld direkt, Picking nutzt `host/field_geometry.c`. Das ist der dokumentierte
   Vertrag; ein Zusammenführen beider Wege ist ein eigener Task.
+- Der Kommentar in `simcore/include/simcore_field.h` behauptet weiter, Kamera
+  und Anzeige riefen den Sampler. Der Satz wird mit der nächsten
+  Generatorversion richtiggestellt: als Teil des Kern-Quellstands löst er sonst
+  eine Neubindung ohne Wirkung aus.

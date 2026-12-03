@@ -21,8 +21,9 @@ static void projection_json(FILE *f, float click_world_y) {
 
 bool host_world_write_evidence(const char *before, const char *after,
                                const char *digest, const world_shot_t shots[3],
-                               uint32_t selected, Vector2 click_world,
-                               Vector2 click_view) {
+                               uint32_t selected, float click_world_x,
+                               float click_world_y, float click_view_x,
+                               float click_view_y) {
     /* Binaer schreiben: .gitattributes haelt die Beleg-JSONs auf LF, damit
        Windows und Linux dieselben Bytes erzeugen. */
     FILE *f = fopen(WORLD_JSON, "wb");
@@ -40,7 +41,7 @@ bool host_world_write_evidence(const char *before, const char *after,
     fprintf(f, "  \"clockSource\": \"HOST_EVIDENCE_SECONDS, kein GetTime\",\n"
                "  \"filters\": \"POINT fuer Welt, Chunks und Figuren\",\n");
     fprintf(f, "  \"chunk\": \"16x16 Felder, 256x256 Texel\",\n");
-    projection_json(f, click_world.y);
+    projection_json(f, click_world_y);
     fprintf(f, "  \"seam\": \"%s/raylib-t2-seam.png\",\n", WORLD_OUT);
     fprintf(f, "  \"views\": [\n");
     for (int i = 0; i < 3; ++i) {
@@ -51,7 +52,7 @@ bool host_world_write_evidence(const char *before, const char *after,
     }
     fprintf(f, "  ],\n");
     fprintf(f, "  \"click\": {\"world\": [%.1f, %.1f], \"view\": [%.1f, %.1f], \"site\": %u},\n",
-            click_world.x, click_world.y, click_view.x, click_view.y, selected);
+            click_world_x, click_world_y, click_view_x, click_view_y, selected);
     fprintf(f, "  \"selection\": \"Anzeigezustand, nicht im Hash\",\n");
     fprintf(f, "  \"dusk\": \"%s/raylib-p4-dusk.png\", \"light\": \"Mittag und Abend\"\n",
             WORLD_OUT);

@@ -96,6 +96,19 @@ mindestens 16 Seeds mit Toleranzband. Die Pole sind zugleich der Rand von `y`:
 dort darf kein Wrap entstehen, und der Test prueft Eisband und `y`-Grenze
 gemeinsam, damit T2 (nur `x` laeuft um) und T3 sich nicht widersprechen.
 
+Mit T3 zu beheben (im T2-Audit gefunden, dort bewusst nicht gefixt, weil es
+eine neue Generatorversion und die Neubindung von Paritaet/Golden/Belegen
+braucht):
+
+- Das Feuchte-Rauschen teilt die Breite durch 20 und 10; 128 geht darin nicht
+  auf (120 von 128 Spalten), die letzten acht Spalten wiederholen Zelle 0.
+- `smooth1000` in `world_terrain_noise.c` teilt durch 1e9 statt durch 1e6; das
+  Rauschen ist dadurch stueckweise konstant je Zelle.
+- Der Kommentar in `simcore/include/simcore_field.h` behauptet weiter, Kamera
+  und Anzeige riefen den Sampler. Der Satz wird mit der naechsten
+  Generatorversion richtiggestellt; als Teil des Kern-Quellstands loest er
+  sonst eine Neubindung ohne Wirkung aus.
+
 ### T4 — Unterirdisches Erz und Vertikalitaet
 
 Erz ist auch ohne Berge findbar, aber teurer und langsamer: Tiefe, Weg und

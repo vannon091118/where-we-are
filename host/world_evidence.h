@@ -4,8 +4,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "raylib.h"
-
 /* P4-Beleg: Fenster, Ablageort und die eine Stelle, die das JSON schreibt.
    Der Schreiber liegt bewusst nicht im Zeichenpfad: die Projektion zeichnet,
    die Belegdatei beschreibt nur, was gezeichnet wurde. */
@@ -24,7 +22,8 @@ typedef struct {
 
 bool host_world_write_evidence(const char *before, const char *after,
                                const char *digest, const world_shot_t shots[3],
-                               uint32_t selected, Vector2 click_world,
-                               Vector2 click_view);
+                               uint32_t selected, float click_world_x,
+                               float click_world_y, float click_view_x,
+                               float click_view_y);
 
 #endif /* HOST_WORLD_EVIDENCE_H_INCLUDED */
