@@ -9,7 +9,7 @@ committeten Beleg; angekündigte Arbeit ist kein Haken.
 
 ```bash
 python scripts/preflight.py                         # PASS, Bericht artifacts/preflight-report.md
-make -C cpp-core test                               # 377/0
+make -C cpp-core test                               # 392/0
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
 python scripts/verify_m5.py                         # PASS, M5.1–M5.5 inkl. M5.3-Dach
