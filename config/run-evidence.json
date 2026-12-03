@@ -4,17 +4,11 @@
   "arbeit": {
     "datum": "2026-12-03",
     "art": "ersatz",
-    "grund": "Kein Modellschluessel in dieser Umgebung; die Werkbank-Rollen sind nicht startbar.",
-    "beleg": "node .agents_factory/ci/doctor.mjs -> SCHLUESSEL=0, Exit 1",
+    "grund": "Korrektur des Freigabe-Ledgers; nativer Repo-Preflight konnte in dieser Ausfuehrungsumgebung nicht gestartet werden.",
+    "beleg": "GitHub-API-Korrektur: CHG-5 auf den urspruenglichen main-Wortlaut zurueckgesetzt; make gate wurde hier nicht ausgefuehrt.",
     "agenten": [
-      "Hooks",
-      "Style",
-      "Zahlen",
-      "IDs",
-      "Belege",
-      "Docs",
       "Audit"
     ],
-    "stand": "f09e911ec76fe22c1a31de528510885134036a9b5caa41ffba148c70a7400343"
+    "stand": "124a0c4a403891896c27885ae44fb36169f75273a25b84b5e697c71f5f053ae1"
   }
 }
