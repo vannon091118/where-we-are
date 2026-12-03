@@ -4,7 +4,7 @@
   "selection": {"kind": "site", "id": 4},
   "interaction": {"type": "click", "screen": [228.00, 420.00], "virtual": [57.00, 105.00], "hit": true, "outside": false, "widget": "world.site.4", "hitbox": [12, 88, 90, 34]},
   "tick": 194,
-  "hash": "9abc1f802a7157ccf4f50ac039f4ded7dfbb42da8fc0c6eb356801887995e63c",
+  "hash": "aaaac9dc06ef496af49ab90b0b1f41678c37b5090e23e0df73638ab6c750cc8b",
   "resolution": "1920x1080",
   "scale": 4,
   "letterbox": [0, 0],
@@ -87,7 +87,7 @@
     {"id": "inspector.stock", "role": "text", "rect": [316, 96, 150, 18], "text": "Beeren 49,0", "fontSize": 16, "textBounds": [316, 96, 72, 16], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "inspector.task", "role": "text", "rect": [316, 116, 150, 10], "text": "Arbeiter: Person 1", "fontSize": 8, "textBounds": [316, 116, 115, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "inspector.recipe", "role": "text", "rect": [316, 128, 150, 10], "text": "Rezept: frei · 58/100", "fontSize": 8, "textBounds": [316, 128, 128, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
-    {"id": "inspector.position", "role": "text", "rect": [316, 140, 150, 10], "text": "Lage: Feld 4,0", "fontSize": 8, "textBounds": [316, 140, 86, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
+    {"id": "inspector.position", "role": "text", "rect": [316, 140, 150, 10], "text": "Lage: Feld 4,0 · 1×1", "fontSize": 8, "textBounds": [316, 140, 120, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "inspector.cause.label", "role": "text", "rect": [316, 164, 150, 10], "text": "URSACHE", "fontSize": 8, "textBounds": [316, 164, 49, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "inspector.cause", "role": "text", "rect": [316, 176, 150, 10], "text": "Person 1 · Zyklus 58/100", "fontSize": 8, "textBounds": [316, 176, 150, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "toolbar.panel", "role": "panel", "rect": [8, 210, 464, 30], "text": "", "fontSize": 0, "textBounds": [8, 210, 0, 0], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
@@ -97,7 +97,7 @@
     {"id": "toolbar.3", "role": "button", "rect": [282, 214, 86, 14], "text": "Karte", "fontSize": 8, "textBounds": [282, 214, 34, 8], "fits": true, "focus": false, "disabled": true, "reason": "folgt M3.5", "hitbox": [282, 214, 86, 14]},
     {"id": "toolbar.4", "role": "button", "rect": [372, 214, 86, 14], "text": "Hilfe", "fontSize": 8, "textBounds": [372, 214, 30, 8], "fits": true, "focus": false, "disabled": true, "reason": "Fokus: Auswahl", "hitbox": [372, 214, 86, 14]},
     {"id": "toolbar.reason", "role": "text", "rect": [12, 231, 456, 10], "text": "FOKUS: WELTOBJEKT · WERKZEUGE GESPERRT", "fontSize": 8, "textBounds": [12, 231, 254, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
-    {"id": "footer.hash", "role": "text", "rect": [8, 243, 100, 10], "text": "START 9abc1f80", "fontSize": 8, "textBounds": [8, 243, 94, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
+    {"id": "footer.hash", "role": "text", "rect": [8, 243, 100, 10], "text": "START aaaac9dc", "fontSize": 8, "textBounds": [8, 243, 95, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "footer.meta", "role": "text", "rect": [110, 243, 300, 10], "text": "M3.2 · S2 · TICK 194 · PIXEL OPERATOR 8/16", "fontSize": 8, "textBounds": [110, 243, 255, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null},
     {"id": "footer.scale", "role": "text", "rect": [412, 255, 60, 10], "text": "SKALA 4x", "fontSize": 8, "textBounds": [412, 255, 53, 8], "fits": true, "focus": false, "disabled": false, "reason": "", "hitbox": null}
   ]

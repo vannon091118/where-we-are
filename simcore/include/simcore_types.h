@@ -8,7 +8,7 @@ extern "C" {
 
 #define SIMCORE_MAX_SITES 32
 #define SIMCORE_MAX_CITIZENS 192
-#define SIMCORE_MAX_RECIPES 16
+#define SIMCORE_MAX_RECIPES 21
 /* Weltkarte: feste Regionen in einem Raster. Die Zahl ist Teil des Vertrags. */
 #define SIMCORE_MAX_REGIONS 12
 #define SIMCORE_REGION_COLS 4
@@ -295,7 +295,7 @@ typedef enum {
     SIMCORE_FIELD_COUNT = 23
 } simcore_field_type_t;
 
-#define SIMCORE_FIELD_VERSION 1
+#define SIMCORE_FIELD_VERSION 2
 #define SIMCORE_FIELD_SETTLEMENT_X 64
 #define SIMCORE_FIELD_SETTLEMENT_Y 40
 

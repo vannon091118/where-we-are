@@ -2,12 +2,11 @@
    Kosten kommen aus simcore_plan_room; gebaut wird nur per Kern-Command. */
 #include "live_build.h"
 #include "font.h"
+#include "field_geometry.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
-#define FIELD_WORLD 32.0f
 
 const char *host_live_room_label(int32_t type) {
     switch (type) {
@@ -93,8 +92,8 @@ void host_live_build_hover(host_live_actions_t *state,
     state->plan_status = SIMCORE_ERR_INVALID_ARG;
     if (!state->build_tool) return;
     Vector2 point = host_camera_view_to_world(camera, view_point);
-    int32_t col = (int32_t)floorf(point.x / FIELD_WORLD);
-    int32_t row = (int32_t)floorf(point.y / FIELD_WORLD);
+    int32_t col = host_field_col_at(point.x);
+    int32_t row = host_field_row_at(point.y);
     state->hover_col = col;
     state->hover_row = row;
     if (col < 0 || row < 0 || col >= SIMCORE_REGION_FIELD_COLS

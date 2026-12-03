@@ -59,3 +59,6 @@ COMMIT.OK
 # Lokale Beleg-Screenshots und rotierte LightRAG-Logs.
 /mintty.*.png
 /lightrag.log.*
+
+# Lokaler RAG-Adapter mit Zugangsdaten; nie versionieren.
+scripts/lightrig_adapter.py

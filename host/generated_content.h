@@ -49,6 +49,7 @@ static const host_clip_def_t HOST_CLIPS[] = {
     { "human-worker-rest-west", "rest", "west", "human-worker-rest-left", 2, { 0, 1 }, { 900, 900 }, 8, 22, true, 0, {  } },
 };
 #define HOST_CLIP_COUNT (sizeof(HOST_CLIPS) / sizeof(HOST_CLIPS[0]))
+
 #define HOST_SEED 20261128ULL
 #define HOST_TICKS 144
 #define HOST_M2_STEP 12
@@ -82,6 +83,7 @@ typedef struct {
     int64_t output_amount;
     int32_t domain;
     uint32_t requires;
+    const char *content_id;
 } host_recipe_def_t;
 
 typedef struct {
@@ -212,26 +214,24 @@ static const host_resource_def_t HOST_RESOURCES[] = {
 #define HOST_RESOURCE_COUNT (sizeof(HOST_RESOURCES) / sizeof(HOST_RESOURCES[0]))
 
 static const host_recipe_def_t HOST_RECIPES[] = {
-    { 8, 6, 16, -1, 0, 6, 4000, 2, 0 },
-    { 10, 0, 14, -1, 0, 1, 1000, 3, 0 },
-    { 11, 7, -1, 1, 2000, 8, 1000, 3, 0 },
-    { 12, 3, 15, -1, 0, 7, 1000, 3, 0 },
-    { 13, 4, 15, -1, 0, 10, 1000, 3, 0 },
-    { 14, 3, 15, 1, 6000, 7, 2000, 3, 4 },
-    { 15, 9, -1, 10, 1000, 8, 1000, 3, 5 },
-    { 20, 9, 17, 7, 2000, 9, 1000, 4, 0 },
-    { 21, 9, 17, 1, 2000, 18, 1000, 4, 1 },
-    { 22, 9, -1, 1, 2000, 11, 1000, 5, 6 },
-    { 23, 9, -1, 9, 2000, 12, 1000, 5, 7 },
+        { 1, 0, -1, -1, 0, 0, 1000, 1, 0, "hand_gather_branch" },     { 2, 1, -1, -1, 0, 2, 1000, 1, 0, "hand_gather_stone" },     { 3, 1, -1, -1, 0, 3, 1000, 1, 0, "hand_gather_flint" },
+        { 4, 2, -1, -1, 0, 4, 2000, 1, 0, "hand_gather_berry" },     { 5, 2, -1, -1, 0, 5, 1000, 1, 0, "hand_gather_fiber" },     { 8, 6, 16, -1, 0, 6, 4000, 2, 0, "grain_harvest" },
+        { 10, 0, 14, 0, 1000, 1, 1000, 3, 0, "chop_log" },     { 11, 7, -1, 1, 2000, 8, 1000, 3, 0, "charcoal" },     { 12, 3, 15, -1, 0, 7, 1000, 3, 0, "mine_ore" },
+        { 13, 4, 15, -1, 0, 10, 1000, 3, 0, "mine_coal" },     { 14, 3, 15, 1, 6000, 7, 2000, 3, 4, "timbered_shaft" },     { 15, 9, -1, 10, 1000, 8, 1000, 3, 5, "coal_sorting" },
+        { 20, 9, 17, 7, 2000, 9, 1000, 4, 0, "iron_bar" },     { 21, 9, 17, 1, 2000, 18, 1000, 4, 1, "plow" },     { 22, 9, -1, 1, 2000, 11, 1000, 5, 6, "wheel" },
+        { 23, 9, -1, 9, 2000, 12, 1000, 5, 7, "gears" },
 };
 #define HOST_RECIPE_COUNT (sizeof(HOST_RECIPES) / sizeof(HOST_RECIPES[0]))
 
+static const host_recipe_input_def_t HOST_RECIPE_INPUTS[] = { { 20, 8, 1000 }, { 21, 9, 1000 }, { 21, 8, 1000 }, { 22, 9, 1000 },};
+#define HOST_RECIPE_INPUT_COUNT (sizeof(HOST_RECIPE_INPUTS) / sizeof(HOST_RECIPE_INPUTS[0]))
+
 static const host_recipe_def_t HOST_M34_RECIPES[] = {
-    { 24, 5, -1, 0, 1000, 15, 1000, 4, 0 },
-    { 25, 5, -1, 2, 4000, 17, 1000, 4, 0 },
-    { 26, 7, -1, 1, 2000, 8, 1000, 3, 0 },
-    { 27, 9, 17, 7, 2000, 9, 1000, 4, 0 },
-    { 28, 1, -1, -1, 0, 3, 1000, 1, 0 },
+    { 24, 5, -1, 0, 1000, 15, 1000, 4, 0, NULL },
+    { 25, 5, -1, 2, 4000, 17, 1000, 4, 0, NULL },
+    { 26, 7, -1, 1, 2000, 8, 1000, 3, 0, NULL },
+    { 27, 9, 17, 7, 2000, 9, 1000, 4, 0, NULL },
+    { 28, 1, -1, -1, 0, 3, 1000, 1, 0, NULL },
 };
 #define HOST_M34_RECIPE_COUNT (sizeof(HOST_M34_RECIPES) / sizeof(HOST_M34_RECIPES[0]))
 
@@ -260,14 +260,14 @@ static const host_discovery_def_t HOST_DISCOVERIES[] = {
 
 static const host_site_def_t HOST_SITES[] = {
     { 1, 8, 0, 0, 4, 0, 6, 0, 0, "store_tent" },
-    { 2, 0, 2, 0, 0, 6, 0, 0, 1, "tree" },
-    { 3, 1, 3, 0, 2, 6, 0, 1, 1, "stone_scatter" },
-    { 4, 2, 4, 0, 4, 6, 0, 2, 1, "bush" },
-    { 5, 3, 5, 0, -1, 6, 0, 3, 0, "ore_node" },
-    { 6, 4, 6, 0, -1, 6, 0, 3, 0, "coal_node" },
-    { 7, 5, 2, 1, -1, 6, 0, 3, 0, "clear_ground" },
-    { 8, 7, 3, 1, -1, 6, 0, 3, 0, "firepit" },
-    { 9, 6, 4, 1, -1, 6, 0, 3, 0, "field" },
+    { 2, 0, 2, 0, 0, 6, 1, 0, 0, "tree" },
+    { 3, 1, 3, 0, 3, 7, 1, 0, 2, "stone_scatter" },
+    { 4, 2, 4, 0, 4, 8, 2, 2, 2, "bush" },
+    { 5, 3, 5, 0, -1, 10, 0, 4, 0, "ore_node" },
+    { 6, 4, 6, 0, -1, 10, 0, 4, 0, "coal_node" },
+    { 7, 5, 2, 1, -1, 10, 0, 4, 0, "clear_ground" },
+    { 8, 7, 3, 1, -1, 10, 0, 4, 0, "firepit" },
+    { 9, 6, 4, 1, -1, 10, 0, 4, 0, "field" },
 };
 #define HOST_SITE_COUNT (sizeof(HOST_SITES) / sizeof(HOST_SITES[0]))
 
@@ -287,13 +287,18 @@ static const host_lot_def_t HOST_LOTS[] = {
     { 1, 3, 10 },
     { 1, 2, 80 },
     { 1, 14, 1 },
+    { 2, 0, 24000 },
+    { 3, 3, 1000 },
+    { 4, 4, 42000 },
+    { 4, 5, 2000 },
 };
 #define HOST_LOT_COUNT (sizeof(HOST_LOTS) / sizeof(HOST_LOTS[0]))
 
 static const host_yield_def_t HOST_YIELDS[] = {
-    { 2, 0, 6000, 24000 },
+    { 3, 3, 1000, 4000 },
     { 3, 2, 4000, 16000 },
     { 4, 4, 50000, 120000 },
+    { 4, 5, 20000, 40000 },
 };
 #define HOST_YIELD_COUNT (sizeof(HOST_YIELDS) / sizeof(HOST_YIELDS[0]))
 

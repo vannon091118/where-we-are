@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "09-planning" / "bilder"
 EXE = ROOT / "host" / "build" / ("where-we-are-host.exe" if sys.platform == "win32" else "where-we-are-host")
 SEED = 20261128
-START_HASH = "1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6"
+START_HASH = "db185850c2f0942424dea6b525aad5cb86684639bbeb1d59589dc7ea96cc2c6b"
 EVIDENCE = ROOT / "docs" / "08-validation" / "raylib-m3.2-evidence.md"
 TABLE_ROW = re.compile(
     r"^\| (S[12]) \| (Figur|Site|Raum) \| (\d+)×(\d+) \| `([0-9a-f]{64})` \|$",
@@ -35,7 +35,7 @@ SEQUENCES = {
         "file": ROOT / "host" / "s1_commands.txt",
         "run": OUT / "raylib-m3.2-s1-run.json",
         "state": OUT / "raylib-m3.2-s1-state.json",
-        "hash": "33a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde",
+        "hash": "b399511cda3dcc5ad015f754d6f085dc53db2a28ecb2145f5485782229cb3fc4",
         "tick": 144,
         "evidence": {
             "foodStart": 42000, "foodBeforeWork": 37625, "foodAfter": 37625,
@@ -51,7 +51,7 @@ SEQUENCES = {
         "file": ROOT / "host" / "s2_commands.txt",
         "run": OUT / "raylib-m3.2-s2-run.json",
         "state": OUT / "raylib-m3.2-s2-state.json",
-        "hash": "9abc1f802a7157ccf4f50ac039f4ded7dfbb42da8fc0c6eb356801887995e63c",
+        "hash": "aaaac9dc06ef496af49ab90b0b1f41678c37b5090e23e0df73638ab6c750cc8b",
         "tick": 194,
         "evidence": {
             "foodStart": 42000, "foodBeforeWork": 37625, "foodAfter": 37750,
@@ -308,7 +308,7 @@ def main() -> int:
     repeat = ", Wiederholung byte-identisch" if args.repeat else ""
     print(f"PASS M3.2 {'+'.join(selected)}: {9 * len(selected)} Shots, "
           f"{3 * len(selected)} Auswahlansichten, 9 UI-Dumps je Sequenz, "
-          f"Pixel-SHA, Screen→Virtual, State-Diffs, Beleg-Tabelle{repeat}")
+          f"Pixel-SHA, Screen->Virtual, State-Diffs, Beleg-Tabelle{repeat}")
     return 0
 
 

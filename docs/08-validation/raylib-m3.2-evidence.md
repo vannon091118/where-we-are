@@ -44,7 +44,7 @@ Raumzustand. Der Start-Hash der M3.2-Welt ist deshalb nicht der
 commandfreie S0-Hash, sondern:
 
 ```text
-1e6982f9228f232135747bd2b4b18557d7c14e113bee0e8f47c52a62c29e41f6
+db185850c2f0942424dea6b525aad5cb86684639bbeb1d59589dc7ea96cc2c6b
 ```
 
 Der S0-Beleg aus M3.1 bleibt unverändert archiviert. M3.2 zeigt zusätzlich
@@ -77,7 +77,7 @@ Staude trägt nach der Tagesproduktion **50.000 Milli** Beeren. Der Endstand:
 
 ```text
 Tick 144, Tag 1
-Kernhash 33a48ac08eff8b9b7c92ad1632664f7c351f003a2ba1582f833b2b56f4d18bde
+Kernhash b399511cda3dcc5ad015f754d6f085dc53db2a28ecb2145f5485782229cb3fc4
 Lager 37.625, Staude 50.000
 Person 1: Hunger 320, Erholung 500, Arbeitsplatz #2 Baum, 58/100, 2 Zyklen
 Person 5: Hunger 466, 2 Zyklen
@@ -99,13 +99,14 @@ tick 50
 
 Der Kernzyklus ist `CITIZEN_WORK_CYCLE = 100` **Arbeitspunkte**. Person 1
 bringt aus der Baumzuweisung 58 Punkte mit; 42 Punkte vollenden den Zyklus.
-Bei vollem Hunger läuft die Arbeit mit 2 Punkten je Tick, deshalb sind es
-50 Ticks. S2 belegt genau einen Zyklusabschluss, nicht eine zweite
-Simulationsregel:
+Bei vollem Hunger läuft die Arbeit mit 2 Punkten je Tick: Die 42 Punkte sind
+21 Ticks, der Zyklus schließt bei Tick 165. S2 läuft bis Tick 194, danach
+stehen 58 Punkte im nächsten Zyklus. S2 belegt genau einen Zyklusabschluss,
+nicht eine zweite Simulationsregel:
 
 ```text
 Tick 194, Tag 1
-Kernhash 9abc1f802a7157ccf4f50ac039f4ded7dfbb42da8fc0c6eb356801887995e63c
+Kernhash aaaac9dc06ef496af49ab90b0b1f41678c37b5090e23e0df73638ab6c750cc8b
 Arbeitsplatz #4 Staude, Zyklen 2 -> 3, Fortschritt 58/100
 Staude 50.000 -> 49.000: Transfer 1.000 Milli ins Lager
 Lager vor der Arbeit 37.625; nach Zyklus und Mahlzeit 37.750
@@ -166,24 +167,24 @@ Trefferflächen, alle Textgrenzen (`fits`), keine Textüberlappung, den Clip
 
 | Sequenz | Ansicht | Auflösung | Pixel-SHA-256 |
 |---|---|---|---:|
-| S1 | Figur | 960×540 | `e97f1a73004cc6082426ffd78d99245a824fb756585ad583eae8782ef8d1846b` |
-| S1 | Figur | 1280×720 | `04b87dc08d5d3a321ffb8f818cde349e39ac80d42298553f694d18b3a28789b0` |
-| S1 | Figur | 1920×1080 | `389b8c55be81460f15933fbeaf64797650b39c989aebb4c30288d452e1d199fa` |
-| S1 | Site | 960×540 | `83c3379cfdf8d45d511e4dcb1f02dde7be30e0daba6cc9b127d2f7b6fb1baf50` |
-| S1 | Site | 1280×720 | `200e3e8b7a8acfc132b02c605b064402b591503a4e193e88836b40c49e624f66` |
-| S1 | Site | 1920×1080 | `a41a1b4f810cbc6ca74f8a8db6cd6a6ba90f4c23aa905ebca2262f94a149f967` |
-| S1 | Raum | 960×540 | `65a6a81802d017a0bf2c392bc7f6768fd285c7ff8c80ad844641552d06928689` |
-| S1 | Raum | 1280×720 | `f6a8106208a7ae922ff0e51601f6118fa8c826c6b7af6dbe9b6d93de9a48d757` |
-| S1 | Raum | 1920×1080 | `c149c5e97e3f7f3461f03ee029c8445c75f4abc2d310218b44e47566a296c104` |
-| S2 | Figur | 960×540 | `29c6ed1f7e27a420c77355e499dc746dadadeac61c0091450453fa01b49efe3c` |
-| S2 | Figur | 1280×720 | `5c0d0377a24c083f3240b547738c04e948d84bb51e5636f5381ba9cf3e6936c6` |
-| S2 | Figur | 1920×1080 | `6c99eed53f935565eb8d16df323638cf59d1ae32176148a2d48abe48d25750bf` |
-| S2 | Site | 960×540 | `234fe73e05586e695738cdecddfd83486022376639589e0c8b306610c547d8fa` |
-| S2 | Site | 1280×720 | `567524f0a463cf3708629be3f78a92bfeb3f01ebe28c3db6fb3ef5678ab647b4` |
-| S2 | Site | 1920×1080 | `5468f256b238185a82923ff547fb2152b68508452e98102746c450c31fe60e97` |
-| S2 | Raum | 960×540 | `42aff99600bd54830a89fa16bb7a4b50cf5f344b8e52d58f919caf6991145e8c` |
-| S2 | Raum | 1280×720 | `17c077eca37c39c38109da91e74887155e5594cf85022e399a725d5b8bf65fd9` |
-| S2 | Raum | 1920×1080 | `e1e2690f28aeb370f91f2720581cbb5483159645b8c837e56f97504852a4f0cb` |
+| S1 | Figur | 960×540 | `6b5e8c0b0118d6a1e0526eda1ed78e22fe82d7296dc842bebdd29ff1dfb2b1a1` |
+| S1 | Figur | 1280×720 | `02aee5372c972740e77db42caec7c9ccdb7582e5e9b7c1eecf5745eb1c856a39` |
+| S1 | Figur | 1920×1080 | `ccf6aff527c1d464325ef52910457a03e88c930f799716b1894082b0ebcf57d2` |
+| S1 | Site | 960×540 | `9b41b5a43aa26e65158dc86fa25c15844b281239419581a2c7326773a269d1d1` |
+| S1 | Site | 1280×720 | `a0e836f5a9a12c4dcda893478d409da327332ae5ce37641b6de19e3ab594897f` |
+| S1 | Site | 1920×1080 | `cfef25b1ac6829539c1c6a2a810a6b1e631de71d83d3f52655a079664d2841d6` |
+| S1 | Raum | 960×540 | `110dceb691fbade939080e2078a34016d2427527e90bfcbbbd35a6b0f2fdae99` |
+| S1 | Raum | 1280×720 | `e50230193aeb51a6b624c1c08fb8598dbedb040adcf7873fc2dd8b937fbf033a` |
+| S1 | Raum | 1920×1080 | `4df359e69a3f72df84531bd00cab124b5b1fe34939c0a8ca38f323a5b5086e69` |
+| S2 | Figur | 960×540 | `d86e48e5e572b4f6837f01e77ea3c52639b551a9ff7d130c2986f4a873a535a2` |
+| S2 | Figur | 1280×720 | `c2014fb1adc9abd8f082e77555d459e1eba4ec4581528a223bc31a3995d78a4a` |
+| S2 | Figur | 1920×1080 | `158262190323283b2c4fcf244ac54f77337d6872b429c769d99b3b672761deff` |
+| S2 | Site | 960×540 | `d03fddc932db34454d28f7fc795441820026ce66f1f0e0860a503dbbde423add` |
+| S2 | Site | 1280×720 | `39b7294e37a010824e1939f95776585a1ffbfb17a7dcbaef6a448c3be319f1bb` |
+| S2 | Site | 1920×1080 | `f3cd513cc55e421051ee2debdf99fb551ef7451a5d612376195151e8a9b0a70b` |
+| S2 | Raum | 960×540 | `ac03cf210cf0de028d02291d0c5d2c10051fe2a4806f6981df5ac3013cf93bb6` |
+| S2 | Raum | 1280×720 | `b7084e9899281e1b03cf2ec7b71299c34a15c3eb996f35378106ad577b94c5d9` |
+| S2 | Raum | 1920×1080 | `19ba3d390c17d643548a3b53507ee0453de2f2edae7471117fd458c59f90c44b` |
 
 ## Sichtprüfung
 

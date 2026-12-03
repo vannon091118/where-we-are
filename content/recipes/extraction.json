@@ -11,7 +11,12 @@
       "knownAtStart": true,
       "discovery": null,
       "ticks": 24,
-      "inputs": [],
+      "inputs": [
+        {
+          "id": "branch",
+          "count": 1
+        }
+      ],
       "outputs": [
         {
           "id": "wood_log",

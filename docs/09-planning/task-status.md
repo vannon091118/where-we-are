@@ -9,7 +9,7 @@ committeten Beleg; angekündigte Arbeit ist kein Haken.
 
 ```bash
 python scripts/preflight.py                         # PASS, Bericht artifacts/preflight-report.md
-make -C cpp-core test                               # 377/0
+make -C cpp-core test                               # 395/0
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
 python scripts/verify_m5.py                         # PASS, M5.1–M5.5 inkl. M5.3-Dach
@@ -20,8 +20,11 @@ python scripts/verify_save_store.py                 # PASS, SaveStore-Beleg
 ```
 
 Der Preflight-Stand hängt an den Render-Belegen; bei parallelen Änderungen an
-Host und Bildern zählt der Bericht des eigenen Laufs. Der Lauf vom 01.12.2026
-meldet PASS.
+Host und Bildern zählt der Bericht des eigenen Laufs. Der Lauf vom 03.12.2026
+meldet PASS: 377 Tests, 0 fehlgeschlagen, Atlas 226 Zeichnungen; `verify_m4`,
+`verify_m5`, `verify_roof_lod`, `verify_m6`, `verify_save_store`,
+`verify_sequence`, `verify_m33`, `verify_m34_visible`, `verify_m50` und
+`verify_visual_assets` enden mit Exit 0.
 
 Audit-Basis war `930da70`; der Remote-Stand war zu diesem Zeitpunkt frisch.
 Das verbindliche Gate ist CircleCI (`ci/circleci: build-and-test`), nicht GitHub Actions.

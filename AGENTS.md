@@ -1,12 +1,12 @@
 # AGENTS.md
 
-Last run: 77
+Last run: 78
 
 ## P0: Ereignisgesteuert, ohne Warten (gilt fuer Runtime, Hooks, Rollen und Agents)
 
 - **Kein Polling, kein `sleep`, keine Watch-Loops, keine kuenstlichen Warteschleifen.**
 - **Keine wiederholten `echo`- oder Statusaufrufe als Warteersatz.** `--status` ist eine Abfrage, kein Polling.
-- **Keine Timeout-Steuerung.** Hook-Timeouts bleiben leer; Jobs, Modellaufrufe und Kommandos enden durch ihren tatsaechlichen Exit.
+- **Keine Timeout-Steuerung fuer Agenten.** Hook-Timeouts bleiben leer; Jobs und Modellaufrufe enden durch ihren tatsaechlichen Exit. Ein Gate darf einzelne Unterprozesse hart begrenzen und meldet den Abbruch als BLOCK (Regel 0c).
 - **Ereignisse steuern den Ablauf:** ein beendeter Job, ein Hook-Ergebnis, ein Handoff oder ein Checkpoint loest die naechste zulaessige Aktion aus. Der Scheduler wartet auf `Promise.race` ueber die aktiven Jobs, nicht auf Zeit. Bleibt kein Job aktiv und keine Lease frei, endet der Job mit exit 97.
 - **Slot B:** Ist ein Platz der Zwei-Agenten-Grenze frei und liegt eine Review-Anfrage vor, belegt sie genau diesen Platz. Ohne Review bleibt der Platz frei; Hygiene und ein begrenzter Fallback laufen deterministisch erst nach dem letzten Hauptjob, ausserhalb der Zwei-Agenten-Grenze. Slot B startet keinen dritten Agenten und laeuft hoechstens einmal je Run.
 
@@ -30,11 +30,12 @@ Jede Aufgabe laeuft durch die Agent Factory. Niemand wartet auf eine Aufforderun
 1. **Vorpruefung:** `Last run`, Manifest und jeden Job seit der letzten ID lesen (Regel 0) und Preflight ausfuehren (Regel 2).
 2. **Plan:** `node .agents_factory/ci/pipeline.mjs --zyklus "<Aufgabe>"` legt den Standardzyklus an; `harvest`, `reason` und `editor` planen, sie lesen nur. `--klein` erzeugt fuer Aufgaben ohne Editor-Diff nur zwei Jobs (`harvest`, `reason`); der automatische `distill` kommt wie immer hinzu.
 3. **Umsetzung:** Der Main-Agent setzt den Plan um. Agenten liefern Diffs und Belege, sie schreiben nicht.
-4. **Verifikation:** mindestens zwei unabhaengige Pruefungen laufen **parallel** gegen die Umsetzung (`static-analyst` und `crosscheck`); bei Sicherheits- oder Missbrauchsfragen zusaetzlich `red-team`; `gate` und `preflight` belegen sie. Ein Ergebnis ohne Gegenpruefung ist kein Ergebnis.
+4. **Verifikation:** mindestens zwei unabhaengige Pruefungen laufen **parallel** gegen die Umsetzung (`static-analyst` und `crosscheck`); bei Sicherheits- oder Missbrauchsfragen zusaetzlich `red-team`; `gate` belegt sie. Ein Ergebnis ohne Gegenpruefung ist kein Ergebnis.
 5. **Destillation:** Der letzte Job eines Laufs mit Modellarbeit ist **immer** `distill`. Die Runtime haengt ihn automatisch an, sobald alle anderen Jobs beendet sind; er liest jedes Ergebnis mit Status und Exit und schreibt einen lueckenlosen Report, der Widersprueche aufloest.
 
 Regeln:
 
+- Beleg je Arbeitsstand: jede Aenderung braucht `config/run-evidence.json` mit Datum und `stand`, dem Hash ueber Pfad und Inhalt aller Aenderungen. `python3 scripts/preflight_run_evidence.py --stempel` setzt ihn; fehlend, veraltet oder nach jeder weiteren Aenderung blockt Preflight, auch fuer `.agents_factory/**`.
 - Agenten werden ohne Aufforderung genutzt: Arbeit verifizieren, Entscheidungen legitimieren, Follow-ups planen.
 - Parallel heisst im selben Lauf, nicht nacheinander.
 - Ein eigener Plan (`--submit`/`--plan`) ist erlaubt und ersetzt den Standardzyklus, wenn er die Pflichtpruefungen enthaelt. `evil-twin` und `red-team` sind zusaetzliche Gegenpruefungen, kein Ersatz fuer `crosscheck`.
@@ -54,12 +55,15 @@ Regeln:
 | 7 | die Taskbeschreibung | Auftrag |
 | 8 | `content/`, `config/loc-limits.json` | Spielwahrheit und Grenzen |
 
+Diese Tabelle ist die einzige Rangliste. `CLAUDE.md` verweist darauf und wiederholt sie nicht.
+
 ## Identitaet und Verbot (P0)
 
 - Jeder Commit, PR und Merge traegt die Identitaet **VANNON091118** `<vannon091118@users.noreply.github.com>`.
 - Verboten in Commit-, PR-, Merge- und Veroeffentlichungs-Bodies: `Co-Authored-By`, `Generated with`, `Generated with Codebuff`, das Roboter-Emoji, jede fremde Identitaet. `WIP` ist kein Body.
 - Jeder Body ist ein vollstaendiger Changelog: was, warum, Beleg. Ist unklar, was gepusht wird, erst analysieren, dann schreiben.
 - Graphify aktiv nutzen, Memories aktuell halten: [api.graphify.com/v1/mcp](https://api.graphify.com/v1/mcp)
+- Durchsetzung: der `commit-msg`-Hook prueft Autor und Committer gegen die eine Identitaet, verlangt einen nichtleeren Changelog und lehnt die verbotenen Zeilen ab. `preflight_hooks` prueft dieselbe Identitaet in der Git-Konfiguration. Ein Verstoss blockt den Commit; eine Erinnerung waere keine Regel. Einen von GitHub erzeugten Merge-Commit erreicht der lokale Hook nicht — dort gilt derselbe Text als PR-Pflicht.
 
 ## Regel 0: Pipeline-Ergebnisse uebernehmen (P0)
 
@@ -89,14 +93,16 @@ Jeder llm-Job endet mit `CONTRACT:` und einem fenced JSON-Objekt (`role`, `statu
 Agenten dürfen das Terminal nur für read-only Inspektion nutzen. Tests, Testrunner, Builds, Skripte, Hintergrundprozesse und eigenmächtige Prozessstarts sind ohne ausdrückliche Main-Freigabe verboten. Das verhindert verwaiste Prozesse, unkontrollierten Ressourcenverbrauch und gegenseitige Korruption zwischen `.agents_factory`-Pipeline und Main-Agent.
 
 - Der Main-Agent gibt Freigaben ausschließlich im Plan je Job an: `"freigaben": ["tests"]`, `"scripts"` oder beide. Ein direkter Aufruf nutzt `run.mjs --freigabe tests,scripts`.
-- Ohne diese Angabe blockiert die Runtime jeden Test-, Build- und Skriptbefehl sowie Hintergrundprozesse im Werkzeug `run_command`. Die Blockade ist technisch und unabhängig vom Prompt; der Guard normalisiert Wrapper (`sudo`, `command`, `time`, `nice`), Paketmanager-Optionen mit Wert (`pnpm -C`, `npm -w`, `--filter`, `--prefix`) und direkte Test-/Build-Binaries (`.bin/jest`, `.bin/tsc`, `gradlew`, `dotnet`). `timeout` ist verboten.
+- Ohne diese Angabe blockiert die Runtime jeden Test-, Build- und Skriptbefehl sowie Hintergrundprozesse im Werkzeug `run_command`. Die Blockade ist technisch und wirkt unabhaengig vom Prompt, weil sie im Runner sitzt; der Guard normalisiert Wrapper (`sudo`, `command`, `time`, `nice`), Paketmanager-Optionen mit Wert (`pnpm -C`, `npm -w`, `--filter`, `--prefix`) und direkte Test-/Build-Binaries (`.bin/jest`, `.bin/tsc`, `gradlew`, `dotnet`). `timeout` ist verboten.
 - Handoffs dürfen weder `check` noch `freigaben` anfordern und erben keine Main-Freigabe. Ein `check`-Job ist nur aus einem Main-Plan oder einem direkten Main-Aufruf erlaubt.
-- Die Rollen `basher`, `test-agent`, `gate` und `preflight` sind keine Ausnahme: Auch sie benötigen die ausdrückliche Freigabe, wenn sie Tests oder Skripte starten. Reine Leseoperationen bleiben erlaubt.
+- Die Rollen `basher`, `test-agent` und `gate` sind keine Ausnahme: Auch sie benötigen die ausdrückliche Freigabe, wenn sie Tests oder Skripte starten. Reine Leseoperationen bleiben erlaubt. Eine Rolle `preflight` gibt es nicht.
 - Jeder Job dokumentiert `freigaben` in `job.json` und `meta.json`; das Fehlen der Liste bedeutet keine Freigabe.
+
+Die Blockade wirkt im Werkbank-Runner (`run.mjs`, `llm.mjs`). Ausserhalb der Werkbank — etwa ein Subagent der Host-Umgebung — hat der Agent seine eigene Shell. Das ist eine Grenze, keine Durchsetzung, und wird hier nicht als solche behauptet.
 
 ## Regel 0c: Kein Timeout, kein Terminal-Warten (P0)
 
-Die Runtime benutzt keine künstlichen Fristen für Jobs, Modellaufrufe, Kommandos oder Warteschleifen. Ein Job endet durch den tatsächlichen Prozess-Exit, nicht durch `timeout`, `--job-timeout` oder `AGENT_RUN_TIMEOUT`. `run.mjs`, `factory.mjs` und `pipeline --plan/--submit` starten asynchron und kehren sofort zurück; es gibt kein blockierendes `--wait` auf einen Modelljob.
+Die Runtime benutzt keine kuenstlichen Fristen fuer Agenten-Jobs, Modellaufrufe und Warteschleifen. Ein Job endet durch den tatsaechlichen Prozess-Exit, nicht durch `timeout`, `--job-timeout` oder `AGENT_RUN_TIMEOUT`. Gates duerfen einzelne Unterprozesse hart begrenzen (Build, Testbinary, SSOT) und muessen den Abbruch als BLOCK melden; eine Prozessgrenze im Gate ist keine Wartezeit. `run.mjs`, `factory.mjs` und `pipeline --plan/--submit` starten asynchron und kehren sofort zurück; es gibt kein blockierendes `--wait` auf einen Modelljob.
 
 Wenn alle Jobs beendet sind, schreibt der Finalizer genau einmal die neue `Last run`-ID in diese Datei und verschiebt den Run ins Archiv. Dieser Diff auf `AGENTS.md` ist das Abschluss-Signal: ID lesen, Manifest und jeden Job prüfen, nicht im Terminal auf einen Timer warten. `--status` ist eine kurze Abfrage, kein Polling-Ersatz.
 
@@ -127,9 +133,11 @@ Arbeitszustand.
 
 Dokumentation, Kommentare und Berichte sind Deutsch. Bezeichner im Code dürfen Englisch sein. APIs werden nicht künstlich übersetzt.
 
-## Regel 2: Preflight NUR VOM FREEBUFF AGENT oder main agent NIEMALS VOM SUBAGENT
+## Regel 2: Preflight nur im Main-Agent, vor jedem Commit (P0)
 
-Vor und nach jeder Änderung `scripts/preflight.ps1` ausführen. Das Skript startet `scripts/preflight.py` und tut sonst nichts. Fehlt ein Python-Interpreter, endet der Lauf mit Blockade. Ein nicht ausgeführter Lauf ist kein bestandener Lauf.
+Kanonischer Einstieg ist `python3 scripts/preflight.py`. `scripts/preflight.ps1` ist nur ein optionaler Wrapper fuer Windows und keine Vorschrift; er sucht den Interpreter und startet dasselbe Skript. Fehlt ein Python-Interpreter, endet der Lauf mit Blockade. Ein nicht ausgefuehrter Lauf ist kein bestandener Lauf.
+
+Nur der Main-Agent und der Freebuff-Agent fuehren Preflight aus. Die Rolle `preflight` ist entfernt; kein Subagent, kein Handoff und kein Plan fuehrt eine Repository-Pruefung aus (Regel 0a). Der `pre-commit`-Hook ruft Preflight selbst auf, damit die Pflicht nicht von Erinnerung abhaengt: `core.hooksPath` muss `.agents_factory/hooks` sein, sonst blockt der Lauf. Ein frischer Klon richtet das mit `make hooks` ein (fuehrt `run.mjs --init` aus, setzt den Pfad und legt `COMMIT.OK` leer an); ohne diesen Schritt ist Preflight absichtlich BLOCK.
 
 Der Lauf muss:
 
@@ -144,6 +152,10 @@ Der Lauf muss:
 
 **WARN sind BLOCK.** Eine Warnung hat keine Alternative außer sofortiger Behebung oder einer vorher eingetragenen Freigabe in `config/accepted-warnings.json` mit Owner, Grund und Ablaufdatum; dann meldet der Lauf WARN_ACCEPTED statt WARN_OPEN. Ein Lauf mit WARN_OPEN ist kein bestandener Lauf. Vor jedem Commit muss Preflight PASS oder WARN_ACCEPTED melden. Niemals mit WARN_OPEN commiten, mergen oder pushen.
 
+## Regel 3: entfallen
+
+Die Nummer 3 ist mit einer frueheren Fassung entfallen und wird nicht neu belegt. Die Zaehlung bleibt, damit vorhandene Verweise gueltig bleiben.
+
 ## Regel 4: Hotzone
 
 `hard_cap` in `config/loc-limits.json` ist die einzige harte Obergrenze: 500 nichtleere Zeilen je Datei, unabhängig von der Kategorie. Darunter werden Code- und Kommentarzeilen je Kategorie (Kern, Host, Tests, Skripte, Fassade, Zustandsmaschine, Doku) gemessen. Die Kategorie-Grenzen stehen berechnet in `config/loc-limits.json`: `hart` ist der gemessene Maximalwert, bei Kategorien mit `cap` der kleinere Wert aus Messung und Cap; `hot` ist `ceil(min + (max - min) * Ratio)` je Metrik; Kommentare rechnen analog mit `comment_cap`. Für leere Kategorien gelten die Fallback-Werte aus `config/preflight.json`; die harte Obergrenze steht nicht mehr dort. `enforce_limits` ist `true`. Über `hart` blockiert; eine Datei in der Hotzone darf gegenüber ihrer eingefrorenen Baseline in `config/loc-limits.json` nicht wachsen, eine neue Datei darf nicht in der Hotzone starten. Schrumpfen ist nur strikt unter dem eingefrorenen Wert erlaubt (Gleichstand zählt nicht), auch über einer Ausnahme-Grenze und ohne Git. Eine ungültige Grenzdatei blockiert einmal; die Dateivergleiche entfallen. Eine Kalibrierung ist ein eigener Schritt (`python scripts/loc_limits.py`) und wird im Diff geprüft; normales Arbeiten verschiebt keine Grenze. Über `hard_cap` blockiert auch Schrumpfen. Eine Ausnahme braucht Owner, Grund und Ablaufdatum; abgelaufene Ausnahmen blockieren.
@@ -155,6 +167,8 @@ Jedes System hat einen Owner in `docs/04-architecture/system-inventory.md`. Ande
 ## Regel 6: Eine Zustandsmaschine
 
 Wiederholte Abläufe nutzen die Maschinen in `docs/05-simulation/state-machine-catalog.md`. Der Owner führt sie aus. Die 50-Zeilen-Grenze gilt nur für Definition und Transitionstabelle; der gemeinsame Runner ist Kern-Code. Events, die doppelt ankommen, ändern den Zustand kein zweites Mal.
+
+Der Deckel gilt ab der ersten Datei unter `simcore/src/machines`. Solange dort keine Datei liegt, ist die Kategorie inaktiv; der Bericht nennt sie so, und die Grenze ist dann keine Aussage ueber Code.
 
 ## Regel 7: Simulation ist die Wahrheit
 
@@ -174,4 +188,28 @@ Pre-0.1 hat keine offenen Produktentscheidungen. Eine neue Unklarheit wird ein E
 
 ## Regel 11: Doc-IDs
 
-Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner. Bestehende Kommentare bleiben vorerst unangetastet.
+Ein Kommentar, der eine Regel zitiert (Regel, Vertrag, Invariante, Kanon), nennt genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Reine Implementierungskommentare bleiben frei. Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner und prueft im Diff jedes neue Regelzitat gegen die Registry. Bestehende Kommentare bleiben unangetastet.
+
+## Regel 12: Kontext-Kompression dokumentieren (lokale Praxis)
+
+Jede Kontext-Kompression dieses Chats wird als eigene Datei unter
+`.agents/kompression/` abgelegt: `JJJJ-MM-TT-HHMM-<kurzthema>.md`. Der Ordner
+ist lokale Ablage nach Regel 0e, gitignored, kein Runtime-Pfad und kein
+Cleanup-Rest.
+
+- Jede Datei traegt den vollstaendigen Verlauf in verdichteter Form: Auftrag,
+gelesene Regeln und Vertraege, Stand von Baum und Pipeline (Last run, Runs,
+Jobs, Exits), Entscheidungen mit Grund, offene Punkte und naechster Schritt.
+Auch der scheinbar unwichtige Punkt bleibt drin; sonst verliert er in langen
+Auftraegen seine Wichtigkeit.
+- Vor dem Weiterarbeiten prueft der Main-Agent immer die letzte Datei, bei
+langen Laeufen die letzten beiden, gegen den Baum. Was dort steht und nicht
+mehr stimmt, wird korrigiert.
+- Die Ablage ist ein Protokoll, keine zweite Wahrheit: widerspricht sie dem
+Baum, gilt der Baum.
+- Der Zweck ist Erinnerung, nicht Buerokratie: kein Punkt darf zwischen zwei
+Kompressen verschwinden.
+
+Die Regel ist lokale Praxis und kein Gate: `.agents/` ist gitignored, damit
+weder historisch noch maschinell pruefbar. Sie erzeugt keine Blockade und
+keinen Bericht; wer sie nicht befolgt, verliert Erinnerung, nicht die Abnahme.

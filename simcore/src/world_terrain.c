@@ -2,6 +2,7 @@
    Der Kern erzeugt sie einmal aus Seed und Anker; danach ist sie Zustand:
    ein Byte je Feld, im Save und im Hash. Keine Anzeige rechnet sie nach. */
 #include "world_internal.h"
+#include "world_terrain_internal.h"
 
 #include <string.h>
 
@@ -10,87 +11,21 @@
 #define MOUNTAIN_HEIGHT 780
 #define MUDFLAT_HEIGHT 360
 
-static uint32_t hash_at(uint64_t seed, int32_t x, int32_t y, uint32_t salt) {
-    uint64_t value = seed
-        ^ ((uint64_t)(uint32_t)x * UINT64_C(0x9E3779B97F4A7C15))
-        ^ ((uint64_t)(uint32_t)y * UINT64_C(0xC2B2AE3D27D4EB4F))
-        ^ ((uint64_t)salt * UINT64_C(0x165667B19E3779F9));
-    value ^= value >> 30;
-    value *= UINT64_C(0xBF58476D1CE4E5B9);
-    value ^= value >> 27;
-    value *= UINT64_C(0x94D049BB133111EB);
-    value ^= value >> 31;
-    return (uint32_t)(value >> 40) % 1001u;
-}
-
-static int32_t lerp1000(int32_t a, int32_t b, int32_t t) {
-    return a + (b - a) * t / 1000;
-}
-
-static int32_t smooth1000(int32_t t) {
-    int64_t value = t;
-    return (int32_t)((value * value * (3000 - 2 * value)) / 1000000000);
-}
-
-static int32_t value_noise(uint64_t seed, int32_t x, int32_t y,
-                           int32_t cell, uint32_t salt) {
-    int32_t gx = x / cell;
-    int32_t gy = y / cell;
-    int32_t fx = x % cell;
-    int32_t fy = y % cell;
-    int32_t tx = smooth1000(fx * 1000 / (cell - 1));
-    int32_t ty = smooth1000(fy * 1000 / (cell - 1));
-    int32_t top = lerp1000(hash_at(seed, gx, gy, salt),
-                           hash_at(seed, gx + 1, gy, salt), tx);
-    int32_t bottom = lerp1000(hash_at(seed, gx, gy + 1, salt),
-                              hash_at(seed, gx + 1, gy + 1, salt), tx);
-    return lerp1000(top, bottom, ty);
-}
-
-static void blur_field(const int16_t source[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS],
-                       int16_t target[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS]) {
-    for (int32_t y = 0; y < SIMCORE_REGION_FIELD_ROWS; ++y) {
-        for (int32_t x = 0; x < SIMCORE_REGION_FIELD_COLS; ++x) {
-            int32_t sum = 0;
-            int32_t weight = 0;
-            for (int32_t dy = -1; dy <= 1; ++dy) {
-                for (int32_t dx = -1; dx <= 1; ++dx) {
-                    int32_t sx = x + dx;
-                    int32_t sy = y + dy;
-                    if (sx < 0 || sy < 0 || sx >= SIMCORE_REGION_FIELD_COLS
-                        || sy >= SIMCORE_REGION_FIELD_ROWS) {
-                        continue;
-                    }
-                    int32_t w = (dx == 0 && dy == 0) ? 4 : (dx == 0 || dy == 0) ? 2 : 1;
-                    sum += source[sy][sx] * w;
-                    weight += w;
-                }
-            }
-            int32_t value = sum / weight;
-            target[y][x] = (int16_t)(value < 0 ? 0 : value > 1000 ? 1000 : value);
-        }
-    }
-}
-
 static void mark_water(uint8_t water[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS],
                        int32_t x, int32_t y) {
-    if (x >= 0 && y >= 0 && x < SIMCORE_REGION_FIELD_COLS && y < SIMCORE_REGION_FIELD_ROWS) {
-        water[y][x] = 1;
-    }
+    if (y < 0 || y >= SIMCORE_REGION_FIELD_ROWS) return;
+    water[y][simcore_field_col(x)] = 1;
 }
 
 static void carve_river(uint64_t seed,
                         const int16_t height[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS],
                         uint8_t water[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS]) {
-    int32_t x = 20 + (int32_t)(hash_at(seed, 0, 0, 11) % 88u);
-    int32_t y = 0;
+    int32_t x = 20 + (int32_t)(terrain_hash_at(seed, 0, 0, 11) % 88u);
+    int32_t y = 1;
     uint8_t seen[SIMCORE_REGION_FIELD_ROWS][SIMCORE_REGION_FIELD_COLS];
     memset(seen, 0, sizeof(seen));
     for (int step = 0; step < 400; ++step) {
-        if (x < 1 || y < 1 || x >= SIMCORE_REGION_FIELD_COLS - 1
-            || y >= SIMCORE_REGION_FIELD_ROWS - 1) {
-            break;
-        }
+        if (y < 1 || y >= SIMCORE_REGION_FIELD_ROWS - 1) break;
         seen[y][x] = 1;
         mark_water(water, x, y);
         if (height[y][x] < SEA_SHALLOW + 20) break;
@@ -100,12 +35,9 @@ static void carve_river(uint64_t seed,
         for (int32_t dy = -1; dy <= 1; ++dy) {
             for (int32_t dx = -1; dx <= 1; ++dx) {
                 if (dx == 0 && dy == 0) continue;
-                int32_t nx = x + dx;
+                int32_t nx = simcore_field_col(x + dx);
                 int32_t ny = y + dy;
-                if (nx < 1 || ny < 1 || nx >= SIMCORE_REGION_FIELD_COLS - 1
-                    || ny >= SIMCORE_REGION_FIELD_ROWS - 1) {
-                    continue;
-                }
+                if (ny < 1 || ny >= SIMCORE_REGION_FIELD_ROWS - 1) continue;
                 if (seen[ny][nx]) continue;
                 if (height[ny][nx] < best) {
                     best = height[ny][nx];
@@ -175,12 +107,9 @@ static void classify(simcore_world_t *world,
                 continue;
             }
             for (int dir = 0; dir < 4; ++dir) {
-                int32_t nx = x + DX[dir];
+                int32_t nx = simcore_field_col(x + DX[dir]);
                 int32_t ny = y + DY[dir];
-                if (nx < 0 || ny < 0 || nx >= SIMCORE_REGION_FIELD_COLS
-                    || ny >= SIMCORE_REGION_FIELD_ROWS) {
-                    continue;
-                }
+                if (ny < 0 || ny >= SIMCORE_REGION_FIELD_ROWS) continue;
                 uint8_t neighbour = world->terrain[ny][nx];
                 if (neighbour == SIMCORE_FIELD_WATER_DEEP
                     || neighbour == SIMCORE_FIELD_WATER_SHALLOW) {
@@ -199,12 +128,9 @@ static void classify(simcore_world_t *world,
         for (int32_t x = 0; x < SIMCORE_REGION_FIELD_COLS; ++x) {
             if (world->terrain[y][x] != SIMCORE_FIELD_MOUNTAIN) continue;
             for (int dir = 0; dir < 4; ++dir) {
-                int32_t nx = x + DX[dir];
+                int32_t nx = simcore_field_col(x + DX[dir]);
                 int32_t ny = y + DY[dir];
-                if (nx < 0 || ny < 0 || nx >= SIMCORE_REGION_FIELD_COLS
-                    || ny >= SIMCORE_REGION_FIELD_ROWS) {
-                    continue;
-                }
+                if (ny < 0 || ny >= SIMCORE_REGION_FIELD_ROWS) continue;
                 uint8_t neighbour = world->terrain[ny][nx];
                 if (neighbour != SIMCORE_FIELD_WATER_DEEP
                     && neighbour != SIMCORE_FIELD_WATER_SHALLOW
@@ -218,7 +144,7 @@ static void classify(simcore_world_t *world,
     for (int32_t y = 0; y < SIMCORE_REGION_FIELD_ROWS; ++y) {
         for (int32_t x = 0; x < SIMCORE_REGION_FIELD_COLS; ++x) {
             if (world->terrain[y][x] != SIMCORE_FIELD_GRASS) continue;
-            uint32_t scatter = hash_at(world->seed, x, y, 21);
+            uint32_t scatter = terrain_hash_at(world->seed, x, y, 21);
             if (scatter < 90) world->terrain[y][x] = SIMCORE_FIELD_GRASS_TUFT;
             else if (scatter > 930) world->terrain[y][x] = SIMCORE_FIELD_GRASS_DRY;
         }
@@ -237,7 +163,7 @@ static void stamp_meadow(simcore_world_t *world, int32_t x, int32_t y) {
         || type == SIMCORE_FIELD_MOUNTAIN) {
         return;
     }
-    uint32_t roll = hash_at(world->seed, x, y, 31);
+    uint32_t roll = terrain_hash_at(world->seed, x, y, 31);
     if (roll < 80) world->terrain[y][x] = SIMCORE_FIELD_GRASS_TUFT;
     else if (roll > 940) world->terrain[y][x] = SIMCORE_FIELD_GRASS_DRY;
     else world->terrain[y][x] = SIMCORE_FIELD_GRASS;
@@ -278,19 +204,19 @@ void world_terrain_generate(simcore_world_t *world) {
     world->terrain_anchor_y = SIMCORE_FIELD_SETTLEMENT_Y;
     for (int32_t y = 0; y < SIMCORE_REGION_FIELD_ROWS; ++y) {
         for (int32_t x = 0; x < SIMCORE_REGION_FIELD_COLS; ++x) {
-            int32_t n1 = value_noise(world->seed, x, y, 16, 1);
-            int32_t n2 = value_noise(world->seed, x, y, 8, 2);
-            int32_t n3 = value_noise(world->seed, x, y, 4, 3);
+            int32_t n1 = terrain_value_noise(world->seed, x, y, 16, 1);
+            int32_t n2 = terrain_value_noise(world->seed, x, y, 8, 2);
+            int32_t n3 = terrain_value_noise(world->seed, x, y, 4, 3);
             height[y][x] = (int16_t)((n1 * 500 + n2 * 300 + n3 * 200) / 1000);
-            int32_t m1 = value_noise(world->seed, x, y, 20, 4);
-            int32_t m2 = value_noise(world->seed, x, y, 10, 5);
+            int32_t m1 = terrain_value_noise(world->seed, x, y, 20, 4);
+            int32_t m2 = terrain_value_noise(world->seed, x, y, 10, 5);
             moisture[y][x] = (int16_t)((m1 * 600 + m2 * 400) / 1000);
         }
     }
     for (int pass = 0; pass < 2; ++pass) {
-        blur_field(height, scratch);
+        terrain_blur_wrapped(height, scratch);
         memcpy(height, scratch, sizeof(height));
-        blur_field(moisture, scratch);
+        terrain_blur_wrapped(moisture, scratch);
         memcpy(moisture, scratch, sizeof(moisture));
     }
     carve_river(world->seed, height, water);

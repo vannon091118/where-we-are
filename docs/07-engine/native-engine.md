@@ -87,10 +87,10 @@ Am 01.12.2026 wurde die Kette in diesem Linux-Container ausgeführt, nachdem
 |---|---|
 | `scripts/fetch_raylib.py` | Exit 0, Tarball-SHA geprüft |
 | Raylib-Quellbau | Exit 0, `libraylib.a` 2.769.772 Bytes |
-| Content, Gelände-/Asset-Atlas | Exit 0, 130 Zeichnungen |
+| Content, Gelände-/Asset-Atlas | Exit 0, 226 Zeichnungen |
 | `verify_visual_assets.py` | PASS |
 | `make -C cpp-core all` | Exit 0 |
-| `make -C cpp-core test` | Exit 0, `377 passed, 0 failed` |
+| `make -C cpp-core test` | Exit 0, `380 passed, 0 failed` |
 | `make -C host` | Exit 0, ELF 64-bit, 1.701.872 Bytes |
 
 Der Host wurde gebaut, aber nicht gestartet: In diesem Container gibt es keinen
@@ -104,8 +104,11 @@ wurden bei der Repo-Hygiene entfernt, `scripts/verify_m33.py` und
 `scripts/verify_m34_visible.py` prüfen die Belege. `--assets` rendert den gemeinsamen Atlas samt Animations-Samples; `--world-live` öffnet die native P4-Weltansicht mit fortlaufender Animationszeit: WASD oder Pfeiltasten verschieben die Kamera zoomabhängig, das Mausrad zoomt zwischen 20 und 450 % um den Zeiger, ein Klick wählt die Stätte unter dem Cursor, das HUD zeigt Zoom und Auswahl, Escape schließt. `--world` schreibt weiterhin P4-Screenshots. Die statischen Belegmodi
 (`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus
 `host/evidence_time.h` und sind byte-reproduzierbar; nur `--world-live` nutzt
-bewusst die Wanduhr. Der M3.1-`--demo`-Lauf ist ein
-archivierter historischer Beleg und wird nicht neu erzeugt.
+bewusst die Wanduhr. `host/world_evidence.c/h` schreibt den passenden JSON-Metakatalog
+(`docs/09-planning/bilder/raylib-p4-world.json`) getrennt vom Zeichenpfad — die
+Projektion zeichnet, der Schreiber dokumentiert nur, was gezeichnet wurde. Der
+M3.1-`--demo`-Lauf ist ein archivierter historischer Beleg und wird nicht neu
+erzeugt.
 
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `cpp-core/build/libsimcore.a` und `build/vendor/raylib-5.5/src/libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
 
@@ -131,7 +134,7 @@ Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der H
 | M3.4 headless | [m34-s5-headless.json](../09-planning/bilder/m34-s5-headless.json), [m34-s6-headless.json](../09-planning/bilder/m34-s6-headless.json) | Bedürfnisse/Wissen und physische Kette Holz/Stein/Eisen |
 | M3.4-PNGs/UI | neun PNGs und UI-Dumps unter `docs/09-planning/bilder/` (bedarf/mahlzeit/wissen × 960×540/1280×720/1920×1080) | Bedarf, Mahlzeit, Wissen in drei Auflösungen; fünf Bedürfniszeilen, Wissenspanel, Fokus, Pixel-SHA |
 | M3.4-Laufzeitdaten | [run.json](../09-planning/bilder/raylib-m3.4-s4-run.json), [state.json](../09-planning/bilder/raylib-m3.4-s4-state.json) | S4, Start-/End-Hash, Tick 4.490, Rezepte 19/15/10/12, Erkenntnis id 4, Rezept 14 |
-| Quellstand | `host/sim_host.c`, `host/session.c`, `host/world.c`, `host/world_view.c`, `host/world_chunks.c`, `host/world_rooms_view.c`, `host/world_roof_view.c`, `host/world_hud.c`, `host/world_demo.c`, `host/live_actions.c`, `host/live_build.c`, `host/live_draw.c`, `host/live_panels.c`, `host/m5_capture.c`, `host/m5_live.c`, `host/m51_live.c`, `host/m52_live.c`, `host/m6_live.c`, `host/save_store.c`, `host/save_menu.c`, `host/save_check.c`, `host/map_demo.c`, `host/hud.c`, `host/hud_demo.c`, `host/camera.c`, `host/assets.c`, `host/selection.c`, `host/ui.c`, `host/ui_inspector.c`, `host/ui_chrome.c`, `host/m32.c`, `host/m32_io.c`, `host/demo.c`, `host/view.c`, `host/font.c`, `host/ui_dump.c`, `host/state_dump.c`, `host/draw_dump.c`, `host/hash.c`, `host/generated_content.h`, `host/Makefile` | C-ABI-Welt, Renderpuffer, Auswahl/Lage, Weltbild, HUD, Belege. `host/actions.c` (239 Zeilen) bleibt der historische M3.3-Pfad und steht nicht im Makefile; der Live-Pfad liegt in `host/live_actions.c`. Der Live-Host tickt seit M5.0 in fester Taktung; M5.1–M5.5 verbinden Arbeit, freie Platzierung, Räume, Panels, Dachordnung und Inspektor. M5.3 ist Teil von `verify_m5.py` und zusätzlich als eigene `verify_roof_lod.py`-Abnahme (Dach plus M6-LOD) PASS; M6 ergänzt Wege, Agenten, Transport und LOD. Belege: [M5-Beleg](../08-validation/m5-evidence.md), [M6-Kern](../09-planning/bilder/m6-core.json), [SaveStore](../09-planning/bilder/save-store-check.json). Der Desktop-SaveStore schreibt drei Slots atomar und bietet ein Menü mit F5; Android/Browser bleiben eigene Gates. |
+| Quellstand | `host/sim_host.c`, `host/session.c`, `host/world.c`, `host/world_view.c`, `host/world_entities.c`, `host/world_actors.c`, `host/world_chunks.c`, `host/world_rooms_view.c`, `host/world_roof_view.c`, `host/world_hud.c`, `host/world_demo.c`, `host/live_actions.c`, `host/live_build.c`, `host/live_draw.c`, `host/live_panels.c`, `host/m5_capture.c`, `host/m5_live.c`, `host/m51_live.c`, `host/m52_live.c`, `host/m6_live.c`, `host/save_store.c`, `host/save_menu.c`, `host/save_check.c`, `host/map_demo.c`, `host/hud.c`, `host/hud_demo.c`, `host/camera.c`, `host/assets.c`, `host/selection.c`, `host/ui.c`, `host/ui_inspector.c`, `host/ui_chrome.c`, `host/m32.c`, `host/m32_io.c`, `host/demo.c`, `host/view.c`, `host/font.c`, `host/ui_dump.c`, `host/state_dump.c`, `host/draw_dump.c`, `host/hash.c`, `host/generated_content.h`, `host/Makefile` | C-ABI-Welt, Renderpuffer, Auswahl/Lage, Weltbild, HUD, Belege. `host/actions.c` (239 Zeilen) bleibt der historische M3.3-Pfad und steht nicht im Makefile; der Live-Pfad liegt in `host/live_actions.c`. Der Live-Host tickt seit M5.0 in fester Taktung; M5.1–M5.5 verbinden Arbeit, freie Platzierung, Räume, Panels, Dachordnung und Inspektor. M5.3 ist Teil von `verify_m5.py` und zusätzlich als eigene `verify_roof_lod.py`-Abnahme (Dach plus M6-LOD) PASS; M6 ergänzt Wege, Agenten, Transport und LOD. Belege: [M5-Beleg](../08-validation/m5-evidence.md), [M6-Kern](../09-planning/bilder/m6-core.json), [SaveStore](../09-planning/bilder/save-store-check.json). Der Desktop-SaveStore schreibt drei Slots atomar und bietet ein Menü mit F5; Android/Browser bleiben eigene Gates. |
 
 Die Testzahl stammt aus `make -C cpp-core test`, die LOC-Zahl aus `config/loc-limits.json`; Bildzahlen und Views sind gegen die verlinkten Laufzeitdaten geprüft.
 
@@ -140,6 +143,19 @@ Die M1-/M2-/M3-PNGs entstanden mit `ExportImage(LoadImageFromScreen(), ...)`; Ra
 ## Darstellung
 
 Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn per Kern-View → ganzzahliger Skalierung (2× oder 4×) → Letterbox. 960×540 ist 2×, 1280×720 ist 2× mit Letterbox, 1920×1080 ist 4×. 640×360 ist keine Zielauflösung. Nearest-Neighbor, keine Runtime-Zeichnung, Atlas als Build-Ausgabe. M3.1 ergänzt die commandfreie Grund-UI mit Pixel Operator; M3.2 macht Figur, Site und Raum klickbar und zeigt die Ursache am Objekt; M3.3 belegte Arbeit und Bauen am festen Bauplatz 7,0; der S3-Runner ist archiviert, `host/actions.c` steht nicht im Build. M3.4 zeigt Bedürfnisse/Wissen in S4 und belegt die physische Kette zusätzlich headless in S5/S6. Kamera und Karte sind in `--world-live` bedienbar; Arbeit und Bauen am Kartenklick, Räume im Weltbild, Panels und die Dachordnung sind seit M5 belegt. M6 liefert Agentenposition, Route, Wear, Transport und LOD aus dem Kern; der Host interpoliert nur. Die Bildmatrix liegt in 480×270, 960×540 und 1920×1080 vor. Die First-/Traufenkonstruktion ist in `host/world_roof_view.c` umgesetzt und im Dachbild samt negativer Probe belegt. Offen bleiben Android-/Browser-Save, M7 und Touch; der Desktop-SaveStore ist belegt.
+
+## Weltkarte: Planet-Wrap und Oval (T2)
+
+Die Region ist topologisch ein Planet: `x` läuft am Rand um, `y` ist an den
+Polen geklemmt. Der Sampler (`simcore/include/simcore_field.h`,
+`simcore/src/world_field.c`) ist der Owner der Naht im Kern (CLI, Tests); der
+Host hält dieselbe Karte als periodisches Feld und wendet dieselbe Regel über
+`host/field_geometry.c` an, Kamera und Anzeige rechnen nicht selbst. Weltmaße und Oval-Stauchung
+`sqrt(1-lat²)` liegen in `host/field_geometry.c`, die Streifenprojektion in
+`host/world_projection.c`. Feldversion 2 (`SIMCORE_FIELD_VERSION`); ein Save mit
+Feldversion 1 wird abgewiesen. Referenzläufe (Parität, Golden, Belege) behalten
+den Referenzseed 20261128, Spiel-Läufe ziehen einen eigenen Seed. Beleg:
+[T2](../08-validation/t2-planet-wrap.md).
 
 ## Defold ist Archiv
 

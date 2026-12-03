@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Beleg je Arbeitsstand: entweder ein Lauf im lokalen Archiv oder ein dokumentierter Ersatz mit Werkzeug-Ergebnis.",
+  "arbeit": {
+    "datum": "2026-12-03",
+    "art": "ersatz",
+    "grund": "Korrektur des Freigabe-Ledgers; nativer Repo-Preflight konnte in dieser Ausfuehrungsumgebung nicht gestartet werden.",
+    "beleg": "GitHub-API-Korrektur: CHG-5 auf den urspruenglichen main-Wortlaut zurueckgesetzt; make gate wurde hier nicht ausgefuehrt.",
+    "agenten": [
+      "Audit"
+    ],
+    "stand": "c38c81909ec541140974a00012c900d905fb95fa15e0807ca9932b357271399c"
+  }
+}

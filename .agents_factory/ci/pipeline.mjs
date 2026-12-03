@@ -57,7 +57,6 @@ const ROLLEN = new Set([
   'editor',
   'basher',
   'gate',
-  'preflight',
   'evil-twin',
   'red-team',
   'static-analyst',

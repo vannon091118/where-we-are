@@ -48,8 +48,7 @@ def _kontext(config: dict, item_id: str):
 def _pruefe_config(config: dict, blocking: list[str]) -> None:
     if config.get("sprache") not in config.get("sprachen", {}):
         blocking.append(f"{CONFIG}: Sprache ohne Profil: {config.get('sprache')}")
-    struktur = config.get("struktur", {})
-    bekannt = set(struktur.get("makros", {})) | set(struktur.get("wortarten", []))
+    bekannt = set(config.get("struktur", {}).get("makros", {})) | set(config.get("struktur", {}).get("wortarten", []))
     kontexte = config.get("kontexte", [])
     if not kontexte:
         blocking.append(f"{CONFIG}: keine Kontexte")

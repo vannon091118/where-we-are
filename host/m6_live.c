@@ -1,6 +1,7 @@
 /* M6.5: zwanzig Agenten aus der Kern-View. Vier LOD-Bilder und ihre Zaehler
    liegen als Beleg in der Doku; der Host liest Position und Route nur. */
 #include "m6_live.h"
+#include "field_geometry.h"
 #include "assets.h"
 #include "font.h"
 #include "m5_capture.h"
@@ -95,8 +96,8 @@ int host_run_m6_check(void) {
     float focus_x = 2064.0f;
     float focus_y = 1296.0f;
     if (simcore_get_agent(world, 0, &focus) == SIMCORE_OK) {
-        focus_x = ((float)focus.col + 0.5f) * 32.0f;
-        focus_y = ((float)focus.row + 1.0f) * 32.0f;
+        focus_x = ((float)focus.col + 0.5f) * FIELD_WORLD;
+        focus_y = ((float)focus.row + 1.0f) * FIELD_WORLD;
     }
     m6_lod_t lod[4] = { 0 };
     for (int i = 0; i < 4 && ok; ++i) {

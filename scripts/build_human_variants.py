@@ -28,7 +28,7 @@ def build_assets(root: Path = ROOT) -> list[dict]:
         raise RuntimeError(f"BLOCK: Figuren-Exporter fehlt: {exporter}")
 
     result = subprocess.run(
-        [node, "--experimental-default-type=module", str(exporter)],
+        [node, str(exporter)],
         cwd=root,
         capture_output=True,
         text=True,

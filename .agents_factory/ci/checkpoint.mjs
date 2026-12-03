@@ -135,8 +135,8 @@ export async function verschiebeStatus1(ziel) {
 export function hookStatus() {
   const gesetzt = spawnSync('git', ['config', '--get', 'core.hooksPath'], { cwd: ROOT, encoding: 'utf8' })
   const pfad = (gesetzt.stdout ?? '').trim()
-  const vorhanden = ['pre-commit', 'pre-push', 'pre-merge-commit', 'post-merge'].filter((name) =>
-    existsSync(path.join(HOOKS_DIR, name)),
+  const vorhanden = ['commit-msg', 'pre-commit', 'pre-push', 'pre-merge-commit', 'post-merge'].filter(
+    (name) => existsSync(path.join(HOOKS_DIR, name)),
   )
   return { hooksPath: pfad, aktiv: pfad === '.agents_factory/hooks', vorhanden }
 }
@@ -151,8 +151,11 @@ const HOOK_ARTEN = {
 // Die bestehende Einrichtung (run.mjs --init) aktiviert die Hooks; kein zweiter Weg.
 export function installiereHooks() {
   mkdirSync(HOOKS_DIR, { recursive: true })
+  // Die Hooks liegen versioniert im Baum. Vorhandene Dateien bleiben
+  // unangetastet; nur ein fehlender Hook wird als Mindestfassung angelegt.
   for (const [name, art] of Object.entries(HOOK_ARTEN)) {
     const ziel = path.join(HOOKS_DIR, name)
+    if (existsSync(ziel)) continue
     writeFileSync(
       ziel,
       `#!/bin/sh\n# Werkbank-Hook ${name}: Sperre und Freigabe kommen aus checkpoint.mjs.\nexec node "$(git rev-parse --show-toplevel)/.agents_factory/ci/hooks.mjs" ${art}\n`,
@@ -163,7 +166,25 @@ export function installiereHooks() {
       // Windows ohne POSIX-Rechte: Git fuer Windows ruft den Hook ueber seine sh.
     }
   }
+  // commit-msg liegt versioniert im Baum und wird nicht generiert. Fehlt sie,
+  // entsteht ein Platzhalter, der schliesst statt still durchzulassen.
+  const commitMsg = path.join(HOOKS_DIR, 'commit-msg')
+  if (!existsSync(commitMsg)) {
+    writeFileSync(
+      commitMsg,
+      '#!/bin/sh\n# Platzhalter: die versionierte commit-msg-Datei fehlt im Baum.\necho "BLOCK: commit-msg fehlt; Identitaetspruefung nicht moeglich" >&2\nexit 1\n',
+    )
+    try {
+      chmodSync(commitMsg, 0o755)
+    } catch {
+      // Siehe oben: Windows ohne POSIX-Rechte.
+    }
+  }
   const lauf = spawnSync('git', ['config', 'core.hooksPath', '.agents_factory/hooks'], { cwd: ROOT, encoding: 'utf8' })
-  return { hooks: Object.keys(HOOK_ARTEN), aktiv: lauf.status === 0, fehler: (lauf.stderr ?? '').trim() }
+  return {
+    hooks: [...Object.keys(HOOK_ARTEN), 'commit-msg'],
+    aktiv: lauf.status === 0,
+    fehler: (lauf.stderr ?? '').trim(),
+  }
 }
 

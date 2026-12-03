@@ -7,7 +7,7 @@
     "Jede Anpassung ist ein eigener Commit mit Grund im Text; ein Goldwechsel im Sammelcommit ist ein Befund.",
     "Vor jeder Anpassung muss der Gegenbeweis stehen: make redteam zeigt, dass die Pruefung den alten Wert faengt.",
     "Ohne Aenderung am Kern darf sich kein Wert bewegen; mit Aenderung muss der Ergebnis-Hash abweichen (golden-check).",
-    "Der Startzustand bleibt Pflicht-invariante; Aenderung nur mit scripts/golden.py --write --start-change \"Grund\"."
+    "Der Startzustand bleibt Pflicht-invariante; Aenderung nur mit scripts/golden.py --write --start-change \"Grund\" und eigener Freigabe (--start-authorization, kind start)."
   ],
   "werte": [
     {

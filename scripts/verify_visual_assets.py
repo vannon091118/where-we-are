@@ -107,7 +107,10 @@ def main() -> int:
     terrain_js = read("preview/lib/terrain.js")
     scene_js = read("preview/lib/scene.js")
     host_chunks = read("host/world_chunks.c")
-    host_view = read("host/world_view.c")
+    # Das Weltbild liegt seit dem Figurensplit in drei Dateien; die Pruefung
+    # gilt dem Zeichenpfad, nicht dem Dateinamen.
+    host_view = (read("host/world_view.c") + read("host/world_entities.c")
+                 + read("host/world_actors.c"))
     host_demo = read("host/assets_demo.c")
     host_entry = read("host/sim_host.c")
     host_actions = read("host/live_actions.c")
@@ -170,7 +173,9 @@ def main() -> int:
     require("build_human_variants" in read("preview/atlas.py"),
             "Asset-Labor zeigt die Figurenquelle nicht")
     preview_atlas = read("preview/atlas.py")
-    require("assets/drawings" in preview_atlas and '"group": "freie"' in preview_atlas,
+    freie_quelle = ('"assets" / "drawings"' in preview_atlas
+                    or "assets/drawings" in preview_atlas)
+    require(freie_quelle and '"group": "freie"' in preview_atlas,
             "Asset-Labor blendet freie Zeichnungen aus")
     room_view = read("host/world_rooms_view.c")
     for furniture in ("raum-bett", "raum-kiste", "raum-amboss"):

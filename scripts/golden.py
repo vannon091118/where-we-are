@@ -94,7 +94,20 @@ def measure() -> dict:
     }
 
 
-def write_register(start_change: str | None, authorization: str | None = None) -> int:
+def pruefe_freigaben(start_change: str | None, authorization: str | None,
+                     start_authorization: str | None) -> str | None:
+    """Eine Startaenderung braucht eine eigene Freigabe, keine geborgte."""
+    if not start_change:
+        return None
+    if not start_authorization:
+        return "Startaenderung braucht --start-authorization (start)"
+    if start_authorization == authorization:
+        return "Start- und Vertragsfreigabe muessen verschieden sein"
+    return None
+
+
+def write_register(start_change: str | None, authorization: str | None = None,
+                   start_authorization: str | None = None) -> int:
     live = measure()
     previous = head_payload(REGISTER) or {}
     payload = {
@@ -104,11 +117,18 @@ def write_register(start_change: str | None, authorization: str | None = None) -
         "kernelPaths": KERNEL,
         **live,
     }
+    fehler = pruefe_freigaben(start_change, authorization, start_authorization)
+    if fehler:
+        print(f"BLOCK: {fehler}")
+        return 1
     if start_change:
-        ident = authorizations.require(ROOT, authorization, "start")
+        ident = authorizations.require(ROOT, start_authorization, "start")
         payload["startChange"] = f"{ident} {start_change}"
     if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
         payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
+    elif previous.get("contractAuthorization"):
+        # Der Kern ist unveraendert; die bestehende Freigabe bleibt als Herkunft stehen.
+        payload["contractAuthorization"] = previous["contractAuthorization"]
     REGISTER.write_text(parity.dump(payload), encoding="utf-8")
     print(f"GOLDEN geschrieben: start={live['startHash']} result={live['coreHash']} saveSize={live['saveSize']}")
     return 0
@@ -154,6 +174,10 @@ def self_test() -> None:
     assert NO_EFFECT.split(":")[0] in NO_EFFECT
     assert SAME_START in SAME_START
     assert parity.load(VECTOR)["expected"]["coreHash"]
+    assert pruefe_freigaben(None, None, None) is None
+    assert pruefe_freigaben("Grund", "CHG-1", None)
+    assert pruefe_freigaben("Grund", "CHG-1", "CHG-1")
+    assert pruefe_freigaben("Grund", "CHG-1", "CHG-2") is None
 
 
 def main() -> int:
@@ -161,11 +185,13 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="Register aus der heutigen Messung schreiben")
     parser.add_argument("--check", action="store_true", help="Register gegen HEAD und Messung pruefen")
     parser.add_argument("--start-change", default=None, help="Grund fuer eine bewusste Aenderung des Startzustands")
-    parser.add_argument("--authorization", default=None, help="Freigabe-ID aus config/change-authorizations.json (HEAD)")
+    parser.add_argument("--authorization", default=None, help="Freigabe-ID (contract) aus config/change-authorizations.json (HEAD)")
+    parser.add_argument("--start-authorization", default=None,
+                        help="Freigabe-ID (start) aus config/change-authorizations.json (HEAD); ohne Angabe gilt --authorization")
     args = parser.parse_args()
     self_test()
     if args.write:
-        return write_register(args.start_change, args.authorization)
+        return write_register(args.start_change, args.authorization, args.start_authorization)
     blocking: list[str] = []
     check_register(ROOT, blocking)
     for item in blocking:

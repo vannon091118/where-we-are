@@ -222,8 +222,10 @@ def check_ui(sequence: str, view: str, kind: str, object_id: int, ui: dict,
         expect_text(wmap, "inspector.task",
                     f"Arbeiter: Person {worker['id']}" if worker else "Arbeiter: keiner",
                     label, errors)
+        # Der Inspektor nennt seit dem Raum-Umbau auch die Spanne; eine
+        # natuerliche Staette ist immer 1x1.
         expect_text(wmap, "inspector.position",
-                    f"Lage: Feld {item['x']},{item['y']}", label, errors)
+                    f"Lage: Feld {item['x']},{item['y']} · 1×1", label, errors)
     else:
         room = next((r for r in state.get("rooms", []) if r["id"] == object_id), None)
         if not room:

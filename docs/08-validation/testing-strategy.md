@@ -164,7 +164,7 @@ getrennte Belege aus dem echten Host vorliegen:
 
 1. `python scripts/build_gelaende_atlas.py` und
    `python scripts/build_asset_atlas.py` bauen `build/assets/atlas.png` und
-   `atlas.bin` aus 130 Zeichnungen; `--assets` schreibt P1 und den
+   `atlas.bin` aus 226 Zeichnungen; `--assets` schreibt P1 und den
    Animationsstreifen.
 2. `--map` baut dieselbe M4-Welt wie P4 und schreibt die 128×80-Feldkarte mit
    Anker 64/40, Zählung je Feldart und Digest.

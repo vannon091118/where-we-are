@@ -30,6 +30,34 @@
       "reason": "Staettenbau im Paritaetsvektor belegen: der Vektor baut aus freiem Boden eine Schmiede, damit der Kernbefehl buildsite im kanonischen Vektor wirkt und nicht wirkungslos bleibt.",
       "authorizedBy": "owner",
       "date": "2026-12-01"
+    },
+    {
+      "id": "CHG-5",
+      "kind": "contract",
+      "reason": "Handsammeln im Paritaetsvektor belegen: die fuenf hand_gather-Rezepte kommen ohne Werkzeug aus, verbrauchen ihre Quelle und der Host meldet die Zusatzmaterialien an; der Vektor muss den neuen Rezeptstand und die Quellenertzuege abbilden.",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "CHG-6",
+      "kind": "contract",
+      "reason": "Holzlimit im Paritaetsvektor belegen: chop_log verbraucht am Baum einen Ast, der Baum hat 24000 Aeste Startvorrat und waechst nicht nach; der Vektor muss Rezept-Eingang, Quelle und endlichen Startbestand abbilden.",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "CHG-7",
+      "kind": "contract",
+      "reason": "Merge von main in den Menue-Branch: Paritaetsvertrag und Golden-Register werden nach dem Zusammenfuehren beider Content-Staende neu geschrieben; dieselbe Freigabe deckt Vertrag und Startzustand.",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
+    },
+    {
+      "id": "CHG-8",
+      "kind": "start",
+      "reason": "Merge von main in den Menue-Branch: der Startzustand vereinigt Planet-Wrap mit den Aenderungen aus main und wird nach dem Zusammenfuehren neu gemessen.",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
     }
   ]
 }

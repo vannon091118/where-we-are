@@ -1,6 +1,6 @@
 # Index
 
-Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Kanons.
+Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `docs/artifacts/` (Preflight- und Longturn-Ausgaben). Eine Datei ohne Zeile ist nicht Teil des Kanons.
 
 - [INDEX](00-governance/INDEX.md)
 - [master-blueprint](00-governance/master-blueprint.md)
@@ -72,8 +72,11 @@ Jede Datei unter `docs/` steht hier. Eine Datei ohne Zeile ist nicht Teil des Ka
 - [render-snapshot](08-validation/render-snapshot.md)
 - [raylib-m4-evidence](08-validation/raylib-m4-evidence.md)
 - [m5-evidence](08-validation/m5-evidence.md)
+- [t2-planet-wrap](08-validation/t2-planet-wrap.md)
 - [m5-home-position-alternative](08-validation/m5-home-position-alternative.md)
 - [longterm-evidence](08-validation/longterm-evidence.md)
+- [regel-durchsetzung](08-validation/regel-durchsetzung.md)
+- [feat-main-menue-intro-weltkarte](09-planning/feat-main-menue-intro-weltkarte.md)
 - [decision-register](09-planning/decision-register.md)
 - [open-decisions](09-planning/open-decisions.md)
 - [implementation-roadmap](09-planning/implementation-roadmap.md)

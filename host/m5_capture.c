@@ -1,5 +1,6 @@
 /* M5-Belege: dieselbe Live-Zeichnung bei 480x270, 960x540 und 1920x1080. */
 #include "m5_capture.h"
+#include "evidence_time.h"
 #include "live_panels.h"
 #include "view.h"
 
@@ -29,7 +30,8 @@ bool host_m5_capture(host_world_view_t *view, simcore_world_t *world,
     host_layout_t layout = host_layout_for(width, height);
     host_camera_set(&view->camera, center_x, center_y, zoom);
     for (int frame = 0; frame < 3; ++frame) {
-        host_world_view_draw(view, world, (float)GetTime());
+        /* Belegbilder brauchen den festen Takt, nicht die Wanduhr. */
+        host_world_view_draw(view, world, HOST_EVIDENCE_SECONDS);
         BeginTextureMode(view->target);
         if (state) {
             host_live_actions_draw(view, world, state);

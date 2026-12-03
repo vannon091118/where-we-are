@@ -1,11 +1,11 @@
 /* Chunk-Bake des Weltbilds: Felder in 256x256-Texturen, Point-Filter,
    nur sichtbare Chunks. Der Host liest die Kernkarte, er erzeugt sie nicht. */
 #include "world_chunks.h"
+#include "field_geometry.h"
+#include "world_projection.h"
 
 #include <math.h>
 #include <stddef.h>
-
-#define FIELD_WORLD 32.0f
 
 static const char *const FIELD_ASSET[SIMCORE_FIELD_COUNT] = {
     "grass", "grass-tuft", "grass-dry", "forest-floor", "sand",
@@ -152,39 +152,49 @@ static bool bake_chunk(host_world_view_t *view, const simcore_field_view_t *fiel
     return true;
 }
 
-/* Bewegte Felder werden nicht in die statischen Chunk-Texturen gebacken.
-   Alle Sprites kommen aus derselben Atlastextur; Raylib kann die Quads so
-   innerhalb seines normalen Texture-Batches gruppieren. */
+/* Bewegte Felder bleiben im Atlas-Batch, nicht in den statischen Texturen. */
 void host_world_chunks_draw_animated(host_world_view_t *view,
                                      const simcore_field_view_t *field,
                                      float elapsed_seconds) {
     if (!view || !field || !view->assets) return;
-    Rectangle bounds = host_camera_world_bounds(&view->camera);
-    int x0 = (int)floorf(bounds.x / FIELD_WORLD) - 1;
-    int y0 = (int)floorf(bounds.y / FIELD_WORLD) - 1;
-    int x1 = (int)ceilf((bounds.x + bounds.width) / FIELD_WORLD) + 1;
-    int y1 = (int)ceilf((bounds.y + bounds.height) / FIELD_WORLD) + 1;
-    if (x0 < 0) x0 = 0;
+    if (view->camera.zoom < HOST_MAP_WRAP_ZOOM) return;
+    float scale = view->camera.zoom;
+    float pixel = host_camera_vpx_per_world(&view->camera);
+    if (pixel <= 0.0f) return;
+    int y0 = (int)floorf((view->camera.center_y
+                          - (float)HOST_VIEW_H * 0.5f / pixel) / FIELD_WORLD) - 1;
+    int y1 = (int)ceilf((view->camera.center_y
+                         + (float)HOST_VIEW_H * 0.5f / pixel) / FIELD_WORLD) + 1;
     if (y0 < 0) y0 = 0;
-    if (x1 >= field->width) x1 = field->width - 1;
     if (y1 >= field->height) y1 = field->height - 1;
 
     const host_asset_t *shallow = host_asset_find(view->assets, "water-shallow");
     const host_asset_t *deep = host_asset_find(view->assets, "water-deep");
     const host_asset_t *glint = host_asset_find(view->assets, "water-glint");
     const host_asset_t *wind = host_asset_find(view->assets, "grass-wind");
-    float scale = view->camera.zoom;
 
     for (int y = y0; y <= y1; ++y) {
-        for (int x = x0; x <= x1; ++x) {
+        float world_y = ((float)y + 0.5f) * FIELD_WORLD;
+        float squeeze = host_map_squeeze(world_y);
+        float step = FIELD_WORLD * squeeze * pixel;
+        if (step < 2.0f) continue;
+        int x0 = (int)floorf((view->camera.center_x
+                              - (float)HOST_VIEW_W * 0.5f / step) / FIELD_WORLD) - 1;
+        int x1 = (int)ceilf((view->camera.center_x
+                             + (float)HOST_VIEW_W * 0.5f / step) / FIELD_WORLD) + 1;
+        for (int slot = x0; slot <= x1; ++slot) {
+            int x = slot % field->width;
+            if (x < 0) x += field->width;
             uint8_t type = field->cells[y * field->width + x];
             uint32_t phase_hash = mix((uint32_t)x, (uint32_t)y, 607u);
             float phase = (float)(phase_hash % 1000u) / 1000.0f;
-            Vector2 at = host_camera_world_to_view(
-                &view->camera, (float)x * FIELD_WORLD,
-                (float)y * FIELD_WORLD);
-            float px = floorf(at.x);
-            float py = floorf(at.y);
+            float px = floorf((float)HOST_VIEW_W * 0.5f
+                + host_field_wrap_delta((float)x * FIELD_WORLD
+                                        - view->camera.center_x)
+                    * squeeze * pixel);
+            float py = floorf((float)HOST_VIEW_H * 0.5f
+                + ((float)y * FIELD_WORLD - view->camera.center_y) * pixel);
+            float wide = scale * squeeze;
 
             if (type == SIMCORE_FIELD_WATER_SHALLOW
                 || type == SIMCORE_FIELD_WATER_DEEP) {
@@ -192,21 +202,21 @@ void host_world_chunks_draw_animated(host_world_view_t *view,
                     type == SIMCORE_FIELD_WATER_SHALLOW ? shallow : deep;
                 if (water) {
                     int frame = host_asset_frame(water, elapsed_seconds + phase);
-                    host_asset_draw_f(view->assets, water, frame, px, py,
-                                       scale, WHITE);
+                    host_asset_draw_f_scaled(view->assets, water, frame, px, py,
+                                             wide, scale, WHITE);
                 }
                 if (glint && phase_hash % 5u == 0u) {
                     int frame = host_asset_frame(glint, elapsed_seconds + phase);
-                    host_asset_draw_f(view->assets, glint, frame, px, py,
-                                       scale, WHITE);
+                    host_asset_draw_f_scaled(view->assets, glint, frame, px, py,
+                                             wide, scale, WHITE);
                 }
             } else if ((type == SIMCORE_FIELD_GRASS
                         || type == SIMCORE_FIELD_GRASS_TUFT
                         || type == SIMCORE_FIELD_GRASS_DRY)
                        && wind && phase_hash % 13u == 0u) {
                 int frame = host_asset_frame(wind, elapsed_seconds + phase);
-                host_asset_draw_f(view->assets, wind, frame, px, py,
-                                   scale, WHITE);
+                host_asset_draw_f_scaled(view->assets, wind, frame, px, py,
+                                         wide, scale, WHITE);
             }
         }
     }
@@ -215,42 +225,15 @@ void host_world_chunks_draw_animated(host_world_view_t *view,
 void host_world_chunks_ensure(host_world_view_t *view,
                               const simcore_field_view_t *field,
                               simcore_world_t *world) {
-    Rectangle bounds = host_camera_world_bounds(&view->camera);
-    int cx0 = (int)floorf(bounds.x / 512.0f);
-    int cy0 = (int)floorf(bounds.y / 512.0f);
-    int cx1 = (int)floorf((bounds.x + bounds.width) / 512.0f);
-    int cy1 = (int)floorf((bounds.y + bounds.height) / 512.0f);
-    if (cx0 < 0) cx0 = 0;
-    if (cy0 < 0) cy0 = 0;
-    if (cx1 >= HOST_CHUNK_COLS) cx1 = HOST_CHUNK_COLS - 1;
-    if (cy1 >= HOST_CHUNK_ROWS) cy1 = HOST_CHUNK_ROWS - 1;
-    for (int cy = cy0; cy <= cy1; ++cy) {
-        for (int cx = cx0; cx <= cx1; ++cx) {
+    if (!view || !field) return;
+    /* 8x5 Chunks: einmal backen ist billiger als die Sicht je Frame. */
+    for (int cy = 0; cy < HOST_CHUNK_ROWS; ++cy) {
+        for (int cx = 0; cx < HOST_CHUNK_COLS; ++cx) {
             if (!view->chunk_ready[cy][cx]) bake_chunk(view, field, cx, cy, world);
         }
     }
 }
 
 void host_world_chunks_draw(host_world_view_t *view) {
-    Rectangle bounds = host_camera_world_bounds(&view->camera);
-    float size = (float)HOST_CHUNK_TEXELS * view->camera.zoom;
-    for (int cy = 0; cy < HOST_CHUNK_ROWS; ++cy) {
-        for (int cx = 0; cx < HOST_CHUNK_COLS; ++cx) {
-            if (!view->chunk_ready[cy][cx]) continue;
-            float world_x = (float)(cx * HOST_CHUNK_FIELDS) * FIELD_WORLD;
-            float world_y = (float)(cy * HOST_CHUNK_FIELDS) * FIELD_WORLD;
-            if (world_x + 512.0f < bounds.x || world_x > bounds.x + bounds.width
-                || world_y + 512.0f < bounds.y
-                || world_y > bounds.y + bounds.height) {
-                continue;
-            }
-            Vector2 at = host_camera_world_to_view(&view->camera, world_x, world_y);
-            Rectangle source = {
-                0, 0, (float)HOST_CHUNK_TEXELS, -(float)HOST_CHUNK_TEXELS
-            };
-            Rectangle dest = { at.x, at.y, size, size };
-            DrawTexturePro(view->chunks[cy][cx].texture, source, dest,
-                           (Vector2){0, 0}, 0.0f, WHITE);
-        }
-    }
+    host_world_projection_draw(view);
 }

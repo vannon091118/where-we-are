@@ -36,7 +36,7 @@ Status, Auswahl, Arbeit und Ereignisse kommen aus Kern-Views; die Oberfläche tr
 
 P0 legt die Verträge und Entscheidungen D-72, D-74, D-75 und D-76 fest. P1 baut den Assetatlas und den C-Loader, P2 holt das Gelände in den Kern, P3 macht Content-Koordinaten und Kern-Footprints zur einzigen Stättenposition, P4 baut Weltbild, Kamera, Chunks und Figuren, P5 trennt Weltpuffer und Bildschirm-UI. Die Preview bleibt eingefroren und liest Kern-Views. Belege: [Darstellungsvertrag](../07-engine/presentation-contract.md), [Assetvertrag](../07-engine/asset-contract.md), [Gelände und Stättenposition](../03-world/terrain-and-placement.md), [M4-Beleg](../08-validation/raylib-m4-evidence.md).
 
-**Ausgang (belegt):** Atlas 130 Zeichnungen; Kernkarte 128×80, Digest mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 335/0 (M4-Stand; aktueller Lauf grün, [Taskstatus](task-status.md)). Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
+**Ausgang (belegt):** Atlas 226 Zeichnungen (Figuren-Assets seit dem Visual-Paket); Kernkarte 128×80, Digest mit Stätten `87f1e7fc…`; neun Content-Stätten auf 62/38 bis 74/42; M3-Hashes Host=CLI `de9fce07…` → `107e3228…` → `99138aeb…`; P4-Sichten 20/100/450, Klick auf Feld 63/39 = Stätte #1, Hash stabil; P5 2×/4×-HUD, Strings aus `content/strings.json`; Kern 335/0 (M4-Stand; aktueller Lauf grün, [Taskstatus](task-status.md)). Bilder: [P4 100 %](../09-planning/bilder/raylib-p4-world-100.png), [P5 4×](../09-planning/bilder/raylib-p5-hud-4x.png).
 
 ## M3.1 — Grund-UI in S0 (bestanden)
 
@@ -66,10 +66,10 @@ Weg-Raum entsteht über `SIMCORE_CMD_BUILD_ROOM`. S1 und S2 laufen als
 echte Command-Sequenzen mit Seed, Allowlist, erwarteten Diffs und
 Wiederholung.
 
-**Ausgang (belegt, am 29.11. neu erzeugt):** M3.2-Start `1e6982f9…`; S1
+**Ausgang (belegt, am 29.11. neu erzeugt):** M3.2-Start `db185850…`; S1
 Tick 144/Tag 1, Tagesration 4.375, Lager 37.625, Staude 50.000, Hash
-`33a48ac0…`; S2 Tick 194/Tag 1, 100-Punkte-Arbeitszyklus 2 → 3,
-Transfer 1.000, Mahlzeit 875, Hash `9abc1f80…`. Je Sequenz neun PNGs/UI-Dumps in drei
+`b399511c…`; S2 Tick 194/Tag 1, 100-Punkte-Arbeitszyklus 2 → 3,
+Transfer 1.000, Mahlzeit 875, Hash `aaaac9dc…`. Je Sequenz neun PNGs/UI-Dumps in drei
 Auflösungen; 18 Bilder gesichtet, `scripts/verify_sequence.py --repeat`
 PASS. Details im [M3.2-Beleg](../08-validation/raylib-m3.2-evidence.md).
 
@@ -111,8 +111,9 @@ liefert nicht die Basis 2.000, sondern bei Fähigkeit 384 **9.680**
 Einheiten — die Erkennung wirkt auf den Ertrag.
 
 **Ausgang (belegt):** S5 Tick 100, `fed = 4.375`, Lager 37.625, Hash
-`04911823…`. S6 Tick 3.415, Barren 1.000, Extraktionspool 9.510,
-Erkenntnis id 4, Hash `653b10cd…` (der frühere Wert `424a6c62…` gehört zum Stand davor). `scripts/verify_m34.py --repeat` PASS,
+`a8c29691…`. S6 Tick 3.415, Barren 1.000, Extraktionspool 9.510,
+Erkenntnis id 4, Baum 24.000 → 18.000 → 16.000 → **0** Äste, Hash `c2c71274…`
+(der frühere Wert `653b10cd…` gehört zum Stand vor O-014). `scripts/verify_m34.py --repeat` PASS,
 beide JSON-Belege byte-identisch.
 
 Die sichtbare Fläche ist über **S4** belegt: echte Arbeit am Busch, an Baum
@@ -161,9 +162,9 @@ Agenten, Wear, Transport, LOD und Save-Parität; der Host-Hash ist
 `m6-agents-20/45/100/450.png`. M6 ist post-MVP; die M5.3-Dachprüfung ist im
 M5-Verifier und zusätzlich in der eigenen `scripts/verify_roof_lod.py`-Abnahme belegt.
 
-## Phase 1 — Boden (M3.2/M3.3/M4/M5/M6 bestanden, Zellen/Handsammlung offen)
+## Phase 1 — Boden (M3.2/M3.3/M4/M5/M6 bestanden, Zellen offen, Holzlimit belegt)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3), Karte/Weltbild (M4), die M5-Scheibe (Arbeit am Weltklick, freie Platzierung, Räume, Panels, HUD) und M6 (Wege, Agenten, Transport, LOD) sind belegt; Zellen und Handsammlung bleiben offen. Touch folgt mit einem mobilen Gate.
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3), Karte/Weltbild (M4), die M5-Scheibe (Arbeit am Weltklick, freie Platzierung, Räume, Panels, HUD) und M6 (Wege, Agenten, Transport, LOD) sind belegt; Zellen bleiben offen, das Holzlimit ist belegt. Touch folgt mit einem mobilen Gate.
 
 **Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. Die Karte liefert M4, die Auswahl M3.2.
 

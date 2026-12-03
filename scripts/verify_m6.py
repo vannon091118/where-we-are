@@ -16,6 +16,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from toolchain import finde_make
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "cpp-core" / "build"
 PROBE = BUILD / ("m6_probe.exe" if sys.platform == "win32" else "m6_probe")
@@ -44,10 +46,15 @@ def run(command: list[str], extra_env: dict[str, str] | None = None) -> subproce
 
 
 def build(errors: list[str]) -> None:
-    for command in (["make", "-C", "cpp-core", "m6-probe"],
-                    ["make", "-C", "cpp-core", "build/libsimcore.a"],
-                    ["make", "-C", "host"]):
-        result = run(command)
+    make_pfad, _, _, _ = finde_make(ROOT)
+    if not make_pfad:
+        fail(errors, "Build-Toolchain fehlt: make nicht gefunden")
+        return
+    umgebung = {"PATH": str(Path(make_pfad).parent) + os.pathsep + os.environ.get("PATH", "")}
+    for command in ([make_pfad, "-C", "cpp-core", "m6-probe"],
+                    [make_pfad, "-C", "cpp-core", "build/libsimcore.a"],
+                    [make_pfad, "-C", "host"]):
+        result = run(command, umgebung)
         if result.returncode != 0:
             fail(errors, f"Build {command[-1]} Exit {result.returncode}: "
                          f"{(result.stderr or result.stdout).strip()[-500:]}")

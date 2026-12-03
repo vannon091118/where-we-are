@@ -3,18 +3,18 @@
   "world": "128x80 Karte",
   "commands": ["BUILD_ROOM x3"],
   "rooms": 3,
-  "startHash": "bea0b0df36133d2e54a9effa9a385405722c3ee456b652c90cbce71e086dbbd2",
-  "hash": "da86f357a12694592fa05a79b83c9b21dc3f5316c4eee5e7aa1058bbd01939bc",
+  "startHash": "5fe004eeddaf8afe035058135c977d74bd67a61c9b70d3a1961d3f37cb9cc421",
+  "hash": "b18000bb16efdd7139fe51af689e4e9e8f02d712502751f3de3d07e094833181",
   "costs": {"branchBefore": 60, "branchAfter": 49, "stoneBefore": 80, "stoneAfter": 73},
   "built": [
     {"id": 1, "type": "Haus", "col": 63, "row": 39, "occupiedRetry": -15},
     {"id": 2, "type": "Feld", "col": 66, "row": 38, "occupiedRetry": -15},
     {"id": 3, "type": "Werkstatt", "col": 65, "row": 42, "occupiedRetry": -15}
   ],
-  "roofOrder": {"order": "actors->roofs", "roofsAfterActors": true, "suppressed": 1, "available": true, "different": true, "roofPoint": [244,141], "actorPoint": [240,135], "roofPixel": [230,210,160], "actorPixel": [140,74,50]},
+  "roofOrder": {"order": "actors->roofs", "roofsAfterActors": true, "suppressed": 1, "available": true, "different": true, "roofPoint": [243,141], "actorPoint": [240,135], "roofPixel": [138,144,148], "actorPixel": [52,58,56]},
   "roofConstruction": {"canvas": "480x270",
-    "firstRects": [{"rect":[232,135,24,8],"color":[160,100,56]},{"rect":[248,159,32,8],"color":[26,22,18]}],
-    "eaveRects": [{"rect":[232,127,24,8],"color":[26,22,18]},{"rect":[232,143,24,8],"color":[26,22,18]},{"rect":[248,151,32,8],"color":[26,22,18]},{"rect":[248,167,32,8],"color":[26,22,18]}]
+    "firstRects": [{"rect":[232,135,24,8],"color":[160,100,56]},{"rect":[247,159,32,8],"color":[26,22,18]}],
+    "eaveRects": [{"rect":[232,127,24,8],"color":[26,22,18]},{"rect":[232,143,24,8],"color":[26,22,18]},{"rect":[247,151,32,8],"color":[26,22,18]},{"rect":[247,167,32,8],"color":[26,22,18]}]
   },
   "matrix": [
     {"width": 480, "height": 270, "path": "docs/09-planning/bilder/m5-live-build-480x270.png"},

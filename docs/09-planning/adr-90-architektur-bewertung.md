@@ -251,6 +251,9 @@ Befund 2C sagt).
    korrekt für `--world-live`; es ist aber ein
    **Verwechslungsrisiko**, dass Beleg-Skripte versehentlich
    den Live-Pfad nehmen und nicht den Beleg-Pfad).
+   **Stand 03.12.2026: behoben.** `m5_capture.c` und `save_check.c`
+   zeichnen mit `HOST_EVIDENCE_SECONDS`; beide Beleglaeufe sind
+   byte-identisch, `--world-live` bleibt bewusst Wanduhr.
 
 ## Konsequenzen
 
