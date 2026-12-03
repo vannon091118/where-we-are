@@ -1,12 +1,12 @@
 {
-  "contentDigest": "4461ef00f0c67a094f4d92a16add862fa477997c89588d5d507ebf85c5bc4a2e",
-  "contractAuthorization": "CHG-5",
-  "coreHash": "a7c4fb5106beb808228a08c96570d966a7ec0254c42562294a27b1849df267bb",
+  "contentDigest": "1bb15b4dedc7ef0f937547227210b09c85e559d07fcd0276f9b2eaef1a58b688",
+  "contractAuthorization": "CHG-6",
+  "coreHash": "2f1f1ad12a15aa51fbfdbcdf1ea31723e3d7b16d62cb350bfde7b7338ff76067",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "generatedAt": "2026-12-03",
   "kernelPaths": "simcore",
   "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
-  "saveSha256": "be6c6288bd676d4455040eb51a3cce8c624f792356e642d58eb730b078f0d80c",
+  "saveSha256": "b8b8c513484bc52f33efe9aa365ded3085489372a17421f8e4528566bfd85432",
   "saveSize": 67166,
   "schemaVersion": 1,
   "startHash": "3b488abc5db48f5bdcdc8728e4550560343f72a759f51cced38d151bc2da0cfa"

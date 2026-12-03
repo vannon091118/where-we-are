@@ -9,7 +9,7 @@ committeten Beleg; angekündigte Arbeit ist kein Haken.
 
 ```bash
 python scripts/preflight.py                         # PASS, Bericht artifacts/preflight-report.md
-make -C cpp-core test                               # 379/0
+make -C cpp-core test                               # 380/0
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
 python scripts/verify_m5.py                         # PASS, M5.1–M5.5 inkl. M5.3-Dach
@@ -21,7 +21,7 @@ python scripts/verify_save_store.py                 # PASS, SaveStore-Beleg
 
 Der Preflight-Stand hängt an den Render-Belegen; bei parallelen Änderungen an
 Host und Bildern zählt der Bericht des eigenen Laufs. Der Lauf vom 03.12.2026
-meldet PASS: 379 Tests, 0 fehlgeschlagen, Atlas 226 Zeichnungen; `verify_m4`,
+meldet PASS: 380 Tests, 0 fehlgeschlagen, Atlas 226 Zeichnungen; `verify_m4`,
 `verify_m5`, `verify_roof_lod`, `verify_m6`, `verify_save_store`,
 `verify_sequence`, `verify_m33`, `verify_m34_visible`, `verify_m50` und
 `verify_visual_assets` enden mit Exit 0.
