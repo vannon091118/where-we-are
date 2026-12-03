@@ -108,7 +108,7 @@
         "Ein neu geschriebener Render-Beleg ohne Engine waere eine Faelschung; Regel 8 verbietet die Behauptung einer Sichtpruefung."
       ],
       "pruefumfang": "Paritaets- und Golden-Beleg sind frisch; geprueft wird nur der Render-Beleg (docs/09-planning/bilder/render-evidence.json) samt Bilddigests und Render-Gates.",
-      "ersatzbeleg": "make parity und make golden schreiben contentDigest 75a37ed4... aus dem aktuellen Inhalt; die Mutationsprobe aendert und restauriert ihn. String-Matrix, style_check und js-kette bleiben gruen.",
+      "ersatzbeleg": "make parity und make golden schreiben contentDigest 8c1e2127... aus dem aktuellen Inhalt; die Mutationsprobe aendert und restauriert ihn. String-Matrix, style_check und js-kette bleiben gruen.",
       "ablauf": "2027-03-31",
       "widerruf": {
         "oder": [
