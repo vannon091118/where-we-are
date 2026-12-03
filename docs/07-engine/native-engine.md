@@ -104,8 +104,11 @@ wurden bei der Repo-Hygiene entfernt, `scripts/verify_m33.py` und
 `scripts/verify_m34_visible.py` prüfen die Belege. `--assets` rendert den gemeinsamen Atlas samt Animations-Samples; `--world-live` öffnet die native P4-Weltansicht mit fortlaufender Animationszeit: WASD oder Pfeiltasten verschieben die Kamera zoomabhängig, das Mausrad zoomt zwischen 20 und 450 % um den Zeiger, ein Klick wählt die Stätte unter dem Cursor, das HUD zeigt Zoom und Auswahl, Escape schließt. `--world` schreibt weiterhin P4-Screenshots. Die statischen Belegmodi
 (`--assets`, `--map`, `--world`, `--hud`) zeichnen mit dem festen Takt aus
 `host/evidence_time.h` und sind byte-reproduzierbar; nur `--world-live` nutzt
-bewusst die Wanduhr. Der M3.1-`--demo`-Lauf ist ein
-archivierter historischer Beleg und wird nicht neu erzeugt.
+bewusst die Wanduhr. `host/world_evidence.c/h` schreibt den passenden JSON-Metakatalog
+(`docs/09-planning/bilder/raylib-p4-world.json`) getrennt vom Zeichenpfad — die
+Projektion zeichnet, der Schreiber dokumentiert nur, was gezeichnet wurde. Der
+M3.1-`--demo`-Lauf ist ein archivierter historischer Beleg und wird nicht neu
+erzeugt.
 
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `cpp-core/build/libsimcore.a` und `build/vendor/raylib-5.5/src/libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
 
