@@ -29,6 +29,12 @@ Nummer kommen aus `manifest.json`, nicht aus dem Pfad geraten; ein flacher
 Job ohne Nummer heisst `D-<lauf>-flach`. Die ID ist `D-<lauf>-<nr>`;
 `K-<dateiname>` fuer Kompressionen.
 
+Der Status trennt fertig von erfolgreich: `ok` heisst `exit=0`, jeder andere
+Exit steht als `exit=<nr>` in der Zeile; eine Kompression ist `fertig`. Ein
+abgebrochener Distill-Report ist damit sichtbar und nicht als Erfolg getarnt.
+Das Datum kommt aus `manifest.json` (`beendet`/`gestartet`), sonst aus der
+Dateizeit.
+
 `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende Zeilen an.
 Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige lokale
 Kompression oder ein fertiger Distill-Report ohne Zeile blockt, doppelte IDs
@@ -37,5 +43,5 @@ zu pruefen; der Lauf meldet dann keine Blockade und keine fremde Pruefung.
 
 ## Eintraege
 
-| ID | Datum | Art | Lauf | Quelle (lokal) |
-|---|---|---|---|---|
+| ID | Datum | Art | Lauf | Status | Quelle (lokal) |
+|---|---|---|---|---|---|
