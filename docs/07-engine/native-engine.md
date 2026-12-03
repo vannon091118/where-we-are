@@ -145,8 +145,9 @@ Der Host zeichnet seit M2 in einen 480×270-Renderpuffer und präsentiert ihn pe
 
 Die Region ist topologisch ein Planet: `x` läuft am Rand um, `y` ist an den
 Polen geklemmt. Der Sampler (`simcore/include/simcore_field.h`,
-`simcore/src/world_field.c`) ist der einzige Owner dieser Regel; Kamera und
-Anzeige fragen ihn, statt selbst zu rechnen. Weltmaße und Oval-Stauchung
+`simcore/src/world_field.c`) ist der Owner der Naht im Kern (CLI, Tests); der
+Host hält dieselbe Karte als periodisches Feld und wendet dieselbe Regel über
+`host/field_geometry.c` an, Kamera und Anzeige rechnen nicht selbst. Weltmaße und Oval-Stauchung
 `sqrt(1-lat²)` liegen in `host/field_geometry.c`, die Streifenprojektion in
 `host/world_projection.c`. Feldversion 2 (`SIMCORE_FIELD_VERSION`); ein Save mit
 Feldversion 1 wird abgewiesen. Referenzläufe (Parität, Golden, Belege) behalten

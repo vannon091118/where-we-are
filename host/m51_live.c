@@ -2,6 +2,7 @@
    eine ungueltige Site (Kernfehler sichtbar), dann Busch #4 anklicken.
    Zusaetzlich werden die Panels und die Bildmatrix vermessen. */
 #include "m51_live.h"
+#include "field_geometry.h"
 #include "world.h"
 #include "world_demo.h"
 #include "world_view.h"
@@ -54,8 +55,8 @@ static Vector2 to_view(const host_camera_t *camera, Vector2 world) {
 }
 
 static Vector2 site_point(int32_t col, int32_t row) {
-    Vector2 point = { ((float)col + 0.5f) * 32.0f,
-                      ((float)row + 0.5f) * 32.0f };
+    Vector2 point = { ((float)col + 0.5f) * FIELD_WORLD,
+                      ((float)row + 0.5f) * FIELD_WORLD };
     return point;
 }
 

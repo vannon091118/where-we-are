@@ -57,7 +57,7 @@ Naht-Owner ist der Sampler: `simcore/src/world_field.c` mit
 `simcore/include/simcore_field.h` wickelt `x` modulo der Breite, klemmt `y` auf
 die Randzeile und liefert Hoehe, Material und Biom-Vorbereitung aus derselben
 Basisfunktion. Kamera (`host/camera.c`) und Anzeige (`host/world_projection.c`)
-fragen nur; sie rechnen keine zweite Wahrheit. `FIELD_WORLD` hat einen Owner
+nutzen die Helfer aus `host/field_geometry.c`, nicht eine eigene Karte. `FIELD_WORLD` hat einen Owner
 (`host/field_geometry.h`); die sieben Kopien in `live_actions`, `live_build`,
 `live_draw`, `world_chunks`, `world_entities.h`, `world_roof_view` und
 `world_rooms_view` sind ersetzt. `grep -rn "define FIELD_WORLD"` findet genau

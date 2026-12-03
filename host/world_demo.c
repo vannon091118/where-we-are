@@ -3,7 +3,8 @@
 #include "world_demo.h"
 #include "evidence_time.h"
 #include "world_view.h"
-#include "world_projection.h"
+#include "world_evidence.h"
+#include "field_geometry.h"
 #include "assets.h"
 #include "font.h"
 #include "live_actions.h"
@@ -18,19 +19,6 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
-
-#define WORLD_W 1280
-#define WORLD_H 720
-#define WORLD_OUT "docs/09-planning/bilder"
-#define WORLD_JSON WORLD_OUT "/raylib-p4-world.json"
-
-typedef struct {
-    float zoom;
-    float center_x;
-    float center_y;
-    const char *path;
-    const char *name;
-} world_shot_t;
 
 static bool capture(host_world_view_t *view, simcore_world_t *world,
                     const world_shot_t *shot, host_layout_t layout) {
@@ -54,47 +42,6 @@ static void hex_digest(const uint8_t digest[32], char out[65]) {
         out[i * 2 + 1] = digits[digest[i] & 0x0F];
     }
     out[64] = '\0';
-}
-
-static bool write_evidence(const char *before, const char *after,
-                           const char *digest,
-                           const world_shot_t shots[3], uint32_t selected,
-                           Vector2 click_world, Vector2 click_view) {
-    /* Binaer schreiben: .gitattributes haelt die Beleg-JSONs auf LF, damit
-       Windows und Linux dieselben Bytes erzeugen. */
-    FILE *f = fopen(WORLD_JSON, "wb");
-    if (!f) return false;
-    fprintf(f, "{\n");
-    fprintf(f, "  \"slice\": \"P4\",\n");
-    fprintf(f, "  \"seed\": 20261128,\n");
-    fprintf(f, "  \"hashBefore\": \"%s\",\n", before);
-    fprintf(f, "  \"hashAfter\": \"%s\",\n", after);
-    fprintf(f, "  \"sameHash\": %s,\n",
-            before && after && !strcmp(before, after) ? "true" : "false");
-    fprintf(f, "  \"terrainDigest\": \"%s\",\n", digest);
-    fprintf(f, "  \"canvas\": \"480x270\",\n  \"window\": \"%dx%d\",\n", WORLD_W, WORLD_H);
-    fprintf(f, "  \"scale\": 2,\n  \"clock\": %.2f,\n", (double)HOST_EVIDENCE_SECONDS);
-    fprintf(f, "  \"clockSource\": \"HOST_EVIDENCE_SECONDS, kein GetTime\",\n"
-               "  \"filters\": \"POINT fuer Welt, Chunks und Figuren\",\n");
-    fprintf(f, "  \"chunk\": \"16x16 Felder, 256x256 Texel\",\n");
-    host_world_projection_write_json(f, click_world.y);
-    fprintf(f, "  \"seam\": \"%s/raylib-t2-seam.png\",\n", WORLD_OUT);
-    fprintf(f, "  \"views\": [\n");
-    for (int i = 0; i < 3; ++i) {
-        fprintf(f, "    {\"name\": \"%s\", \"zoom\": %.2f, "
-                   "\"camera\": [%.1f, %.1f], \"path\": \"%s\"}%s\n",
-                shots[i].name, shots[i].zoom, shots[i].center_x,
-                shots[i].center_y, shots[i].path, i == 2 ? "" : ",");
-    }
-    fprintf(f, "  ],\n");
-    fprintf(f, "  \"click\": {\"world\": [%.1f, %.1f], \"view\": [%.1f, %.1f], \"site\": %u},\n",
-            click_world.x, click_world.y, click_view.x, click_view.y, selected);
-    fprintf(f, "  \"selection\": \"Anzeigezustand, nicht im Hash\",\n");
-    fprintf(f, "  \"dusk\": \"%s/raylib-p4-dusk.png\", \"light\": \"Mittag und Abend\"\n",
-            WORLD_OUT);
-    fprintf(f, "}\n");
-    fclose(f);
-    return true;
 }
 
 int host_run_world_demo(void) {
@@ -155,7 +102,7 @@ int host_run_world_demo(void) {
     if (!capture(&view, world, &seam_shot, layout)) ok = false;
 
     host_camera_set(&view.camera, 2064.0f, 1296.0f, HOST_CAMERA_100);
-    Vector2 click_world = { 63.0f * 32.0f, 39.0f * 32.0f };
+    Vector2 click_world = { 63.0f * FIELD_WORLD, 39.0f * FIELD_WORLD };
     Vector2 click_view = host_camera_world_to_view(&view.camera,
                                                    click_world.x, click_world.y);
     uint32_t selected = host_world_view_pick(&view, world, click_view);
@@ -181,8 +128,8 @@ int host_run_world_demo(void) {
     char digest[65] = { 0 };
     if (simcore_get_terrain_digest(world, raw_digest) != SIMCORE_OK) ok = false;
     hex_digest(raw_digest, digest);
-    bool json = write_evidence(before, after, digest, shots, selected,
-                               click_world, click_view);
+    bool json = host_world_write_evidence(before, after, digest, shots, selected,
+                                          click_world, click_view);
     if (!json) ok = false;
     printf("P4 hashBefore=%s\nP4 hashAfter=%s\nP4 sameHash=%s\nP4 digest=%s\n",
            before, after, same ? "true" : "false", digest);

@@ -169,9 +169,9 @@ gestaucht wird. Am Äquator bleibt sie voll, zu den Polen läuft sie auf einen
 Punkt zu (`host_map_squeeze` aus `host/field_geometry.c`). Die Kamera rechnet in
 Weltkoordinaten und wickelt x um (`host_field_wrap_delta`, `host_field_wrap_x`),
 ein Zug über den rechten Rand kommt links wieder herein; in y klemmt
-`host_field_clamp_y` am Pol. Unter 45 % Zoom zeichnet der Host Kopien links und
-rechts, damit das Oval nicht an der Naht abbricht; die 20-%-Übersicht zeigt den
-Planeten genau einmal und bleibt lesbar.
+`host_field_clamp_y` am Pol. Ab 45 % Zoom zeichnet der Host Kopien links und
+rechts, damit das Oval nicht an der Naht abbricht; darunter, bis zur
+20-%-Übersicht, steht genau eine Welt.
 
 Der Beleg [`raylib-t2-seam.png`](../09-planning/bilder/raylib-t2-seam.png) ist
 die Kamera genau auf der Naht (Feldspalte 127 neben 0): beide Schnittkanten

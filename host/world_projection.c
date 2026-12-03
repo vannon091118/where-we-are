@@ -5,22 +5,9 @@
 #include "field_geometry.h"
 #include "world_chunks.h"
 
-#include <stdio.h>
 #include <math.h>
 
 #define CHUNK_WORLD ((float)HOST_CHUNK_FIELDS * FIELD_WORLD)
-
-/* Laufwerte der Projektion fuer den P4-Beleg: dieselben Formeln, die gezeichnet
-   werden, nicht nachgetragene Zahlen. */
-void host_world_projection_write_json(FILE *out, float click_world_y) {
-    fprintf(out, "  \"projection\": {\"model\": \"oval\", \"wrapX\": true, "
-                 "\"clampY\": true, \"squeezeAtClick\": %.3f, "
-                 "\"squeezeAtPole\": %.3f, \"wrapZoom\": %.2f, "
-                 "\"field\": [%d, %d]},\n",
-            (double)host_map_squeeze(click_world_y),
-            (double)host_map_squeeze(0.0f), (double)HOST_MAP_WRAP_ZOOM,
-            (int)SIMCORE_REGION_FIELD_COLS, (int)SIMCORE_REGION_FIELD_ROWS);
-}
 
 static void draw_row(host_world_view_t *view, int row) {
     const host_camera_t *camera = &view->camera;

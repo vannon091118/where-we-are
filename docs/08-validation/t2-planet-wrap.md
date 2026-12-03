@@ -27,7 +27,7 @@ nicht an einer Vorschau und nicht im Unit-Test allein.
 | Naht (Kern) | `simcore/src/world_field.c`, `simcore/include/simcore_field.h` | Sampling, Wrap in `x`, Klemmung in `y`, Höhe/Material/Biom |
 | Weltmaße | `host/field_geometry.h`, `host/field_geometry.c` | einziger `FIELD_WORLD`-Owner, Oval-Stauchung, Wrap-Helfer, Feldkoordinaten |
 | Kamera und Eingabe | `host/camera.c` | Umlauf, Zoom-Anker, Klemmung, Picking-Abbildung |
-| Anzeige | `host/world_projection.c` | Streifen je Feldzeile, Weltkopien unter 45 %, eine Übersicht bei 20 % |
+| Anzeige | `host/world_projection.c` | Streifen je Feldzeile, Weltkopien ab 45 %, eine Übersicht bei 20 % |
 
 `grep -rn "define FIELD_WORLD"` findet genau eine Zeile
 (`host/field_geometry.h`). Vorher stand die Konstante in sieben Dateien:
@@ -54,6 +54,10 @@ nicht an einer Vorschau und nicht im Unit-Test allein.
 | `a player seed is never the reference seed` | Spiel-Lauf bekommt immer einen anderen Seed |
 | `different entropy gives a different player seed` | zwei Läufe ziehen verschiedene Seeds |
 | `the same entropy replays the same player seed` | derselbe Spiel-Seed wiederholt sich deterministisch |
+
+`cpp-core/tests/test_store.c` prüft zusätzlich den Ablehnungspfad: ein Save,
+dessen Feldblock Version 1 trägt, wird mit `SIMCORE_ERR_SAVE_CORRUPT`
+abgewiesen (Prüfung `a save from before the wrap is refused`).
 
 ## Prüfungen im Host
 
@@ -101,3 +105,16 @@ Biome mit Gewichten, Eis- und Schneegürtel als eigene Abnahme, Intro, Armeen,
 Schlachtfeld-Narben und History-Log sind T3 bis T8 und hier ausdrücklich nicht
 belegt. Alte Saves mit Feldversion 1 werden verworfen; das ist gewollt und steht
 im Sampler-Vertrag.
+
+## Offen für T3 (im Audit gefunden, hier nicht gefixt)
+
+- Das Feuchte-Rauschen teilt die Breite durch 20 und 10; 128 geht darin nicht
+  auf (120 von 128 Spalten). Die letzten acht Spalten wiederholen Zelle 0. Der
+  Nahtvergleich toleriert das (+12 Wechsel), beweist aber keine
+  Lattice-Kontinuität. Fix samt Generatorversion und Neubindung gehört in T3.
+- `smooth1000` in `world_terrain_noise.c` teilt durch 1e9 statt durch 1e6; das
+  Rauschen ist dadurch stückweise konstant je Zelle. Vorbestehend, nicht T2,
+  aber ebenfalls nur mit neuer Generatorversion sauber zu beheben.
+- Der Kern-Sampler hat keinen Produktionsaufrufer: Bake liest das periodische
+  Feld direkt, Picking nutzt `host/field_geometry.c`. Das ist der dokumentierte
+  Vertrag; ein Zusammenführen beider Wege ist ein eigener Task.

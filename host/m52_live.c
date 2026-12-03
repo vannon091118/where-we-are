@@ -73,8 +73,8 @@ typedef struct {
 } roof_probe_t;
 
 static Vector2 to_view(const host_camera_t *camera, int32_t col, int32_t row) {
-    Vector2 world = { ((float)col + 0.5f) * 32.0f,
-                      ((float)row + 0.5f) * 32.0f };
+    Vector2 world = { ((float)col + 0.5f) * FIELD_WORLD,
+                      ((float)row + 0.5f) * FIELD_WORLD };
     return host_camera_world_to_view(camera, world.x, world.y);
 }
 
@@ -109,8 +109,8 @@ static void find_roofed_citizen(const simcore_world_t *world,
         if (simcore_get_agent(world, i, &agent) != SIMCORE_OK) continue;
         if (!host_world_rooms_roof_at(world, agent.col, agent.row)) continue;
         probe->available = true;
-        probe->world.x = ((float)agent.col + 0.5f) * 32.0f;
-        probe->world.y = ((float)agent.row + 1.0f) * 32.0f;
+        probe->world.x = ((float)agent.col + 0.5f) * FIELD_WORLD;
+        probe->world.y = ((float)agent.row + 1.0f) * FIELD_WORLD;
         return;
     }
 }
