@@ -35,6 +35,24 @@ mit Host und Bildschirm und ein Modellauf ohne Schluessel.
 4. `make gate` ist die versionierte Kette aus Preflight, Paritaet und
    Goldwerten; `make hooks` richtet die Hooks in einem frischen Klon ein.
 
+### Standfassung der Kette
+
+`config/run-evidence.json` traegt `arbeit.standVersion`. Der Stempel schreibt
+sie mit (`STAND_VERSION = 2`), und die Commit-Kette beginnt beim ersten Commit
+der ersten Elternkette, der diese Fassung traegt. Grund: Belege vor dieser
+Fassung wurden mit dem kombinierten Diff eines Merges gebildet; der heutige
+Vergleich gegen den ersten Elternteil ergibt fuer sie zwangslaeufig einen
+anderen Stand. Diese Commits liegen vor dem Anfang der Kette und werden nicht
+geprueft; sie werden auch nicht als gruen gemeldet, sondern gar nicht erst
+erfasst. Ein Commit mit aelterem Beleg in der laufenden Kette blockt weiterhin,
+weil die Kette ihn nur ab dem ersten versionierten Commit sieht.
+
+Beim ersten Lauf auf `main` nach dem Merge von #108 (`31021ea`) blockte die
+Kette den historischen Merge `b532fb7` mit "stand passt nicht": genau dieser
+Fall. Die Reparatur ist die Standfassung, nicht ein Freispruch fuer den alten
+Commit. Der Beleg von `31021ea` traegt noch keine Fassung; der erste Commit mit
+`standVersion: 2` auf `main` ist der Anfang der Kette.
+
 ## Befunde und ihr Traeger
 
 | Befund | Stand | Mechanismus | Beleg |
