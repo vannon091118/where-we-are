@@ -181,6 +181,11 @@ Klon nicht belegbar, weil das Archiv gitignored ist; dort bleibt nur `ersatz`.
 - Rebase: der Branch wurde auf `ffd2bd6` gehoben, den Merge von `main`, den
   ein anderer Zugriff erzeugt hatte. Der erste Push danach wurde abgelehnt;
   erst der Rebase machte den Stand pushbar.
+- Zwischenfall: der neue Repo-Selbsttest erbte beim Hook-Lauf `GIT_DIR` und
+  committete zwei Probe-Commits in den Hauptbaum; HEAD stand kurz auf
+  "nur Beleg"/"Code ohne Beleg", der Index war leer. Der Arbeitsbaum wurde
+  gesichert, dann `git reset --hard a7d3a19`; der Selbsttest scrubbt jetzt
+  `GIT_*` und laeuft auch unter gesetztem `GIT_DIR` ohne Nebenwirkung.
 - Der erste Commit dieser Runde wurde vom `pre-commit`-Hook blockt: der Hash
   enthielt noch den Git-Zustand, und `git add` aendert ihn von `??` auf `A `.
   Damit war der Hook kein Dekor. Der Hash zaehlt jetzt nur Pfad und Inhalt;
