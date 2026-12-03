@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: parity parity-check parity-evidence preflight core ux-playtest host-live
+.PHONY: parity parity-check parity-evidence preflight core ux-playtest host-live js-kette
 
 core:
 	$(MAKE) -C cpp-core build/libsimcore.so
@@ -43,3 +43,6 @@ host-live:
 
 preflight:
 	$(PYTHON) scripts/preflight.py
+
+js-kette: core
+	node scripts/js_kette/run.mjs

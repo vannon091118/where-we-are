@@ -3,9 +3,22 @@
    für `tick 6`. Aktionen und ihre Reihenfolge bleiben unangetastet. */
 const SAVE_KEY = "zehn-tage-commands";
 const MAX_TICK_CHUNK = 2000;
-const COMMAND_RE = /^((tick|transfer|consume|add|create|yield|claim|build|work|select|craft|recipe|fire|migrate|watch)\s+[-0-9\s]+|(peace|anschluss))$/;
+import { ARITY, MAX_COMMANDS, MAX_TICK } from "./command-arity.js";
 
-export { SAVE_KEY, COMMAND_RE };
+const COMMAND_RE = /^[a-z]+(?:\s+[0-9]+)*$/;
+
+export { SAVE_KEY, COMMAND_RE, ARITY, MAX_COMMANDS, MAX_TICK };
+
+export function validCommand(text) {
+  if (typeof text !== "string" || text !== text.trim() || !COMMAND_RE.test(text)) return false;
+  const teile = text.split(/\s+/);
+  const grenze = ARITY[teile[0]];
+  if (!grenze) return false;
+  const anzahl = teile.length - 1;
+  if (anzahl < grenze[0] || anzahl > grenze[1]) return false;
+  if (teile[0] === "tick" && !(Number(teile[1]) >= 1 && Number(teile[1]) <= MAX_TICK)) return false;
+  return true;
+}
 
 export function compactCommands(commands) {
   const out = [];
@@ -36,7 +49,7 @@ export function loadCommands() {
     if (!raw) return [];
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
-    return compactCommands(list.filter((item) => typeof item === "string" && COMMAND_RE.test(item)));
+    return compactCommands(list.filter((item) => validCommand(item)));
   } catch (error) {
     return [];
   }

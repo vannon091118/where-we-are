@@ -56,6 +56,11 @@ Regeln:
 | DOC-013 | docs/02-gameplay/population-and-identity.md | die-bewohner-in-der-lage | Population | Jede Person steht als eigene Zeile in der Lage. |
 | DOC-014 | docs/02-gameplay/security-and-conflict.md | territoriale-ressourcen | Security | Eine eigene Region liefert täglich den Rohstoff, den die Heimat nicht selbst erzeugt. |
 | DOC-015 | docs/08-validation/ci-gates.md | befund | Kernel | GitHub Actions ist kein Gate; CircleCI und die lokale Kette sind es. |
+| DOC-016 | docs/09-planning/sprachplan.md | zielbild | Kernel | Registertrennung, Satzmuster und Sprachprofile als Vorhaben. |
+| DOC-017 | docs/09-planning/audit-register.md | befunde | Kernel | Belegte Befunde und konsolidierte Arbeitsliste. |
+| DOC-018 | docs/11-interfaces/sprachmuster.md | aufbau | Kernel | Config-Vertrag der Sprachmuster und Sprachprofile. |
+| DOC-019 | docs/11-interfaces/js-kette.md | aufbau | Kernel | Prüfbare JS-Kette gegen den echten C-Kern samt Mock. |
+| DOC-020 | docs/09-planning/ausnahmen.md | ausnahmen | Kernel | Formale Ausnahmen mit drei Gruenden, Pruefumfang, Ersatzbeleg und Widerruf. |
 | INV-001 | docs/06-data/determinism.md | festkomma | Persistence | Kein Gleitkomma im kanonischen Zustand. |
 | INV-002 | docs/04-architecture/system-inventory.md | systeminventar | Kernel | Kein Schreiben in fremden Zustand. |
 | INV-003 | docs/00-governance/ssot-constants.md | eine-uhr | Kernel | Tick nur im Kernel erhöhen. |

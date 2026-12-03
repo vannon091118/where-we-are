@@ -93,7 +93,7 @@ Mensch am Bildschirm; die Grenze steht im
 [UX-Playtest](docs/08-validation/ux-playtest.md). Ein echter Playtest bleibt
 offen.
 
-Der Kern baut im Prueflauf, 377 Tests laufen durch, Preflight meldet PASS;
+Der Kern baut im Prueflauf, 377 Tests laufen durch, Preflight meldet PASS mit 2 durch AUS-011 gedeckten Render-Blockaden;
 verbindliches Gate ist CircleCI, die GitHub-Actions-Laeufe sind keines. Die
 Arbeit laeuft ueber die Agent-Factory in `.agents_factory`: Rollen lesen und
 pruefen, der Main-Agent setzt um, jeder Zyklus endet mit einem Destillat. Der

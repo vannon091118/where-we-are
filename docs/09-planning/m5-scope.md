@@ -224,7 +224,7 @@ prüft der M5-Verifier die Panels, Kosten und die drei `-15`-Fehlerfälle;
 |---|---|---|---|
 | `host/world_demo.c` | Live-Schleife, Tick, Maus/Tastatur | unter 288 | hot 288, hart 337 |
 | `host/session.c` | Tick-Helfer | unter 288 | hot 288, hart 337 |
-| `host/world_view.c` | Weltbild, HUD-Aufruf | unter 288 | hot 288, hart 337 |
+| `host/world_view.c` | Weltbild, HUD-Aufruf | 367 | Ausnahme 367 bis 2027-03-31 (AUDIT_XXX_035) |
 | `host/world_chunks.c` | Gelände-Pass | unter 288 | hot 288, hart 337 |
 | `host/live_actions.c` | Auswahl, Arbeit, Toolbar | unter 288 | hot 288, hart 337 |
 | `host/live_build.c` | Ghost, Plan, Bau | unter 288 | hot 288, hart 337 |

@@ -1,6 +1,6 @@
 # Taskstatus
 
-**Stand:** 01.12.2026. Diese Datei prüft den angehängten atomaren Arbeitsplan
+**Stand:** 03.12.2026. Diese Datei prüft den angehängten atomaren Arbeitsplan
 gegen den aktuellen Baum. Sie ersetzt die alte Statuszeile des Plans, nicht
 seine Aufgabenbeschreibungen. Jeder Haken braucht einen Lauf oder einen
 committeten Beleg; angekündigte Arbeit ist kein Haken.

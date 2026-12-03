@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "zweck": "Formale Ausnahmen. Jede nennt genau drei unabhaengige Gruende, den Pruefumfang, den Ersatzbeleg, den Ablauf und den Widerruf. Eine Ausnahme ohne diese Felder blockiert den Stil-Lauf.",
+  "ausnahmen": [
+    {
+      "id": "AUS-005",
+      "art": "befund",
+      "audit": "AUDIT_XXX_005",
+      "titel": "Prozesssprache im HUD",
+      "gruende": [
+        "Die Literale liegen im C-Host und werden je Frame direkt gezeichnet; eine Umstellung braucht einen Engine-Lauf, der ohne Raylib-Toolchain nicht entsteht (AUS-011).",
+        "Die betroffenen Woerter bezeichnen Kernbegriffe, deren Ersatz eine Produktentscheidung im Content ist; ohne Quelle entstuende eine zweite Wahrheit neben content/strings.json.",
+        "Der Katalog blockiert jede neue Zeile und jede Erhoehung sofort; die Menge ist damit gedeckelt und wird bei jedem Lauf ausgewiesen."
+      ],
+      "pruefumfang": "inventar.fremd und inventar.prozesswort fuer host/world_hud.c, gezaehlt bei jedem style_check-Lauf.",
+      "ersatzbeleg": "Der Stilbericht nennt Anzahl und Audit-ID je Lauf; die String-Matrix listet jeden Text mit Kontext.",
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "art": "befund_offen",
+        "beschreibung": "Dann entfaellt die Ausnahme; ein leerer Katalog ist der Beleg.",
+        "entscheidbar": "vollstaendig"
+      }
+    },
+    {
+      "id": "AUS-006",
+      "art": "befund",
+      "audit": "AUDIT_XXX_006",
+      "titel": "Prozesssprache in der Live-Rueckmeldung",
+      "gruende": [
+        "Die Meldungen entstehen im C-Host aus Kernzustaenden und sind ohne Engine-Lauf nicht sichtbar pruefbar (AUS-011).",
+        "Die Texte mischen Kernvokabular und Anzeige; eine Trennung braucht eine Quelle je Meldung, die der Content-Owner liefern muss.",
+        "Der Katalog deckelt jede neue Meldung; ein ungeprueftes Wachstum ist ausgeschlossen."
+      ],
+      "pruefumfang": "inventar.fremd und inventar.prozesswort fuer host/live_actions.c und host/live_panels.c, je Lauf.",
+      "ersatzbeleg": "Stilbericht mit Anzahl und Audit-ID; Matrixeintraege fuer die betroffenen Kontexte.",
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "art": "befund_offen",
+        "beschreibung": "Dann entfaellt die Ausnahme; ein leerer Katalog ist der Beleg.",
+        "entscheidbar": "vollstaendig"
+      }
+    },
+    {
+      "id": "AUS-007",
+      "art": "befund",
+      "audit": "AUDIT_XXX_007",
+      "titel": "Spieltexte in der Vorschau ausserhalb der Quelle",
+      "gruende": [
+        "Die Texte gehoeren dem Owner Presentation; eine Umschreibung ohne Quelle und ohne Freigabe erzeugt eine zweite Wahrheit neben content/strings.json.",
+        "Ohne Engine-Bild (AUS-011) ist keine Sichtpruefung der 300+ Anzeigen moeglich; ungesehene Aenderungen waeren Blindflug.",
+        "Der Katalog blockiert jede neue Zeile und jede Erhoehung sofort; die Menge kann nicht unbemerkt wachsen."
+      ],
+      "pruefumfang": "inventar.fremd, inventar.prozesswort und inventar.dublette fuer alle preview/-Dateien.",
+      "ersatzbeleg": "Stilbericht je Lauf, Matrix mit Kontext je Text, js-kette mit Hash-Paritaet gegen den Kern.",
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "art": "befund_offen",
+        "beschreibung": "Dann entfaellt die Ausnahme; ein leerer Katalog ist der Beleg.",
+        "entscheidbar": "vollstaendig"
+      }
+    },
+    {
+      "id": "AUS-008",
+      "art": "befund",
+      "audit": "AUDIT_XXX_008",
+      "titel": "Fremdtexte und Dubletten im C-Baum",
+      "gruende": [
+        "Die Literale verteilen sich ueber mehr als zehn C-Dateien; eine Sammelaenderung ohne Kern-Neubau gefaehrdet die Hash-Paritaet in content/parity.json.",
+        "Die Texte sind teils ASCII-Umlaute in Speicher- und Rueckmeldungspfaden; der Ersatz braucht Quelle und Engine-Beleg.",
+        "Der Katalog deckelt jede neue Zeile; die eingefrorene Menge ist die Obergrenze."
+      ],
+      "pruefumfang": "inventar.fremd, inventar.prozesswort und inventar.dublette fuer alle host/-Dateien der Inventarliste.",
+      "ersatzbeleg": "Stilbericht je Lauf; js-kette belegt unveraenderte Kern-Hashes nach jeder Aenderung.",
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "art": "befund_offen",
+        "beschreibung": "Dann entfaellt die Ausnahme; ein leerer Katalog ist der Beleg.",
+        "entscheidbar": "vollstaendig"
+      }
+    },
+    {
+      "id": "AUS-031",
+      "art": "befund",
+      "audit": "AUDIT_XXX_031",
+      "titel": "Dateiuebergreifende Dubletten",
+      "gruende": [
+        "Die 29 Texte sind absichtlich identisch (dieselbe Anzeige an mehreren Orten); eine gemeinsame Quelle existiert noch nicht.",
+        "Zusammenfuehren ohne Quelle wuerde Zeichenketten erfinden und die Matrix-Bindung brechen.",
+        "Der Zaehler blockiert jede neue Dublette und jede Erhoehung sofort."
+      ],
+      "pruefumfang": "inventar.dublette:* ueber alle Inventardateien, je Lauf.",
+      "ersatzbeleg": "Stilbericht mit Anzahl; Matrix nennt die betroffenen Texte.",
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "art": "befund_offen",
+        "beschreibung": "Dann entfaellt die Ausnahme; ein leerer Katalog ist der Beleg.",
+        "entscheidbar": "vollstaendig"
+      }
+    },
+    {
+      "id": "AUS-011",
+      "art": "pruefung",
+      "audit": "AUDIT_XXX_011",
+      "titel": "Render-Beleg nicht reproduzierbar; contentDigest ist neu gebunden",
+      "gruende": [
+        "Raylib und die Windows-Toolchain liegen nicht im Linux-Arbeitsbaum; ein Render-Lauf ist nicht ausfuehrbar.",
+        "Der contentDigest hasht content/-Dateien und wurde mit make parity und make golden neu gebunden; offen bleibt allein der Render-Beleg, dessen Bilddigests an die Referenzmaschine gebunden sind.",
+        "Ein neu geschriebener Render-Beleg ohne Engine waere eine Faelschung; Regel 8 verbietet die Behauptung einer Sichtpruefung."
+      ],
+      "pruefumfang": "Paritaets- und Golden-Beleg sind frisch; geprueft wird nur der Render-Beleg (docs/09-planning/bilder/render-evidence.json) samt Bilddigests und Render-Gates.",
+      "ersatzbeleg": "make parity und make golden schreiben contentDigest 75a37ed4... aus dem aktuellen Inhalt; die Mutationsprobe aendert und restauriert ihn. String-Matrix, style_check und js-kette bleiben gruen.",
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "oder": [
+          {
+            "art": "befehl_existiert",
+            "befehle": [
+              "wine",
+              "x86_64-w64-mingw32-gcc"
+            ],
+            "modus": "alle"
+          },
+          {
+            "art": "beleg_gleich",
+            "pfad": "docs/09-planning/bilder/render-evidence.json",
+            "referenz": "content/parity.json"
+          }
+        ],
+        "entscheidbar": "vollstaendig",
+        "beschreibung": "Dann faellt die Begruendung 'kein Render-Beleg'."
+      },
+      "deckt": [
+        "Beleg vom alten Kern",
+        "Render-Gates BLOCK"
+      ]
+    },
+    {
+      "id": "AUS-012",
+      "art": "pruefung",
+      "audit": "AUDIT_XXX_012",
+      "titel": "Kein Graphify-Connector",
+      "gruende": [
+        "Im Projekt ist kein Graphify-Connector und kein Token konfiguriert; der MCP-Aufruf ist nicht moeglich.",
+        "Es fehlen .agents/ und graphify-out/; ohne Index gibt es keinen Bestand, den ein Abgleich pruefen koennte.",
+        "Ein erfundener Memory-Export waere keine Quelle, sondern eine Behauptung."
+      ],
+      "pruefumfang": "Memory- und Graph-Abgleich fuer Architektur und Doku.",
+      "ersatzbeleg": "docs/INDEX.md und doc-id-contract pruefen Pfade und IDs bei jedem Preflight.",
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "art": "pfad_existiert",
+        "pfad": "graphify-out",
+        "beschreibung": "Dann ist der Graphify-Abgleich moeglich.",
+        "entscheidbar": "vollstaendig"
+      },
+      "deckt": [
+        "Graphify-Connector"
+      ]
+    },
+    {
+      "id": "AUS-033",
+      "art": "pruefung",
+      "audit": "AUDIT_XXX_033",
+      "titel": "DOM-Rendering und IndexedDB nicht im Lauf",
+      "gruende": [
+        "Node 24 stellt weder document noch indexedDB bereit; der Browserpfad ist ohne DOM-Runtime nicht ausfuehrbar.",
+        "Im Baum ist kein Browser oder Headless-Runner installiert; ein nachinstallierter Runner waere eine zweite Runtime mit Netzabhaengigkeit und kein Repo-Beleg.",
+        "Ein selbst geschriebener DOM-Shim pruefte den Shim, nicht den Code; der vorhandene Shim belegt nur den Speicherpfad, und der ist mit dem Platten-Store real ausgefuehrt."
+      ],
+      "pruefumfang": "DOM-Rendering, IndexedDB und die daran gebundenen UI-Pfade in preview/.",
+      "ersatzbeleg": "js_kette fuehrt Module, Filter, Speichern/Laden gegen eine echte Datei und /api/game gegen den echten Handler aus; DOM-Aussagen werden nicht behauptet.",
+      "deckt": [
+        "DOM-Rendering",
+        "IndexedDB"
+      ],
+      "ablauf": "2027-03-31",
+      "widerruf": {
+        "art": "befehl_existiert",
+        "befehle": [
+          "chromium",
+          "google-chrome",
+          "firefox"
+        ],
+        "modus": "beliebig",
+        "beschreibung": "Dann ist der Browserpfad ausfuehrbar.",
+        "entscheidbar": "vollstaendig"
+      }
+    },
+    {
+      "id": "AUS-035",
+      "art": "pruefung",
+      "audit": "AUDIT_XXX_035",
+      "titel": "LOC-Ausnahme Weltbild",
+      "gruende": [
+        "Die Datei ist Arbeitsstand eines laufenden visuellen Pakets (47f9baa); eine Aufteilung im selben Schritt mischt zwei Eigentuemer und zwei Abnahmen.",
+        "Ohne Raylib-Toolchain in dieser Umgebung ist ein C-Umbau nicht kompilierbar und nach Regel 8 nicht belegbar; ein blinder Umbau waere schlechter als die befristete Ausnahme.",
+        "Die Ausnahme ist benannt, befristet und blockiert nach Ablauf; sie verschiebt keine globale Grenze und kein anderes Budget."
+      ],
+      "pruefumfang": "LOC-Budget host/world_view.c: 367 Code-Zeilen, 15 Kommentarzeilen, bis 2027-03-31.",
+      "ersatzbeleg": "config/preflight.json Ausnahme host/world_view.c und Audit AUDIT_XXX_035 im Register.",
+      "ablauf": "2027-03-31",
+      "deckt": [
+        "host/world_view.c"
+      ],
+      "widerruf": {
+        "art": "pfad_existiert",
+        "pfad": "scripts/world_view_split.py",
+        "beschreibung": "Dann ist das Weltbild geteilt und die Ausnahme entfaellt.",
+        "entscheidbar": "vollstaendig"
+      }
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 {
-  "authorization": "CHG-4",
   "commands": [
     {
       "id": 1,
@@ -215,7 +214,7 @@
     "tickLength": 10,
     "ticksPerDay": 144
   },
-  "contentDigest": "4a1b23b2207e8efa19ff6d1f1f9410591437332329be755b2fc5fc210cf0a151",
+  "contentDigest": "75a37ed440352b2a9e2a3500f6a6b3d24489fc75f65ee6e83992a783059d2068",
   "expected": {
     "coreHash": "bea4be6288790a344937f12d1405e4fa38dfa22b2761db5f8a2869d5b9df984e",
     "day": 3,
