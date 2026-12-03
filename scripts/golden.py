@@ -94,6 +94,18 @@ def measure() -> dict:
     }
 
 
+def pruefe_freigaben(start_change: str | None, authorization: str | None,
+                     start_authorization: str | None) -> str | None:
+    """Eine Startaenderung braucht eine eigene Freigabe, keine geborgte."""
+    if not start_change:
+        return None
+    if not start_authorization:
+        return "Startaenderung braucht --start-authorization (start)"
+    if start_authorization == authorization:
+        return "Start- und Vertragsfreigabe muessen verschieden sein"
+    return None
+
+
 def write_register(start_change: str | None, authorization: str | None = None,
                    start_authorization: str | None = None) -> int:
     live = measure()
@@ -105,8 +117,12 @@ def write_register(start_change: str | None, authorization: str | None = None,
         "kernelPaths": KERNEL,
         **live,
     }
+    fehler = pruefe_freigaben(start_change, authorization, start_authorization)
+    if fehler:
+        print(f"BLOCK: {fehler}")
+        return 1
     if start_change:
-        ident = authorizations.require(ROOT, start_authorization or authorization, "start")
+        ident = authorizations.require(ROOT, start_authorization, "start")
         payload["startChange"] = f"{ident} {start_change}"
     if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
         payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
@@ -158,6 +174,10 @@ def self_test() -> None:
     assert NO_EFFECT.split(":")[0] in NO_EFFECT
     assert SAME_START in SAME_START
     assert parity.load(VECTOR)["expected"]["coreHash"]
+    assert pruefe_freigaben(None, None, None) is None
+    assert pruefe_freigaben("Grund", "CHG-1", None)
+    assert pruefe_freigaben("Grund", "CHG-1", "CHG-1")
+    assert pruefe_freigaben("Grund", "CHG-1", "CHG-2") is None
 
 
 def main() -> int:

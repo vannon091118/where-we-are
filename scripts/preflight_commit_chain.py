@@ -74,9 +74,9 @@ def _andere(root: Path, sha: str) -> list[str]:
     """
     eltern = (gitquery.text(root, "rev-list", "--parents", "-n", "1", sha) or "").split()[1:]
     if eltern:
-        roh = gitquery.bytes_out(root, "diff", "--name-only", "-z", eltern[0], sha)
-    else:
-        roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
+        treffer = gitquery.pfade_gegen(root, eltern[0], sha)
+        return sorted(treffer) if treffer is not None else []
+    roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
     if roh is None:
         return []
     return [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]

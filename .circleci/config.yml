@@ -4,7 +4,7 @@ version: 2.1
 jobs:
   build-and-test:
     docker:
-      - image: cimg/node:lts
+      - image: cimg/node:22.14.0
     resource_class: medium
     steps:
       - checkout
