@@ -61,13 +61,46 @@ def stand_aus(root: Path, changes: dict[str, str]) -> str:
 
 
 def _erster_beleg_commit(root: Path) -> str | None:
-    """Erster Commit der ersten Elternkette, dessen Beleg einen `stand` traegt."""
+    """Erster Commit der ersten Elternkette, dessen Beleg ein `stand`-Feld traegt."""
     revs = (gitquery.text(root, "rev-list", "--first-parent", "--reverse", "HEAD") or "").split()
     for sha in revs:
         blob = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
-        if blob and b'"stand"' in blob:
+        if not blob:
+            continue
+        try:
+            arbeit = (json.loads(blob.decode("utf-8")).get("arbeit") or {})
+        except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+            continue
+        if isinstance(arbeit, dict) and "stand" in arbeit:
             return sha
     return None
+
+
+def _main_ref(root: Path) -> str | None:
+    for ref in ("origin/main", "main"):
+        if gitquery.text(root, "rev-parse", "--verify", "-q", ref):
+            return ref
+    return None
+
+
+def _kette(root: Path, basis: str) -> list[str]:
+    """Alle Commits seit der Basis, die nicht schon auf main liegen.
+
+    `--no-merges` ueberspringt den Merge selbst; die Seitenzweige kommen
+    trotzdem mit. Wer auf main liegt, ist nicht Teil dieses Arbeitsstands.
+    """
+    revs = (gitquery.text(root, "rev-list", "--no-merges", f"{basis}..HEAD") or "").split()
+    main = _main_ref(root)
+    gabel = (gitquery.text(root, "merge-base", "HEAD", main) or "").strip() if main else ""
+    if gabel:
+        revs = [
+            sha for sha in revs
+            if gitquery.lauf(root, "merge-base", "--is-ancestor", sha, gabel)[0] != 0
+        ]
+    else:
+        erste = set((gitquery.text(root, "rev-list", "--first-parent", f"{basis}..HEAD") or "").split())
+        revs = [sha for sha in revs if sha in erste]
+    return list(reversed(revs)) + [basis]
 
 
 def commit_kette(root: Path) -> list[str]:
@@ -80,11 +113,10 @@ def commit_kette(root: Path) -> list[str]:
     basis = _erster_beleg_commit(root)
     if basis is None:
         return []
-    kette = (gitquery.text(root, "rev-list", "--first-parent", "--no-merges", f"{basis}..HEAD") or "").split()
-    kette.append(basis)
+    kette = _kette(root, basis)
     status, checkpoint = _manifest(root, archiv_ids(root))
     blocks: list[str] = []
-    for sha in reversed(kette):
+    for sha in kette:
         roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
         if roh is None:
             continue

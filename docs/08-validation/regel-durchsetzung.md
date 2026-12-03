@@ -173,6 +173,11 @@ Klon nicht belegbar, weil das Archiv gitignored ist; dort bleibt nur `ersatz`.
   Danach prueft die Stufe die ganze erste Elternkette seit dem ersten
   Stand-Beleg: jeder Commit mit Code braucht einen Beleg, Merges und die
   Historie davor bleiben aussen vor.
+- Sechstes Audit: 6/10. Bewiesen: ein `--no-ff`-Merge eines Seitenzweigs
+  umging die Belegpflicht, weil die Stufe nur die erste Elternkette sah.
+  Danach laeuft sie ueber alle Commits seit der Basis und zieht nur ab, was
+  vor der Gabelung zu `main` gehoerte; der Seitenzweig-Commit wird gemeldet.
+  Die beiden Doku-Saetze zum alten HEAD-Mechanismus sind korrigiert.
 - Rebase: der Branch wurde auf `ffd2bd6` gehoben, den Merge von `main`, den
   ein anderer Zugriff erzeugt hatte. Der erste Push danach wurde abgelehnt;
   erst der Rebase machte den Stand pushbar.
@@ -192,6 +197,10 @@ Klon nicht belegbar, weil das Archiv gitignored ist; dort bleibt nur `ersatz`.
 
 ## Offene Entscheidungen
 
+- PR #105 wurde am 03.12. um 07:02 von aussen auf `68a8b1a` gemerged, ohne
+  dass ein Audit 10/10 vergeben hatte; der Branch war danach geloescht und
+  wurde neu gepusht. `main` enthaelt damit `68a8b1a`, nicht die spaeteren
+  Ketten-Fixes. Kein Merge durch den Agenten.
 - Der Merge in `main` wartet auf ein Audit mit 10/10; die PR nennt den
   Zustand, nicht die Reihenfolge der Commits.
 - `build/`-Artefakte und Laufdaten bleiben gitignored; sie sind kein Beleg.

@@ -44,12 +44,13 @@ Preflight prüft zusätzlich zu Dateien, Syntax, Kanon und Hotzone:
 | Doc-IDs im Diff | `preflight_docids` | neuer Regelzitat-Kommentar ohne registrierte ID |
 
 Der Beleg bindet den Stand, nicht den Tag: gestagte Pfade zählen mit ihrem
-Index-Inhalt, sonst der Arbeitsbaum. Auf sauberem Baum prüft Preflight den
-HEAD-Commit gegen dessen eigenen Diff, sobald dieser die Belegdatei enthält.
+Index-Inhalt, sonst der Arbeitsbaum. Auf sauberem Baum prüft Preflight jeden
+Commit seit dem ersten Stand-Beleg gegen dessen eigenen Diff, Seitenzweige
+eingeschlossen; Commits, die auf `main` liegen, bleiben außen vor.
 `git commit --no-verify` umgeht die Hooks, nicht diese Prüfung: der nächste
 Preflight-Lauf oder `make gate` meldet den fehlenden oder falschen
-Commit-Beleg. Bewusste Grenze: ein Commit ohne Belegdatei und ohne Hooks wird
-nicht nachträglich geprüft; die Belegpflicht greift beim nächsten Commit.
+Commit-Beleg, auch nach einem `--no-ff`-Merge. Bewusste Grenze: Historie vor
+dem ersten Stand-Beleg wird nicht nachträglich geprüft.
 
 Jede Stufe hat einen deterministischen Selbsttest und läuft ohne Netz. Fehlt
 für eine Stufe die Umgebung (kein Git, kein Node), ist das eine benannte
