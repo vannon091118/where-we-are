@@ -5,8 +5,8 @@ Der Beleg nennt entweder einen Lauf im lokalen Archiv oder einen Ersatz mit
 Werkzeug-Ergebnis. `stand` ist der SHA-256 ueber Pfad und Inhalts-Hash jeder
 Aenderung, die Belegdatei ausgenommen. Sind Pfade gestaged, zaehlt der Inhalt
 im Index, also genau das, was `git commit` schreibt; sonst der Arbeitsbaum.
-Auf sauberem Baum prueft die Stufe den Beleg des HEAD-Commits gegen dessen
-eigenen Diff, damit `--no-verify` beim naechsten Lauf auffaellt.
+Auf sauberem Baum prueft die Stufe jeden Commit seit dem ersten Stand-Beleg
+gegen seinen eigenen Diff, damit `--no-verify` nicht still bleibt.
 """
 from __future__ import annotations
 
@@ -60,38 +60,6 @@ def stand_aus(root: Path, changes: dict[str, str]) -> str:
     return stand(zeilen)
 
 
-def commit_beleg(root: Path) -> list[str]:
-    """Prueft den Beleg des HEAD-Commits gegen genau diesen Commit."""
-    if gitquery.text(root, "rev-parse", "--verify", "HEAD~1") is None:
-        return []
-    roh = gitquery.bytes_out(root, "diff", "--name-only", "-z", "HEAD~1", "HEAD")
-    if roh is None:
-        return []
-    pfade = [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
-    if EVIDENZ not in pfade:
-        return []
-    datei = gitquery.bytes_out(root, "show", f"HEAD:{EVIDENZ}")
-    try:
-        daten = json.loads(datei.decode("utf-8")) if datei else None
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        daten = None
-    if not isinstance(daten, dict):
-        return [f"Beleg im Commit unlesbar: HEAD:{EVIDENZ}"]
-    andere = [rel for rel in pfade if rel != EVIDENZ]
-    soll = None
-    if andere:
-        soll = stand(
-            sorted(
-                (rel, _inhalt(gitquery.bytes_out(root, "show", f"HEAD:{rel}")))
-                for rel in andere
-            )
-        )
-    commit_datum = (gitquery.text(root, "log", "-1", "--format=%cs") or "").strip()
-    status, checkpoint = _manifest(root, archiv_ids(root))
-    blocks = pruefe(daten, [], soll, commit_datum, archiv_ids(root), status, checkpoint)
-    return [f"Commit-Beleg: {item}" for item in blocks]
-
-
 def archiv_ids(root: Path) -> list[int]:
     basis = root / ARCHIV
     if not basis.is_dir():
@@ -116,7 +84,7 @@ def pruefe(
     eintrag: dict | None,
     fehler: list[str],
     stand_ist: str | None,
-    heute: str,
+    soll_datum: str,
     archiv: list[int],
     manifest_status: str | None,
     manifest_checkpoint: bool,
@@ -133,9 +101,9 @@ def pruefe(
     art = arbeit.get("art")
     if art not in ARTEN:
         return blocks + [f"{EVIDENZ}: art muss factory oder ersatz sein"]
-    if str(arbeit.get("datum") or "") != heute:
+    if str(arbeit.get("datum") or "") != soll_datum:
         blocks.append(
-            f"{EVIDENZ}: datum {arbeit.get('datum') or 'fehlt'} ist nicht heute ({heute})"
+            f"{EVIDENZ}: datum {arbeit.get('datum') or 'fehlt'} != {soll_datum}"
         )
     if stand_ist is not None and str(arbeit.get("stand") or "") != stand_ist:
         blocks.append(
@@ -175,7 +143,9 @@ def _lade(root: Path) -> tuple[dict | None, list[str]]:
 def run(root: Path, blocking: list[str], changes: dict[str, str]) -> None:
     """`changes` ist der ungefilterte Git-Status; die Belegdatei zaehlt nur als Pruefling."""
     if not changes:
-        blocking.extend(commit_beleg(root))
+        from preflight_commit_chain import commit_kette
+
+        blocking.extend(commit_kette(root))
         return
     eintrag, fehler = _lade(root)
     status, checkpoint = _manifest(root, archiv_ids(root))
@@ -234,7 +204,7 @@ def self_test() -> None:
     assert pruefe(ersatz, [], "abc", heute, [], None, False) == []
     assert any("stand passt nicht" in item for item in pruefe(ersatz, [], "def", heute, [], None, False))
     alt = {**ersatz, "arbeit": {**ersatz["arbeit"], "datum": "2026-12-01"}}
-    assert any("nicht heute" in item for item in pruefe(alt, [], "abc", heute, [], None, False))
+    assert any("!= 2026-12-03" in item for item in pruefe(alt, [], "abc", heute, [], None, False))
     ohne = {**ersatz, "arbeit": {**ersatz["arbeit"], "beleg": ""}}
     assert any("ohne beleg" in item for item in pruefe(ohne, [], "abc", heute, [], None, False))
     kaputt = {"arbeit": {**ersatz["arbeit"], "art": "fantasie"}}
