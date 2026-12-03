@@ -26,6 +26,13 @@ STAND = re.compile(r"^Stand:\s*([0-9a-f]{7,40})\s*$", re.M)
 BELEG = re.compile(r"`([^`]+)`")
 EXIT = re.compile(r"Exit\s*(-?\d+)")
 PROTOKOLL = re.compile(r"^- (.+?) => Exit (-?\d+)\s*$", re.M)
+OFFEN = re.compile(r"^Offene Punkte:\s*(\d+)\s*$", re.M)
+BESTAND_BIS = "4170744"  # letzter Phasenstand vor der Detailpflicht
+KONKRET = re.compile(
+    r"`[^`]*/[^`]*`|"
+    r"\b[\w-]+\.(?:py|md|mjs|json|sh|ya?ml|c|cpp|h)\b"
+)
+BELEGT = re.compile(r"\bBeleg:\s*`[^`]+`.*\bExit\s*-?\d+")
 VORLAGE = "<!-- vorlage -->"
 PR_SCHWELLE = (9.00, 8.00)
 MERGE_SCHWELLE = (10.00, 9.50)
@@ -67,6 +74,31 @@ def kein_ci(wurzel: Path) -> list[str]:
     if liste.returncode != 0:
         return [f"git ls-files Exit {liste.returncode}"]
     return [f"CI-Konfiguration im Baum: {pfad}" for pfad in liste.stdout.splitlines() if CI_DATEIEN.search(pfad)]
+
+
+def detail_pflicht(wurzel: Path, stand: str) -> bool:
+    """Detailpflicht fuer Berichte nach dem Bestand; alte Berichte bleiben gueltig."""
+    try:
+        return subprocess.run(
+            ["git", "merge-base", "--is-ancestor", stand, BESTAND_BIS],
+            cwd=wurzel, capture_output=True, env=GIT_ENV,
+        ).returncode != 0
+    except OSError:
+        return True
+
+
+def ausfuehrlich(satz: str) -> bool:
+    """Ein Auftrag nennt was, wo, wie und den Beleg - kein Stichwort.
+
+    Die Ortsangabe zaehlt vor dem Beleg; ein Pfad nur im Beleg ist keine
+    Umsetzung.
+    """
+    kopf = satz.split("Beleg:", 1)[0]
+    return (
+        len(satz.strip()) >= 60
+        and bool(KONKRET.search(kopf))
+        and bool(BELEGT.search(satz))
+    )
 
 
 def abschnitte(text: str) -> tuple[dict[str, str], list[str]]:
@@ -191,22 +223,29 @@ def belege_gebunden(text: str, eintraege: dict[str, int], name: str) -> list[str
     return fehler
 
 
-def vorige(teile: dict[str, str], wurzel: Path, name: str) -> tuple[int, list[str]]:
+def vorige(
+    teile: dict[str, str], wurzel: Path, name: str, detail: bool = False
+) -> tuple[int, list[str]]:
     offen = 0
     fehler: list[str] = []
-    letztes = LETZTES.search(teile["Ergebnis letztes Audit"])
-    if not letztes or letztes.group(1) == "keins":
-        return offen, fehler
-    alt = wurzel / letztes.group(1)
-    if not alt.is_file():
-        return offen, [f"{name}: letztes Audit {letztes.group(1)} fehlt"]
     ergebnis = teile["Ergebnis letztes Audit"]
-    for id_, _ in AUFTRAG.findall(alt.read_text(encoding="utf-8")):
-        zeile = next((z for z in ergebnis.splitlines() if id_ in z), "")
-        if not zeile:
-            fehler.append(f"{name}: Auftrag {id_} aus dem letzten Audit fehlt")
-        elif not re.search(r"\b(erledigt|offen)\b", zeile):
-            fehler.append(f"{name}: Auftrag {id_} ohne Status erledigt/offen")
-        elif re.search(r"\boffen\b", zeile):
-            offen += 1
+    letztes = LETZTES.search(ergebnis)
+    if letztes and letztes.group(1) != "keins":
+        alt = wurzel / letztes.group(1)
+        if not alt.is_file():
+            return offen, [f"{name}: letztes Audit {letztes.group(1)} fehlt"]
+        for id_, _ in AUFTRAG.findall(alt.read_text(encoding="utf-8")):
+            zeile = next((z for z in ergebnis.splitlines() if z.startswith(f"- {id_}:")), "")
+            if not zeile:
+                fehler.append(f"{name}: Auftrag {id_} aus dem letzten Audit fehlt")
+            elif not re.search(r"\b(erledigt|offen)\b", zeile):
+                fehler.append(f"{name}: Auftrag {id_} ohne Status erledigt/offen")
+            elif re.search(r"\boffen\b", zeile):
+                offen += 1
+    if detail:
+        zahl = OFFEN.search(ergebnis)
+        if not zahl:
+            fehler.append(f"{name}: 'Offene Punkte: <n>' fehlt")
+        elif int(zahl.group(1)) != offen:
+            fehler.append(f"{name}: Offene Punkte {zahl.group(1)} != {offen} offene Zeilen")
     return offen, fehler

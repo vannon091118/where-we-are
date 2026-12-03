@@ -224,16 +224,21 @@ dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.
 ## Regel 13: Audit am Ende jeder Phase (P0)
 
 Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md` nach
-`audit/VORLAGE.md` und `docs/00-governance/audit-vertrag.md`: Auftrag, Ergebnis
-des letzten Audits mit Status je Auftrag, zehn feste Kategorien mit Noten von
-0.00 bis 10.00, Gesamtnote als Mittel und ausschliesslich umsetzbare Auftraege
-`A-NN`. Der Audit kommt von einem Subagenten, nicht vom Main-Agent selbst.
+`audit/VORLAGE.md` und `docs/00-governance/audit-vertrag.md`: User-Aufgabe mit
+`Stand:`, Ergebnis des letzten Audits mit Status je Auftrag und
+`Offene Punkte: <n>`, zehn feste Kategorien mit Noten von 0.00 bis 10.00,
+Gesamtnote als Mittel und ausschliesslich ausfuehrliche Umsetzungsauftraege
+`A-NN` (was, wo, wie, Beleg; neue Doku ist kein Auftrag). Offene Punkte aus dem
+letzten Audit blocken PR und Merge unabhaengig von der Note. Der Audit kommt von
+einem Subagenten, nicht vom Main-Agent selbst. Die Detailpflicht gilt fuer
+Berichte nach `4170744`; die fuenf Berichte bis dahin bleiben Bestand.
 
 `scripts/audit_pruefen.py` prueft jeden Bericht bei jedem Preflight und ueber
 `make audit`; fehlende Kategorien, Noten ausserhalb 0.00-10.00, eine Zeile
 ohne Kommando und `Exit <n>`, ein abweichendes Mittel, ein fehlender oder
-nicht erreichter `Stand:`-Commit oder ein fehlender Abgleich mit dem letzten
-Audit blocken. Vor Push und Merge ist
+nicht erreichter `Stand:`-Commit, ein fehlender Abgleich mit dem letzten
+Audit, eine fehlende oder falsche Zeile `Offene Punkte: <n>` und ein nicht
+ausfuehrlicher Auftrag blocken. Vor Push und Merge ist
 `python3 scripts/audit_pruefen.py --abnahme pr` bzw. `--abnahme merge`
 Pflicht; unter der Schwelle endet es mit Exit 1. Der Merge nach `main` laeuft ausschliesslich
 ueber `scripts/abnahme_merge.sh`; es ruft `--abnahme merge` auf und bricht

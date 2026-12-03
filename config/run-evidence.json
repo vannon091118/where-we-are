@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "zweck": "Beleg je Arbeitsstand: entweder ein Lauf im lokalen Archiv oder ein dokumentierter Ersatz mit Werkzeug-Ergebnis.",
   "arbeit": {
-    "datum": "2026-12-03",
+    "datum": "2026-12-04",
     "art": "ersatz",
-    "grund": "Korrektur des Freigabe-Ledgers; nativer Repo-Preflight konnte in dieser Ausfuehrungsumgebung nicht gestartet werden.",
-    "beleg": "GitHub-API-Korrektur: CHG-5 auf den urspruenglichen main-Wortlaut zurueckgesetzt; make gate wurde hier nicht ausgefuehrt.",
+    "grund": "Auditinhalt: ausfuehrliche Umsetzungsauftraege, Offene-Punkte-Abgleich und Detailpflicht fuer Berichte nach 4170744; Verlauf-Selbsttest datumunabhaengig.",
+    "beleg": "Preflight PASS auf dem Stand; test_simcore 395/395 gruen, Build gruen, git ls-files -ci leer. audit_pruefen --self-test PASS, audit_abnahme --self-test PASS, audit_pruefen ueber alle Berichte Exit 0. Audit-Abnahme fuer HEAD blockt: kein Bericht fuer HEAD.",
     "agenten": [
       "Audit"
     ],
-    "stand": "354dacd5b1388996bc797b8071384432cef79ea7b928c9b41a4a88504308bd4f",
+    "stand": "f9bf9c40e8315b02dfefa205491500a89f9a2086d5873fdb581c0cd87352ed45",
     "standVersion": 2
   }
 }

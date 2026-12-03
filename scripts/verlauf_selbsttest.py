@@ -82,7 +82,12 @@ def self_test() -> None:
         assert any("veraltet" in item for item in _bloecke(root))
         probe.write_text("verdichteter Inhalt", encoding="utf-8")
         doc = root / DOKUMENTE / "K-2026-12-03-0817-thema.md"
-        doc.write_text(doc.read_text(encoding="utf-8").replace("- Datum: 2026-12-03", "- Datum: 1999-01-01"),
+        inhalt = doc.read_text(encoding="utf-8")
+        datum = next(
+            (z.split(": ", 1)[1] for z in inhalt.splitlines() if z.startswith("- Datum: ")),
+            "",
+        )
+        doc.write_text(inhalt.replace(f"- Datum: {datum}", "- Datum: 1999-01-01"),
                        encoding="utf-8")
         assert any("Kopf Datum" in item for item in _bloecke(root))
         assert sammeln(root) == 0

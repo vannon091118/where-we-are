@@ -290,6 +290,13 @@ def _merge_probe() -> None:
         ausnahme, fehler = geerbte(root, {"a.txt": "M", "b.txt": "UU", "c.txt": "M"})
         assert fehler is None, fehler
         assert ausnahme == {"c.txt"}, ausnahme
+        original = gitquery.pfade_gegen
+        gitquery.pfade_gegen = lambda *args, **kwargs: None
+        try:
+            ausnahme, fehler = geerbte(root, {"a.txt": "M"})
+            assert ausnahme == set() and fehler, (ausnahme, fehler)
+        finally:
+            gitquery.pfade_gegen = original
         g("merge", "--abort")
         assert geerbte(root, {"a.txt": "M"}) == (set(), None)
 
