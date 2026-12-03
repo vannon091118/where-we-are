@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: parity parity-check parity-evidence preflight gate hooks core ux-playtest host-live js-kette
+.PHONY: parity parity-check parity-evidence preflight gate hooks audit core ux-playtest host-live js-kette
 
 core:
 	$(MAKE) -C cpp-core build/libsimcore.so

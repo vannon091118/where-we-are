@@ -1,6 +1,9 @@
+<!-- vorlage -->
 # Audit <Phase>
 
 ## User Aufgabe
+
+Stand: <sha des geprueften Commits>
 
 Kurz und ohne Ausschmueckung: welcher Auftrag wurde geprueft, welcher Stand
 (Commit), welche Belege wurden selbst ausgefuehrt.
@@ -20,16 +23,16 @@ blockiert PR und Merge, bis er erledigt oder begruendet geschlossen ist.
 
 | Kategorie | Note | Begruendung |
 |---|---|---|
-| Auftragstreue | 0.00 | ... |
-| Produktvision | 0.00 | ... |
-| Doku und Stand | 0.00 | ... |
-| Korrektheit | 0.00 | ... |
-| Mechanische Erzwingung | 0.00 | ... |
-| Kein Parallelsystem | 0.00 | ... |
-| Belege | 0.00 | ... |
-| Sicherheit und Identitaet | 0.00 | ... |
-| Wartbarkeit | 0.00 | ... |
-| Lieferfaehigkeit | 0.00 | ... |
+| Auftragstreue | 0.00 | `<kommando>` Exit 0 |
+| Produktvision | 0.00 | `<kommando>` Exit 0 |
+| Doku und Stand | 0.00 | `<kommando>` Exit 0 |
+| Korrektheit | 0.00 | `<kommando>` Exit 0 |
+| Mechanische Erzwingung | 0.00 | `<kommando>` Exit 0 |
+| Kein Parallelsystem | 0.00 | `<kommando>` Exit 0 |
+| Belege | 0.00 | `<kommando>` Exit 0 |
+| Sicherheit und Identitaet | 0.00 | `<kommando>` Exit 0 |
+| Wartbarkeit | 0.00 | `<kommando>` Exit 0 |
+| Lieferfaehigkeit | 0.00 | `<kommando>` Exit 0 |
 
 ## Gesamtbewertung
 

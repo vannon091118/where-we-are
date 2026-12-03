@@ -64,6 +64,10 @@ Upstream veroeffentlicht"). Fehlt die Upstream-Konfiguration, wird
 `origin/<branch>` verwendet. Lauf-Ordner bleiben lokal, weil die Runtime sie
 archiviert und rotiert (`AGENT_RESULT_KEEP`).
 
+Eigentuemer des Formats ist `scripts/verlauf_format.py` (Tabelle, Kopf,
+Dokument, Pruefung); `preflight_verlauf.py` und `verlauf_prune.py` bauen keine
+Zeilen oder Koepfe selbst.
+
 ## Eintraege
 
 | ID | Datum | Art | Lauf | Status | Dokument |

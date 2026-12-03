@@ -10,8 +10,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from preflight_verlauf import (
-    DOKUMENTE, VERLAUF, _lese, _pruefe_dokument, _tabelle,
+from verlauf_format import (
+    DOKUMENTE, VERLAUF, lese, pruefe_dokument, tabelle,
 )
 from verlauf_daten import scan
 
@@ -51,7 +51,7 @@ def _im_upstream(root: Path, ref: str, pfad: str, id_: str) -> bool:
         ["git", "show", f"{ref}:{VERLAUF}"], cwd=root, capture_output=True, text=True
     )
     return show.returncode == 0 and any(
-        zeile["id"] == id_ for zeile in _tabelle(show.stdout)[0]
+        zeile["id"] == id_ for zeile in tabelle(show.stdout)[0]
     )
 
 
@@ -60,11 +60,11 @@ def prune(root: Path) -> int:
 
     Laeufe bleiben lokal: die Runtime rotiert und archiviert sie.
     """
-    text = _lese(root)
+    text = lese(root)
     if text is None:
         print(f"BLOCK: {VERLAUF} fehlt")
         return 1
-    zeilen, fehler = _tabelle(text)
+    zeilen, fehler = tabelle(text)
     if fehler:
         print(f"BLOCK: {VERLAUF}: {fehler}")
         return 1
@@ -86,7 +86,7 @@ def prune(root: Path) -> int:
         except OSError:
             print(f"uebersprungen (kein Dokument): {eintrag['quelle']}")
             continue
-        abweichung = _pruefe_dokument(inhalt, eintrag)
+        abweichung = pruefe_dokument(inhalt, eintrag)
         if abweichung:
             print(f"uebersprungen (Dokument veraltet: {abweichung}): {eintrag['quelle']}")
             continue

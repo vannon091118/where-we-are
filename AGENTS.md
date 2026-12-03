@@ -230,8 +230,12 @@ des letzten Audits mit Status je Auftrag, zehn feste Kategorien mit Noten von
 `A-NN`. Der Audit kommt von einem Subagenten, nicht vom Main-Agent selbst.
 
 `scripts/audit_pruefen.py` prueft jeden Bericht bei jedem Preflight und ueber
-`make audit`; fehlende Kategorien, falsche Noten, ein abweichendes Mittel oder
-ein fehlender Abgleich mit dem letzten Audit blocken. PR ab Gesamt 9.00 und
-keiner Kategorie unter 8.00, Merge ab 10.00 und keiner unter 9.50, jeweils nur
-ohne offenen Punkt aus dem letzten Audit. Ein Merge unter der Schwelle ist ein
+`make audit`; fehlende Kategorien, Noten ausserhalb 0.00-10.00, eine Zeile
+ohne Kommando und `Exit <n>`, ein abweichendes Mittel, ein fehlender oder
+nicht erreichter `Stand:`-Commit oder ein fehlender Abgleich mit dem letzten
+Audit blocken. Vor Push und Merge ist
+`python3 scripts/audit_pruefen.py --abnahme pr` bzw. `--abnahme merge`
+Pflicht; unter der Schwelle endet es mit Exit 1. PR ab Gesamt 9.00 und keiner
+Kategorie unter 8.00, Merge ab 10.00 und keiner unter 9.50, jeweils nur ohne
+offenen Punkt aus dem letzten Audit. Ein Merge unter der Schwelle ist ein
 Verstoss, kein Ermessen.

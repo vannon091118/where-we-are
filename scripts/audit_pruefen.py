@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -27,6 +28,10 @@ LETZTES = re.compile(r"^Letztes Audit:\s*(\S+)\s*$", re.M)
 AUFTRAG = re.compile(r"^- (A-\d{2,}):\s*(\S.*)$", re.M)
 PR_SCHWELLE = (9.00, 8.00)
 MERGE_SCHWELLE = (10.00, 9.50)
+VORLAGE = "<!-- vorlage -->"
+STAND = re.compile(r"^Stand:\s*([0-9a-f]{7,40})\s*$", re.M)
+BELEG = re.compile(r"`[^`]+`")
+EXIT = re.compile(r"Exit\s*-?\d+")
 
 
 def _abschnitte(text: str) -> dict[str, str]:
@@ -51,6 +56,10 @@ def _noten(abschnitt: str) -> tuple[dict[str, str], list[str]]:
             continue
         if not NOTE.match(teile[1]) or not 0.0 <= float(teile[1]) <= 10.0:
             fehler.append(f"{teile[0]}: Note {teile[1]!r} ist keine Zahl 0.00-10.00")
+            continue
+        rest = " | ".join(teile[2:])
+        if not BELEG.search(rest) or not EXIT.search(rest):
+            fehler.append(f"{teile[0]}: Beleg fehlt (Kommando in Backticks und Exit <n>)")
             continue
         noten[teile[0]] = teile[1]
     for name in KATEGORIEN:
@@ -117,26 +126,77 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
     return []
 
 
-def check(wurzel: Path, blocking: list[str]) -> None:
+def _berichte(wurzel: Path) -> list[Path]:
     ordner = wurzel / "audit"
     if not ordner.is_dir():
+        return []
+    return [
+        pfad for pfad in sorted(ordner.glob("*.md"))
+        if VORLAGE not in pfad.read_text(encoding="utf-8", errors="replace")
+    ]
+
+
+def _stand_ist_vorfahr(wurzel: Path, sha: str) -> bool:
+    return subprocess.run(
+        ["git", "merge-base", "--is-ancestor", sha, "HEAD"],
+        cwd=wurzel, capture_output=True,
+    ).returncode == 0
+
+
+def check(wurzel: Path, blocking: list[str]) -> None:
+    berichte = _berichte(wurzel)
+    if not berichte:
         return
-    for pfad in sorted(ordner.glob("*.md")):
-        if pfad.name == "VORLAGE.md":
-            continue
+    for pfad in berichte:
         try:
+            text = pfad.read_text(encoding="utf-8")
+            stand = STAND.search(text)
+            if not stand:
+                blocking.append(f"{pfad.name}: 'Stand: <sha>' fehlt")
+            elif not _stand_ist_vorfahr(wurzel, stand.group(1)):
+                blocking.append(f"{pfad.name}: Stand {stand.group(1)} ist kein Vorfahr von HEAD")
             blocking.extend(pruefen(pfad, wurzel))
         except (OSError, UnicodeDecodeError) as exc:
             blocking.append(f"{pfad.name}: unlesbar ({exc.__class__.__name__})")
+
+
+def abnahme(wurzel: Path, stufe: str) -> int:
+    """Erzwingt die Schwelle: Exit 1, wenn sie nicht erreicht ist."""
+    berichte = _berichte(wurzel)
+    if not berichte:
+        print(f"BLOCK: kein Auditbericht unter audit/ fuer die Abnahme '{stufe}'")
+        return 1
+    pfad = max(berichte, key=lambda p: p.stat().st_mtime)
+    text = pfad.read_text(encoding="utf-8")
+    abschnitte = _abschnitte(text)
+    noten, notenfehler = _noten(abschnitte["Audit"]) if "Audit" in abschnitte else ({}, ["Abschnitt Audit fehlt"])
+    if notenfehler:
+        for item in notenfehler:
+            print(f"BLOCK: {pfad.name}: {item}")
+        return 1
+    treffer = GESAMT.search(abschnitte["Gesamtbewertung"]) if "Gesamtbewertung" in abschnitte else None
+    if not treffer:
+        print("BLOCK: Gesamtnote fehlt")
+        return 1
+    gesamt = float(treffer.group(1))
+    minimum = min(float(wert) for wert in noten.values())
+    schwellen = PR_SCHWELLE if stufe == "pr" else MERGE_SCHWELLE
+    ergebnis, begruendung = (0, "frei") if (
+        gesamt >= schwellen[0] and minimum >= schwellen[1]
+    ) else (1, "blockiert")
+    print(f"{pfad.name}: Gesamt {gesamt:.2f}, Minimum {minimum:.2f}; {stufe.upper()} {begruendung}")
+    return ergebnis
 
 
 def self_test() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "audit").mkdir()
-        zeilen = "\n".join(f"| {name} | 10.00 | belegt |" for name in KATEGORIEN)
+        zeilen = "\n".join(
+            f"| {name} | 10.00 | `gate` Exit 0 |" for name in KATEGORIEN
+        )
         gut = (
-            "## User Aufgabe\nAuftrag.\n\n## Ergebnis letztes Audit\nLetztes Audit: keins\n\n"
+            "<!-- vorlage -->\n## User Aufgabe\nAuftrag.\n\n## Ergebnis letztes Audit\nLetztes Audit: keins\n\n"
             f"## Audit\n| Kategorie | Note | Begruendung |\n|---|---|---|\n{zeilen}\n\n"
             "## Gesamtbewertung\nGesamt: 10.00 / 10.00\n\n"
             "## Umsetzungsauftraege\n- A-01: Nichts offen, Abnahme erteilt.\n"
@@ -170,18 +230,23 @@ def self_test() -> None:
         assert freigabe(10.0, 10.0, 0) == (True, True)
         assert freigabe(9.0, 7.9, 0) == (False, False)
         assert freigabe(9.5, 8.5, 0) == (True, False)
+        datei.write_text(gut.replace("`gate` Exit 0", "sieht gut aus"), encoding="utf-8")
+        assert any("Beleg fehlt" in item for item in pruefen(datei, root))
     print("audit_pruefen: Selbsttest bestanden")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pruefen", type=Path, help="einen Auditbericht pruefen")
+    parser.add_argument("--abnahme", choices=("pr", "merge"), help="Schwelle erzwingen")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     wurzel = Path(__file__).resolve().parent.parent
     if args.self_test:
         self_test()
         return 0
+    if args.abnahme:
+        return abnahme(wurzel, args.abnahme)
     blocking: list[str] = []
     if args.pruefen:
         blocking = pruefen(args.pruefen.resolve(), wurzel)

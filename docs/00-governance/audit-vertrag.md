@@ -2,8 +2,11 @@
 
 Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md`. Der Bericht
 wird nicht „nach Gefuehl“ abgenommen: `scripts/audit_pruefen.py` prueft ihn bei
-jedem Preflight, `make audit` ist derselbe Lauf von Hand. Die Vorlage steht in
-`audit/VORLAGE.md`.
+jedem Preflight, `make audit` ist derselbe Lauf von Hand, und
+`python3 scripts/audit_pruefen.py --abnahme pr` bzw. `--abnahme merge`
+erzwingt die Schwelle mit Exit 1. Die Vorlage steht in `audit/VORLAGE.md` und
+traegt die Kennzeichnung `<!-- vorlage -->`; nur so gekennzeichnete Dateien
+sind von der Pruefung ausgenommen.
 
 Ein Audit ist kein Stimmungsbild. Es nennt den Auftrag, das Ergebnis des
 letzten Audits, zehn Noten mit Begruendung, die Gesamtnote und ausschliesslich
@@ -11,14 +14,16 @@ umsetzbare Auftraege. Ein Bericht ohne diese Teile blockt den Preflight.
 
 ## Aufbau
 
-1. `## User Aufgabe` — Auftrag und gepruefter Stand (Commit) in wenigen
-   Saetzen, ohne Selbstlob.
+1. `## User Aufgabe` — Zeile `Stand: <sha>` des geprueften Commits, dann
+   Auftrag in wenigen Saetzen, ohne Selbstlob. Der Stand muss ein Vorfahr von
+   `HEAD` sein, sonst blockt der Preflight.
 2. `## Ergebnis letztes Audit` — `Letztes Audit: audit/<datei>.md` und je
    Auftrag aus diesem Bericht eine Zeile mit `erledigt` (mit Beleg) oder
    `offen` (mit Grund). Ein offener Punkt blockiert PR und Merge.
 3. `## Audit` — Tabelle mit genau diesen zehn Kategorien, Note als Zahl mit
-   zwei Nachkommastellen (0.00–10.00) und einer Begruendung, die auf einem
-   ausgefuehrten Beleg beruht.
+   zwei Nachkommastellen (0.00–10.00) und einer Begruendung. Jede Zeile nennt
+   mindestens ein Kommando in Backticks und `Exit <n>`; eine Zeile ohne Beleg
+   blockt, auch mit 10.00.
 4. `## Gesamtbewertung` — `Gesamt: X.XX / 10.00`, arithmetisches Mittel der
    zehn Kategorien. Eine abweichende Summe blockt.
 5. `## Umsetzungsauftraege` — nummerierte Auftraege `A-NN` mit einem Satz:
@@ -50,8 +55,10 @@ Der Validator rechnet, nicht der Auditor:
   Punkt aus dem letzten Audit.
 
 Beide Schwellen stehen als Konstanten in `scripts/audit_pruefen.py`; wer sie
-aendert, aendert Code und Doku im selben Commit. Ein Merge unter der Schwelle
-ist kein Ermessensfall, sondern ein Verstoss.
+aendert, aendert Code und Doku im selben Commit. `--abnahme pr` und
+`--abnahme merge` liefern Exit 1 unter der Schwelle, ohne dass jemand die
+Zahlen nachrechnen muss. Ein Merge unter der Schwelle ist kein
+Ermessensfall, sondern ein Verstoss.
 
 ## Ablauf je Phase
 
@@ -63,5 +70,6 @@ ist kein Ermessensfall, sondern ein Verstoss.
    prueft Format, Mittel und Abgleich mit dem letzten Audit.
 4. Unter der PR-Schwelle bleibt der PR offen; die Auftraege gehen in die
    naechste Phase und stehen dort unter `Ergebnis letztes Audit`.
-5. Erst bei Merge-Schwelle wird gemergt; danach wird auf `main` dasselbe
-   lokale Gate erneut gefahren.
+5. Vor Push und Merge: `python3 scripts/audit_pruefen.py --abnahme pr` bzw.
+   `--abnahme merge` muss Exit 0 liefern; erst dann wird gemergt, danach wird
+   auf `main` dasselbe lokale Gate erneut gefahren.
