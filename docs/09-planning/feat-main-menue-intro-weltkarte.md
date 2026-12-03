@@ -1,6 +1,7 @@
 # Feature: Hauptmenü, Intro, dynamische Weltkarte
 
-Branch: `feat/main-menue-intro-weltkarte-sicherheitsnachweise`.
+Branch: `feat/main-menue-intro-weltkarte-sicherheitsnachweise` (Git erlaubt
+keine Leerzeichen und Kommas; das ist die Uebersetzung des Auftragsnamens).
 Stand 03.12.2026. Dieser Plan ist die Arbeitsgrundlage des Branches; gemergt
 wird erst, wenn alle Tasks ihr Abnahmekriterium erfuellen.
 
@@ -18,6 +19,9 @@ wird erst, wenn alle Tasks ihr Abnahmekriterium erfuellen.
 - Der Host besitzt Kamera, Karte, HUD, Auswahl und ein Save-Menue
   (`host/save_menu.c`). Das Hauptmenue ist eine Erweiterung dieses Pfads.
 - `world_history.c` und `world_regions.c` halten Vorgeschichte und Regionen.
+- Details stehen dort, nicht hier: [Langzeit-Welt](../05-simulation/longterm-world.md),
+  [Ressourcen](../06-data/resource-inventory.md),
+  [Gelaende und Karte](../07-engine/native-engine.md).
 
 ## Arbeitsweise
 
@@ -40,6 +44,12 @@ Abnahme: Branch existiert, `main` bleibt unberuehrt.
 Die Karte ist eine Roehre: `x` laeuft am Rand auf die andere Seite, `y` nicht.
 Die Anzeige projiziert sie als Oval (aufgeschnitten und ausgerollt).
 Abhaengig von: nichts. Betroffen: `world_terrain`, Kartenansicht, Kamera.
+Die Naht gehoert dem Sampler in `world_terrain`, nicht der Anzeige: die Kamera
+fragt nur, die Karte zeichnet nur. `FIELD_WORLD` liegt heute in sieben Dateien
+(`live_actions`, `live_build`, `live_draw`, `world_chunks`, `world_entities.h`,
+`world_roof_view`, `world_rooms_view`); T2 gibt der Konstante einen Owner
+(geplant: eine eigene Kopfdatei unter `host/`, Name `field_geometry.h`) und
+zieht alle sieben nach.
 Abnahme: eine Abfrage an `x = -1` liefert dasselbe Feld wie `x = breite - 1`;
 zwei Nachbarfelder ueber die Naht haben zusammenhaengendes Gelaende; ein
 Verifier prueft die Naht an allen Zeilen; Bild der Naht. Weil der Generator
@@ -55,7 +65,9 @@ Abhaengig von: T2. Betroffen: `world_terrain`, `content/resources.json`,
 `content/sites.json`, Kartenansicht.
 Abnahme: zwei Seeds erzeugen verschiedene Karten; jede Karte hat Eis an beiden
 Raendern; Holz nur an Baeumen, Fisch nur an Wasser; Verteilungstest ueber
-mindestens 16 Seeds mit Toleranzband.
+mindestens 16 Seeds mit Toleranzband. Die Pole sind zugleich der Rand von `y`:
+dort darf kein Wrap entstehen, und der Test prueft Eisband und `y`-Grenze
+gemeinsam, damit T2 (nur `x` laeuft um) und T3 sich nicht widersprechen.
 
 ### T4 — Unterirdisches Erz und Vertikalitaet
 
@@ -71,9 +83,14 @@ Beim Start laeuft `simcore_longterm_run` mit `years = 100` ueber die neue
 Karte, bevor der Spieler eingreift. Die sichtbaren Weltveraenderungen
 (Bevoelkerung, Siedlungen, Grenzen, Kriege) stammen aus diesem Lauf.
 Abhaengig von: T3. Betroffen: Startpfad im Host, `world_longterm`.
+Der View des Langzeitlaufs ist eine Summe, keine Karte. T5 braucht deshalb
+einen ausdruecklichen Datenpfad: Regionen und ihre Zustaende werden auf
+Kartenkacheln abgebildet (Region je Kachel, Werte gelesen, nicht neu
+gerechnet), und die Anzeige liest nur diese Abbildung.
 Abnahme: derselbe Seed ergibt denselben Zustand und dieselbe Kette; der
-Startzustand des Spielers bleibt unberuehrt; ein Bild zeigt die Welt nach 100
-Jahren.
+Startzustand des Spielers bleibt unberuehrt; die Karte nach 100 Jahren zeigt
+die Regionen aus dem View (Stichprobe: Bevoelkerung je Region gleich View);
+ein Bild zeigt die Welt nach 100 Jahren.
 
 ### T6 — Armeen und Schlachten sichtbar
 
