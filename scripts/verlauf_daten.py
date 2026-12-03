@@ -48,8 +48,9 @@ def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
 def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
     """Ein Durchlauf ueber alle Lauf-Manifeste: Lauf, Ordner, Status, Datum.
 
-    Nur ein Manifest, dessen `run` zum Ordnernamen passt, ist ein Lauf; ein
-    Manifest in einem Job-Ordner wird ignoriert statt doppelt gezaehlt.
+    `run` wird als Zahl verglichen, damit `7` in `007/` kein anderer Lauf ist.
+    Ein Manifest im Job-Ordner ist kein Lauf; ein Manifest mit widersprechender
+    Nummer ist eine benannte Blockade statt eines stillen Verwerfens.
     """
     laeufe: list[dict] = []
     fehler: list[str] = []
@@ -62,24 +63,31 @@ def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
             fehler.append(f"{rel}: {problem}")
             continue
         lauf = manifest.get("run")
-        if str(lauf) != pfad.parent.name:
+        name = pfad.parent.name
+        if str(lauf) == name:
+            laeufe.append({"ordner": pfad.parent, "lauf": str(lauf), "manifest": manifest})
             continue
-        laeufe.append({"ordner": pfad.parent, "lauf": str(lauf), "manifest": manifest})
+        zahl = lauf if isinstance(lauf, int) else (int(lauf) if str(lauf).isdigit() else None)
+        if zahl is None:
+            continue
+        if name.isdigit() and int(name) == zahl:
+            laeufe.append({"ordner": pfad.parent, "lauf": str(zahl), "manifest": manifest})
+        elif manifest.get("nr") is not None:
+            continue
+        else:
+            fehler.append(f"{rel}: run {lauf} passt nicht zum Ordner {name}")
     return laeufe, fehler
 
 
-def _jobs(eintrag: dict) -> list[str]:
-    """Jobnummern aus dem Manifest, ergaenzt um die Job-Ordner-Liste."""
+def _jobs(eintrag: dict) -> tuple[list[str], str | None]:
+    """Jobnummern: das Manifest ist die Quelle, die Ordnerliste nur Nachweis."""
     jobs = [
         str(job["nr"]) for job in (eintrag["manifest"].get("jobs") or [])
         if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")
     ]
-    if jobs:
-        return jobs
-    return sorted(
-        kind.name for kind in (eintrag["ordner"] / "jobs").glob("*")
-        if kind.is_dir() and kind.name.isdigit()
-    )
+    if not jobs:
+        return [], "Manifest ohne jobs-Liste"
+    return jobs, None
 
 
 def _nr_flach(jobs: list[str]) -> tuple[str, str | None]:
@@ -108,7 +116,9 @@ def _zu_meta(meta: Path, laeufe: list[dict]) -> tuple[str, str, dict, str | None
     if not treffer:
         return "", "", {}, "kein Manifest fuer diesen Job"
     eintrag = max(treffer, key=lambda lauf: len(lauf["ordner"].parts))
-    jobs = _jobs(eintrag)
+    jobs, jobfehler = _jobs(eintrag)
+    if jobfehler:
+        return eintrag["lauf"], "", eintrag["manifest"], jobfehler
     if meta.parent == eintrag["ordner"]:
         nr, fehler = _nr_flach(jobs)
     else:

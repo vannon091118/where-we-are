@@ -21,6 +21,8 @@ from audit_bericht import (
 
 def pruefen(pfad: Path, wurzel: Path) -> list[str]:
     rel = pfad.relative_to(wurzel).as_posix()
+    if pfad.name.startswith("9999"):
+        return [f"{rel}: Probebericht (Dateiname 9999*) zaehlt nicht als Audit"]
     text = pfad.read_text(encoding="utf-8")
     _, gesamt, fehler, teile = auswertung(text, rel)
     if fehler:
@@ -99,6 +101,10 @@ def self_test() -> None:
         ):
             datei.write_text(kaputt, encoding="utf-8")
             assert any(erwartet in item for item in pruefen(datei, root)), (erwartet, pruefen(datei, root))
+        probe = root / "audit" / "9999-x.md"
+        probe.write_text(gut, encoding="utf-8")
+        assert any("Probebericht" in item for item in pruefen(probe, root)), pruefen(probe, root)
+        probe.unlink()
         (root / "audit" / "vorlage.md").write_text("<!-- vorlage -->\n## User Aufgabe\n", encoding="utf-8")
         datei.write_text(gut.replace("Gesamt: 10.00 / 10.00", "Gesamt: 10.00 / 10.00"), encoding="utf-8")
         assert pruefen(datei, root) == [], pruefen(datei, root)

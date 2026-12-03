@@ -51,7 +51,10 @@ def self_test() -> None:
         probe.write_text("verdichteter Inhalt", encoding="utf-8")
 
         # Drei echte Layouts: verschachtelt, flach, Archiv.
-        _job(root, "7", "003", manifest={"run": 7, "beendet": "2026-12-03T08:00:00Z"})
+        _job(root, "7", "003", manifest={
+            "run": 7, "beendet": "2026-12-03T08:00:00Z",
+            "jobs": [{"nr": "003", "rolle": "distill"}],
+        })
         _job(root, "9", manifest={"run": 9, "jobs": [{"nr": "001", "rolle": "distill"}]},
              flach=True, meta={"rolle": "distill", "id": 9, "exit": 96})
         _job(root, "6", "003", archiv=True, manifest={
@@ -118,13 +121,18 @@ def self_test() -> None:
         assert _bloecke(root) == []
 
         # Laufend: mit Ergebnis blockt, ohne Ergebnis still; Job ohne Ergebnis still.
-        _job(root, "12", "001", manifest={"run": 12, "status": "running"})
+        _job(root, "12", "001", manifest={
+            "run": 12, "status": "running", "jobs": [{"nr": "001", "rolle": "distill"}],
+        })
         _, fehler = _scan(root)
         assert "D-12-001" not in _scan(root)[0]
         assert any("laeuft noch" in item for item in fehler), fehler
         (root / JOBS / "12" / "jobs" / "001" / "result.md").unlink()
         assert _scan(root)[1] == []
-        _job(root, "14", "001", manifest={"run": 14, "beendet": "2026-12-03T09:00:00Z"}, result=False)
+        _job(root, "14", "001", manifest={
+            "run": 14, "beendet": "2026-12-03T09:00:00Z",
+            "jobs": [{"nr": "001", "rolle": "distill"}],
+        }, result=False)
         assert "D-14-001" not in _scan(root)[0]
         assert not any("14" in item for item in _scan(root)[1])
 
@@ -133,7 +141,7 @@ def self_test() -> None:
         assert any("unlesbar" in item for item in _bloecke(root))
         assert sammeln(root) == 1
         (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").unlink()
-        _job(root, "21", "001", manifest={"run": 21})
+        _job(root, "21", "001", manifest={"run": 21, "jobs": [{"nr": "001", "rolle": "distill"}]})
         (root / JOBS / "21" / "manifest.json").write_text("kaputt {", encoding="utf-8")
         assert "D-21-001" not in _scan(root)[0]
         assert any("unlesbar" in item for item in _scan(root)[1])
@@ -157,7 +165,6 @@ def self_test() -> None:
         (fremd / "result.md").unlink()
         fremd.rmdir()
 
-        # Mehrere distill-Jobs: Zuordnung ueber den Ordnernamen.
         _job(root, "32", "002", manifest={
             "run": 32, "jobs": [
                 {"nr": "001", "rolle": "distill"}, {"nr": "002", "rolle": "distill"},
@@ -166,11 +173,34 @@ def self_test() -> None:
         ids, fehler = _scan(root)
         assert "D-32-002" in ids and not any("32" in item for item in fehler), (ids, fehler)
 
-        # Flacher Lauf ohne jobs-Liste ist eine benannte Blockade, keine Rate-Logik.
+        # Manifest ohne jobs-Liste blockt; die Ordnerliste ist kein Ersatz (A-38).
         _job(root, "33", manifest={"run": 33, "beendet": "2026-12-03T10:00:00Z"}, flach=True)
         ids, fehler = _scan(root)
         assert "D-33-" not in " ".join(ids)
-        assert any("Job ohne Nummer im Manifest" in item for item in fehler), fehler
+        assert any("Manifest ohne jobs-Liste" in item for item in fehler), fehler
+        _job(root, "36", "001", manifest={"run": 36, "beendet": "2026-12-03T10:30:00Z"})
+        _job(root, "36", "002", manifest={"run": 36, "beendet": "2026-12-03T10:30:00Z"})
+        ids, fehler = _scan(root)
+        assert not any(id_.startswith("D-36-") for id_ in ids), ids
+        assert any("Manifest ohne jobs-Liste" in item for item in fehler), fehler
+
+        # A-37: `run: 7` in `007/` ist derselbe Lauf, kein stilles Verwerfen.
+        _job(root, "007", "001", manifest={
+            "run": 7, "beendet": "2026-12-03T10:40:00Z",
+            "jobs": [{"nr": "001", "rolle": "distill"}],
+        })
+        ids, fehler = _scan(root)
+        assert "D-7-001" in ids, ids
+        assert not any("007" in item for item in fehler), fehler
+
+        # A-37: widersprechende Nummer im Lauf-Ordner ist eine benannte Blockade.
+        _job(root, "038", "001", manifest={
+            "run": 39, "beendet": "2026-12-03T10:50:00Z",
+            "jobs": [{"nr": "001", "rolle": "distill"}],
+        })
+        ids, fehler = _scan(root)
+        assert "D-39-001" not in ids
+        assert any("run 39 passt nicht zum Ordner 038" in item for item in fehler), fehler
 
         # Flacher Lauf mit mehreren Jobs ist ebenfalls eine Blockade.
         _job(root, "34", manifest={
@@ -183,7 +213,7 @@ def self_test() -> None:
             '{"nr": "003"}', encoding="utf-8"
         )
         ids, fehler = _scan(root)
-        assert sum(1 for id_ in ids if id_.startswith("D-7-")) == 1, ids
+        assert "D-7-003" in ids and len(ids) == len(set(ids)), ids
         assert not any("jobs/003" in item for item in fehler), fehler
 
         # meta.json ohne exit ist kein Absturz; der Status bleibt benannt.
