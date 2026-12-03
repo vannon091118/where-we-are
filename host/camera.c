@@ -19,7 +19,7 @@ float host_camera_vpx_per_world(const host_camera_t *camera) {
 void host_camera_clamp(host_camera_t *camera) {
     if (!camera) return;
     camera->center_x = host_field_wrap_x(camera->center_x);
-    /* y endet am Pol: dieselbe Klemme wie im Sampler, keine zweite Regel. */
+    /* y endet am Pol: dieselbe Klemme wie im Sampler. */
     camera->center_y = host_field_clamp_y(camera->center_y);
     float scale = host_camera_vpx_per_world(camera);
     if (scale <= 0.0f) return;

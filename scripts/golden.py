@@ -47,9 +47,35 @@ def head_payload(rel: Path) -> dict | None:
         return None
 
 
+def _geerbt(pfad: str, elternteil: str) -> bool:
+    """Inhalt im Arbeitsbaum identisch mit dem hereingemergten Elternteil."""
+    result = subprocess.run(
+        ["git", "diff", "--quiet", elternteil, "--", pfad],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    return result.returncode == 0
+
+
+def _hereingemergt() -> str:
+    result = subprocess.run(
+        ["git", "rev-parse", "--verify", "-q", "MERGE_HEAD"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def kernel_changed() -> bool:
-    tracked = git("diff", "--name-only", "HEAD", "--", KERNEL).strip()
-    untracked = git("ls-files", "--others", "--exclude-standard", "--", KERNEL).strip()
+    """Kern geaendert gegen HEAD, ohne was unveraendert vom Merge kam.
+
+    Ein Merge traegt Aenderungen des anderen Elternteils mit. Die sind in ihrem
+    eigenen Commit belegt; sie hier als neue Kernänderung zu zaehlen, wuerde
+    `NO_EFFECT` fuer einen Stand melden, der dort schon geprueft wurde.
+    """
+    tracked = git("diff", "--name-only", "HEAD", "--", KERNEL).split()
+    hereingemergt = _hereingemergt()
+    if hereingemergt:
+        tracked = [pfad for pfad in tracked if not _geerbt(pfad, hereingemergt)]
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", KERNEL).split()
     return bool(tracked or untracked)
 
 

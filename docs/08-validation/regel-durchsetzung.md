@@ -226,6 +226,14 @@ sie nicht erneut: `preflight_evidence.geerbte` vergleicht den Arbeitsbaum mit
 Ausnahme verlangte der Merge von `main` Belege fuer Dateien, die `main` selbst
 schon belegt hat (`host/m1_commands.txt` und die drei raylib-Belege).
 
+`golden.kernel_changed` zieht dieselbe Grenze: Kernpfade, die im Arbeitsbaum
+unveraendert dem hereingemergten Elternteil entsprechen, zaehlen nicht als
+Kernaenderung dieses Commits. Sie sind im Eltern-Commit belegt; ohne die
+Ausnahme meldete `NO_EFFECT` einen Stand, der dort schon geprueft wurde
+(gesehen beim Merge von #111: `simcore_views.h`, `world_commands.c` und der
+Feldschutz kamen unveraendert von `main`). Eine neue Kernaenderung im Merge
+selbst bleibt eine Aenderung und muss den Ergebnis-Hash bewegen.
+
 Zwei Freigaben braucht ein Merge, der Content und Startzustand gleichzeitig
 bewegt: `--authorization` deckt den Vertrag, `--start-authorization` den
 Startzustand. Vorher nahm `golden.py` fuer beides dieselbe ID und konnte
