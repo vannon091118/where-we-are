@@ -30,6 +30,13 @@
       "reason": "Staettenbau im Paritaetsvektor belegen: der Vektor baut aus freiem Boden eine Schmiede, damit der Kernbefehl buildsite im kanonischen Vektor wirkt und nicht wirkungslos bleibt.",
       "authorizedBy": "owner",
       "date": "2026-12-01"
+    },
+    {
+      "id": "CHG-5",
+      "kind": "contract",
+      "reason": "Handsammeln im Paritaetsvektor belegen: die fuenf hand_gather-Rezepte kommen ohne Werkzeug aus, verbrauchen ihre Quelle und der Host meldet die Zusatzmaterialien an; der Vektor muss den neuen Rezeptstand und die Quellenertzuege abbilden.",
+      "authorizedBy": "owner",
+      "date": "2026-12-03"
     }
   ]
 }

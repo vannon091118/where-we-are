@@ -13,6 +13,7 @@
 #define RECIPE_SIMPLE 11
 #define RECIPE_MATERIAL 12
 #define RECIPE_WRONG_SITE 13
+#define RECIPE_HAND 14
 #define CYCLE_TICKS 50
 
 /* Rezept anmelden: Ort, Werkzeug, Material und Ergebnis wie aus content/. */
@@ -112,6 +113,33 @@ void run_recipe_tests(void) {
     int taken = world && craft(world, 1, RECIPE_CHOP) == SIMCORE_OK
         && recipe_of(world, 0) == RECIPE_CHOP && workplace_of(world, 0) == TREE_ID;
     CHECK("Mit Werkzeug nimmt die Person Rezept und Arbeitsplatz an", taken);
+
+    /* Handsammeln: die Stätte selbst ist die Quelle; der Vorrat dort wird
+       verbraucht, das Ergebnis steht danach im Lager. */
+    simcore_world_t *hands = workshop(809, 0);
+    int hands_ready = hands
+        && define(hands, RECIPE_HAND, SIMCORE_SITE_TREE, -1, -1, 0,
+                  SIMCORE_RES_BRANCH, 1000) == SIMCORE_OK
+        && craft(hands, 1, RECIPE_HAND) == SIMCORE_OK
+        && recipe_of(hands, 0) == RECIPE_HAND
+        && simcore_tick(hands, CYCLE_TICKS) == SIMCORE_OK
+        && lot(hands, STORE_ID, SIMCORE_RES_BRANCH) == 6000
+        && lot(hands, TREE_ID, SIMCORE_RES_BRANCH) == 4000
+        && lot(hands, STORE_ID, SIMCORE_RES_WOOD_LOG) == 0;
+    CHECK("Handsammeln verbraucht die Quelle und bucht das Ergebnis", hands_ready);
+
+    simcore_world_t *empty = workshop(810, 0);
+    int empty_ready = empty
+        && define(empty, RECIPE_HAND, SIMCORE_SITE_TREE, -1, -1, 0,
+                  SIMCORE_RES_BRANCH, 1000) == SIMCORE_OK
+        && simcore_dispatch(empty, &(simcore_command_t_payload){
+               SIMCORE_CMD_CONSUME_LOT, TREE_ID, SIMCORE_RES_BRANCH, 5000, 0 })
+            == SIMCORE_OK
+        && craft(empty, 1, RECIPE_HAND) == SIMCORE_OK
+        && simcore_tick(empty, CYCLE_TICKS) == SIMCORE_OK
+        && lot(empty, STORE_ID, SIMCORE_RES_BRANCH) == 5000
+        && lot(empty, TREE_ID, SIMCORE_RES_BRANCH) == 0;
+    CHECK("Ohne Quelle liefert Handsammeln nichts", empty_ready);
 
     /* Ablehnungen: unbekanntes Rezept, unbekannte Person, Stätte fehlt. */
     CHECK("Ein unbekanntes Rezept wird abgewiesen",
@@ -279,6 +307,8 @@ void run_recipe_tests(void) {
     simcore_destroy(second);
     simcore_destroy(lost);
     simcore_destroy(shortage);
+    simcore_destroy(empty);
+    simcore_destroy(hands);
     simcore_destroy(plain);
     simcore_destroy(bare);
     simcore_destroy(world);

@@ -90,7 +90,7 @@ Am 01.12.2026 wurde die Kette in diesem Linux-Container ausgeführt, nachdem
 | Content, Gelände-/Asset-Atlas | Exit 0, 226 Zeichnungen |
 | `verify_visual_assets.py` | PASS |
 | `make -C cpp-core all` | Exit 0 |
-| `make -C cpp-core test` | Exit 0, `377 passed, 0 failed` |
+| `make -C cpp-core test` | Exit 0, `379 passed, 0 failed` |
 | `make -C host` | Exit 0, ELF 64-bit, 1.701.872 Bytes |
 
 Der Host wurde gebaut, aber nicht gestartet: In diesem Container gibt es keinen
