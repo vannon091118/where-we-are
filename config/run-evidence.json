@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "zweck": "Beleg je Arbeitsstand: entweder ein Lauf im lokalen Archiv oder ein dokumentierter Ersatz mit Werkzeug-Ergebnis.",
   "arbeit": {
-    "datum": "2026-12-03",
+    "datum": "2026-12-04",
     "art": "ersatz",
-    "grund": "Git-Konsolidierung: Doku-Abschnitt aus backup-local und Testzahl 395 uebernommen, zwei Aenderungen aus dem Menue-Branch; die CI-Konfiguration bleibt entfernt.",
-    "beleg": "Preflight PASS auf dem Stand; test_simcore 395/395 gruen, golden --check PASS, git ls-files -ci leer. Audit-Abnahme fuer HEAD blockt: kein Bericht fuer HEAD, letzter Bericht 6.95 / 10.00; parity --check blockt an der Referenzmaschine.",
+    "grund": "Auditinhalt: ausfuehrliche Umsetzungsauftraege, Offene-Punkte-Abgleich und Detailpflicht fuer Berichte nach 4170744; Verlauf-Selbsttest datumunabhaengig.",
+    "beleg": "Preflight PASS auf dem Stand; test_simcore 395/395 gruen, Build gruen, git ls-files -ci leer. audit_pruefen --self-test PASS, audit_abnahme --self-test PASS, audit_pruefen ueber alle Berichte Exit 0. Audit-Abnahme fuer HEAD blockt: kein Bericht fuer HEAD.",
     "agenten": [
       "Audit"
     ],
-    "stand": "2a4585aaf355b1bbd9ad5efbc6c3a673610ba1fdb5a845a2a74231157119530a",
+    "stand": "f9bf9c40e8315b02dfefa205491500a89f9a2086d5873fdb581c0cd87352ed45",
     "standVersion": 2
   }
 }

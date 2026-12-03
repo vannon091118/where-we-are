@@ -20,6 +20,7 @@ from audit_bericht import (
     GIT_ENV, MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, berichte,
     kein_ci, protokoll, stand_aktuell, vorige,
 )
+from audit_pruefen import pruefen
 
 WHITELIST_ARGV = (
     ("python3", "scripts/preflight.py"),
@@ -98,10 +99,6 @@ def belege_ausfuehren(wurzel: Path, eintraege: dict[str, int]) -> list[str]:
     return fehler
 
 
-
-from audit_pruefen import pruefen
-
-
 def abnahme(wurzel: Path, stufe: str) -> int:
     ci = kein_ci(wurzel)
     if ci:
@@ -161,11 +158,17 @@ def self_test() -> None:
             "- git status --porcelain => Exit 0\n", encoding="utf-8"
         )
         zeilen = "\n".join(f"| {k} | 10.00 | `git status --porcelain` Exit 0 |" for k in KATEGORIEN)
+        auftrag = (
+            "- A-01: Abnahme in `scripts/abnahme_merge.sh` belegen: Gate, Schwelle "
+            "und Merge ausfuehren, Bericht mit `Stand:` committen; "
+            "Beleg: `git status --porcelain` Exit 0."
+        )
         bericht = (
-            "## User Aufgabe\nAuftrag.\n\n## Ergebnis letztes Audit\nLetztes Audit: keins\n\n"
+            "## User Aufgabe\nAuftrag.\n\n"
+            "## Ergebnis letztes Audit\nLetztes Audit: keins\nOffene Punkte: 0\n\n"
             f"## Audit\n| Kategorie | Note | Begruendung |\n|---|---|---|\n{zeilen}\n\n"
             "## Gesamtbewertung\nGesamt: 10.00 / 10.00\n\n"
-            "## Umsetzungsauftraege\n- A-01: Nichts offen, Abnahme erteilt.\n"
+            f"## Umsetzungsauftraege\n{auftrag}\n"
         )
         datei = root / "audit" / "probe.md"
         datei.write_text(bericht, encoding="utf-8")
@@ -221,4 +224,7 @@ def self_test() -> None:
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        self_test()
+        sys.exit(0)
     sys.exit(abnahme(Path(__file__).resolve().parent.parent, sys.argv[1] if len(sys.argv) > 1 else "merge"))

@@ -14,8 +14,9 @@ import sys
 from pathlib import Path
 
 from audit_bericht import (
-    AUFTRAG, GESAMT, KATEGORIEN, STAND, auswertung, belege_gebunden, berichte,
-    kette, kein_ci, protokoll, stand_gebunden, vorige,
+    AUFTRAG, GESAMT, KATEGORIEN, STAND, ausfuehrlich, auswertung,
+    belege_gebunden, berichte, detail_pflicht, kette, kein_ci, protokoll,
+    stand_gebunden, vorige,
 )
 
 
@@ -30,10 +31,11 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
     gebunden = stand_gebunden(wurzel, stand.group(1))
     if gebunden:
         return [f"{rel}: {gebunden}"]
+    detail = detail_pflicht(wurzel, stand.group(1))
     _, gesamt, fehler, teile = auswertung(text, rel)
     if fehler:
         return list(dict.fromkeys(fehler))
-    _, vorige_fehler = vorige(teile, wurzel, rel)
+    _, vorige_fehler = vorige(teile, wurzel, rel, detail)
     fehler.extend(vorige_fehler)
 
     auftraege = AUFTRAG.findall(teile["Umsetzungsauftraege"])
@@ -42,6 +44,11 @@ def pruefen(pfad: Path, wurzel: Path) -> list[str]:
     for id_, satz in auftraege:
         if len(satz.strip()) < 12:
             fehler.append(f"{rel}: Auftrag {id_} ist kein umsetzbarer Satz")
+        elif detail and not ausfuehrlich(satz):
+            fehler.append(
+                f"{rel}: Auftrag {id_} ist keine ausfuehrliche Umsetzung "
+                "(was, wo, wie, Beleg)"
+            )
 
     kettenfehler = kette(teile, stand.group(1), wurzel, pfad)
     if kettenfehler:
@@ -80,13 +87,17 @@ def self_test() -> None:
         subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "Basis"], cwd=root, check=True, env=env)
         sha0 = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, env=env).stdout.strip()
         zeilen = "\n".join(f"| {k} | 10.00 | `make audit` Exit 0 |" for k in KATEGORIEN)
+        auftrag = (
+            "- A-01: Abnahme in `scripts/audit_pruefen.py` belegen: Selbsttest und "
+            "Abnahme ausfuehren, Bericht mit `Stand:` committen; Beleg: `make audit` Exit 0."
+        )
         gut = (
-            f"## User Aufgabe\nStand: {sha0}\nAuftrag.\n\n## Ergebnis letztes Audit\nLetztes Audit: keins\n\n"
+            f"## User Aufgabe\nStand: {sha0}\nAuftrag.\n\n"
+            "## Ergebnis letztes Audit\nLetztes Audit: keins\nOffene Punkte: 0\n\n"
             f"## Audit\n| Kategorie | Note | Begruendung |\n|---|---|---|\n{zeilen}\n\n"
             "## Gesamtbewertung\nGesamt: 10.00 / 10.00\n\n"
-            "## Umsetzungsauftraege\n- A-01: Nichts offen, Abnahme erteilt.\n"
+            f"## Umsetzungsauftraege\n{auftrag}\n"
         )
-        gut = gut.replace("Stand: 0000000", f"Stand: {sha0}")
         datei = root / "audit" / "test.md"
         datei.write_text(gut, encoding="utf-8")
         assert pruefen(datei, root) == ["audit/test.md: Belegprotokoll fehlt: audit/belege/test.txt"]
@@ -100,6 +111,38 @@ def self_test() -> None:
             (gut + "\n## Audit\n", "doppelt"),
             (gut.replace("`make audit` Exit 0", "`make gate` Exit 0"), "fehlt im Protokoll"),
             (gut + "\n## Audit\n## Audit\n", "doppelt"),
+            (gut.replace(
+                auftrag,
+                "- A-01: Nur ein Stichwort ohne Pfad und ohne Beleg, aber lang "
+                "genug fuer die Laengenpruefung.",
+            ), "ausfuehrliche Umsetzung"),
+            (gut.replace("Offene Punkte: 0\n", ""), "'Offene Punkte: <n>' fehlt"),
+            (gut.replace(
+                auftrag,
+                "- A-01: Nur ein Stichwort ohne Pfad, lang genug fuer die "
+                "Laengenpruefung; Beleg: `scripts/audit_pruefen.py` Exit 0.",
+            ), "ausfuehrliche Umsetzung"),
+            (gut.replace(
+                auftrag,
+                "- A-01: Nur in `scripts/audit_pruefen.py` lang genug fuer die "
+                "Laengenpruefung; Beleg: irgendwas.",
+            ), "ausfuehrliche Umsetzung"),
+            (gut.replace(
+                auftrag,
+                "- A-01: Nur in `x.y` lang genug fuer die Laengenpruefung; "
+                "Beleg: `make audit` Exit 0.",
+            ), "ausfuehrliche Umsetzung"),
+            (gut.replace(
+                auftrag,
+                "- A-01: Nur in `scripts/audit_pruefen.py` ohne Beleg, aber lang "
+                "genug fuer die Laengenpruefung.",
+            ), "ausfuehrliche Umsetzung"),
+            (gut.replace(
+                auftrag,
+                "- A-01: Nur und/oder ohne Pfad, aber lang genug fuer die "
+                "Laengenpruefung; Beleg: `make audit` Exit 0.",
+            ), "ausfuehrliche Umsetzung"),
+            (gut.replace("Offene Punkte: 0", "Offene Punkte: 3"), "!= 0 offene Zeilen"),
         ):
             datei.write_text(kaputt, encoding="utf-8")
             assert any(erwartet in item for item in pruefen(datei, root)), (erwartet, pruefen(datei, root))
@@ -128,6 +171,24 @@ def self_test() -> None:
         fremd = neu.replace(f"Stand: {sha}", "Stand: deadbeef")
         datei.write_text(fremd, encoding="utf-8")
         assert any("kein Vorfahr" in item or "kein Commit-Hash" in item for item in pruefen(datei, root)), pruefen(datei, root)
+
+        # A-03: Status exakt an der Auftragszeile, nicht per Substring.
+        (root / "audit" / "alt.md").write_text(
+            "## Umsetzungsauftraege\n"
+            "- A-01: erledigt, Beleg da.\n"
+            "- A-02: erledigt, Beleg da.\n",
+            encoding="utf-8",
+        )
+        verschraenkt = (
+            "## Ergebnis letztes Audit\nLetztes Audit: audit/alt.md\n"
+            "Offene Punkte: 1\n"
+            "- A-01: erledigt; A-02 ist erledigt.\n"
+            "- A-02: offen, Grund: fehlt.\n"
+        )
+        offen, fehler = vorige(
+            {"Ergebnis letztes Audit": verschraenkt}, root, "probe.md", True
+        )
+        assert (offen, fehler) == (1, []), (offen, fehler)
 
         # Eine getrackte CI-Datei ist eine Blockade, eine ungetrackte nicht.
         ci = root / ".github" / "workflows" / "ci.yml"

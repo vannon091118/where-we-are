@@ -12,12 +12,16 @@ Kurz und ohne Ausschmueckung: welcher Auftrag wurde geprueft, welcher Stand
 
 Letztes Audit: audit/<datei>.md
 
+Offene Punkte: <n>
+
 - A-01: erledigt, Beleg: <Kommando mit Exit>
 - A-02: offen, Grund: <was fehlt, warum es nicht in dieser Phase lag>
 - A-03: offen, Grund: ...
 
-Jeder Auftrag aus dem letzten Audit steht hier mit Status. Ein offener Punkt
-blockiert PR und Merge, bis er erledigt oder begruendet geschlossen ist.
+Jeder Auftrag aus dem letzten Audit steht hier mit Status. Die Zahl
+`Offene Punkte: <n>` muss zu den Zeilen mit `offen` passen; der Validator
+rechnet nach. Ein offener Punkt blockiert PR und Merge, bis er erledigt oder
+begruendet geschlossen ist.
 
 ## Audit
 
@@ -40,8 +44,12 @@ Gesamt: 0.00 / 10.00
 
 ## Umsetzungsauftraege
 
-- A-01: <ein Satz, was gebaut oder korrigiert wird, wo, mit welchem Beleg>
-- A-02: ...
+Jeder Auftrag ist eine ausfuehrliche Umsetzung, kein Stichwort: was gebaut oder
+korrigiert wird, wo (Pfad/Datei), wie (Schritte oder Verhalten) und womit es
+belegt wird (`<kommando>` mit Exit). Neue Doku ist kein Auftrag.
+
+- A-01: <was> in `<pfad/datei>`: <wie, in zwei bis vier Schritten>; Beleg: `<kommando>` Exit <n>.
+- A-02: <was> in `<pfad/datei>`: <wie>; Beleg: `<kommando>` Exit <n>.
 
 Die Gesamtnote ist das arithmetische Mittel der zehn Kategorien; der
 Validator rechnet nach. Die Kriterien stehen in

@@ -17,20 +17,33 @@ umsetzbare Auftraege. Ein Bericht ohne diese Teile blockt den Preflight.
 1. `## User Aufgabe` — Zeile `Stand: <sha>` des geprueften Commits, dann
    Auftrag in wenigen Saetzen, ohne Selbstlob. Der Stand muss ein Vorfahr von
    `HEAD` sein, sonst blockt der Preflight.
-2. `## Ergebnis letztes Audit` — `Letztes Audit: audit/<datei>.md` und je
-   Auftrag aus diesem Bericht eine Zeile mit `erledigt` (mit Beleg) oder
-   `offen` (mit Grund). Ein offener Punkt blockiert PR und Merge.
+2. `## Ergebnis letztes Audit` — `Letztes Audit: audit/<datei>.md`, die Zeile
+   `Offene Punkte: <n>` und je Auftrag aus diesem Bericht eine Zeile mit
+   `erledigt` (mit Beleg) oder `offen` (mit Grund). Die Zahl muss zu den
+   `offen`-Zeilen passen; der Validator zaehlt nach. Ein offener Punkt
+   blockiert PR und Merge unabhaengig von der Note.
 3. `## Audit` — Tabelle mit genau diesen zehn Kategorien, Note als Zahl mit
    zwei Nachkommastellen (0.00–10.00) und einer Begruendung. Jede Zeile nennt
    mindestens ein Kommando in Backticks und `Exit <n>`; eine Zeile ohne Beleg
    blockt, auch mit 10.00.
 4. `## Gesamtbewertung` — `Gesamt: X.XX / 10.00`, arithmetisches Mittel der
    zehn Kategorien. Eine abweichende Summe blockt.
-5. `## Umsetzungsauftraege` — nummerierte Auftraege `A-NN` mit einem Satz:
-   was, wo, mit welchem Beleg. Bei einer Gesamtnote unter 10.00 mindestens
-   einer; bei 10.00 darf der Bericht die Abnahme ohne Auftrag aussprechen.
+5. `## Umsetzungsauftraege` — nummerierte Auftraege `A-NN`, jeder eine
+   ausfuehrliche Umsetzung: was gebaut oder korrigiert wird, wo (Pfad/Datei),
+   wie (Schritte oder Verhalten) und womit es belegt wird (Kommando mit
+   Exit). Ein Stichwort ohne Pfad und ohne Beleg ist kein Auftrag; neue Doku
+   ist kein Auftrag. Bei einer Gesamtnote unter 10.00 mindestens einer; bei
+   10.00 darf der Bericht die Abnahme ohne Auftrag aussprechen.
+
+Die Detailpflicht gilt fuer Berichte mit einem `Stand:` nach `4170744` (dem
+letzten Phasenstand vor dieser Regel); die fuenf Berichte bis dahin bleiben
+Bestand. `scripts/audit_bericht.py` prueft die Pflicht an neuen Berichten
+mechanisch, nicht als Erinnerung.
 
 ## Die zehn Kategorien und ihre festen Kriterien
+
+Die zehn Kategorien sind fest und decken den User-Scope und die Produktvision
+ab; eine Aenderung ist Code und Doku im selben Commit.
 
 | Kategorie | 10.00 bedeutet |
 |---|---|
@@ -47,14 +60,16 @@ umsetzbare Auftraege. Ein Bericht ohne diese Teile blockt den Preflight.
 
 ## Schwellen
 
-Der Validator rechnet, nicht der Auditor:
+Der Validator rechnet, nicht der Auditor. Die offenen Punkte aus dem letzten
+Audit zaehlen unabhaengig von der Note: Der Validator zaehlt sie in
+`Ergebnis letztes Audit` und blockt PR und Merge, solange einer offen ist.
 
 - **PR-Freigabe:** Gesamt ≥ 9.00, keine Kategorie < 8.00, kein offener Punkt
   aus dem letzten Audit.
 - **Merge-Freigabe:** Gesamt 10.00, keine Kategorie < 9.50, kein offener
   Punkt aus dem letzten Audit.
 
-Beide Schwellen stehen als Konstanten in `scripts/audit_pruefen.py`; wer sie
+Beide Schwellen stehen als Konstanten in `scripts/audit_bericht.py`; wer sie
 aendert, aendert Code und Doku im selben Commit. `--abnahme pr` und
 `--abnahme merge` liefern Exit 1 unter der Schwelle, ohne dass jemand die
 Zahlen nachrechnen muss. Ein Merge unter der Schwelle ist kein
@@ -81,7 +96,7 @@ aeltesten muss seinen Vorgaenger nennen (Kette).
 Jede Zeile in `audit/belege/<phase>.txt` (`- <kommando> => Exit <n>`) wird bei
 `--abnahme` tatsaechlich gestartet und ihr Exit mit dem behaupteten Wert
 verglichen. Die Whitelist steht als Argumentvektor in
-`scripts/audit_bericht.py` (`WHITELIST_ARGV`): Preflight, `make audit`, beide
+`scripts/audit_abnahme.py` (`WHITELIST_ARGV`): Preflight, `make audit`, beide
 Selbsttests, `bash -n scripts/abnahme_merge.sh` sowie lesende `git ls-files`,
 `git show`, `git rev-parse`, `git status`, `git log`, `grep`, `rg` und
 `git config --get/--get-regexp/--list`. Alles andere, Shell-Metazeichen,
@@ -114,10 +129,11 @@ Damit ist eine Grenze akzeptiert, nicht offen:
 
 1. Umsetzung und lokales Gate (`python3 scripts/preflight.py`) sind fertig.
 2. Der Audit wird als eigener Subagent gefahren (spawn, nicht Selbstpruefung),
-   mit dem Auftrag, die zehn Kategorien zu bewerten und den Bericht im
-   vorgegebenen Aufbau zu liefern.
+   mit dem Auftrag, die zehn Kategorien zu bewerten, offene Punkte zu pruefen
+   und den Bericht mit ausfuehrlichen Auftraegen im vorgegebenen Aufbau zu
+   liefern.
 3. Der Main-Agent legt den Bericht als `audit/<phase>.md` ab; der Validator
-   prueft Format, Mittel und Abgleich mit dem letzten Audit.
+   prueft Format, Mittel, offene Punkte und Abgleich mit dem letzten Audit.
 4. Unter der PR-Schwelle bleibt der PR offen; die Auftraege gehen in die
    naechste Phase und stehen dort unter `Ergebnis letztes Audit`.
 5. Vor Push und Merge: `python3 scripts/audit_pruefen.py --abnahme pr` bzw.
