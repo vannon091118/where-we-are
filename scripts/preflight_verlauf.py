@@ -10,14 +10,12 @@ zum lokalen Inhalt passt. Die Erkennung liegt in `verlauf_daten.scan`.
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import sys
-import tempfile
 from collections import Counter
 from pathlib import Path
 
-from verlauf_daten import JOBS, KOMPRESSION, scan
+from verlauf_daten import scan
 
 VERLAUF = "docs/00-governance/agent-verlauf.md"
 DOKUMENTE = "verlauf"
@@ -42,6 +40,36 @@ def _tabelle(text: str) -> tuple[list[str], str | None]:
             return [], f"Zeile mit {len(spalten)} statt {SPALTEN} Spalten: {zeile[:60]}"
         ids.append(spalten[0])
     return ids, None
+
+
+def _kopf(dokument: str) -> dict[str, str]:
+    felder: dict[str, str] = {}
+    for zeile in dokument.splitlines():
+        if not zeile.startswith("- ") or ":" not in zeile:
+            continue
+        name, wert = zeile[2:].split(":", 1)
+        felder[name.strip()] = wert.strip()
+    return felder
+
+
+def _pruefe_dokument(dokument: str, eintrag: dict[str, str]) -> str | None:
+    """Kopf und Inhalt muessen exakt zum lokalen Artefakt passen."""
+    kopf = _kopf(dokument)
+    soll = {
+        "Datum": eintrag["datum"], "Art": eintrag["art"],
+        "Lauf": eintrag["lauf"], "Status": eintrag["status"],
+        "Lokale Quelle": f"`{eintrag['quelle']}`",
+        "Inhalt sha256": f"`{eintrag['digest']}`",
+    }
+    for name, wert in soll.items():
+        if kopf.get(name) != wert:
+            return f"Kopf {name}={kopf.get(name)!r} statt {wert!r}"
+    teile = dokument.split(FENCE)
+    if len(teile) < 3 or not teile[1].startswith("text\n"):
+        return "Inhalt nicht eingefasst"
+    if teile[1][len("text\n"):].rstrip("\n") != eintrag["inhalt"].rstrip():
+        return "Inhalt weicht vom lokalen Artefakt ab"
+    return None
 
 
 def _dokument(eintrag: dict[str, str]) -> str:
@@ -88,17 +116,31 @@ def sammeln(root: Path) -> int:
         return 1
     vorhanden = set(ids)
     offen = [eintrag for eintrag in gefunden if eintrag["id"] not in vorhanden]
-    if not offen:
+    (root / DOKUMENTE).mkdir(parents=True, exist_ok=True)
+    repariert = 0
+    for eintrag in gefunden:
+        if eintrag["id"] not in vorhanden:
+            continue
+        pfad = root / DOKUMENTE / f"{eintrag['id']}.md"
+        try:
+            dokument = pfad.read_text(encoding="utf-8")
+        except OSError:
+            dokument = ""
+        if _pruefe_dokument(dokument, eintrag) is None:
+            continue
+        pfad.write_text(_dokument(eintrag), encoding="utf-8")
+        repariert += 1
+    if not offen and not repariert:
         print("Verlauf: keine neuen fertigen Artefakte")
         return 0
-    (root / DOKUMENTE).mkdir(parents=True, exist_ok=True)
     for eintrag in offen:
         (root / DOKUMENTE / f"{eintrag['id']}.md").write_text(
             _dokument(eintrag), encoding="utf-8"
         )
-    rows = "\n".join(_zeile(eintrag) for eintrag in offen)
-    (root / VERLAUF).write_text(text.rstrip("\n") + "\n" + rows + "\n", encoding="utf-8")
-    print(f"Verlauf ergaenzt: {len(offen)} Dokumente")
+    if offen:
+        rows = "\n".join(_zeile(eintrag) for eintrag in offen)
+        (root / VERLAUF).write_text(text.rstrip("\n") + "\n" + rows + "\n", encoding="utf-8")
+    print(f"Verlauf ergaenzt: {len(offen)} Dokumente, repariert: {repariert}")
     for eintrag in offen:
         print(f"- {eintrag['id']} ({eintrag['art']}, {eintrag['status']})")
     return 0
@@ -150,8 +192,9 @@ def prune(root: Path) -> int:
         except OSError:
             print(f"uebersprungen (kein Dokument): {eintrag['quelle']}")
             continue
-        if f"Inhalt sha256: `{eintrag['digest']}`" not in inhalt:
-            print(f"uebersprungen (Dokument veraltet): {eintrag['quelle']}")
+        abweichung = _pruefe_dokument(inhalt, eintrag)
+        if abweichung:
+            print(f"uebersprungen (Dokument veraltet: {abweichung}): {eintrag['quelle']}")
             continue
         if not _in_head(root, relativ) or not _zeile_in_head(root, eintrag["id"]):
             print(f"uebersprungen (nicht in HEAD committet): {eintrag['quelle']}")
@@ -191,113 +234,12 @@ def check(root: Path, blocking: list[str]) -> None:
         except OSError:
             blocking.append(f"Verlaufsdokument fehlt: {pfad.relative_to(root).as_posix()}")
             continue
-        if f"Inhalt sha256: `{eintrag['digest']}`" not in dokument:
+        abweichung = _pruefe_dokument(dokument, eintrag)
+        if abweichung:
             blocking.append(
-                f"Verlaufsdokument veraltet: {pfad.relative_to(root).as_posix()}; "
+                f"Verlaufsdokument veraltet: {pfad.relative_to(root).as_posix()}: {abweichung}; "
                 "python3 scripts/preflight_verlauf.py --sammeln"
             )
-
-
-def self_test() -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        (root / "docs" / "00-governance").mkdir(parents=True)
-        (root / VERLAUF).write_text(f"# Verlauf\n\n{KOPF}\n{TRENNER}\n", encoding="utf-8")
-        (root / KOMPRESSION).mkdir(parents=True)
-        probe = root / KOMPRESSION / "2026-12-03-0817-thema.md"
-        probe.write_text("verdichteter Inhalt", encoding="utf-8")
-
-        def job(lauf: str, nr: str, flach: bool, exit_code: int) -> None:
-            ordner = root / JOBS / lauf if flach else root / JOBS / lauf / "jobs" / nr
-            ordner.mkdir(parents=True)
-            (ordner / "meta.json").write_text(
-                json.dumps({"rolle": "distill", "id": int(lauf), "exit": exit_code}),
-                encoding="utf-8",
-            )
-            (ordner / "result.md").write_text(f"report {lauf}", encoding="utf-8")
-
-        job("7", "003", False, 0)
-        (root / JOBS / "7" / "manifest.json").write_text(
-            '{"run": 7, "beendet": "2026-12-03T08:00:00Z"}', encoding="utf-8"
-        )
-        job("9", "001", True, 96)
-        (root / JOBS / "9" / "manifest.json").write_text(
-            '{"run": 9, "jobs": [{"nr": "001", "rolle": "distill"}]}', encoding="utf-8"
-        )
-        archiv = root / JOBS / "jobs" / "6" / "jobs" / "003"
-        archiv.mkdir(parents=True)
-        (archiv / "meta.json").write_text(
-            '{"rolle": "distill", "id": 6, "exit": 0}', encoding="utf-8"
-        )
-        (archiv / "result.md").write_text("report 6", encoding="utf-8")
-
-        gefunden, fehler = scan(root)
-        assert fehler == [], fehler
-        ids = {eintrag["id"]: eintrag for eintrag in gefunden}
-        assert set(ids) == {"K-2026-12-03-0817-thema", "D-7-003", "D-9-001", "D-6-003"}, ids
-        assert ids["D-7-003"]["datum"] == "2026-12-03"
-        assert ids["D-7-003"]["status"] == "ok"
-        assert ids["D-9-001"]["status"] == "exit=96"
-
-        bloecke: list[str] = []
-        check(root, bloecke)
-        assert len(bloecke) == 4, bloecke
-        assert sammeln(root) == 0
-        dokument = (root / DOKUMENTE / "K-2026-12-03-0817-thema.md").read_text(encoding="utf-8")
-        assert "verdichteter Inhalt" in dokument
-        bloecke = []
-        check(root, bloecke)
-        assert bloecke == [], bloecke
-        assert sammeln(root) == 0
-
-        probe.write_text("geaenderter Inhalt", encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert any("veraltet" in item for item in bloecke), bloecke
-
-        text = (root / VERLAUF).read_text(encoding="utf-8")
-        doppelt = "| K-1 | x | x | x | x | x |\n"
-        (root / VERLAUF).write_text(text + doppelt + doppelt, encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert any("doppelt" in item for item in bloecke), bloecke
-        (root / VERLAUF).write_text(text + "| K-1 | x | x |\n", encoding="utf-8")
-        bloecke = []
-        check(root, bloecke)
-        assert any("Spalten" in item for item in bloecke), bloecke
-        (root / VERLAUF).write_text(text, encoding="utf-8")
-
-        # Laufender Job ist nicht fertig und wird nicht gesammelt.
-        job("12", "001", False, 0)
-        (root / JOBS / "12" / "meta.json").write_text(
-            '{"rolle": "distill", "id": 12}', encoding="utf-8"
-        )
-        (root / JOBS / "12" / "manifest.json").write_text(
-            '{"run": 12, "status": "running"}', encoding="utf-8"
-        )
-        gefunden, fehler = scan(root)
-        assert "D-12-001" not in {eintrag["id"] for eintrag in gefunden}
-        assert fehler == [], fehler
-
-        # Unlesbare Datei ist eine benannte Blockade, kein Absturz.
-        (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").write_bytes(b"\xff\xfe")
-        bloecke = []
-        check(root, bloecke)
-        assert any("unlesbar" in item for item in bloecke), bloecke
-        assert sammeln(root) == 1
-        (root / KOMPRESSION / "2026-12-03-9999-kaputt.md").unlink()
-
-        # Fehlerhafter Job mit veraltetem exit=0 im Meta darf nicht als ok gelten.
-        job("13", "001", False, 0)
-        (root / JOBS / "13" / "manifest.json").write_text(
-            '{"run": 13, "status": "completed_with_errors", ' +
-            '"jobs": [{"nr": "001", "rolle": "distill", "status": "fehler"}]}',
-            encoding="utf-8",
-        )
-        gefunden, fehler = scan(root)
-        assert "D-13-001" not in {eintrag["id"] for eintrag in gefunden}
-        assert any("fehlerhaft" in item for item in fehler), fehler
-    print("preflight_verlauf: Selbsttest bestanden")
 
 
 def main() -> int:
@@ -309,6 +251,7 @@ def main() -> int:
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     if args.self_test:
+        from verlauf_selbsttest import self_test
         self_test()
         return 0
     if args.sammeln:

@@ -38,13 +38,16 @@ Das Datum kommt aus `manifest.json` (`beendet`/`gestartet`), sonst aus der
 Dateizeit.
 
 Laufende Jobs (`manifest.status: running`) sind nicht fertig und kommen nicht
-in den Verlauf; ein Report ohne `exit` blockt mit "nicht abgeschlossen", eine
-unlesbare Datei blockt mit ihrem Pfad statt mit einem Absturz.
+in den Verlauf; liegt trotzdem ein `result.md` daneben, blockt der Lauf mit
+"laeuft noch (running)" statt still zu verschwinden. Ein Report ohne `exit`
+blockt mit "nicht abgeschlossen", eine unlesbare Datei blockt mit ihrem Pfad
+statt mit einem Absturz.
 
 `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende Dokumente
 und Zeilen. Der Preflight ruft `--check` bei jedem Lauf auf: eine fertige
-lokale Datei ohne Zeile oder Dokument blockt, ein Dokument mit falschem
-Digest blockt (Inhalt geaendert, neu sammeln), doppelte IDs und kaputte
+lokale Datei ohne Zeile oder Dokument blockt, ein Dokument mit abweichendem
+Kopf (Datum, Art, Lauf, Status, Quelle), falschem Inhalt oder falschem Digest
+blockt; `--sammeln` repariert ein solches Dokument. Doppelte IDs und kaputte
 Zeilen blocken ebenfalls. Hat eine Umgebung keine lokalen Artefakte, gibt es
 nichts zu pruefen; der Lauf meldet dann keine Blockade und keine fremde
 Pruefung.

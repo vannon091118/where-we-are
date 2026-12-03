@@ -37,7 +37,8 @@ from preflight_hooks import run as hooks_check, self_test as hooks_self_test
 from preflight_owners import run as owners_check, self_test as owners_self_test
 from preflight_pipeline import run as pipeline_check, self_test as pipeline_self_test
 from preflight_run_evidence import run as run_evidence_check, self_test as run_evidence_self_test
-from preflight_verlauf import check as verlauf_check, self_test as verlauf_self_test
+from preflight_verlauf import check as verlauf_check
+from verlauf_selbsttest import self_test as verlauf_self_test
 from preflight_werkbank import run as werkbank_check, self_test as werkbank_self_test
 from preflight_files import (
     collect_files,

@@ -63,6 +63,15 @@ def _lauf_und_nr(meta: Path, res: Path) -> tuple[str, str, dict]:
     return lauf, nr, manifest
 
 
+def _eintrag(id_: str, datum: str, art: str, lauf: str, status: str,
+             quelle: str, inhalt: str) -> dict[str, str]:
+    return {
+        "id": id_, "datum": datum, "art": art, "lauf": lauf,
+        "status": status, "quelle": quelle, "inhalt": inhalt,
+        "digest": digest(inhalt),
+    }
+
+
 def _kompressionen(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
     out: list[dict[str, str]] = []
     fehler: list[str] = []
@@ -75,12 +84,10 @@ def _kompressionen(root: Path, heute: date) -> tuple[list[dict[str, str]], list[
         except (OSError, UnicodeDecodeError) as exc:
             fehler.append(f"{KOMPRESSION}/{pfad.name}: unlesbar ({exc.__class__.__name__})")
             continue
-        out.append({
-            "id": f"K-{pfad.stem}", "datum": _datum(pfad, {}, heute),
-            "art": "Kompression", "lauf": pfad.stem, "status": "fertig",
-            "quelle": f"{KOMPRESSION}/{pfad.name}", "inhalt": inhalt,
-            "digest": digest(inhalt),
-        })
+        out.append(_eintrag(
+            f"K-{pfad.stem}", _datum(pfad, {}, heute), "Kompression",
+            pfad.stem, "fertig", f"{KOMPRESSION}/{pfad.name}", inhalt,
+        ))
     return out, fehler
 
 
@@ -99,6 +106,10 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
             continue
         lauf, nr, manifest = _lauf_und_nr(meta, res)
         if manifest.get("status") == "running":
+            if ergebnis.is_file():
+                fehler.append(
+                    f"{ergebnis.relative_to(root).as_posix()}: Lauf laeuft noch (running)"
+                )
             continue
         job = next(
             (job for job in (manifest.get("jobs") or [])
@@ -118,12 +129,10 @@ def _distill(root: Path, heute: date) -> tuple[list[dict[str, str]], list[str]]:
         except (OSError, UnicodeDecodeError) as exc:
             fehler.append(f"{quelle}: unlesbar ({exc.__class__.__name__})")
             continue
-        out.append({
-            "id": f"D-{lauf}-{nr}", "datum": _datum(ergebnis, manifest, heute),
-            "art": "Distill-Report", "lauf": lauf,
-            "status": "ok" if exit_code == 0 else f"exit={exit_code}",
-            "quelle": quelle, "inhalt": inhalt, "digest": digest(inhalt),
-        })
+        out.append(_eintrag(
+            f"D-{lauf}-{nr}", _datum(ergebnis, manifest, heute), "Distill-Report",
+            lauf, "ok" if exit_code == 0 else f"exit={exit_code}", quelle, inhalt,
+        ))
     return out, fehler
 
 
