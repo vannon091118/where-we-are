@@ -24,20 +24,19 @@ from preflight_config import (
     self_test as config_self_test,
     validate_config,
 )
+import gitquery
+import kernel_capacity
+import style_check
 from preflight_build import run_build_checks
 from preflight_contracts import BANNED, check_content_contracts, check_decision_register, self_test as contracts_self_test
-from preflight_docids import check_doc_registry, self_test as docids_self_test
+from preflight_docids import check_doc_registry, check_new_comment_ids, self_test as docids_self_test
 from preflight_docpaths import check_host_paths, self_test as docpaths_self_test
-import style_check
 from preflight_evidence import run as evidence_check, self_test as evidence_self_test
 from preflight_hooks import run as hooks_check, self_test as hooks_self_test
 from preflight_owners import run as owners_check, self_test as owners_self_test
 from preflight_pipeline import run as pipeline_check, self_test as pipeline_self_test
 from preflight_run_evidence import run as run_evidence_check, self_test as run_evidence_self_test
-import gitquery
 from preflight_werkbank import run as werkbank_check, self_test as werkbank_self_test
-import kernel_capacity
-from preflight_docids import check_new_comment_ids
 from preflight_files import (
     collect_files,
     excluded,
