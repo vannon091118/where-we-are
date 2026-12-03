@@ -2,13 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Arbeitsregeln (verbindlich, Reihenfolge bei Konflikt)
+## Arbeitsregeln (verbindlich)
 
-1. `AGENTS.md` — diese Datei hat Vorrang im Repository.
-2. `docs/00-governance/engineering-guardrails.md`
-3. `docs/00-governance/preflight-contract.md`
-4. der eine Vertrag des betroffenen Systems
-5. die Taskbeschreibung
+Die Rangordnung steht ausschließlich in `AGENTS.md` (Abschnitt
+„Pflichtdokumente“); diese Datei wiederholt sie nicht. Bei Konflikt gilt die
+Tabelle dort.
 
 Dokumentation, Kommentare und Berichte sind auf Deutsch. Code-Bezeichner dürfen Englisch sein; APIs werden nicht künstlich übersetzt. Zahlen, Rezepte, Pools und Takt stehen in `content/` — widerspricht ein Satz dort den JSON-Dateien, ist der Satz falsch.
 
@@ -19,15 +17,27 @@ Content/Atlas, Kern, Host, Startnamen und Prüfkommandos) steht ausschließlich 
 [docs/07-engine/native-engine.md](docs/07-engine/native-engine.md#build-und-pin).
 Keine zweite Kopie hier.
 
-**Preflight** — muss vor jeder Änderung und vor jedem Commit laufen (`scripts/preflight.ps1` delegiert an `scripts/preflight.py`; unter bash direkt):
+**Preflight** — läuft vor jeder Änderung und wird vom `pre-commit`-Hook erzwungen:
 
 ```bash
-python scripts/preflight.py
-# oder PowerShell:
-scripts/preflight.ps1
+python3 scripts/preflight.py
 ```
 
-Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft JSON/Markdown-Links/Kanon, genannte `host/`-Dateien, Arbeitsmarker, die Hotzone (Code- und Kommentarzeilen je Kategorie gegen berechnete harte Grenzen und Hotzones; harte Obergrenze 500 nichtleere Zeilen) und schreibt `artifacts/preflight-report.md`. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK, nie mit WARN commiten, mergen oder pushen. Das Skript committet nicht selbst.
+`scripts/preflight.ps1` ist nur ein optionaler Windows-Wrapper um dasselbe
+Skript, keine Vorschrift. Der Hook wirkt nur mit
+`core.hooksPath=.agents_factory/hooks` (`node .agents_factory/ci/run.mjs --init`);
+Preflight blockt, wenn der Wert fehlt. `commit-msg` prüft zusätzlich Autor,
+Committer und Changelog gegen die Identität aus `AGENTS.md`.
+
+Der Lauf kompiliert den Kern, führt die C-Tests aus, prüft
+JSON/Markdown-Links/Kanon, genannte `host/`-Dateien, Arbeitsmarker, die Hotzone
+(Code- und Kommentarzeilen je Kategorie gegen berechnete harte Grenzen und
+Hotzones; harte Obergrenze 500 nichtleere Zeilen) und schreibt
+`artifacts/preflight-report.md`. Dazu kommen die Pflichtstufen Hooks/Identität,
+Werkbank (JSON und `node --check`), Stil, Pipeline (`Last run`), Belege,
+Owner und Doc-IDs im Diff. Ergebnis muss `PASS` sein — `WARN` gilt als BLOCK,
+nie mit WARN committen, mergen oder pushen. Das Skript committet nicht selbst.
+Die versionierte Gesamtkette ist `make gate`.
 
 ## Architektur im Überblick
 
@@ -50,7 +60,7 @@ Vier Trennungen, die alles durchziehen:
 
 **Fassaden:** Kein Zustand, keine Regeln, keine I/O; nur Verdrahtung zum Owner. Der eigene LOC-Cap steht in `config/preflight.json` unter `facade` (120/20).
 
-**Doc-IDs:** Neue oder geänderte Erklärkommentare nennen genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` bzw. `// INV-001: Kurzsatz.` (Python `#`, Lua `--`). Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner. Bestehende Kommentare bleiben vorerst unangetastet.
+**Doc-IDs:** Eine neue oder geänderte Kommentarzeile, die eine Regel zitiert (`Regel`, `Vertrag`, `Invariante`, `Kanon`), nennt genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` bzw. `// INV-001: Kurzsatz.` (Python `#`, Lua `--`). Reine Implementierungskommentare bleiben frei. Die Registry steht in `docs/00-governance/doc-id-contract.md`, nicht im Index; der Index verlinkt sie nur. Preflight prüft ID, Pfad, Anker, Owner und die neuen Regelzitate im Diff gegen `HEAD`.
 
 **Kein Commit aus diesem Werkzeug heraus:** Preflight committet, pusht und merged nicht. Ein Commit braucht menschliche Freigabe.
 

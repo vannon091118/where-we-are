@@ -1,0 +1,62 @@
+#!/bin/sh
+# COMMIT-MSG: eine Identitaet, ein vollstaendiger Changelog, keine Fremdspur.
+# Der Hook prueft den endgueltigen Text und die Identitaet, die Git benutzen
+# wird, inklusive abweichender GIT_AUTHOR_*- und GIT_COMMITTER_*-Variablen.
+msg=${1:-}
+if [ -z "$msg" ] || [ ! -f "$msg" ]; then
+  echo "BLOCK: commit-msg ohne Message-Datei" >&2
+  exit 1
+fi
+
+soll_name=VANNON091118
+soll_mail=vannon091118@users.noreply.github.com
+name=${GIT_AUTHOR_NAME:-$(git config user.name 2>/dev/null)}
+mail=${GIT_AUTHOR_EMAIL:-$(git config user.email 2>/dev/null)}
+cname=${GIT_COMMITTER_NAME:-$(git config user.name 2>/dev/null)}
+cmail=${GIT_COMMITTER_EMAIL:-$(git config user.email 2>/dev/null)}
+fehler=0
+if [ "$name" != "$soll_name" ] || [ "$cname" != "$soll_name" ]; then
+  echo "BLOCK: Autor/Committer-Name '$name'/'$cname' statt '$soll_name'" >&2
+  fehler=1
+fi
+if [ "$mail" != "$soll_mail" ] || [ "$cmail" != "$soll_mail" ]; then
+  echo "BLOCK: Autor/Committer-Mail '$mail'/'$cmail' statt '$soll_mail'" >&2
+  fehler=1
+fi
+
+# Kommentarzeilen und die Schere entfernt Git selbst; der Hook sieht sie nur,
+# wenn sie im Text stehen. Sie zaehlen deshalb nicht als Body.
+text=$(sed -e 's/\r$//' -e '/^#/d' "$msg")
+subjekt=$(printf '%s\n' "$text" | sed -n '1p')
+if [ -z "$subjekt" ]; then
+  echo "BLOCK: leeres Subjekt" >&2
+  fehler=1
+fi
+
+# Merge, Revert und Werkzeug-Nachrichten tragen ihren Body nicht selbst.
+ohne_body=0
+case "$subjekt" in
+  Merge*|Revert*|Reapply*|"cherry picked"*|fixup!*|squash!*|amend!*) ohne_body=1 ;;
+esac
+if [ "$ohne_body" -eq 0 ] && [ -n "$subjekt" ]; then
+  body=$(printf '%s\n' "$text" | sed -n '2,$p' | grep -c '[^[:space:]]' || true)
+  if [ "${body:-0}" -lt 2 ]; then
+    echo "BLOCK: Commit-Body fehlt; was, warum und Beleg gehoeren in den Text" >&2
+    fehler=1
+  fi
+fi
+
+verboten=$(printf '%s\n' "$text" | grep -inE \
+  'co-authored-by|generated with|codebuff|claude code|noreply@anthropic\.com' || true)
+if [ -n "$verboten" ]; then
+  echo "BLOCK: verbotene Zeile im Commit-Text:" >&2
+  printf '%s\n' "$verboten" >&2
+  fehler=1
+fi
+robot=$(printf '\360\237\244\226')
+if printf '%s\n' "$text" | LC_ALL=C grep -qF "$robot"; then
+  echo "BLOCK: Roboter-Emoji im Commit-Text" >&2
+  fehler=1
+fi
+
+exit "$fehler"

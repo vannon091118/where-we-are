@@ -94,7 +94,9 @@ Mensch am Bildschirm; die Grenze steht im
 offen.
 
 Der Kern baut im Prueflauf, 380 Tests laufen durch, Preflight meldet PASS;
-verbindliches Gate ist CircleCI, die GitHub-Actions-Laeufe sind keines. Die
+verbindliches Gate ist die lokale Kette `make gate`, der `pre-commit`-Hook
+erzwingt Preflight. CircleCI bleibt der externe Status, die
+GitHub-Actions-Laeufe sind keines. Die
 Arbeit laeuft ueber die Agent-Factory in `.agents_factory`: Rollen lesen und
 pruefen, der Main-Agent setzt um, jeder Zyklus endet mit einem Destillat. Der
 aktuelle Zyklusstand steht in [AGENTS.md](AGENTS.md), die Mechanik in

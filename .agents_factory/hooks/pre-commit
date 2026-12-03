@@ -1,3 +1,20 @@
 #!/bin/sh
-# Werkbank-Hook pre-commit: Sperre und Freigabe kommen aus checkpoint.mjs.
-exec node "$(git rev-parse --show-toplevel)/.agents_factory/ci/hooks.mjs" pruefen
+# Werkbank-Hook pre-commit: erst die Checkpoint-Freigabe, dann Preflight.
+# Kein Commit ohne beide Nachweise; ein fehlender Interpreter ist eine Blockade.
+root=$(git rev-parse --show-toplevel 2>/dev/null) || {
+  echo "BLOCK: pre-commit ausserhalb eines Git-Baums" >&2
+  exit 1
+}
+node "$root/.agents_factory/ci/hooks.mjs" pruefen || exit $?
+cd "$root" || exit 1
+if command -v python3 >/dev/null 2>&1; then
+  py=python3
+elif command -v python >/dev/null 2>&1; then
+  py=python
+elif command -v py >/dev/null 2>&1; then
+  py=py
+else
+  echo "BLOCK: kein Python-Interpreter; Preflight gilt als nicht bestanden" >&2
+  exit 1
+fi
+exec "$py" scripts/preflight.py

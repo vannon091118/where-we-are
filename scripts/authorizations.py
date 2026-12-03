@@ -8,15 +8,15 @@ HEAD: ein Eintrag im Arbeitsbaum zaehlt nicht, und eine bereits verbrauchte ID
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
+
+import gitquery
 
 PATH = "config/change-authorizations.json"
 
 
 def _git(root: Path, *args: str) -> str:
-    result = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
-    return result.stdout if result.returncode == 0 else ""
+    return gitquery.text(root, *args) or ""
 
 
 def _load(payload: str) -> dict | None:

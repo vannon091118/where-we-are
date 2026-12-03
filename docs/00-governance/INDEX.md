@@ -6,6 +6,7 @@
 - [Entscheidungen](decision-management.md)
 - [Definition of Done](definition-of-done.md)
 - [Guardrails](engineering-guardrails.md)
+- [Stilvertrag](style-contract.md)
 - [Preflight-Vertrag](preflight-contract.md)
 - [Doc-IDs](doc-id-contract.md)
 - [SSOT-Konstanten](ssot-constants.md)
