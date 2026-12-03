@@ -89,8 +89,8 @@ def run_s6() -> dict:
             cli.command(f"work {citizen_id} {BUSH}")
         cli.tick(1000)
         fed_store = cli.state()
-        require(store(fed_store, FOOD) > 42000,
-                "S6: Buscharbeit hat kein Essen geliefert")
+        require(store(fed_store, FOOD) == 86125,
+                "S6: Buscharbeit liefert nicht 86.125 Beeren")
 
         # Rohstoffe wirklich sammeln: Ast und Stein von ihren Stätten tragen,
         # Feuerstein über das Rezept am Stein. Kein Startgeschenk.
@@ -178,6 +178,8 @@ def run_s6() -> dict:
                 break
             cli.tick(100)
             discovery_state = cli.state()
+        require(lots(discovery_state, TREE)[0] == 0,
+                "S6: Baum am Ende nicht leer")
         require(pool(discovery_state, 3) >= 8000,
                 f"S6: Extraktionspool {pool(discovery_state, 3)} unter 8000")
         require(store(discovery_state, 1) >= 6000,
