@@ -9,7 +9,10 @@ wird erst, wenn alle Tasks ihr Abnahmekriterium erfuellen.
 - `simcore_longterm_run` rechnet Regionen, Bevoelkerung, Vorraete, Handel,
   Krieg, Beute, Schaden, Siedlungswachstum und Wanderung ueber bis zu 100.000
   Jahre, mit Spur je Jahr und Regionsbilanz. Ein 100-Jahres-Intro ist ein
-  Aufruf mit `years = 100`, kein zweites Modell.
+  Aufruf mit `years = 100`, kein zweites Modell. Belegt am 03.12.2026:
+  `init` + `longterm 61 100 15` liefert Jahr 61 bis 161, 28 Kriege, 47
+  Handelsfahrten, 12 Wanderungen, 2 Siedlungen, 32 Umweltlagen,
+  `traceDigest 033f168f956b415e`, 1200 Regionen-Jahre.
 - `world_terrain.c` erzeugt Gelaende aus Seed und Wertrauschen, inklusive
   Fluessen. Eine neue Karte je Lauf ist ein neuer Seed, kein neuer Generator.
 - Der Host besitzt Kamera, Karte, HUD, Auswahl und ein Save-Menue
@@ -39,7 +42,9 @@ Die Anzeige projiziert sie als Oval (aufgeschnitten und ausgerollt).
 Abhaengig von: nichts. Betroffen: `world_terrain`, Kartenansicht, Kamera.
 Abnahme: eine Abfrage an `x = -1` liefert dasselbe Feld wie `x = breite - 1`;
 zwei Nachbarfelder ueber die Naht haben zusammenhaengendes Gelaende; ein
-Verifier prueft die Naht an allen Zeilen; Bild der Naht.
+Verifier prueft die Naht an allen Zeilen; Bild der Naht. Weil der Generator
+seine Form aendert, gehoert dazu eine Generatorversion (D-77) und das
+Neu-Binden von Paritaet, Golden und Belegen im selben Task (V-47).
 
 ### T3 — Neue Karte je Lauf
 
@@ -118,11 +123,9 @@ Belege im Register gebunden.
 - Kein Zustand in der Anzeige, keine zweite Simulationswahrheit.
 - Preflight PASS, Tests gruen, Belege vorhanden.
 
-## Offene Entscheidungen (VORGESCHLAGEN)
+## Offene Entscheidungen
 
-- **F-01:** Kartengroesse fuer den Planeten. Vorschlag: bestehende 128x80
-  behalten, Wrap nur auf `x`; groessere Karten sind ein eigener Task.
-- **F-02:** Umfang der Schlachtfeld-Narben. Vorschlag: drei Narbenstufen
-  (keine, leicht, schwer), keine Pixelphysik.
-- **F-03:** Speichern des History-Logs. Vorschlag: nicht speichern, aus der
-  Spur nach dem Laden neu ableiten.
+Nicht hier gefuehrt, sondern im [Entscheidungsregister](open-decisions.md):
+V-44 (Kartengroesse und Wrap), V-45 (Narbenstufen), V-46 (History-Log nicht
+speichern), V-47 (Referenzseed gegen Spielerseed, Generatorversion). Sie
+blockieren nur den Task, der sie braucht.
