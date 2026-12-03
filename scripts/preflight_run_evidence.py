@@ -80,7 +80,8 @@ def commit_kette(root: Path) -> list[str]:
     basis = _erster_beleg_commit(root)
     if basis is None:
         return []
-    kette = (gitquery.text(root, "rev-list", "--first-parent", "--no-merges", basis, "HEAD") or "").split()
+    kette = (gitquery.text(root, "rev-list", "--first-parent", "--no-merges", f"{basis}..HEAD") or "").split()
+    kette.append(basis)
     status, checkpoint = _manifest(root, archiv_ids(root))
     blocks: list[str] = []
     for sha in reversed(kette):
