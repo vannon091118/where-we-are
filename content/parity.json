@@ -1,5 +1,5 @@
 {
-  "authorization": "CHG-5",
+  "authorization": "CHG-6",
   "commands": [
     {
       "id": 1,
@@ -52,9 +52,8 @@
       "y": 36
     },
     {
-      "amount": 6000,
-      "cap": 24000,
-      "op": "yield",
+      "amount": 24000,
+      "op": "add",
       "resource": 0,
       "site": 2
     },
@@ -247,12 +246,12 @@
     "tickLength": 10,
     "ticksPerDay": 144
   },
-  "contentDigest": "4461ef00f0c67a094f4d92a16add862fa477997c89588d5d507ebf85c5bc4a2e",
+  "contentDigest": "1bb15b4dedc7ef0f937547227210b09c85e559d07fcd0276f9b2eaef1a58b688",
   "expected": {
-    "coreHash": "a7c4fb5106beb808228a08c96570d966a7ec0254c42562294a27b1849df267bb",
+    "coreHash": "2f1f1ad12a15aa51fbfdbcdf1ea31723e3d7b16d62cb350bfde7b7338ff76067",
     "day": 3,
     "saveRoundTrip": 1,
-    "saveSha256": "be6c6288bd676d4455040eb51a3cce8c624f792356e642d58eb730b078f0d80c",
+    "saveSha256": "b8b8c513484bc52f33efe9aa365ded3085489372a17421f8e4528566bfd85432",
     "saveSize": 67166,
     "tick": 432
   },

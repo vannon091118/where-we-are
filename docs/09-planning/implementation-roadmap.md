@@ -161,9 +161,9 @@ Agenten, Wear, Transport, LOD und Save-Parität; der Host-Hash ist
 `m6-agents-20/45/100/450.png`. M6 ist post-MVP; die M5.3-Dachprüfung ist im
 M5-Verifier und zusätzlich in der eigenen `scripts/verify_roof_lod.py`-Abnahme belegt.
 
-## Phase 1 — Boden (M3.2/M3.3/M4/M5/M6 bestanden, Zellen offen, Handsammlung belegt)
+## Phase 1 — Boden (M3.2/M3.3/M4/M5/M6 bestanden, Zellen offen, Holzlimit belegt)
 
-Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3), Karte/Weltbild (M4), die M5-Scheibe (Arbeit am Weltklick, freie Platzierung, Räume, Panels, HUD) und M6 (Wege, Agenten, Transport, LOD) sind belegt; Zellen bleiben offen, Handsammlung ist belegt. Touch folgt mit einem mobilen Gate.
+Karte, Zellen, Stätten, Lots, Handsammlung, Axt-Rezept aus dem Startlager. Die Grund-UI mit Status, Welt, Inspektor und Werkzeugleiste, die Auswahl/Lage (M3.2) sowie Arbeit, ein fester Bauplatz (M3.3), Karte/Weltbild (M4), die M5-Scheibe (Arbeit am Weltklick, freie Platzierung, Räume, Panels, HUD) und M6 (Wege, Agenten, Transport, LOD) sind belegt; Zellen bleiben offen, das Holzlimit ist belegt. Touch folgt mit einem mobilen Gate.
 
 **Ziel:** Axt im Lager, Inputs verbraucht, Hash stabil. Karte im Raylib-Host mit Maus und Tastatur bedienbar; Touch folgt mit einem mobilen Gate. Die Karte liefert M4, die Auswahl M3.2.
 
