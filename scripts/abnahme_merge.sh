@@ -19,12 +19,18 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
+ziel="$(git rev-parse HEAD)"
 echo "== Fast-Forward auf main =="
 git checkout main
 git merge --ff-only "$branch"
+if [ "$(git rev-parse HEAD)" != "$ziel" ]; then
+  echo "BLOCK: main-HEAD entspricht nicht dem geprueften Commit" >&2
+  exit 1
+fi
 
-echo "== Gate auf main =="
+echo "== Gate und Abnahme auf main =="
 python3 scripts/preflight.py
 make audit
+python3 scripts/audit_pruefen.py --abnahme merge
 
 echo "== Abnahme bestanden: $branch ist auf main =="

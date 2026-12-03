@@ -67,7 +67,14 @@ Netz. Der Merge nach `main` laeuft ausschliesslich ueber
 `scripts/abnahme_merge.sh`: Es fuehrt `python3 scripts/preflight.py` und
 `python3 scripts/audit_pruefen.py --abnahme merge` aus, bricht bei Exit 1 ab
 und merged erst danach `--ff-only`; anschliessend prueft es das Gate auf
-`main` erneut. Ein Merge von Hand ist ein Verstoss gegen diesen Vertrag.
+`main` erneut, verlangt `main`-HEAD gleich dem geprueften Commit und laesst
+`--abnahme merge` noch einmal laufen. Ein Merge von Hand ist ein Verstoss
+gegen diesen Vertrag.
+
+`--abnahme` akzeptiert nur einen Bericht, dessen `Stand:` der aktuelle Stand
+ist oder seit dem nur `audit/`, Belege und der Stempel geaendert wurden. Ein
+10.00-Bericht fuer alten Code ist damit wertlos; ein Bericht ausser dem
+aeltesten muss seinen Vorgaenger nennen (Kette).
 
 ## Ablauf je Phase
 
