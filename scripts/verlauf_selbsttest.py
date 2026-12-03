@@ -177,4 +177,21 @@ def self_test() -> None:
             "run": 34, "jobs": [{"nr": "001", "rolle": "distill"}, {"nr": "002", "rolle": "distill"}],
         }, flach=True)
         assert any("flacher Lauf mit mehreren Jobs" in item for item in _scan(root)[1])
+
+        # Ein Manifest im Job-Ordner ist kein Lauf und wird nicht doppelt gezaehlt.
+        (root / JOBS / "7" / "jobs" / "003" / "manifest.json").write_text(
+            '{"nr": "003"}', encoding="utf-8"
+        )
+        ids, fehler = _scan(root)
+        assert sum(1 for id_ in ids if id_.startswith("D-7-")) == 1, ids
+        assert not any("jobs/003" in item for item in fehler), fehler
+
+        # meta.json ohne exit ist kein Absturz; der Status bleibt benannt.
+        _job(root, "35", "001", manifest={
+            "run": 35, "beendet": "2026-12-03T11:00:00Z",
+            "jobs": [{"nr": "001", "rolle": "distill"}],
+        }, meta={"rolle": "distill", "id": 35})
+        ids, fehler = _scan(root)
+        assert "D-35-001" not in ids
+        assert any("ohne exit" in item for item in fehler), fehler
     print("preflight_verlauf: Selbsttest bestanden")

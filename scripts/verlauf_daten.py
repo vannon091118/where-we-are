@@ -46,7 +46,11 @@ def _datum(pfad: Path, manifest: dict, fallback: date) -> str:
 
 
 def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
-    """Ein Durchlauf ueber alle Manifeste: Lauf, Ordner, Status, Datum."""
+    """Ein Durchlauf ueber alle Lauf-Manifeste: Lauf, Ordner, Status, Datum.
+
+    Nur ein Manifest, dessen `run` zum Ordnernamen passt, ist ein Lauf; ein
+    Manifest in einem Job-Ordner wird ignoriert statt doppelt gezaehlt.
+    """
     laeufe: list[dict] = []
     fehler: list[str] = []
     if not res.is_dir():
@@ -58,12 +62,40 @@ def _laeufe(res: Path) -> tuple[list[dict], list[str]]:
             fehler.append(f"{rel}: {problem}")
             continue
         lauf = manifest.get("run")
-        laeufe.append({
-            "ordner": pfad.parent,
-            "lauf": str(lauf) if lauf is not None else pfad.parent.name,
-            "manifest": manifest,
-        })
+        if str(lauf) != pfad.parent.name:
+            continue
+        laeufe.append({"ordner": pfad.parent, "lauf": str(lauf), "manifest": manifest})
     return laeufe, fehler
+
+
+def _jobs(eintrag: dict) -> list[str]:
+    """Jobnummern aus dem Manifest, ergaenzt um die Job-Ordner-Liste."""
+    jobs = [
+        str(job["nr"]) for job in (eintrag["manifest"].get("jobs") or [])
+        if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")
+    ]
+    if jobs:
+        return jobs
+    return sorted(
+        kind.name for kind in (eintrag["ordner"] / "jobs").glob("*")
+        if kind.is_dir() and kind.name.isdigit()
+    )
+
+
+def _nr_flach(jobs: list[str]) -> tuple[str, str | None]:
+    if len(jobs) == 1:
+        return jobs[0], None
+    if not jobs:
+        return "", "Job ohne Nummer im Manifest"
+    return "", "flacher Lauf mit mehreren Jobs im Manifest"
+
+
+def _nr_verschachtelt(ordner_name: str, jobs: list[str]) -> tuple[str, str | None]:
+    if ordner_name in jobs:
+        return ordner_name, None
+    if not jobs:
+        return "", "Job ohne Nummer im Manifest"
+    return "", f"Job {ordner_name} nicht im Manifest"
 
 
 def _zu_meta(meta: Path, laeufe: list[dict]) -> tuple[str, str, dict, str | None]:
@@ -76,31 +108,12 @@ def _zu_meta(meta: Path, laeufe: list[dict]) -> tuple[str, str, dict, str | None
     if not treffer:
         return "", "", {}, "kein Manifest fuer diesen Job"
     eintrag = max(treffer, key=lambda lauf: len(lauf["ordner"].parts))
-    jobs = [
-        str(job["nr"]) for job in (eintrag["manifest"].get("jobs") or [])
-        if isinstance(job, dict) and job.get("rolle") == "distill" and job.get("nr")
-    ]
-    if not jobs:
-        jobs = sorted(
-            kind.name for kind in (eintrag["ordner"] / "jobs").glob("*")
-            if kind.is_dir() and kind.name.isdigit()
-        )
-    ordner_name = meta.parent.name
+    jobs = _jobs(eintrag)
     if meta.parent == eintrag["ordner"]:
-        if len(jobs) == 1:
-            return eintrag["lauf"], jobs[0], eintrag["manifest"], None
-        if not jobs:
-            return eintrag["lauf"], "", eintrag["manifest"], "Job ohne Nummer im Manifest"
-        return (
-            eintrag["lauf"], "", eintrag["manifest"],
-            "flacher Lauf mit mehreren Jobs im Manifest",
-        )
-    if ordner_name in jobs:
-        return eintrag["lauf"], ordner_name, eintrag["manifest"], None
-    return (
-        eintrag["lauf"], "", eintrag["manifest"],
-        f"Job {ordner_name} nicht im Manifest" if jobs else "Job ohne Nummer im Manifest",
-    )
+        nr, fehler = _nr_flach(jobs)
+    else:
+        nr, fehler = _nr_verschachtelt(meta.parent.name, jobs)
+    return eintrag["lauf"], nr, eintrag["manifest"], fehler
 
 
 def _eintrag(id_: str, datum: str, art: str, lauf: str, status: str,
