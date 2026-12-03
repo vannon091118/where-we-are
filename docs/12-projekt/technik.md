@@ -133,6 +133,21 @@ Der Desktop-SaveStore schreibt drei Plätze über eine Temp-Datei mit
 `fflush`/`fsync` und atomarem Ersatz. Ein Abbruch lässt den vorherigen Stand
 unverändert; ein beschädigter Stand wird vom Kern abgewiesen.
 
+## Ablage und Ignore-Regeln
+
+Versioniert wird, was das Spiel, die Doku oder die Belege brauchen. Alles
+andere steht in `.gitignore` mit einer Gruppe und einem Grund: Build- und
+Laufzeitausgaben (`build/`, `artifacts/`, `saves/`), lokale Umgebungen und
+Werkzeuge (`.venv*`, `tools/w64devkit/`), Agenten- und Provider-Ablagen
+(`.agents/`, `.claude/`, `.codegraph/`, `graphify-out/`), generierte Belege
+unter `docs/artifacts/` sowie Secrets (`.env`,
+`scripts/lightrig_adapter.py`). `.agents_factory/.gitignore` regelt die
+Laufdaten der Werkbank selbst (`runs/`, `agent_result/`, `inbox/`, `keys/`,
+`runtime.lock*`); Workflow-Checkpoint (`Status.1`, `COMMIT.OK`) und
+Review-State bleiben im Wurzel-Ignore. Ein getrackter Pfad, den eine Regel
+verdecken würde, ist ein Fehler; `git ls-files -ci --exclude-standard` muss
+leer bleiben.
+
 ## Grenzen
 
 - Kein Release, kein Tag, keine Lizenzdatei, kein Installer.

@@ -4,12 +4,12 @@
   "arbeit": {
     "datum": "2026-12-03",
     "art": "ersatz",
-    "grund": "Git-Konsolidierung: Uebernahme der zwei noch wertvollen Aenderungen aus dem Menue-Branch nach Konfliktaufloesung; die CI-Konfiguration bleibt nach der spaeteren Nutzerentscheidung entfernt.",
-    "beleg": "Preflight PASS auf dem Stand (804 Dateien); Build mit winlibs gcc 16.2, test_simcore 395/395 gruen, golden --check PASS. Audit-Abnahme fuer HEAD blockt: kein Bericht fuer HEAD, letzter Bericht 6.95 / 10.00; parity --check blockt an der Referenzmaschine.",
+    "grund": "Git-Konsolidierung: Doku-Abschnitt aus backup-local sowie zwei Aenderungen aus dem Menue-Branch uebernommen; die CI-Konfiguration bleibt entfernt, die .gitignore-Umsortierung bleibt verworfen.",
+    "beleg": "Preflight PASS auf dem Stand; Build mit winlibs gcc 16.2, test_simcore 395/395 gruen, golden --check PASS, git ls-files -ci leer. Audit-Abnahme fuer HEAD blockt: kein Bericht fuer HEAD, letzter Bericht 6.95 / 10.00; parity --check blockt an der Referenzmaschine.",
     "agenten": [
       "Audit"
     ],
-    "stand": "19ad086184ee4a750c232a98698bf2d2052643cfcdc9839c917a9d2690e8e2d9",
+    "stand": "f0cb88167f88d6528e42e3be11156baaa53b0fd5b56265957585660a8a8f2d29",
     "standVersion": 2
   }
 }
