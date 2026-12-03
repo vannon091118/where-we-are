@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "zweck": "Kein Verifier ohne Aufrufer, kein visueller Beleg ohne Quelle. Jeder scripts/verify_*.py steht hier mit Umgebung, Gate, Owner und Beleg; fehlt ein Eintrag, blockt Preflight.",
+  "verifiers": [
+    {
+      "script": "scripts/verify_asset_lab_browser.py",
+      "belege": [],
+      "umgebung": "browser",
+      "gate": "lokal mit Browser; visual-assets.yml startet derzeit nicht",
+      "owner": "Presentation",
+      "grund": "Browser-Smoke-Test der Atlas-Galerie, schreibt nur artifacts/visual-asset-lab.png."
+    },
+    {
+      "script": "scripts/verify_draw_parity.py",
+      "belege": [],
+      "umgebung": "ohne-host",
+      "gate": "make draw-parity",
+      "owner": "Kernel",
+      "grund": "Vergleicht Kern-Draw-Liste und scene.js in Node, ohne Canvas."
+    },
+    {
+      "script": "scripts/verify_host_live.py",
+      "belege": [],
+      "umgebung": "host",
+      "gate": "make host-live",
+      "owner": "Presentation",
+      "grund": "Waechter fuer den interaktiven Host; prueft, dass er keine Belegdatei schreibt."
+    },
+    {
+      "script": "scripts/verify_host_recipe_ids.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m3.4-s4-run.json"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Loest Rezept-IDs in Host-Sequenzen gegen das heutige Register auf."
+    },
+    {
+      "script": "scripts/verify_longterm_trace.py",
+      "belege": [],
+      "umgebung": "ohne-host",
+      "gate": "GitHub Actions und lokal",
+      "owner": "World",
+      "grund": "Rechnet Jahres- und Regionsspur aus CSV, ohne Kern und ohne Host."
+    },
+    {
+      "script": "scripts/verify_longterm_war_scenario.py",
+      "belege": [],
+      "umgebung": "ohne-host",
+      "gate": "GitHub Actions und lokal",
+      "owner": "World",
+      "grund": "Prueft Extrem- und Kriegslauf aus CSV, ohne Kern und ohne Host."
+    },
+    {
+      "script": "scripts/verify_longturn.py",
+      "belege": [],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Sichtbarer Longturn; Bilder und Benchmark liegen unter artifacts/."
+    },
+    {
+      "script": "scripts/verify_m1.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m1-run.json",
+        "docs/09-planning/bilder/raylib-cli-baseline.json",
+        "docs/09-planning/bilder/raylib-m1-start.png",
+        "docs/09-planning/bilder/raylib-m1-end.png"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Archivbeleg M1 gegen die heutige simcore_cli-Sequenz."
+    },
+    {
+      "script": "scripts/verify_m2.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m2-run.json",
+        "docs/09-planning/bilder/raylib-cli-baseline.json",
+        "docs/09-planning/bilder/raylib-m2-scaled.png",
+        "docs/09-planning/bilder/raylib-m2-interaction.png"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Archivbeleg M2 samt Skalierung und Klickpfad."
+    },
+    {
+      "script": "scripts/verify_m3.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m3-run.json",
+        "docs/09-planning/bilder/raylib-m3-shell.png",
+        "docs/09-planning/bilder/raylib-m3-interaction.png",
+        "docs/09-planning/bilder/raylib-m3-events.png"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Archivbeleg M3: UI-Schale, Arbeit und Ereignisse."
+    },
+    {
+      "script": "scripts/verify_m33.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m3.3-s3-run.json",
+        "docs/09-planning/bilder/raylib-m3.3-s3-state.json"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Sequenz S3: Arbeit und Bauen, neun Bilder in drei Aufloesungen."
+    },
+    {
+      "script": "scripts/verify_m34.py",
+      "belege": [
+        "docs/09-planning/bilder/m34-s5-headless.json",
+        "docs/09-planning/bilder/m34-s6-headless.json"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Kernel",
+      "grund": "Headless-Beleg S5 und S6 ohne Fenster- oder GPU-Pfad."
+    },
+    {
+      "script": "scripts/verify_m34_visible.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m3.4-s4-run.json",
+        "docs/09-planning/bilder/raylib-m3.4-s4-state.json"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Sichtbare Sequenz S4 mit Bildern, Klickpfaden und Textflaechen."
+    },
+    {
+      "script": "scripts/verify_m4.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-p1-assets.json",
+        "docs/09-planning/bilder/raylib-p2-map.json",
+        "docs/09-planning/bilder/raylib-p4-world.json",
+        "docs/09-planning/bilder/raylib-p5-hud.json"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Bindet zehn Belegbilder per Pixel-SHA und prueft den Belegtakt."
+    },
+    {
+      "script": "scripts/verify_m5.py",
+      "belege": [
+        "docs/09-planning/bilder/m5-live-work.json",
+        "docs/09-planning/bilder/m5-live-build.json"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Klickpfade, Raeume, Panels und Bildmatrix aus zwei Host-Beleglaeufen."
+    },
+    {
+      "script": "scripts/verify_m50.py",
+      "belege": [
+        "docs/09-planning/bilder/m5-live-tick.json"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Kernel",
+      "grund": "Live-Host und simcore_cli muessen denselben Hash liefern."
+    },
+    {
+      "script": "scripts/verify_m6.py",
+      "belege": [
+        "docs/09-planning/bilder/m6-core.json",
+        "docs/09-planning/bilder/m6-live.json",
+        "docs/09-planning/bilder/m6-agents-20.png",
+        "docs/09-planning/bilder/m6-agents-45.png",
+        "docs/09-planning/bilder/m6-agents-100.png",
+        "docs/09-planning/bilder/m6-agents-450.png"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Route, Agenten, Wear, Transport, LOD und Save-Paritaet."
+    },
+    {
+      "script": "scripts/verify_mutation.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-cli-baseline.json",
+        "docs/09-planning/bilder/raylib-p4-world.json"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "make redteam-mutation",
+      "owner": "Kernel",
+      "grund": "Rot/Gruen-Matrix gegen verfaelschte Goldwerte in Wegwerf-Kopien."
+    },
+    {
+      "script": "scripts/verify_roof_lod.py",
+      "belege": [
+        "docs/09-planning/bilder/m5-live-build.json",
+        "docs/09-planning/bilder/m6-live.json",
+        "docs/09-planning/bilder/m6-agents-20.png",
+        "docs/09-planning/bilder/m6-agents-45.png",
+        "docs/09-planning/bilder/m6-agents-100.png",
+        "docs/09-planning/bilder/m6-agents-450.png"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Dachokklusion M5.3 und die vier aktuellen M6-LOD-Stufen."
+    },
+    {
+      "script": "scripts/verify_roof_negative.py",
+      "belege": [],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Negativbeleg der First-/Traufenpruefung, bekommt das Bild als Argument."
+    },
+    {
+      "script": "scripts/verify_save_store.py",
+      "belege": [
+        "docs/09-planning/bilder/save-store-check.json",
+        "docs/09-planning/bilder/save-store-menu-1920x1080.png"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Persistence",
+      "grund": "Drei Slots, atomarer Ersatz, Korruptions- und Abbruchtest."
+    },
+    {
+      "script": "scripts/verify_sequence.py",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m3.2-s1-run.json",
+        "docs/09-planning/bilder/raylib-m3.2-s1-state.json",
+        "docs/09-planning/bilder/raylib-m3.2-s2-run.json",
+        "docs/09-planning/bilder/raylib-m3.2-s2-state.json"
+      ],
+      "umgebung": "host",
+      "gate": "lokal mit Host, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Sequenzen S1 und S2 mit Bildern, Dumps und Pixel-SHA-Tabelle."
+    },
+    {
+      "script": "scripts/verify_ssot.py",
+      "belege": [],
+      "umgebung": "ohne-host",
+      "gate": "Preflight und GitHub Actions",
+      "owner": "Kernel",
+      "grund": "Eine Uhr, ein Normalizer, eine Ration; baut nichts und braucht kein Netz."
+    },
+    {
+      "script": "scripts/verify_ux.py",
+      "belege": [
+        "docs/09-planning/bilder/m5-live-tick.json",
+        "docs/09-planning/bilder/m5-live-work.json",
+        "docs/09-planning/bilder/m5-live-build.json"
+      ],
+      "umgebung": "host",
+      "gate": "make ux-playtest",
+      "owner": "Presentation",
+      "grund": "Dreizehn Reisen gegen den Host samt Bildmatrix."
+    },
+    {
+      "script": "scripts/verify_visual_assets.py",
+      "belege": [],
+      "umgebung": "ohne-host",
+      "gate": "lokal, kein Make-Ziel",
+      "owner": "Presentation",
+      "grund": "Prueft Asset-Quelle und ihre Browser-/Raylib-Verdrahtung, ohne Lauf."
+    }
+  ],
+  "pflicht": [
+    {
+      "quelle": "content/strings.json",
+      "belege": [
+        "docs/09-planning/bilder/raylib-p5-hud.json"
+      ],
+      "verifier": "scripts/verify_m4.py",
+      "grund": "Die HUD-Texte im Beleg kommen aus content/strings.json; eine Aenderung braucht den neuen HUD-Beleg."
+    },
+    {
+      "quelle": "host/m5_live_commands.txt",
+      "belege": [
+        "docs/09-planning/bilder/m5-live-tick.json"
+      ],
+      "verifier": "scripts/verify_m50.py",
+      "grund": "Der Beleg nennt commandFile; ein neuer Command-Strom braucht einen neuen Hash-Beleg."
+    },
+    {
+      "quelle": "host/m1_commands.txt",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m1-run.json"
+      ],
+      "verifier": "scripts/verify_m1.py",
+      "grund": "M1 prueft die archivierte Sequenz gegen die heutige CLI."
+    },
+    {
+      "quelle": "host/m2_commands.txt",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m2-run.json"
+      ],
+      "verifier": "scripts/verify_m2.py",
+      "grund": "M2 prueft Skalierung und Klickpfad gegen die archivierte Sequenz."
+    },
+    {
+      "quelle": "host/m3_commands.txt",
+      "belege": [
+        "docs/09-planning/bilder/raylib-m3-run.json"
+      ],
+      "verifier": "scripts/verify_m3.py",
+      "grund": "M3 prueft UI-Schale und Ereignisse gegen die archivierte Sequenz."
+    }
+  ]
+}

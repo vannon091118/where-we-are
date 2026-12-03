@@ -30,10 +30,15 @@ Regeln:
 - Höchstens 120 Zeichen für den Kurzsatz.
 - Keine mehrzeiligen Erklärblöcke für Doc-IDs.
 - Die ID muss in der Registry stehen; der Kurzsatz wiederholt nur den Zweck.
-- Die Langfassung steht unter dem Pfad und Anker der Registry.
-- Bestehende Kommentare bleiben vorerst unangetastet. Die Syntax gilt für neue
-  oder geänderte Kommentarzeilen; Preflight prüft nur Referenzen, die bereits
-  eine Doc-ID tragen.
+- Die Langfassung steht unter dem Pfad und Anker der Registry. Fehlt eine
+  passende ID, wird sie zuerst dort angelegt; der Kurzsatz bleibt beim Ziel.
+- Bestehende Kommentare bleiben unangetastet. Für neue oder geänderte
+  Kommentarzeilen gilt: zitiert die Zeile eine Regel (`Regel`, `Vertrag`,
+  `Invariante`, `Kanon`), nennt sie genau eine registrierte ID. Reine
+  Implementierungskommentare ohne Regelzitat bleiben frei.
+- Die Prüfung ist ein Diff gegen `HEAD`: nur hinzugefügte Kommentarzeilen
+  werden bewertet, damit bestehende Kommentare nicht nachträglich umgeschrieben
+  werden müssen.
 - Ausgenommen sind Lizenzköpfe, generierte Dateien, Shebang-/Encoding-Zeilen
   und Werkzeugdirektiven.
 
@@ -68,10 +73,13 @@ Die Tabelle ist die Registry. Der Anker ist der Markdown-Slug der Zielüberschri
 
 `scripts/preflight_docids.py` prüft bei jedem Preflight:
 
-- die Registry steht in `docs/INDEX.md` und hat die fünf Spalten,
+- die Registry steht in dieser Datei und hat die fünf Spalten; `docs/INDEX.md`
+  verlinkt sie nur,
 - jede ID hat das Format `DOC-000` oder `INV-000` und ist eindeutig,
 - Pfad, Anker und Owner existieren; der Owner stammt aus dem Systeminventar,
-- jede Code-Referenz nennt genau eine registrierte ID in einer gültigen Zeile.
+- jede Code-Referenz nennt genau eine registrierte ID in einer gültigen Zeile,
+- jede neue Kommentarzeile im Diff, die eine Regel zitiert, nennt genau eine
+  registrierte ID.
 
 Ein unbekannter Anker, ein unbekannter Owner, eine unbekannte ID oder eine
 mehrzeilige bzw. unvollständige Referenz ist BLOCK. Kommentare ohne Doc-ID

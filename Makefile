@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: parity parity-check parity-evidence preflight core ux-playtest host-live
+.PHONY: parity parity-check parity-evidence preflight gate hooks core ux-playtest host-live
 
 core:
 	$(MAKE) -C cpp-core build/libsimcore.so
@@ -43,3 +43,11 @@ host-live:
 
 preflight:
 	$(PYTHON) scripts/preflight.py
+
+hooks:
+	node .agents_factory/ci/run.mjs --init
+
+gate: core
+	$(PYTHON) scripts/preflight.py
+	$(PYTHON) scripts/parity.py --check
+	$(PYTHON) scripts/golden.py --check

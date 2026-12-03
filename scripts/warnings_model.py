@@ -8,6 +8,7 @@ wieder. Der Status der Pruefung folgt daraus: PASS, WARN_OPEN, WARN_ACCEPTED, BL
 from __future__ import annotations
 
 import json
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -56,6 +57,39 @@ def split(root: Path, warnings: list[str], today: str | None = None) -> tuple[li
     return open_items, released, expired
 
 
+def validate(root: Path) -> list[str]:
+    """Struktur der Freigaben: Pflichtfelder, Datum, eindeutiger Treffer."""
+    path = root / PATH
+    if not path.exists():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return [f"accepted-warnings unlesbar: {exc}"]
+    eintraege = payload.get("accepted") if isinstance(payload, dict) else None
+    if not isinstance(eintraege, list):
+        return ["accepted-warnings: 'accepted' muss eine Liste sein"]
+    blocks: list[str] = []
+    treffer: set[str] = set()
+    for nummer, eintrag in enumerate(eintraege, 1):
+        if not isinstance(eintrag, dict):
+            blocks.append(f"accepted-warnings Eintrag {nummer} ist kein Objekt")
+            continue
+        label = eintrag.get("id") or nummer
+        for feld in ("id", "match", "owner", "reason", "until"):
+            if not str(eintrag.get(feld) or "").strip():
+                blocks.append(f"accepted-warnings {label}: {feld} fehlt")
+        try:
+            date.fromisoformat(str(eintrag.get("until")))
+        except ValueError:
+            blocks.append(f"accepted-warnings {label}: until ist nicht YYYY-MM-DD")
+        match = str(eintrag.get("match") or "")
+        if match and match in treffer:
+            blocks.append(f"accepted-warnings: match nicht eindeutig: {match}")
+        treffer.add(match)
+    return blocks
+
+
 def status(blocking: list[str], open_items: list[str], released: list[str]) -> str:
     if blocking:
         return "BLOCK"
@@ -71,6 +105,12 @@ def self_test() -> None:
     assert _covers(entry, "Zeile zu lang: a.md") and not _covers(entry, "anderes")
     assert _expired(entry, "2099-01-02") and not _expired(entry, "2026-01-01")
     assert status([], [], []) == "PASS"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "config").mkdir()
+        assert validate(root) == []
+        (root / PATH).write_text('{"accepted": [{"id": "W-1"}]}', encoding="utf-8")
+        assert len(validate(root)) >= 4
     assert status([], ["x"], []) == "WARN_OPEN"
     assert status([], [], ["x"]) == "WARN_ACCEPTED"
     assert status(["x"], [], []) == "BLOCK"
