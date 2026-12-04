@@ -19,6 +19,7 @@ BASE = ".agents_factory"
 AUSGENOMMEN = {"agent_result", "inbox", "keys", "state", "node_modules"}
 ROLLEN_CHECK = ".agents_factory/ci/rollen-check.mjs"
 WERKBANK_TEST = "tools/werkbank-test.mjs"
+BOARD_GATE = ".agents_factory/ci/board-gate.mjs"
 
 
 def _dateien(root: Path, endung: str) -> list[Path]:
@@ -64,6 +65,23 @@ def werkbank_ausgabe(root: Path, blocking: list[str]) -> None:
     if lauf.returncode != 0:
         zeilen = [z for z in (lauf.stdout + lauf.stderr).splitlines() if z.strip()]
         blocking.extend(f"Werkbank-Ausgabe: {z}" for z in zeilen[:8])
+
+
+def board_grenze(root: Path, blocking: list[str]) -> None:
+    # Die Grenze "kein Start ohne geclaimte Aufgabe" ist nur echt, wenn sie
+    # selbst geprueft wird; der Selbsttest faellt ohne Board-Task und bei QUEUED.
+    datei = root / BOARD_GATE
+    node = shutil.which("node")
+    if not datei.is_file():
+        blocking.append(f"Werkbank: {BOARD_GATE} fehlt, Board-Grenze nicht pruefbar")
+        return
+    if node is None:
+        blocking.append("Werkbank: node fehlt, Board-Grenze nicht pruefbar")
+        return
+    lauf = subprocess.run([node, str(datei), "--self-test"], cwd=root, capture_output=True, text=True)
+    if lauf.returncode != 0:
+        zeilen = [z for z in (lauf.stdout + lauf.stderr).splitlines() if z.strip()]
+        blocking.extend(f"Werkbank-Board: {z}" for z in zeilen[:8])
 
 
 def rollen_und_jobs(root: Path) -> tuple[set[str], set[str]]:
@@ -114,6 +132,7 @@ def run(root: Path, blocking: list[str]) -> None:
     blocking.extend(pruefe_rollen(rollen, jobs))
     rollen_registry(root, blocking)
     werkbank_ausgabe(root, blocking)
+    board_grenze(root, blocking)
 
 
 def self_test() -> None:
@@ -126,6 +145,8 @@ def self_test() -> None:
         assert any("fehlt" in item for item in leer), leer
         werkbank_ausgabe(Path(tmp), leer)
         assert any("fehlt" in item for item in leer), leer
+        board_grenze(Path(tmp), leer)
+        assert any("Board-Grenze" in item for item in leer), leer
     print("preflight_werkbank: Selbsttest bestanden")
 
 

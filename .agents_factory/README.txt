@@ -190,6 +190,16 @@ Felder fuellen, dann starten:
    node .agents_factory/ci/run.mjs --role file-picker
    node .agents_factory/ci/run.mjs --role basher --set befehl="ls scripts"
 
+Vor jedem Start steht die Board-Grenze: run.mjs verweigert einen Lauf, wenn
+keine Aufgabe dieser Rolle den Status CLAIMED oder IN_PROGRESS hat, und
+schreibt die Board-ID in job.json und meta.json. Erst
+`node .agents_factory/ci/board.mjs --id T-01 --claim --agent X --slot 1`,
+dann starten. Trockenlaeufe (--mode dry) schreiben nichts und bleiben frei.
+`--backend llm` ist der einzige lauffaehige Weg; `--backend freebuff` blockt
+mit Exit 2, weil im Baum weder CLI noch Aufrufvertrag (Prompt, exit.json,
+result.md) existiert. Die Grenze selbst prueft
+`node .agents_factory/ci/board-gate.mjs --self-test` im Preflight.
+
 Ablauf: Ein direkter `run.mjs --role`-Aufruf fuer llm oder check wird als
 Ein-Job-Plan an die Runtime uebergeben; die Runtime validiert, startet den
 Job und schreibt den kanonischen Satz. Der Aufruf kehrt sofort zurueck; er

@@ -17,6 +17,10 @@ Eigentuemer je Datei, keine zweite Ablage. Es ist die Task-Wahrheit neben dem
 Run-Manifest, das die Runtime fuer Modelljobs fuehrt; ein Board-Eintrag ersetzt
 kein Manifest und ein Manifest keinen Board-Eintrag.
 
+- **Startgrenze (mechanisch):** `ci/run.mjs` startet keinen Lauf ohne Aufgabe in
+  `CLAIMED` oder `IN_PROGRESS` fuer die Rolle und schreibt die Board-ID in
+  `job.json` und `meta.json`; geprueft wird die Grenze von
+  `ci/board-gate.mjs --self-test` im Preflight, nicht von der Prosa.
 - **Lesepfad:** kein Agent beginnt ohne das vollstaendige Board
   (`node .agents_factory/ci/board.mjs --liste` plus jede Taskdatei) und ohne
   Claim; vor dem Abschluss liest er es erneut und schreibt sein Ergebnis in die

@@ -9,6 +9,8 @@ import { tmpdir } from 'node:os'
 import { pruefeBefehl } from './guard.mjs'
 import { COMMIT_OK, STATUS0, STATUS1, installiereHooks } from './checkpoint.mjs'
 import { hatWerkzeuge, rollenFehler, rollenStand } from './tools.mjs'
+import { startGrund } from './board-gate.mjs'
+import { accessSync, constants as fsKonstanten } from 'node:fs'
 import { ladeEnv } from './env.mjs'
 import { stamp } from './util.mjs'
 
@@ -33,8 +35,23 @@ function blocke(text) {
   return 2
 }
 
+function findeCli(name) {
+  for (const dir of String(process.env.PATH ?? '').split(path.delimiter)) {
+    if (!dir) continue
+    try {
+      accessSync(path.join(dir, name), fsKonstanten.X_OK)
+      return path.join(dir, name)
+    } catch {
+      // naechster Pfad
+    }
+  }
+  return null
+}
+
 function args(argv) {
-  const opt = { set: {}, env: {}, mode: 'llm', role: null, payload: null, kontext: '', korrektur: '', freigaben: [], init: false }
+  const opt = { set: {}, env: {}, mode: 'llm', role: null, payload: null, kontext: '', korrektur: '', freigaben: [], init: false, backend: 'llm' }
+  // Ein Backend ist eine Austauschstelle, keine Option zum Selbstbauen: der
+  // Ergebnisvertrag (exit.json, result.md) muss fuer jedes Backend gelten.
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]
     if (a === '--init') opt.init = true
@@ -49,6 +66,8 @@ function args(argv) {
       opt.env[k] = rest.join('=')
     } else if (a === '--freigabe') {
       opt.freigaben = String(argv[++i] ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+    } else if (a === '--backend') {
+      opt.backend = String(argv[++i] ?? '').trim()
     } else return { fehler: `Unbekannte Option: ${a}` }
   }
   return opt
@@ -191,6 +210,24 @@ async function start(opt) {
   const leer = noetig.filter((k) => !String(felder[k] ?? '').trim())
   if (leer.length) return blocke(`Leere Pflichtfelder: ${leer.join(', ')}`)
 
+  // Board-Grenze: ein Start ohne geclaimte Aufgabe ist ein Start ohne Auftrag.
+  // Trockenlaeufe schreiben nichts und bleiben frei, alles andere braucht den Task.
+  let boardId = null
+  if (opt.mode !== 'dry') {
+    const grenze = startGrund(opt.role)
+    if (!grenze.ok) return blocke(grenze.grund)
+    boardId = grenze.aufgabe.id
+  }
+
+  if (opt.mode === 'llm' && opt.backend !== 'llm') {
+    if (opt.backend === 'freebuff') {
+      const cli = findeCli('freebuff')
+      if (!cli) return blocke('Backend freebuff: kein freebuff im PATH; ein Lauf ohne CLI waere ein leerer Lauf')
+      return blocke(`Backend freebuff: ${cli} gefunden, aber der Aufrufvertrag (Prompt, exit.json, result.md) ist im Baum nicht definiert; erst Vertrag festlegen, dann sperren aufheben`)
+    }
+    return blocke(`Unbekanntes Backend: ${opt.backend} (llm, freebuff)`)
+  }
+
   const befehl = String(felder.befehl ?? '')
   if (opt.mode === 'check' && befehl) {
     const grund = pruefeBefehl(befehl, {
@@ -230,6 +267,7 @@ async function start(opt) {
   await writeFile(path.join(dir, 'prompt.txt'), prompt, 'utf8')
   const jobDaten = {
     rolle: opt.role,
+    ...(boardId ? { board: { id: boardId } } : {}),
     modus: opt.mode,
     felder,
     skills: skillPfade,
@@ -250,6 +288,7 @@ async function start(opt) {
   await schreibeJson(path.join(dir, 'meta.json'), {
     id,
     rolle: opt.role,
+    ...(boardId ? { board: { id: boardId } } : {}),
     modus: opt.mode,
     skills: skillPfade,
     freigaben: opt.freigaben,

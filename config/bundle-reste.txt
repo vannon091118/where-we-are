@@ -21,6 +21,7 @@
 .agents_factory/board/tasks/T-20.json
 .agents_factory/board/tasks/T-21.json
 .agents_factory/board/tasks/T-22.json
+.agents_factory/ci/board-gate.mjs
 .agents_factory/ci/board.mjs
 .agents_factory/ci/checkpoint-commands.mjs
 .agents_factory/ci/checkpoint-policy.mjs
