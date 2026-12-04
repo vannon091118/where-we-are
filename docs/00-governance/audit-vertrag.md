@@ -162,3 +162,8 @@ Damit ist eine Grenze akzeptiert, nicht offen:
 5. Vor Push und Merge: `python3 scripts/audit_pruefen.py --abnahme pr` bzw.
    `--abnahme merge` muss Exit 0 liefern; erst dann wird gemergt, danach wird
    auf `main` dasselbe lokale Gate erneut gefahren.
+
+Eine Ausnahme in `config/audit-ausnahmen.json` traegt je Punkt `grund` und ein
+Ablaufdatum `bis` (JJJJ-MM-TT); fehlt das Datum oder ist es vorbei, blockt die
+Abnahme mit `BLOCK`. Eine Ausnahme ist damit immer befristet und wird nicht zur
+Gewohnheit.

@@ -15,6 +15,7 @@ import re
 import shlex
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 from audit_bericht import (
@@ -122,6 +123,13 @@ def offene_ids(teile: dict[str, str], wurzel: Path) -> set[str]:
     return offen
 
 
+def _datum(text: object) -> date | None:
+    try:
+        return date.fromisoformat(str(text or ""))
+    except ValueError:
+        return None
+
+
 def lade_ausnahmen(wurzel: Path, offen: set[str]) -> tuple[dict[str, str], list[str]]:
     """Ausnahmen des Inhabers: nur wirklich offene Punkte, mit Grund und Datum."""
     pfad = wurzel / AUSNAHMEN
@@ -141,14 +149,29 @@ def lade_ausnahmen(wurzel: Path, offen: set[str]) -> tuple[dict[str, str], list[
         return {}, fehler + [f"{AUSNAHMEN}: 'punkte' fehlt oder ist leer"]
     if len(punkte) > MAX_AUSNAHMEN:
         fehler.append(f"{AUSNAHMEN}: hoechstens {MAX_AUSNAHMEN} Punkte")
-    for id_, grund in punkte.items():
+    ergebnis: dict[str, str] = {}
+    for id_, eintrag in punkte.items():
         if not re.fullmatch(r"A-\d{2,}", str(id_)):
             fehler.append(f"{AUSNAHMEN}: '{id_}' ist keine Auftrags-ID")
         elif id_ not in offen:
             fehler.append(f"{AUSNAHMEN}: {id_} ist im Vorgaengerbericht nicht offen")
-        if len(str(grund).strip()) < 20:
+        if not isinstance(eintrag, dict):
+            fehler.append(f"{AUSNAHMEN}: {id_} braucht 'grund' und 'bis'")
+            continue
+        grund = str(eintrag.get("grund") or "").strip()
+        if len(grund) < 20:
             fehler.append(f"{AUSNAHMEN}: {id_} braucht einen Grund (mindestens 20 Zeichen)")
-    return ({k: str(v) for k, v in punkte.items()} if not fehler else {}), fehler
+        bis = _datum(eintrag.get("bis"))
+        if bis is None:
+            fehler.append(f"{AUSNAHMEN}: {id_} braucht 'bis' als JJJJ-MM-TT")
+        elif bis < date.today():
+            fehler.append(
+                f"{AUSNAHMEN}: {id_} ist am {bis.isoformat()} abgelaufen; "
+                "Ausnahme erneuern oder Punkt schliessen"
+            )
+        else:
+            ergebnis[id_] = grund
+    return (ergebnis if not fehler else {}), fehler
 
 
 def abnahme(wurzel: Path, stufe: str) -> int:
@@ -277,6 +300,27 @@ def self_test() -> None:
                        for item in belege_ausfuehren(root, {verboten: 0})), verboten
         assert belege_ausfuehren(root, {"git rev-parse --short HEAD": 0}) == []
         assert belege_ausfuehren(root, {"git show --stat HEAD": 0}) == []
+        # A-82: eine Ausnahme braucht ein Ablaufdatum, ein abgelaufenes blockt.
+        (root / "config").mkdir(exist_ok=True)
+        ausnahmen = root / "config" / "audit-ausnahmen.json"
+        ohne_bis = {"von": INHABER, "am": "2026-12-04",
+                    "punkte": {"A-01": "Grund ohne Ablauf, zwanzig Zeichen"}}
+        ausnahmen.write_text(json.dumps(ohne_bis), encoding="utf-8")
+        assert any("'bis'" in item for item in lade_ausnahmen(root, {"A-01"})[1])
+        alt = {"von": INHABER, "am": "2026-12-04",
+               "punkte": {"A-01": {"grund": "Ein Grund mit mehr als zwanzig Zeichen",
+                                   "bis": "2020-01-01"}}}
+        ausnahmen.write_text(json.dumps(alt), encoding="utf-8")
+        assert any("abgelaufen" in item for item in lade_ausnahmen(root, {"A-01"})[1])
+        gut = {"von": INHABER, "am": "2026-12-04",
+               "punkte": {"A-01": {"grund": "Ein Grund mit mehr als zwanzig Zeichen",
+                                   "bis": "2099-12-31"}}}
+        ausnahmen.write_text(json.dumps(gut), encoding="utf-8")
+        assert lade_ausnahmen(root, {"A-01"}) == (
+            {"A-01": "Ein Grund mit mehr als zwanzig Zeichen"}, []
+        ), lade_ausnahmen(root, {"A-01"})
+        ausnahmen.unlink()
+        (root / "config").rmdir()
     print("audit_abnahme: Selbsttest bestanden")
 
 

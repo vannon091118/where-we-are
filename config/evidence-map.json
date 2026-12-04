@@ -313,7 +313,7 @@
       "umgebung": "ohne-host",
       "gate": "preflight+ci",
       "owner": "Tooling",
-      "grund": "Faehrt sechs Szenarien gegen scripts/key-eintragen.sh in einem Wegwerfverzeichnis: zwei Schluessel, Trenner-Normalisierung, leere Eingabe, Sonderzeichen, Bestandsdatei und nicht beschreibbares Ziel. Belegt ohne echten Schluessel, dass Erfolg nur bei geschriebener Zeile gemeldet wird."
+      "grund": "Faehrt sieben Szenarien gegen scripts/key-eintragen.sh in einem Wegwerfverzeichnis: zwei Schluessel, Trenner-Normalisierung, leere Eingabe, Sonderzeichen, Bestandsdatei, nicht beschreibbares Ziel und ein Tippen ueber eine echte PTY. Belegt ohne echten Schluessel, dass Erfolg nur bei geschriebener Zeile gemeldet wird."
     }
   ],
   "pflicht": [

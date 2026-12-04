@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
-"""Sechs Szenarien fuer scripts/key-eintragen.sh, ohne echten Schluessel.
+"""Sieben Szenarien fuer scripts/key-eintragen.sh, ohne echten Schluessel.
 
 Das Skript wird mit `--datei` in ein Wegwerfverzeichnis gelenkt; jeder Fall
 prueft Exit-Code, Dateiinhalt, Rechte und dass die Eingabe nirgends im Output
 auftaucht. Der Fehlerfall schreibt in ein Verzeichnis, dessen Elternpfad eine
 regulaere Datei ist: dort scheitert `mkdir -p`, und der Lauf muss mit Exit 1
-enden, ohne "GESCHRIEBEN" zu drucken.
-"""
+enden, ohne "GESCHRIEBEN" zu drucken. Das siebte Szenario tippt ueber eine
+echte PTY: dort greift `read -rsp`, also genau der Pfad, den ein Mensch benutzt.
+"""""
 from __future__ import annotations
 
+import os
+import pty
 import re
+import select
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 SKRIPT = Path(__file__).resolve().parent / "key-eintragen.sh"
-MAX_SZENARIEN = 6
+MAX_SZENARIEN = 7
 
 
 def lauf(datei: Path, eingabe: str) -> subprocess.CompletedProcess[str]:
@@ -25,6 +30,39 @@ def lauf(datei: Path, eingabe: str) -> subprocess.CompletedProcess[str]:
         ["bash", str(SKRIPT), "--datei", str(datei)],
         input=eingabe, capture_output=True, text=True, timeout=120,
     )
+
+
+def pty_lauf(datei: Path, eingabe: str) -> tuple[int, str]:
+    """Eingabe wie an der Tastatur: erst nach dem Prompt, dann in ein echtes PTY."""
+    master, slave = pty.openpty()
+    prozess = subprocess.Popen(
+        ["bash", str(SKRIPT), "--datei", str(datei)],
+        stdin=slave, stdout=slave, stderr=slave, close_fds=True,
+    )
+    os.close(slave)
+    ausgabe = b""
+    geschickt = False
+    frist = time.monotonic() + 30
+    while time.monotonic() < frist:
+        if not geschickt and b"Key(s) eingeben" in ausgabe:
+            time.sleep(0.1)
+            os.write(master, (eingabe + "\n").encode())
+            geschickt = True
+        bereit, _, _ = select.select([master], [], [], 0.2)
+        if not bereit:
+            if prozess.poll() is not None:
+                break
+            continue
+        try:
+            stueck = os.read(master, 4096)
+        except OSError:
+            break
+        if not stueck:
+            break
+        ausgabe += stueck
+    prozess.wait(timeout=60)
+    os.close(master)
+    return prozess.returncode, ausgabe.decode("utf-8", "replace")
 
 
 def zeilen(datei: Path) -> list[str]:
@@ -111,6 +149,18 @@ def szenarien(wurzel: Path) -> tuple[list[str], int]:
         fehler.append("Schreibfehler: meldet GESCHRIEBEN, obwohl nichts geschrieben wurde")
     if datei.exists():
         fehler.append("Schreibfehler: Datei existiert trotz Fehler")
+
+    faelle += 1
+    datei = wurzel / "pty.env"
+    code, ausgabe = pty_lauf(datei, "pty1")
+    if code != 0:
+        fehler.append(f"PTY: Exit {code}")
+    elif not datei.exists() or zeilen(datei) != ["AGENT_KEYS=pty1"]:
+        fehler.append(f"PTY: Inhalt {zeilen(datei) if datei.exists() else 'fehlt'}")
+    elif modus(datei) != 0o600:
+        fehler.append(f"PTY: Modus {oct(modus(datei))} statt 0o600")
+    if "pty1" in ausgabe:
+        fehler.append("PTY: Eingabe im Terminal-Echo sichtbar")
 
     if faelle != MAX_SZENARIEN:
         fehler.append(f"{faelle} Szenarien gelaufen, {MAX_SZENARIEN} erwartet")

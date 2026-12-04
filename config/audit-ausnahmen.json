@@ -1,10 +1,24 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "von": "VANNON091118",
   "am": "2026-12-04",
-  "zweck": "Offene Vorgaengerpunkte, die eine Voraussetzung ausserhalb des Repos brauchen, blockieren einen abgegrenzten Merge nicht. Sie bleiben im Bericht als offen stehen, werden bei jeder Abnahme namentlich genannt und verschwinden nicht aus der Liste.",
+  "zweck": "Offene Vorgaengerpunkte, die eine Voraussetzung ausserhalb des Repos brauchen, blockieren einen abgegrenzten Merge nicht. Jeder Punkt traegt ein Ablaufdatum; nach dessen Ablauf blockt die Abnahme. Die Punkte bleiben im Bericht als offen stehen und verschwinden nicht aus der Liste.",
   "punkte": {
-    "A-53": "Ein echter Modellaufruf braucht AGENT_BASE_URL und AGENT_KEYS. In dieser Umgebung ist kein Schluessel gesetzt; der Lauf wird nach der Eingabe ueber scripts/key-eintragen.sh gefahren, nicht vorher.",
-    "A-54": "Der Sechs-Slot-Zyklus in der Runtime braucht Modelljobs, also dieselbe Voraussetzung wie A-53. Der keyless Slot-Runner ist ausdruecklich kein Ersatz und wird nicht als solcher gezaehlt."
+    "A-74": {
+      "grund": "A-53 braucht einen echten Modellaufruf: AGENT_BASE_URL und AGENT_KEYS sind in dieser Umgebung nicht gesetzt, ein Lauf ohne Schluessel waere kein Beleg.",
+      "bis": "2027-03-31"
+    },
+    "A-75": {
+      "grund": "A-54 braucht sechs Modelljobs im Zyklus, also dieselbe Voraussetzung wie A-74; der keyless Runner ist ausdruecklich kein Ersatz.",
+      "bis": "2027-03-31"
+    },
+    "A-76": {
+      "grund": "Der Frame-Lauf mit seed im Belegkopf braucht einen funktionierenden Bildschirm-Stack; in dieser VM gibt es keinen, ohne Lauf kein Beleg.",
+      "bis": "2027-03-31"
+    },
+    "A-77": {
+      "grund": "Der Vergleich Host gegen Kern braucht denselben Frame-Lauf wie A-76; ohne Bildschirm-Stack nicht fahrbar, deshalb nicht behauptet.",
+      "bis": "2027-03-31"
+    }
   }
 }
