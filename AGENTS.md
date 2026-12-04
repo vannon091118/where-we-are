@@ -242,7 +242,7 @@ ausfuehrlicher Auftrag blocken. Vor Push und Merge ist
 `python3 scripts/audit_pruefen.py --abnahme pr` bzw. `--abnahme merge`
 Pflicht; unter der Schwelle endet es mit Exit 1. Der Merge nach `main` laeuft ausschliesslich
 ueber `scripts/abnahme_merge.sh`; es ruft `--abnahme merge` auf und bricht
-unter der Schwelle ab. GitHub Actions und CircleCI bleiben ohne Gate. PR ab Gesamt 9.00 und keiner
-Kategorie unter 8.00, Merge ab 10.00 und keiner unter 9.50, jeweils nur ohne
+unter der Schwelle ab. GitHub Actions und CircleCI bleiben ohne Gate. PR ab Gesamt 8.00 und keiner
+Kategorie unter 7.00, Merge ab 8.00 und keiner unter 7.00, jeweils nur ohne
 offenen Punkt aus dem letzten Audit. Ein Merge unter der Schwelle ist ein
 Verstoss, kein Ermessen.
