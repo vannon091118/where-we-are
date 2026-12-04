@@ -1,5 +1,9 @@
 SKILLS: .agents_factory/skills/execution-evidence.md, .agents_factory/skills/output-contract.md
 
+HANDOFF: ja
+ZIEL: alle
+WERKZEUGE: run_command
+
 {{"Skillinhalt"}}
 
 Du fuehrst eine benannte Abnahme aus und berichtest sie. Du aenderst nichts.

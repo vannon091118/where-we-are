@@ -1,0 +1,66 @@
+{
+  "id": "T-12",
+  "titel": "Patch-Bauer kann eine Datei ohne Zeilenumbruch am Basisende nicht patchen",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 3,
+  "agent": "editor",
+  "ziel": "In scripts/patcher/bundle_bauen.py den Diff so erzeugen, dass eine Basisdatei ohne abschliessenden Zeilenumbruch sauber anwendbar bleibt, statt eine ungueltige Gruppe zu bauen.",
+  "abnahme": [
+    "Eine Testdatei mit Basisinhalt ohne abschliessenden Zeilenumbruch laesst sich patchen und der Check meldet BUNDLE_PASS.",
+    "Die bestehenden Patch-Tests laufen unveraendert gruen.",
+    "Der Fall steht als Test in scripts/patcher/patch_bundle_tests.py, nicht nur als Kommentar."
+  ],
+  "dateien": [
+    "scripts/patcher/bundle_bauen.py",
+    "scripts/patcher/patch_bundle_tests.py",
+    ".agents_factory/.gitignore"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    "Beleg aus diesem Lauf: bundle_bauen.py erzeugte fuer .agents_factory/.gitignore eine Gruppe 07-root, die patch_bundle.py --check mit 'diff_invalid: Hunk endet zu frueh' abwies; die Aenderung wurde deshalb zurueckgenommen."
+  ],
+  "fortschritt": "Zwei Fehler in bundle_bauen.py behoben: DELETE auf untracked Basis, Zeile ohne Zeilenende verklebt.",
+  "ergebnis": "URSACHE (bundle_bauen.py:29-32): _diff ruft difflib.unified_diff und joiniert die Elemente direkt. difflib schreibt die Marke \\ No newline at end of file nie. Endet eine Seite ohne \\n, traegt ihr letztes Element keinen Umbruch; \"\".join klebt es an das naechste Element. Aus den zwei Zeilen \"-runtime.lock*\" und \"+runtime.lock*\" wird eine physische Zeile \"-runtime.lock*+runtime.lock*\". patch_diff._hunk (patch_diff.py:44-58) zaehlt gegen den Hunk-Kopf (-10,4 +10,7) und laeuft aus dem Text: raise DiffFehler(\"Hunk endet zu frueh\") (patch_diff.py:54). Ausgeloest genau von .agents_factory/.gitignore, Basis c62de71 150 Byte ohne finalen Umbruch, Aenderung am Dateiende.\n\nFIX, Ersatz fuer bundle_bauen.py Zeile 29-32:\n\ndef _diff(alt: bytes | None, neu: bytes, rel: str) -> str:\n    \"\"\"Unified Diff mit Marke fuer eine Seite ohne abschliessenden Zeilenumbruch.\n\n    difflib schreibt die Marke nicht; ohne sie haengt die letzte entfernte Zeile\n    an der ersten hinzugefuegten und patch_diff zaehlt eine Zeile zu wenig.\n    \"\"\"\n    roh = list(difflib.unified_diff((alt or b\"\").decode(\"utf-8\", \"surrogateescape\").splitlines(True),\n                                    neu.decode(\"utf-8\", \"surrogateescape\").splitlines(True),\n                                    fromfile=f\"a/{rel}\", tofile=f\"b/{rel}\", n=3))\n    aus: list[str] = []\n    for zeile in roh:\n        ohne_umbruch = not zeile.endswith(\"\\n\")\n        aus.append(f\"{zeile}\\n\" if ohne_umbruch else zeile)\n        if ohne_umbruch and not zeile.startswith(\"@@\"):\n            aus.append(\"\\\\ No newline at end of file\\n\")\n    return \"\".join(aus)\n\nWarum der Parser das annimmt: _hunk ueberspringt jede Zeile, die mit Backslash beginnt, und setzt ohne_ende nur, wenn die vorige Zeile ein + oder ein Kontext ist (patch_diff.py:47-50); anwenden entscheidet damit ueber den finalen Umbruch (patch_diff.py:126-128). Die Marke nach einer -Zeile bleibt folgenlos, wie im Standardformat vorgesehen.\n\nTEST, neuer Import patch_diff nach \"import patch_io\", danach neue Klasse am Dateiende von patch_bundle_tests.py vor \"if __name__\":\n\nclass OhneZeilenende(unittest.TestCase):\n    \"\"\"Eine Basis ohne finalen Umbruch muss patchedbar bleiben.\"\"\"\n\n    def test_insertion_am_ende_ohne_umbruch(self) -> None:\n        alt = b\"inbox/\\nkeys/\\nruntime.lock*\"\n        neu = b\"inbox/\\nkeys/\\nruntime.lock*\\n\\n# Claims\\nboard/claims/\"\n        text = bundle_bauen._diff(alt, neu, \".gitignore\")\n        self.assertIn(\"\\\\ No newline at end of file\", text)\n        self.assertEqual(patch_diff.anwenden(alt.decode(), patch_diff.parse(text)), neu.decode())\n\n    def test_mit_umbruch_bleibt_ohne_marke(self) -> None:\n        alt, neu = b\"a\\nb\\n\", b\"a\\nb\\nc\\n\"\n        text = bundle_bauen._diff(alt, neu, \"x.txt\")\n        self.assertNotIn(\"\\\\ No newline at end of file\", text)\n        self.assertEqual(patch_diff.anwenden(alt.decode(), patch_diff.parse(text)), neu.decode())\n\n    def test_beide_seiten_ohne_umbruch(self) -> None:\n        alt, neu = b\"x\\ny\", b\"x\\nz\"\n        text = bundle_bauen._diff(alt, neu, \"k.txt\")\n        self.assertEqual(patch_diff.anwenden(alt.decode(), patch_diff.parse(text)), neu.decode())\n\nROT/Gruen, vom Main-Agent auszufuehren (ich habe nichts davon gestartet, Regel 0b):\nrot: python3 -c \"import sys; sys.path.insert(0,'scripts/patcher'); import bundle_bauen, patch_diff; a=b'inbox/\\nkeys/\\nruntime.lock*'; b=b'inbox/\\nkeys/\\nruntime.lock*\\n\\n# Claims\\nboard/claims/'; print(patch_diff.anwenden(a.decode(), patch_diff.parse(bundle_bauen._diff(a,b,'x'))))\"\n  -> DiffFehler: Hunk endet zu frueh, Exit 1\ngruen nach dem Fix: dasselbe Kommando, Exit 0, Ausgabe ist neu ohne finalen Umbruch\ngruen: python3 scripts/patcher/patch_bundle_tests.py -> 31 Tests, OK\ndanach: python3 scripts/patcher/patch_bundle.py --check -> BUNDLE_PASS\n\nGRENZE: Testdatei-Doppelimport sys in Zeile 8-9 ist Altlast und nicht Teil dieses Schnitts.",
+  "belege": [
+    "python3 scripts/patcher/bundle_bauen.py => Exit 0, danach patch_bundle.py --check => Exit 1 mit '07-root: Hunk endet zu frueh'",
+    "git diff c62de712ac6812bcb1bad4732de5858092a59dca -- .agents_factory/.gitignore => Exit 0, zeigt '\\ No newline at end of file' auf beiden Seiten",
+    "grep -n 'def _diff' -A 6 scripts/patcher/bundle_bauen.py => Exit 0",
+    "grep -n 'Hunk endet zu frueh' scripts/patcher/patch_diff.py => Exit 0",
+    "node .agents_factory/ci/board.mjs --liste => Exit 0",
+    "python3 scripts/patcher/patch_bundle.py nach Fix => Exit 0",
+    "5 Rundlaeufe _diff->parse->anwenden identisch => Exit 0",
+    "audit Runde 2: zwei echte Bundle-Bugs weg, 5/5 Rundlauf, keine leeren DELETE-Hashes => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "Main-Agent: Fix-Hunk einsetzen, Testklasse und Import einfuegen, Rot-Lauf vor dem Fix belegen, danach patch_bundle_tests.py und patch_bundle.py --check gruen ziehen.",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T11:35:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:27:08.004Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:27:08.034Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:27:56.002Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:10:42.919Z",
+      "von": "editor"
+    }
+  ]
+}

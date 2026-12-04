@@ -8,7 +8,34 @@ Last run: 78
 - **Keine wiederholten `echo`- oder Statusaufrufe als Warteersatz.** `--status` ist eine Abfrage, kein Polling.
 - **Keine Timeout-Steuerung fuer Agenten.** Hook-Timeouts bleiben leer; Jobs und Modellaufrufe enden durch ihren tatsaechlichen Exit. Ein Gate darf einzelne Unterprozesse hart begrenzen und meldet den Abbruch als BLOCK (Regel 0c).
 - **Ereignisse steuern den Ablauf:** ein beendeter Job, ein Hook-Ergebnis, ein Handoff oder ein Checkpoint loest die naechste zulaessige Aktion aus. Der Scheduler wartet auf `Promise.race` ueber die aktiven Jobs, nicht auf Zeit. Bleibt kein Job aktiv und keine Lease frei, endet der Job mit exit 97.
-- **Slot B:** Ist ein Platz der Zwei-Agenten-Grenze frei und liegt eine Review-Anfrage vor, belegt sie genau diesen Platz. Ohne Review bleibt der Platz frei; Hygiene und ein begrenzter Fallback laufen deterministisch erst nach dem letzten Hauptjob, ausserhalb der Zwei-Agenten-Grenze. Slot B startet keinen dritten Agenten und laeuft hoechstens einmal je Run.
+- **Slot B:** Ist ein Platz der Worker-Grenze frei und liegt eine Review-Anfrage vor, belegt sie genau diesen Platz. Ohne Review bleibt der Platz frei; Hygiene und ein begrenzter Fallback laufen deterministisch erst nach dem letzten Hauptjob, ausserhalb der Worker-Grenze. Slot B startet keinen zusaetzlichen Agenten und laeuft hoechstens einmal je Run.
+
+## P0: Agent Board und sechs Slots (gilt fuer jede Orchestrierung)
+
+Das Board liegt in `.agents_factory/board/tasks/`: eine Datei je Task, ein
+Eigentuemer je Datei, keine zweite Ablage. Es ist die Task-Wahrheit neben dem
+Run-Manifest, das die Runtime fuer Modelljobs fuehrt; ein Board-Eintrag ersetzt
+kein Manifest und ein Manifest keinen Board-Eintrag.
+
+- **Lesepfad:** kein Agent beginnt ohne das vollstaendige Board
+  (`node .agents_factory/ci/board.mjs --liste` plus jede Taskdatei) und ohne
+  Claim; vor dem Abschluss liest er es erneut und schreibt sein Ergebnis in die
+  eigene Taskdatei. Ein Chat-Text ist kein Ergebnis.
+- **Claim:** `--id T-NN --claim --agent <rolle> --slot <1..6>`. Ein Claim ist
+  eine Reservierung per Dateiexistenz; fremde Claims raeumt nur der
+  Orchestrator mit `--force`, nie ein Agent im Vorbeigehen.
+- **Statusfluss:** `QUEUED -> CLAIMED -> IN_PROGRESS -> REVIEW -> DONE`, dazu
+  `BLOCKED`, `FAILED`, `NEEDS_ORCHESTRATOR`. `--set` weist jeden anderen
+  Wechsel ab, auch einen im Verlauf.
+- **REVIEW heisst abgegeben:** der Slot ist frei und der Orchestrator
+  entscheidet `DONE`. Kein Agent gibt seine eigene Arbeit frei.
+- **Sechs Slots:** `AGENT_MAX_WORKERS` begrenzt die Modelljobs je Run (Default
+  2, `pipeline.mjs`); die Orchestrierung fuehrt sechs Slots, weil ein Slot eine
+  Aufgabe ist und nicht ein Schluessel. Wer keinen Slot hat, wartet nicht,
+  sondern nimmt die naechste freie Aufgabe.
+- **Pruefung:** `make board-check` endet mit Exit 1 bei doppelter ID,
+  unerlaubtem Uebergang, Claim ohne Arbeit, doppeltem Slot, fehlender
+  Rollendatei, fehlendem Pflichtfeld oder `DONE` ohne Ergebnis und Beleg.
 
 ## Waehrend des Laufs: parallele Pflichtarbeit (P0, gilt ab dem Start jedes Laufs)
 
@@ -73,10 +100,11 @@ aus und hat genau eine Schreiboperation: er legt in der VM die leere
 Freigabedatei `COMMIT.OK` an, wenn die Schwelle erreicht ist. Sonst legt er sie
 nicht an und liefert nur Auftraege.
 
-- Zehn feste Kategorien K1-K10, je `0.00` bis `10.00` mit Begruendung und Beleg.
+- Zehn feste Kategorien je `0.00` bis `10.00` mit Begruendung und Beleg; Namen und Kriterien stehen in `docs/00-governance/audit-vertrag.md` und als `KATEGORIEN` in `scripts/audit_bericht.py`.
 - Er prueft zuerst, ob die Auftraege des vorherigen Audits erledigt sind.
-- PR und Merge nur bei Mittelwert `>= 8.50`, keiner Kategorie `< 7.00`, kein
-  offener P0/P1-Punkt und alle vorherigen Auftraege erledigt.
+- PR und Merge nur bei Mittelwert `>= 8.00`, keiner Kategorie `< 7.00`, kein
+  offener P0/P1-Punkt und alle vorherigen Auftraege erledigt. Die Zahl steht als
+  Konstante in `scripts/audit_bericht.py`; ein abweichender Satz hier ist falsch.
 - Sonst keine Freigabe, sondern ausschliesslich nummerierte Umsetzungsauftraege
   mit Datei, Aenderung, Abnahmekriterium und Schwere.
 - Die Freigabedatei `COMMIT.OK` entsteht ausschliesslich durch diesen
@@ -129,6 +157,8 @@ Abgeschlossene Pipeline-Runs verschiebt die Rotation nach `.agents_factory/agent
 Die Runtime ist der alleinige Orchestrator. Agenten starten keine Prozesse, keine Jobs und keine anderen Agenten; sie dürfen nur einen strukturierten `HANDOFF` mit Zielrolle, Folgeaufgabe und Kontext anfordern. Die Runtime validiert Rolle, Modus, Tiefe (max. 12), Job-Obergrenze (100), Pflichtfelder, Skills und Duplikate, erstellt den Job und übergibt bei einem Handoff ausschließlich den angeforderten `kontext`; ohne expliziten Handoff-Kontext wird das Vorgänger-`result.md` verwendet. Herkunft, `dependsOn` und `kette` stehen im Manifest.
 
 Jede Rolle nennt ihre Skills in `SKILLS: pfad1, pfad2` und enthält `{{"Skillinhalt"}}`. Die Runtime liest die Dateien und ersetzt den Platzhalter direkt durch den vollständigen Skillinhalt; der Agent wählt keine Skills. Einzelaufruf und Pipeline benutzen denselben Prompt.
+
+Seit A-49 trägt jede Rollendatei vier Kopfzeilen: `HANDOFF: ja|nein` (darf senden), `ZIEL: alle|<zielrollen>` (Pflicht bei `ja`; `alle` ist jedes empfangsfähige Ziel einschließlich der eigenen Rolle, ein Gemisch aus `alle` und Namen ist ein Fehler), `ZIELBAR: ja|nein` (darf empfangen; Default wie `HANDOFF`, `nein` ist auch bei einem Absender erlaubt — `post-commit` sendet und empfängt nicht) und `WERKZEUGE: <liste|keine>`. Senderecht und Empfangsrecht sind unabhängig: `publish` empfängt, sendet nicht; `post-commit` sendet, empfängt nicht. Rollen, Handoff-Fähigkeit, Ziele und Werkzeugrechte liest die Runtime ausschließlich daraus (`ci/rollen.mjs`, `ci/tools.mjs`); es gibt keine zweite Rollenliste und keinen stillen Werkzeug-Fallback. Eine fehlende Kopfzeile endet mit Exit 2 in `pipeline.mjs`, `run.mjs` und `llm.mjs` und mit Exit 1 in `ci/rollen-check.mjs`, das im Gate läuft; `preflight_werkbank` ruft dieselbe Prüfung auf und blockt, wenn sie nicht laufen kann.
 
 Jeder llm-Job endet mit `CONTRACT:` und einem fenced JSON-Objekt (`role`, `status`, `summary`, `evidence`). `red-team` und `crosscheck` ergaenzen `verdict` (pass | pass_with_notes | block) und `findings` (Array, darf leer sein, je Eintrag `id`, `severity`, `problem`, `required_correction`); ein fehlendes Feld ist Exit 95. Die Runtime prüft Pflichtfelder, Typen, Status und Rollenbindung gegen `.agents_factory/contracts/output.json`. Ein check-Job erzeugt denselben Block deterministisch (`complete` bei Exit 0, sonst `blocked`); die Runtime prüft ihn, führt aber keinen Modell-Korrekturversuch aus. Bei einem Formatfehler folgt genau ein Korrekturversuch mit demselben Rollenprompt, Skill und Kontext; danach Exit 95. Ein gültiger, aber nicht erfolgreicher Status endet mit Exit 96. Kein ungültiges Ergebnis wird still als Erfolg veröffentlicht. `result.md` enthält auch nach einer Formatkorrektur das vollständige fachliche Ergebnis; `run.log` enthält Prompt, alle Antworten, Werkzeugaufrufe und Werkzeugausgaben vollständig.
 

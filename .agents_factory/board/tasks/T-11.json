@@ -1,0 +1,85 @@
+{
+  "id": "T-11",
+  "titel": "Werkbank-Konsole in Lese- und Darstellungsmodul teilen (A-48)",
+  "prioritaet": "P2",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 6,
+  "agent": "orchestrator",
+  "ziel": "tools/werkbank-live.mjs von 456 Zeilen in Quellen-, Zustands- und Ausgabemodul teilen, ohne Verhalten zu aendern.",
+  "abnahme": [
+    "Jede neue Datei bleibt unter der harten Grenze und die Konsole zeigt dieselben Zeilen wie vorher.",
+    "Der Aufruf bleibt unveraendert; kein neues Werkzeug, keine neue Ablage.",
+    "Die Zerlegung ist mit einem Vorher-Nachher-Lauf der Konsole belegt."
+  ],
+  "dateien": [
+    "tools/werkbank-live.mjs"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "Plan vollstaendig: Inventar, Zielmodule, Kanten, Aufrufer, Abnahme, ein Nebenbefund.",
+  "ergebnis": "PLAN A-48 - Schnitt der Werkbank-Konsole (tools/werkbank-live.mjs, 456 Zeilen). Kategorien: Q=Quelle, Z=Zustand, A=Ausgabe, E=Einstieg.\n\n(1) INVENTAR mit Zeilennummern (jede Zeile am Baum gelesen):\nQ 9-15 Pfadkonstanten ROOT/BASIS/RES/ARCHIV/RUNS/REVIEWS/TRACE; 22-27 gibt; 28-35 liste; 30-37 lies; 38-45 pidLebt; 46-53 groesse; 55-67 dateiSchwanz; 69-78 manifeste; 79 letzterRun; 81-86 marker; 87-91 daemon; 92-98 leases; 99-106 workerWert/workerGrenze; 107-126 reviews; 127-141 laufendeLaeufe; 142-151 lebenderLog; 152-167 ereignisse; 218-222 jobVerzeichnis; 223-236 jobLog.\nZ 168-217 zustand (Aggregation, ruft nur die Q-Leser).\nA 238 C; 239 breite; 240 hoehe; 243-248 kuerzen; 249 zeile; 250 strich; 251 marke; 253-262 dauer; 263 contractText; 265-344 zeilenBauen.\nE 1-8 Kopf und Imports; 16-20 argv (wert, sollRun, alsJson, einmal); 347-352 mutabler Zustand (beobachter, beobachtet, signatur, interactive, auswahl, panel); 354-366 zieleFuer; 367-394 bewache; 396-403 anstoss; 405-411 neu; 412-456 Ausgabemodi und TTY-Schleife.\n\n(2) ZIELDATEIEN - flach in tools/, kein neuer Ordner, Aufruf unveraendert:\ntools/werkbank-quelle.mjs, etwa 163 Zeilen: alle Q-Funktionen, importiert ausschliesslich node:fs/node:path, exportiert die sieben Pfadkonstanten und die Leser (gibt, liste, lies, pidLebt, groesse, dateiSchwanz, manifeste, letzterRun, marker, daemon, leases, workerGrenze, reviews, laufendeLaeufe, lebenderLog, ereignisse, jobVerzeichnis, jobLog).\ntools/werkbank-zustand.mjs, etwa 49 Zeilen: zustand(sollRun) mit Parameter statt globalem argv, importiert aus quelle.mjs.\ntools/werkbank-darstellung.mjs, etwa 102 Zeilen: reine Formatierung, importiert jobLog und jobVerzeichnis aus quelle.mjs, kein fs-Zugriff.\ntools/werkbank-live.mjs, etwa 118 Zeilen: nur Einstieg, argv, Watch-Bindung (zieleFuer, bewache, anstoss, neu), Zustandsvariablen, die drei Ausgabemodi.\nKANTEN, azyklisch: quelle importiert nichts Lokales; zustand -> quelle; darstellung -> quelle; live -> quelle, zustand, darstellung. Kein Modul importiert live.mjs, deshalb kein Zyklus und kein Re-Export. Schnittreihenfolge: 1 quelle herausziehen, 2 zustand, 3 darstellung, 4 Einstieg ausduennen - nach jedem Schritt muss die Abnahme unten gruen sein.\n\n(3) AUFRUFER: nur Doku und die Datei selbst. .agents_factory/README.txt:591-594 nennt vier Beispielaufrufe, Zeile 4 traegt den Kopfkommentar. Kein Skript, kein Test und kein Hook ruft die Datei auf. Der Aufruf node tools/werkbank-live.mjs [--run N] [--once] [--json] bleibt damit unveraendert.\n\n(4) ABNAHME vorher/nachher: die Ausgabe traegt Zeitstempel, roh ist sie nie gleich.\nJSON: node tools/werkbank-live.mjs --json | python3 -c \"import json,sys; d=json.load(sys.stdin); d.pop(chr(122)+chr(101)+chr(105)+chr(116)); print(json.dumps(d,sort_keys=True))\" | sha256sum\nEinmalbild: node tools/werkbank-live.mjs --once | tail -n +2 | sha256sum (Zeile 1 traegt das Datum, die Dauer laufender Jobs ist ohne laufenden Lauf stabil).\nBeide Hashes vor dem Schnitt notieren, nach dem Schnitt vergleichen, gleiche Summe ist die Abnahme.\nZeilenzahl je Zieldatei 163/49/102/118, alle unter hard_cap 500. .mjs wird von der LOC-Pruefung nicht erfasst (nur .c/.h/.py/.ps1/.lua/.md), die Grenze ist hier Disziplin und kein Gate.\n\nBEFUND ausserhalb des Auftrags: workerGrenze (99-106) sucht mit ^const MAX_WORKER = <zahl>$ in pipeline.mjs; die echte Zeile ist const MAX_WORKER = Number(process.env.AGENT_MAX_WORKERS oder 2), also kein Treffer, worker ist immer null und die Konsole zeigt WORKER=?. Belegt mit node -e gegen die Zeile und mit --json (worker:null). Nach dem Schnitt muss der Leser entweder eine echte Zahlkonstante lesen oder den Ausdruck auswerten.",
+  "belege": [
+    "wc -l tools/werkbank-live.mjs => Exit 0 (456)",
+    "grep -nE ^(function|const|let|// ----------) tools/werkbank-live.mjs => Exit 0 (Vollinventar mit Zeilennummern)",
+    "grep -rn werkbank-live in md/txt/mjs/py/sh => Exit 0 (nur README.txt:591-594 und der Dateikopf)",
+    "node tools/werkbank-live.mjs --json => Exit 0 (worker:null, sechs Top-Level-Felder)",
+    "node -e match(/^const MAX_WORKER/ gegen pipeline.mjs => Exit 0 (Treffer null, workerGrenze greift nie)",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0",
+    "Zerlegung in T-17 umgesetzt, Ausgabe vorher/nachher diff-leer => Exit 0"
+  ],
+  "fragen": [
+    "Darf der workerGrenze-Befund mit in denselben Schnitt, obwohl er die Ausgabe aendert (WORKER=? wird zur Zahl)? Dann muss die Vorher/Nachher-Abnahme diese Zeile ausnehmen oder mit neuem Erwartungswert laufen."
+  ],
+  "blocker": [
+    "Nur ein Zerlegungsplan geliefert (werkbank-live.mjs 456 Zeilen -> tools/werkbank-{quelle,zustand,darstellung}.mjs + Einstieg), keine Umsetzung, keine Messung. Ein Plan ist keine Lieferung; Umsetzung erst mit Auftrag."
+  ],
+  "naechste_aktion": "Orchestrator: entscheiden, ob der workerGrenze-Fix mitlaeuft, dann in vier Schritten schneiden und die beiden sha256-Summen vor/nach vergleichen.",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T11:05:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:27:10.229Z",
+      "von": "function-mapper"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:28:10.087Z",
+      "von": "function-mapper"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:28:10.148Z",
+      "von": "function-mapper"
+    },
+    {
+      "status": "BLOCKED",
+      "am": "2026-12-04T12:03:36.164Z",
+      "von": "function-mapper"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T12:45:25.231Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T12:45:25.259Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T12:45:25.297Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:45:25.332Z",
+      "von": "orchestrator"
+    }
+  ]
+}

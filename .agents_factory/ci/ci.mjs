@@ -1,5 +1,5 @@
 // CI-Schicht: Matrix als einen Plan an die zentrale Runtime uebergeben.
-// Es gibt keinen zweiten Weg, der die zwei Worker oder die Key-Leases umgeht.
+// Es gibt keinen zweiten Weg, der die Worker-Grenze oder die Key-Leases umgeht.
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'

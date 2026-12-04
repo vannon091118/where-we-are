@@ -21,6 +21,7 @@ import { runStore } from './run-store.mjs'
 import { scheduler } from './scheduler.mjs'
 import { jobRuntime } from './job-runtime.mjs'
 import { finalizer } from './finalize.mjs'
+import { rollenStand } from './tools.mjs'
 import { daemonAktiv, parseArgs, runCli } from './cli.mjs'
 
 ladeEnv()
@@ -41,60 +42,20 @@ const MAX_WORKER = Number(process.env.AGENT_MAX_WORKERS || '2')
 const MAX_TIEFE = Number(process.env.AGENT_MAX_TIEFE || '12')
 const MAX_JOBS = Number(process.env.AGENT_MAX_JOBS || '100')
 const TOKEN = randomUUID()
-const ROLLEN = new Set([
-  'harvest',
-  'reason',
-  'crosscheck',
-  'synthesize',
-  'harden',
-  'compress',
-  'publish',
-  'kontext',
-  'thinker',
-  'code-searcher',
-  'code-researcher',
-  'file-picker',
-  'editor',
-  'basher',
-  'gate',
-  'preflight',
-  'post-commit',
-  'evil-twin',
-  'red-team',
-  'static-analyst',
-  'test-agent',
-  'export-mapper',
-  'function-mapper',
-  'distill',
-])
-const HANDOFF_ZIELE = new Set([
-  'harvest',
-  'reason',
-  'crosscheck',
-  'synthesize',
-  'harden',
-  'compress',
-  'publish',
-  'thinker',
-  'code-searcher',
-  'code-researcher',
-  'file-picker',
-  'editor',
-  'kontext',
-  'basher',
-  'gate',
-  'evil-twin',
-  'red-team',
-  'static-analyst',
-  'test-agent',
-  'export-mapper',
-  'function-mapper',
-])
+// Rollen, Handoff-Faehigkeit und Werkzeuge kommen aus roles/*.txt (A-49).
+// Ein fehlender Kopf blockt den Lauf, statt still zu raten.
+const ROLLEN_STAND = rollenStand() // eine Quelle, ein Parse: tools.mjs hat roles/ gelesen
+if (ROLLEN_STAND.fehler.length) {
+  console.error(`ROLLEN: BLOCK ${ROLLEN_STAND.fehler.join('; ')}`)
+  process.exit(2)
+}
+const ROLLEN = ROLLEN_STAND.rollen
+const HANDOFF_FAEHIG = ROLLEN_STAND.faehig
 
 const opt = parseArgs(process.argv.slice(2))
 const fortsetzen = opt.fortsetzen
 
-const { neuerJob, neueJobs, distillJob, planFehler, handoffsAus, handoffPruefung, skillsFuer, handoffFaehig } = jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, MAX_JOBS, MAX_TIEFE })
+const { neuerJob, neueJobs, distillJob, planFehler, handoffsAus, handoffPruefung, skillsFuer, handoffFaehig } = jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_FAEHIG, ZIELE: ROLLEN_STAND.ziele, TEXTE: ROLLEN_STAND.texte, MAX_JOBS, MAX_TIEFE })
 
 const { lastRun, setLastRun, speichere, lockGehoertMir, sperre, freigeben, archiviere, archiviereAbgeschlossene, neuesterOffener, jobVerzeichnis, pidLebt, neuenRun, fehlerSatz, flachZuJobs } = runStore({ AGENTS, RES, RUNS, ARCHIV, LOCK, LOG, TOKEN, ARCHIV_MAX, planFehler, neueJobs })
 

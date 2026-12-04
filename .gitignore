@@ -64,8 +64,10 @@ COMMIT.OK
 
 # Laufzeitdaten der Werkbank-Hooks (Logs, Review-Queue, Checkpoints, Leases).
 # Die übrigen Werkbank-Ablagen (runs/, agent_result/, inbox/, keys/) regelt
-# .agents_factory/.gitignore selbst.
+# .agents_factory/.gitignore selbst. Board-Claims sind Laufzeitzustand: das
+# Board selbst (board/tasks/) bleibt versioniert, die Reservierung nicht.
 .agents_factory/state/
+.agents_factory/board/claims/
 
 # Editor- und OS-Reste.
 .DS_Store

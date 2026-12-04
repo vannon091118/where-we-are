@@ -27,9 +27,15 @@ def _git(root: Path, *args: str) -> bytes:
 
 
 def _diff(alt: bytes | None, neu: bytes, rel: str) -> str:
-    return "".join(difflib.unified_diff((alt or b"").decode("utf-8", "surrogateescape").splitlines(True),
-                                        neu.decode("utf-8", "surrogateescape").splitlines(True),
-                                        fromfile=f"a/{rel}", tofile=f"b/{rel}", n=3))
+    # Eine Zeile ohne Zeilenende darf nicht mit der naechsten verklebt werden.
+    # Der Standardmarker sagt dem Leser, dass die Zeile ohne \n endet.
+    roh = difflib.unified_diff((alt or b"").decode("utf-8", "surrogateescape").splitlines(True),
+                               neu.decode("utf-8", "surrogateescape").splitlines(True),
+                               fromfile=f"a/{rel}", tofile=f"b/{rel}", n=3)
+    teile: list[str] = []
+    for zeile in roh:
+        teile.append(zeile if zeile.endswith("\n") else zeile + "\n\\ No newline at end of file\n")
+    return "".join(teile)
 
 
 def _gruppen(ops: list[dict]) -> dict[str, list[dict]]:
@@ -71,7 +77,9 @@ def baue(root: Path) -> tuple[int, list[str]]:
         alt = _git(root, "show", f"{basis}:{rel}") if subprocess.run(
             ["git", "cat-file", "-e", f"{basis}:{rel}"], cwd=root, capture_output=True).returncode == 0 else None
         if code.strip() == "D" or (not p.exists() and alt is not None):
-            ops.append({"op": "DELETE", "path": rel, "base_sha256": hashlib.sha256(alt or b"").hexdigest()})
+            if alt is None:
+                continue  # untracked und weg: in der Basis gibt es nichts zu loeschen
+            ops.append({"op": "DELETE", "path": rel, "base_sha256": hashlib.sha256(alt).hexdigest()})
         elif alt is None:
             neu = p.read_bytes()
             ops.append({"op": "CREATE", "path": rel, "base_sha256": hashlib.sha256(b"").hexdigest(),

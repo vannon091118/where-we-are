@@ -1,0 +1,64 @@
+{
+  "id": "T-17",
+  "titel": "Werkbank-Konsole schneiden: Quelle, Zustand, Darstellung, Einstieg",
+  "prioritaet": "P2",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 1,
+  "agent": "editor",
+  "ziel": "tools/werkbank-live.mjs (456 Zeilen) in tools/werkbank-quelle.mjs, tools/werkbank-zustand.mjs und tools/werkbank-darstellung.mjs teilen und einen schlanken Einstieg behalten, ohne Verhaltensaenderung.",
+  "abnahme": [
+    "node tools/werkbank-live.mjs --status und --json liefern nach dem Schnitt dieselbe Ausgabe wie vorher, Zeitstempel ausgenommen.",
+    "node --check auf jede neue Datei endet mit Exit 0, keine Datei ueberschreitet 500 Zeilen.",
+    "Die Kanten sind azyklisch: quelle importiert nichts Lokales, zustand und darstellung nur quelle, der Einstieg alle drei.",
+    "Der Aufruf bleibt unveraendert, keine neue Ablage, keine neue Abhaengigkeit."
+  ],
+  "dateien": [
+    "tools/werkbank-live.mjs",
+    "tools/werkbank-quelle.mjs",
+    "tools/werkbank-zustand.mjs",
+    "tools/werkbank-darstellung.mjs"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    "T-11.json: Plan A-48, Inventar mit Zeilennummern",
+    "tools/werkbank-live.mjs, 456 Zeilen, vor dem Schnitt gelesen",
+    "T-11.json: Plan A-48 (keine Board-Abhaengigkeit, T-11 bleibt BLOCKED)"
+  ],
+  "fortschritt": "Schnitt vollzogen: vier Dateien, Ausgabe normiert byte-identisch, Board gruen.",
+  "ergebnis": "Die Konsole ist geteilt: tools/werkbank-quelle.mjs (177 Zeilen, alle Dateizugriffe und Pfadkonstanten, exportiert gibt/liste/lies/pidLebt/groesse/dateiSchwanz/manifeste/letzterRun/marker/daemon/leases/workerGrenze/reviews/laufendeLaeufe/lebenderLog/ereignisse/jobVerzeichnis/jobLog sowie ROOT/BASIS/RES/ARCHIV/RUNS/REVIEWS/TRACE), tools/werkbank-zustand.mjs (68 Zeilen, zustand(sollRun) ohne globales argv), tools/werkbank-darstellung.mjs (111 Zeilen, reine Formatierung inkl. zeilenBauen, kein fs-Zugriff) und tools/werkbank-live.mjs (119 Zeilen, nur argv, Ereignisbindung, Zustandsvariablen, Ausgabemodi). Kanten azyklisch: quelle importiert nichts Lokales, zustand und darstellung nur quelle, der Einstieg alle drei. Der Einstieg enthaelt keinen einzigen fs-Lesezugriff mehr (grep readdirSync|readFileSync|statSync = 0). Verhalten unveraendert: --status und --json sind nach Normierung der Zeitstempel byte-identisch zu vorher (diff leer, normierte sha256 gleich); --once und --run 78 laufen weiter mit Exit 0.",
+  "belege": [
+    "node tools/werkbank-live.mjs --status nach dem Schnitt, diff gegen die Ausgabe vor dem Schnitt => Exit 0",
+    "node tools/werkbank-live.mjs --json nach dem Schnitt, diff gegen vorher => Exit 0",
+    "node --check auf alle vier Dateien => Exit 0",
+    "Audit Runde 6 hat die Lieferung am Baum nachgerechnet => Exit 0"
+  ],
+  "fragen": [
+    "Befund aus T-11 bleibt offen: workerGrenze sucht 'const MAX_WORKER' in pipeline.mjs, findet nichts und zeigt WORKER=? — bewusst nicht mitgeschnitten, weil das die Ausgabe aendert.",
+    "Die drei neuen Dateien liegen unter tools/ und fehlen noch in config/bundle-reste.txt; der Einstieg darf sie nicht selbst eintragen (Grenze des Auftrags)."
+  ],
+  "blocker": [],
+  "naechste_aktion": "Orchestrator: T-11 als erledigt fuehren (gleicher Scope), neue Dateien ueber bundle_reste.py --neu in die Erwartungsliste aufnehmen, dann make stempel und make gate.",
+  "verlauf": [
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T12:41:29.581Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T12:41:29.623Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T12:43:38.092Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:55:10.832Z",
+      "von": "editor"
+    }
+  ]
+}

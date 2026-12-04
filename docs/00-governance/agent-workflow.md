@@ -1,6 +1,6 @@
 # Arbeitsablauf
 
-0. Laeuft eine Pipeline, wird nicht gewartet: Doku-Kontrolle, Repo-Pfad-Check, Ordner-Hierarchie und Hygiene statisch gegen den Baum pruefen und korrigieren, die README ohne Technik auf den Projektstand ziehen. Ohne Bedarf genau ein kleiner, abgegrenzter Scope. Die eigentliche Arbeit ist der Distill-Report des Laufs. Die Runtime arbeitet ereignisgesteuert: kein Polling, kein `sleep`, keine wiederholten Echos, keine Timeout-Steuerung. Slot B belegt eine freie Kapazitaet nur bei anstehender Review; Hygiene und Fallback laufen nach dem letzten Hauptjob ausserhalb der Zwei-Agenten-Grenze. Der Bericht steht im Run unter `nebenbahn/`.
+0. Laeuft eine Pipeline, wird nicht gewartet: Doku-Kontrolle, Repo-Pfad-Check, Ordner-Hierarchie und Hygiene statisch gegen den Baum pruefen und korrigieren, die README ohne Technik auf den Projektstand ziehen. Ohne Bedarf genau ein kleiner, abgegrenzter Scope. Die eigentliche Arbeit ist der Distill-Report des Laufs. Die Runtime arbeitet ereignisgesteuert: kein Polling, kein `sleep`, keine wiederholten Echos, keine Timeout-Steuerung. Slot B belegt eine freie Kapazitaet nur bei anstehender Review; Hygiene und Fallback laufen nach dem letzten Hauptjob ausserhalb der Worker-Grenze (`AGENT_MAX_WORKERS`, Default 2). Aufgaben und Claims stehen im Agent Board unter `.agents_factory/board/tasks/`; `make board-check` prueft den Statusfluss. Der Bericht steht im Run unter `nebenbahn/`.
 
 1. Vertrag und Owner lesen. Einen, nicht vierzig.
 2. Preflight. Blockade zuerst beseitigen.

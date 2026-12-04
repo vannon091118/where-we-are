@@ -1,0 +1,5 @@
+# Belege zum Audit 2026-12-04-agent-board-2
+# Format: - <kommando> => Exit <n>
+
+- make audit => Exit 0
+- python3 scripts/preflight.py => Exit 0

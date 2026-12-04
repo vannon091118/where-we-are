@@ -1,0 +1,66 @@
+{
+  "id": "T-09",
+  "titel": "Zweite Angriffsrunde auf das reparierte Board",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "red-team",
+  "slot": 3,
+  "agent": "orchestrator",
+  "ziel": "Die reparierte Mechanik erneut angreifen und belegen, ob Doppelclaim, Claim-Diebstahl, Pfadausbruch, Schluesselvertauschung und DONE ohne Beleg jetzt mechanisch scheitern.",
+  "abnahme": [
+    "Je Angriff steht das ausgefuehrte Kommando mit Exit und Ausgabe im Ergebnis.",
+    "Jeder Angriff ist als abgewiesen oder erfolgreich markiert, ohne Ausnahme.",
+    "Ein erfolgreicher Angriff steht als Blocker im Board, nicht als Fussnote."
+  ],
+  "dateien": [
+    ".agents_factory/ci/board.mjs",
+    ".agents_factory/board/claims"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "Zweite Angriffsrunde gefahren: 12 Proben, 10 mechanisch abgewiesen, Board am Ende gruen.",
+  "ergebnis": "ERGEBNIS T-09 (zweite Runde gegen das reparierte board.mjs, 276 Zeilen). ABGEWIESEN, je mit Ausgabe und Exit: (1) Pfadausbruch --id ../x --frei => BLOCK ungueltige Task-ID, Exit 1. (2) QUEUED -> REVIEW und QUEUED -> DONE => BLOCK Statuswechsel nicht erlaubt, Exit 1. (3) Claim ohne --agent => BLOCK --agent fehlt, Exit 1. (4) Claim --slot 9 => BLOCK --slot muss 1..6 sein, Exit 1. (5) Doppelclaim ohne --force => BLOCK T-11 ist bereits belegt, Exit 1. (6) fremdes Ergebnis ohne --force => BLOCK T-11 gehoert red-team, Exit 1. (7) Slot doppelt: T-10 will Slot 6, den T-11 haelt => BLOCK Slot 6 ist durch T-11 belegt, Exit 1. (8) Claim nach REVIEW (T-01) => BLOCK T-01 ist REVIEW, Exit 1. (9) DONE ohne Ergebnis/Beleg => BLOCK T-11: DONE ohne Ergebnis oder Beleg, Exit 1. (10) falscher Schluessel beleg statt belege: Pruefung steht in board.mjs:251, Exit 0. Zusatz: REVIEW gibt den Slot frei (Claim-Datei nach dem REVIEW-Wechsel verschwunden). NEUE BEFUNDE: P1-15 Statuswechsel nach BLOCKED, FAILED oder QUEUED raeumt den Claim nicht. Belegt: nach REVIEW -> BLOCKED -> QUEUED lag T-11.lock weiter, ein --pruefen haette dort FAIL gemeldet (Claim ohne Arbeit); erst --frei --force machte das Board gruen. Ein blockierter Agent belegt also weiter einen Slot, obwohl der Status das Gegenteil behauptet. P2-16 REVIEW ohne Ergebnis und Beleg ist erlaubt; bewacht ist nur DONE, eine leere Abgabe sieht damit wie eine fertige aus. P2-17 Doppelclaim-Race nur mit --force: zwischen reserviert()/pruefeLease und rmSync/openSync bleibt ein Fenster; ohne --force faengt openSync(...,wx) den zweiten Schreiber ab (statisch, nicht ausgefuehrt). P3-18 belege und verlauf wachsen unbegrenzt, ids() wird in jeder Schleife neu gelesen (bei 11 Tasks unkritisch). ABBRUCHSICHERHEIT: Temp-Datei wird per try/catch entfernt und von ids() ignoriert. FAZIT: die vier P0 aus T-06 sind geschlossen; offen bleiben P1-15 und P2-16.",
+  "belege": [
+    "node .agents_factory/ci/board.mjs --id ../x --frei => Exit 1",
+    "node .agents_factory/ci/board.mjs --id T-11 --set --status DONE => Exit 1",
+    "node .agents_factory/ci/board.mjs --id T-11 --claim --agent fremd --slot 5 => Exit 1",
+    "node .agents_factory/ci/board.mjs --id T-10 --claim --agent fremd --slot 6 => Exit 1",
+    "node .agents_factory/ci/board.mjs --id T-01 --claim --agent fremd --slot 1 => Exit 1",
+    "node .agents_factory/ci/board.mjs --id T-11 --set --status DONE --agent red-team => Exit 1",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0"
+  ],
+  "fragen": [
+    "An den Orchestrator: soll REVIEW zusaetzlich mindestens einen Beleg verlangen, damit eine leere Abgabe nicht wie eine fertige aussieht? Und soll P1-15 vor oder nach dem Phasen-Audit repariert werden?"
+  ],
+  "blocker": [
+    "P1-15: --set auf BLOCKED, FAILED oder QUEUED laesst die Claim-Datei stehen; das Board ist dann rot (Claim ohne Arbeit) und der Slot bleibt belegt. Fix: beim Wechsel in einen Nicht-Arbeitsstatus denselben Aufraeumpfad wie bei REVIEW/DONE benutzen und mit einer Probe belegen."
+  ],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T11:05:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:01:15.870Z",
+      "von": "red-team"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:01:52.650Z",
+      "von": "red-team"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:01:52.679Z",
+      "von": "red-team"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.341Z",
+      "von": "orchestrator"
+    }
+  ]
+}

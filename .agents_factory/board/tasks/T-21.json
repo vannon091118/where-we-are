@@ -1,0 +1,59 @@
+{
+  "id": "T-21",
+  "titel": "Regressionstests fuer die zwei Bundle-Haertungen",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "test-agent",
+  "slot": 5,
+  "agent": "test-agent",
+  "ziel": "Die zwei in scripts/patcher/bundle_bauen.py behobenen Fehler als Tests festnageln: DELETE ohne Basis und Zeile ohne abschliessenden Zeilenumbruch.",
+  "abnahme": [
+    "python3 scripts/patcher/patch_bundle_tests.py ist gruen und nennt eine hoehere Testzahl.",
+    "Ohne die Haertung schlagen genau die neuen Tests fehl; der Rot-Lauf ist mit Kommando und Exit belegt.",
+    "Keine bestehende Assertion wurde gelockert, entfernt oder abgeschwaecht."
+  ],
+  "dateien": [
+    "scripts/patcher/patch_bundle_tests.py"
+  ],
+  "abhaengigkeiten": [
+    "T-12"
+  ],
+  "quellen": [
+    "scripts/patcher/bundle_bauen.py:29-43 (_diff)",
+    "scripts/patcher/bundle_bauen.py:73-77 (DELETE)",
+    "scripts/patcher/patch_diff.py:44-84 (Marker)"
+  ],
+  "fortschritt": "Drei Regressionstests in Haertung ergaenzt, gruen; Rot-Lauf in Kopie ohne Haertung belegt",
+  "ergebnis": "Drei Regressionstests in der Klasse Haertung: (a) nach der Basis committeter und im Arbeitsbaum geloeschter Pfad erzeugt keine Operation und keinen leeren base_sha256; (b) _diff verkettet Zeilen ohne Umbruch nicht mehr und laesst sich ueber patch_diff.parse/anwenden zurueckrechnen; (c) eine geaenderte Datei ohne Umbruch ergibt einen anwendbaren MODIFY-Hunk. Rot-Lauf in einer Kopie ohne die beiden Haertungen: 2 Fehler, 1 Error, darunter '-a+a' und 'b.txt' als Operation.",
+  "belege": [
+    "python3 scripts/patcher/patch_bundle_tests.py Haertung => Exit 0",
+    "python3 scripts/patcher/patch_bundle_tests.py Haertung in /tmp/rot ohne Haertung => Exit 1",
+    "python3 scripts/patcher/patch_bundle_tests.py im Arbeitsbaum => Exit 1 wegen Bauen.test_bauen_ergibt_pass und veraltetem Bundle (fremde Slots arbeiten gleichzeitig), nicht wegen Haertung",
+    "Audit Runde 6 hat die Lieferung am Baum nachgerechnet => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "",
+  "verlauf": [
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T12:43:10.785Z",
+      "von": "test-agent"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T12:43:10.814Z",
+      "von": "test-agent"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T12:43:18.357Z",
+      "von": "test-agent"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:55:10.961Z",
+      "von": "test-agent"
+    }
+  ]
+}

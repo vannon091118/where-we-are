@@ -10,6 +10,12 @@ stufe() { if ! "$@"; then echo "STUFE: FAIL ($*)"; exit 1; fi; }
 schritt "Buendel"
 stufe python3 scripts/patcher/patch_bundle.py --check
 
+schritt "Agent Board"
+stufe node .agents_factory/ci/board.mjs --pruefen
+
+schritt "Rollen"
+stufe node .agents_factory/ci/rollen-check.mjs
+
 schritt "Preflight"
 stufe python3 scripts/preflight.py
 

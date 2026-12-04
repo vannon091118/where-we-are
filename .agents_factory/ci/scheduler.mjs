@@ -1,4 +1,4 @@
-// Scheduler: genau zwei Worker, Slot B nur fuer Review, deterministischer
+// Scheduler: Worker bis AGENT_MAX_WORKERS, Slot B nur fuer Review, deterministischer
 // Nachlauf und Destillation. Die Job-Ausfuehrung selbst kommt als Callback.
 import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import pathModule from 'node:path'

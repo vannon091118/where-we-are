@@ -2,23 +2,28 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync } from 'node:fs'
-import { mkdir, readdir, readFile, rm, writeFile, access } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile, access } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { pruefeBefehl } from './guard.mjs'
 import { COMMIT_OK, STATUS0, STATUS1, installiereHooks } from './checkpoint.mjs'
-import { hatWerkzeuge } from './tools.mjs'
+import { hatWerkzeuge, rollenFehler, rollenStand } from './tools.mjs'
 import { ladeEnv } from './env.mjs'
 import { stamp } from './util.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 ladeEnv()
 const BASE = path.join(ROOT, '.agents_factory')
-const ROLES = path.join(BASE, 'roles')
 const JOBS = path.join(BASE, 'jobs')
 const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
 const PLATZHALTER = /\{\{([a-zA-Z0-9_]+)\}\}/g
+// Fail-closed: ein kaputter Rollenkopf darf keinen Prompt erzeugen.
+const rollenKaputt = rollenFehler()
+if (rollenKaputt.length) {
+  console.error(`ROLLEN: BLOCK ${rollenKaputt.join('; ')}`)
+  process.exit(2)
+}
 process.stdout.on('error', (fehler) => {
   if (fehler.code === 'EPIPE') process.exit(0)
 })
@@ -50,6 +55,12 @@ function args(argv) {
 }
 
 const felderVon = (text) => [...new Set([...text.matchAll(PLATZHALTER)].map((m) => m[1]))]
+// Ein Leser: der Stand aus ci/rollen.mjs. Kein zweites readFileSync auf roles/.
+const rollenText = (rolle) => {
+  const text = rollenStand().texte.get(rolle)
+  if (typeof text !== 'string') throw new Error(`Rolle ${rolle} hat keinen Rollentext`)
+  return text
+}
 const schreibeJson = (ziel, wert) => writeFile(ziel, `${JSON.stringify(wert, null, 2)}\n`, 'utf8')
 // Vorlagen behalten ihre Zeilenenden: sonst zeigt git status nach jedem Lauf
 // scheinbar geaenderte Jobdateien, deren Diff leer ist.
@@ -66,13 +77,11 @@ const gibtEs = async (p) => access(p).then(() => true, () => false)
 
 async function init() {
   await mkdir(JOBS, { recursive: true })
-  const dateien = (await readdir(ROLES)).filter((n) => n.endsWith('.txt')).sort()
-  for (const datei of dateien) {
-    const rolle = datei.replace(/\.txt$/, '')
+  for (const rolle of [...rollenStand().texte.keys()].sort()) {
     const ziel = path.join(JOBS, `${rolle}.json`)
     if (await gibtEs(ziel)) {
       const vorhanden = JSON.parse(await readFile(ziel, 'utf8'))
-      const noetig = felderVon(await readFile(path.join(ROLES, datei), 'utf8'))
+      const noetig = felderVon(rollenText(rolle))
       const fehlend = noetig.filter((k) => !(k in (vorhanden.felder ?? {})))
       if (!fehlend.length) {
         console.log(`vorhanden: ${rolle}`)
@@ -85,7 +94,7 @@ async function init() {
       console.log(`ergaenzt: ${rolle} (${fehlend.join(', ')})`)
       continue
     }
-    const felder = Object.fromEntries(felderVon(await readFile(path.join(ROLES, datei), 'utf8')).map((k) => [k, '']))
+    const felder = Object.fromEntries(felderVon(rollenText(rolle)).map((k) => [k, '']))
     await schreibeJson(ziel, {
       rolle,
       hinweis: `Felder füllen, dann: node .agents_factory/ci/run.mjs --role ${rolle}`,
@@ -148,7 +157,8 @@ async function start(opt) {
   if (!(await gibtEs(jobPfad))) return blocke(`Keine Auftragsvorlage: ${jobPfad}; erst node .agents_factory/ci/run.mjs --init`)
   const job = JSON.parse(await readFile(jobPfad, 'utf8'))
   const felder = { ...job.felder, ...opt.set }
-  const rohVorlage = await readFile(path.join(ROLES, `${opt.role}.txt`), 'utf8')
+  const rohVorlage = rollenStand().texte.get(opt.role)
+  if (typeof rohVorlage !== 'string') return blocke(`Rolle ${opt.role} hat keinen Rollentext`)
   const skillPfade = [...rohVorlage.matchAll(/^SKILLS:\s*(.+)$/gm)]
     .flatMap((treffer) => treffer[1].split(',').map((p) => p.trim()).filter(Boolean))
   const skillTexte = []
@@ -161,7 +171,7 @@ async function start(opt) {
       return blocke(`Skill nicht lesbar: ${skillPfad} (${fehler.message})`)
     }
   }
-  const vorlage = rohVorlage.replace(/^SKILLS:.*$/gm, '').trimStart()
+  const vorlage = rohVorlage.replace(/^(SKILLS|HANDOFF|ZIEL|WERKZEUGE):.*$/gm, '').trimStart()
   const skillBlock = skillTexte.join('\n\n')
   const hatSkillPlatzhalter = vorlage.includes('{{"Skillinhalt"}}')
   const freigabeText = opt.freigaben.length

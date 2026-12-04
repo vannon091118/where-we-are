@@ -1,31 +1,27 @@
 // Job-Planung und Handoffs: reine Struktur, keine Laufzeit-Nebenwirkungen.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-const HANDOFF_FAEHIG = new Set([
-  'harvest', 'reason', 'crosscheck', 'synthesize', 'harden', 'compress',
-  'kontext', 'thinker', 'code-searcher', 'code-researcher', 'file-picker',
-  'editor', 'basher', 'gate', 'evil-twin', 'red-team', 'static-analyst',
-  'test-agent', 'export-mapper', 'function-mapper', 'post-commit',
-])
+export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_FAEHIG, ZIELE, TEXTE, MAX_JOBS, MAX_TIEFE }) {
+  // Kein Optional-Fallback: ohne die abgeleiteten Rollenmengen wird nicht geplant.
+  if (!ROLLEN || !HANDOFF_FAEHIG || !ZIELE || !TEXTE) throw new Error('jobPlan: ROLLEN, HANDOFF_FAEHIG, ZIELE und TEXTE sind Pflicht')
+  // Eine Quelle: die Zielunion kommt aus ZIELE, nicht aus einem zweiten Parameter.
+  const HANDOFF_ZIELE = new Set([...ZIELE.values()].flatMap((s) => [...s]))
+  // Der Rollentext kommt aus dem bereits gelesenen Stand (rollen.mjs), nicht aus
+  // einem zweiten readFileSync. Ein fehlender Text ist ein Fehler, kein leeres []
+  // (das wuerde die Pflichtfeldpruefung stillschweigend abschalten).
+  function rollenText(rolle) {
+    const text = TEXTE.get(rolle)
+    if (typeof text !== 'string') throw new Error(`Rolle ${rolle} hat keinen Rollentext`)
+    return text
+  }
 
-export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, MAX_JOBS, MAX_TIEFE }) {
   function skillsFuer(rolle) {
-    try {
-      const text = readFileSync(path.join(BASE, 'roles', `${rolle}.txt`), 'utf8')
-      return [...text.matchAll(/^SKILLS:\s*(.+)$/gm)].flatMap((treffer) => treffer[1].split(',').map((p) => p.trim()).filter(Boolean))
-    } catch {
-      return []
-    }
+    return [...rollenText(rolle).matchAll(/^SKILLS:\s*(.+)$/gm)].flatMap((treffer) => treffer[1].split(',').map((p) => p.trim()).filter(Boolean))
   }
 
   function pflichtfelder(rolle) {
-    try {
-      const text = readFileSync(path.join(BASE, 'roles', `${rolle}.txt`), 'utf8')
-      return [...text.matchAll(/\{\{([a-zA-Z0-9_]+)\}\}/g)].map((t) => t[1]).filter((k) => k !== 'Skillinhalt')
-    } catch {
-      return []
-    }
+    return [...rollenText(rolle).matchAll(/\{\{([a-zA-Z0-9_]+)\}\}/g)].map((t) => t[1]).filter((k) => k !== 'Skillinhalt')
   }
 
   function neuerJob(werte) {
@@ -114,6 +110,8 @@ export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, MAX_JOBS, MAX_TIEFE
     if (!HANDOFF_FAEHIG.has(job.rolle)) return `Rolle ${job.rolle} darf keine Handoffs senden`
     if (!ROLLEN.has(h.rolle)) return `unbekannte Rolle ${h.rolle}`
     if (!HANDOFF_ZIELE.has(h.rolle)) return `Rolle ${h.rolle} ist kein Handoff-Ziel`
+    if (!ZIELE.has(job.rolle)) return `Rolle ${job.rolle} hat keine Zielleiste`
+    if (!ZIELE.get(job.rolle).has(h.rolle)) return `Rolle ${job.rolle} darf nicht an ${h.rolle} abgeben`
     if (h.modus !== 'check' && h.modus !== 'llm') return `ungueltiger Modus ${h.modus}`
     if (h.modus === 'check') return 'Handoff darf keinen check-Modus anfordern; das ist nur dem Main-Agent-Plan erlaubt'
     if (h.freigaben) return 'Handoff darf keine Main-Freigaben setzen'

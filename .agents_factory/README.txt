@@ -121,14 +121,23 @@ Rollen-Matrix
 | editor          | schlaegt einen Unified-Diff vor, schreibt ihn nicht          | read_file, search_code, list_dir   |
 | basher          | beweist Builds/Tests mit Freigabe und Exit-Codes              | run_command                        |
 | test-agent      | fuehrt gezielte Tests mit Freigabe aus, belegt Exit-Code/Log | run_command, read_file, search_code|
-| preflight       | fuehrt eine Repository-Pruefung aus und berichtet das Urteil | run_command                        |
 | gate            | fuehrt eine benannte Abnahme aus und berichtet PASS/FAIL     | run_command                        |
 | post-commit     | analysiert Kompression/Hooks nach Git-Commit, liest-rollup.md, gibt Verbesserungsempfehlungen read-only         | read_file, search_code, list_dir   |
 | distill         | schreibt den lueckenlosen Abschlussreport aller Jobs         | read_file, search_code, list_dir   |
 
 Skills und Vertraege
 --------------------
-Jede Rolle beginnt mit `SKILLS: pfad1, pfad2` und enthaelt `{{"Skillinhalt"}}`.
+Jede Rolle beginnt mit `SKILLS: pfad1, pfad2`, danach folgen vier Kopfzeilen:
+`HANDOFF: ja|nein`, `ZIEL: alle|<zielrollen>` (Pflicht bei `ja`),
+`ZIELBAR: ja|nein` und `WERKZEUGE: <liste|keine>`.
+`ZIEL: alle` loest zu jedem empfangsfaehigen Ziel (ZIELBAR) einschliesslich der
+eigenen Rolle auf; `alle` gemischt mit Namen ist ein Fehler. Senderecht und
+Empfangsrecht sind unabhaengig: `publish` traegt `HANDOFF: nein` + `ZIELBAR: ja`,
+`post-commit` `HANDOFF: ja` + `ZIELBAR: nein`. Fehlt `ZIELBAR`, gilt `HANDOFF`.
+Rollen, Ziele und Werkzeugrechte kommen ausschliesslich aus diesen Dateien
+(`ci/rollen.mjs`, `ci/tools.mjs`); `ci/rollen-check.mjs` prueft sie im Gate und
+endet mit Exit 1, wenn eine Kopfzeile fehlt oder ein Ziel keine Rollendatei hat.
+Die Rollendatei enthaelt ausserdem `{{"Skillinhalt"}}`.
 Die Runtime liest die genannten Dateien, entfernt die `SKILLS:`-Zeile und
 setzt den vollstaendigen Skillinhalt direkt an die Platzhalterstelle. Der
 Agent waehlt keine Skills und liest keine Skillpfade nach; Einzelaufruf und
@@ -213,7 +222,7 @@ Modi
 ----
 - llm:  Standard. Agentenschleife gegen NVIDIA mit der Werkzeugliste der Rolle.
 - dry:  Prompt rendern, nichts ausfuehren.
-- check: festes Skript ausfuehren; braucht das Feld befehl (basher, preflight, gate) und ist nur dem Main-Agenten erlaubt.
+- check: festes Skript ausfuehren; braucht das Feld befehl (basher, gate) und ist nur dem Main-Agenten erlaubt.
 
 Pruefstrategie (mock/granular zuerst)
 ------------------------------------
@@ -250,7 +259,7 @@ Werkzeugaufrufe und -ausgaben), `exit.json` Exit und Contract-Pruefung,
 `result.md` erhalten; der korrigierte Contract wird angehaengt. Direkte Einzelaufrufe laufen ebenfalls ueber die Runtime und
 landen in einem Run unter `<run>/`. Laufdaten
 (Prompt, Rohlog, PID) stehen unter artifacts/agents/runs/<id>/ und sind
-gitignored. Check-Laeufe (basher, gate, preflight) veroeffentlichen Exit-Code
+gitignored. Check-Laeufe (basher, gate) veroeffentlichen Exit-Code
 und Protokoll ebenfalls. Ein Fehllauf laesst das letzte gute Ergebnis
 unangetastet; die 24-h-Loeschroutine existiert nicht mehr.
 
@@ -286,7 +295,7 @@ publish. Sie lesen nur und schreiben nichts in den Baum. Spezialisten wie
 static-analyst, export-mapper, function-mapper, evil-twin, red-team und
 test-agent lassen sich in jedem Plan frei mit ihnen kombinieren.
 
-Pipeline (async, Inbox, zwei Worker)
+Pipeline (async, Inbox, Worker bis AGENT_MAX_WORKERS)
 ------------------------------------
    node .agents_factory/ci/pipeline.mjs --submit plan.json    # sofort zurueck
    node .agents_factory/ci/pipeline.mjs --status
@@ -298,7 +307,12 @@ bei Bedarf den Daemon und kehren sofort zurueck. Der Daemon entnimmt die
 aelteste Datei, schreibt `request.json` in den Run-Ordner, loescht die Queue-Datei
 und verarbeitet die Auftraege nacheinander; nach Abarbeitung ist `inbox/` leer.
 Der Ordner ist gitignored und wird bei Bedarf neu angelegt. Der Daemon haelt das
-Lock-Verzeichnis .agents_factory/runtime.lock und startet hoechstens zwei Worker.
+Lock-Verzeichnis .agents_factory/runtime.lock und startet hoechstens
+AGENT_MAX_WORKERS Worker (Default 2). Mehr Worker als Key-Leases
+(.agents_factory/keys/key-<n>.lock) helfen nicht: job-runtime.mjs vergibt nur
+min(Schluessel, AGENT_MAX_WORKERS) echte Plaetze, der Rest wird
+WAITING_FOR_EVENT mit exit 97. Sechs Modellslots brauchen also
+AGENT_MAX_WORKERS=6 UND sechs Schluessel.
 Jeder Worker bekommt eine exklusive Key-Lease
 (.agents_factory/keys/key-<n>.lock, AGENT_KEY_INDEX). Die Runtime wartet auf
 Job-Ereignisse, nicht auf Zeit: kein sleep, kein Polling, keine Watch-Loops.
@@ -310,14 +324,32 @@ die aktiven Jobs.
 
 Slot B (produktive Nebenarbeit)
 --------------------------------
-Solange ein Platz der Zwei-Agenten-Grenze frei ist, belegt die Runtime ihn mit
+Solange ein Platz der Worker-Grenze frei ist, belegt die Runtime ihn mit
 Nebenarbeit: zuerst eine anstehende Review-Anfrage, sonst die Hygiene-Pruefung.
 Die Hygiene prueft Markdown-Links und genannte Pfade in README, AGENTS, CLAUDE
 und docs/** und schreibt den Bericht nach <run>/nebenbahn/hygiene.md. Sie
-zaehlt gegen dieselbe Grenze wie die Hauptjobs, startet keinen dritten Agenten
-und laeuft hoechstens einmal je Run (`nebenbahn` im Manifest).
+zaehlt gegen dieselbe Grenze wie die Hauptjobs, startet keinen Agenten ueber
+die Grenze und laeuft hoechstens einmal je Run (`nebenbahn` im Manifest).
 Feste Fristen, Wiederholungs-Echos und Statusabfragen als Warteersatz sind
 verboten; der Fortschritt haengt an Ereignissen.
+
+Agent Board (Aufgaben, Claims, Statusfluss)
+--------------------------------------------
+   node .agents_factory/ci/board.mjs --liste        # ganzes Board als Tabelle
+   node .agents_factory/ci/board.mjs --pruefen      # Invarianten, Exit 1 bei Fehler
+   node .agents_factory/ci/board.mjs --id T-01 --claim --agent <rolle> --slot 1
+   node .agents_factory/ci/board.mjs --id T-01 --set --status IN_PROGRESS --fortschritt "..."
+   node .agents_factory/ci/board.mjs --id T-01 --set --status REVIEW --ergebnis "..." --beleg "<kommando> => Exit 0"
+   node .agents_factory/ci/board.mjs --id T-01 --frei [--force]
+
+Je Task eine Datei unter `.agents_factory/board/tasks/T-NN.json`, geschrieben
+ueber Temp-Datei plus `renameSync`; Claims liegen als `board/claims/T-NN.lock`
+und sind Laufzeitzustand (gitignored). Ein Claim gilt durch Existenz, nicht
+ueber die PID: Host-Agenten haben keine dauerhafte Prozess-ID. Die PID
+entscheidet nur, ob ein fremder Claim mit `--force` geraeumt werden darf.
+Der Statusfluss ist `QUEUED -> CLAIMED -> IN_PROGRESS -> REVIEW -> DONE` plus
+`BLOCKED`, `FAILED`, `NEEDS_ORCHESTRATOR`; `REVIEW` gibt den Slot frei, `DONE`
+setzt der Orchestrator. `make board-check` faehrt `--pruefen`.
 
 Ein Plan ist JSON: {"name":"...","jobs":[{"rolle":"basher","modus":"llm",
 "felder":{"befehl":"..."},"freigaben":["tests","scripts"]}]}. Jede Rolle mit
@@ -349,7 +381,7 @@ CI-Matrix (ueber die Runtime)
    node .agents_factory/ci/ci.mjs --matrix ci/matrix.json --ci
 
 ci.mjs startet keine Agenten mehr selbst: es schreibt die Matrix als Plan und
-uebergibt sie der Runtime, die hoechstens zwei Worker startet. Je Matrixlauf
+uebergibt sie der Runtime, die hoechstens AGENT_MAX_WORKERS Worker startet. Je Matrixlauf
 entstehen plan.json und summary.json unter artifacts/agents/ci/; summary
 enthaelt nach dem asynchronen Submit die Request-ID, nicht einen erwarteten
 Run-Status. Die Job-Ergebnisse liegen bei Mehr-Job-Runs unter
@@ -494,7 +526,7 @@ Belege (01.12.2026)
   363db09 zugunsten von Job 004 auf: bei Run 73 trugen
   `.git/refs/heads/main` und `.git/refs/remotes/origin/main` die SHA.
   Last run 73.
-- ROLLEN: 23 Rollendateien und 23 Datenzeilen in der Matrix; die Zahl 18 aus
+- ROLLEN: 23 Rollendateien und 23 Datenzeilen in der Matrix (Stand Run 73); die Zahl 18 aus
   Job 001 war ein Zaehlfehler des Modells, keine Aussage der Datei.
 - ENTSCHEIDUNG: Von den Optionen O1-O4 aus Job 002 ist O4 umgesetzt
   (Konsolidierung von AGENTS.md und README), weil die Widersprueche belegt
