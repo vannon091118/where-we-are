@@ -1,0 +1,5 @@
+{
+  "rolle": "post-commit",
+  "hinweis": "Felder füllen, dann: node .agents_factory/ci/run.mjs --role post-commit",
+  "felder": {}
+}

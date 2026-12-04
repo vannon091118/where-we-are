@@ -130,6 +130,10 @@ async function pruefe(anfragePfad) {
       console.log('BLOCK: keine Schluessel fuer den Review')
       return 3
     }
+    const timeoutMs = Number(process.env.REVIEW_TIMEOUT || '120') * 1000
+    const abbruch = new AbortController()
+    const timer = setTimeout(() => abbruch.abort(), timeoutMs)
+    let versucht = false
     for (const key of keys) {
       try {
         const lauf = await fetch(`${basis}/chat/completions`, {
@@ -141,15 +145,22 @@ async function pruefe(anfragePfad) {
             max_tokens: Number(process.env.REVIEW_MAX_TOKENS || '8192'),
             stream: false,
           }),
+          signal: abbruch.signal,
         })
+        clearTimeout(timer)
         if (!lauf.ok) continue
         const daten = await lauf.json()
         antwort = String(daten?.choices?.[0]?.message?.content ?? '')
         if (antwort.trim()) break
-      } catch {
-        continue
+      } catch (fehler) {
+        // Timeout oder Netzausfall -> naechster Key oder Abbruch
+        clearTimeout(timer)
+        if (!abbruch.signal.aborted) continue
+        console.log(`BLOCK: Review-API timed out after ${timeoutMs / 1000}s (${fehler.message})`)
+        return 5
       }
     }
+    clearTimeout(timer)
   }
 
   const ergebnis = letztesJson(antwort)

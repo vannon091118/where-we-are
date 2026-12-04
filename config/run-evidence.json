@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "zweck": "Beleg je Arbeitsstand: entweder ein Lauf im lokalen Archiv oder ein dokumentierter Ersatz mit Werkzeug-Ergebnis.",
   "arbeit": {
-    "datum": "2026-12-03",
+    "datum": "2026-12-04",
     "art": "ersatz",
     "grund": "Kein Modellschluessel in dieser Umgebung; die Werkbank-Rollen sind nicht startbar.",
     "beleg": "node .agents_factory/ci/doctor.mjs -> SCHLUESSEL=0, Exit 1",
@@ -15,6 +15,6 @@
       "Docs",
       "Audit"
     ],
-    "stand": "38c983e0f16279af52015ba21ab019fbe1c94c6ec42111d7661b683f4dbc3324"
+    "stand": "b56f96ca18af5fb6cf6b1881d16bd9cd9b4afc98fd6a4679e236917db5cb0f7a"
   }
 }

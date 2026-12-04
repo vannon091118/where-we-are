@@ -41,7 +41,7 @@ Hash.
 
 ```bash
 make -C cpp-core all      # libsimcore, simcore_cli, Tests, Benchmarks
-make -C cpp-core test     # 380 bestanden, 0 fehlgeschlagen (03.12.2026)
+make -C cpp-core test     # 395 bestanden, 0 fehlgeschlagen (03.12.2026)
 ```
 
 Voraussetzung ist ein C11-Compiler; unter Windows die lokale Toolchain in den
@@ -123,6 +123,21 @@ Pillow ist die einzige Zusatzabhängigkeit (`tools/requirements-banner.txt`),
 sonst braucht der Lauf nichts aus dem Spiel-Build.
 
 ## Determinismus und Speicher
+
+## Ablage und Ignore-Regeln
+
+Versioniert wird, was das Spiel, die Doku oder die Belege brauchen. Alles
+andere steht in `.gitignore` mit einer Gruppe und einem Grund: Build- und
+Laufzeitausgaben (`build/`, `artifacts/`, `saves/`), lokale Umgebungen und
+Werkzeuge (`.venv*`, `tools/w64devkit/`), Agenten- und Provider-Ablagen
+(`.agents/`, `.claude/`, `.codegraph/`, `graphify-out/`), generierte Belege
+unter `docs/artifacts/` sowie Secrets (`.env`,
+`scripts/lightrig_adapter.py`). `.agents_factory/.gitignore` regelt die
+Laufdaten der Werkbank selbst (`runs/`, `agent_result/`, `inbox/`, `keys/`,
+`runtime.lock*`); Workflow-Checkpoint (`Status.1`, `COMMIT.OK`) und
+Review-State bleiben im Wurzel-Ignore. Ein getrackter Pfad, den eine Regel
+verdecken würde, ist ein Fehler; `git ls-files -ci --exclude-standard` muss
+leer bleiben.
 
 Der Zustandshash läuft über ganze Zahlen (little-endian int64) und definierte
 Festkommawerte, nicht über Gleitkomma. Es gibt keinen globalen Zufall und keinen

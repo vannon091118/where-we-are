@@ -1,28 +1,34 @@
+# Ablage und Ignore-Regeln: docs/12-projekt/technik.md, Abschnitt "Ablage".
+# Regel: versioniert wird, was das Spiel, die Doku oder die Belege braucht.
+# Alles andere ist lokal und steht hier mit Grund.
+
+# Build- und Laufzeitausgaben.
+/build/
+/cpp-core/build/
+/host/build/
 /artifacts/
 /test-results/
 /dist/
 /out/
-/build/
 /saves/
-/cpp-core/build/
-/host/build/
-/tools/w64devkit/
-.venv-banner/
 __pycache__/
+.cache/
+*.wasm
 *.log
-/*.log
 *.tmp
 *.bak
 *~
-.DS_Store
-Thumbs.db
-.cache/
-*.wasm
 
-# Generierte Laufbelege (kein Quellcode, keine Dokuquelle).
-docs/artifacts/
+# Werkzeuge und lokale Umgebungen (nicht versioniert, aber Arbeitsmittel).
+/tools/w64devkit/
+.venv/
+.venv-banner/
+.venv-lightrag/
+lightrag_storage/
+rag_storage/
+rag_input/
 
-# Lokale Werkzeug- und Provider-Ablagen. Bewusst nicht versioniert, aber
+# Lokale Agenten-, Provider- und Werkzeugablagen. Bewusst nicht versioniert,
 # ausdrücklich Arbeitsmittel, kein Cleanup-Rest. Die Basis bleibt content/,
 # scripts/, simcore/, host/ und tools/; legacy/ ist dagegen versioniert: der in
 # D-79 belegte Defold-Archivstand.
@@ -31,34 +37,36 @@ docs/artifacts/
 .codegraph/
 graphify-out/
 .agents/
-/analysis/where-we-are/BUSINESS_RULES.md
-/analysis/where-we-are/REPORT.html
-/analysis/where-we-are/topology.json
-/analysis/where-we-are/TOPOLOGY.html
-.cloud-attachments/
 .freebuff/
-# Temporäre Ablagen (kein Provider-Store).
+.cloud-attachments/
 .temp/
 .xyz/
 *.xyz
 
-lightrag_storage/
-rag_storage/
-graphify-out/
-.venv-lightrag/
-.venv/
-rag_input/
+# Berichte außerhalb von docs/ (generiert, keine Dokuquelle).
+/analysis/where-we-are/BUSINESS_RULES.md
+/analysis/where-we-are/REPORT.html
+/analysis/where-we-are/topology.json
+/analysis/where-we-are/TOPOLOGY.html
+
+# Generierte Laufbelege (kein Quellcode, keine Dokuquelle).
+docs/artifacts/
+/mintty.*.png
+/lightrag.log.*
+
+# Secrets und lokale Adapter mit Zugangsdaten; nie versionieren.
 .env
+scripts/lightrig_adapter.py
 
 # Workflow-Checkpoint: lokal, nie im Commit.
 Status.1
 COMMIT.OK
 
 # Laufzeitdaten der Werkbank-Hooks (Logs, Review-Queue, Checkpoints, Leases).
+# Die übrigen Werkbank-Ablagen (runs/, agent_result/, inbox/, keys/) regelt
+# .agents_factory/.gitignore selbst.
 .agents_factory/state/
-# Lokale Beleg-Screenshots und rotierte LightRAG-Logs.
-/mintty.*.png
-/lightrag.log.*
 
-# Lokaler RAG-Adapter mit Zugangsdaten; nie versionieren.
-scripts/lightrig_adapter.py
+# Editor- und OS-Reste.
+.DS_Store
+Thumbs.db
