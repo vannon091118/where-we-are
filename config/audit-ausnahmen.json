@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "von": "VANNON091118",
+  "am": "2026-12-04",
+  "zweck": "Offene Vorgaengerpunkte, die eine Voraussetzung ausserhalb des Repos brauchen, blockieren einen abgegrenzten Merge nicht. Sie bleiben im Bericht als offen stehen, werden bei jeder Abnahme namentlich genannt und verschwinden nicht aus der Liste.",
+  "punkte": {
+    "A-53": "Ein echter Modellaufruf braucht AGENT_BASE_URL und AGENT_KEYS. In dieser Umgebung ist kein Schluessel gesetzt; der Lauf wird nach der Eingabe ueber scripts/key-eintragen.sh gefahren, nicht vorher.",
+    "A-54": "Der Sechs-Slot-Zyklus in der Runtime braucht Modelljobs, also dieselbe Voraussetzung wie A-53. Der keyless Slot-Runner ist ausdruecklich kein Ersatz und wird nicht als solcher gezaehlt."
+  }
+}

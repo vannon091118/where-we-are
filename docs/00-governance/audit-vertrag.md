@@ -75,6 +75,29 @@ aendert, aendert Code und Doku im selben Commit. `--abnahme pr` und
 Zahlen nachrechnen muss. Ein Merge unter der Schwelle ist kein
 Ermessensfall, sondern ein Verstoss.
 
+## Inhaber-Ausnahme fuer umgebungsbedingt offene Punkte
+
+Ein Punkt, dessen Voraussetzung ausserhalb des Repos liegt (heute: ein echter
+Modellaufruf, der `AGENT_KEYS` braucht), bleibt `offen` — er wird nie zu
+`erledigt` umgelogen. Damit so ein Punkt einen abgegrenzten Merge nicht
+dauerhaft blockt, gibt es genau eine mechanische Ausnahme:
+`config/audit-ausnahmen.json`. Der Validator
+(`scripts/audit_abnahme.py`, `lade_ausnahmen`) akzeptiert sie nur, wenn
+
+- `von` exakt `VANNON091118` ist (die Inhaber-Identitaet aus `AGENTS.md`),
+- `am` ein Datum `JJJJ-MM-TT` traegt,
+- jeder genannte Punkt im Vorgaengerbericht wirklich `offen` ist,
+- jeder Punkt einen Grund mit mindestens 20 Zeichen hat und
+- hoechstens fuenf Punkte gelistet sind.
+
+Jede verletzte Bedingung ist ein BLOCK, keine Warnung: eine Ausnahme fuer einen
+Punkt, der gar nicht offen ist, ist ein Zahlendreher oder ein Betrugsversuch.
+Die Ausnahme senkt **keine** Note; sie zaehlt nur den genannten Punkt nicht
+gegen die Freigabe und wird bei jeder Abnahme namentlich gedruckt
+(`offene Vorgaengerpunkte 2 (Ausnahme: A-53, A-54); PR frei`). Der Bericht
+fuehrt die Punkte weiter als `offen`, die Zeile `Offene Punkte: <n>` bleibt
+die volle Zahl.
+
 ## Merge nur ueber das Skript
 
 GitHub Actions und CircleCI sind kein Gate; es gibt keinen zweiten Lauf im

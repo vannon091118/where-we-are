@@ -119,8 +119,8 @@ AUDIT_BERICHT = ("audit/phase-newworld.md", "audit/belege/phase-newworld.txt")
 AUDIT_ORDNER = "audit/"
 UNVERGLEICHEN = (*AUDIT_BERICHT, "config/run-evidence.json", "docs/00-governance/agent-verlauf.md")
 SKIP = ("__pycache__/", "cpp-core/build/", "build/", "host/build/", "config/patches/",
-        "artifacts/", ".agents_factory/agent_result/", ".wpatch-journal/", AUDIT_ORDNER,
-        *UNVERGLEICHEN)
+        "artifacts/", ".agents_factory/agent_result/", ".agents_factory/.env",
+        ".wpatch-journal/", AUDIT_ORDNER, *UNVERGLEICHEN)
 GRUPPEN = (("01-kern", "simcore/"), ("02-akzeptanz", "cpp-core/"),
            ("03-patcher", "scripts/patcher/"), ("04-skripte", "scripts/"),
            ("05-config", "config/"), ("06-belege", "docs/"))

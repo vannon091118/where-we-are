@@ -313,8 +313,12 @@ Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md` nach
 `Offene Punkte: <n>`, zehn feste Kategorien mit Noten von 0.00 bis 10.00,
 Gesamtnote als Mittel und ausschliesslich ausfuehrliche Umsetzungsauftraege
 `A-NN` (was, wo, wie, Beleg; neue Doku ist kein Auftrag). Offene Punkte aus dem
-letzten Audit blocken PR und Merge unabhaengig von der Note. Der Audit kommt von
-einem Subagenten, nicht vom Main-Agent selbst. Die Detailpflicht gilt fuer
+letzten Audit blocken PR und Merge unabhaengig von der Note. Ausnahme ist keine
+Ermessensfrage, sondern eine Datei: `config/audit-ausnahmen.json` nennt je
+Punkt den Grund, der Inhaber steht als `von`, und `scripts/audit_abnahme.py`
+blockt jede Ausnahme fuer einen Punkt, der nicht offen ist. Der Punkt bleibt
+im Bericht `offen` und wird bei jeder Abnahme namentlich gedruckt. Der Audit
+kommt von einem Subagenten, nicht vom Main-Agent selbst. Die Detailpflicht gilt fuer
 Berichte nach `4170744`; die fuenf Berichte bis dahin bleiben Bestand.
 
 `scripts/audit_pruefen.py` prueft jeden Bericht bei jedem Preflight und ueber

@@ -77,7 +77,7 @@ def _verfolgt(root: Path) -> frozenset[str]:
 def _ausserhalb(rel: str, root: Path) -> bool:
     """Ausgenommen sind Stempel und Verlauf, der Auditbericht selbst und im HEAD
     verfolgte Dateien unter audit/. Eine dort abgelegte Fremddatei nicht."""
-    if any(rel == pfad or rel.startswith(pfad) for pfad in UNVERGLEICHEN):
+    if any(rel == pfad or (pfad.endswith("/") and rel.startswith(pfad)) for pfad in UNVERGLEICHEN):
         return True
     if rel.startswith(quellen.AUDIT_ORDNER):
         return rel in _verfolgt(root)

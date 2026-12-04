@@ -92,7 +92,7 @@ def baue(root: Path) -> tuple[int, list[str]]:
         pfade.setdefault(rel, " M")
     ops: list[dict] = []
     for rel, code in sorted(pfade.items()):
-        if any(rel.startswith(x) for x in SKIP) or "/__pycache__/" in rel or rel in ("COMMIT.OK", ".git"):
+        if any(rel == x or (x.endswith("/") and rel.startswith(x)) for x in SKIP) or "/__pycache__/" in rel or rel in ("COMMIT.OK", ".git"):
             continue
         p = root / rel
         if rel.endswith("/") or p.is_dir():

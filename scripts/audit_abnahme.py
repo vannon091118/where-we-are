@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import re
 import shlex
 import subprocess
@@ -17,10 +18,14 @@ import sys
 from pathlib import Path
 
 from audit_bericht import (
-    GIT_ENV, MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung, berichte,
-    kein_ci, protokoll, stand_aktuell, vorige,
+    AUFTRAG, GIT_ENV, LETZTES, MERGE_SCHWELLE, PR_SCHWELLE, STAND, auswertung,
+    berichte, kein_ci, protokoll, stand_aktuell, vorige,
 )
 from audit_pruefen import pruefen
+
+AUSNAHMEN = "config/audit-ausnahmen.json"
+INHABER = "VANNON091118"
+MAX_AUSNAHMEN = 5
 
 WHITELIST_ARGV = (
     ("python3", "scripts/preflight.py"),
@@ -99,6 +104,52 @@ def belege_ausfuehren(wurzel: Path, eintraege: dict[str, int]) -> list[str]:
     return fehler
 
 
+def offene_ids(teile: dict[str, str], wurzel: Path) -> set[str]:
+    """Die offenen Auftraege des Vorgaengerberichts, namentlich."""
+    ergebnis = teile.get("Ergebnis letztes Audit", "")
+    treffer = LETZTES.search(ergebnis)
+    if not treffer or treffer.group(1) == "keins":
+        return set()
+    alt = wurzel / treffer.group(1)
+    if not alt.is_file():
+        return set()
+    offen: set[str] = set()
+    for id_, _ in AUFTRAG.findall(alt.read_text(encoding="utf-8")):
+        zeile = next((z for z in ergebnis.splitlines() if z.startswith(f"- {id_}:")), "")
+        if re.search(r"\boffen\b", zeile):
+            offen.add(id_)
+    return offen
+
+
+def lade_ausnahmen(wurzel: Path, offen: set[str]) -> tuple[dict[str, str], list[str]]:
+    """Ausnahmen des Inhabers: nur wirklich offene Punkte, mit Grund und Datum."""
+    pfad = wurzel / AUSNAHMEN
+    if not pfad.is_file():
+        return {}, []
+    try:
+        daten = json.loads(pfad.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}, [f"{AUSNAHMEN}: nicht lesbar"]
+    fehler: list[str] = []
+    if daten.get("von") != INHABER:
+        fehler.append(f"{AUSNAHMEN}: 'von' muss {INHABER} sein")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(daten.get("am") or "")):
+        fehler.append(f"{AUSNAHMEN}: 'am' muss JJJJ-MM-TT sein")
+    punkte = daten.get("punkte")
+    if not isinstance(punkte, dict) or not punkte:
+        return {}, fehler + [f"{AUSNAHMEN}: 'punkte' fehlt oder ist leer"]
+    if len(punkte) > MAX_AUSNAHMEN:
+        fehler.append(f"{AUSNAHMEN}: hoechstens {MAX_AUSNAHMEN} Punkte")
+    for id_, grund in punkte.items():
+        if not re.fullmatch(r"A-\d{2,}", str(id_)):
+            fehler.append(f"{AUSNAHMEN}: '{id_}' ist keine Auftrags-ID")
+        elif id_ not in offen:
+            fehler.append(f"{AUSNAHMEN}: {id_} ist im Vorgaengerbericht nicht offen")
+        if len(str(grund).strip()) < 20:
+            fehler.append(f"{AUSNAHMEN}: {id_} braucht einen Grund (mindestens 20 Zeichen)")
+    return ({k: str(v) for k, v in punkte.items()} if not fehler else {}), fehler
+
+
 def abnahme(wurzel: Path, stufe: str) -> int:
     ci = kein_ci(wurzel)
     if ci:
@@ -118,7 +169,8 @@ def abnahme(wurzel: Path, stufe: str) -> int:
     text = pfad.read_text(encoding="utf-8")
     noten, gesamt, fehler, teile = auswertung(text, pfad.name)
     offen, _ = vorige(teile, wurzel, pfad.name)
-    fehler = list(dict.fromkeys(fehler + pruefen(pfad, wurzel)))
+    ausnahmen, ausnahme_fehler = lade_ausnahmen(wurzel, offene_ids(teile, wurzel))
+    fehler = list(dict.fromkeys(fehler + ausnahme_fehler + pruefen(pfad, wurzel)))
     eintraege, _ = protokoll(wurzel, pfad)
     fehler = list(dict.fromkeys(fehler + belege_ausfuehren(wurzel, eintraege)))
     if fehler or gesamt is None:
@@ -127,9 +179,13 @@ def abnahme(wurzel: Path, stufe: str) -> int:
         return 1
     minimum = min(noten.values())
     schwelle = PR_SCHWELLE if stufe == "pr" else MERGE_SCHWELLE
-    frei = gesamt >= schwelle[0] and minimum >= schwelle[1] and offen == 0
+    offen_rest = offen - len(ausnahmen)
+    frei = gesamt >= schwelle[0] and minimum >= schwelle[1] and offen_rest == 0
+    zusatz = ""
+    if ausnahmen:
+        zusatz = f" (Ausnahme: {', '.join(sorted(ausnahmen))})"
     print(f"{pfad.name}: Gesamt {gesamt:.2f}, Minimum {minimum:.2f}, "
-          f"offene Vorgaengerpunkte {offen}; {stufe.upper()} {'frei' if frei else 'blockiert'}")
+          f"offene Vorgaengerpunkte {offen}{zusatz}; {stufe.upper()} {'frei' if frei else 'blockiert'}")
     return 0 if frei else 1
 
 
