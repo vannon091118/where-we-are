@@ -265,6 +265,19 @@ Regel 0a bleibt gewahrt, weil der Main-Agent den Slot vergibt und der Agent
 keinen Prozess und keinen weiteren Agenten startet; Regel 0d bleibt gewahrt,
 weil auch hier zuerst deterministisch geprueft wird.
 
+Modellschluessel eintragen
+--------------------------
+Braucht die Factory einen Schluessel (Modellpfad, Review, Distill), wird
+`bash scripts/key-eintragen.sh` gestartet. Das Skript fragt die Eingabe ohne
+Echo ab, nimmt mehrere Schluessel durch Komma getrennt (Leerzeichen und
+Semikolon gelten ebenfalls) und schreibt ausschliesslich `AGENT_KEYS` in
+`.agents_factory/.env` (gitignored, `chmod 600`); andere Zeilen der Datei
+bleiben erhalten. Der Wert erscheint weder im Terminal noch im Verlauf und
+wird nicht committet. Danach meldet `node .agents_factory/ci/doctor.mjs`
+`SCHLUESSEL=<n>`; `AGENT_BASE_URL` und `AGENT_MODEL` sind bereits als Default
+im Doctor hinterlegt. Ein leerer Aufruf oder unerwartete Zeichen enden mit
+Exit 1, ohne dass eine Datei geschrieben wird.
+
 Pruefstrategie (mock/granular zuerst)
 ------------------------------------
 Ein echter Modelllauf ist die Ausnahme. Fuer Datenlieferung, Output-Contracts,
