@@ -37,14 +37,12 @@ typedef struct {
     int32_t row;
     int32_t climate;
     int32_t terrain;
-    int32_t wood;
-    int32_t stone;
-    int32_t ore;
-    int32_t food;
+    int32_t wood, stone, ore, food;
     uint32_t population;
     uint32_t garrison;
     int32_t faction;
     uint32_t sites;
+    int32_t aridity;
 } simcore_region_t;
 
 /* Ein Eintrag der Vorgeschichte; abgeleitet aus dem Seed, nicht gespeichert. */

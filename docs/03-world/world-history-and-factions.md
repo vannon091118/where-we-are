@@ -31,8 +31,29 @@ Belege für das Vorbild: [World generation](https://dwarffortresswiki.org/index.
 | Geschichtsblock im Save | RGN3, 2048 Zeilen; RGN2/RGN mit 12 Zeilen laden weiter | `world_save_internal.h` |
 | Garnison | `3 + Bevölkerung / 60`, höchstens 12 | `world_simulate_history` |
 | Anspruchskosten | `10 + 2 × Garnison` Steine | `region_claim_stone_cost` |
+| Trockenheit | 0–99 aus dem Seed, eine Region zusätzlich `+1400` (Meteor) | `world_lt_aridity_seed` |
+| Trockenheitsfluss | 1/8 des Gefälles je Jahr zum Nachbarn, Summe konstant | `world_lt_aridity_transport` |
 
 Ereignisarten: Gründung, Krieg, Zerfall, Abtretung, Ankunft, Bevölkerungskrise (`simcore_history_kind_t`). Die Vorgeschichte endet immer mit der Ankunft des Spielers.
+
+## Trockenheit
+
+Eine Region trägt `aridity` als Zustand. Der Startwert ist
+`world_pick(seed, region, 250) % 100`; eine Region startet zusätzlich mit dem
+Meteor (`+1400`). Das ist kein Ereignis und kein Marker, sondern der
+Anfangswert des Landes; `terrain` und `climate` bleiben einmalig gesetzt und
+sind nicht der Kanal.
+
+Jedes Jahr in `world_lt_weather` gibt eine Region ein Achtel ihres Gefälles an
+den rechten und unteren Nachbarn ab. Der Abgang ist der Zugang, ganzzahlig und
+paarweise; die Summe über die Welt bleibt gleich. Trockenheit verschiebt sich,
+sie wächst nicht.
+
+Gelesen wird der Zustand in `world_terrain_capacity`: `aridity / 8` geht von der
+Tragfähigkeit ab, gedeckelt bei 120. Über `world_lt_capacity` wirkt das auf
+Bevölkerung, Hunger, Abwanderung und `world_history_balance`. Im Save steht die
+Trockenheit je Region (RGN4, 52 Byte je Region, Save-Version 16); ältere Saves
+laden weiter und setzen sie aus dem Seed. Belegt in `cpp-core/tests/test_aridity.c`.
 
 ## Jahres der Vorgeschichte
 

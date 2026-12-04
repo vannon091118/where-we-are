@@ -120,7 +120,9 @@ static int region_causes_add_up(void) {
     const int32_t years = 10000;
     const int32_t start_year = 60;
     const uint32_t region_count = (uint32_t)years * SIMCORE_MAX_REGIONS;
-    simcore_world_t *world = new_world(1);
+    /* Seed 11: hier treffen sich in einem Jahr Weltlage, Krieg, Handel,
+       Wanderung, Umwelt und Seuche. Der Test braucht die Ueberschneidung. */
+    simcore_world_t *world = new_world(11);
     simcore_longterm_view_t view = { 0 };
     simcore_longterm_record_t *records = calloc((size_t)years, sizeof(*records));
     simcore_longterm_region_record_t *regions =

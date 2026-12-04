@@ -67,8 +67,8 @@ dekorativen Fußweg.
 
 ## Save und Hash
 
-Save-Version 15 trägt einen Geländeblock: Kennung, Version, Maße, Anker und
-10.240 Felder; der Block ist seit Version 13 unverändert. Der Block steht im festen Teil des Saves und damit in der
+Der Save trägt seit Version 13 einen Geländeblock (aktuell Version 16):
+Kennung, Version, Maße, Anker und 10.240 Felder; der Block ist unverändert. Der Block steht im festen Teil des Saves und damit in der
 Prüfsumme. Der Hash läuft über dieselbe kanonische Bytefolge. Ältere Saves
 (Version 12 und davor) erhalten beim Laden Version 2 mit dem Standardanker;
 ein Save mit Feldversion 1 wird abgewiesen, weil sich die Kartenform geändert hat.

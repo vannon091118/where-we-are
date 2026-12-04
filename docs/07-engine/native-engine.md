@@ -112,7 +112,7 @@ erzeugt.
 
 ### Neue Welt sichtbar starten
 
-**Stand:** 425d2d0 (letzter Inhalts-Commit, Commits danach ändern nur `audit/`). `--new-world <zieljahr>` ist der sichtbare Einstieg: Vorprüfung der
+**Stand:** Wüstenphysik-Commit (Trockenheit als Regionszustand, Save-Version 16). `--new-world <zieljahr>` ist der sichtbare Einstieg: Vorprüfung der
 Startbedingungen, Start bei Jahr 0, dann ein Jahreslauf je Jahr bis zum
 gewählten Ziel (0–1000), danach Übergabe an den Spielbetrieb. Der Host zählt
 kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
@@ -121,17 +121,16 @@ kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
 `--new-world-frames <zieljahr>` läuft denselben Pfad und schreibt bei Jahr 0,
 30 und am Zieljahr einen Frame plus Pixel-Hash aus `LoadImageFromScreen` nach
 `docs/09-planning/bilder/raylib-newworld-frames.json`. Beleg (Seed 20261128,
-der `HOST_SEED`; Seed 31 ist ein anderer Lauf mit Jahr 0 → 1888/28, Zieljahr
-300): Jahr 0 → 2211 Menschen, 32 Siedlungen, 29 Chronikzeilen,
-`fc4d4d94eb972a09`; Jahr 30 → 2997/39, 47 Zeilen, `a93d2ec531395924`; Jahr 300
-→ 2862/44, 218 Zeilen, `ede6eb0a8334060c`.
+der `HOST_SEED`): Jahr 0 → 1997 Menschen, 30 Siedlungen, 30 Chronikzeilen; Jahr 30 → 2724/35, 48 Zeilen; Jahr 300 → 2598/44, 260 Zeilen, `hashBefore` `8688a138b39fd37777e98595197b5fa406b1d770f6589392aefec96331652833`, `hashAfter` `f28192da1c81a58af6421bd003cca20e18f5bc8dfe89907330dffbc87aa9ac10`.
 
 Im Bild steht seit dem 2026-12-04 das Chronik-Panel: `host/history_panel.c`
-zeigt „CHRONIK Jahr 300  218 Zeilen“ und die sechs jüngsten Einträge mit Jahr,
+zeigt „CHRONIK Jahr 300  260 Zeilen“ und die sechs jüngsten Einträge mit Jahr,
 Art, Region und Fraktion aus `simcore_get_history`. Die Zeilen sind dieselben,
 die der JSON-Beleg unter `chronik` führt, und die Zahl stimmt mit
-`newworld 20261128 300` überein (218). Die Pixel-Hashes haben sich mit dem
-Panel geändert; ältere Hashes ohne Panel gelten nicht mehr.
+`newworld 20261128 300` überein (260). Die Pixel-Hashes in
+`raylib-newworld-frames.json` stammen vom Lauf vor der Trockenheit und wurden
+hier nicht neu erhoben: der Frame-Lauf scheitert in dieser Umgebung an Weston
+(A-76/A-77). Die Zahlen oben kommen aus `newworld 20261128 300`, nicht aus Pixeln.
 
 Ohne Bildschirm braucht der Lauf drei Dinge: Raylib aus dem Quellbaum
 (`RAYLIB_DIR`), einen Wayland-Compositor mit Headless-Backend und Xwayland als

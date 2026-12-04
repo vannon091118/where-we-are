@@ -15,8 +15,9 @@
 #define LEGACY_HEAD 16u
 #define LEGACY_BLOCK (LEGACY_HEAD + SIMCORE_MAX_REGIONS * LEGACY_REGION + 4u \
                       + LEGACY_SLOTS * LEGACY_REC)
-#define BLOCK_V3 (16u + SIMCORE_MAX_REGIONS * LEGACY_REGION + 4u \
-                  + SIMCORE_HISTORY_SLOTS * LEGACY_REC)
+/* Groesse des aktuellen Regionenblocks (RGN4, 52 Byte je Region). */
+#define BLOCK_RGN4 (16u + SIMCORE_MAX_REGIONS * 52u + 4u \
+                    + SIMCORE_HISTORY_SLOTS * LEGACY_REC)
 #define TAG_RGN2 0x324e4752u
 
 static simcore_config_t standard_config(uint64_t seed) {
@@ -58,7 +59,7 @@ static int sign(uint8_t *buffer, size_t total) {
 static uint8_t *legacy_block(const simcore_world_t *world, const uint8_t *save,
                              size_t size, const simcore_history_view_t *rows,
                              size_t *total_out) {
-    size_t prefix = size - (size_t)BLOCK_V3 - 8u;
+    size_t prefix = size - (size_t)BLOCK_RGN4 - 8u;
     size_t total = prefix + (size_t)LEGACY_BLOCK + 8u;
     uint8_t *out = (uint8_t *)calloc(1, total);
     if (!out) return NULL;

@@ -9,6 +9,7 @@
    Alles ist reine Rechnung aus dem Seed: kein Zufallsstrom, keine wachsende
    Zahl im Speicher. Ein Neuladen erzeugt dieselbe Geschichte. */
 #include "world_internal.h"
+#include "world_longterm_internal.h"
 #include "world_regions.h"
 
 /* Wie gut eine Region eine Bevölkerung trägt. */
@@ -18,7 +19,9 @@ int32_t world_terrain_capacity(const simcore_region_t *region) {
     if (terrain < 0 || terrain >= SIMCORE_TERRAIN_COUNT) {
         terrain = SIMCORE_TERRAIN_PLAIN;
     }
-    return 90 + region->food * 2 + bonus[terrain];
+    int32_t capacity = 90 + region->food * 2 + bonus[terrain]
+        - world_lt_aridity_dryness(region);
+    return capacity < 10 ? 10 : capacity;
 }
 
 int world_faction_is_civ(int32_t faction) {

@@ -106,9 +106,11 @@ def build_commands() -> tuple[dict, list[dict]]:
     for person in range(1, workers + 1):
         commands.append({"op": "work", "person": person, "site": workplaces[(person - 1) % len(workplaces)]})
     commands.append({"op": "watch", "archers": 1})
+    # Die Trockenheit verschiebt die Vorgeschichte; belegt wird deshalb das
+    # Nachbarland der Heimat, nicht mehr die alte Auswahl. Zwei Regionen
+    # bleiben, damit der Vektor die Auswahl prueft.
+    commands.append({"op": "claim", "region": 7})
     commands.append({"op": "claim", "region": 8})
-    # DOC-014: Zweite Region belegen: hoher Holz-, niedriger Erzwert, damit der Vektor die Auswahl prueft.
-    commands.append({"op": "claim", "region": 3})
     store_site = next(int(row["id"]) for row in instances if row["type"] == "store_tent")
     free_ground = next(int(row["id"]) for row in instances if row["type"] == "clear_ground")
     commands.append({"op": "add", "site": store_site, "resource": resources["wood_log"], "amount": 8})

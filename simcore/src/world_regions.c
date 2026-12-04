@@ -1,4 +1,5 @@
 #include "world_internal.h"
+#include "world_longterm_internal.h"
 #include "world_regions.h"
 
 /* Mischfunktion: gleiche Eingabe, gleiche Zahl. Kein Zufallsstrom, damit ein
@@ -71,6 +72,9 @@ void world_generate_regions(simcore_world_t *world) {
         region->sites = 0u;
         region->faction = SIMCORE_FACTION_NEUTRAL;
     }
+    /* Trockenheit entsteht mit dem Land: ein Wert je Region, eine Region
+       bekommt den Meteor als Anfangswert. Kein Ereignis, kein Marker. */
+    world_lt_aridity_seed(world);
 
     /* Gelände steht, jetzt laufen die Jahre: Völker, Städte, Kriege, Ausgleich. */
     world_simulate_history(world);
@@ -184,6 +188,8 @@ simcore_result_t simcore_get_region(const simcore_world_t *world, uint32_t index
     out_view->garrison = world_region_garrison(world, region);
     out_view->faction = region->faction;
     out_view->sites = (int32_t)region->sites;
+    out_view->aridity = region->aridity;
+    out_view->capacity = world_terrain_capacity(region);
     out_view->claim_cost = (int32_t)region_claim_stone_cost(world, region);
     out_view->neighbour_of_player = world_region_neighbour_of_player(world, region);
     return SIMCORE_OK;

@@ -142,6 +142,20 @@
    "reason": "Vorgeschichtszeilen des Ausgleichs tragen jetzt Jahr -1; bewusste Neubindung des Start-Hashes.",
    "authorizedBy": "owner",
    "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-21",
+   "kind": "start",
+   "reason": "Die Trockenheit je Region gehoert zum Startzustand: der Meteor ist ein Anfangswert, kein Ereignis. Damit aendert sich der Start-Hash.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-22",
+   "kind": "contract",
+   "reason": "Wuestenphysik: aridity als Regionszustand, jaehrlicher Transport in world_lt_weather, Wirkung ueber world_terrain_capacity, Save 16 mit RGN4. Der Paritaetsvektor und das Golden-Register werden neu gebunden.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
   }
  ]
 }

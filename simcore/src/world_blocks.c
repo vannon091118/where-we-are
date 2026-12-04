@@ -26,7 +26,16 @@ simcore_result_t world_parse_blocks(
        mit der grossen Chronik, RGN2 und RGN (beide mit zwoelf Zeilen und
        eingefrorener Groesse). Erkannt wird von hinten ueber die Groesse. */
     size_t region_bytes = 0;
-    if (rest >= SAVE_REGION_SIZE) {
+    if (rest >= SAVE_REGION_SIZE_V4) {
+        const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE_V4;
+        if (read_u32_le(head) == REGION_BLOCK_TAG_V4) {
+            out->has_regions = 1;
+            out->has_year = 1;
+            out->regions_offset = (size_t)(head - buffer);
+            region_bytes = SAVE_REGION_SIZE_V4;
+        }
+    }
+    if (region_bytes == 0 && rest >= SAVE_REGION_SIZE) {
         const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE;
         if (read_u32_le(head) == REGION_BLOCK_TAG_V3) {
             out->has_regions = 1;

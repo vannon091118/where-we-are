@@ -139,9 +139,9 @@ int run_core_tests(void) {
     /* Version 15 hängt die Wasser-Simulation an den festen Teil. */
     CHECK("variable save size", simcore_save_size(world, &save_size) == SIMCORE_OK);
     uint8_t *save = (uint8_t *)malloc(save_size);
-    CHECK("save writes SCOR v15",
+    CHECK("save writes SCOR v16",
         save && simcore_save(world, save, save_size) == SIMCORE_OK
-        && memcmp(save, "SCOR", 4) == 0 && save[4] == 15);
+        && memcmp(save, "SCOR", 4) == 0 && save[4] == 16);
 
     simcore_world_t *loaded = new_world(0);
     CHECK("load preserves state",

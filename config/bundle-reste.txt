@@ -269,6 +269,8 @@ cpp-core/build/world_load_regions.d
 cpp-core/build/world_load_regions.o
 cpp-core/build/world_longterm.d
 cpp-core/build/world_longterm.o
+cpp-core/build/world_longterm_aridity.d
+cpp-core/build/world_longterm_aridity.o
 cpp-core/build/world_longterm_environment.d
 cpp-core/build/world_longterm_environment.o
 cpp-core/build/world_longterm_events.d

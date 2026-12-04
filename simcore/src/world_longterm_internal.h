@@ -30,6 +30,17 @@
 #define LT_SALT_WORLD_EVENT 240u
 #define LT_SALT_WORLD_KIND 241u
 #define LT_SALT_WORLD_EFFECT 242u
+#define LT_SALT_ARIDITY 250u
+#define LT_SALT_METEOR 251u
+
+/* Trockenheit: Startwert 0..99 je Region, ein Meteor als Anfangswert einer
+   Region. Sie wandert jedes Jahr mit einem Achtel des Gefaelles zum Nachbarn;
+   die Summe ueber die Welt bleibt damit gleich. */
+#define LT_ARIDITY_BASE 100u
+#define LT_METEOR_ARIDITY 1400
+#define LT_ARIDITY_FLOW 8
+#define LT_ARIDITY_PER_CAPACITY 8
+#define LT_ARIDITY_CAP_DROP 120
 
 /* Reihenfolge der Vorratsarten im Ledger; identisch zum oeffentlichen Trace. */
 #define LT_RES_FOOD 0
@@ -80,6 +91,9 @@ void world_lt_faction_events(simcore_world_t *world, uint32_t year,
 void world_lt_world_events(simcore_world_t *world, uint32_t year,
                            simcore_longterm_view_t *view);
 void world_lt_weather(simcore_world_t *world, uint32_t year);
+void world_lt_aridity_seed(simcore_world_t *world);
+void world_lt_aridity_transport(simcore_world_t *world);
+int32_t world_lt_aridity_dryness(const simcore_region_t *region);
 void world_lt_disaster(simcore_world_t *world, uint32_t year,
                        simcore_longterm_view_t *view);
 void world_lt_npc_actions(simcore_world_t *world, uint32_t year,

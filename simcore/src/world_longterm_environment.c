@@ -17,6 +17,7 @@ void world_lt_weather(simcore_world_t *world, uint32_t year) {
         world_lt_add_resource(&region->food,
             (int32_t)(world_pick(world->seed, year * 131u + i, LT_SALT_WEATHER + 3u) % 7u) - 3 + bias);
     }
+    world_lt_aridity_transport(world);
 }
 
 void world_lt_disaster(simcore_world_t *world, uint32_t year,

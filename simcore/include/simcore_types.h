@@ -333,6 +333,8 @@ typedef struct {
     int32_t neighbour_of_player;
     /* Siedlungen des Volkes und seine Herkunft aus der Vorgeschichte. */
     int32_t sites;
+    int32_t aridity;
+    int32_t capacity;
 } simcore_region_view_t;
 
 /* Tagesertrag einer eigenen Region: der Rohstoff, den die Heimat nicht selbst

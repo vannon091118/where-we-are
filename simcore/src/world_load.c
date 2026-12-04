@@ -106,7 +106,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     /* Bürger-Record-Größe: v6 = 36 Byte (ohne Arbeitsplatz und Rezept),
        v7 = 40 Byte (mit Arbeitsplatz), v8-v13 = 44 Byte (mit Rezept),
        v14 = 56 Byte (plus Stärke, Ausdauer, Ermüdung). */
-    size_t citizen_record_size = (version == SAVE_VERSION) ? CITIZEN_RECORD_SIZE
+    size_t citizen_record_size = (SAVE_IS_CURRENT(version)) ? CITIZEN_RECORD_SIZE
         : (version == SAVE_VERSION_WITHOUT_RECIPE
             ? CITIZEN_RECORD_SIZE_WITHOUT_RECIPE
             : (version == SAVE_VERSION_WITHOUT_WORK
@@ -139,7 +139,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             record_start += 4;
         }
         /* Rezept erst ab Version 8. */
-        if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
+        if (SAVE_IS_CURRENT(version) || version == SAVE_VERSION_WITHOUT_FIELD
             || version == SAVE_VERSION_WITHOUT_SKILL) {
             /* Das Rezept bleibt als Kennung stehen, auch wenn der Host es nicht
                kennt; es wirkt dann nicht. So bleibt der Hash über Save und Load. */
@@ -147,7 +147,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             record_start += 4;
         }
         /* Ab Version 14: physische Arbeitskraft des Bürgers. */
-        if (version == SAVE_VERSION) {
+        if (SAVE_IS_CURRENT(version)) {
             citizens[i].strength_milli = read_i32_le(buffer + record_start);
             record_start += 4;
             citizens[i].stamina_milli = read_i32_le(buffer + record_start);
@@ -225,7 +225,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     if (field_ready != SIMCORE_OK) return field_ready;
     /* Wasser-Simulation (M3) ab Version 15: Wasser-Level pro Zelle laden.
        Ältere Stände initialisieren Wasser aus dem Gelände. */
-    if (version == SAVE_VERSION) {
+    if (SAVE_IS_CURRENT(version)) {
         size_t water_size = world_water_save_size();
         if (buffer_size - pos < water_size) {
             return SIMCORE_ERR_SAVE_CORRUPT;
@@ -247,7 +247,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     memset(skill, 0, sizeof(skill));
     uint16_t skill_work[SIMCORE_DOMAIN_COUNT];
     memset(skill_work, 0, sizeof(skill_work));
-    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
+    if (SAVE_IS_CURRENT(version) || version == SAVE_VERSION_WITHOUT_FIELD
         || version == SAVE_VERSION_WITHOUT_SKILL) {
         /* Wissen: Pools, erkannte Verfahren, zwei Zähler. Negative Pools und
            fremde Erkenntnisfelder sind ein kaputter Stand, kein Spielstand. */
@@ -270,7 +270,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
         last_discovery = read_u32_le(buffer + pos);
         pos += 4;
         /* Version 9 kennt kein Können: dort beginnt die Siedlung bei null. */
-        if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD) {
+        if (SAVE_IS_CURRENT(version) || version == SAVE_VERSION_WITHOUT_FIELD) {
             for (int32_t i = 0; i < SIMCORE_DOMAIN_COUNT; ++i) {
                 skill[i] = buffer[pos];
                 pos += 1;
@@ -323,7 +323,7 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
     /* Feldkarte: Version 13 lädt sie; ältere Stände erzeugen sie aus dem Seed
        und stanzen die geladenen Stätten als Constraint. */
     world->terrain_version = terrain_version; world->terrain_anchor_x = terrain_anchor_x; world->terrain_anchor_y = terrain_anchor_y;
-    if (version == SAVE_VERSION) {
+    if (SAVE_IS_CURRENT(version)) {
         memcpy(world->terrain, terrain, sizeof(world->terrain));
     } else {
         memset(world->terrain, 0, sizeof(world->terrain));

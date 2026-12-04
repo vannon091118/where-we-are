@@ -3,14 +3,14 @@
 #include "world_save_internal.h"
 
 size_t world_region_block_size(void) {
-    return SAVE_REGION_SIZE;
+    return SAVE_REGION_SIZE_V4;
 }
 
 size_t world_serialize_regions(const simcore_world_t *world, uint8_t *out) {
     size_t pos = 0;
-    write_u32_le(out + pos, REGION_BLOCK_TAG_V3);
+    write_u32_le(out + pos, REGION_BLOCK_TAG_V4);
     pos += 4;
-    write_u32_le(out + pos, REGION_BLOCK_VERSION);
+    write_u32_le(out + pos, REGION_BLOCK_VERSION_V4);
     pos += 4;
     write_i32_le(out + pos, world->year);
     pos += 4;
@@ -41,6 +41,8 @@ size_t world_serialize_regions(const simcore_world_t *world, uint8_t *out) {
         write_i32_le(out + pos, region->faction);
         pos += 4;
         write_u32_le(out + pos, region->sites);
+        pos += 4;
+        write_i32_le(out + pos, region->aridity);
         pos += 4;
     }
     uint32_t count = world->history_count;

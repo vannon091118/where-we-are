@@ -11,7 +11,11 @@
 #define SAVE_MAGIC UINT32_C(0x524f4353)
 /* Version 11 kennt den Wehrblock: optional hinter der Bevölkerungsbilanz,
    damit Welten ohne Wache im Aufbau gleich bleiben. */
-#define SAVE_VERSION UINT32_C(15)
+#define SAVE_VERSION UINT32_C(16)
+/* Version 16 traegt die Trockenheit je Region im Regionenblock (RGN4); sonst
+   ist sie gleich der Vorgaengerfassung. */
+#define SAVE_VERSION_WITHOUT_ARIDITY UINT32_C(15)
+#define SAVE_IS_CURRENT(v) ((v) == SAVE_VERSION || (v) == SAVE_VERSION_WITHOUT_ARIDITY)
 /* Version 15 kennt die Wasser-Simulation (M3): Wasser-Level pro Zelle im Save
    und im Hash. */
 #define SAVE_VERSION_WITHOUT_WATER UINT32_C(14)
@@ -79,8 +83,11 @@
    erkannt; ein Save ohne ihn laedt die Welt wie bisher aus dem Seed. */
 #define REGION_BLOCK_TAG UINT32_C(0x4e474552)
 #define REGION_BLOCK_TAG_V2 UINT32_C(0x324e4752)
+#define REGION_BLOCK_TAG_V4 UINT32_C(0x344e4752)
 #define REGION_BLOCK_TAG_V3 UINT32_C(0x334e4752)
+#define REGION_BLOCK_VERSION_V4 4u
 #define REGION_BLOCK_VERSION 3u
+#define REGION_RECORD_SIZE_V4 52u
 #define REGION_BLOCK_VERSION_V2 2u
 #define REGION_RECORD_SIZE 48u
 #define HISTORY_RECORD_SIZE 16u
@@ -96,6 +103,10 @@
     + 4u + HISTORY_SLOTS_V1 * HISTORY_RECORD_SIZE))
 #define SAVE_REGION_SIZE ((size_t)(16u \
     + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE \
+    + 4u + SIMCORE_HISTORY_SLOTS * HISTORY_RECORD_SIZE))
+/* RGN4: 52 Byte je Region (48 + Trockenheit), sonst wie RGN3. */
+#define SAVE_REGION_SIZE_V4 ((size_t)(16u \
+    + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE_V4 \
     + 4u + SIMCORE_HISTORY_SLOTS * HISTORY_RECORD_SIZE))
 
 size_t world_region_block_size(void);

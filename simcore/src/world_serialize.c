@@ -20,18 +20,18 @@ size_t serialized_size_version(uint32_t version, uint32_t site_count,
         citizen_record = (size_t)CITIZEN_RECORD_SIZE_WITHOUT_PHYSICS;
     }
     size_t knowledge = 0;
-    if (version == SAVE_VERSION || version == SAVE_VERSION_WITHOUT_FIELD
+    if (SAVE_IS_CURRENT(version) || version == SAVE_VERSION_WITHOUT_FIELD
         || version == SAVE_VERSION_WITHOUT_PEACE
         || version == SAVE_VERSION_WITHOUT_WATCH) {
         knowledge = (size_t)SAVE_KNOWLEDGE_SIZE;
     } else if (version == SAVE_VERSION_WITHOUT_SKILL) {
         knowledge = (size_t)SAVE_KNOWLEDGE_SIZE_V9;
     }
-    size_t field = version == SAVE_VERSION ? SAVE_FIELD_SIZE : 0;
+    size_t field = SAVE_IS_CURRENT(version) ? SAVE_FIELD_SIZE : 0;
     /* Wasser wird nur gespeichert, wenn das Gelände generiert wurde
        (terrain_version gesetzt) und die Wasser-Simulation initialisiert ist.
        SAVE_WATER_SIZE ist eine reine Konstante (Feldmaße). */
-    size_t water = (version == SAVE_VERSION) ? SAVE_WATER_SIZE : 0;
+    size_t water = (SAVE_IS_CURRENT(version)) ? SAVE_WATER_SIZE : 0;
     return (size_t)SAVE_BASE_SIZE
         + (size_t)site_count * (size_t)SITE_RECORD_SIZE
         + (size_t)citizen_count * citizen_record

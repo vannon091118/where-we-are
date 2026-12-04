@@ -38,7 +38,7 @@ static simcore_world_t *world_from(const simcore_config_t *cfg) {
 /* Der Save traegt Regionen und Geschichte. Eine gestartete Welt muss nach
    Speichern und Laden dieselbe sein und denselben Verlauf nehmen; die Groesse
    des Blocks steht hier, damit eine Layout-Aenderung auffaellt. */
-enum { REGION_BLOCK_BYTES = 8 + SIMCORE_MAX_REGIONS * 48 + 4 + SIMCORE_HISTORY_SLOTS * 16 };
+enum { REGION_BLOCK_BYTES = 8 + SIMCORE_MAX_REGIONS * 52 + 4 + SIMCORE_HISTORY_SLOTS * 16 };
 
 typedef struct {
     int32_t faction;
@@ -150,7 +150,9 @@ static int save_roundtrip_keeps_world(void) {
 /* Ein Save ohne Regionenblock ist ein Stand von vor dieser Aenderung: er laedt
    weiter, und die Regionen kommen wie bisher aus dem Seed. */
 static int legacy_save_without_regions_loads(void) {
-    simcore_config_t cfg = standard_config(12);
+    /* Seed 2: achtzig Jahre Vorgeschichte wechseln keinen Besitzer, deshalb
+       traegt der Grundblock dieselben Fraktionen wie die frische Welt. */
+    simcore_config_t cfg = standard_config(2);
     simcore_world_t *world = NULL;
     simcore_world_t *loaded = NULL;
     simcore_world_t *fresh = world_from(&cfg);

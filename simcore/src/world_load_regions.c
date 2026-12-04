@@ -23,9 +23,13 @@ simcore_result_t world_load_regions(simcore_world_t *world, const uint8_t *buffe
     /* RGN3 traegt die grosse Chronik, RGN2 die alten zwoelf Zeilen. Beide
        werden gelesen; die Zahl der Zeilen haengt an der Blockfassung. */
     uint32_t history_slots = (uint32_t)HISTORY_SLOTS_V1;
+    uint32_t record_size = REGION_RECORD_SIZE;
     if (blocks->has_year) {
         uint32_t block_version = read_u32_le(head + 4);
-        if (block_version == REGION_BLOCK_VERSION) {
+        if (block_version == REGION_BLOCK_VERSION_V4) {
+            history_slots = (uint32_t)SIMCORE_HISTORY_SLOTS;
+            record_size = REGION_RECORD_SIZE_V4;
+        } else if (block_version == REGION_BLOCK_VERSION) {
             history_slots = (uint32_t)SIMCORE_HISTORY_SLOTS;
         } else if (block_version != REGION_BLOCK_VERSION_V2) {
             return SIMCORE_ERR_SAVE_CORRUPT;
@@ -65,6 +69,14 @@ simcore_result_t world_load_regions(simcore_world_t *world, const uint8_t *buffe
         pos += 4;
         region.sites = read_u32_le(head + pos);
         pos += 4;
+        /* Vor Version 16 steht hier nichts; dann gilt der Wert aus dem Seed. */
+        if (record_size == REGION_RECORD_SIZE_V4) {
+            region.aridity = read_i32_le(head + pos);
+            pos += 4;
+            if (region.aridity < 0 || region.aridity > 100000) {
+                return SIMCORE_ERR_SAVE_CORRUPT;
+            }
+        }
         if (region.population > 1000000u || region.garrison > 1000000u
             || region.sites > 1000000u || faction < -1 || faction >= 64) {
             return SIMCORE_ERR_SAVE_CORRUPT;

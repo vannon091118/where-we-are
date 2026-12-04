@@ -1,6 +1,6 @@
 # Messung: Neue Welt bis Jahr 300 und Laden
 
-**Stand:** 425d2d0 (Kern-, Mess- und Bugfix-Commit; die Zahlen entstanden auf genau diesem Stand, Commits danach ändern nur `audit/`)
+**Stand:** Wüstenphysik-Commit (Trockenheit als Regionszustand, Save-Version 16); die Zahlen entstanden auf genau diesem Arbeitsstand
 
 Beleg für den sichtbaren Einstieg: wie lange der Kern von Jahr 0 bis Jahr 300
 rechnet, wie lange das Laden eines gespeicherten Stands dauert und was der
@@ -34,24 +34,30 @@ Was gemessen wird und was nicht:
 
 | Messung | Median | Streuung der 5 Runden |
 |---|---|---|
-| Lauf bis Jahr 300 (`jahr300`) | **3.102 ms** | 3.075 / 3.087 / 3.102 / 3.170 / 3.215 ms |
-| Laden eines Saves (`laden`) | **0.383 ms** | 0.375 / 0.383 / 0.383 / 0.388 / 0.402 ms |
-| Weltaufbau mit Vorgeschichte (`weltaufbau`) | 2.578 ms | 2.549 / 2.562 / 2.578 / 2.694 / 2.807 ms |
+| Lauf bis Jahr 300 (`jahr300`) | **3.426 ms** | 3.403 / 3.425 / 3.426 / 3.483 / 3.615 ms |
+| Laden eines Saves (`laden`) | **0.390 ms** | 0.384 / 0.388 / 0.390 / 0.390 / 0.393 ms |
+| Weltaufbau mit Vorgeschichte (`weltaufbau`) | 2.873 ms | 2.863 / 2.871 / 2.873 / 2.877 / 2.923 ms |
 
 Zustand am Ende desselben Laufs:
 
 | Größe | Wert |
 |---|---|
 | Jahr | 300 |
-| Geschichtszeilen | 244 (Start 24, nach 50 Jahren 72, nach 300 Jahren 244) |
-| Save-Größe | 95.118 Byte |
+| Geschichtszeilen | 219 (Start 25, nach 30 Jahren 57, nach 300 Jahren 219) |
+| Save-Größe | 95.166 Byte (Save-Version 16, Regionenblock RGN4) |
 
 Der Lauf schreibt seine Zeilen selbst: `simcore_longterm_run` legt je Jahr und
 Region eine Zeile an, wenn sich Siedlungen oder Herrschaft geändert haben oder
 der Ledger einen Bevölkerungsverlust mit Ursache bucht. Die Zahl wächst mit den
-Jahren (24 → 244); sie ist nicht durch die Vorgeschichte gedeckelt.
+Jahren (25 → 219); sie ist nicht durch die Vorgeschichte gedeckelt.
 
 ## Nachweis, dass die Zahl etwas bedeutet
+
+Die Trockenheit ändert die Zahlen, nicht die Messung: dieselbe Welt trägt seit
+Save-Version 16 ein Regionsfeld mehr (12 Regionen × 4 Byte), deshalb wächst der
+Save um 48 Byte. Zum Vergleich derselbe Befehl für die sichtbare Welt:
+`newworld 20261128 300` endet bei Jahr 300 mit
+`hashBefore` `8688a138b39fd37777e98595197b5fa406b1d770f6589392aefec96331652833` und `hashAfter` `f28192da1c81a58af6421bd003cca20e18f5bc8dfe89907330dffbc87aa9ac10` (Seed 31: `0b5ccfddf83592cdf966a782f67b637f35376dad2da1a12d7a1957ce0322c2dc` / `108fa910c932da6bac21ca98352bb2f40e415be9283aa3467918fe94ecb60184`).
 
 Der Benchmark prüft nach dem Laden Hash und Chronik: `simcore_get_hash` der
 geladenen Welt muss dem gespeicherten Stand gleichen, `simcore_get_history_count`

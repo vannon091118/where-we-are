@@ -19,7 +19,7 @@ simcore_result_t world_load_field_block(const uint8_t *buffer, size_t *position,
     memset(terrain, 0, sizeof(((simcore_world_t *)0)->terrain));
     /* Feldkarte ab Version 13. Sie steht als fester Block hinter dem Weltblock;
        Version 12 und älter erzeugen sie nach dem Laden aus dem Seed. */
-    if (version == SAVE_VERSION) {
+    if (SAVE_IS_CURRENT(version)) {
     if (read_u32_le(buffer + pos) != FIELD_BLOCK_TAG) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }

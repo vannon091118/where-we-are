@@ -32,7 +32,7 @@ Hash.
 2. `scripts/gen_host_content.py` erzeugt daraus `host/generated_content.h` und
    die Sequenzdateien. Keine Zahlen werden im Host nachgetragen.
 3. Der Kern führt den Zustand; `simcore_save`/`simcore_load` schreiben und lesen
-   ihn mit Hash-Roundtrip (Save-Version 15, Regionen- und Geschichtsblock RGN3).
+   ihn mit Hash-Roundtrip (Save-Version 16, Regionen- und Geschichtsblock RGN4).
 4. Der Desktop-Host zeichnet in einen 480 × 270-Puffer und skaliert ganzzahlig.
 5. `preview/server.py` ruft `cpp-core/build/simcore_cli` auf; die Seite bekommt
    Snapshots und zeigt sie an. Der Server rechnet nicht selbst.

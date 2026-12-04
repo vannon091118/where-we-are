@@ -1,5 +1,5 @@
 {
-  "authorization": "CHG-19",
+  "authorization": "CHG-22",
   "commands": [
     {
       "id": 1,
@@ -213,11 +213,11 @@
     },
     {
       "op": "claim",
-      "region": 8
+      "region": 7
     },
     {
       "op": "claim",
-      "region": 3
+      "region": 8
     },
     {
       "amount": 8,
@@ -252,11 +252,11 @@
   },
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
   "expected": {
-    "coreHash": "bde4e10f914376941489f2acc8f6a647119fbebb1f801e87d65d0b6e14d9d6c1",
+    "coreHash": "fbd56cf8b57b726440f2b1acb8a48a57ee73a392725b9959cce62c0600c41ce4",
     "day": 0,
     "saveRoundTrip": 1,
-    "saveSha256": "9002e3ab2e4b33f123a7e2052b5cbe565a1df3d221f038c15c79178eb21efde9",
-    "saveSize": 95118,
+    "saveSha256": "702a83e5417af42457b67092fb52e80a65740a7bba0379a5c447922bf2872cb0",
+    "saveSize": 95166,
     "tick": 0
   },
   "note": "Erzeugt von scripts/parity.py --write. Pruefung: make parity-check.",
