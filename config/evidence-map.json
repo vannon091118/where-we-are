@@ -269,7 +269,9 @@
     },
     {
       "script": "scripts/patcher/patch_validators.py",
-      "belege": ["scripts/patcher/patch_validators_tests.py"],
+      "belege": [
+        "scripts/patcher/patch_validators_tests.py"
+      ],
       "umgebung": "ohne-host",
       "gate": "make:patch-check",
       "owner": "Kernel",
@@ -277,7 +279,9 @@
     },
     {
       "script": "scripts/patcher/patch_check.py",
-      "belege": ["scripts/patcher/patch_check_tests.py"],
+      "belege": [
+        "scripts/patcher/patch_check_tests.py"
+      ],
       "umgebung": "ohne-host",
       "gate": "make:patch-check",
       "owner": "Kernel",
@@ -285,7 +289,9 @@
     },
     {
       "script": "scripts/patcher/patch_mirror.py",
-      "belege": ["docs/08-validation/patch-mirror.json"],
+      "belege": [
+        "docs/08-validation/patch-mirror.json"
+      ],
       "umgebung": "ohne-host",
       "gate": "make:patch-check-vm",
       "owner": "Kernel",
@@ -333,5 +339,9 @@
       "verifier": "scripts/verify_m3.py",
       "grund": "M3 prueft UI-Schale und Ereignisse gegen die archivierte Sequenz."
     }
-  ]
+  ],
+  "bundle": {
+    "basis": "c62de712ac6812bcb1bad4732de5858092a59dca",
+    "zweck": "Zweite, unabhaengige Quelle fuer die Rekonstruktionsbasis. patch_bundle verlangt Uebereinstimmung mit config/patch-contracts.json und lehnt jedes Bundle ab, dessen Basis davon abweicht oder wenn die Quellen widersprechen."
+  }
 }

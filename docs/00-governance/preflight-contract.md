@@ -37,6 +37,13 @@ Aenderungen kommen als `*.wpatch.json` und werden vor dem Anwenden geprueft:
 Golden). `make patch-apply` wendet nur bei PASS an, rollt bei Fehlern zurueck
 und setzt den Stempel aus `scripts/preflight_run_evidence.py`.
 
+`make gate` prueft zuerst das Buendel; Format, Reihenfolge und Grenzen:
+[patch-protocol](patch-protocol.md#buendel-und-erwartungsliste). Die Buendelpruefung ist kein Teil
+des Preflights: Preflight blockt fremde Dateien, das Buendel rechnet
+Basis+Patch nach. Das Buendelergebnis steht nur in der Gate-Ausgabe (eine
+Zeile mit Praefix `BUNDLE:`); der Preflight-Bericht unter `artifacts/` nennt
+es nicht.
+
 Ein fehlender Compiler ist `NATIVE_REQUIRED` und niemals ein C-Build-PASS.
 `MIRROR_PASS` belegt nur die Uebereinstimmung mit der gespeicherten nativen
 Referenz. `make gate` bleibt das vollstaendige lokale Gate. Format, Status und

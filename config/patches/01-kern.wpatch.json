@@ -2,12 +2,12 @@
   "format": "where-we-are.patch",
   "schema_version": 1,
   "id": "01-kern",
-  "task": "Phase 5 Abschluss: 01-kern; Basis c62de712ac68 (auditierter Stand), Rekonstruktion nur gegen diese Basis",
+  "task": "Buendel 01-kern gegen c62de712ac68 aus dem Arbeitsbaum gebaut",
   "base_revision": "c62de712ac6812bcb1bad4732de5858092a59dca",
   "created": {
-    "at": "2026-12-03T22:30:00Z",
+    "at": "2026-12-03T23:00:00Z",
     "by": "VANNON091118",
-    "tool": "scripts/patcher/patch_cli.py"
+    "tool": "scripts/patcher/bundle_bauen.py"
   },
   "contracts": [],
   "checks": [],

@@ -134,6 +134,15 @@
   "bundle": {
     "pfad": "config/patches",
     "basis": "c62de712ac6812bcb1bad4732de5858092a59dca",
-    "zweck": "Vorgegebene Basis der Rekonstruktion. Sie stammt aus dem Vertrag, nicht aus den Patchdateien, damit ein konsistent gegen einen fremden Commit gebautes Bundle auffaellt."
+    "zweck": "Vorgegebene Basis der Rekonstruktion. Sie stammt aus dem Vertrag, nicht aus den Patchdateien, damit ein konsistent gegen einen fremden Commit gebautes Bundle auffaellt.",
+    "patches": [
+      "01-kern.wpatch.json",
+      "02-akzeptanz.wpatch.json",
+      "03-patcher.wpatch.json",
+      "04-skripte.wpatch.json",
+      "05-config.wpatch.json",
+      "06-belege.wpatch.json",
+      "07-root.wpatch.json"
+    ]
   }
 }

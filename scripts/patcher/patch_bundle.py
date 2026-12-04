@@ -1,139 +1,159 @@
 #!/usr/bin/env python3
-"""Prueft das Patch-Bundle gegen seine Basis: rechnen, nicht vertrauen.
+"""Rechnet das Patch-Bundle gegen seine Basis nach: auspacken, anwenden, vergleichen.
 
-Das Bundle in `config/patches/` ist abgeleitet und damit faelschbar; die Ops
-tragen nur `base_sha256` (Ausgangsseite), keinen Ergebnis-Hash. Der einzige
-ehrliche Test ist deshalb die Gegenrechnung: Basis auschecken, Patches
-anwenden, Ergebnis Datei fuer Datei gegen den Arbeitsbaum halten.
+Erwartet sind nur Dateien aus Basis+Patch und die in config/bundle-reste.txt
+einzeln benannten Pfade. Jede andere Datei wird mit ihrem Pfad gemeldet.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
 
-BUNDLE = "config/patches"
-VERTRAG = "config/patch-contracts.json"
-PASS = "BUNDLE_PASS"
-FAIL = "BUNDLE_FAIL"
-FEHLT = "BUNDLE_MISSING"
-AUSGENOMMEN = (".git/", ".wpatch-journal", "config/patches/", "__pycache__/")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import bundle_quellen as quellen
+import patch_io
+import bundle_reste
+
+BUNDLE = quellen.BUNDLE
+@dataclass
+class Ergebnis:
+    status: str
+    fehler: list[str] = field(default_factory=list)
+    quellen: str | None = None
+    anker: str = ""
+    liste: str | None = None
 
 
-def _patches(root: Path) -> list[Path]:
-    return sorted((root / BUNDLE).glob("*.wpatch.json"))
-
-
-def _vertragsbasis(root: Path) -> tuple[str | None, str | None]:
-    pfad = root / VERTRAG
-    try:
-        daten = json.loads(pfad.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        return None, f"{VERTRAG} nicht lesbar: {exc}"
-    eintrag = daten.get("bundle") if isinstance(daten, dict) else None
-    basis = str((eintrag or {}).get("basis") or "") if isinstance(eintrag, dict) else ""
-    if not basis:
-        return None, f"{VERTRAG}: bundle.basis fehlt; ohne Vorgabe ist keine Basis pruefbar"
-    return basis, None
-
-
-def _basis(patches: list[Path]) -> str | None:
-    basen = set()
-    for pfad in patches:
-        try:
-            daten = json.loads(pfad.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-            return None
-        basen.add(str(daten.get("base_revision") or ""))
-    return basen.pop() if len(basen) == 1 and next(iter(basen)) else None
-
-
-def _ausgepackt(root: Path, basis: str, ziel: Path) -> str | None:
-    archiv = subprocess.run(
-        ["git", "-C", str(root), "archive", "--format=tar", basis],
-        capture_output=True,
-    )
+def auspacken(root: Path, basis: str, ziel: Path) -> str | None:
+    archiv = subprocess.run(["git", "-C", str(root), "archive", "--format=tar", basis],
+                            capture_output=True)
     if archiv.returncode != 0:
-        return f"Basis {basis[:12]} nicht lesbar: {archiv.stderr.decode('utf-8', 'replace').strip()[:120]}"
-    paket = ziel / "basis.tar"
-    paket.write_bytes(archiv.stdout)
-    entpackt = subprocess.run(["tar", "-xf", "basis.tar"], cwd=ziel, capture_output=True)
-    paket.unlink(missing_ok=True)
-    if entpackt.returncode != 0:
-        return f"Basis {basis[:12]} nicht entpackbar"
+        grund = archiv.stderr.decode("utf-8", "replace").strip().splitlines()
+        return f"Basis {basis} nicht lesbar: {grund[0][:160] if grund else 'git archive fehlgeschlagen'}"
+    if subprocess.run(["tar", "-xf", "-"], cwd=ziel, input=archiv.stdout, capture_output=True).returncode:
+        return f"Basis {basis} nicht entpackbar"
     return None
 
 
-def pruefe(root: Path) -> tuple[str, list[str]]:
-    patches = _patches(root)
-    if not patches:
-        return FEHLT, [f"kein Bundle in {BUNDLE}/"]
-    basis = _basis(patches)
-    if basis is None:
-        return FAIL, ["Patchdateien nennen keine eindeutige Basis"]
-    erwartet, problem = _vertragsbasis(root)
-    if problem:
-        return FAIL, [problem]
-    if basis != erwartet:
-        return FAIL, [
-            f"Bundle-Basis {basis[:12]} weicht von der Vertragsbasis {erwartet[:12]} ab "
-            f"({VERTRAG}); ein Bundle gegen einen fremden Commit wird nicht anerkannt"
-        ]
-    fehler: list[str] = []
+def _scan(basis: Path) -> tuple[set[str], set[str]]:
+    dateien: set[str] = set(); links: set[str] = set()
+    for pfad in basis.rglob("*"):
+        rel = pfad.relative_to(basis).as_posix()
+        if rel in (".git", ".wpatch-journal") or rel.startswith((".git/", ".wpatch-journal/")):
+            continue  # Repo-Metadaten und Journal entstehen beim Lauf, nicht aus Basis+Patch
+        if bundle_reste.marke(rel):
+            continue  # Freigabe-/Checkpoint-Marke: lokal, in keiner Basis und kein Rest
+        if pfad.is_symlink():
+            links.add(rel)
+        elif pfad.is_file():
+            dateien.add(rel)
+    return dateien, links
+
+
+def baumvergleich(root: Path, ziel: Path, erwartet: set[str]) -> list[str]:
+    abweichungen: list[str] = []
+    gerechnet, gerechnet_links = _scan(ziel)
+    for rel in sorted(gerechnet_links):
+        abweichungen.append(f"Symlink nicht erlaubt: {rel}")
+    for rel in sorted(gerechnet):
+        echt = root / rel
+        if not echt.is_file():
+            abweichungen.append(f"nur in der Rekonstruktion: {rel}")
+        elif echt.read_bytes() != (ziel / rel).read_bytes():
+            abweichungen.append(f"weicht ab: {rel}")
+    vorhanden, vorhanden_links = _scan(root)
+    for rel in sorted(vorhanden_links):
+        abweichungen.append(f"Symlink nicht erlaubt: {rel}")
+    soll = bundle_reste.aus(vorhanden)
+    for rel in sorted(vorhanden - gerechnet - erwartet):
+        abweichungen.append(f"Liste veraltet: + {rel}" if rel in soll
+                            else f"nicht aus Basis+Bundle und nicht erwartet: {rel}")
+    return abweichungen
+
+
+def _ende(q: quellen.Quellen, status: str, fehler: list[str]) -> Ergebnis:
+    return Ergebnis(status, fehler, q.basis, q.anker_commit, q.liste_commit)
+
+
+def pruefe(root: Path) -> Ergebnis:
+    pakete = sorted((root / BUNDLE).glob("*.wpatch.json"))
+    if not pakete:
+        return Ergebnis(quellen.FEHLT, [f"kein Bundle in {BUNDLE}/"])
+    q = quellen.ermittle(root)
+    if q.fehler:
+        return _ende(q, quellen.FAIL, q.fehler)
+    try:
+        basen = {str(json.loads(p.read_text(encoding="utf-8")).get("base_revision") or "") for p in pakete}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return _ende(q, quellen.FAIL, [f"Patchdatei in {BUNDLE}/ nicht lesbar"])
+    if len(basen) != 1 or not next(iter(basen)):
+        return _ende(q, quellen.FAIL, ["Patchdateien nennen keine eindeutige Basis"])
+    basiswert = basen.pop()
+    if basiswert != q.basis:
+        quellen_liste = ", ".join(quellen.QUELLEN)
+        return _ende(q, quellen.FAIL, [f"Bundle-Basis {basiswert} weicht von der Quellenbasis {q.basis} ab ({quellen_liste}); ein Bundle gegen einen fremden Commit wird nicht anerkannt"])
+    if str(q.anker.get("basis") or "") != basiswert:
+        return _ende(q, quellen.FAIL, [f"Basis {basiswert} weicht von der im Anker-Commit {q.anker_commit} festgelegten Basis {q.anker.get('basis')} ab ({quellen.VERTRAG}); die Basis laesst sich nicht zusammen mit dem Bundle umschreiben"])
+    namen = sorted(pfad.name for pfad in pakete)
+    if sorted(q.namen) != namen:
+        fehlt = [name for name in q.namen if name not in namen]
+        dazu = [name for name in namen if name not in q.namen]
+        teile = [f"fehlen: {', '.join(fehlt)}"] if fehlt else []
+        if dazu:
+            teile.append(f"unerwartet: {', '.join(dazu)}")
+        return _ende(q, quellen.FAIL, [f"Bundle weicht von bundle.patches ab ({'; '.join(teile)})"])
+    if q.liste_soll and sorted(q.liste_soll) != namen:
+        return _ende(q, quellen.FAIL, [
+            f"bundle.patches weicht von der im Listen-Anker-Commit {q.liste_commit} festgelegten "
+            f"Liste ab ({', '.join(sorted(q.liste_soll))})"
+        ])
     with tempfile.TemporaryDirectory() as tmp:
         ziel = Path(tmp)
-        problem = _ausgepackt(root, basis, ziel)
+        problem = auspacken(root, q.basis or "", ziel)
         if problem:
-            return FAIL, [problem]
-        for pfad in patches:
+            return _ende(q, quellen.FAIL, [problem])
+        abweichungen: list[str] = []
+        for pfad in pakete:
             lauf = subprocess.run(
-                [
-                    sys.executable,
-                    str(root / "scripts/patcher/patch_cli.py"),
-                    "apply",
-                    "--root",
-                    str(ziel),
-                    "--patch",
-                    str(pfad),
-                ],
-                capture_output=True,
-                text=True,
+                [sys.executable, str(root / "scripts/patcher/patch_cli.py"), "apply",
+                 "--root", str(ziel), "--patch", str(pfad)],
+                capture_output=True, text=True,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
             )
             if lauf.returncode != 0:
-                meldung = (lauf.stdout or lauf.stderr).strip().splitlines()[:1]
-                fehler.append(f"{pfad.name}: Anwenden scheitert ({meldung[0] if meldung else 'ohne Ausgabe'})")
-        for datei in sorted(ziel.rglob("*")):
-            if not datei.is_file():
-                continue
-            rel = datei.relative_to(ziel).as_posix()
-            if rel.startswith(AUSGENOMMEN):
-                continue
-            echt = root / rel
-            if not echt.is_file():
-                fehler.append(f"nur in der Rekonstruktion: {rel}")
-                continue
-            if echt.read_bytes() != datei.read_bytes():
-                fehler.append(f"weicht ab: {rel}")
-    return (PASS if not fehler else FAIL), fehler
+                abweichungen.append(f"{pfad.name}: Anwenden scheitert ({patch_io.fehlertext(lauf)})")
+        erwartet, fehler = bundle_reste.lade(ziel)
+        if fehler:
+            return _ende(q, quellen.FAIL, fehler)
+        abweichungen += baumvergleich(root, ziel, erwartet | {f"{BUNDLE}/{name}" for name in namen})
+    status = quellen.PASS if not abweichungen else quellen.FAIL
+    return _ende(q, status, abweichungen)
 
 
 def main(argv: list[str] | None = None) -> int:
     zerleger = argparse.ArgumentParser(description="Patch-Bundle gegen seine Basis nachrechnen")
     zerleger.add_argument("--root", default=".")
-    zerleger.add_argument("--check", action="store_true", help="nur pruefen, nichts schreiben")
+    zerleger.add_argument("--check", action="store_true", help="Quellen, Anker und Basis mit ausgeben")
     args = zerleger.parse_args(argv)
-    root = Path(args.root).resolve()
-    status, fehler = pruefe(root)
-    print(f"BUNDLE: {status}")
-    for zeile in fehler[:20]:
+    lauf = pruefe(Path(args.root).resolve())
+    print(f"BUNDLE: {lauf.status}")
+    if args.check:
+        if lauf.quellen:
+            print(f"BUNDLE-QUELLEN: {', '.join(quellen.QUELLEN + (quellen.SPIEGEL,))} nennen {lauf.quellen}")
+        if lauf.anker:
+            print(f"BUNDLE-ANKER: Commit {lauf.anker} verlangt {lauf.quellen}")
+        dateien = len(sorted((Path("config/patches")).glob("*.wpatch.json")))
+        print(f"BUNDLE-LISTE: {lauf.liste or f'{dateien} Patchdateien im Buendel'}")
+    for zeile in lauf.fehler[:20]:
         print(f"- {zeile}")
-    if status == FEHLT:
-        print("- ohne Bundle ist keine Reproduktion geprueft")
-        return 1
-    return 0 if status == PASS else 1
+    return 0 if lauf.status == quellen.PASS else 1
 
 
 if __name__ == "__main__":

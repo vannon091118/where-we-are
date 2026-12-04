@@ -10,12 +10,16 @@ gegen seinen eigenen Diff, damit `--no-verify` nicht still bleibt.
 """
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import hashlib
 import json
-import sys
 from datetime import date
 from pathlib import Path
 
+import run_evidence_beleg as beleg
 import gitquery
 from preflight_git import git_status
 
@@ -232,6 +236,15 @@ def stempel(root: Path) -> int:
         print(f"BLOCK: {EVIDENZ} fehlt oder ist unlesbar: {exc}")
         return 1
     arbeit = daten.setdefault("arbeit", {})
+    fakten = beleg.messe(root, changes)
+    if fakten is None:
+        return 1
+    text, fehler = beleg.einsetzen(str(arbeit.get("beleg") or ""), fakten)
+    if fehler:
+        for zeile in fehler:
+            print(f"BLOCK: {zeile}")
+        return 1
+    arbeit["beleg"] = text
     arbeit["datum"] = date.today().isoformat()
     arbeit["stand"] = stand_aus(root, changes)
     arbeit["standVersion"] = STAND_VERSION

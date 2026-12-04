@@ -2,42 +2,47 @@
 # DOC-015: Das Gate laeuft lokal. GitHub Actions und CircleCI gibt es nicht mehr.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1
 
 schritt() { printf '\n== %s\n' "$1"; }
-stufe="${1:-alle}"
+stufe() { if ! "$@"; then echo "STUFE: FAIL ($*)"; exit 1; fi; }
+
+schritt "Buendel"
+stufe python3 scripts/patcher/patch_bundle.py --check
 
 schritt "Preflight"
-python3 scripts/preflight.py
-python3 scripts/patcher/patch_bundle.py --check
+stufe python3 scripts/preflight.py
 
 schritt "Paritaetsvektor"
-python3 scripts/parity.py --vector
+stufe python3 scripts/parity.py --vector
+stufe python3 scripts/parity.py --check
 
 schritt "Goldwerte"
-python3 scripts/golden.py --check
+stufe python3 scripts/golden.py --check
 
 schritt "Patch-Vertrag"
-python3 scripts/patcher/patch_tests.py
-for suite in patch_check_tests patch_validators_tests patch_mirror_tests patch_impact_tests; do
-  python3 "scripts/patcher/$suite.py"
+stufe python3 scripts/patcher/patch_tests.py
+for suite in patch_check_tests patch_validators_tests patch_mirror_tests patch_impact_tests patch_bundle_tests; do
+  stufe python3 "scripts/patcher/$suite.py"
 done
+stufe python3 scripts/patcher/bundle_reste.py --check
 
 schritt "Host-Assets"
-[ -d build/assets ] || python3 scripts/build_asset_atlas.py
+[ -d build/assets ] || stufe python3 scripts/build_asset_atlas.py
 
 schritt "Red-Team"
 if [ -x host/build/where-we-are-host ]; then
-  python3 scripts/redteam.py
+  stufe python3 scripts/redteam.py
 else
   echo "TOOLCHAIN_REQUIRED: host/build/where-we-are-host fehlt; Mutationsmatrix nicht gefahren"
-  python3 scripts/redteam.py --skip-mutation
+  stufe python3 scripts/redteam.py --skip-mutation
 fi
 
-if [ "$stufe" = "visual" ]; then
+if [ "${1:-alle}" = "visual" ]; then
   schritt "Sichtpruefung Assets"
-  python3 scripts/build_asset_atlas.py
-  python3 scripts/verify_visual_assets.py
-  python3 -m compileall -q scripts preview
+  stufe python3 scripts/build_asset_atlas.py
+  stufe python3 scripts/verify_visual_assets.py
+  stufe python3 -m compileall -q scripts preview
 fi
 
 schritt "Ergebnis"

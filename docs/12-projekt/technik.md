@@ -44,6 +44,11 @@ baut den gepatchten Stand in einer Kopie und fuehrt C11-Build, Kerntests, Parity
 und Golden aus. `make patch-apply` wendet nur bei PASS an, rollt bei Fehlern
 zurueck und setzt den Run-Evidence-Stempel; es committet nicht.
 
+Buendel, Erwartungsliste und Reihenfolge: [patch-protocol]
+(../00-governance/patch-protocol.md#buendel-und-erwartungsliste).
+`make gate` baut und ruft `scripts/ci_lokal.sh`; dessen erster Schritt prueft das
+Buendel, danach folgen Preflight, Parity, Golden und die Suiten.
+
 Der Suchindex liegt unter `.git/patch-search/` (`make patch-index`,
 `make patch-search QUERY="..."`). `make patch-doctor` zeigt Werkzeuge, Basis und
 Referenzstatus. Format und Statusmodell: [patch-protocol](../00-governance/patch-protocol.md).

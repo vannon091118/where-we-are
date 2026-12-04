@@ -143,14 +143,14 @@ def run_mutation() -> int:
         fehlt.append("host/build/where-we-are-host")
     if fehlt:
         print(f"TOOLCHAIN_REQUIRED: Voraussetzung fuer die Mutationsmatrix fehlt: {', '.join(fehlt)}")
-        return 2
+        return 3
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_mutation.py")],
                             cwd=ROOT, capture_output=True, text=True)
     ausgabe = (result.stdout.strip().splitlines() or result.stderr.strip().splitlines() or ["keine Ausgabe"])
     print(ausgabe[-1])
     if "Sandbox-Quelle fehlt" in "\n".join(ausgabe):
         print("TOOLCHAIN_REQUIRED: Mutationsmatrix braucht den Host-Build; kein Fehlschlag der Gegenproben")
-        return 2
+        return 3
     return result.returncode
 
 
@@ -197,7 +197,7 @@ def main() -> int:
     if code != 0:
         return code
     mut = run_mutation()
-    return 0 if mut == 0 else (2 if mut == 2 else 1)
+    return mut if mut in (0, 3) else 1
 
 
 if __name__ == "__main__":

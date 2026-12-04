@@ -32,6 +32,35 @@ Kernquelle (`MIRROR_STALE`) und kaputtes JSON (`json_syntax`). Die Draw-Paritaet
 vergleicht nur `id`, `x`, `y`, `frame`, `layer`; Pixelgleichheit und
 Desktop-/Browser-Paritaet sind damit nicht belegt.
 
+## Patch-Workflow-Tests
+
+Die Pruefungen des Patch-Workflows haben eigene Suiten ohne Netz:
+`scripts/patcher/patch_tests.py`, `patch_validators_tests.py`,
+`patch_mirror_tests.py`, `patch_impact_tests.py`,
+`patch_tests_rollback.py` und `patch_bundle_tests.py`. `scripts/ci_lokal.sh`
+prueft zuerst das Buendel (`patch_bundle.py --check`), faehrt dann die Suiten
+und zuletzt die Erwartungsliste; `patch_tests_rollback.py` ruft es nicht auf.
+
+`patch_bundle_tests.py` deckt zusaetzlich ab:
+
+- Generatorhaertung: eine fremde Datei plus `--schreiben` endet mit Exit 1, der
+  SHA-256 der Liste bleibt gleich; `--neu` uebernimmt, `--check` ist danach
+  gruen; geloeschte Datei reduziert die Liste korrekt.
+- Schmuggel: falsch benannte Dateien in `.agents_factory/`, `cpp-core/build/`,
+  `build/assets/` und `artifacts/`, Bytecode fremder Interpreterversionen,
+  Symlinks und manipulierte Listen werden je mit Pfad gemeldet; Wildcards,
+  `..`, absolute Pfade und eine leere Liste sind BLOCK.
+- Ebenentrennung: `patch_bundle` endet in der Kopie mit Exit 1 und nennt den
+  Pfad; `scripts/ci_lokal.sh` prueft das Buendel als ersten Schritt, `make gate`
+  endet mit Exit 2 und nennt `BUNDLE: BUNDLE_FAIL` samt Pfad; Preflight laeuft
+  danach nicht mehr (`Ergebnis:` fehlt in der Ausgabe). Der Test misst genau
+  das und behauptet keine Kausalitaet darueber hinaus.
+
+Der Stempel (`scripts/preflight_run_evidence.py --stempel`) startet dieselbe
+Suite und uebernimmt Exit und `Ran N tests`; ein gebrochener Testfall bricht mit
+`BLOCK` ab und laesst den Beleg unveraendert. Die Zahlen im Beleg stammen damit
+aus einem Lauf, nicht aus dem Quelltext.
+
 ## Gate 0: Desktop-Host
 
 Gate 0 ist für den Desktop bestanden. Der Beleg besteht aus vier Dingen, nicht aus einer Behauptung:

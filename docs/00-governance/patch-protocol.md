@@ -109,6 +109,81 @@ keinen Push, keinen Branchwechsel und keinen PR. Das Journal liegt im
 Git-Verzeichnis; der Report geht auf stdout. `make gate` bleibt das vollstaendige
 lokale Gate; `make patch-check-native` ersetzt es nicht.
 
+## Buendel und Erwartungsliste
+
+Das Buendel liegt in `config/patches/`: die dortigen `*.wpatch.json` gegen genau
+eine Basis. Die Basis kommt aus `config/patch-contracts.json` (`bundle.basis`),
+nicht aus den Patchdateien; `config/evidence-map.json` und
+`docs/08-validation/patch-mirror.json` (`sourceRevision`) nennen dieselbe Basis.
+Weicht eine Quelle ab, ist das Ergebnis `BUNDLE_FAIL`, nicht "fast passend".
+
+`make gate` baut `core` und ruft `scripts/ci_lokal.sh`; das ist die einzige Kette.
+Als erster Schritt rechnet `scripts/patcher/patch_bundle.py` das Buendel nach.
+
+| Ergebnis | Bedeutung | Exit |
+|---|---|---|
+| `BUNDLE_PASS` | Rekonstruktion und Arbeitsbaum stimmen Datei fuer Datei ueberein | 0 |
+| `BUNDLE_FAIL` | Abweichung, fehlende Liste, falsche Basis, fremder Pfad | 1 |
+| `BUNDLE_MISSING` | `config/patches/` enthaelt kein `*.wpatch.json` | 1 |
+
+`config/bundle-reste.txt` ist die einzige Erwartungsliste. Sie nennt
+ausschliesslich Einzelpfade, die beim Lauf entstehen und nie aus Basis+Patch
+kommen koennen: `.agents_factory/**`, `cpp-core/build/**`, `build/assets/**`,
+`artifacts/**` und `*.pyc` jeder Interpreterversion. Wildcards, `..`, absolute
+Pfade, doppelte Trenner, Backslashes und ein `.`-Segment sind ungueltig;
+`__pycache__` ist kein Freibrief. Ein Pfad in einem der vier
+Generatorordner oder Bytecode wird als `Liste veraltet: + <pfad>` gemeldet,
+jeder andere als `nicht aus Basis+Bundle und nicht erwartet: <pfad>`.
+
+`scripts/patcher/bundle_reste.py` ist der einzige Eigentuemer der Liste:
+`--check` vergleicht, `--schreiben` schreibt, `--neu <pfad>` uebernimmt genau den genannten Pfad.
+Ohne `--neu` endet ein Schreibversuch mit Exit 1 und unveraenderter Liste, damit
+kein Generatorlauf fremde Dateien adelt. `--neu <pfad>` uebernimmt genau den
+genannten Pfad (mehrfach erlaubt); ohne gueltige Liste ist jede Uebernahme
+fail-closed, und der Diff der Liste steht im Commit.
+
+### Ebenen trennen
+
+Eine Kette, drei Ausgaben:
+
+- `python3 scripts/patcher/patch_bundle.py --check` prueft das Buendel; Exit 1
+  nennt den Pfad (`Liste veraltet: + cpp-core/build/bench_npc`).
+- `scripts/ci_lokal.sh` meldet je Stufe `STUFE: FAIL (<befehl>)` und endet mit Exit 1.
+- `make gate` baut `core` und ruft `scripts/ci_lokal.sh`; Exit 2 ist ein Abbruch im Gate.
+
+`make stempel` ist der einzige Weg, den Beleg zu setzen: `git add`, Stempel,
+`git add`, Buendel bauen, `git add`. Ohne diesen Lauf blockt Preflight.
+
+Eine fremde Datei
+in einem Generatorordner — etwa `cpp-core/build/boese.o` — meldet das Buendel
+mit Exit 1 und der Pfadzeile; das Gate endet mit Exit 2, noch bevor der Build
+laeuft, und die Ausgabe enthaelt `BUNDLE: BUNDLE_FAIL`. Ohne diese Reihenfolge
+wuerde `core` das Fremdobjekt wegraeumen und das Gate gruen bleiben. Preflight
+laeuft erst danach; seine eigene Aussage (fremde `??`-Datei, Belegstand) bleibt
+davon getrennt. Ein gruener Buendellauf belegt die Rekonstruktion, nicht die
+Abwesenheit fremder Dateien; das tut Preflight.
+
+Die Patchdateien selbst sind gegen die Vertragsbasis geschnitten. Ein
+`make patch-check PATCH=config/patches/01-kern.wpatch.json` gegen den
+Arbeitsbaum meldet deshalb `base_revision_mismatch`; geprueft wird das Buendel
+gegen seine Basis (`patch_bundle.py`), nicht jedes Patch gegen HEAD.
+
+## Run-Evidence
+
+`config/run-evidence.json` bindet den Stand: `arbeit.datum`, `art`, `grund`,
+`beleg`, `agenten` und `stand`. `stand` ist ein Hash ueber Pfad und Inhalt aller
+Aenderungen; `python3 scripts/preflight_run_evidence.py --stempel` setzt ihn,
+Preflight blockt bei fehlendem oder veraltetem Beleg, auch fuer
+`.agents_factory/**`.
+
+Der Stempel ist kein Tippfeld. `scripts/run_evidence_beleg.py` misst und setzt:
+Testzahl aus einer wirklich gestarteten Suite
+(`scripts/patcher/patch_bundle_tests.py`, Exit und `Ran N tests`), Code-Zeilen
+ueber `scripts/preflight_loc.py`, Listenlaenge, Messstand und Gruppen. Ein
+gebrochener oder uebersprungener Testfall bricht den Stempel mit `BLOCK` und
+Exit 1 ab, der Beleg bleibt unveraendert; fehlt ein Belegmuster, ebenso.
+Zahlen ohne Messung stehen nicht im Beleg.
+
 ## Diagnose
 
 `make patch-doctor` zeigt Werkzeuge, Basisrevision, Impact-Konfiguration und

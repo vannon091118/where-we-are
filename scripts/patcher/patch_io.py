@@ -3,6 +3,32 @@
 from __future__ import annotations
 
 import json
+from typing import Protocol
+
+
+class Lauf(Protocol):
+    """Fertiger Prozess des Patch-CLI: Exit, Ausgabe, Fehlerausgabe."""
+
+    stdout: str
+    stderr: str
+
+
+def fehlertext(lauf: Lauf) -> str:
+    """Liest die Fehlermeldung aus der JSON-Ausgabe des Patch-CLI (lauf: fertiger Prozess)."""
+    roh = lauf.stdout or lauf.stderr
+    try:
+        bericht = json.loads(roh)
+    except (json.JSONDecodeError, TypeError):
+        zeilen = [zeile.strip() for zeile in roh.splitlines() if zeile.strip()]
+        return zeilen[0][:200] if zeilen else "ohne Ausgabe"
+    if not isinstance(bericht, dict):
+        return str(bericht)[:200]
+    fehler = bericht.get("errors")
+    if isinstance(fehler, list) and fehler:
+        return "; ".join(
+            f"{e.get('code') or 'fehler'}: {e.get('detail') or e.get('message') or e}"
+            if isinstance(e, dict) else str(e) for e in fehler)[:300]
+    return str(bericht.get("status") or bericht)[:200]
 import os
 from datetime import datetime, timezone
 from pathlib import Path

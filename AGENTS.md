@@ -58,6 +58,9 @@ Basisrevision, geordneten Dateioperationen und SHA-256 des Ausgangsinhalts.
 4. `make patch-apply PATCH=<datei>` wendet nur vollstaendig gepruefte Patches an,
    rollt bei Fehlern zurueck und setzt den Run-Evidence-Stempel.
 
+`make gate` rechnet das Buendel nach; Format und Grenzen stehen ausschliesslich
+in `docs/00-governance/patch-protocol.md#buendel-und-erwartungsliste`.
+
 Kein Apply ohne gruenen Check, kein automatischer Commit, kein Push. Ein Patch
 mit falscher Basis oder falschem Dateihash wird abgelehnt. Details:
 `docs/00-governance/patch-protocol.md`.
