@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Werkbank-Ausgabe als echter Testfall: ein fester Zustand wird gerendert und
+// Byte fuer Byte gegen tools/werkbank-golden.json verglichen. Aendert ein Modul
+// seine Formatierung, wird der Test rot. Zusaetzlich wird der Einstieg zweimal
+// gestartet: die Ausgabe muss bis auf die Zeit gleich sein.
+// Aufruf: node tools/werkbank-test.mjs [--schreiben]
+// Zeitzone fest: sonst haengt der gerenderte Zeitstempel vom Rechner ab.
+process.env.TZ = 'UTC'
+import { spawnSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { zeilenBauen } from './werkbank-darstellung.mjs'
+
+const HIER = path.dirname(fileURLToPath(import.meta.url))
+const GOLDEN = path.join(HIER, 'werkbank-golden.json')
+
+// Fester Zustand, absichtlich ohne Zeit: so ist der Vergleich reproduzierbar.
+export const FEST = {
+  zeit: '2026-12-04T10:20:00.000Z',
+  lastRun: 78,
+  worker: 2,
+  marker: { status0: true, status1: false, commitOkBytes: 0, frei: true },
+  daemon: { laeuft: false, pid: null },
+  leases: { belegt: 0, dateien: 0 },
+  inbox: 0,
+  reviews: { queue: [{ datei: 'req-1.json', request: 'review', versuche: 1, seit: '2026-12-04T10:10:00.000Z' }], blocker: [] },
+  ereignisse: [],
+  laufend: false,
+  run: {
+    nummer: 78,
+    name: 'Werkbank-Schnitt',
+    status: 'done',
+    commit: 'done',
+    checkpoint: 'final',
+    checkpointFehlt: [],
+    gestartet: '2026-12-04T10:00:00.000Z',
+    beendet: '2026-12-04T10:20:00.000Z',
+    pfad: '.agents_factory/agent_result/jobs/78',
+    nebenbahn: null,
+    jobs: [
+      { nr: '001', rolle: 'editor', modus: 'llm', status: 'done', exit: 0, runId: 'r1', key: 'k1', flach: true, contract: { ok: true, status: 'complete', versuche: 0 }, handoffs: 1, handoffFehler: 0, gestartet: '2026-12-04T10:00:00.000Z', beendet: '2026-12-04T10:05:00.000Z' },
+      { nr: '002', rolle: 'distill', modus: 'llm', status: 'done', exit: 0, runId: 'r2', key: 'k2', flach: true, contract: null, handoffs: 0, handoffFehler: 0, gestartet: '2026-12-04T10:06:00.000Z', beendet: '2026-12-04T10:20:00.000Z' },
+    ],
+  },
+  archiv: [{ nummer: 77, name: 'Vorlauf', status: 'done' }],
+}
+
+export function messung() {
+  return {
+    'panel-1': zeilenBauen(FEST, 1, 1),
+    'panel-2': zeilenBauen(FEST, 1, 2),
+    'panel-3': zeilenBauen(FEST, 1, 3),
+    'leer-panel-1': zeilenBauen({ ...FEST, run: null }, 0, 1),
+  }
+}
+
+function vergleiche(ist, soll) {
+  const abweichung = []
+  for (const schluessel of Object.keys(soll)) {
+    if (ist[schluessel] !== soll[schluessel]) abweichung.push(schluessel)
+  }
+  for (const schluessel of Object.keys(ist)) {
+    if (!(schluessel in soll)) abweichung.push(`${schluessel} (neu)`)
+  }
+  return abweichung
+}
+
+function einstieg() {
+  // Der Einstieg muss laufen und deterministisch sein: ausser der Zeit darf
+  // sich zwischen zwei Laeufen nichts aendern.
+  const lauf = spawnSync(process.execPath, [path.join(HIER, 'werkbank-live.mjs'), '--json'], { encoding: 'utf8' })
+  if (lauf.status !== 0) return { fehler: `Einstieg Exit ${lauf.status}: ${(lauf.stderr || '').trim().split('\n').pop()}` }
+  let erster
+  try {
+    erster = JSON.parse(lauf.stdout)
+  } catch (fehler) {
+    return { fehler: `Einstieg liefert kein JSON: ${fehler.message}` }
+  }
+  const zweiter = spawnSync(process.execPath, [path.join(HIER, 'werkbank-live.mjs'), '--json'], { encoding: 'utf8' })
+  if (zweiter.status !== 0) return { fehler: `Einstieg Exit ${zweiter.status} im zweiten Lauf` }
+  const ohne = (text) => JSON.stringify(JSON.parse(text), (k, v) => (k === 'zeit' ? undefined : v))
+  if (ohne(lauf.stdout) !== ohne(zweiter.stdout)) return { fehler: 'Einstieg ist nicht deterministisch (ausser zeit)' }
+  for (const schluessel of ['lastRun', 'run', 'archiv', 'reviews']) {
+    if (!(schluessel in erster)) return { fehler: `Einstieg ohne Feld ${schluessel}` }
+  }
+  return { fehler: null }
+}
+
+const ist = messung()
+if (process.argv.includes('--schreiben')) {
+  writeFileSync(GOLDEN, `${JSON.stringify(ist, null, 2)}\n`, 'utf8')
+  console.log(`WERKBANK: golden geschrieben (${Object.keys(ist).length} Ansichten)`)
+  process.exit(0)
+}
+let soll
+try {
+  soll = JSON.parse(readFileSync(GOLDEN, 'utf8'))
+} catch (fehler) {
+  console.log(`WERKBANK: FAIL golden nicht lesbar: ${fehler.message}`)
+  process.exit(1)
+}
+const abweichung = vergleiche(ist, soll)
+const lauf = einstieg()
+if (lauf.fehler) console.log(`WERKBANK: FAIL ${lauf.fehler}`)
+if (abweichung.length) console.log(`WERKBANK: FAIL Ansichten abweichend: ${abweichung.join(', ')}`)
+if (abweichung.length || lauf.fehler) process.exit(1)
+console.log(`WERKBANK: PASS (${Object.keys(ist).length} Ansichten byte-gleich, Einstieg deterministisch)`)

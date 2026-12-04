@@ -12,7 +12,10 @@ const FENCE = /^```[\s\S]*?^```[ \t]*$/gm
 const WERKZEUG = /^(list_dir|read_file|search_code|run_command)$/
 
 function leeresErgebnis(fehler) {
-  return { rollen: new Set(), faehig: new Set(), ziele: new Map(), werkzeuge: new Map(), texte: new Map(), fehler }
+  return {
+    rollen: new Set(), faehig: new Set(), zielbar: new Set(), ziele: new Map(),
+    handoffZiele: new Set(), werkzeuge: new Map(), texte: new Map(), fehler,
+  }
 }
 
 export function ladeRollen(verzeichnis) {
@@ -98,5 +101,8 @@ export function ladeRollen(verzeichnis) {
     for (const ziel of aufgeloest) if (!rollen.has(ziel)) fehler.push(`${rolle}: Ziel ${ziel} hat keine Rollendatei`)
   }
   for (const rolle of faehig) if (!ziele.has(rolle)) fehler.push(`${rolle}: HANDOFF ja ohne aufloesbares ZIEL`)
-  return { rollen, faehig, ziele, werkzeuge, texte, fehler }
+  // Die Zielunion entsteht genau hier. Wer sie braucht, liest sie; niemand baut
+  // sie ein zweites Mal aus den Einzelzielen.
+  const handoffZiele = new Set([...ziele.values()].flatMap((s) => [...s]))
+  return { rollen, faehig, zielbar, ziele, handoffZiele, werkzeuge, texte, fehler }
 }

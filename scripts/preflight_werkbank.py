@@ -18,6 +18,7 @@ from pathlib import Path
 BASE = ".agents_factory"
 AUSGENOMMEN = {"agent_result", "inbox", "keys", "state", "node_modules"}
 ROLLEN_CHECK = ".agents_factory/ci/rollen-check.mjs"
+WERKBANK_TEST = "tools/werkbank-test.mjs"
 
 
 def _dateien(root: Path, endung: str) -> list[Path]:
@@ -46,6 +47,23 @@ def rollen_registry(root: Path, blocking: list[str]) -> None:
     if lauf.returncode != 0:
         zeilen = [z for z in (lauf.stdout + lauf.stderr).splitlines() if z.strip()]
         blocking.extend(f"Werkbank-Rollen: {z}" for z in zeilen[:8])
+
+
+def werkbank_ausgabe(root: Path, blocking: list[str]) -> None:
+    # Die Werkbank-Ausgabe ist ein echter Testfall, kein behaupteter Vergleich:
+    # fester Zustand, Byte-Vergleich gegen die Golden-Datei, Einstieg zweimal.
+    datei = root / WERKBANK_TEST
+    node = shutil.which("node")
+    if not datei.is_file():
+        blocking.append(f"Werkbank: {WERKBANK_TEST} fehlt, Ausgabepruefung nicht moeglich")
+        return
+    if node is None:
+        blocking.append("Werkbank: node fehlt, Ausgabepruefung nicht moeglich")
+        return
+    lauf = subprocess.run([node, str(datei)], cwd=root, capture_output=True, text=True)
+    if lauf.returncode != 0:
+        zeilen = [z for z in (lauf.stdout + lauf.stderr).splitlines() if z.strip()]
+        blocking.extend(f"Werkbank-Ausgabe: {z}" for z in zeilen[:8])
 
 
 def rollen_und_jobs(root: Path) -> tuple[set[str], set[str]]:
@@ -95,6 +113,7 @@ def run(root: Path, blocking: list[str]) -> None:
     rollen, jobs = rollen_und_jobs(root)
     blocking.extend(pruefe_rollen(rollen, jobs))
     rollen_registry(root, blocking)
+    werkbank_ausgabe(root, blocking)
 
 
 def self_test() -> None:
@@ -104,6 +123,8 @@ def self_test() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         leer: list[str] = []
         rollen_registry(Path(tmp), leer)
+        assert any("fehlt" in item for item in leer), leer
+        werkbank_ausgabe(Path(tmp), leer)
         assert any("fehlt" in item for item in leer), leer
     print("preflight_werkbank: Selbsttest bestanden")
 

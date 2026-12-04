@@ -2,11 +2,9 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_FAEHIG, ZIELE, TEXTE, MAX_JOBS, MAX_TIEFE }) {
+export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_FAEHIG, ZIELE, HANDOFF_ZIELE, TEXTE, MAX_JOBS, MAX_TIEFE }) {
   // Kein Optional-Fallback: ohne die abgeleiteten Rollenmengen wird nicht geplant.
-  if (!ROLLEN || !HANDOFF_FAEHIG || !ZIELE || !TEXTE) throw new Error('jobPlan: ROLLEN, HANDOFF_FAEHIG, ZIELE und TEXTE sind Pflicht')
-  // Eine Quelle: die Zielunion kommt aus ZIELE, nicht aus einem zweiten Parameter.
-  const HANDOFF_ZIELE = new Set([...ZIELE.values()].flatMap((s) => [...s]))
+  if (!ROLLEN || !HANDOFF_FAEHIG || !ZIELE || !HANDOFF_ZIELE || !TEXTE) throw new Error('jobPlan: ROLLEN, HANDOFF_FAEHIG, ZIELE, HANDOFF_ZIELE und TEXTE sind Pflicht')
   // Der Rollentext kommt aus dem bereits gelesenen Stand (rollen.mjs), nicht aus
   // einem zweiten readFileSync. Ein fehlender Text ist ein Fehler, kein leeres []
   // (das wuerde die Pflichtfeldpruefung stillschweigend abschalten).
