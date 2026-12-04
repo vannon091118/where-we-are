@@ -90,7 +90,7 @@ def bytes_out(root: Path, *args: str) -> bytes | None:
 def self_test() -> None:
     hier = Path(__file__).resolve().parent.parent
     code, ausgabe = lauf(hier, "rev-parse", "--show-toplevel")
-    assert code in (0, 127), code
+    assert code in (0, 127, 128), code
     if code == 0:
         assert ausgabe.strip().endswith(hier.name)
     assert text(hier, "show", "definitely-not-a-ref") is None

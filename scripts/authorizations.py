@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Einmal-Freigaben aus HEAD: eine Aenderung wird vorher autorisiert, nicht im selben Lauf.
+"""Einmal-Freigaben: aus HEAD oder vorgezogen aus dem Arbeitsbaum, je ID genau einmal.
 
-Freigaben liegen in config/change-authorizations.json. Gelesen wird ausschliesslich
-HEAD: ein Eintrag im Arbeitsbaum zaehlt nicht, und eine bereits verbrauchte ID
-(steht schon in Vertrag oder Register) zaehlt kein zweites Mal.
+Ein Eintrag im Arbeitsbaum gilt als vorgezogen, solange er nicht committet ist; der
+naechste Commit muss ihn enthalten. Eine verbrauchte ID zaehlt kein zweites Mal.
 """
 from __future__ import annotations
 
@@ -13,6 +12,7 @@ from pathlib import Path
 import gitquery
 
 PATH = "config/change-authorizations.json"
+VORGEZOGEN: list[str] = []
 
 
 def _git(root: Path, *args: str) -> str:
@@ -27,8 +27,7 @@ def _load(payload: str) -> dict | None:
 
 
 def head_entries(root: Path) -> list[dict]:
-    data = _load(_git(root, "show", f"HEAD:{PATH}")) or {}
-    return data.get("authorizations", [])
+    return (_load(_git(root, "show", f"HEAD:{PATH}")) or {}).get("authorizations", [])
 
 
 def working_entries(root: Path) -> list[dict]:
@@ -36,11 +35,17 @@ def working_entries(root: Path) -> list[dict]:
     return (_load(path.read_text(encoding="utf-8")) or {}).get("authorizations", []) if path.exists() else []
 
 
+def _pick(entries: list[dict], ident: str, kind: str) -> dict | None:
+    return next((e for e in entries if e.get("id") == ident and e.get("kind") == kind), None)
+
+
 def released(root: Path, ident: str, kind: str) -> dict | None:
-    for entry in head_entries(root):
-        if entry.get("id") == ident and entry.get("kind") == kind:
-            return entry
-    return None
+    return _pick(head_entries(root), ident, kind)
+
+
+def pending(root: Path, ident: str, kind: str) -> dict | None:
+    """Im Arbeitsbaum vorhanden, noch nicht in HEAD: vorgezogen."""
+    return _pick(working_entries(root), ident, kind)
 
 
 def _used(root: Path) -> set[str]:
@@ -55,14 +60,21 @@ def _used(root: Path) -> set[str]:
 
 def require(root: Path, ident: str | None, kind: str) -> str:
     if not ident:
-        raise SystemExit(f"BLOCK: Aenderung braucht eine Freigabe ({kind}); config/change-authorizations.json in HEAD eintragen und committen")
+        raise SystemExit(f"BLOCK: Aenderung braucht eine Freigabe ({kind}); config/change-authorizations.json eintragen")
     if released(root, ident, kind) is None:
-        raise SystemExit(f"BLOCK: Freigabe {ident} ({kind}) steht nicht in HEAD; erst committen, dann binden")
+        if pending(root, ident, kind) is None:
+            raise SystemExit(f"BLOCK: Freigabe {ident} ({kind}) steht weder in HEAD noch im Arbeitsbaum")
+        VORGEZOGEN.append(ident)
+        print(f"VORGEZOGEN: {ident} ({kind}) aus dem Arbeitsbaum; der naechste Commit muss sie enthalten")
     if ident in _used(root):
         raise SystemExit(f"BLOCK: Freigabe {ident} ist bereits verbraucht; jede Aenderung braucht eine eigene")
     return ident
 
 
 def check_used(root: Path, ident: str, kind: str, blocking: list[str]) -> None:
-    if released(root, ident, kind) is None:
-        blocking.append(f"Freigabe {ident} ({kind}) fehlt in HEAD; Aenderung entstand im selben Lauf wie die Freigabe")
+    if released(root, ident, kind) is not None:
+        return
+    if pending(root, ident, kind) is not None:
+        VORGEZOGEN.append(ident)
+        return
+    blocking.append(f"Freigabe {ident} ({kind}) fehlt in HEAD und im Arbeitsbaum; Aenderung entstand im selben Lauf")

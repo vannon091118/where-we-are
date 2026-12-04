@@ -42,6 +42,50 @@ Regeln:
 - Ein Plan enthaelt keinen eigenen `distill`; die Runtime haengt ihn an. Handoffs duerfen ihn nicht anfordern.
 - Reine `check`-Laeufe (Gate, CI) bleiben modellfrei und bekommen keinen `distill`.
 
+## Patch-Artefakte (P1, gilt fuer Agenten und Maintainer)
+
+Agenten aendern den Arbeitsbaum nicht direkt. Ein Ergebnis ist ein Patch
+`*.wpatch.json` (Format `where-we-are.patch`, Schema-Version 1) mit
+Basisrevision, geordneten Dateioperationen und SHA-256 des Ausgangsinhalts.
+
+1. `make patch-check PATCH=<datei>` prueft Schema, Basis, Hashes, Impact und
+   Sprachvalidatoren, ohne den Arbeitsbaum zu aendern.
+2. `make patch-check-vm PATCH=<datei>` ergaenzt die native Referenz;
+   `MIRROR_PASS` ist keine C-Build-Freigabe.
+3. `make patch-check-native PATCH=<datei>` wendet den Patch in einer Kopie an
+   und fuehrt C11-Build, Kerntests, Parity und Golden aus. Ohne diesen Lauf
+   bleibt eine C11-Aenderung `NATIVE_REQUIRED`.
+4. `make patch-apply PATCH=<datei>` wendet nur vollstaendig gepruefte Patches an,
+   rollt bei Fehlern zurueck und setzt den Run-Evidence-Stempel.
+
+`make gate` rechnet das Buendel nach; Format und Grenzen stehen ausschliesslich
+in `docs/00-governance/patch-protocol.md#buendel-und-erwartungsliste`.
+
+Kein Apply ohne gruenen Check, kein automatischer Commit, kein Push. Ein Patch
+mit falscher Basis oder falschem Dateihash wird abgelehnt. Details:
+`docs/00-governance/patch-protocol.md`.
+
+## Phasen-Audit (P0, am Ende jeder Phase)
+
+Jede Phase endet mit einem Audit durch einen eigenen Sub-Agenten, bevor ein PR
+oder Merge freigegeben wird. Der Agent liest, fuehrt hoechstens lesende Befehle
+aus und hat genau eine Schreiboperation: er legt in der VM die leere
+Freigabedatei `COMMIT.OK` an, wenn die Schwelle erreicht ist. Sonst legt er sie
+nicht an und liefert nur Auftraege.
+
+- Zehn feste Kategorien K1-K10, je `0.00` bis `10.00` mit Begruendung und Beleg.
+- Er prueft zuerst, ob die Auftraege des vorherigen Audits erledigt sind.
+- PR und Merge nur bei Mittelwert `>= 8.50`, keiner Kategorie `< 7.00`, kein
+  offener P0/P1-Punkt und alle vorherigen Auftraege erledigt.
+- Sonst keine Freigabe, sondern ausschliesslich nummerierte Umsetzungsauftraege
+  mit Datei, Aenderung, Abnahmekriterium und Schwere.
+- Die Freigabedatei `COMMIT.OK` entsteht ausschliesslich durch diesen
+  Sub-Agenten in der VM. Der Main-Agent legt sie nicht an, kopiert sie nicht aus
+  einem anderen Lauf und entfernt sie nach dem Commit wieder.
+
+Kategorien, Schwelle, Auftragsformat und Ledger:
+`docs/08-validation/phase-audit.md`.
+
 ## Pflichtdokumente (Rang = Vorrang bei Konflikt)
 
 | Rang | Datei | Inhalt |

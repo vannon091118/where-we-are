@@ -56,6 +56,7 @@ from toolchain import self_test as toolchain_self_test
 
 CONFLICT_RE = re.compile(r"^<{7}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+BUNDLE = "config/patches/"  # erzeugte Patchdateien, keine Quelle
 
 
 def marker_pattern(markers: list[str]) -> re.Pattern[str]:
@@ -196,13 +197,17 @@ def main() -> int:
         if scratch_match(rel, cfg):
             blocking.append(f"Scratch-Datei: {rel}")
 
-        if rel not in excludes and markers.search(source):
+        # Das Buendel ist erzeugt: es zitiert Quelltext und traegt dessen Marker
+        # mit. Geprueft wird die Quelle, nicht ihre Kopie im Patch; der
+        # Konfliktmarker-Test gilt trotzdem.
+        wip = rel not in excludes and not rel.startswith(BUNDLE) and markers.search(source)
+        if wip:
             for line_number, line in enumerate(source.splitlines(), 1):
                 if markers.search(line):
                     blocking.append(f"Marker {rel}:{line_number}")
                 if CONFLICT_RE.match(line):
                     blocking.append(f"Konfliktmarker {rel}:{line_number}")
-        elif rel not in excludes:
+        else:
             for line_number, line in enumerate(source.splitlines(), 1):
                 if CONFLICT_RE.match(line):
                     blocking.append(f"Konfliktmarker {rel}:{line_number}")

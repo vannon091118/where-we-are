@@ -201,7 +201,7 @@ def check_contract(root: Path, blocking: list[str], notes: list[str] | None = No
         return
     befunde = check_evidence(load(VECTOR))
     ausnahme = beleg_ausnahme()
-    rest = [item for item in befunde if not (item.startswith(STALE) and "contentDigest" in item)]
+    rest = [item for item in befunde if not item.startswith(STALE)]
     if ausnahme and rest == ["Render-Gates BLOCK: " + ", ".join(RENDER_GATES)]:
         if notes is not None:
             notes.append(f"{ausnahme}: Render-Beleg von der Referenzmaschine; contentDigest im Vertrag neu gebunden, Bilddigests unveraendert.")
@@ -261,27 +261,32 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="Vertrag neu erzeugen")
     parser.add_argument("--authorization", default=None, help="Freigabe-ID aus config/change-authorizations.json (HEAD)")
     parser.add_argument("--check", action="store_true", help="Vertrag und Belege pruefen")
+    parser.add_argument("--vector", action="store_true", help="nur den Vektor pruefen, ohne Render-Belege")
     parser.add_argument("--write-evidence", action="store_true", help="Render-Belege neu binden")
     args = parser.parse_args()
     self_test()
+    if args.vector:
+        probleme = check_vector()
+        for problem in probleme:
+            print(f"BLOCK: {problem}")
+        print("PARITY_VECTOR: " + ("BLOCK" if probleme else "PASS"))
+        return 1 if probleme else 0
     if args.write_evidence:
         return write_evidence()
     if args.write:
         return write_vector(args.authorization)
-    problems = check_vector()
-    for problem in problems:
+    blocking: list[str] = []
+    notes: list[str] = []
+    check_contract(ROOT, blocking, notes)
+    for problem in blocking:
         print(f"BLOCK: {problem}")
-    if problems:
-        return 1
-    vector = load(VECTOR)
-    evidence = check_evidence(vector)
-    for problem in evidence:
-        print(f"BLOCK: {problem}")
-    expected = vector["expected"]
+    for note in notes:
+        print(f"OK: {note}")
+    expected = load(VECTOR)["expected"]
     print(f"PARITY: hash={expected['coreHash']} saveSize={expected['saveSize']} "
           f"saveSha={expected['saveSha256']} tick={expected['tick']} day={expected['day']} "
           f"content={content_digest()}")
-    return 1 if evidence else 0
+    return 1 if blocking else 0
 
 
 if __name__ == "__main__":

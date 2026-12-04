@@ -47,16 +47,34 @@ CI_DATEIEN = re.compile(
 )
 
 
+def _vorfahr(wurzel: Path, sha: str, ziel: str) -> bool:
+    return subprocess.run(["git", "merge-base", "--is-ancestor", sha, ziel], cwd=wurzel,
+                          capture_output=True, env=GIT_ENV).returncode == 0
+
+
+def _merge_koepfe(wurzel: Path) -> list[str]:
+    """Waehrend eines Merges sind die Eltern des kommenden Commits noch nicht HEAD."""
+    lauf = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=wurzel,
+                          capture_output=True, text=True, env=GIT_ENV)
+    if lauf.returncode != 0:
+        return []
+    try:
+        roh = (Path(lauf.stdout.strip()) / "MERGE_HEAD").read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return [z.strip() for z in roh.splitlines() if z.strip()]
+
+
 def stand_gebunden(wurzel: Path, sha: str) -> str | None:
-    """`Stand:` muss ein Commit sein, der von HEAD erreichbar ist."""
+    """`Stand:` muss ein Commit sein, der von HEAD oder einem offenen Merge erreichbar ist."""
     if not re.fullmatch(r"[0-9a-f]{7,40}", sha):
         return f"Stand {sha} ist kein Commit-Hash"
     try:
         if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=wurzel,
                           capture_output=True, env=GIT_ENV).returncode != 0:
             return "kein Git-Repository, Stand nicht bindbar"
-        if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=wurzel,
-                          capture_output=True, env=GIT_ENV).returncode != 0:
+        if not _vorfahr(wurzel, sha, "HEAD") and not any(
+                _vorfahr(wurzel, sha, kopf) for kopf in _merge_koepfe(wurzel)):
             return f"Stand {sha} ist kein Vorfahr von HEAD"
     except OSError as exc:
         return f"Git nicht ausfuehrbar: {exc}"

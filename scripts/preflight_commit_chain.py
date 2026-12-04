@@ -9,16 +9,20 @@ Hash-Pruefung, nicht der Feldpruefung.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
 
 import gitquery
 from preflight_run_evidence import (
+    ABGELEITET,
     ARCHIV,
     EVIDENZ,
     STAND_VERSION,
     _inhalt,
+    _zaehlt,
+    beleg_nur_gestempelt,
     _manifest,
     archiv_ids,
     pruefe,
@@ -60,7 +64,7 @@ def _kette(root: Path, basis: str) -> list[str]:
     revs = (gitquery.text(root, "rev-list", "--no-merges", f"{basis}..HEAD") or "").split()
     main = _main_ref(root)
     gabel = (gitquery.text(root, "merge-base", "HEAD", main) or "").strip() if main else ""
-    if gabel:
+    if gabel and gabel != (gitquery.text(root, "rev-parse", "HEAD") or "").strip():
         revs = [
             sha for sha in revs
             if gitquery.lauf(root, "merge-base", "--is-ancestor", sha, gabel)[0] != 0
@@ -97,7 +101,8 @@ def commit_kette(root: Path) -> list[str]:
                 f"Commit {kurz}: Elternvergleich fehlgeschlagen; Stand nicht pruefbar"
             )
             continue
-        andere = [rel for rel in eigene if rel != EVIDENZ]
+        andere = [rel for rel in eigene if _zaehlt(rel)]
+        ableitung = [rel for rel in eigene if rel.startswith(ABGELEITET)]
         datei = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
         try:
             daten = json.loads(datei.decode("utf-8")) if datei else None
@@ -106,6 +111,19 @@ def commit_kette(root: Path) -> list[str]:
         if daten is None:
             if andere:
                 blocks.append(f"Commit {kurz} ohne {EVIDENZ}")
+            continue
+        if (
+            not andere
+            and not ableitung
+            and EVIDENZ in eigene
+            and not beleg_nur_gestempelt(
+                gitquery.bytes_out(root, "show", f"{sha}^:{EVIDENZ}"), daten
+            )
+        ):
+            blocks.append(
+                f"Commit {kurz}: nur der Beleg geaendert, kein Arbeitsstand dazu; "
+                "Belegzahlen ohne Aenderung sind unbelegt"
+            )
             continue
         # Ohne erreichbaren Elternteil (Shallow-Klon, Wurzel) meldet git den
         # ganzen Baum als Diff; dann ist kein Stand pruefbar.
@@ -127,6 +145,20 @@ def commit_kette(root: Path) -> list[str]:
 
 
 def _repo_probe() -> None:
+    """Probe ohne die GIT_* der Hook-Umgebung.
+
+    `git commit` setzt GIT_DIR/GIT_INDEX_FILE; der gepruefte Code erbt sie und
+    arbeitet dann auf dem echten Repo statt auf der Probekopie. Also fuer die
+    Dauer der Probe entfernen und danach zurueckgeben.
+    """
+    gerettet = {k: os.environ.pop(k) for k in list(os.environ) if k.startswith("GIT_")}
+    try:
+        _repo_koerper()
+    finally:
+        os.environ.update(gerettet)
+
+
+def _repo_koerper() -> None:
     """Zwei Commits plus Shallow-Klon: linear blockt, Shallow nicht."""
     import os
     import tempfile

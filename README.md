@@ -95,9 +95,9 @@ offen.
 
 Der Kern baut im Prueflauf, 395 Tests laufen durch, Preflight meldet PASS;
 verbindliches Gate ist die lokale Kette `make gate`, der `pre-commit`-Hook
-erzwingt Preflight. Ein CI gibt es nicht: Workflow- und
-Pipeline-Konfigurationen sind entfernt, der Merge laeuft ausschliesslich ueber
-`scripts/abnahme_merge.sh`. Die
+erzwingt Preflight. Ein CI gibt es nicht: Workflow- und Pipeline-Konfigurationen
+sind entfernt, das Gate ist `bash scripts/ci_lokal.sh`, und der Merge laeuft
+ausschliesslich ueber `scripts/abnahme_merge.sh`. Die
 Arbeit laeuft ueber die Agent-Factory in `.agents_factory`: Rollen lesen und
 pruefen, der Main-Agent setzt um, jeder Zyklus endet mit einem Destillat. Der
 aktuelle Zyklusstand steht in [AGENTS.md](AGENTS.md), die Mechanik in

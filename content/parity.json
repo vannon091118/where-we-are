@@ -1,4 +1,5 @@
 {
+  "authorization": "CHG-9",
   "commands": [
     {
       "id": 1,
@@ -247,10 +248,10 @@
   },
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
   "expected": {
-    "coreHash": "372fb61a8363356e6fd4b0ddbd270e15428478053daa8860199cc02dcc9a990e",
+    "coreHash": "2b6385189c3f570163ea89532e52b9169d0f7c65ac4ad087c95acfea8e1a24bd",
     "day": 3,
     "saveRoundTrip": 1,
-    "saveSha256": "5830965eb4bd73a67e735fd6f96051ea1f290c4494e74204ad03b435201b6577",
+    "saveSha256": "50f1c0b28365fd2c2179168924c6de9b5f788faa1a1ca1fe2e8ed81889f2cbce",
     "saveSize": 67166,
     "tick": 432
   },

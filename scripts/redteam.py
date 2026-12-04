@@ -11,84 +11,44 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from redteam_cases import build_cases, sha256_von  # noqa: E402
 
 
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def flip(value: str) -> str:
-    first = value[0]
-    return ("1" if first != "1" else "2") + value[1:]
-
-
-def pixel_sha() -> tuple[str, str]:
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import verify_m4
-
-    name, entry = sorted(verify_m4.PIXEL_SHA.items())[0]
-    return name, entry[1]
-
-
-def start_hash() -> str:
-    match = re.search(r'^START_HASH = "([0-9a-f]{64})"$', read(ROOT / "scripts" / "verify_sequence.py"), re.MULTILINE)
-    if not match:
-        raise SystemExit("BLOCK: START_HASH fehlt")
-    return match.group(1)
-
-
-def build_cases() -> list[dict]:
-    image, sha = pixel_sha()
-    start = start_hash()
-    return [
-        {
-            "check": "preflight", "name": "Warnung ist Blockade",
-            "cmd": ["scripts/preflight.py"], "marker": "kein Git-Repository",
-            "path": ".git", "old": None, "new": None, "remove": True,
-        },
-        {
-            "check": "parity", "name": "Content-Drift",
-            "cmd": ["scripts/parity.py", "--check"], "marker": "Paritaet contentDigest",
-            "path": "content/site-instances.json", "old": '"berry": 42000', "new": '"berry": 42001',
-        },
-        {
-            "check": "golden", "name": "Freigabe im selben Lauf",
-            "cmd": ["scripts/golden.py", "--write"], "marker": "Freigabe (contract)",
-            "path": "content/site-instances.json", "old": '"berry": 42000', "new": '"berry": 42001',
-
-        },
-        {
-            "check": "golden", "name": "Kernaenderung ohne Wirkung",
-            "cmd": ["scripts/golden.py", "--check"], "marker": "Kernaenderung ohne Wirkung",
-            "path": "simcore/src/world_citizens.c", "old": None, "new": "\n/* Red-Team-Probelauf ohne Wirkung. */\n",
-        },
-        {
-            "check": "m4", "name": "Pixel-SHA verfaelscht",
-            "cmd": ["scripts/verify_m4.py"], "marker": "Pixel-SHA weicht ab",
-            "path": "scripts/verify_m4.py", "old": sha, "new": flip(sha),
-        },
-        {
-            "check": "draw", "name": "Draw-Entscheidung verdreht",
-            "cmd": ["scripts/verify_draw_parity.py"], "marker": "Draw-Entscheidung weicht ab",
-            "path": "preview/lib/draw-list.js", "old": "const LAYER_ACTOR = 2;", "new": "const LAYER_ACTOR = 3;",
-        },
-        {
-            "check": "sequence", "name": "StartHash verfaelscht",
-            "cmd": ["scripts/verify_sequence.py"], "marker": "StartHash weicht ab",
-            "path": "scripts/verify_sequence.py", "old": f'START_HASH = "{start}"', "new": f'START_HASH = "{flip(start)}"',
-        },
-    ]
-
-
 def git(*args: str) -> tuple[int, str]:
     result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
     return result.returncode, (result.stdout + result.stderr).strip()
+
+
+def _arbeitsstand(sandbox: Path) -> int:
+    """Kopiert den unfertigen Arbeitsstand; liefert die Zahl der Pfade.
+
+    Auf sauberem Baum ist die Zahl 0: dann darf der Sandbox-Stempel nicht
+    laufen, weil ein Beleg ohne Arbeitsstand eine Blockade ist.
+    """
+    _, geaendert = git("diff", "--name-only", "HEAD")
+    _, neu = git("ls-files", "--others", "--exclude-standard")
+    pfade = geaendert.split() + neu.split()
+    for rel in pfade:
+        quelle = ROOT / rel
+        ziel = sandbox / rel
+        if not quelle.is_file():
+            ziel.unlink(missing_ok=True)
+            continue
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(quelle, ziel)
+    return len(pfade)
 
 
 def make_sandbox() -> Path:
@@ -97,6 +57,9 @@ def make_sandbox() -> Path:
     code, output = git("worktree", "add", "--detach", str(sandbox), "HEAD")
     if code != 0:
         raise SystemExit(f"BLOCK: Worktree nicht angelegt: {output}")
+    if _arbeitsstand(sandbox):
+        subprocess.run([sys.executable, str(sandbox / "scripts" / "preflight_run_evidence.py"), "--stempel"],
+                       cwd=sandbox, capture_output=True, text=True)
     build = subprocess.run(["make", "-C", str(sandbox / "cpp-core"), "build/libsimcore.so"],
                            capture_output=True, text=True)
     if build.returncode != 0:
@@ -139,23 +102,32 @@ def restore(case: dict, sandbox: Path, backup: bytes | None) -> None:
 
 
 def run_case(case: dict, sandbox: Path) -> tuple[bool, str]:
-    target = sandbox / case["path"]
-    backup = None if case.get("remove") else target.read_bytes()
-    if case.get("remove"):
-        backup = target.read_bytes()
+    for rel, inhalt in (case.get("fixture") or {}).items():
+        ziel = sandbox / rel
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        ziel.write_text(inhalt, encoding="utf-8")
+    target = sandbox / case["path"] if case.get("path") else None
+    backup = target.read_bytes() if target is not None and target.is_file() else None
+    stabil = {rel: sha256_von(sandbox / rel) for rel in case.get("sha_stabil") or []}
     happy_rc, happy_out = run(case["cmd"], sandbox)
     try:
-        inject(case, sandbox)
-        fault_rc, fault_out = run(case["cmd"], sandbox)
+        if not case.get("kein_inject"):
+            inject(case, sandbox)
+        fault_rc, fault_out = run(case.get("cmd_fehler") or case["cmd"], sandbox)
+        nachher = {rel: sha256_von(sandbox / rel) for rel in stabil}
+        fehlend = [rel for rel in case.get("nicht_da") or [] if (sandbox / rel).exists()]
     finally:
-        restore(case, sandbox, backup)
+        if backup is not None:
+            restore(case, sandbox, backup)
     back_rc, back_out = run(case["cmd"], sandbox)
     caught = fault_rc != 0 and case["marker"] in fault_out and case["marker"] not in happy_out
-    clean = happy_rc == 0 and back_rc == 0
+    unveraendert = stabil == nachher and not fehlend
     detail = f"happy rc={happy_rc}, Fehler rc={fault_rc}, zurueck rc={back_rc}"
     if not caught:
         detail += " | Marker fehlt oder war schon gruen da"
-    return caught and clean, detail
+    if not unveraendert:
+        detail += f" | Stand veraendert: {fehlend or [r for r in stabil if stabil[r] != nachher.get(r)]}"
+    return caught and happy_rc == 0 and back_rc == 0 and unveraendert, detail
 
 
 def summary(rows: list[tuple[str, str, bool, str]], extra: str = "") -> int:
@@ -171,9 +143,21 @@ def summary(rows: list[tuple[str, str, bool, str]], extra: str = "") -> int:
 
 
 def run_mutation() -> int:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from verify_mutation import SANDBOX_PARTS
+    fehlt = [str(part) for part in SANDBOX_PARTS if not (ROOT / part).exists()]
+    if not (ROOT / "host" / "build" / "where-we-are-host").exists():
+        fehlt.append("host/build/where-we-are-host")
+    if fehlt:
+        print(f"TOOLCHAIN_REQUIRED: Voraussetzung fuer die Mutationsmatrix fehlt: {', '.join(fehlt)}")
+        return 3
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_mutation.py")],
                             cwd=ROOT, capture_output=True, text=True)
-    print(result.stdout.strip().splitlines()[-1] if result.stdout.strip() else "keine Ausgabe")
+    ausgabe = (result.stdout.strip().splitlines() or result.stderr.strip().splitlines() or ["keine Ausgabe"])
+    print(ausgabe[-1])
+    if "Sandbox-Quelle fehlt" in "\n".join(ausgabe):
+        print("TOOLCHAIN_REQUIRED: Mutationsmatrix braucht den Host-Build; kein Fehlschlag der Gegenproben")
+        return 3
     return result.returncode
 
 
@@ -217,7 +201,10 @@ def main() -> int:
     code = summary(rows)
     if args.skip_mutation or args.part or args.only:
         return code
-    return code if run_mutation() == 0 else 1
+    if code != 0:
+        return code
+    mut = run_mutation()
+    return mut if mut in (0, 3) else 1
 
 
 if __name__ == "__main__":

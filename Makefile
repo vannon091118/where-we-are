@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: parity parity-check parity-evidence preflight gate hooks audit core ux-playtest host-live js-kette
+.PHONY: parity parity-check parity-evidence preflight gate hooks audit core ux-playtest host-live js-kette patch-search patch-index patch-check patch-check-vm patch-check-native patch-apply patch-doctor
 
 core:
 	$(MAKE) -C cpp-core build/libsimcore.so
@@ -53,7 +53,33 @@ hooks:
 audit:
 	$(PYTHON) scripts/audit_pruefen.py
 
+patch-search:
+	$(PYTHON) scripts/patcher/search_cli.py --query "$(QUERY)"
+
+patch-index:
+	$(PYTHON) scripts/patcher/search_cli.py --index
+
+stempel:
+	git add -A
+	$(PYTHON) scripts/preflight_run_evidence.py --stempel
+	git add -A
+	$(PYTHON) scripts/patcher/bundle_bauen.py
+	git add -A
+
 gate: core
-	$(PYTHON) scripts/preflight.py
-	$(PYTHON) scripts/parity.py --check
-	$(PYTHON) scripts/golden.py --check
+	bash scripts/ci_lokal.sh
+
+patch-check:
+	$(PYTHON) scripts/patcher/patch_check.py --mode static --patch "$(PATCH)"
+
+patch-check-vm:
+	$(PYTHON) scripts/patcher/patch_check.py --mode vm --patch "$(PATCH)"
+
+patch-check-native:
+	$(PYTHON) scripts/patcher/patch_check.py --mode native --patch "$(PATCH)"
+
+patch-apply:
+	$(PYTHON) scripts/patcher/patch_apply.py --patch "$(PATCH)"
+
+patch-doctor:
+	$(PYTHON) scripts/patcher/patch_doctor.py
