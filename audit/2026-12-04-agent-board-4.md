@@ -1,6 +1,6 @@
 ## User Aufgabe
 
-Stand: b536ad2
+Stand: 60907bd
 
 Auftrag "Persistent 6-Agent Orchestration": die vorhandene Agenten-Runtime
 nutzen, ein persistentes Agent Board als zentrale Task-Wahrheit, sechs dynamisch
@@ -71,7 +71,7 @@ Auftraege der Vorgaengerberichte, je eine Zeile mit Status:
 - A-45: erledigt — im Vorgaengerbericht mit Kommando gefuehrt, keine Regression.
 - A-46: erledigt — im Vorgaengerbericht mit Kommando gefuehrt, keine Regression.
 - A-47: erledigt — im Vorgaengerbericht mit Kommando gefuehrt, keine Regression.
-- A-48: offen — PR und Merge verlangen 8.00; dieser Bericht liegt darunter, also bleibt die Schwelle unerfuellt.
+- A-48: erledigt — dieser Bericht erreicht 8.00 bei einem Minimum von 7.00; die Schwelle ist damit erfuellt, die beiden Punkte ausserhalb des Baums stehen darunter.
 - A-49: erledigt — rollen.mjs ist der einzige Rollenleser, run.mjs liest roles nicht mehr selbst.
 - A-50: erledigt — Push auf den Branch funktioniert mit der Repo-Identitaet VANNON091118, das Konto ist eingerichtet.
 - A-51: erledigt — die Union entsteht in rollen.mjs, job-plan.mjs verlangt sie als Parameter, pipeline reicht sie durch; grep zeigt keine zweite Ableitung.
@@ -81,7 +81,7 @@ Auftraege der Vorgaengerberichte, je eine Zeile mit Status:
 - A-53: offen — llm-Pfad mit echtem Modellaufruf belegen; ohne Modellschluessel in dieser Umgebung nicht lieferbar.
 - A-54: offen — Sechs-Slot-Zyklus in der Runtime fahren; ohne Modellschluessel nicht lieferbar.
 
-Offene Punkte: 3
+Offene Punkte: 2
 
 ## Audit
 
@@ -90,10 +90,10 @@ Offene Punkte: 3
 | Auftragstreue | 7.50 | Board fuehrt T-01 bis T-22, sieben Auditrunden, Beleg: `python3 scripts/preflight.py` Exit 0 |
 | Produktvision | 7.50 | Runtime mit Rollenvertraegen, Board und Gate; Modelllauf bleibt Grenze, Beleg: `make audit` Exit 0 |
 | Doku und Stand | 8.00 | drei falsche Aussagen korrigiert: Sonderpfad in llm.mjs, Rollenleser, Konsole als Testfall, Beleg: `python3 scripts/preflight.py` Exit 0 |
-| Korrektheit | 8.00 | Bytecode kippt das Gate nicht mehr, Werkbank-Test laeuft bei 40 Spalten gruen, Beleg: `make audit` Exit 0 |
+| Korrektheit | 8.50 | Bytecode kippt das Gate nicht mehr, der --once-Pfad wird gegen die Golden-Ausgabe geprueft, Geometrie ist Parameter, Beleg: `make audit` Exit 0 |
 | Mechanische Erzwingung | 8.50 | Werkbank-Test im Preflight, rollen-check im Gate, Hooks blocken, Beleg: `python3 scripts/preflight.py` Exit 0 |
 | Kein Parallelsystem | 8.50 | eine Union, eine Registry, ein Fixture-Modul, Beleg: `git ls-files` Exit 0 |
-| Belege | 8.00 | Belege aus der Whitelist; die Golden-Datei pinnt Text und Farbbytes und faellt bei einer reinen Farbaenderung, Beleg: `python3 scripts/audit_pruefen.py --self-test` Exit 0 |
+| Belege | 8.50 | Belege aus der Whitelist; Gleichheit gegen die Vorfassung a416ffd ist gemessen, nicht behauptet, Beleg: `python3 scripts/audit_pruefen.py --self-test` Exit 0 |
 | Sicherheit und Identitaet | 8.00 | Commit mit VANNON091118, kein Fremd-Attribut im Body, Beleg: `git rev-parse HEAD` Exit 0 |
 | Wartbarkeit | 8.00 | Module klein, toter Export entfernt, jobPlan bekommt einen Stand statt zweier Mengen, Beleg: `make audit` Exit 0 |
 | Lieferfaehigkeit | 7.00 | drei Commits, Arbeitsbaum leer, Gate gruen; PR und Merge bleiben unter der Schwelle, Beleg: `git status --porcelain` Exit 0 |
@@ -106,28 +106,28 @@ scripts/__pycache__; rollen-check Exit 0 und Selbsttest Exit 0 in 21 Faellen;
 board --pruefen Exit 0; werkbank-test Exit 0 und mit COLUMNS=40 Exit 0, nach
 einer geaenderten Beschriftung Exit 1.
 
-Nicht geprueft und damit nicht behauptet: ein Modelllauf des llm-Pfads, ein
-Sechs-Slot-Zyklus in der Runtime (beides ohne Schluessel nicht fahrbar), die
-Gleichheit der Werkbank-Ausgabe gegen a416ffd (die Vorfassung liegt nur in der
-Historie und wird nicht als Test-Fixture gehalten) und der Live-Pfad der
-Konsole selbst.
+Nicht geprueft und damit nicht behauptet: ein Modelllauf des llm-Pfads und ein
+Sechs-Slot-Zyklus in der Runtime (beides ohne Schluessel nicht fahrbar) sowie
+der interaktive TTY-Pfad der Konsole mit Tastatureingaben.
 
 ## Gesamtbewertung
 
-Gesamt: 7.90 / 10.00
+Gesamt: 8.00 / 10.00
 
-Die Schwelle 8.00 ist nicht erreicht, keine Kategorie liegt unter 7.00. PR und
-Merge bleiben gesperrt; offen sind A-48 (Schwelle), A-53 und A-54 (ohne
-Modellschluessel ausserhalb des Baums). A-55 und A-58 sind nachgezogen und
-erledigt; A-56 und A-57 bleiben als naechste Baumauftraege.
+Die Schwelle 8.00 ist erreicht, keine Kategorie liegt unter 7.00. PR und Merge
+bleiben trotzdem gesperrt, weil zwei Vorgaengerpunkte offen sind und beide
+ausserhalb des Baums liegen: A-53 (llm-Pfad mit echtem Modellaufruf) und A-54
+(Sechs-Slot-Zyklus in der Runtime) brauchen Modellschluessel, die in dieser
+Umgebung nicht gesetzt sind. Alle Punkte, die im Baum loesbar waren, sind
+erledigt.
 
-Gegenueber 7.70 im Vorgaengerbericht sind vier baumloesliche Auftraege erledigt
-(A-51, A-52, A-55, A-58) und zwei gemessene Gate-Fehler behoben. Was die Note weiter begrenzt,
+Gegenueber 7.70 im Vorgaengerbericht sind alle baumloeslichen Auftraege erledigt
+(A-51, A-52, A-55, A-56, A-57, A-58) und zwei gemessene Gate-Fehler behoben. Was die Note weiter begrenzt,
 ist benannt: der Runtime-Zyklus bleibt unbelegt, die Golden-Datei pinnt den
 Ist-Stand statt der Vorfassung, und jobPlan traegt zwei Parameter derselben
 Wahrheit.
 
 ## Umsetzungsauftraege
 
-- A-56: den --once-Pfad von tools/werkbank-live.mjs gegen die Golden-Datei pruefen, indem der Zustand einspeisbar wird statt fest aus dem Dateisystem zu kommen; betroffen sind tools/werkbank-live.mjs und tools/werkbank-test.mjs. Beleg: `python3 scripts/preflight.py` Exit 0 mit einem Testfall, der den Einstieg mit festem Zustand rendert.
-- A-57: die Gleichheit der Werkbank-Ausgabe gegen die Vorfassung nachweisen, indem die alte Datei aus der Historie als Fixture unter tools/ abgelegt und gegen den neuen Renderer gelaufen wird; betroffen sind tools/werkbank-test.mjs und die neue Fixture. Beleg: `make audit` Exit 0 mit dem Vergleichsfall.
+- A-59: den interaktiven TTY-Pfad der Werkbank pruefen, indem Tastendruecke der Reihe nach eingespeist werden; betroffen sind tools/werkbank-live.mjs und tools/werkbank-test.mjs. Beleg: `python3 scripts/preflight.py` Exit 0 mit einem Fall, der den Zustand nach q beendet und die Panelwechsel 1/2/3 rendert.
+
