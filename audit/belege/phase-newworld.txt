@@ -1,85 +1,62 @@
 Belegprotokoll Audit Visible Player-0 World Simulation
-Stand: d7d9308 (Inhalt: 425d2d0)
+Stand: f4b1972 (Inhalt der Mission: 425d2d0)
 
 Umgebung: Arbeitsbaum /workspace/chats/d1befaff2c1b67adf3391e1a auf dem Branch
-freebuff/d1befaff2c1b67adf3391e1a. Jede Zeile unten wurde in dieser Runde
-wirklich ausgefuehrt; die gebundenen Belegzeilen werden bei jeder Abnahme erneut
-gefahren und muessen denselben Exit liefern.
+freebuff/d1befaff2c1b67adf3391e1a, HEAD f4b19722b6fd3e34a64fe304daec4fa6b1f401ca,
+Arbeitsbaum sauber. Jede Zeile unten wurde in dieser Runde wirklich ausgefuehrt;
+die gebundenen Belegzeilen werden bei jeder Abnahme erneut gefahren und muessen
+denselben Exit liefern.
 
 Narrative Belege:
 
-1) A-59 im TTY: python3 scripts/verify_werkbank_tty.py => Exit 0. Das Skript
-   oeffnet mit pty.openpty eine echte Pseudoterminal, startet dort
-   node tools/werkbank-live.mjs ohne --once und ohne --zustand (also gegen den
-   echten Laufzeitstand), schickt die Tasten 2, 3, 1, q und wartet je Taste
-   ueber select auf den erwarteten Screen. Ausgabe: Startbild "WERKBANK ...
-   KEIN LAUF"; nach 2 "WARTESCHLANGE  0 Review(s), 0 offene Blocker"; nach 3
-   "EREIGNISSE  Sperren und Hook-Reviews"; nach 1 die Leerlauf-Jobsicht; "TTY:
-   Exit nach q = 0"; "WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)".
-   Grenze: Panel 1 zeigt "KEIN LAUF", weil auf dieser Maschine kein Lauf im
-   Archiv liegt (agent_result/jobs ist leer); die Jobliste selbst deckt nur der
-   --once-Goldenpfad in tools/werkbank-test.mjs ab.
+1) A-78 gegengeprueft (Wegwerf-Worktree, damit der Hauptbaum unberuehrt bleibt):
+   `git worktree add --detach /tmp/audit-pruef-<pid> HEAD`, dort
+   `audit/probe-audit.txt` angelegt, dann
+   `python3 -B scripts/patcher/patch_bundle.py --check` => Exit 1, Ausgabe
+   enthaelt `nicht aus Basis+Bundle und nicht erwartet: audit/probe-audit.txt`.
+   Datei geloescht, erneut `--check` => Exit 0 mit `BUNDLE: BUNDLE_PASS`.
+   Worktree mit `git worktree remove --force` entfernt. Damit ist die
+   Freistellung auf Bericht, Belegdatei, Stempel und Verlauf verengt und eine
+   Fremddatei unter audit/ faellt auf.
 
-2) Gate: bash scripts/ci_lokal.sh => Exit 0, "== Werkbank-TTY" mit
-   "WERKBANK_TTY: PASS", "GESAMT: PASS (17/17 Gegenproben)", "CI_LOKAL: PASS".
-   Der Zaehler 17/17 ist unveraendert, weil er die Gegenproben zaehlt und nicht
-   die Schritte; der TTY-Schritt steht als eigener Abschnitt im Protokoll.
+2) Ausgabekappung: `grep -n "fehler\[:20\]" scripts/patcher/patch_bundle.py`
+   findet nichts mehr (Exit 1 erwartet und beobachtet), stattdessen
+   `def meldungen(...)`: Pfadabweichungen werden vollstaendig gedruckt, nur der
+   Rest wird gekappt und mit einem Hinweis versehen.
 
-3) Kern und Bestand: ./cpp-core/build/test_simcore => Exit 0, "Result: 414
-   passed, 0 failed". python3 scripts/patcher/bundle_reste.py --check => Exit 0,
-   "LISTE: PASS (288 Pfade)". python3 scripts/preflight.py => Exit 0,
-   "Ergebnis: PASS", keine Blockade.
+3) Keyless Runner: `AGENT_KEYS=x node .agents_factory/ci/extern.mjs --start
+   --id T-24 --slot 1 --agent probe` => Exit 1 mit
+   `BLOCK Modellschluessel vorhanden: der Modellpfad ist zustaendig; externe
+   Slots nur mit --erzwingen`. `node .agents_factory/ci/extern.mjs --status`
+   => Exit 0 und listet die gebauten Laeufe `builtin-*` mit Board-ID, Slot und
+   Exit. `doctor.mjs` meldet `SCHLUESSEL=0`, also laeuft hier kein Modelljob.
 
-4) Identitaet: git log --oneline -3 zeigt d7d9308 (Werkbank im echten TTY
-   treiben und belegen), 7eb1d6f, dfe170e; Commit-Autor jeweils VANNON091118
-   <vannon091118@users.noreply.github.com>, Body gefuellt, keine Co-Authored-By-
-   oder Generated-with-Zeile.
+4) Board: `node .agents_factory/ci/board.mjs --pruefen` => Exit 0 mit
+   `BOARD: PASS`; `make board-check` => Exit 0. T-23 bis T-32 stehen auf DONE.
+   Der Gate hat in der Runde das Review zweimal abgewiesen (Claim erst nach
+   DONE der geprueften Tasks) — mechanisch, nicht per Zuruf.
 
-Offen und deshalb Abnahme rot: A-53 (llm-Pfad mit echtem Modellaufruf) und A-54
-(Sechs-Slot-Zyklus in der Runtime) brauchen AGENT_BASE_URL und AGENT_KEYS, die
-in dieser Umgebung nicht gesetzt sind. Dazu aus dem Phasenbericht offen: A-76
-(seed im Frame-JSON, vormals A-65/A-70/A-72) und A-77 (Host vergleicht seine
-Zahlen nicht gegen den Kern, vormals A-71/A-73). Beides ist hier nicht als
-erledigt gefuehrt.
+5) Doku-Zitate reproduziert: Scratch-Board unter `--root /tmp/rootaudit` mit
+   T-31 in IN_PROGRESS; `board.mjs --root ... --id T-31 --claim --agent probe
+   --slot 3` => Exit 1 `BOARD: BLOCK T-31 ist IN_PROGRESS; Claim nur aus QUEUED,
+   BLOCKED oder CLAIMED ohne Claim`; `--set --status DONE` => Exit 1
+   `BOARD: BLOCK Statuswechsel IN_PROGRESS -> DONE ist nicht erlaubt`. Beide
+   Zeilen stehen byte-gleich in docs/00-governance/agent-orchestrierung.md.
 
-Gebundene Belegzeilen:
+6) Gate-Laeufe dieser Runde: `python3 scripts/preflight.py` => Exit 0
+   (`- Ergebnis: PASS`, Blockaden `keine`); `bash scripts/ci_lokal.sh` => Exit 0
+   (`GESAMT: PASS (17/17 Gegenproben)`, `CI_LOKAL: PASS`);
+   `./cpp-core/build/test_simcore` => Exit 0 (`Result: 414 passed, 0 failed`);
+   `python3 -B scripts/verify_werkbank_tty.py` => Exit 0
+   (`WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)`);
+   `python3 -B scripts/patcher/bundle_reste.py --check` => Exit 0
+   (`LISTE: PASS (339 Pfade)`).
 
-- grep -rn "simcore_get_history" host/history_panel.c => Exit 0
-- grep -n "chronikZeilen" docs/09-planning/bilder/raylib-newworld-frames.json => Exit 0
-- grep -n "Werkbank-TTY" scripts/ci_lokal.sh => Exit 0
-- grep -n "SIMCORE_PREHISTORY_LAST_YEAR" simcore/src/world_history_balance.c => Exit 0
-- grep -n "pty.openpty" scripts/verify_werkbank_tty.py => Exit 0
-- grep -n "simcore_get_history_count" host/history_panel.c => Exit 0
-- grep -n "verify_werkbank_tty" config/evidence-map.json => Exit 0
-- git rev-parse --short HEAD => Exit 0
-- grep -n "host_headless" cpp-core/Makefile => Exit 0
-- grep -n "clean" scripts/preflight_build.py => Exit 0
-
-Nachtrag Stand 14a939a (Gate-Fix: Auditbericht und Stempel nicht mehr im Bundle)
-
-1) Bundle: python3 scripts/patcher/patch_bundle.py --check => Exit 0,
-   "BUNDLE: BUNDLE_PASS" gegen die Basis c62de712ac6812bcb1bad4732de5858092a59dca.
-2) Patch-Tests: nach `rm -rf host/build` (sonst kopiert die Fixture eigene
-   Buildartefakte und meldet host/build/where-we-are-host):
-   python3 scripts/patcher/patch_bundle_tests.py => Exit 0, "Ran 31 tests", "OK".
-3) Erwartungsliste: python3 scripts/patcher/bundle_reste.py --check => Exit 0,
-   "LISTE: PASS (288 Pfade)".
-4) Gegenprobe zur Freistellung: `printf 'x\n' > audit/schmuggel-probe.txt`
-   angelegt, danach python3 scripts/patcher/patch_bundle.py --check => Exit 0
-   ("BUNDLE_PASS"), die Probe wurde also NICHT gemeldet; Datei wieder geloescht.
-   Das ist die Luecke A-78 (Freistellung gilt fuer den ganzen Ordner audit/).
-5) TTY-Beleg bleibt: python3 scripts/verify_werkbank_tty.py => Exit 0,
-   "WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)".
-6) Tests: ./cpp-core/build/test_simcore => Exit 0, "414 passed, 0 failed".
-7) Gate: bash scripts/ci_lokal.sh => Exit 0, "CI_LOKAL: PASS".
-8) Preflight: python3 scripts/preflight.py => Exit 0.
-9) Identitaet: git log --oneline -3 zeigt 14a939a, 382d440, d7d9308; Autor
-   jeweils VANNON091118 <vannon091118@users.noreply.github.com>.
-
-Offen und deshalb Abnahme rot: A-53, A-54 (kein AGENT_BASE_URL/AGENT_KEYS, kein
-lokaler Modellserver). Aus dem Phasenbericht weiter offen: A-76 (seed im
-Frame-JSON), A-77 (Host vergleicht seine Zahlen nicht gegen den Kern), neu A-78
-(Bundle-Freistellung zu weit gefasst).
+Offen und nicht als erledigt gefuehrt: A-53 und A-54 (kein Modellschluessel,
+kein lokaler Modellserver; der keyless Runner ersetzt keinen Modelljob). Aus
+dem Phasenbericht weiter offen: A-76 (seed im Frame-JSON), A-77 (Host
+vergleicht seine Zahlen nicht gegen den Kern), A-74/A-75 (Fortschreibungen von
+A-53/A-54), neu A-79 (widerspruechlicher Satz in docs/08-validation/werkbank-tty.md).
 
 Gebundene Belegzeilen:
 
@@ -89,9 +66,16 @@ Gebundene Belegzeilen:
 - grep -n "SIMCORE_PREHISTORY_LAST_YEAR" simcore/src/world_history_balance.c => Exit 0
 - grep -n "pty.openpty" scripts/verify_werkbank_tty.py => Exit 0
 - grep -n "_ausserhalb" scripts/patcher/patch_bundle.py => Exit 0
+- grep -n "def meldungen" scripts/patcher/patch_bundle.py => Exit 0
+- grep -n "AUDIT_ORDNER" scripts/patcher/bundle_quellen.py => Exit 0
 - grep -n "UNVERGLEICHEN" docs/00-governance/patch-protocol.md => Exit 0
 - grep -n "simcore_get_history_count" host/history_panel.c => Exit 0
 - grep -n "verify_werkbank_tty" config/evidence-map.json => Exit 0
+- grep -n "agent-orchestrierung" docs/INDEX.md => Exit 0
+- grep -n "simcore_check_start" host/new_world.c => Exit 0
+- grep -n "erzwingen" .agents_factory/ci/extern.mjs => Exit 0
+- grep -n "board.mjs" .agents_factory/ci/extern.mjs => Exit 0
 - git rev-parse --short HEAD => Exit 0
+- git log -1 --oneline => Exit 0
 - grep -n "host_headless" cpp-core/Makefile => Exit 0
 - grep -n "clean" scripts/preflight_build.py => Exit 0
