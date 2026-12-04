@@ -179,7 +179,7 @@ def self_test() -> None:
                          encoding="utf-8")
         git("add", "-A")
         git("commit", "-qm", "Bericht")
-        assert abnahme(root, "merge") == 0, "10.00 bei aktuellem Stand muss frei sein"
+        assert abnahme(root, "merge") == 0, "8.00 bei aktuellem Stand muss frei sein"
         # A-44: der ganze Abnahmeweg, nicht nur die Hilfsfunktion.
         (root / "audit" / "belege" / "probe.txt").write_text(
             "- git status --porcelain => Exit 1\n", encoding="utf-8"
