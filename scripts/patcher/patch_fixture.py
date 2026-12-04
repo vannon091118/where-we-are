@@ -24,6 +24,25 @@ def _schreibe(pfad: Path, daten: dict | list | str) -> None:
         pfad.write_text(json.dumps(daten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def _nur_verfolgte_berichte(root: Path) -> None:
+    """Die Kopie ist HEAD plus Vorlage, nicht der unfertige Arbeitsbaum.
+
+    Ein Bericht, der noch nicht committet ist, gehoert nicht in die Kopie; sonst
+    prueft die Buendelprobe einen Stand, den es in HEAD nicht gibt.
+    """
+    lauf = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", "audit/"],
+                          capture_output=True, text=True)
+    if lauf.returncode != 0:
+        return
+    verfolgt = {z for z in lauf.stdout.split("\0") if z}
+    ordner = root / "audit"
+    if not ordner.is_dir():
+        return
+    for datei in sorted(ordner.rglob("*")):
+        if datei.is_file() and datei.relative_to(root).as_posix() not in verfolgt:
+            datei.unlink()
+
+
 class Fixture(unittest.TestCase):
     basis = "a" * 40
 
@@ -69,6 +88,7 @@ class Fixture(unittest.TestCase):
         self.addCleanup(subprocess.run, ["git", "-C", str(HIER.parent.parent), "worktree", "remove", "--force", str(tmp / "w")])
         subprocess.run(["git", "-C", str(HIER.parent.parent), "worktree", "add", "-q", "--detach", str(tmp / "w"), "HEAD"], check=True)
         shutil.copytree(self.vorlage, tmp / "w", dirs_exist_ok=True)
+        _nur_verfolgte_berichte(tmp / "w")
         return tmp / "w"
 
     def paket(self, name: str = "01-kern.wpatch.json", basis: str | None = None) -> Path:
