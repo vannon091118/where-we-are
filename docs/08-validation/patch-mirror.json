@@ -3,13 +3,13 @@
   "kind": "where-we-are.native-mirror",
   "createdAt": "2026-12-04",
   "sourceRevision": "c62de712ac6812bcb1bad4732de5858092a59dca",
-  "coreHash": "2b6385189c3f570163ea89532e52b9169d0f7c65ac4ad087c95acfea8e1a24bd",
+  "coreHash": "c3d1a10c972f9ddcf555ce3bb404b221a793556706a03150f99248fcb120c09f",
   "startHash": "c3d1a10c972f9ddcf555ce3bb404b221a793556706a03150f99248fcb120c09f",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
   "save": {
-    "size": 67166,
-    "sha256": "50f1c0b28365fd2c2179168924c6de9b5f788faa1a1ca1fe2e8ed81889f2cbce",
+    "size": 61754,
+    "sha256": "66a103b5884e755d286f2cf47a1f7f8fd475b320eeca465ac1e918d64076ea15",
     "roundTrip": true
   },
   "abi": {
@@ -260,11 +260,15 @@
     {
       "count": 432,
       "op": "tick"
+    },
+    {
+      "op": "start",
+      "years": 120
     }
   ],
   "snapshot": {
-    "tick": 432,
-    "day": 3
+    "tick": 0,
+    "day": 0
   },
   "views": [
     {
@@ -455,15 +459,17 @@
     "content/strings.json": "d378b75d069f0003dc5c6a972f39bfdbcff592fabf0a16378ce779e70ac73a04",
     "content/traits.json": "a662691bc2b5d086edc53af5a095e1159fd9ea80505b155126fced1ee269e21b",
     "content/transport.json": "a0a9aa7871154387d91b7ba07d09fe9f564033bc1bc7cbb5a3419eec5f2d59e2",
-    "cpp-core/Makefile": "5ebb40ee72ffbd495cef212e66e50f93a697b074a8ddd6e66e5c50bf4e232ff6",
+    "cpp-core/Makefile": "83fdb7388b2a6a053b6de0db3e20b7c3566b0f045c6b45b5e2a16e835b823f28",
     "cpp-core/acceptance/abi_asserts.h": "339430324b35d747c380b188245855b5dc07d1ef803002126d72948bcdc3cc7f",
     "cpp-core/acceptance/cli_export.c": "80b6b51340a7cffc0477440cbb40bc11a07e849224016099636ae00920d5b665",
     "cpp-core/acceptance/cli_export.h": "31181f60f3a69b4409a0fc60cab4d609407e305859970cc5afab68d6af3508a1",
     "cpp-core/acceptance/cli_site.c": "487da92dbace4f89d678c1d025c26769c9f90fff22ecfff44e92102057ac0a2e",
+    "cpp-core/acceptance/cli_start.c": "083e347685a979c7ea83a630d17404c08fd5117a5338372d5de1c96cb709c52b",
+    "cpp-core/acceptance/cli_start.h": "6857248ef8fdf16b43cca0a5507ced250e7e31feb11899aba17a6fcdea14d9c1",
     "cpp-core/acceptance/longterm_json.c": "a7fcdd1611bc4ba57ff3535dda128684303b26f8fdf29ef4be9f8b3bb97fdf57",
     "cpp-core/acceptance/longterm_json.h": "9d42e4c8c5b57dcb9b6b32dc2a1d4e1b16bd7deacc5dd6a61390400662f6cdc5",
     "cpp-core/acceptance/m6_probe.c": "fd1f9235ad74c1c3faddbc2eadcf0290eb410312be17f6aff4846c67d39edb88",
-    "cpp-core/acceptance/simcore_cli.c": "1945d8fb7815f260ea1128329a8e403c3dc62a2321aa9dc8be9142b8a404dbc1",
+    "cpp-core/acceptance/simcore_cli.c": "1bf6d39002c3f0dde6f3ea6da5ec2d7824c39ae9d104821a586f51a936950eae",
     "cpp-core/acceptance/state_json.c": "744014314ccb25e7f507a80867db57a68472b3429032138362dddbf98d57d96d",
     "cpp-core/acceptance/state_json.h": "347fb30d8917e333b3855ff6419bc8aa525ce6440dec0fccc38d9529bd97e172",
     "cpp-core/acceptance/state_json_rooms.c": "f3f4f26c4c91b3dbc1327157d8d643a2d38d6ea0fff8718497a17fa8a2b3e30b",
@@ -482,13 +488,14 @@
     "host/world_actors.c": "90c5098dbd98f677990b4a5ccf3fd6bf62e80873c4ef30dcc1ad3095e75cf2ee",
     "host/world_projection.c": "c3c8feafa646b7ac17489002258cc108e55d43a5eb4a92cf2dde7e4bf75ac32a",
     "scripts/golden.py": "e1a6728c730c157e33794fdb56c7629ec6c693e71ada8bfe05739380afe3227f",
-    "scripts/parity.py": "a18f7b10dfd59d8b1708eff9f7d045a13d82e1fd59cedde89c88ce56bceee77f",
-    "scripts/parity_core.py": "c9c63d44179e8a8f06f2049495855979adeba91359d52dead69ab21708756ea5",
-    "simcore/include/simcore.h": "f4c9a1760d1d90b03e23f45fdd78eacd2d13df9c1e50b911cfee2cc49fbb68c5",
+    "scripts/parity.py": "b49764757f86240a58b44c2533454d7dea342a009def386e872b20cc47e432f6",
+    "scripts/parity_core.py": "f6ccf79ef1b4c1e53608697e97b79defdb0824e7069c5699714a79041fddfb01",
+    "simcore/include/simcore.h": "db70a33990a13b0b512bc1a294477935fd9614d13e212013f07dc6615c28c110",
     "simcore/include/simcore_agent_view.h": "f9c2ec658af118cc9af6d07cad506e78ceb6513f4e69792b5656b386cb1529ba",
     "simcore/include/simcore_draw.h": "1f0f7fa753c74471e023042cb71a3344a604be9b9dde9f02a16b18abc3df663e",
     "simcore/include/simcore_field.h": "c2d9fe72851783f8eab4d88ffe1de4218c15019ad1b24589e71f7267dcf5a310",
     "simcore/include/simcore_projectile.h": "7f57d653b720ac923aeaccb49a1d3da120207df55b6a5cc29be58af3f3ec1a59",
+    "simcore/include/simcore_start.h": "f37c758ff6a20bc1d5bdb35ad90544a3b7a88b7cdce14b187345be49af7b3b41",
     "simcore/include/simcore_types.h": "1d5e2c29b8604d02141914204c33d97a26f3c68deab026e0f020f171f168f60a",
     "simcore/include/simcore_views.h": "4540e96207179cb1427d2cfcc8a434c245de1b0d62ee6982cac15ada61a53c78",
     "simcore/src/determinism.c": "9c36f698181d39e32c25eead77982a21dc219250a0cb4f1e02afa3fb7a7e2094",
@@ -536,6 +543,7 @@
     "simcore/src/world_serialize.c": "0bac21e2fd64b7a170e3c95b177970062797936cbaa0418abce2839fe0b7b8cc",
     "simcore/src/world_sites.c": "4efc0c6492897f7d9ce96262a60c1dcd6fab43b9a82839ba2dd6c7a94e5421c4",
     "simcore/src/world_skill.c": "71d8309c6bf2050d5c1428ce84ed39c0967c6266cd935a1e4b36c1dbd010e7e0",
+    "simcore/src/world_start.c": "39b9cdbd500b0a11b6ea9fb698b0af0cd29bd1888ca7614160613b592abe5058",
     "simcore/src/world_terrain.c": "047232f6f7d703cb20449d073e9406f9c0a32b9e31ff24eb3e81cfd887a560e0",
     "simcore/src/world_terrain_internal.h": "41cb5b2e32fe998f9b2ace3de5857bf3259decbc7ea24aa5fb5d192f0c79b75e",
     "simcore/src/world_terrain_noise.c": "d1d32044849257577e4d3a97eb7b9deebbfb3bca6c3aa8845edd23cb4109952b",
@@ -551,5 +559,5 @@
     "simcore/src/world_work.h": "5b065f9fad11a4abbc6c36dcbf75340edf1b97b91b71c06a40841fa1e445f843"
   },
   "hinweis": "Nur aus nativen C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe.",
-  "referenzHash": "8751c99bb781eef07ac72fccb1ff5fb6333f0ab118a9fbecf75355ab377552a7"
+  "referenzHash": "23b08284b77460e8905548cf6ee06655ac27da73f01caf9b9427f5e5cc01a22c"
 }

@@ -74,6 +74,9 @@ def describe(library: ctypes.CDLL) -> None:
     library.simcore_get_day.restype = ctypes.c_int
     library.simcore_destroy.argtypes = [ctypes.c_void_p]
     library.simcore_destroy.restype = ctypes.c_int
+    library.simcore_start_world.argtypes = [ctypes.c_void_p, ctypes.POINTER(Config),
+                                            ctypes.c_int32, ctypes.c_void_p]
+    library.simcore_start_world.restype = ctypes.c_int
 
 
 def apply_command(library: ctypes.CDLL, world: ctypes.c_void_p, step: dict) -> int:
@@ -134,7 +137,19 @@ def run_vector(config: dict, commands: list[dict]) -> dict:
     if status != 0:
         raise SystemExit(f"BLOCK: simcore_init Status {status}")
     for index, step in enumerate(commands, 1):
-        status = apply_command(library, world, step)
+        if step["op"] == "start":
+            # Startschritt: neue Welt bei Jahr 0, Jahreslauf bis step["years"].
+            # Der Startpfad laeuft im selben Strom wie die uebrigen Schritte.
+            library.simcore_destroy(world)
+            world = ctypes.c_void_p()
+            if library.simcore_create(ctypes.byref(world)) != 0:
+                raise SystemExit("BLOCK: simcore_create fehlgeschlagen")
+            puffer = ctypes.create_string_buffer(512)
+            status = library.simcore_start_world(world, ctypes.byref(structure),
+                                                 ctypes.c_int32(step["years"]),
+                                                 ctypes.cast(puffer, ctypes.c_void_p))
+        else:
+            status = apply_command(library, world, step)
         if status != 0:
             raise SystemExit(f"BLOCK: Vektorschritt {index} ({step['op']}) Status {status}")
     core_hash = (ctypes.c_uint8 * 32)()

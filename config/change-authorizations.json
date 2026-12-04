@@ -72,6 +72,20 @@
       "reason": "SHA-256-Korrektur im Kern: der Startzustand wird nach dem korrigierten Digest neu gemessen (coreHash, startHash, saveSha256).",
       "authorizedBy": "owner",
       "date": "2026-12-03"
+    },
+    {
+      "id": "CHG-11",
+      "kind": "contract",
+      "reason": "Startpfad im Paritaetsvertrag: der Vektor beginnt eine neue Welt bei Jahr 0 und laesst sie 120 Jahre laufen; Vertrag und Golden-Register werden neu gebunden.",
+      "authorizedBy": "owner",
+      "date": "2026-12-04"
+    },
+    {
+      "id": "CHG-12",
+      "kind": "start",
+      "reason": "Startpfad im Paritaetsvertrag: der Startzustand wird nach dem neuen Vektorschritt neu gemessen (coreHash, saveSha256).",
+      "authorizedBy": "owner",
+      "date": "2026-12-04"
     }
   ]
 }

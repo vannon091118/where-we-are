@@ -33,6 +33,7 @@ static const test_suite_t suites[] = {
     { "raid", run_raid_tests },
     { "npc", run_npc_tests },
     { "longterm", run_longterm_tests },
+    { "world_start", run_world_start_tests },
     { "longterm_world", run_longterm_world_tests },
     { "walk", run_walk_tests },
     { "agent", run_agent_tests },

@@ -41,6 +41,7 @@ void run_skill_tests(void);
 void run_raid_tests(void);
 void run_npc_tests(void);
 void run_longterm_tests(void);
+void run_world_start_tests(void);
 void run_longterm_world_tests(void);
 void run_walk_tests(void);
 void run_agent_tests(void);

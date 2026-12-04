@@ -246,6 +246,8 @@ cpp-core/build/world_sites.d
 cpp-core/build/world_sites.o
 cpp-core/build/world_skill.d
 cpp-core/build/world_skill.o
+cpp-core/build/world_start.d
+cpp-core/build/world_start.o
 cpp-core/build/world_terrain.d
 cpp-core/build/world_terrain.o
 cpp-core/build/world_terrain_noise.d
