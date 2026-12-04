@@ -1,0 +1,98 @@
+Belegprotokoll Audit Visible Player-0 World Simulation
+Stand: d91ae07
+Umgebung: abgetrenntes Arbeitsverzeichnis /tmp/audit_d91 (sauberer Checkout von
+d91ae07), keine Fremddateien im Baum. Alle Zeilen sind echte Laeufe; die
+Protokollzeilen am Ende sind maschinell gebunden.
+
+Narrative Belege:
+
+1) Bugfix im Code, am Stand gelesen:
+   simcore/src/world_history_balance.c:74  world_history_push(world, SIMCORE_PREHISTORY_LAST_YEAR, SIMCORE_HISTORY_SECESSION, ...)
+   simcore/src/world_history_balance.c:98  world_history_push(world, SIMCORE_PREHISTORY_LAST_YEAR, SIMCORE_HISTORY_SECESSION, ...)
+   simcore/src/world_history_balance.c:154 world_history_push(world, SIMCORE_PREHISTORY_LAST_YEAR, SIMCORE_HISTORY_ARRIVAL, ...)
+   simcore/include/simcore_types.h:220     #define SIMCORE_PREHISTORY_LAST_YEAR (-1)
+   simcore/src/world_history.c:45          prehistory_year(year) = year - (SIMCORE_HISTORY_YEARS + 1)
+
+2) Altstand gegengelesen (git show d91ae07^:simcore/src/world_history_balance.c):
+   Zeile 74 und 98 stempelten (int32_t)SIMCORE_HISTORY_YEARS, also Jahr +60;
+   Zeile 154 war bereits -1. Der Fehler war auf die beiden Ausgleichs-Abtretungen
+   begrenzt.
+
+3) Gegenprobe mit dem alten Code: Kopie des Stands, Zeile 74/98 auf
+   (int32_t)SIMCORE_HISTORY_YEARS zurueckgebaut, Zeile 154 bleibt -1.
+   make -C cpp-core all Exit 0, danach test_simcore Exit 1 mit
+   "TEST: hash: full load with work is unchanged ... FAIL",
+   "TEST: hash: full load without work is unchanged ... FAIL",
+   "TEST: neue Welt: Vorgeschichte zaehlt rueckwaerts ... FAIL",
+   "Result: 410 passed, 3 failed". Der neue Test faengt den Fehler.
+
+4) Stand selbst: 413 bestanden, 0 fehlgeschlagen.
+
+5) Chronik je Jahr (newworld 31 300): 0:24 1:26 30:58 60:81 90:110 120:140
+   150:157 180:186 210:204 240:216 270:235 300:244; Handover playable 1 mit
+   hashBefore 8f0fc49f... und hashAfter 566edd0b...
+
+6) Probe Jahr 50 (newworld 31 50): history 72 — die Zahl in
+   docs/08-validation/newworld-messung.md stimmt.
+
+7) Determinismus: zwei Laeufe, Handover-Zeile per md5sum gleich
+   (131944c460291dfddee48b9b177bdfb0).
+
+8) Bench: jahr300 median 3.351 ms (3.553, 3.351, 3.708, 3.299, 3.305),
+   laden median 0.379 ms, weltaufbau median 2.630 ms, 244 Zeilen,
+   saveSize 95118, ERGEBNIS PASS.
+
+9) preflight: Ergebnis PASS, 413 Tests, Blockaden keine.
+
+10) ci_lokal im gepflegten Baum (nach python3 scripts/build_asset_atlas.py):
+    CI_LOKAL PASS, GESAMT PASS (17/17 Gegenproben).
+
+11) ci_lokal auf frischem Checkout OHNE build/assets: Exit 1 mit
+    "Liste veraltet: - build/assets/atlas.bin", "- build/assets/atlas.png",
+    "- build/assets/manifest.json" und "STUFE: FAIL (bundle_reste --check)".
+
+12) make -C cpp-core all, danach bundle_reste --check: Exit 1 mit zehn
+    "+"-Zeilen (bench_npc, bench_tick, longterm_bench, longterm_war_scenario,
+    newworld_bench und je .d), "LISTE: FAIL (289 Pfade)".
+
+13) Host: RAYLIB_DIR=/tmp/raylib-5.5 LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu
+    CPATH=/tmp/xroot/usr/include make -C host Exit 0, Binary 1.884.256 Byte.
+
+14) Frame-Zahlen gegen den Kern: HOST_SEED ist 20261128
+    (host/generated_content.h:53). newworld 20261128 300 liefert Jahr 0:
+    2211/32, Jahr 30: 2997/39, Jahr 300: 2862/44 — exakt die Werte aus
+    docs/09-planning/bilder/raylib-newworld-frames.json mit den Hashes
+    5a880d20f39479fd, 4477bf746b4e8f31, 858e257fc122db62. Seed 31 liefert
+    1888/28; die Angabe "(Seed 31)" in docs/12-projekt/technik.md:97 ist falsch.
+    Nicht ausgefuehrt: Neu-Rendern der Frames — weston und Xwayland sind hier
+    nicht im PATH (which liefert nichts), nur alte Sockets unter /tmp/.X11-unix.
+
+15) Stand-Zeilen nennen 734da0c in docs/12-projekt/technik.md:7,
+    docs/07-engine/native-engine.md:115 und
+    docs/08-validation/newworld-messung.md:3; HEAD ist d91ae07.
+
+16) Kein Host-Quelltext liest simcore_get_history (Suche in host ohne Treffer,
+    Exit 1). Kein Test nennt HISTORY_SLOTS_V1 oder REGION_BLOCK_TAG_V2
+    (Suche in cpp-core/tests ohne Treffer, Exit 1).
+
+17) Identitaet: git log --oneline -3 zeigt 734da0c, 89fca3d, d91ae07; Autor
+    dreimal VANNON091118 <vannon091118@users.noreply.github.com>, verbotene
+    Trailer 0/0/0, jeder Body mit Was/Warum/Beleg.
+
+18) Hinweis zur Umgebung: im Hauptbaum meldet preflight_run_evidence einen
+    verschobenen Stempel (64af16de gegen f5f85178), weil dieser Bericht dort
+    noch ungetrackt liegt; im sauberen Checkout ist der Stempel gueltig
+    (preflight Exit 0).
+
+Protokoll (maschinell gebunden, nur Befehle der Abnahme-Whitelist mit echtem Exit):
+- grep -n "SIMCORE_PREHISTORY_LAST_YEAR" simcore/src/world_history_balance.c => Exit 0
+- grep -rn "simcore_get_history" host => Exit 1
+- grep -n "Stand:" docs/12-projekt/technik.md => Exit 0
+- grep -n "prehistory_year" simcore/src/world_history.c => Exit 0
+- grep -n "Vorgeschichte zaehlt rueckwaerts" cpp-core/tests/test_new_world.c => Exit 0
+- grep -n "SIMCORE_HISTORY_SLOTS 2048" simcore/include/simcore_types.h => Exit 0
+- grep -rn "HISTORY_SLOTS_V1" cpp-core/tests => Exit 1
+- grep -n "build/assets" scripts/ci_lokal.sh => Exit 0
+- git show --stat d91ae07 => Exit 0
+- git log --oneline -3 => Exit 0
+- git status --porcelain => Exit 0

@@ -4,7 +4,7 @@ Diese Datei ist die technische Beschreibung, die bewusst nicht in der
 [README](../../README.md) steht. Sie beschreibt den gebauten Stand, nicht die
 Vision. Für Spielidee, Gameplay und Stil ist die README zuständig.
 
-**Stand:** 734da0c (Jahreslauf schreibt die Chronik, Block RGN3)
+**Stand:** d91ae07 (Jahreslauf schreibt die Chronik, Vorgeschichte rueckwaerts, Block RGN3)
 
 ## Aufbau
 
@@ -95,9 +95,12 @@ und schreibt bei Jahr 0, 30 und am Zieljahr einen Frame samt Pixel-Hash nach
 `docs/09-planning/bilder/raylib-newworld-frames.json`. Beide Modi zählen kein
 Jahr im Host; die Anzeige liest `simcore_get_year`.
 
-Frame-Belege (Seed 31, Zieljahr 300): Jahr 0 → 2211 Menschen, 32 Siedlungen,
-Pixel-Hash `5a880d20f39479fd`; Jahr 30 → 2997/39, `4477bf746b4e8f31`; Jahr 300
-→ 2862/44, `858e257fc122db62`. Die Bilder liegen als
+Frame-Belege (Seed 20261128, der `HOST_SEED` aus
+`host/generated_content.h`, Zieljahr 300): Jahr 0 → 2211 Menschen, 32
+Siedlungen, Pixel-Hash `5a880d20f39479fd`; Jahr 30 → 2997/39, `4477bf746b4e8f31`;
+Jahr 300 → 2862/44, `858e257fc122db62`. Dieselben Zahlen liefert
+`newworld 20261128 300` im Kern; Seed 31 ist ein anderer Lauf (Jahr 0: 1888
+Menschen, 28 Siedlungen) und traegt diese Belege nicht. Die Bilder liegen als
 `docs/09-planning/bilder/raylib-newworld-jahr-{0,30,300}.png` im Baum.
 
 Gerendert wurde ohne Bildschirm: Raylib 5.5 aus dem Quellbaum

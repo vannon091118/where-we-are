@@ -112,7 +112,7 @@ erzeugt.
 
 ### Neue Welt sichtbar starten
 
-**Stand:** 734da0c. `--new-world <zieljahr>` ist der sichtbare Einstieg: Vorprüfung der
+**Stand:** d91ae07. `--new-world <zieljahr>` ist der sichtbare Einstieg: Vorprüfung der
 Startbedingungen, Start bei Jahr 0, dann ein Jahreslauf je Jahr bis zum
 gewählten Ziel (0–1000), danach Übergabe an den Spielbetrieb. Der Host zählt
 kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
@@ -120,8 +120,8 @@ kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
 
 `--new-world-frames <zieljahr>` läuft denselben Pfad und schreibt bei Jahr 0,
 30 und am Zieljahr einen Frame plus Pixel-Hash aus `LoadImageFromScreen` nach
-`docs/09-planning/bilder/raylib-newworld-frames.json`. Beleg (Seed 31,
-Zieljahr 300): Jahr 0 → 2211 Menschen, 32 Siedlungen, `5a880d20f39479fd`; Jahr
+`docs/09-planning/bilder/raylib-newworld-frames.json`. Beleg (Seed 20261128, der `HOST_SEED`; Seed 31 ist ein anderer Lauf mit
+Jahr 0 → 1888/28, Zieljahr 300): Jahr 0 → 2211 Menschen, 32 Siedlungen, `5a880d20f39479fd`; Jahr
 30 → 2997/39, `4477bf746b4e8f31`; Jahr 300 → 2862/44, `858e257fc122db62`. Zwei
 Läufe liefern dieselben Hashes.
 

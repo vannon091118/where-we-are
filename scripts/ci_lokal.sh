@@ -31,10 +31,13 @@ stufe python3 scripts/patcher/patch_tests.py
 for suite in patch_check_tests patch_validators_tests patch_mirror_tests patch_impact_tests patch_bundle_tests; do
   stufe python3 "scripts/patcher/$suite.py"
 done
-stufe python3 scripts/patcher/bundle_reste.py --check
 
 schritt "Host-Assets"
 [ -d build/assets ] || stufe python3 scripts/build_asset_atlas.py
+
+# Erst die Assets bauen, dann die Restliste pruefen: im frischen Checkout fehlen
+# die drei Atlas-Dateien, und die Liste erwartet sie, sobald der Schritt lief.
+stufe python3 scripts/patcher/bundle_reste.py --check
 
 schritt "Red-Team"
 if [ -x host/build/where-we-are-host ]; then
