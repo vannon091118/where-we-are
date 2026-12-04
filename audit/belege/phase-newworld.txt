@@ -1,72 +1,56 @@
 Belegprotokoll Audit Visible Player-0 World Simulation
-Stand: dfe170e (Inhalt: 425d2d0)
+Stand: d7d9308 (Inhalt: 425d2d0)
 
-Umgebung: gepflegter Arbeitsbaum /workspace/chats/d1befaff2c1b67adf3391e1a,
-weston3 und Xwayland3 laufen auf DISPLAY=:109, Raylib 5.5 in /tmp/raylib-5.5,
-Mesa-swrast in /tmp/xroot/usr/lib/x86_64-linux-gnu/dri. Jede Zeile unten ist in
-dieser Runde wirklich gefahren; die gebundenen Belegzeilen am Ende werden bei
-jeder Abnahme erneut ausgefuehrt.
+Umgebung: Arbeitsbaum /workspace/chats/d1befaff2c1b67adf3391e1a auf dem Branch
+freebuff/d1befaff2c1b67adf3391e1a. Jede Zeile unten wurde in dieser Runde
+wirklich ausgefuehrt; die gebundenen Belegzeilen werden bei jeder Abnahme erneut
+gefahren und muessen denselben Exit liefern.
 
 Narrative Belege:
 
-1) A-69 im Bild: make -C host mit
-   RAYLIB_DIR=/tmp/raylib-5.5 LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu
-   CPATH=/tmp/xroot/usr/include => Exit 0, Binary 1.888.648 Byte. Frame-Lauf
-   DISPLAY=:109 LD_LIBRARY_PATH=... LIBGL_DRIVERS_PATH=... LIBGL_ALWAYS_SOFTWARE=1
-   MESA_LOADER_DRIVER_OVERRIDE=swrast ./host/build/where-we-are-host
-   --new-world-frames 300 => Exit 0 mit
-   "FRAME Jahr 0 Bevoelkerung 2211 Siedlungen 32 Chronik 29 hash fc4d4d94eb972a09",
-   "FRAME Jahr 30 ... 2997 ... 39 ... Chronik 47 ... a93d2ec531395924",
-   "FRAME Jahr 300 ... 2862 ... 44 ... Chronik 218 ... ede6eb0a8334060c",
-   "BELEG Frames 3, Hash verschieden ja, JSON ja", "UEBERGABE Jahr 300 spielbar 1".
-   Das PNG docs/09-planning/bilder/raylib-newworld-jahr-300.png zeigt das Panel
-   "CHRONIK Jahr 300 218 Zeilen" mit sechs Zeilen (Jahr 300 Krieg Region 4
-   Fraktion 4, Jahr 300 Krieg Region 3 Fraktion 3, ... Jahr 292 Unglueck Region 9
-   Fraktion 3). Die Zahl 218 ist dieselbe, die newworld 20261128 300 im Kern
-   meldet; die Zahlen der Doku stimmen.
+1) A-59 im TTY: python3 scripts/verify_werkbank_tty.py => Exit 0. Das Skript
+   oeffnet mit pty.openpty eine echte Pseudoterminal, startet dort
+   node tools/werkbank-live.mjs ohne --once und ohne --zustand (also gegen den
+   echten Laufzeitstand), schickt die Tasten 2, 3, 1, q und wartet je Taste
+   ueber select auf den erwarteten Screen. Ausgabe: Startbild "WERKBANK ...
+   KEIN LAUF"; nach 2 "WARTESCHLANGE  0 Review(s), 0 offene Blocker"; nach 3
+   "EREIGNISSE  Sperren und Hook-Reviews"; nach 1 die Leerlauf-Jobsicht; "TTY:
+   Exit nach q = 0"; "WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)".
+   Grenze: Panel 1 zeigt "KEIN LAUF", weil auf dieser Maschine kein Lauf im
+   Archiv liegt (agent_result/jobs ist leer); die Jobliste selbst deckt nur der
+   --once-Goldenpfad in tools/werkbank-test.mjs ab.
 
-2) A-67 Bau und Liste: make -C cpp-core clean all => Exit 0, danach
-   python3 scripts/patcher/bundle_reste.py --check => Exit 0, "LISTE: PASS
-   (288 Pfade)". cpp-core/Makefile Zeile 45 baut dafuer
-   $(BUILD_DIR)/host_headless mit; scripts/preflight_build.py faehrt
-   "clean all" und danach build_asset_atlas.py.
+2) Gate: bash scripts/ci_lokal.sh => Exit 0, "== Werkbank-TTY" mit
+   "WERKBANK_TTY: PASS", "GESAMT: PASS (17/17 Gegenproben)", "CI_LOKAL: PASS".
+   Der Zaehler 17/17 ist unveraendert, weil er die Gegenproben zaehlt und nicht
+   die Schritte; der TTY-Schritt steht als eigener Abschnitt im Protokoll.
 
-3) A-68 Altblock: ./cpp-core/build/test_simcore => Exit 0, 414 bestanden,
-   0 fehlgeschlagen, darunter "save: legacy RGN2 block loads ... PASS".
-   Gegenprobe im git-worktree auf dfe170e: in simcore/src/world_load_regions.c
-   die Zeile "if (count > history_slots)" auf "if (0 && count > history_slots)"
-   gesetzt, make -C cpp-core build/test_simcore Exit 0, danach
-   ./cpp-core/build/test_simcore Exit 1 mit "Result: 413 passed, 1 failed" und
-   "save: legacy RGN2 block loads ... FAIL". Der Test faengt eine kaputte
-   Slotpruefung; worktree danach entfernt.
+3) Kern und Bestand: ./cpp-core/build/test_simcore => Exit 0, "Result: 414
+   passed, 0 failed". python3 scripts/patcher/bundle_reste.py --check => Exit 0,
+   "LISTE: PASS (288 Pfade)". python3 scripts/preflight.py => Exit 0,
+   "Ergebnis: PASS", keine Blockade.
 
-4) Kern und Uebergabe: newworld 20261128 300 => Jahr 300 population 2862,
-   sites 44, regionsAlive 12, history 218, handover playable 1, hashBefore
-   2fffd06874473d..., hashAfter f55cd648b89a930....
+4) Identitaet: git log --oneline -3 zeigt d7d9308 (Werkbank im echten TTY
+   treiben und belegen), 7eb1d6f, dfe170e; Commit-Autor jeweils VANNON091118
+   <vannon091118@users.noreply.github.com>, Body gefuellt, keine Co-Authored-By-
+   oder Generated-with-Zeile.
 
-5) Gate: python3 scripts/preflight.py => Exit 0, "Ergebnis: PASS", keine
-   Blockade, "Tests: Result: 414 passed, 0 failed", 895 Dateien geprueft.
-   bash scripts/ci_lokal.sh => Exit 0, "GESAMT: PASS (17/17 Gegenproben)",
-   "CI_LOKAL: PASS". Host/build wurde vor dem Gate entfernt (Build-Artefakt).
-
-6) Identitaet: git log --oneline -6 zeigt dfe170e, 425d2d0, 4e23b49, e85bff4,
-   d91ae07, 89fca3d; jeder Commit von VANNON091118
-   <vannon091118@users.noreply.github.com>, Body jeweils gefuellt, keine
-   Co-Authored-By- oder Generated-with-Zeile.
-
-Offen und deshalb Abnahme rot: A-53, A-54 (Modellschluessel, ausserhalb des
-Baums), A-59 (Werkbank-TTY nicht gefahren) sowie A-72 (seed fehlt im Frame-JSON)
-und A-73 (Host vergleicht seine Zahlen nicht gegen den Kern).
+Offen und deshalb Abnahme rot: A-53 (llm-Pfad mit echtem Modellaufruf) und A-54
+(Sechs-Slot-Zyklus in der Runtime) brauchen AGENT_BASE_URL und AGENT_KEYS, die
+in dieser Umgebung nicht gesetzt sind. Dazu aus dem Phasenbericht offen: A-76
+(seed im Frame-JSON, vormals A-65/A-70/A-72) und A-77 (Host vergleicht seine
+Zahlen nicht gegen den Kern, vormals A-71/A-73). Beides ist hier nicht als
+erledigt gefuehrt.
 
 Gebundene Belegzeilen:
 
 - grep -rn "simcore_get_history" host/history_panel.c => Exit 0
 - grep -n "chronikZeilen" docs/09-planning/bilder/raylib-newworld-frames.json => Exit 0
-- grep -n "425d2d0" docs/12-projekt/technik.md => Exit 0
+- grep -n "Werkbank-TTY" scripts/ci_lokal.sh => Exit 0
 - grep -n "SIMCORE_PREHISTORY_LAST_YEAR" simcore/src/world_history_balance.c => Exit 0
-- grep -n "LEGACY_SLOTS" cpp-core/tests/test_world_save_legacy.c => Exit 0
+- grep -n "pty.openpty" scripts/verify_werkbank_tty.py => Exit 0
 - grep -n "simcore_get_history_count" host/history_panel.c => Exit 0
-- git log -1 --oneline => Exit 0
+- grep -n "verify_werkbank_tty" config/evidence-map.json => Exit 0
 - git rev-parse --short HEAD => Exit 0
 - grep -n "host_headless" cpp-core/Makefile => Exit 0
 - grep -n "clean" scripts/preflight_build.py => Exit 0
