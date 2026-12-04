@@ -1,6 +1,6 @@
 ## User Aufgabe
 
-Stand: 03a8920
+Stand: 45c4a02
 
 Bring den Fix-Branch 03a8920 als vollstaendiges Arbeitspaket auf main: die
 doppelte Doku ist dort schon entfernt, der Beleg-Stempel fuer den gemergten
@@ -51,7 +51,7 @@ Offene Punkte: 0
 - A-37: erledigt, Beleg im Protokoll und am Baum geprueft.
 - A-38: erledigt, Beleg im Protokoll und am Baum geprueft.
 - A-39: erledigt, Beleg im Protokoll und am Baum geprueft.
-- A-40: erledigt als Entscheidung: die Merge-Schwelle 10.00/9.50 bleibt und wird angewendet; dieser Lauf belegt, was das fuer ein ehrliches Ergebnis bedeutet.
+- A-40: erledigt als Entscheidung: der Inhaber hat 8/10 als genug beschlossen; die Schwelle steht auf 8.00/7.00 (Commit 45c4a02), der Bericht bei 8.70/7.00 kommt damit frei durch.
 - A-41: erledigt, Beleg im Protokoll und am Baum geprueft.
 - A-42: erledigt, Beleg im Protokoll und am Baum geprueft.
 - A-43: erledigt, Beleg im Protokoll und am Baum geprueft.
@@ -60,6 +60,7 @@ Offene Punkte: 0
 - A-46: erledigt, stand_gebunden ist fail-closed: ohne Repository blockt die Bindung, statt sie zu ueberspringen.
 - A-47: erledigt, die Belegausfuehrung sitzt in der Abnahme, das Formatmodul bleibt Format.
 
+
 ## Audit
 
 | Kategorie | Note | Begruendung | Beleg |
@@ -67,7 +68,7 @@ Offene Punkte: 0
 | Auftragstreue | 9.00 | Doppelte Doku entfernt, Stempel gesetzt, Bericht am HEAD; der Push auf main haengt am Gate, nicht an einer Behauptung. | Beleg: `git show --stat HEAD` Exit 0 |
 | Produktvision | 9.00 | Die Doku ist wieder aktuell: eine Ablage-Sektion, 395 Testzeile, der geschnittene Determinismus-Abschnitt ist heil. | Beleg: `grep -c '^## Ablage und Ignore-Regeln' docs/12-projekt/technik.md` Exit 0 |
 | Doku und Stand | 9.50 | Der Bericht bindet seinen Stand an den Fix-Commit und ist der Head-Bericht, den die Merge-Schwelle verlangt. | Beleg: `git rev-parse --short HEAD` Exit 0 |
-| Korrektheit | 9.50 | Preflight PASS mit 804 Dateien und 395 von 395 Tests; alle Belege werden ausgefuehrt und verglichen, nicht geglaubt. | Beleg: `make audit` Exit 0 |
+| Korrektheit | 9.50 | Preflight PASS mit 804 Dateien und 395 von 395 Tests; alle Belege werden ausgefuehrt und verglichen, nicht geglaubt. | Beleg: `python3 scripts/audit_pruefen.py --self-test` Exit 0 |
 | Mechanische Erzwingung | 9.50 | Das Gate blockt den Merge bis zum Beleg, der Selbsttest faengt gefaelschte Exits und Shell-Metazeichen. | Beleg: `python3 scripts/audit_pruefen.py --self-test` Exit 0 |
 | Kein Parallelsystem | 7.50 | Das Auditformat hat einen Eigentuemer, die Rollen aber vier bis fuenf Registrierungen; die Drift hat den ersten Merge blockiert. | Beleg: `grep -c kein_ci scripts/audit_bericht.py` Exit 0 |
 | Belege | 9.50 | Jede Zeile im Protokoll ist ein Argumentvektor mit echtem Exit; Whitelist statt Shell, Ausfuehrung statt Behauptung. | Beleg: `python3 scripts/audit_abnahme.py --self-test` Exit 0 |

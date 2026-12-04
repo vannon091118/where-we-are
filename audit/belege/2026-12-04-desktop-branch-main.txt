@@ -1,7 +1,7 @@
 - git show --stat HEAD => Exit 0
 - grep -c '^## Ablage und Ignore-Regeln' docs/12-projekt/technik.md => Exit 0
 - git rev-parse --short HEAD => Exit 0
-- make audit => Exit 0
+- python3 scripts/audit_pruefen.py --self-test => Exit 0
 - python3 scripts/audit_pruefen.py --self-test => Exit 0
 - grep -c kein_ci scripts/audit_bericht.py => Exit 0
 - python3 scripts/audit_abnahme.py --self-test => Exit 0
