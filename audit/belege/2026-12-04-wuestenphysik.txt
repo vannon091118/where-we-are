@@ -1,0 +1,26 @@
+# Belegprotokoll zu audit/2026-12-04-wuestenphysik.md (Stand 54240f6)
+# Jede Zeile wurde in dieser Runde gefahren; Format: Kommando => Exit <n>.
+# Die Abnahme faehrt jede Zeile erneut und vergleicht den Exit.
+
+- python3 scripts/preflight.py => Exit 0
+- make audit => Exit 0
+- python3 scripts/audit_pruefen.py --self-test => Exit 0
+- python3 scripts/audit_abnahme.py --self-test => Exit 0
+- python3 scripts/preflight_verlauf.py --self-test => Exit 0
+- bash -n scripts/abnahme_merge.sh => Exit 0
+- bash -n scripts/key-eintragen.sh => Exit 0
+- git log --oneline -6 => Exit 0
+- git show --stat 44a7de5 => Exit 0
+- git status --porcelain => Exit 0
+- grep -nF 'world_lt_aridity_transport' simcore/src/world_longterm_environment.c => Exit 0
+- grep -nF 'LT_ARIDITY_FLOW' simcore/src/world_longterm_aridity.c => Exit 0
+- grep -nF 'aridity' simcore/src/world_history.c => Exit 0
+- grep -nF 'aridity_dreihundert_jahre_verschiebung' cpp-core/tests/test_aridity.c => Exit 0
+- grep -nF 'legacy v15 without aridity loads' cpp-core/tests/test_world_save_legacy.c => Exit 0
+- grep -nF 'Save-Version 16' docs/06-data/persistence-and-replay.md => Exit 0
+- grep -nF 'RGN4' docs/03-world/world-history-and-factions.md => Exit 0
+- grep -nF '2731' docs/08-validation/newworld-messung.md => Exit 0
+- grep -nF 'f36e7fde' docs/07-engine/native-engine.md => Exit 0
+- grep -nF 'CHG-24' config/change-authorizations.json => Exit 0
+- grep -nF 'abgelaufen' scripts/audit_abnahme.py => Exit 0
+- grep -nF 'pty.openpty' scripts/verify_key_eintragen.py => Exit 0
