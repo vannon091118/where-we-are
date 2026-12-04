@@ -114,6 +114,20 @@
    "reason": "Der Startzustand traegt jetzt das Jahr und die neue Blockkennung; bewusste Neubindung des Start-Hashes.",
    "authorizedBy": "owner",
    "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-17",
+   "kind": "contract",
+   "reason": "Der Jahreslauf schreibt die Chronik: neue Blockkennung RGN3 mit 2048 Geschichtszeilen statt zwoelf, Seuche und Bevoelkerungskrise als eigene Art. Save-Groesse, Save-Hash und Welt-Hash aendern sich dadurch; bewusste Neubindung von Paritaetsvertrag und Golden-Register aus echten Laeufen.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-18",
+   "kind": "start",
+   "reason": "Der Startzustand traegt die groessere Chronik und die Vorgeschichte zaehlt rueckwaerts von Jahr 0; bewusste Neubindung des Start-Hashes.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
   }
  ]
 }

@@ -1,6 +1,6 @@
 # Taskstatus
 
-**Stand:** 03.12.2026. Diese Datei prüft den angehängten atomaren Arbeitsplan
+**Stand:** 04.12.2026. Diese Datei prüft den angehängten atomaren Arbeitsplan
 gegen den aktuellen Baum. Sie ersetzt die alte Statuszeile des Plans, nicht
 seine Aufgabenbeschreibungen. Jeder Haken braucht einen Lauf oder einen
 committeten Beleg; angekündigte Arbeit ist kein Haken.
@@ -9,7 +9,8 @@ committeten Beleg; angekündigte Arbeit ist kein Haken.
 
 ```bash
 python scripts/preflight.py                         # PASS, Bericht artifacts/preflight-report.md
-make -C cpp-core test                               # 395/0
+make -C cpp-core test                               # 412/0
+make -C cpp-core newworld-bench                     # ERGEBNIS: PASS, Median 3.102 ms / 0.383 ms
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS
 python scripts/verify_m5.py                         # PASS, M5.1–M5.5 inkl. M5.3-Dach
@@ -34,6 +35,14 @@ ausschliesslich ueber `scripts/abnahme_merge.sh`
 
 ## Aufgaben
 
+- [x] **Sichtbarer Einstieg (Neue Welt).** `--new-world <zieljahr>` prüft die
+  Startbedingungen, startet bei Jahr 0 und läuft über den Kern bis zum Zieljahr;
+  `--new-world-frames` schreibt Frames bei Jahr 0, 30 und Ziel mit
+  Pixel-Hash (`docs/09-planning/bilder/raylib-newworld-frames.json`). Seit
+  04.12.2026 schreibt der Jahreslauf selbst die Chronik (Block RGN3, 2048
+  Zeilen, Jahre korrekt, Save/Load erhält Liste und Hash); Lauf- und Ladezeit
+  stehen in [newworld-messung](../08-validation/newworld-messung.md). Vertrag:
+  [world-history-and-factions](../03-world/world-history-and-factions.md).
 - [x] **A0 — Taskplan als Quelle.** Die Aufgabenbeschreibungen A0–A8.4 bleiben
   die Planungsquelle; diese Datei ist die gegen den Code geprüfte Statusliste.
   Abweichungen unten sind ausdrücklich benannt.

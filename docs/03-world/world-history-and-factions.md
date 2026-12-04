@@ -27,11 +27,45 @@ Belege für das Vorbild: [World generation](https://dwarffortresswiki.org/index.
 | Jahre Vorgeschichte | 60 | `SIMCORE_HISTORY_YEARS` |
 | Mächte | Krone, Hafen, Mark | `simcore_faction_t` |
 | Regionen je Macht am Start | 2 bis 6 | `balance_powers` |
-| Geschichtsplätze | 12, jüngstes zuerst | `SIMCORE_HISTORY_SLOTS` |
+| Geschichtsplätze | 2048, jüngstes zuerst | `SIMCORE_HISTORY_SLOTS` |
+| Geschichtsblock im Save | RGN3, 2048 Zeilen; RGN2/RGN mit 12 Zeilen laden weiter | `world_save_internal.h` |
 | Garnison | `3 + Bevölkerung / 60`, höchstens 12 | `world_simulate_history` |
 | Anspruchskosten | `10 + 2 × Garnison` Steine | `region_claim_stone_cost` |
 
-Ereignisarten der Vorgeschichte: Gründung, Krieg, Zerfall, Abtretung, Ankunft (`simcore_history_kind_t`). Die Liste endet immer mit der Ankunft des Spielers.
+Ereignisarten: Gründung, Krieg, Zerfall, Abtretung, Ankunft, Bevölkerungskrise (`simcore_history_kind_t`). Die Vorgeschichte endet immer mit der Ankunft des Spielers.
+
+## Jahres der Vorgeschichte
+
+Die Vorgeschichte zählt rückwärts von Jahr 0: ihre Jahre laufen von −60 bis −1,
+die Ankunft des Spielers steht auf −1, das erste gespielte Jahr ist 1. Ohne
+diese Trennung trügen Vorgeschichte und gespielter Lauf dieselben Zahlen, und
+die Liste wäre nicht eindeutig. `simcore_get_history_year` nennt deshalb −1:
+das letzte Jahr vor dem Spielstart.
+
+## Chronik des gespielten Laufs
+
+Der Jahreslauf (`simcore_longterm_run`, ein Aufruf je Jahr) schreibt selbst in
+die Geschichte, in `simcore/src/world_longterm_history.c`. Eine Zeile entsteht
+nur aus dem, was das Jahr an den Regionen wirklich verändert hat:
+
+| Zeile | Auslöser im Zustand |
+|---|---|
+| Gründung | Siedlungszahl einer Region ist gegenüber dem Jahresanfang gestiegen |
+| Krieg | Herrschaftswechsel zwischen zwei Völkern, oder der Ledger bucht Bevölkerungsverlust mit Ursache Krieg |
+| Abtretung | Herrschaftswechsel von einem Volk zu freiem Land |
+| Ankunft | freies Land kommt unter Herrschaft |
+| Bevölkerungskrise | der Ledger bucht Bevölkerungsverlust mit Ursache Seuche oder Unglück |
+
+Die Quelle ist der Regionszustand vor und nach dem Jahr plus der Ledger, der
+jede Bevölkerungsänderung ihrer Ursache zuordnet. Es gibt kein Ereignisskript,
+keinen zweiten Zähler und keine Zeile ohne Zustandsänderung. Ein ruhiges Jahr
+schreibt nichts; ein Lauf über 300 Jahre kam mit Seed 31 auf 244 Zeilen
+(Start 24). Zahl und Messaufbau: [newworld-messung](../08-validation/newworld-messung.md).
+
+Die Zeilen sind Weltzustand: sie stehen im Save (Block RGN3), überleben das
+Laden und gehen in den Zustands-Hash ein wie Regionen und Bevölkerung. Ist der
+Platz voll, fällt die älteste Zeile heraus; die Liste bleibt nach Jahren
+absteigend sortiert.
 
 ## Determinismus
 

@@ -22,30 +22,43 @@ simcore_result_t world_parse_blocks(
     size_t expected = fixed_size;
     size_t rest = (buffer_size > expected) ? buffer_size - expected : 0;
 
-    /* Der Regionenblock steht ganz hinten und hat eine feste Groesse; er wird
-       darum vor allen anderen optionalen Bloecken erkannt und abgezogen. */
+    /* Der Regionenblock steht ganz hinten. Drei Fassungen sind gueltig: RGN3
+       mit der grossen Chronik, RGN2 und RGN (beide mit zwoelf Zeilen und
+       eingefrorener Groesse). Erkannt wird von hinten ueber die Groesse. */
+    size_t region_bytes = 0;
     if (rest >= SAVE_REGION_SIZE) {
         const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE;
+        if (read_u32_le(head) == REGION_BLOCK_TAG_V3) {
+            out->has_regions = 1;
+            out->has_year = 1;
+            out->regions_offset = (size_t)(head - buffer);
+            region_bytes = SAVE_REGION_SIZE;
+        }
+    }
+    if (region_bytes == 0 && rest >= SAVE_REGION_SIZE_V2) {
+        const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE_V2;
         if (read_u32_le(head) == REGION_BLOCK_TAG_V2) {
             out->has_regions = 1;
             out->has_year = 1;
             out->regions_offset = (size_t)(head - buffer);
-            rest -= SAVE_REGION_SIZE;
-            expected += SAVE_REGION_SIZE;
+            region_bytes = SAVE_REGION_SIZE_V2;
         }
     }
-    if (!out->has_regions && rest >= SAVE_REGION_SIZE_V1) {
+    if (region_bytes == 0 && rest >= SAVE_REGION_SIZE_V1) {
         const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE_V1;
         if (read_u32_le(head) == REGION_BLOCK_TAG) {
             out->has_regions = 1;
             out->regions_offset = (size_t)(head - buffer);
-            rest -= SAVE_REGION_SIZE_V1;
-            expected += SAVE_REGION_SIZE_V1;
+            region_bytes = SAVE_REGION_SIZE_V1;
         }
+    }
+    if (region_bytes > 0) {
+        rest -= region_bytes;
+        expected += region_bytes;
     }
     /* Alle weiteren Blöcke werden von hinten erkannt; das Ende liegt jetzt vor
        dem Regionenblock. */
-    size_t rest_end = out->has_regions ? buffer_size - SAVE_REGION_SIZE : buffer_size;
+    size_t rest_end = out->has_regions ? buffer_size - region_bytes : buffer_size;
 
     /* Der Wehrblock trägt seine Kennung und wird von hinten erkannt. Version 11
        schrieb zwölf Byte (nur Wachen), ab Version 12 sind es zwanzig mit

@@ -4,6 +4,8 @@ Diese Datei ist die technische Beschreibung, die bewusst nicht in der
 [README](../../README.md) steht. Sie beschreibt den gebauten Stand, nicht die
 Vision. Für Spielidee, Gameplay und Stil ist die README zuständig.
 
+**Stand:** AUSSTEHEND
+
 ## Aufbau
 
 | Pfad | Rolle |
@@ -30,7 +32,7 @@ Hash.
 2. `scripts/gen_host_content.py` erzeugt daraus `host/generated_content.h` und
    die Sequenzdateien. Keine Zahlen werden im Host nachgetragen.
 3. Der Kern führt den Zustand; `simcore_save`/`simcore_load` schreiben und lesen
-   ihn mit Hash-Roundtrip (Save-Version 15).
+   ihn mit Hash-Roundtrip (Save-Version 15, Regionen- und Geschichtsblock RGN3).
 4. Der Desktop-Host zeichnet in einen 480 × 270-Puffer und skaliert ganzzahlig.
 5. `preview/server.py` ruft `cpp-core/build/simcore_cli` auf; die Seite bekommt
    Snapshots und zeigt sie an. Der Server rechnet nicht selbst.
@@ -60,7 +62,8 @@ Referenzstatus. Format und Statusmodell: [patch-protocol](../00-governance/patch
 
 ```bash
 make -C cpp-core all      # libsimcore, simcore_cli, Tests, Benchmarks
-make -C cpp-core test     # 395 bestanden, 0 fehlgeschlagen (03.12.2026)
+make -C cpp-core test     # 412 bestanden, 0 fehlgeschlagen (04.12.2026)
+make -C cpp-core newworld-bench   # Lauf bis Jahr 300 und Laden, Median aus 5 Runden
 ```
 
 Voraussetzung ist ein C11-Compiler; unter Windows die lokale Toolchain in den
@@ -81,6 +84,40 @@ keine zweite Kommandozeile, die auseinanderlaufen kann.
 Stättenklick, HUD). Die statischen Belegmodi (`--assets`, `--map`, `--world`,
 `--hud`) zeichnen mit dem festen Takt aus `host/evidence_time.h` und sind
 byte-reproduzierbar.
+
+### Neue Welt sichtbar starten
+
+Der Einstieg in die Weltgeschichte läuft über den Kern, nicht über den Host:
+`--new-world <zieljahr>` prüft die Startbedingungen (`simcore_check_start`),
+startet bei Jahr 0 und läuft Jahr für Jahr über `simcore_longterm_run`, bis das
+Zieljahr erreicht ist. `--new-world-frames <zieljahr>` benutzt denselben Pfad
+und schreibt bei Jahr 0, 30 und am Zieljahr einen Frame samt Pixel-Hash nach
+`docs/09-planning/bilder/raylib-newworld-frames.json`. Beide Modi zählen kein
+Jahr im Host; die Anzeige liest `simcore_get_year`.
+
+Frame-Belege (Seed 31, Zieljahr 300): Jahr 0 → 2211 Menschen, 32 Siedlungen,
+Pixel-Hash `5a880d20f39479fd`; Jahr 30 → 2997/39, `4477bf746b4e8f31`; Jahr 300
+→ 2862/44, `858e257fc122db62`. Die Bilder liegen als
+`docs/09-planning/bilder/raylib-newworld-jahr-{0,30,300}.png` im Baum.
+
+Gerendert wurde ohne Bildschirm: Raylib 5.5 aus dem Quellbaum
+(`RAYLIB_DIR=/tmp/raylib-5.5`), weston mit `headless-backend.so`, darin
+Xwayland als X-Ersatz, GLX über Mesa-`swrast`/llvmpipe:
+
+```bash
+RAYLIB_DIR=/tmp/raylib-5.5 LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu \
+  CPATH=/tmp/xroot/usr/include make -C host
+DISPLAY=:109 LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast \
+  ./host/build/where-we-are-host --new-world-frames 300
+```
+
+`RAYLIB_DIR` zeigt auf den gebauten Raylib-Baum; ohne die Variable nimmt das
+Host-Makefile `../build/vendor/raylib-5.5`. Ein Xvfb oder Xtigervnc liefert in
+diesem Container kein GLX (`GLX extension not found`); nur der Weg über
+Xwayland trägt die OpenGL-2.1-Anforderung des Hosts.
+
+Zahlen zu Lauf- und Ladezeit, Save-Größe und Chronikumfang stehen in
+[newworld-messung](../08-validation/newworld-messung.md).
 
 ### Browser-Vorschau (lokal, kein Build)
 

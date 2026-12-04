@@ -151,7 +151,7 @@ void world_choose_home(simcore_world_t *world) {
     home->sites = 0u;
     world->home_region = (uint32_t)best;
     world->claim_count = 0;
-    world_history_push(world, (int32_t)SIMCORE_HISTORY_YEARS, SIMCORE_HISTORY_ARRIVAL,
+    world_history_push(world, -1, SIMCORE_HISTORY_ARRIVAL,
         (int32_t)home->id, SIMCORE_FACTION_PLAYER);
 }
 
@@ -163,7 +163,7 @@ simcore_result_t simcore_get_history_year(const simcore_world_t *world, int32_t 
     if (ready != SIMCORE_OK) {
         return ready;
     }
-    *out_year = SIMCORE_HISTORY_YEARS;
+    *out_year = -1;
     return SIMCORE_OK;
 }
 

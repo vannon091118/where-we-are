@@ -35,8 +35,10 @@ LONGTERM := $(BUILD_DIR)/longterm_bench
 LONGTERM_SRC := bench/longterm_bench.c bench/longterm_support.c bench/longterm_regions.c
 WAR_SCENARIO := $(BUILD_DIR)/longterm_war_scenario
 WAR_SCENARIO_SRC := bench/longterm_war_scenario.c bench/longterm_support.c bench/longterm_regions.c
-.PHONY: all clean test run bench npc-bench history longterm war-scenario m6-probe verify-m6
-all: $(TEST) $(LIB) $(STATIC) $(CLI) $(BENCH) $(NPC_BENCH) $(LONGTERM) $(WAR_SCENARIO)
+NEWWORLD_BENCH := $(BUILD_DIR)/newworld_bench
+NEWWORLD_BENCH_SRC := bench/newworld_bench.c
+.PHONY: all clean test run bench npc-bench history longterm war-scenario newworld-bench m6-probe verify-m6
+all: $(TEST) $(LIB) $(STATIC) $(CLI) $(BENCH) $(NPC_BENCH) $(LONGTERM) $(WAR_SCENARIO) $(NEWWORLD_BENCH)
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
@@ -69,6 +71,11 @@ $(WAR_SCENARIO): $(WAR_SCENARIO_SRC) $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(WAR_SCENARIO_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
 npc-bench: $(NPC_BENCH)
 	@./$(NPC_BENCH)$(EXE)
+# Messung des sichtbaren Einstiegs: Lauf bis Jahr 300 und Laden, Median aus Runden.
+$(NEWWORLD_BENCH): $(NEWWORLD_BENCH_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(NEWWORLD_BENCH_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+newworld-bench: $(NEWWORLD_BENCH)
+	@./$(NEWWORLD_BENCH)$(EXE)
 history: $(HISTORY)
 	@./$(HISTORY)$(EXE)
 longterm: $(LONGTERM)

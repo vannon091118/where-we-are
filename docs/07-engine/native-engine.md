@@ -110,6 +110,39 @@ Projektion zeichnet, der Schreiber dokumentiert nur, was gezeichnet wurde. Der
 M3.1-`--demo`-Lauf ist ein archivierter historischer Beleg und wird nicht neu
 erzeugt.
 
+### Neue Welt sichtbar starten
+
+`--new-world <zieljahr>` ist der sichtbare Einstieg: Vorprüfung der
+Startbedingungen, Start bei Jahr 0, dann ein Jahreslauf je Jahr bis zum
+gewählten Ziel (0–1000), danach Übergabe an den Spielbetrieb. Der Host zählt
+kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
+(`simcore_get_year`).
+
+`--new-world-frames <zieljahr>` läuft denselben Pfad und schreibt bei Jahr 0,
+30 und am Zieljahr einen Frame plus Pixel-Hash aus `LoadImageFromScreen` nach
+`docs/09-planning/bilder/raylib-newworld-frames.json`. Beleg (Seed 31,
+Zieljahr 300): Jahr 0 → 2211 Menschen, 32 Siedlungen, `5a880d20f39479fd`; Jahr
+30 → 2997/39, `4477bf746b4e8f31`; Jahr 300 → 2862/44, `858e257fc122db62`. Zwei
+Läufe liefern dieselben Hashes.
+
+Ohne Bildschirm braucht der Lauf drei Dinge: Raylib aus dem Quellbaum
+(`RAYLIB_DIR`), einen Wayland-Compositor mit Headless-Backend und Xwayland als
+X-Ersatz, dazu Mesa-`swrast` für GLX. Xvfb und Xtigervnc scheiden hier aus
+(`GLX: GLX extension not found`).
+
+```bash
+RAYLIB_DIR=/tmp/raylib-5.5 LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu \
+  CPATH=/tmp/xroot/usr/include make -C host
+DISPLAY=:109 LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast \
+  ./host/build/where-we-are-host --new-world-frames 300
+```
+
+Die Chronik des Laufs (was ein Jahr an Siedlungen, Herrschaft und Bevölkerung
+wirklich verändert hat) steht in
+[world-history-and-factions](../03-world/world-history-and-factions.md); Lauf-,
+Ladezeit und Save-Größe in
+[newworld-messung](../08-validation/newworld-messung.md).
+
 Auf Windows kommt die Toolchain aus `tools/w64devkit` (nicht versioniert). Der Host linkt `cpp-core/build/libsimcore.a` und `build/vendor/raylib-5.5/src/libraylib.a` statisch; Laufzeitbibliotheken der Engine gibt es nicht. OpenGL 2.1 ist die kleinste gemeinsame Grafikschnittstelle, die der Host verlangt.
 
 ## Gate-0-, M1-, M2-, M3-, M3.1-, M3.2-, M3.3- und M3.4-Beleg

@@ -89,25 +89,6 @@ void world_lt_count_regions(const simcore_world_t *world,
     }
 }
 
-/* Prüfsumme des Regionenzustands nach einem Jahr. Sie ist kein Ersatz für den
-   SHA-256 des Saves, sondern der schnelle Nachweis, dass der Jahreslauf den
-   Zustand wirklich angefasst hat. */
-uint64_t world_lt_region_hash(const simcore_world_t *world) {
-    uint64_t hash = UINT64_C(1469598103934665603);
-    for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
-        const simcore_region_t *region = &world->regions[i];
-        const uint32_t fields[] = {
-            region->id, (uint32_t)region->faction, region->population,
-            (uint32_t)region->wood, (uint32_t)region->stone, (uint32_t)region->ore,
-            (uint32_t)region->food, (uint32_t)region->sites, region->garrison,
-        };
-        for (size_t field = 0; field < sizeof(fields) / sizeof(fields[0]); ++field) {
-            hash = (hash ^ fields[field]) * UINT64_C(1099511628211);
-        }
-    }
-    return hash;
-}
-
 static uint64_t lt_chain(uint64_t hash, uint64_t value) {
     return (hash ^ value) * UINT64_C(1099511628211);
 }
@@ -202,6 +183,7 @@ static simcore_result_t longterm_run(simcore_world_t *world, int32_t start_year,
             }
         }
         world_lt_snapshot(world, after);
+        world_lt_history(world, year, start, after, &ledger);
 
         simcore_longterm_record_t record;
         memset(&record, 0, sizeof(record));

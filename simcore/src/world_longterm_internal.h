@@ -61,6 +61,13 @@ void world_lt_count_regions(const simcore_world_t *world,
                             uint32_t out[SIMCORE_FACTION_COUNT],
                             int32_t *out_dominant, uint32_t *out_alive);
 uint64_t world_lt_region_hash(const simcore_world_t *world);
+/* Chronik: eine Zeile je Region und Jahr, in der sich Siedlungen oder
+   Herrschaft wirklich geaendert haben oder der Ledger einen Bevoelkerungs-
+   verlust mit Ursache bucht. Quelle sind Zustandsvergleich und Ledger. */
+void world_lt_history(simcore_world_t *world, uint32_t year,
+                      const simcore_lt_state_t *start,
+                      const simcore_lt_state_t *after,
+                      const simcore_lt_ledger_t *ledger);
 void world_lt_caravans(simcore_world_t *world, uint32_t year,
                        simcore_longterm_view_t *view);
 void world_lt_faction_events(simcore_world_t *world, uint32_t year,

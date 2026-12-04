@@ -6,6 +6,7 @@
    Welt nach der Uebergabe als Spiel weiter tickt. */
 #include "test_harness.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 static simcore_config_t standard_config(uint64_t seed) {
@@ -110,10 +111,94 @@ static int zieljahr_null_startet_sofort(void) {
     return ok;
 }
 
+/* Der Jahreslauf schreibt die Chronik selbst. Nach 300 Jahren stehen mehr
+   Zeilen als nach 50, jede traegt ihr echtes Jahr, die Vorgeschichte bleibt
+   negativ, und Save plus Laden erhalten die Liste samt Zustands-Hash. */
+static int jahreslauf_schreibt_geschichte(void) {
+    simcore_config_t cfg = standard_config(31);
+    simcore_world_t *world = NULL;
+    simcore_world_t *loaded = NULL;
+    simcore_longterm_view_t view;
+    memset(&view, 0, sizeof(view));
+    if (simcore_create(&world) != SIMCORE_OK
+        || simcore_start_world(world, &cfg, 0, &view) != SIMCORE_OK) {
+        simcore_destroy(world);
+        return 0;
+    }
+    uint32_t vorlauf = 0;
+    uint32_t nach50 = 0;
+    uint32_t nach300 = 0;
+    int ok = simcore_get_history_count(world, &vorlauf) == SIMCORE_OK && vorlauf > 0;
+    for (uint32_t i = 0; ok && i < vorlauf; ++i) {
+        simcore_history_view_t entry;
+        memset(&entry, 0, sizeof(entry));
+        ok = simcore_get_history(world, i, &entry) == SIMCORE_OK && entry.year < 0;
+    }
+    for (int32_t jahr = 1; ok && jahr <= 300; ++jahr) {
+        memset(&view, 0, sizeof(view));
+        ok = simcore_longterm_run(world, jahr - 1, 1, SIMCORE_LONGTERM_ALL,
+                                  &view) == SIMCORE_OK;
+        if (jahr == 50) {
+            ok = ok && simcore_get_history_count(world, &nach50) == SIMCORE_OK;
+        }
+    }
+    ok = ok && simcore_get_history_count(world, &nach300) == SIMCORE_OK
+        && nach300 > nach50 && nach50 > 0u;
+    int32_t letztes = 301;
+    uint32_t gespielt = 0;
+    for (uint32_t i = 0; ok && i < nach300; ++i) {
+        simcore_history_view_t entry;
+        memset(&entry, 0, sizeof(entry));
+        ok = simcore_get_history(world, i, &entry) == SIMCORE_OK;
+        if (entry.year >= 0) {
+            ok = ok && entry.year <= 300 && entry.year <= letztes;
+            letztes = entry.year;
+            gespielt += 1u;
+        }
+    }
+    ok = ok && gespielt >= 10u;
+    size_t size = 0;
+    uint8_t *buffer = NULL;
+    if (ok && simcore_save_size(world, &size) == SIMCORE_OK && size > 0) {
+        buffer = (uint8_t *)malloc(size);
+    }
+    ok = ok && buffer != NULL && simcore_save(world, buffer, size) == SIMCORE_OK;
+    uint8_t vorher[32];
+    uint8_t nachher[32];
+    memset(vorher, 0, sizeof(vorher));
+    memset(nachher, 0, sizeof(nachher));
+    ok = ok && simcore_get_hash(world, vorher) == SIMCORE_OK;
+    if (ok && simcore_create(&loaded) == SIMCORE_OK
+        && simcore_init(loaded, &cfg) == SIMCORE_OK
+        && simcore_load(loaded, buffer, size) == SIMCORE_OK) {
+        uint32_t nachher_anzahl = 0;
+        simcore_history_view_t alt;
+        simcore_history_view_t neu;
+        memset(&alt, 0, sizeof(alt));
+        memset(&neu, 0, sizeof(neu));
+        ok = simcore_get_history_count(loaded, &nachher_anzahl) == SIMCORE_OK
+            && nachher_anzahl == nach300
+            && simcore_get_history(world, 0, &alt) == SIMCORE_OK
+            && simcore_get_history(loaded, 0, &neu) == SIMCORE_OK
+            && alt.year == neu.year && alt.kind == neu.kind
+            && alt.region == neu.region && alt.faction == neu.faction
+            && simcore_get_hash(loaded, nachher) == SIMCORE_OK
+            && memcmp(vorher, nachher, sizeof(vorher)) == 0;
+    } else {
+        ok = 0;
+    }
+    free(buffer);
+    simcore_destroy(loaded);
+    simcore_destroy(world);
+    return ok;
+}
+
 void run_new_world_tests(void) {
     CHECK("neue Welt: tote Gewichte werden abgelehnt",
           preflight_lehnt_tote_gewichte_ab());
     CHECK("neue Welt: Jahreslauf bis 30 und Uebergabe",
           jahreslauf_und_uebergabe());
     CHECK("neue Welt: Zieljahr 0 startet sofort", zieljahr_null_startet_sofort());
+    CHECK("neue Welt: Jahreslauf schreibt die Chronik",
+          jahreslauf_schreibt_geschichte());
 }

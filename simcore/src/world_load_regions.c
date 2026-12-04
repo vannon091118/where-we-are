@@ -20,8 +20,14 @@ simcore_result_t world_load_regions(simcore_world_t *world, const uint8_t *buffe
     }
     const uint8_t *head = buffer + blocks->regions_offset;
     size_t pos = 8;
+    /* RGN3 traegt die grosse Chronik, RGN2 die alten zwoelf Zeilen. Beide
+       werden gelesen; die Zahl der Zeilen haengt an der Blockfassung. */
+    uint32_t history_slots = (uint32_t)HISTORY_SLOTS_V1;
     if (blocks->has_year) {
-        if (read_u32_le(head + 4) != REGION_BLOCK_VERSION) {
+        uint32_t block_version = read_u32_le(head + 4);
+        if (block_version == REGION_BLOCK_VERSION) {
+            history_slots = (uint32_t)SIMCORE_HISTORY_SLOTS;
+        } else if (block_version != REGION_BLOCK_VERSION_V2) {
             return SIMCORE_ERR_SAVE_CORRUPT;
         }
         world->year = read_i32_le(head + 8);
@@ -68,7 +74,7 @@ simcore_result_t world_load_regions(simcore_world_t *world, const uint8_t *buffe
     }
     uint32_t count = read_u32_le(head + pos);
     pos += 4;
-    if (count > (uint32_t)SIMCORE_HISTORY_SLOTS) {
+    if (count > history_slots) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
     world->history_count = count;

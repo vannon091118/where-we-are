@@ -1,5 +1,5 @@
 {
-  "authorization": "CHG-15",
+  "authorization": "CHG-17",
   "commands": [
     {
       "id": 1,
@@ -252,11 +252,11 @@
   },
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
   "expected": {
-    "coreHash": "6c4bf815ea41c6c2f8ac07ff55c0ae921e4a4258cc691e5c338cad93279b1de9",
+    "coreHash": "fb7658ab6d5b4504705745dc9f782c237cec9faa3b36935178f7af6551a5638f",
     "day": 0,
     "saveRoundTrip": 1,
-    "saveSha256": "11062cdc932de3cc73d4fa4cce2bf8ded392834587b44ed2e5c9dcefbb6516df",
-    "saveSize": 62542,
+    "saveSha256": "bb3037b4bb210b19beda894c1dfcbf1d9f36ea98d46cd216176fdc23fa47447f",
+    "saveSize": 95118,
     "tick": 0
   },
   "note": "Erzeugt von scripts/parity.py --write. Pruefung: make parity-check.",

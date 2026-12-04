@@ -79,12 +79,21 @@
    erkannt; ein Save ohne ihn laedt die Welt wie bisher aus dem Seed. */
 #define REGION_BLOCK_TAG UINT32_C(0x4e474552)
 #define REGION_BLOCK_TAG_V2 UINT32_C(0x324e4752)
-#define REGION_BLOCK_VERSION 2u
+#define REGION_BLOCK_TAG_V3 UINT32_C(0x334e4752)
+#define REGION_BLOCK_VERSION 3u
+#define REGION_BLOCK_VERSION_V2 2u
 #define REGION_RECORD_SIZE 48u
 #define HISTORY_RECORD_SIZE 16u
+/* Die alten Bloecke schrieben zwoelf Geschichtszeilen. Die Zahl bleibt hier
+   eingefroren, damit ein Save von vor RGN3 weiter geladen werden kann; sie
+   folgt nicht mehr SIMCORE_HISTORY_SLOTS. */
+#define HISTORY_SLOTS_V1 12u
 #define SAVE_REGION_SIZE_V1 ((size_t)(8u \
     + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE \
-    + 4u + SIMCORE_HISTORY_SLOTS * HISTORY_RECORD_SIZE))
+    + 4u + HISTORY_SLOTS_V1 * HISTORY_RECORD_SIZE))
+#define SAVE_REGION_SIZE_V2 ((size_t)(16u \
+    + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE \
+    + 4u + HISTORY_SLOTS_V1 * HISTORY_RECORD_SIZE))
 #define SAVE_REGION_SIZE ((size_t)(16u \
     + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE \
     + 4u + SIMCORE_HISTORY_SLOTS * HISTORY_RECORD_SIZE))

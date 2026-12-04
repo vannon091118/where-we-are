@@ -212,6 +212,8 @@ cpp-core/build/world_longterm_environment.d
 cpp-core/build/world_longterm_environment.o
 cpp-core/build/world_longterm_events.d
 cpp-core/build/world_longterm_events.o
+cpp-core/build/world_longterm_history.d
+cpp-core/build/world_longterm_history.o
 cpp-core/build/world_longterm_people.d
 cpp-core/build/world_longterm_people.o
 cpp-core/build/world_longterm_trace.d
