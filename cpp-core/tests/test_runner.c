@@ -36,6 +36,7 @@ static const test_suite_t suites[] = {
     { "world_start", run_world_start_tests },
     { "new_world", run_new_world_tests },
     { "world_save", run_world_save_tests },
+    { "world_save_legacy", run_world_save_legacy_tests },
     { "longterm_world", run_longterm_world_tests },
     { "walk", run_walk_tests },
     { "agent", run_agent_tests },

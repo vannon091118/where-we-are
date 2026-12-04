@@ -95,13 +95,22 @@ und schreibt bei Jahr 0, 30 und am Zieljahr einen Frame samt Pixel-Hash nach
 `docs/09-planning/bilder/raylib-newworld-frames.json`. Beide Modi zählen kein
 Jahr im Host; die Anzeige liest `simcore_get_year`.
 
+Die Chronik steht im Bild: `host/history_panel.c` zeichnet unten links
+„CHRONIK Jahr … N Zeilen“ und die sechs jüngsten Einträge aus
+`simcore_get_history`; dieselbe Funktion schreibt die Zeilen als JSON in den
+Frame-Beleg. Kein zweiter Zähler, keine Attrappe — die Anzeige liest den
+Kernzustand, den auch `newworld` ausgibt.
+
 Frame-Belege (Seed 20261128, der `HOST_SEED` aus
 `host/generated_content.h`, Zieljahr 300): Jahr 0 → 2211 Menschen, 32
-Siedlungen, Pixel-Hash `5a880d20f39479fd`; Jahr 30 → 2997/39, `4477bf746b4e8f31`;
-Jahr 300 → 2862/44, `858e257fc122db62`. Dieselben Zahlen liefert
-`newworld 20261128 300` im Kern; Seed 31 ist ein anderer Lauf (Jahr 0: 1888
-Menschen, 28 Siedlungen) und traegt diese Belege nicht. Die Bilder liegen als
-`docs/09-planning/bilder/raylib-newworld-jahr-{0,30,300}.png` im Baum.
+Siedlungen, 29 Chronikzeilen, Pixel-Hash `fc4d4d94eb972a09`; Jahr 30 →
+2997/39, 47 Zeilen, `a93d2ec531395924`; Jahr 300 → 2862/44, 218 Zeilen,
+`ede6eb0a8334060c`. Dieselben Zahlen liefert `newworld 20261128 300` im Kern
+(29/47/218 Geschichte); Seed 31 ist ein anderer Lauf (Jahr 0: 1888 Menschen, 28
+Siedlungen) und traegt diese Belege nicht. Die Pixel-Hashes haben sich mit dem
+Chronik-Panel geaendert; die alten Werte ohne Panel sind damit ungueltig. Die
+Bilder liegen als `docs/09-planning/bilder/raylib-newworld-jahr-{0,30,300}.png`
+im Baum.
 
 Gerendert wurde ohne Bildschirm: Raylib 5.5 aus dem Quellbaum
 (`RAYLIB_DIR=/tmp/raylib-5.5`), weston mit `headless-backend.so`, darin
@@ -110,9 +119,15 @@ Xwayland als X-Ersatz, GLX über Mesa-`swrast`/llvmpipe:
 ```bash
 RAYLIB_DIR=/tmp/raylib-5.5 LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu \
   CPATH=/tmp/xroot/usr/include make -C host
-DISPLAY=:109 LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast \
+DISPLAY=:109 LD_LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu \
+  LIBGL_DRIVERS_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu/dri \
+  LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast \
   ./host/build/where-we-are-host --new-world-frames 300
 ```
+
+Ohne `LD_LIBRARY_PATH` scheitert GLFW mit „X11: Failed to load Xlib“; ohne
+`LIBGL_DRIVERS_PATH` fehlt `swrast_dri.so` und die GLX-Kontext-Erzeugung bricht
+ab. Beides steht im Lauf vom 2026-12-04 so.
 
 `RAYLIB_DIR` zeigt auf den gebauten Raylib-Baum; ohne die Variable nimmt das
 Host-Makefile `../build/vendor/raylib-5.5`. Ein Xvfb oder Xtigervnc liefert in

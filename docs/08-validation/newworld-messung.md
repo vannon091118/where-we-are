@@ -62,7 +62,33 @@ Die Chronik selbst ist im Kerntest belegt:
 `cpp-core/tests/test_new_world.c` prüft, dass die Zeilenzahl von 50 auf 300
 Jahre wächst, dass gespielte Zeilen Jahre zwischen 1 und 300 tragen, dass die
 Vorgeschichte negativ zählt und dass Save plus Laden Liste und Hash unverändert
-lassen (`./cpp-core/build/test_simcore`, Exit 0).
+lassen (`./cpp-core/build/test_simcore`, Exit 0, 414 bestanden).
+Der Altblock-Test `cpp-core/tests/test_world_save_legacy.c` baut einen RGN2-Save
+mit zwölf Zeilen, lädt ihn und vergleicht Jahr, Anzahl und jede Zeile; zwei
+Gegenproben halten ihn: dreizehn Zeilen müssen als `SIMCORE_ERR_SAVE_CORRUPT`
+abgelehnt werden, und eine geänderte Art im Altblock muss nach dem Laden
+ankommen.
+
+## Host-Beleg: die Chronik im Bild
+
+Der Frame-Lauf zeigt die Chronik, nicht nur den Kern:
+`host/history_panel.c` zeichnet unten links „CHRONIK Jahr … N Zeilen“ und die
+sechs jüngsten Einträge aus `simcore_get_history`; dieselbe Funktion schreibt
+sie als JSON (`chronik`, `chronikZeilen`) in
+`docs/09-planning/bilder/raylib-newworld-frames.json`. Lauf vom 04.12.2026,
+Seed 20261128, Zieljahr 300 (`--new-world-frames 300`, Exit 0):
+
+| Jahr | Bevölkerung | Siedlungen | Chronikzeilen | Pixel-Hash |
+|---|---:|---:|---:|---|
+| 0 | 2211 | 32 | 29 | `fc4d4d94eb972a09` |
+| 30 | 2997 | 39 | 47 | `a93d2ec531395924` |
+| 300 | 2862 | 44 | 218 | `ede6eb0a8334060c` |
+
+Die Chronikzahlen sind gegen den Kern geprüft: `newworld 20261128 300` meldet
+für dieselben Jahre 29, 47 und 218 Zeilen und dieselben Bevölkerungs- und
+Siedlungszahlen. Die Pixel-Hashes haben sich mit dem Panel gegenüber dem Lauf
+ohne Chronik geändert; die alten Werte (`5a880d20…`, `4477bf74…`, `858e257f…`)
+gelten nicht mehr.
 
 ## Grenzen
 

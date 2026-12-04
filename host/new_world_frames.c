@@ -7,6 +7,7 @@
 #include "assets.h"
 #include "font.h"
 #include "hash.h"
+#include "history_panel.h"
 #include "view.h"
 #include "world.h"
 #include "world_evidence.h"
@@ -22,6 +23,7 @@ typedef struct {
     int32_t jahr;
     uint32_t population;
     uint32_t sites;
+    uint32_t chronik;
     char hash[17];
     char pfad[128];
     bool ok;
@@ -65,15 +67,18 @@ static bool frame_ablegen(host_world_view_t *view, simcore_world_t *world,
         UnloadImage(bild);
     }
     welt_summen(world, &beleg->population, &beleg->sites);
+    uint32_t zeilen = 0;
+    if (simcore_get_history_count(world, &zeilen) != SIMCORE_OK) zeilen = 0;
+    beleg->chronik = zeilen;
     beleg->ok = ok;
-    printf("%s Jahr %d Bevoelkerung %u Siedlungen %u hash %s\n",
+    printf("%s Jahr %d Bevoelkerung %u Siedlungen %u Chronik %u hash %s\n",
            ok ? "FRAME" : "BLOCK", (int)beleg->jahr, beleg->population,
-           beleg->sites, ok ? beleg->hash : "-");
+           beleg->sites, beleg->chronik, ok ? beleg->hash : "-");
     return ok;
 }
 
 static bool json_schreiben(const frame_beleg_t *belege, int anzahl,
-                           int32_t zieljahr) {
+                           int32_t zieljahr, const simcore_world_t *world) {
     FILE *fh = fopen(FRAME_JSON, "w");
     if (!fh) return false;
     fprintf(fh, "{\n  \"zieljahr\": %d,\n"
@@ -81,15 +86,22 @@ static bool json_schreiben(const frame_beleg_t *belege, int anzahl,
                 ",\n"
                 "  \"ablauf\": \"simcore_check_start, simcore_init, "
                 "simcore_longterm_run je Jahr, simcore_get_region, "
-                "simcore_get_year\",\n"
-                "  \"frames\": [\n", (int)zieljahr);
+                "simcore_get_year, simcore_get_history_count\",\n",
+            (int)zieljahr);
+    if (!host_history_json(fh, world)) {
+        fclose(fh);
+        return false;
+    }
+    fprintf(fh, "  \"frames\": [\n");
     for (int i = 0; i < anzahl; ++i) {
         fprintf(fh, "    {\"jahr\": %d, \"population\": %u, \"sites\": %u, "
+                    "\"chronikZeilen\": %u, "
                     "\"pixelHash\": \"%s\", \"pfad\": \"%s\", "
-                    "\"notiz\": \"Jahr, Weltbevoelkerung und Siedlungen aus den "
-                    "Regionen des Kerns\"}%s\n",
+                    "\"notiz\": \"Jahr, Weltbevoelkerung, Siedlungen und "
+                    "Chronikzeilen aus dem Kern\"}%s\n",
                 (int)belege[i].jahr, belege[i].population, belege[i].sites,
-                belege[i].hash, belege[i].pfad, i + 1 < anzahl ? "," : "");
+                belege[i].chronik, belege[i].hash, belege[i].pfad,
+                i + 1 < anzahl ? "," : "");
     }
     fprintf(fh, "  ]\n}\n");
     fclose(fh);
@@ -153,7 +165,7 @@ int host_run_new_world_frames(simcore_world_t *world, int32_t zieljahr) {
         }
     }
 
-    bool json = anzahl > 0 && json_schreiben(belege, anzahl, zieljahr);
+    bool json = anzahl > 0 && json_schreiben(belege, anzahl, zieljahr, world);
     bool verschiedene = anzahl >= 2
         && strcmp(belege[0].hash, belege[anzahl - 1].hash) != 0;
     printf("BELEG Frames %d, Hash verschieden %s, JSON %s\n", anzahl,

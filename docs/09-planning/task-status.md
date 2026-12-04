@@ -9,7 +9,7 @@ committeten Beleg; angekündigte Arbeit ist kein Haken.
 
 ```bash
 python scripts/preflight.py                         # PASS, Bericht artifacts/preflight-report.md
-make -C cpp-core test                               # 412/0
+make -C cpp-core test                               # 414/0 (neu: RGN2-Altblock)
 make -C cpp-core newworld-bench                     # ERGEBNIS: PASS, Median 3.102 ms / 0.383 ms
 python scripts/verify_m50.py                        # PASS
 python scripts/verify_m6.py                         # PASS

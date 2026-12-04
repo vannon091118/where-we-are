@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from datetime import date
 from pathlib import Path
+
+# Kein Bytecode im Baum: die Erwartungsliste beschreibt den gebauten Stand, und
+# ein zufaellig geschriebenes .pyc macht sie sonst nach jedem Skriptlauf alt.
+os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+sys.dont_write_bytecode = True
 
 from preflight_budget import (
     check_budget,

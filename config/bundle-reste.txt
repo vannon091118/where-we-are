@@ -151,6 +151,10 @@ artifacts/preflight-report.md
 build/assets/atlas.bin
 build/assets/atlas.png
 build/assets/manifest.json
+cpp-core/build/bench_npc
+cpp-core/build/bench_npc.d
+cpp-core/build/bench_tick
+cpp-core/build/bench_tick.d
 cpp-core/build/camera.d
 cpp-core/build/camera.o
 cpp-core/build/determinism.d
@@ -164,6 +168,12 @@ cpp-core/build/field_geometry.o
 cpp-core/build/host_headless
 cpp-core/build/libsimcore.a
 cpp-core/build/libsimcore.so
+cpp-core/build/longterm_bench
+cpp-core/build/longterm_bench.d
+cpp-core/build/longterm_war_scenario
+cpp-core/build/longterm_war_scenario.d
+cpp-core/build/newworld_bench
+cpp-core/build/newworld_bench.d
 cpp-core/build/raylib_stub.d
 cpp-core/build/raylib_stub.o
 cpp-core/build/sim_host_headless.d

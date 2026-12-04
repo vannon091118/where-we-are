@@ -142,6 +142,15 @@ Pfade, doppelte Trenner, Backslashes und ein `.`-Segment sind ungueltig;
 Generatorordner oder Bytecode wird als `Liste veraltet: + <pfad>` gemeldet,
 jeder andere als `nicht aus Basis+Bundle und nicht erwartet: <pfad>`.
 
+Der Kanon fuer die Generatorordner ist ein Bausatz, nicht ein Zufall: das Gate
+baut `make -C cpp-core clean all` und danach `scripts/build_asset_atlas.py`
+(`scripts/preflight_build.py`). Nur diese Artefakte stehen in der Liste; die
+Benchmarks gehoeren dazu, die Objekte von `make host-headless` nicht. Wer einen
+anderen Bausatz faehrt, bekommt eine veraltete Liste gemeldet — das ist die
+Aussage, nicht ein Fehler. `.pyc` entsteht im Gate nicht, weil Preflight und
+`ci_lokal.sh` `PYTHONDONTWRITEBYTECODE=1` setzen; ein fremdes `.pyc` bleibt
+damit ein Befund.
+
 `scripts/patcher/bundle_reste.py` ist der einzige Eigentuemer der Liste:
 `--check` vergleicht, `--schreiben` schreibt, `--neu <pfad>` uebernimmt genau den genannten Pfad.
 Ohne `--neu` endet ein Schreibversuch mit Exit 1 und unveraenderter Liste, damit

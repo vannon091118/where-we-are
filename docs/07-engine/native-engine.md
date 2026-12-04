@@ -120,10 +120,18 @@ kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
 
 `--new-world-frames <zieljahr>` läuft denselben Pfad und schreibt bei Jahr 0,
 30 und am Zieljahr einen Frame plus Pixel-Hash aus `LoadImageFromScreen` nach
-`docs/09-planning/bilder/raylib-newworld-frames.json`. Beleg (Seed 20261128, der `HOST_SEED`; Seed 31 ist ein anderer Lauf mit
-Jahr 0 → 1888/28, Zieljahr 300): Jahr 0 → 2211 Menschen, 32 Siedlungen, `5a880d20f39479fd`; Jahr
-30 → 2997/39, `4477bf746b4e8f31`; Jahr 300 → 2862/44, `858e257fc122db62`. Zwei
-Läufe liefern dieselben Hashes.
+`docs/09-planning/bilder/raylib-newworld-frames.json`. Beleg (Seed 20261128,
+der `HOST_SEED`; Seed 31 ist ein anderer Lauf mit Jahr 0 → 1888/28, Zieljahr
+300): Jahr 0 → 2211 Menschen, 32 Siedlungen, 29 Chronikzeilen,
+`fc4d4d94eb972a09`; Jahr 30 → 2997/39, 47 Zeilen, `a93d2ec531395924`; Jahr 300
+→ 2862/44, 218 Zeilen, `ede6eb0a8334060c`.
+
+Im Bild steht seit dem 2026-12-04 das Chronik-Panel: `host/history_panel.c`
+zeigt „CHRONIK Jahr 300  218 Zeilen“ und die sechs jüngsten Einträge mit Jahr,
+Art, Region und Fraktion aus `simcore_get_history`. Die Zeilen sind dieselben,
+die der JSON-Beleg unter `chronik` führt, und die Zahl stimmt mit
+`newworld 20261128 300` überein (218). Die Pixel-Hashes haben sich mit dem
+Panel geändert; ältere Hashes ohne Panel gelten nicht mehr.
 
 Ohne Bildschirm braucht der Lauf drei Dinge: Raylib aus dem Quellbaum
 (`RAYLIB_DIR`), einen Wayland-Compositor mit Headless-Backend und Xwayland als
@@ -133,7 +141,9 @@ X-Ersatz, dazu Mesa-`swrast` für GLX. Xvfb und Xtigervnc scheiden hier aus
 ```bash
 RAYLIB_DIR=/tmp/raylib-5.5 LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu \
   CPATH=/tmp/xroot/usr/include make -C host
-DISPLAY=:109 LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast \
+DISPLAY=:109 LD_LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu \
+  LIBGL_DRIVERS_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu/dri \
+  LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=swrast \
   ./host/build/where-we-are-host --new-world-frames 300
 ```
 

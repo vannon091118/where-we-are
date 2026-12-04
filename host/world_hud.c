@@ -3,6 +3,7 @@
 #include "world_hud.h"
 #include "font.h"
 #include "generated_content.h"
+#include "history_panel.h"
 #include "ui_shared.h"
 #include "view.h"
 
@@ -82,6 +83,9 @@ void host_world_hud_draw(const host_world_view_t *view,
              provisions.deaths, provisions.arrivals, provisions.hungry,
              citizens);
     host_font_draw(line, 6.0f, 36.0f, 8, (Color){ 206, 148, 138, 255 });
+    /* Die Chronik kommt aus dem Kern; das Panel zeigt dieselben Zeilen, die der
+       Frame-Beleg als JSON schreibt. */
+    host_history_panel_draw(world);
 
     /* Vollstaendige Welt: vier Spalten, drei Reihen, Farbe ist der Besitz.
        Die Karte sitzt in derselben Ansicht, nicht in einem zweiten Fenster. */

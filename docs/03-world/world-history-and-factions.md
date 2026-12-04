@@ -65,7 +65,18 @@ schreibt nichts; ein Lauf über 300 Jahre kam mit Seed 31 auf 244 Zeilen
 Die Zeilen sind Weltzustand: sie stehen im Save (Block RGN3), überleben das
 Laden und gehen in den Zustands-Hash ein wie Regionen und Bevölkerung. Ist der
 Platz voll, fällt die älteste Zeile heraus; die Liste bleibt nach Jahren
-absteigend sortiert.
+absteigend sortiert. Ein Save aus der Zeit davor (RGN2 mit zwölf Zeilen) lädt
+weiter und liefert genau diese zwölf Zeilen; `cpp-core/tests/test_world_save_legacy.c`
+baut den Altblock Byte für Byte und prüft Jahr, Anzahl und Inhalt, mit zwei
+Gegenproben: dreizehn Zeilen sind ungültig, und eine Änderung im Altblock muss
+im geladenen Zustand ankommen.
+
+Im Host ist die Chronik sichtbar: `host/history_panel.c` zeichnet unten links
+„CHRONIK Jahr … N Zeilen“ und die sechs jüngsten Einträge mit Jahr, Art, Region
+und Fraktion aus `simcore_get_history`. Es gibt dort keinen zweiten Zähler; der
+Frame-Beleg führt dieselben Zeilen als JSON. Beleg: Frame-Lauf vom 04.12.2026,
+Jahr 300, 218 Zeilen — dieselbe Zahl, die `newworld 20261128 300` im Kern
+ausgibt.
 
 ## Determinismus
 
