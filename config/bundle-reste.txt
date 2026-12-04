@@ -204,6 +204,8 @@ cpp-core/build/world_load_field.d
 cpp-core/build/world_load_field.o
 cpp-core/build/world_load_records.d
 cpp-core/build/world_load_records.o
+cpp-core/build/world_load_regions.d
+cpp-core/build/world_load_regions.o
 cpp-core/build/world_longterm.d
 cpp-core/build/world_longterm.o
 cpp-core/build/world_longterm_environment.d
@@ -242,6 +244,8 @@ cpp-core/build/world_rooms.d
 cpp-core/build/world_rooms.o
 cpp-core/build/world_serialize.d
 cpp-core/build/world_serialize.o
+cpp-core/build/world_serialize_regions.d
+cpp-core/build/world_serialize_regions.o
 cpp-core/build/world_sites.d
 cpp-core/build/world_sites.o
 cpp-core/build/world_skill.d

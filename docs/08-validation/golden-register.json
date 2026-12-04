@@ -1,13 +1,14 @@
 {
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
-  "contractAuthorization": "CHG-11",
-  "coreHash": "c3d1a10c972f9ddcf555ce3bb404b221a793556706a03150f99248fcb120c09f",
+  "contractAuthorization": "CHG-13",
+  "coreHash": "fd438de9c2ad04b48c7be46879b84ae7868261fdc7edf97365056b74ddd9cbb6",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "generatedAt": "2026-12-04",
   "kernelPaths": "simcore",
   "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
-  "saveSha256": "66a103b5884e755d286f2cf47a1f7f8fd475b320eeca465ac1e918d64076ea15",
-  "saveSize": 61754,
+  "saveSha256": "c4dc49be8f08c21d011621b515d1c6eabab4c6e60bcdb836c02e3d5a649f2c04",
+  "saveSize": 62534,
   "schemaVersion": 1,
-  "startHash": "c3d1a10c972f9ddcf555ce3bb404b221a793556706a03150f99248fcb120c09f"
+  "startChange": "CHG-14 Regionen und Geschichte im Save: Startzustand traegt den Regionenblock.",
+  "startHash": "fbd7fdcabd95593fc7f025f232662d4f5d231afa0c209f057822151a31557ba2"
 }

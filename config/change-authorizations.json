@@ -1,91 +1,105 @@
 {
-  "schemaVersion": 1,
-  "zweck": "Einmal-Freigaben fuer Vertrags- und Startzustands-Aenderungen. Nur aus HEAD gelesen.",
-  "regel": "Je Aenderung ein eigener Commit mit Grund, authorizedBy und date. Die ID wird beim Binden in content/parity.json oder docs/08-validation/golden-register.json eingetragen und ist damit verbraucht.",
-  "authorizations": [
-    {
-      "id": "CHG-1",
-      "kind": "contract",
-      "reason": "Ration und Hunger im Paritaetsvektor wirklich durchlaufen lassen (Auftrag: Vektor erreicht den Essenspfad nicht); Neubindung von Vertrag und Golden-Register.",
-      "authorizedBy": "owner",
-      "date": "2026-11-30"
-    },
-    {
-      "id": "CHG-2",
-      "kind": "contract",
-      "reason": "Territoriale Ressourcen im Paritaetsvektor belegen: der Vektor beansprucht eine Region und muss den Tagesertrag sehen (Auftrag: Phase 4 abschliessen).",
-      "authorizedBy": "owner",
-      "date": "2026-11-30"
-    },
-    {
-      "id": "CHG-3",
-      "kind": "contract",
-      "reason": "Territorialen Ertrag an den fehlenden Rohstoff binden: der Vektor beansprucht zusaetzlich eine holzreiche Region, damit Holz- und Erzwert auseinanderfallen und die Auswahl im Hash wirkt.",
-      "authorizedBy": "owner",
-      "date": "2026-11-30"
-    },
-    {
-      "id": "CHG-4",
-      "kind": "contract",
-      "reason": "Staettenbau im Paritaetsvektor belegen: der Vektor baut aus freiem Boden eine Schmiede, damit der Kernbefehl buildsite im kanonischen Vektor wirkt und nicht wirkungslos bleibt.",
-      "authorizedBy": "owner",
-      "date": "2026-12-01"
-    },
-    {
-      "id": "CHG-5",
-      "kind": "contract",
-      "reason": "Handsammeln im Paritaetsvektor belegen: die fuenf hand_gather-Rezepte kommen ohne Werkzeug aus, verbrauchen ihre Quelle und der Host meldet die Zusatzmaterialien an; der Vektor muss den neuen Rezeptstand und die Quellenertzuege abbilden.",
-      "authorizedBy": "owner",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "CHG-6",
-      "kind": "contract",
-      "reason": "Holzlimit im Paritaetsvektor belegen: chop_log verbraucht am Baum einen Ast, der Baum hat 24000 Aeste Startvorrat und waechst nicht nach; der Vektor muss Rezept-Eingang, Quelle und endlichen Startbestand abbilden.",
-      "authorizedBy": "owner",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "CHG-7",
-      "kind": "contract",
-      "reason": "Merge von main in den Menue-Branch: Paritaetsvertrag und Golden-Register werden nach dem Zusammenfuehren beider Content-Staende neu geschrieben; dieselbe Freigabe deckt Vertrag und Startzustand.",
-      "authorizedBy": "owner",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "CHG-8",
-      "kind": "start",
-      "reason": "Merge von main in den Menue-Branch: der Startzustand vereinigt Planet-Wrap mit den Aenderungen aus main und wird nach dem Zusammenfuehren neu gemessen.",
-      "authorizedBy": "owner",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "CHG-9",
-      "kind": "contract",
-      "reason": "SHA-256-Korrektur im Kern: simcore_sha256 schrieb die Bit-Laenge little-endian in den Pad-Block, jeder Digest ausser dem Leervektor war falsch; Vertrag und Golden-Register werden neu gebunden.",
-      "authorizedBy": "owner",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "CHG-10",
-      "kind": "start",
-      "reason": "SHA-256-Korrektur im Kern: der Startzustand wird nach dem korrigierten Digest neu gemessen (coreHash, startHash, saveSha256).",
-      "authorizedBy": "owner",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "CHG-11",
-      "kind": "contract",
-      "reason": "Startpfad im Paritaetsvertrag: der Vektor beginnt eine neue Welt bei Jahr 0 und laesst sie 120 Jahre laufen; Vertrag und Golden-Register werden neu gebunden.",
-      "authorizedBy": "owner",
-      "date": "2026-12-04"
-    },
-    {
-      "id": "CHG-12",
-      "kind": "start",
-      "reason": "Startpfad im Paritaetsvertrag: der Startzustand wird nach dem neuen Vektorschritt neu gemessen (coreHash, saveSha256).",
-      "authorizedBy": "owner",
-      "date": "2026-12-04"
-    }
-  ]
+ "schemaVersion": 1,
+ "zweck": "Einmal-Freigaben fuer Vertrags- und Startzustands-Aenderungen. Nur aus HEAD gelesen.",
+ "regel": "Je Aenderung ein eigener Commit mit Grund, authorizedBy und date. Die ID wird beim Binden in content/parity.json oder docs/08-validation/golden-register.json eingetragen und ist damit verbraucht.",
+ "authorizations": [
+  {
+   "id": "CHG-1",
+   "kind": "contract",
+   "reason": "Ration und Hunger im Paritaetsvektor wirklich durchlaufen lassen (Auftrag: Vektor erreicht den Essenspfad nicht); Neubindung von Vertrag und Golden-Register.",
+   "authorizedBy": "owner",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "CHG-2",
+   "kind": "contract",
+   "reason": "Territoriale Ressourcen im Paritaetsvektor belegen: der Vektor beansprucht eine Region und muss den Tagesertrag sehen (Auftrag: Phase 4 abschliessen).",
+   "authorizedBy": "owner",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "CHG-3",
+   "kind": "contract",
+   "reason": "Territorialen Ertrag an den fehlenden Rohstoff binden: der Vektor beansprucht zusaetzlich eine holzreiche Region, damit Holz- und Erzwert auseinanderfallen und die Auswahl im Hash wirkt.",
+   "authorizedBy": "owner",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "CHG-4",
+   "kind": "contract",
+   "reason": "Staettenbau im Paritaetsvektor belegen: der Vektor baut aus freiem Boden eine Schmiede, damit der Kernbefehl buildsite im kanonischen Vektor wirkt und nicht wirkungslos bleibt.",
+   "authorizedBy": "owner",
+   "date": "2026-12-01"
+  },
+  {
+   "id": "CHG-5",
+   "kind": "contract",
+   "reason": "Handsammeln im Paritaetsvektor belegen: die fuenf hand_gather-Rezepte kommen ohne Werkzeug aus, verbrauchen ihre Quelle und der Host meldet die Zusatzmaterialien an; der Vektor muss den neuen Rezeptstand und die Quellenertzuege abbilden.",
+   "authorizedBy": "owner",
+   "date": "2026-12-03"
+  },
+  {
+   "id": "CHG-6",
+   "kind": "contract",
+   "reason": "Holzlimit im Paritaetsvektor belegen: chop_log verbraucht am Baum einen Ast, der Baum hat 24000 Aeste Startvorrat und waechst nicht nach; der Vektor muss Rezept-Eingang, Quelle und endlichen Startbestand abbilden.",
+   "authorizedBy": "owner",
+   "date": "2026-12-03"
+  },
+  {
+   "id": "CHG-7",
+   "kind": "contract",
+   "reason": "Merge von main in den Menue-Branch: Paritaetsvertrag und Golden-Register werden nach dem Zusammenfuehren beider Content-Staende neu geschrieben; dieselbe Freigabe deckt Vertrag und Startzustand.",
+   "authorizedBy": "owner",
+   "date": "2026-12-03"
+  },
+  {
+   "id": "CHG-8",
+   "kind": "start",
+   "reason": "Merge von main in den Menue-Branch: der Startzustand vereinigt Planet-Wrap mit den Aenderungen aus main und wird nach dem Zusammenfuehren neu gemessen.",
+   "authorizedBy": "owner",
+   "date": "2026-12-03"
+  },
+  {
+   "id": "CHG-9",
+   "kind": "contract",
+   "reason": "SHA-256-Korrektur im Kern: simcore_sha256 schrieb die Bit-Laenge little-endian in den Pad-Block, jeder Digest ausser dem Leervektor war falsch; Vertrag und Golden-Register werden neu gebunden.",
+   "authorizedBy": "owner",
+   "date": "2026-12-03"
+  },
+  {
+   "id": "CHG-10",
+   "kind": "start",
+   "reason": "SHA-256-Korrektur im Kern: der Startzustand wird nach dem korrigierten Digest neu gemessen (coreHash, startHash, saveSha256).",
+   "authorizedBy": "owner",
+   "date": "2026-12-03"
+  },
+  {
+   "id": "CHG-11",
+   "kind": "contract",
+   "reason": "Startpfad im Paritaetsvertrag: der Vektor beginnt eine neue Welt bei Jahr 0 und laesst sie 120 Jahre laufen; Vertrag und Golden-Register werden neu gebunden.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-12",
+   "kind": "start",
+   "reason": "Startpfad im Paritaetsvertrag: der Startzustand wird nach dem neuen Vektorschritt neu gemessen (coreHash, saveSha256).",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-13",
+   "kind": "contract",
+   "reason": "Save traegt Regionen (Bevoelkerung, Garnison, Siedlungen, Gelaende) und Geschichte; damit aendern sich Welt-Hash, Save-Groesse und Vertragsbeleg. Neubindung von Vertrag, Golden-Register und Spiegelreferenz.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-14",
+   "kind": "start",
+   "reason": "Der Startzustand enthaelt jetzt den Regionenblock und damit andere Hash-Bytes; bewusste Neubindung des Start-Hashes.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  }
+ ]
 }

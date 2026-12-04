@@ -4,6 +4,7 @@
 #include "world_internal.h"
 #include "world_load_records.h"
 #include "world_regions.h"
+#include "world_load_regions.h"
 
 #include <string.h>
 
@@ -356,9 +357,8 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
             return shot_ready;
         }
     }
-    world_load_wear(world, buffer, &blocks);
-    simcore_result_t cargo_ready = world_load_cargo(world, buffer, &blocks);
-    if (cargo_ready != SIMCORE_OK) return cargo_ready;
+    simcore_result_t tail_ready = world_load_tail(world, buffer, &blocks);
+    if (tail_ready != SIMCORE_OK) return tail_ready;
     world->initialized = 1;
     return SIMCORE_OK;
 }

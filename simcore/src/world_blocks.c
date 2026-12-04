@@ -6,6 +6,7 @@
    Wehrblock trägt eine Kennung und wird darum von hinten erkannt; die anderen
    beiden unterscheiden sich in der Größe. */
 #include "world_internal.h"
+#include "world_save_internal.h"
 
 #include <string.h>
 
@@ -21,12 +22,27 @@ simcore_result_t world_parse_blocks(
     size_t expected = fixed_size;
     size_t rest = (buffer_size > expected) ? buffer_size - expected : 0;
 
+    /* Der Regionenblock steht ganz hinten und hat eine feste Groesse; er wird
+       darum vor allen anderen optionalen Bloecken erkannt und abgezogen. */
+    if (rest >= SAVE_REGION_SIZE) {
+        const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE;
+        if (read_u32_le(head) == REGION_BLOCK_TAG) {
+            out->has_regions = 1;
+            out->regions_offset = (size_t)(head - buffer);
+            rest -= SAVE_REGION_SIZE;
+            expected += SAVE_REGION_SIZE;
+        }
+    }
+    /* Alle weiteren Blöcke werden von hinten erkannt; das Ende liegt jetzt vor
+       dem Regionenblock. */
+    size_t rest_end = out->has_regions ? buffer_size - SAVE_REGION_SIZE : buffer_size;
+
     /* Der Wehrblock trägt seine Kennung und wird von hinten erkannt. Version 11
        schrieb zwölf Byte (nur Wachen), ab Version 12 sind es zwanzig mit
        Anschluss und Tribut. Beide werden gelesen. */
     size_t tail = 0;
     if (rest >= (size_t)RAID_BLOCK_SIZE) {
-        const uint8_t *head = buffer + buffer_size - 8 - RAID_BLOCK_SIZE;
+        const uint8_t *head = buffer + rest_end - 8 - RAID_BLOCK_SIZE;
         if (read_u32_le(head) == RAID_BLOCK_TAG) {
             if (read_u32_le(head + 16) != 0) {
                 return SIMCORE_ERR_SAVE_CORRUPT;
@@ -41,7 +57,7 @@ simcore_result_t world_parse_blocks(
     }
     if (tail == 0 && version <= SAVE_VERSION_WITHOUT_PEACE
         && rest >= (size_t)RAID_BLOCK_SIZE_V11) {
-        const uint8_t *head = buffer + buffer_size - 8 - RAID_BLOCK_SIZE_V11;
+        const uint8_t *head = buffer + rest_end - 8 - RAID_BLOCK_SIZE_V11;
         if (read_u32_le(head) == RAID_BLOCK_TAG) {
             if (read_u32_le(head + 8) != 0) {
                 return SIMCORE_ERR_SAVE_CORRUPT;
@@ -54,7 +70,7 @@ simcore_result_t world_parse_blocks(
     }
 
     /* Ende der Blöcke ohne Prüfsumme: dort endet die Bevölkerungsbilanz. */
-    size_t blocks_end = buffer_size - 8 - tail;
+    size_t blocks_end = rest_end - 8 - tail;
     /* Der Wear-Block steht vor dem Wehrblock und wird von hinten erkannt. */
     if (rest >= (size_t)WEAR_BLOCK_SIZE) {
         const uint8_t *head = buffer + blocks_end - WEAR_BLOCK_SIZE;

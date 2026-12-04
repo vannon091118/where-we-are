@@ -26,11 +26,11 @@
    Mit Version 12 trägt der Save Anschluss und Tribut; die Hashes sind deshalb
    einmalig neu gemessen. Mit Version 13 trägt der Hash zusätzlich die Feldkarte
    (D-72), mit Feldversion 2 (D-81) wird sie in x periodisch; die Regel bleibt
-   gleich, nur die Feldbytes ändern sich, deshalb am 03.12.2026 neu gemessen. */
+   gleich; Regionen und Geschichte im Hash, deshalb am 04.12.2026 neu gemessen. */
 static const char *GOLDEN_WORK =
-    "052835e6d25c355cbfecad91160f3e9e9efe4467f48a19dab772f79698e2c7e0";
+    "2db5f4e2031c67fdba49bdc37d4fa67d10f9f1cc06830d63876dd91f2b286a6f";
 static const char *GOLDEN_IDLE =
-    "5abc7402dad78add12945827c934ca1e543328c55b9b838f49e1c699d48f5ff7";
+    "66e9292ca10f272f46d607b86dffba58122188c5883e8e626e879b04d26d962a";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";

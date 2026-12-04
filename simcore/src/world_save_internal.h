@@ -73,4 +73,18 @@
 #define CARGO_BLOCK_HEAD 8u
 #define CARGO_RECORD_SIZE 16u
 
+/* Regionenblock: Kennung, Zahl der Regionen, 48 Byte je Region (Gelaende,
+   Besitz, Bevoelkerung, Siedlungen), Zahl der Geschichtseintraege und 16 Byte
+   je Eintrag. Er steht zuletzt, hat eine feste Groesse und wird von hinten
+   erkannt; ein Save ohne ihn laedt die Welt wie bisher aus dem Seed. */
+#define REGION_BLOCK_TAG UINT32_C(0x4e474552)
+#define REGION_RECORD_SIZE 48u
+#define HISTORY_RECORD_SIZE 16u
+#define SAVE_REGION_SIZE ((size_t)(8u \
+    + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE \
+    + 4u + SIMCORE_HISTORY_SLOTS * HISTORY_RECORD_SIZE))
+
+size_t world_region_block_size(void);
+size_t world_serialize_regions(const simcore_world_t *world, uint8_t *out);
+
 #endif /* WORLD_SAVE_INTERNAL_H */
