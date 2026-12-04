@@ -8,6 +8,7 @@ import { pruefeBefehl } from './guard.mjs'
 import { ladeEnv, pfadImBaum, schluessel } from './env.mjs'
 import { korrekturHinweis, ladeVertrag, pruefeAusgabe } from './contract.mjs'
 import { beginneModelllauf } from './checkpoint.mjs'
+import { abschluss as boardAbschluss } from './board-gate.mjs'
 import { StromWaechter } from './stream-guard.mjs'
 import { rollenFehler, werkzeugeFuer } from './tools.mjs'
 import { spawnSync } from 'node:child_process'
@@ -92,6 +93,18 @@ async function fertig(code, text, grund = '') {
   if (text) await new Promise((f) => strom.write(`${text}\n`, f))
   await new Promise((f) => strom.end(f))
   if (code === 0) await veroeffentliche()
+  // Abschluss der Board-Schleife: ein fertiger Lauf schreibt sein Ergebnis in
+  // die geclaimte Aufgabe. Scheitert das, ist der Lauf kein Erfolg.
+  if (code === 0) {
+    const boardId = process.env.AGENT_BOARD_ID || ''
+    const geschlossen = boardAbschluss({ boardId, runId: id, ergebnisDatei: path.join(ergebnisZiel, 'result.md') })
+    if (!geschlossen.ok) {
+      code = 2
+      grund = `BOARD: ${geschlossen.grund}`
+      text = `${text ?? ''}\n\nBOARD: BLOCK ${geschlossen.grund}`.trim()
+      await new Promise((f) => strom.write(`BOARD: BLOCK ${geschlossen.grund}\n`, f))
+    }
+  }
   const exitDaten = `${JSON.stringify({
     exit: code,
     status: code === 0 ? 'ok' : 'blocked',

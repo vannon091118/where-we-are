@@ -5,29 +5,19 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pruefeLease } from './leases.mjs'
+import { ARBEIT, STATUS, UEBERGAENGE, kette } from './board-regeln.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const BOARD = path.join(ROOT, '.agents_factory', 'board')
-const TASKS = path.join(BOARD, 'tasks')
-const CLAIMS = path.join(BOARD, 'claims')
+// --root zeigt das Board auf eine andere Ablage; Rollen bleiben die des Baums,
+// damit ein Pruefboard dieselben Rollendateien sieht wie der Betrieb.
+let BOARD = path.join(ROOT, '.agents_factory', 'board')
+let TASKS = path.join(BOARD, 'tasks')
+let CLAIMS = path.join(BOARD, 'claims')
 const ROLLEN = path.join(ROOT, '.agents_factory', 'roles')
-const STATUS = ['QUEUED', 'CLAIMED', 'IN_PROGRESS', 'REVIEW', 'DONE', 'BLOCKED', 'FAILED', 'NEEDS_ORCHESTRATOR']
 const SCHALTER = new Set(['liste', 'pruefen', 'frei', 'hilfe', 'claim', 'set'])
 const SLOTS = 6
-const UEBERGAENGE = {
-  QUEUED: ['CLAIMED', 'BLOCKED'],
-  CLAIMED: ['IN_PROGRESS', 'BLOCKED', 'FAILED'],
-  IN_PROGRESS: ['REVIEW', 'BLOCKED', 'FAILED', 'NEEDS_ORCHESTRATOR'],
-  REVIEW: ['DONE', 'IN_PROGRESS', 'BLOCKED', 'FAILED'],
-  BLOCKED: ['QUEUED', 'CLAIMED'],
-  FAILED: ['QUEUED'],
-  NEEDS_ORCHESTRATOR: ['QUEUED', 'BLOCKED'],
-  DONE: [],
-}
 const PFLICHT = ['id', 'titel', 'prioritaet', 'status', 'rolle', 'slot', 'agent', 'ziel', 'abnahme', 'dateien',
   'abhaengigkeiten', 'quellen', 'fortschritt', 'ergebnis', 'belege', 'fragen', 'blocker', 'naechste_aktion', 'verlauf']
-// REVIEW heisst: abgegeben, Slot frei, Entscheidung liegt beim Orchestrator.
-const ARBEIT = ['CLAIMED', 'IN_PROGRESS']
 const FELDER = { beleg: 'belege', frage: 'fragen', blocker: 'blocker' }
 const ERLAUBT = new Set(['id', 'status', 'agent', 'slot', 'fortschritt', 'ergebnis', 'naechste_aktion', 'beleg', 'frage', 'blocker'])
 
@@ -43,6 +33,13 @@ function argumente(argv) {
     }
     if (name === 'force') {
       werte.force = true
+      continue
+    }
+    if (name === 'root') {
+      const ziel = argv[i + 1]
+      if (ziel === undefined || ziel.startsWith('--')) throw new Error('--root braucht einen Wert')
+      i += 1
+      werte.root = ziel
       continue
     }
     if (!ERLAUBT.has(name)) throw new Error(`unbekanntes Flag: --${name}`)
@@ -288,11 +285,17 @@ function hilfe() {
     '  --pruefen                                      Invarianten pruefen (Exit 1 bei Fehler)',
     '  --id T-01 --claim --agent X --slot 1 [--force]',
     '  --id T-01 --set --status IN_PROGRESS [--fortschritt ...] [--beleg ...] [--frage ...] [--blocker ...]',
-    '  --id T-01 --frei [--force]'].join('\n')
+    '  --id T-01 --frei [--force]',
+    '  --root <verzeichnis>                           Board aus einer anderen Ablage lesen'].join('\n')
 }
 
 try {
   const werte = argumente(process.argv.slice(2))
+  if (werte.root) {
+    BOARD = path.resolve(werte.root, '.agents_factory', 'board')
+    TASKS = path.join(BOARD, 'tasks')
+    CLAIMS = path.join(BOARD, 'claims')
+  }
   if (!process.argv.slice(2).length || werte.hilfe) console.log(hilfe())
   if (werte.pruefen) {
     const fehler = pruefen()

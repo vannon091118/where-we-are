@@ -21,6 +21,12 @@ kein Manifest und ein Manifest keinen Board-Eintrag.
   `CLAIMED` oder `IN_PROGRESS` fuer die Rolle und schreibt die Board-ID in
   `job.json` und `meta.json`; geprueft wird die Grenze von
   `ci/board-gate.mjs --self-test` im Preflight, nicht von der Prosa.
+- **Abschluss (mechanisch):** `ci/llm.mjs` schreibt am Ende eines erfolgreichen
+  Laufs Status, `ergebnis` und den Beleg `artifacts/agents/runs/<id>` selbst in
+  die geclaimte Aufgabe, geht die Statuskette nur ueber erlaubte Uebergaenge bis
+  `REVIEW` und gibt den Claim frei. Fehlt der Run, das Ergebnis oder die
+  Board-ID, endet der Lauf mit Exit 2 und schreibt `BOARD: BLOCK`; ein Erfolg
+  ohne Board-Eintrag gibt es nicht.
 - **Lesepfad:** kein Agent beginnt ohne das vollstaendige Board
   (`node .agents_factory/ci/board.mjs --liste` plus jede Taskdatei) und ohne
   Claim; vor dem Abschluss liest er es erneut und schreibt sein Ergebnis in die

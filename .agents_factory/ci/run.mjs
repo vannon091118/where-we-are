@@ -316,6 +316,8 @@ async function start(opt) {
       // die Pipeline ihn auch nach einem Absturz findet.
       AGENT_RESULT_DIR: process.env.AGENT_RESULT_DIR || path.join('.agents_factory', 'agent_result', id),
       AGENT_KEYS_DIR: path.relative(ROOT, path.join(BASE, 'keys')),
+      // Der Abschluss schreibt in genau diese Aufgabe; ohne ID schreibt er nicht.
+      AGENT_BOARD_ID: boardId ?? '',
       ...(opt.env ?? {}),
     }
     const kind = starte(process.execPath, { id, env, argv: [path.join(BASE, 'ci', 'llm.mjs'), id] })

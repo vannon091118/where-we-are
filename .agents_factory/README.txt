@@ -200,6 +200,15 @@ mit Exit 2, weil im Baum weder CLI noch Aufrufvertrag (Prompt, exit.json,
 result.md) existiert. Die Grenze selbst prueft
 `node .agents_factory/ci/board-gate.mjs --self-test` im Preflight.
 
+Der Abschluss gehoert zum Lauf: llm.mjs schreibt nach einem erfolgreichen
+Durchlauf Status REVIEW, ergebnis und den Beleg artifacts/agents/runs/<id> in
+die Aufgabe, geht nur ueber erlaubte Uebergaenge (CLAIMED -> IN_PROGRESS ->
+REVIEW) und loescht den Claim. Ohne Run-Ordner, ohne Ergebnis oder ohne
+AGENT_BOARD_ID endet der Lauf mit Exit 2 und `BOARD: BLOCK`. Board-Regeln
+liegen einmal in ci/board-regeln.mjs; board.mjs und board-gate.mjs lesen
+dieselbe Tabelle. `board.mjs --pruefen --root <dir>` prueft eine andere Ablage
+(der Selbsttest nutzt das fuer ein echtes Pruefboard).
+
 Ablauf: Ein direkter `run.mjs --role`-Aufruf fuer llm oder check wird als
 Ein-Job-Plan an die Runtime uebergeben; die Runtime validiert, startet den
 Job und schreibt den kanonischen Satz. Der Aufruf kehrt sofort zurueck; er
