@@ -112,7 +112,7 @@ erzeugt.
 
 ### Neue Welt sichtbar starten
 
-**Stand:** d91ae07. `--new-world <zieljahr>` ist der sichtbare Einstieg: Vorprüfung der
+**Stand:** 425d2d0 (letzter Inhalts-Commit, Commits danach ändern nur `audit/`). `--new-world <zieljahr>` ist der sichtbare Einstieg: Vorprüfung der
 Startbedingungen, Start bei Jahr 0, dann ein Jahreslauf je Jahr bis zum
 gewählten Ziel (0–1000), danach Übergabe an den Spielbetrieb. Der Host zählt
 kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
