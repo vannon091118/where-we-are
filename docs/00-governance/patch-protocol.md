@@ -133,6 +133,14 @@ Als erster Schritt rechnet `scripts/patcher/patch_bundle.py` das Buendel nach.
 | `BUNDLE_FAIL` | Abweichung, fehlende Liste, falsche Basis, fremder Pfad | 1 |
 | `BUNDLE_MISSING` | `config/patches/` enthaelt kein `*.wpatch.json` | 1 |
 
+Nicht im Bundle stehen die drei Pfade, die laut
+`audit_bericht.ERLAUBT_NACH_STAND` nach dem Stand-Commit noch wechseln dürfen:
+`audit/`, `config/run-evidence.json` und `docs/00-governance/agent-verlauf.md`.
+Sie entstehen nach dem Stand; im Bundle würden sie jede Abnahme gegen ihren
+eigenen Stand sperren, weil die Rekonstruktion dann einen anderen Bericht
+enthält als der Baum. `bundle_quellen.UNVERGLEICHEN` blendet sie deshalb im
+Baumvergleich aus, `SKIP` hält sie aus den Patchdateien.
+
 `config/bundle-reste.txt` ist die einzige Erwartungsliste. Sie nennt
 ausschliesslich Einzelpfade, die beim Lauf entstehen und nie aus Basis+Patch
 kommen koennen: `.agents_factory/**`, `cpp-core/build/**`, `build/assets/**`,

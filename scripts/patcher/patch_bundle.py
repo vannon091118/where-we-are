@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bundle_quellen as quellen
 import patch_io
 import bundle_reste
+from bundle_quellen import UNVERGLEICHEN
 
 BUNDLE = quellen.BUNDLE
 @dataclass
@@ -59,9 +60,15 @@ def _scan(basis: Path) -> tuple[set[str], set[str]]:
     return dateien, links
 
 
+def _ausserhalb(rel: str) -> bool:
+    """Pfade, die bewusst nie im Bundle stehen (SKIP): Audit, Stempel, Verlauf."""
+    return any(rel == pfad or rel.startswith(pfad) for pfad in UNVERGLEICHEN)
+
+
 def baumvergleich(root: Path, ziel: Path, erwartet: set[str]) -> list[str]:
     abweichungen: list[str] = []
     gerechnet, gerechnet_links = _scan(ziel)
+    gerechnet = {rel for rel in gerechnet if not _ausserhalb(rel)}
     for rel in sorted(gerechnet_links):
         abweichungen.append(f"Symlink nicht erlaubt: {rel}")
     for rel in sorted(gerechnet):
@@ -71,6 +78,7 @@ def baumvergleich(root: Path, ziel: Path, erwartet: set[str]) -> list[str]:
         elif echt.read_bytes() != (ziel / rel).read_bytes():
             abweichungen.append(f"weicht ab: {rel}")
     vorhanden, vorhanden_links = _scan(root)
+    vorhanden = {rel for rel in vorhanden if not _ausserhalb(rel)}
     for rel in sorted(vorhanden_links):
         abweichungen.append(f"Symlink nicht erlaubt: {rel}")
     soll = bundle_reste.aus(vorhanden)
