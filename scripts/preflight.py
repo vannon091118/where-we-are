@@ -37,6 +37,9 @@ from preflight_hooks import run as hooks_check, self_test as hooks_self_test
 from preflight_owners import run as owners_check, self_test as owners_self_test
 from preflight_pipeline import run as pipeline_check, self_test as pipeline_self_test
 from preflight_run_evidence import run as run_evidence_check, self_test as run_evidence_self_test
+from audit_pruefen import check as audit_check, self_test as audit_self_test
+from preflight_verlauf import check as verlauf_check
+from verlauf_selbsttest import self_test as verlauf_self_test
 from preflight_werkbank import run as werkbank_check, self_test as werkbank_self_test
 from preflight_files import (
     collect_files,
@@ -83,6 +86,8 @@ def self_test() -> None:
     toolchain_self_test()
     hooks_self_test()
     werkbank_self_test()
+    verlauf_self_test()
+    audit_self_test()
     pipeline_self_test()
     run_evidence_self_test()
     chain_self_test()
@@ -244,12 +249,14 @@ def main() -> int:
     style_check.run(blocking)
     hooks_check(root, blocking)
     werkbank_check(root, blocking)
+    verlauf_check(root, blocking)
+    audit_check(root, blocking)
     owners_check(root, contents, blocking)
     pipeline_check(root, contents, blocking)
     run_evidence_check(root, blocking, raw_changes)
     evidence_check(root, blocking, changes, budget_notes)
 
-    build_summary = run_build_checks(root, blocking); parity_gate(root, blocking); golden_gate(root, blocking)
+    build_summary = run_build_checks(root, blocking); parity_gate(root, blocking, budget_notes); golden_gate(root, blocking)
 
     if "content/kernel.json" in contents and Path(root / "content/kernel.json").stat().st_size <= 0:
         blocking.append("kernel leer")

@@ -17,14 +17,15 @@
   "regeln_jetzt": [
     "Ohne Aenderung an simcore/ darf sich weder Startzustand noch Ergebnis-Hash bewegen (Meldung: Golden geaendert ohne Kernaenderung).",
     "Mit Aenderung an simcore/ muss der Ergebnis-Hash von der Vorgaengerversion abweichen; Gleichstand ist kein Beleg, sondern eine Blockade (Kernaenderung ohne Wirkung).",
-    "Der Startzustand bleibt identisch; eine bewusste Aenderung braucht make golden mit --start-change und Grund, sonst Blockade (goldener Startzustand veraendert).",
+    "Der Startzustand bleibt identisch; eine bewusste Aenderung braucht make golden mit --start-change, Grund und einer eigenen Freigabe (--start-authorization), sonst Blockade (goldener Startzustand veraendert).",
     "Zwei Laeufe hintereinander muessen denselben Start- und Ergebnis-Hash liefern; Abweichung ist eine Determinismus-Blockade.",
     "Vergleichsmassstab ist HEAD, nicht der Arbeitsbaum: der Wert ist damit nicht mehr frei drehbar, jede Bewegung steht im Diff."
   ],
   "befehle": {
     "neu_binden": "make golden",
     "pruefen": "make golden-check",
-    "startaenderung": "python3 scripts/golden.py --write --start-change \"Grund\""
+    "startaenderung": "python3 scripts/golden.py --write --start-change \"Grund\" --start-authorization CHG-8 --authorization CHG-7",
+    "freigaben": "Seit dem Merge 03.12.2026 braucht --start-change eine eigene Freigabe (--start-authorization, kind start) und eine Vertragsaenderung --authorization (kind contract); beide IDs muessen verschieden sein."
   },
   "belege": {
     "ohne_wirkung": {

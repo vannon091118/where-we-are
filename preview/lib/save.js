@@ -3,13 +3,15 @@
    Der Stand ist der Befehlsstrom, nicht ein zweiter Zustand. Der Kern rechnet
    beim Laden dieselben Befehle auf denselben Seed und liefert denselben Hash.
    Diese Datei speichert, liest und prüft nur; sie simuliert nichts. */
-import { COMMAND_RE, compactCommands } from "./commands.js";
+import { MAX_COMMANDS, compactCommands, validCommand } from "./commands.js";
 
 const DB_NAME = "zehn-tage-saves";
 const DB_VERSION = 1;
 const STORE = "slots";
 export const SLOT_COUNT = 3;
 const FORMAT = "wwa-save";
+const MAX_HASH = 128;
+const MAX_FILE = 1000000;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -49,16 +51,21 @@ export function validRecord(record) {
   if (!record || typeof record !== "object") return null;
   const seed = Number(record.seed);
   if (!Number.isInteger(seed) || seed < 0) return null;
-  if (!Array.isArray(record.commands)) return null;
-  const commands = record.commands.filter((item) => typeof item === "string" && COMMAND_RE.test(item));
+  if (!Array.isArray(record.commands) || record.commands.length > MAX_COMMANDS) return null;
+  const commands = record.commands.filter((item) => validCommand(item));
   if (commands.length !== record.commands.length) return null;
+  const slot = Number(record.slot ?? 1);
+  const tick = Number(record.tick ?? 0);
+  const day = Number(record.day ?? 1);
+  if (!Number.isInteger(slot) || slot < 1 || slot > SLOT_COUNT) return null;
+  if (!Number.isFinite(tick) || tick < 0 || !Number.isFinite(day) || day < 1) return null;
   return {
-    slot: Number(record.slot) || 1,
+    slot,
     seed,
     commands: compactCommands(commands),
-    tick: Number(record.tick || 0),
-    day: Number(record.day || 1),
-    hash: String(record.hash || ""),
+    tick,
+    day,
+    hash: String(record.hash || "").slice(0, MAX_HASH),
     savedAt: String(record.savedAt || new Date().toISOString()),
   };
 }
@@ -94,6 +101,7 @@ export function toExport(record) {
 }
 
 export function fromExport(text) {
+  if (typeof text !== "string" || text.length > MAX_FILE) throw new Error("Die Datei ist zu groß.");
   let payload;
   try {
     payload = JSON.parse(text);

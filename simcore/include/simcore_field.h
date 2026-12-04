@@ -11,7 +11,7 @@ extern "C" {
    Generator traegt SIMCORE_FIELD_VERSION 2; das Save prueft dieselbe Zahl
    und weist Karten aus der Zeit vor dem Wrap ab. */
 
-/* V-47: Zwei Seed-Vertraege. Referenzlaeufe (Paritaet, Golden, Belege) nutzen
+/* V-47: Zwei Seed-Werte. Referenzlaeufe (Paritaet, Golden, Belege) nutzen
    genau diesen Wert; ein Spiel-Lauf zieht einen eigenen ueber
    simcore_seed_player und nie den Referenzwert. */
 #define SIMCORE_REFERENCE_SEED UINT64_C(20261128)

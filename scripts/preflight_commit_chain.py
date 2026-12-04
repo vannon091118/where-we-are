@@ -17,6 +17,7 @@ import gitquery
 from preflight_run_evidence import (
     ARCHIV,
     EVIDENZ,
+    STAND_VERSION,
     _inhalt,
     _manifest,
     archiv_ids,
@@ -26,7 +27,13 @@ from preflight_run_evidence import (
 
 
 def _erster_beleg_commit(root: Path) -> str | None:
-    """Erster Commit der ersten Elternkette, dessen Beleg ein `stand`-Feld traegt."""
+    """Erster Commit der ersten Elternkette mit Beleg der aktuellen Standfassung.
+
+    Aeltere Belege entstanden mit dem kombinierten Merge-Diff; ihr Stand ist
+    mit dem heutigen Vergleich nicht mehr nachrechenbar. Sie liegen damit vor
+    dem Anfang der Kette und werden nicht geprueft; das steht so in
+    `docs/08-validation/regel-durchsetzung.md`.
+    """
     revs = (gitquery.text(root, "rev-list", "--first-parent", "--reverse", "HEAD") or "").split()
     for sha in revs:
         blob = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
@@ -36,7 +43,7 @@ def _erster_beleg_commit(root: Path) -> str | None:
             arbeit = json.loads(blob.decode("utf-8")).get("arbeit") or {}
         except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
             continue
-        if isinstance(arbeit, dict) and "stand" in arbeit:
+        if isinstance(arbeit, dict) and arbeit.get("standVersion") == STAND_VERSION:
             return sha
     return None
 
@@ -72,14 +79,7 @@ def _andere(root: Path, sha: str) -> list[str]:
     den ganzen zusammengefuehrten Stand; deshalb der Vergleich mit dem ersten
     Elternteil.
     """
-    eltern = (gitquery.text(root, "rev-list", "--parents", "-n", "1", sha) or "").split()[1:]
-    if eltern:
-        roh = gitquery.bytes_out(root, "diff", "--name-only", "-z", eltern[0], sha)
-    else:
-        roh = gitquery.bytes_out(root, "show", "--name-only", "-z", "--format=", sha)
-    if roh is None:
-        return []
-    return [teil.decode("utf-8", "replace") for teil in roh.split(b"\0") if teil]
+    return gitquery.commit_pfade(root, sha)
 
 
 def commit_kette(root: Path) -> list[str]:
@@ -90,8 +90,14 @@ def commit_kette(root: Path) -> list[str]:
     status, checkpoint = _manifest(root, archiv_ids(root))
     blocks: list[str] = []
     for sha in _kette(root, basis):
-        andere = [rel for rel in _andere(root, sha) if rel != EVIDENZ]
         kurz = sha[:8]
+        eigene = gitquery.commit_pfade(root, sha)
+        if eigene is None:
+            blocks.append(
+                f"Commit {kurz}: Elternvergleich fehlgeschlagen; Stand nicht pruefbar"
+            )
+            continue
+        andere = [rel for rel in eigene if rel != EVIDENZ]
         datei = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
         try:
             daten = json.loads(datei.decode("utf-8")) if datei else None
@@ -143,6 +149,7 @@ def _repo_probe() -> None:
                 "art": "ersatz",
                 "datum": date.today().isoformat(),
                 "stand": "x",
+                "standVersion": STAND_VERSION,
                 "grund": "Probe",
                 "beleg": "Probe",
                 "agenten": ["Probe"],
@@ -176,6 +183,14 @@ def _repo_probe() -> None:
             os.environ.update(gerettet)
         assert any("stand passt nicht" in item for item in blocks), blocks
         assert flach_blocks == [], flach_blocks
+        original = gitquery.pfade_gegen
+        gitquery.pfade_gegen = lambda *args, **kwargs: None
+        try:
+            assert gitquery.commit_pfade(root, "HEAD") is None
+            kette = commit_kette(root)
+            assert any("Elternvergleich fehlgeschlagen" in item for item in kette), kette
+        finally:
+            gitquery.pfade_gegen = original
 
 
 def self_test() -> None:

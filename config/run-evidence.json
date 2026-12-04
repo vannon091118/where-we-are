@@ -4,17 +4,12 @@
   "arbeit": {
     "datum": "2026-12-04",
     "art": "ersatz",
-    "grund": "Kein Modellschluessel in dieser Umgebung; die Werkbank-Rollen sind nicht startbar.",
-    "beleg": "node .agents_factory/ci/doctor.mjs -> SCHLUESSEL=0, Exit 1",
+    "grund": "Auditinhalt: ausfuehrliche Umsetzungsauftraege, Offene-Punkte-Abgleich und Detailpflicht fuer Berichte nach 4170744; Verlauf-Selbsttest datumunabhaengig.",
+    "beleg": "Preflight PASS auf dem Stand; test_simcore 395/395 gruen, Build gruen, git ls-files -ci leer. audit_pruefen --self-test PASS, audit_abnahme --self-test PASS, audit_pruefen ueber alle Berichte Exit 0. Audit-Abnahme fuer HEAD blockt: kein Bericht fuer HEAD.",
     "agenten": [
-      "Hooks",
-      "Style",
-      "Zahlen",
-      "IDs",
-      "Belege",
-      "Docs",
       "Audit"
     ],
-    "stand": "b56f96ca18af5fb6cf6b1881d16bd9cd9b4afc98fd6a4679e236917db5cb0f7a"
+    "stand": "f9bf9c40e8315b02dfefa205491500a89f9a2086d5873fdb581c0cd87352ed45",
+    "standVersion": 2
   }
 }

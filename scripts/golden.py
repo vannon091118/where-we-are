@@ -47,9 +47,35 @@ def head_payload(rel: Path) -> dict | None:
         return None
 
 
+def _geerbt(pfad: str, elternteil: str) -> bool:
+    """Inhalt im Arbeitsbaum identisch mit dem hereingemergten Elternteil."""
+    result = subprocess.run(
+        ["git", "diff", "--quiet", elternteil, "--", pfad],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    return result.returncode == 0
+
+
+def _hereingemergt() -> str:
+    result = subprocess.run(
+        ["git", "rev-parse", "--verify", "-q", "MERGE_HEAD"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def kernel_changed() -> bool:
-    tracked = git("diff", "--name-only", "HEAD", "--", KERNEL).strip()
-    untracked = git("ls-files", "--others", "--exclude-standard", "--", KERNEL).strip()
+    """Kern geaendert gegen HEAD, ohne was unveraendert vom Merge kam.
+
+    Ein Merge traegt Aenderungen des anderen Elternteils mit. Die sind in ihrem
+    eigenen Commit belegt; sie hier als neue Kernänderung zu zaehlen, wuerde
+    `NO_EFFECT` fuer einen Stand melden, der dort schon geprueft wurde.
+    """
+    tracked = git("diff", "--name-only", "HEAD", "--", KERNEL).split()
+    hereingemergt = _hereingemergt()
+    if hereingemergt:
+        tracked = [pfad for pfad in tracked if not _geerbt(pfad, hereingemergt)]
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", KERNEL).split()
     return bool(tracked or untracked)
 
 
@@ -94,6 +120,18 @@ def measure() -> dict:
     }
 
 
+def pruefe_freigaben(start_change: str | None, authorization: str | None,
+                     start_authorization: str | None) -> str | None:
+    """Eine Startaenderung braucht eine eigene Freigabe, keine geborgte."""
+    if not start_change:
+        return None
+    if not start_authorization:
+        return "Startaenderung braucht --start-authorization (start)"
+    if start_authorization == authorization:
+        return "Start- und Vertragsfreigabe muessen verschieden sein"
+    return None
+
+
 def write_register(start_change: str | None, authorization: str | None = None,
                    start_authorization: str | None = None) -> int:
     live = measure()
@@ -105,8 +143,12 @@ def write_register(start_change: str | None, authorization: str | None = None,
         "kernelPaths": KERNEL,
         **live,
     }
+    fehler = pruefe_freigaben(start_change, authorization, start_authorization)
+    if fehler:
+        print(f"BLOCK: {fehler}")
+        return 1
     if start_change:
-        ident = authorizations.require(ROOT, start_authorization or authorization, "start")
+        ident = authorizations.require(ROOT, start_authorization, "start")
         payload["startChange"] = f"{ident} {start_change}"
     if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
         payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
@@ -158,6 +200,10 @@ def self_test() -> None:
     assert NO_EFFECT.split(":")[0] in NO_EFFECT
     assert SAME_START in SAME_START
     assert parity.load(VECTOR)["expected"]["coreHash"]
+    assert pruefe_freigaben(None, None, None) is None
+    assert pruefe_freigaben("Grund", "CHG-1", None)
+    assert pruefe_freigaben("Grund", "CHG-1", "CHG-1")
+    assert pruefe_freigaben("Grund", "CHG-1", "CHG-2") is None
 
 
 def main() -> int:
@@ -167,7 +213,7 @@ def main() -> int:
     parser.add_argument("--start-change", default=None, help="Grund fuer eine bewusste Aenderung des Startzustands")
     parser.add_argument("--authorization", default=None, help="Freigabe-ID (contract) aus config/change-authorizations.json (HEAD)")
     parser.add_argument("--start-authorization", default=None,
-                        help="Freigabe-ID (start) aus config/change-authorizations.json (HEAD); ohne Angabe gilt --authorization")
+                        help="Freigabe-ID (start) aus config/change-authorizations.json (HEAD); Pflicht bei --start-change, muss von --authorization abweichen")
     args = parser.parse_args()
     self_test()
     if args.write:

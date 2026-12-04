@@ -35,14 +35,14 @@ Lots-Zugriff.
 
 | Phase | Tick | Buchung |
 |---|---:|---|
-| Nahrung am Busch | 1.000 | fünf Personen arbeiten am Busch; Lager 42.000 → **76.125** Beeren |
+| Nahrung am Busch | 1.000 | fünf Personen arbeiten am Busch; Lager 42.000 → **86.125** Beeren |
 | Rohstoffe sammeln | 1.340 | Äste 60 → **6.060**, Stein 80 → **6.080**, Feuerstein 10 → **5.010**; Ast/Stein von ihren Stätten getragen, Feuerstein über `hand_gather_flint`; Baum 24.000 → **18.000** Äste |
 | Spitzhacke, Amboss, Holz | 1.405 | Ast 6.060 → **4.060**, Stein 6.080 → **80**, Feuerstein 5.010 → **4.010**; Holz **2.000**, Spitzhacke **1.000**, Amboss **1.000**; zwei Fällungen am Baum 18.000 → **16.000** Äste |
 | Holzkohle | 1.455 | Holz 2.000 → **0**, Holzkohle **1.000** |
 | Erz hauen | 1.520 | Eisenerz **2.000**; die Spitzhacke bleibt Werkzeug |
 | Barren schmieden | 1.600 | Erz 2.000 → **0**, Holzkohle 1.000 → **0**, Eisenbarren **1.000**; Amboss bleibt Werkzeug |
 | Wissen | 3.400 | Extraktionspool **9.510**; Erkenntnis **Verzimmerter Schacht** (id 4, `known = 1`) |
-| Rezept benutzen | 3.415 | Der Verzimmerte Schacht verbraucht sechs Holz aus laufender Fällung; Eisenerz 58.000 → **67.680**; Rezept 14 ist frei, liefert bei Fähigkeit 384 statt der Basis zwei Erze **9.680**; Baum bleibt bei **16.000** Ästen |
+| Rezept benutzen | 3.415 | Der Verzimmerte Schacht verbraucht sechs Holz aus laufender Fällung; Eisenerz 58.000 → **67.680**; Rezept 14 ist frei, liefert bei Fähigkeit 384 statt der Basis zwei Erze **9.680**; die lange Fällphase zehrt den Baum von 16.000 auf **0** Äste |
 
 Rezeptkette (Materialposten aus `content/recipes/*.json`):
 

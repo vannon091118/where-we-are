@@ -1,5 +1,5 @@
 {
-  "contentDigest": "9c46d845637f755f170cc511f0cad59a506677f0c1617a2afbd2bbdff8d42868",
+  "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
   "contractAuthorization": "CHG-7",
   "coreHash": "372fb61a8363356e6fd4b0ddbd270e15428478053daa8860199cc02dcc9a990e",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
@@ -9,6 +9,5 @@
   "saveSha256": "5830965eb4bd73a67e735fd6f96051ea1f290c4494e74204ad03b435201b6577",
   "saveSize": 67166,
   "schemaVersion": 1,
-  "startChange": "CHG-8 Merge von main: Planet-Wrap und der Content-Stand aus main vereinigen sich, der Startzustand wird neu gemessen.",
   "startHash": "7bbd52eb6d8c305d56ec0c89b3030d570142e1e5270416f1eddb66bc49d53231"
 }

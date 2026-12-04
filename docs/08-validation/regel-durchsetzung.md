@@ -15,8 +15,8 @@ als Grenze da und nicht als erledigt.
 - Negative Probe: `core.hooksPath` entfernt, Preflight erneut gestartet. Der
   Lauf meldet `BLOCK` mit der Aktion `make hooks`, danach wurde der Pfad
   wiederhergestellt.
-- Nicht ausgefuehrt: echter Modellauf, CircleCI, Windows, Bildbeleg. Das bleibt
-  als Grenze markiert.
+- Nicht ausgefuehrt: echter Modellauf, Windows, Bildbeleg. Das bleibt als
+  Grenze markiert; CI ist keine Grenze mehr, sondern entfernt (kein Server-Gate).
 
 ## Der Stand in einem Satz
 
@@ -34,6 +34,24 @@ mit Host und Bildschirm und ein Modellauf ohne Schluessel.
    Entscheidungen, Doc-IDs und danach die neuen Stufen.
 4. `make gate` ist die versionierte Kette aus Preflight, Paritaet und
    Goldwerten; `make hooks` richtet die Hooks in einem frischen Klon ein.
+
+### Standfassung der Kette
+
+`config/run-evidence.json` traegt `arbeit.standVersion`. Der Stempel schreibt
+sie mit (`STAND_VERSION = 2`), und die Commit-Kette beginnt beim ersten Commit
+der ersten Elternkette, der diese Fassung traegt. Grund: Belege vor dieser
+Fassung wurden mit dem kombinierten Diff eines Merges gebildet; der heutige
+Vergleich gegen den ersten Elternteil ergibt fuer sie zwangslaeufig einen
+anderen Stand. Diese Commits liegen vor dem Anfang der Kette und werden nicht
+geprueft; sie werden auch nicht als gruen gemeldet, sondern gar nicht erst
+erfasst. Ein Commit mit aelterem Beleg in der laufenden Kette blockt weiterhin,
+weil die Kette ihn nur ab dem ersten versionierten Commit sieht.
+
+Beim ersten Lauf auf `main` nach dem Merge von #108 (`31021ea`) blockte die
+Kette den historischen Merge `b532fb7` mit "stand passt nicht": genau dieser
+Fall. Die Reparatur ist die Standfassung, nicht ein Freispruch fuer den alten
+Commit. Der Beleg von `31021ea` traegt noch keine Fassung; der erste Commit mit
+`standVersion: 2` auf `main` ist der Anfang der Kette.
 
 ## Befunde und ihr Traeger
 
@@ -207,6 +225,14 @@ sie nicht erneut: `preflight_evidence.geerbte` vergleicht den Arbeitsbaum mit
 `MERGE_HEAD` und nimmt Pfade aus, die dort unveraendert stehen. Ohne diese
 Ausnahme verlangte der Merge von `main` Belege fuer Dateien, die `main` selbst
 schon belegt hat (`host/m1_commands.txt` und die drei raylib-Belege).
+
+`golden.kernel_changed` zieht dieselbe Grenze: Kernpfade, die im Arbeitsbaum
+unveraendert dem hereingemergten Elternteil entsprechen, zaehlen nicht als
+Kernaenderung dieses Commits. Sie sind im Eltern-Commit belegt; ohne die
+Ausnahme meldete `NO_EFFECT` einen Stand, der dort schon geprueft wurde
+(gesehen beim Merge von #111: `simcore_views.h`, `world_commands.c` und der
+Feldschutz kamen unveraendert von `main`). Eine neue Kernaenderung im Merge
+selbst bleibt eine Aenderung und muss den Ergebnis-Hash bewegen.
 
 Zwei Freigaben braucht ein Merge, der Content und Startzustand gleichzeitig
 bewegt: `--authorization` deckt den Vertrag, `--start-authorization` den

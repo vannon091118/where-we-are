@@ -22,6 +22,12 @@ from preflight_git import git_status
 EVIDENZ = "config/run-evidence.json"
 ARCHIV = ".agents_factory/agent_result/jobs"
 ARTEN = {"factory", "ersatz"}
+# Fassung der Standbildung. Der Stempel schreibt sie mit; die Commit-Kette
+# prueft ab dem ersten Commit mit dieser Fassung. Aeltere Belege entstanden
+# mit dem kombinierten Merge-Diff und sind mit dem heutigen Stand nicht
+# vergleichbar; sie werden nicht stillschweigend als gruen gefuehrt, sondern
+# liegen vor dem Anfang der Kette.
+STAND_VERSION = 2
 STATUS_OK = {"success", "completed_with_errors"}
 
 
@@ -177,6 +183,7 @@ def stempel(root: Path) -> int:
     arbeit = daten.setdefault("arbeit", {})
     arbeit["datum"] = date.today().isoformat()
     arbeit["stand"] = stand_aus(root, changes)
+    arbeit["standVersion"] = STAND_VERSION
     pfad.write_text(
         json.dumps(daten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

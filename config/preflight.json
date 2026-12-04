@@ -91,7 +91,9 @@
         "purpose": "Ein Thema pro Dokument; Doku bleibt auffindbar.",
         "include": [
           "docs/**",
-          "*.md"
+          "*.md",
+          "verlauf/**",
+          "audit/**"
         ],
         "metric": "lines",
         "limit": 500,
@@ -123,7 +125,17 @@
         "comment_limit": 80
       }
     ],
-    "exceptions": []
+    "exceptions": [
+      {
+        "path": "host/world_view.c",
+        "owner": "Presentation",
+        "reason": "Drei Gruende: 1) Die Datei ist Arbeitsstand eines laufenden visuellen Pakets (47f9baa); eine Aufteilung im selben Schritt mischt zwei Eigentuemer und zwei Abnahmen. 2) Ohne Raylib-Toolchain in dieser Umgebung ist ein C-Umbau nicht kompilierbar und nach Regel 8 nicht belegbar; ein blinder Umbau waere schlechter als die befristete Ausnahme. 3) Die Ausnahme ist benannt, befristet und blockiert nach Ablauf; sie verschiebt keine globale Grenze und kein anderes Budget.",
+        "expires": "2027-03-31",
+        "limit": 367,
+        "comment_limit": 15,
+        "audit": "AUDIT_XXX_035"
+      }
+    ]
   },
   "loc": {
     "count_blank_lines": false,

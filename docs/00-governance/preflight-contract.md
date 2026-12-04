@@ -36,6 +36,8 @@ Preflight prüft zusätzlich zu Dateien, Syntax, Kanon und Hotzone:
 |---|---|---|
 | Hooks und Identität | `preflight_hooks` | fehlendem `core.hooksPath`, fehlenden Hookdateien, fremder Git-Identität |
 | Werkbank | `preflight_werkbank` | unlesbarem JSON, `node --check`-Fehler, Rolle ohne Jobvorlage oder Jobvorlage ohne Rolle |
+| Audit | `audit_pruefen` | Auditbericht unter `audit/` ohne die zehn Kategorien, ohne Note 0.00-10.00, mit falschem Mittel, ohne Abgleich mit dem letzten Audit oder ohne ausfuehrliche Auftraege (was, wo, wie, Beleg) |
+| Verlauf | `preflight_verlauf` | fertiger lokaler Kompression oder Distill-Report ohne Zeile in `docs/00-governance/agent-verlauf.md`; Dokumentkopf oder Tabellenzeile weicht vom Artefakt ab; laufender Lauf mit Ergebnis |
 | Stil | `style_check.run` | verbotenem Begriff, Dublette über beide Quellen, undokumentiertem Platzhalter |
 | Pipeline | `preflight_pipeline` | fallender `Last run`-ID, Aenderung bei offenem Checkpoint, ID aelter als der lokale Archivstand |
 | Beleg je Arbeitsstand | `preflight_run_evidence`, `preflight_commit_chain` | fehlendem oder veraltetem `config/run-evidence.json`, falschem `stand`, `factory` ohne abgeschlossenen Lauf, Ersatz ohne Grund, Werkzeug-Ergebnis oder Agenten |
@@ -155,7 +157,7 @@ Zusätzlich, jedes Mal, über den ganzen Baum:
 - PASS: nichts Harte, keine Warnung, alle Stufen gelaufen
 - WARN_OPEN blockt (auch Bootstrap ohne Git); eine Freigabe in `config/accepted-warnings.json` mit Owner, Grund und Ablaufdatum macht daraus WARN_ACCEPTED, nach Ablauf blockt sie wieder
 - BLOCK: defektes JSON, toter Link, Marker, Konfliktmarker am Zeilenanfang (`<<<<<<<`), Scratch-Datei, harte Kategorie-Grenze überschritten, Hotzone-Wachstum, neue Datei in der Hotzone, Ausnahme abgelaufen, keine Kategorie, Scannerfehler, fehlende, leere oder kaputte Dateibaseline, `hard_cap` überschritten, Kanonbruch, SSOT-Verstoß, unlesbare Datei
-- BLOCK zusätzlich: fehlender oder falscher `core.hooksPath`, fehlende Hookdatei, fremde Git-Identität, kaputtes Werkbank-JSON, `node --check`-Fehler, Stilverstoß, fallende `Last run`-ID, Verifier ohne Inventar, fehlender Pflichtbeleg, unbekannter Owner, Regelzitat ohne Doc-ID, abgebrochener Gate-Unterprozess
+- BLOCK zusätzlich: fehlender oder falscher `core.hooksPath`, fehlende Hookdatei, fremde Git-Identität, kaputtes Werkbank-JSON, `node --check`-Fehler, Stilverstoß, fallende `Last run`-ID, Verifier ohne Inventar, fehlender Pflichtbeleg, unbekannter Owner, Regelzitat ohne Doc-ID, fehlender Verlaufseintrag, abgebrochener Gate-Unterprozess
 
 Konfliktmarker werden als sieben öffnende Winkel am Zeilenanfang erkannt. Diese Vertragsdatei enthält die Zeichenfolge nicht.
 

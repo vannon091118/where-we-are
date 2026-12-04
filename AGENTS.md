@@ -74,7 +74,7 @@ Diese Tabelle ist die einzige Rangliste. `CLAUDE.md` verweist darauf und wiederh
 3. Fehlende oder beschaedigte Resultate als Blockade melden, nicht als gelesen.
 4. Nichts als geprueft betrachten, bevor es tatsaechlich geprueft wurde.
 5. `completed_with_errors` ist ein abgeschlossener Run mit bekannten Fehlern; `running` ist kein Abschluss.
-6. Die Ergebnisse sind gitignored: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht.
+6. Die Rohdaten der Runs sind gitignored und geraeteabhaengig: es gilt dasselbe lokale Arbeitsverzeichnis, ein Diff allein uebertraegt sie nicht. Geteilt wird der Verlauf in `docs/00-governance/agent-verlauf.md` (Regel 12); fertige Distill-Reports stehen dort mit Zeile, nicht als fremder Run-Ordner.
 
 Die `.agents_factory`-Runtime setzt die ID genau einmal, nachdem Queue, Worker und Handoffs leer sind und jedes Ergebnis gespeichert ist. Laeufe zwischen alter und neuer ID gehoeren dazu, auch fehlgeschlagene. Seit dem Workflow-Checkpoint setzt der Finalizer die ID erst, wenn der Distill-Report quittiert ist; der Zustand steht im Manifest (`checkpoint`), nicht als zweite Statusliste in dieser Datei.
 
@@ -190,12 +190,13 @@ Pre-0.1 hat keine offenen Produktentscheidungen. Eine neue Unklarheit wird ein E
 
 Ein Kommentar, der eine Regel zitiert (Regel, Vertrag, Invariante, Kanon), nennt genau eine registrierte ID und einen Kurzsatz: `// DOC-001: Kurzsatz.` für Erklärungen, `// INV-001: Kurzsatz.` für lokale Invarianten (Python `#`, Lua `--`). Reine Implementierungskommentare bleiben frei. Die Registry steht in `docs/00-governance/doc-id-contract.md`; Preflight prüft ID, Pfad, Anker und Owner und prueft im Diff jedes neue Regelzitat gegen die Registry. Bestehende Kommentare bleiben unangetastet.
 
-## Regel 12: Kontext-Kompression dokumentieren (lokale Praxis)
+## Regel 12: Kontext-Kompression und Distill-Reports im Verlauf (Pflicht)
 
 Jede Kontext-Kompression dieses Chats wird als eigene Datei unter
 `.agents/kompression/` abgelegt: `JJJJ-MM-TT-HHMM-<kurzthema>.md`. Der Ordner
-ist lokale Ablage nach Regel 0e, gitignored, kein Runtime-Pfad und kein
-Cleanup-Rest.
+ist lokale Ablage nach Regel 0e, gitignored und geraeteabhaengig: jede
+Umgebung hat ihre eigenen Dateien, ein Pfad aus einem anderen Rechner ist hier
+keine Wahrheit.
 
 - Jede Datei traegt den vollstaendigen Verlauf in verdichteter Form: Auftrag,
 gelesene Regeln und Vertraege, Stand von Baum und Pipeline (Last run, Runs,
@@ -207,9 +208,41 @@ langen Laeufen die letzten beiden, gegen den Baum. Was dort steht und nicht
 mehr stimmt, wird korrigiert.
 - Die Ablage ist ein Protokoll, keine zweite Wahrheit: widerspricht sie dem
 Baum, gilt der Baum.
-- Der Zweck ist Erinnerung, nicht Buerokratie: kein Punkt darf zwischen zwei
-Kompressen verschwinden.
 
-Die Regel ist lokale Praxis und kein Gate: `.agents/` ist gitignored, damit
-weder historisch noch maschinell pruefbar. Sie erzeugt keine Blockade und
-keinen Bericht; wer sie nicht befolgt, verliert Erinnerung, nicht die Abnahme.
+Geteilt wird nicht der Rohordner, sondern das Dokument:
+`docs/00-governance/agent-verlauf.md` nennt je fertiger Kompression und je
+fertigem Distill-Report eine Zeile mit Datum, Art, Lauf, Status und Link auf
+ihr Dokument. `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende
+Dokumente und Zeilen und repariert abweichende; der Preflight blockt, solange
+eine fertige lokale Datei fehlt, ein Dokument oder eine Zeile nicht zum
+Artefakt passt. `--prune` loescht lokale Kompressionen erst, wenn Dokument und
+Zeile in `HEAD` committet und im Upstream veroeffentlicht sind.
+Je Artefakt liegt der vollstaendige Inhalt unter `verlauf/<ID>.md` mit
+Digest; parallele Agenten lesen denselben Verlauf und denselben Report, ohne
+dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.
+
+## Regel 13: Audit am Ende jeder Phase (P0)
+
+Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md` nach
+`audit/VORLAGE.md` und `docs/00-governance/audit-vertrag.md`: User-Aufgabe mit
+`Stand:`, Ergebnis des letzten Audits mit Status je Auftrag und
+`Offene Punkte: <n>`, zehn feste Kategorien mit Noten von 0.00 bis 10.00,
+Gesamtnote als Mittel und ausschliesslich ausfuehrliche Umsetzungsauftraege
+`A-NN` (was, wo, wie, Beleg; neue Doku ist kein Auftrag). Offene Punkte aus dem
+letzten Audit blocken PR und Merge unabhaengig von der Note. Der Audit kommt von
+einem Subagenten, nicht vom Main-Agent selbst. Die Detailpflicht gilt fuer
+Berichte nach `4170744`; die fuenf Berichte bis dahin bleiben Bestand.
+
+`scripts/audit_pruefen.py` prueft jeden Bericht bei jedem Preflight und ueber
+`make audit`; fehlende Kategorien, Noten ausserhalb 0.00-10.00, eine Zeile
+ohne Kommando und `Exit <n>`, ein abweichendes Mittel, ein fehlender oder
+nicht erreichter `Stand:`-Commit, ein fehlender Abgleich mit dem letzten
+Audit, eine fehlende oder falsche Zeile `Offene Punkte: <n>` und ein nicht
+ausfuehrlicher Auftrag blocken. Vor Push und Merge ist
+`python3 scripts/audit_pruefen.py --abnahme pr` bzw. `--abnahme merge`
+Pflicht; unter der Schwelle endet es mit Exit 1. Der Merge nach `main` laeuft ausschliesslich
+ueber `scripts/abnahme_merge.sh`; es ruft `--abnahme merge` auf und bricht
+unter der Schwelle ab. GitHub Actions und CircleCI bleiben ohne Gate. PR ab Gesamt 9.00 und keiner
+Kategorie unter 8.00, Merge ab 10.00 und keiner unter 9.50, jeweils nur ohne
+offenen Punkt aus dem letzten Audit. Ein Merge unter der Schwelle ist ein
+Verstoss, kein Ermessen.

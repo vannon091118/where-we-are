@@ -106,14 +106,14 @@ Pixel-Vergleich. Dreizehn Reisen, 0 Fehler am 01.12.2026; die Grenze steht in
 
 ## Graph-Befund (Stand 373a1825)
 
-Der lokale Graph in `graphify-out/GRAPH_REPORT.md` ist auf Commit `373a1825`
-gebaut und damit älter als der aktuelle Stand. Er ist ein Navigationsbeleg,
-keine Architekturentscheidung: 4.846 Knoten und 10.925 Kanten, davon 81 %
-extrahiert und 19 % inferiert. Die höchsten Knotengrade tragen
-`simcore_world_t` (463 Kanten), `simcore_result_t` (119) und `simcore_load()`
-(55); das bestätigt die Kern-/Host-Grenze, begründet sie aber nicht neu. Vor
-einer Nutzung als aktueller Befund ist `graphify update .` nötig; die CLI ist
-in dieser Umgebung nicht installiert.
+Ein lokaler Graph liegt im Baum nicht: `graphify-out/` und `.agents/` fehlen.
+Der zuletzt bekannte Lauf auf `373a1825` (4.846 Knoten, 10.925 Kanten, 81 %
+extrahiert, 19 % inferiert) ist damit kein aktueller Befund. Die höchsten
+Knotengrade trugen `simcore_world_t` (463 Kanten), `simcore_result_t` (119)
+und `simcore_load()` (55); das bestätigt die Kern-/Host-Grenze, begründet sie
+aber nicht neu. Vor einer Nutzung ist `graphify update .` nötig; die CLI ist
+in dieser Umgebung nicht installiert. Ein Connector und ein Token sind nicht
+konfiguriert.
 
 ## Banner
 
@@ -147,6 +147,21 @@ ergeben denselben Hash.
 Der Desktop-SaveStore schreibt drei Plätze über eine Temp-Datei mit
 `fflush`/`fsync` und atomarem Ersatz. Ein Abbruch lässt den vorherigen Stand
 unverändert; ein beschädigter Stand wird vom Kern abgewiesen.
+
+## Ablage und Ignore-Regeln
+
+Versioniert wird, was das Spiel, die Doku oder die Belege brauchen. Alles
+andere steht in `.gitignore` mit einer Gruppe und einem Grund: Build- und
+Laufzeitausgaben (`build/`, `artifacts/`, `saves/`), lokale Umgebungen und
+Werkzeuge (`.venv*`, `tools/w64devkit/`), Agenten- und Provider-Ablagen
+(`.agents/`, `.claude/`, `.codegraph/`, `graphify-out/`), generierte Belege
+unter `docs/artifacts/` sowie Secrets (`.env`,
+`scripts/lightrig_adapter.py`). `.agents_factory/.gitignore` regelt die
+Laufdaten der Werkbank selbst (`runs/`, `agent_result/`, `inbox/`, `keys/`,
+`runtime.lock*`); Workflow-Checkpoint (`Status.1`, `COMMIT.OK`) und
+Review-State bleiben im Wurzel-Ignore. Ein getrackter Pfad, den eine Regel
+verdecken würde, ist ein Fehler; `git ls-files -ci --exclude-standard` muss
+leer bleiben.
 
 ## Grenzen
 
