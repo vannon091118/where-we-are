@@ -56,7 +56,7 @@ class Fixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.vorlage = Path(tempfile.mkdtemp(prefix="vorlage-"))
-        subprocess.run(f"tar -cf - --exclude=.git --exclude=.wpatch-journal . | tar -xf - -C {cls.vorlage}",
+        subprocess.run(f"tar -cf - --exclude=.git --exclude=.wpatch-journal --exclude=__pycache__ --exclude=*.pyc . | tar -xf - -C {cls.vorlage}",
                        shell=True, cwd=HIER.parent.parent, check=True)
 
     @classmethod

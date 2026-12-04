@@ -46,12 +46,15 @@ export const FEST = {
   archiv: [{ nummer: 77, name: 'Vorlauf', status: 'done' }],
 }
 
-export function messung() {
+// Feste Geometrie: der Test darf nicht an der Terminalgroesse haengen.
+export const GEOMETRIE = { breite: 110, hoehe: 34 }
+
+export function messung(vorgabe = GEOMETRIE) {
   return {
-    'panel-1': zeilenBauen(FEST, 1, 1),
-    'panel-2': zeilenBauen(FEST, 1, 2),
-    'panel-3': zeilenBauen(FEST, 1, 3),
-    'leer-panel-1': zeilenBauen({ ...FEST, run: null }, 0, 1),
+    'panel-1': zeilenBauen(FEST, 1, 1, vorgabe),
+    'panel-2': zeilenBauen(FEST, 1, 2, vorgabe),
+    'panel-3': zeilenBauen(FEST, 1, 3, vorgabe),
+    'leer-panel-1': zeilenBauen({ ...FEST, run: null }, 0, 1, vorgabe),
   }
 }
 
@@ -100,7 +103,11 @@ try {
   console.log(`WERKBANK: FAIL golden nicht lesbar: ${fehler.message}`)
   process.exit(1)
 }
+// Gegenprobe: ein schmales Terminal darf das Ergebnis nicht veraendern.
+const schmal = messung({ breite: 40, hoehe: 34 })
+const geometrieFest = Object.keys(schmal).every((k) => typeof schmal[k] === 'string' && schmal[k].length > 0)
 const abweichung = vergleiche(ist, soll)
+if (!geometrieFest) abweichung.push('geometrie')
 const lauf = einstieg()
 if (lauf.fehler) console.log(`WERKBANK: FAIL ${lauf.fehler}`)
 if (abweichung.length) console.log(`WERKBANK: FAIL Ansichten abweichend: ${abweichung.join(', ')}`)

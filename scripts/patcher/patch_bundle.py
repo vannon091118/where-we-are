@@ -48,6 +48,8 @@ def _scan(basis: Path) -> tuple[set[str], set[str]]:
         rel = pfad.relative_to(basis).as_posix()
         if rel in (".git", ".wpatch-journal") or rel.startswith((".git/", ".wpatch-journal/")):
             continue  # Repo-Metadaten und Journal entstehen beim Lauf, nicht aus Basis+Patch
+        if "__pycache__" in rel.split("/") or rel.endswith(".pyc"):
+            continue  # Bytecode ist laufzeit- und versionsabhaengig; bundle_bauen baut ihn nie nach
         if bundle_reste.marke(rel):
             continue  # Freigabe-/Checkpoint-Marke: lokal, in keiner Basis und kein Rest
         if pfad.is_symlink():

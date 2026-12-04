@@ -603,13 +603,16 @@ Live-Konsole (headed Terminal)
    node tools/werkbank-live.mjs --run 75   # archivierten Lauf ansehen
    node tools/werkbank-test.mjs            # Ausgabe gegen tools/werkbank-golden.json
 
-Die Ausgabe der Konsole ist ein Testfall: `tools/werkbank-test.mjs` rendert einen
-festen Zustand in allen drei Panels und vergleicht Byte fuer Byte gegen
-`tools/werkbank-golden.json`; zusaetzlich laeuft der Einstieg zweimal und muss
-ausser `zeit` gleich bleiben. Aendert ein Modul seine Formatierung, wird der
-Test rot. Der Preflight ruft ihn in `scripts/preflight_werkbank.py` auf und
-blockt bei Exit ungleich 0. `--schreiben` setzt die Golden-Datei neu, wenn die
-Aenderung gewollt ist.
+Die gerenderte Ausgabe ist ein Testfall: `tools/werkbank-test.mjs` rendert einen
+festen Zustand in allen drei Panels und im leeren Fall und vergleicht Byte fuer
+Byte gegen `tools/werkbank-golden.json`; die Geometrie ist im Test fest
+(110x34), damit ein schmales Terminal nichts verschiebt. Zusaetzlich laeuft der
+Einstieg zweimal und muss ausser `zeit` gleich bleiben. Aendert der Renderer
+seine Formatierung, wird der Test rot. Geprueft ist damit der Renderer, den
+auch `--once` und der Live-Pfad benutzen, nicht der Live-Pfad selbst. Der
+Preflight ruft den Test in `scripts/preflight_werkbank.py` auf und blockt bei
+Exit ungleich 0. `--schreiben` setzt die Golden-Datei neu, wenn die Aenderung
+gewollt ist.
 
 Die Konsole liest Manifest, Jobsaetze, run.log, Leases, Inbox, Review-Queue,
 Blocker und die drei Root-Marker. Sie schreibt nichts, startet keine Jobs und

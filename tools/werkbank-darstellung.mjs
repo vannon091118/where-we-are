@@ -3,8 +3,10 @@
 import { jobLog } from './werkbank-quelle.mjs'
 
 const C = { ok: '\x1b[32m', fehler: '\x1b[31m', laufend: '\x1b[33m', grau: '\x1b[90m', fett: '\x1b[1m', invert: '\x1b[7m', reset: '\x1b[0m' }
-const breite = () => Math.max(60, Math.min(process.stdout.columns || 110, 200))
-const hoehe = () => Math.max(14, process.stdout.rows || 34)
+// Geometrie kommt vom Aufruf, nicht aus einem Prozess-Global: sonst haengt die
+// gerenderte Ausgabe an der Terminalgroesse und ist nicht testbar.
+const breite = (vorgabe) => Math.max(60, Math.min(vorgabe?.breite ?? process.stdout.columns ?? 110, 200))
+const hoehe = (vorgabe) => Math.max(14, vorgabe?.hoehe ?? process.stdout.rows ?? 34)
 
 // Kuerzen darf keine Farbsequenz offen lassen: Reset immer am Zeilenende.
 function kuerzen(s, n) {
@@ -29,8 +31,8 @@ function dauer(start, ende) {
 
 const contractText = (c) => (c ? `${c.versuche ?? '?'}x ${c.ok ? 'ok' : c.status ?? 'nein'}` : '-')
 
-export function zeilenBauen(z, auswahl, panel) {
-  const b = breite()
+export function zeilenBauen(z, auswahl, panel, vorgabe) {
+  const b = breite(vorgabe)
   const aus = []
   aus.push(`${C.invert}${kuerzen(` WERKBANK  ${new Date(z.zeit).toLocaleString('de-DE')} `, b - 1)}${C.reset}\n`)
   const r = z.run
@@ -56,7 +58,7 @@ export function zeilenBauen(z, auswahl, panel) {
   aus.push(strich())
 
   if (panel === 2) {
-    const platz = Math.max(6, hoehe() - 10)
+    const platz = Math.max(6, hoehe(vorgabe) - 10)
     aus.push(zeile(`${C.fett}WARTESCHLANGE${C.reset}  ${z.reviews.queue.length} Review(s), ${z.reviews.blocker.length} offene Blocker`))
     aus.push(zeile('  datei                                                            request       versuche'))
     const queuePlatz = Math.max(3, Math.ceil(platz / 2))
@@ -72,7 +74,7 @@ export function zeilenBauen(z, auswahl, panel) {
     if (!z.reviews.blocker.length) aus.push(zeile('  (keine)'))
   } else if (panel === 3) {
     aus.push(zeile(`${C.fett}EREIGNISSE${C.reset}  Sperren und Hook-Reviews`))
-    for (const e of z.ereignisse.slice(0, Math.max(4, hoehe() - 10))) {
+    for (const e of z.ereignisse.slice(0, Math.max(4, hoehe(vorgabe) - 10))) {
       aus.push(zeile(`  ${e.zeit.slice(11, 19)}  ${e.ereignis.padEnd(14)} ${kuerzen(e.datei, b - 32)}`))
     }
     if (!z.ereignisse.length) aus.push(zeile('  (keine)'))
@@ -99,7 +101,7 @@ export function zeilenBauen(z, auswahl, panel) {
       const log = jobLog(r, job)
       aus.push(zeile(`${C.fett}LOG ${job.nr} ${job.rolle}${C.reset}  ${log.pfad}`))
       const zeilen = log.text.trimEnd().split(/\r?\n/)
-      const platz = Math.max(4, hoehe() - aus.length - 3)
+      const platz = Math.max(4, hoehe(vorgabe) - aus.length - 3)
       for (const zl of zeilen.slice(-platz)) aus.push(zeile(`  ${zl}`))
       if (!log.text.trim()) aus.push(zeile('  (noch kein Protokoll)'))
     }
