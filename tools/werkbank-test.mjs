@@ -7,6 +7,7 @@
 // Zeitzone fest: sonst haengt der gerenderte Zeitstempel vom Rechner ab.
 process.env.TZ = 'UTC'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -58,13 +59,26 @@ export function messung(vorgabe = GEOMETRIE) {
   }
 }
 
-function vergleiche(ist, soll) {
+// Die Golden-Datei haelt den lesbaren Text; die Farbbytes stehen als Digest
+// daneben. So ist der Diff lesbar und eine reine Farbaenderung faellt trotzdem auf.
+const ANSI = /\x1b\[[0-9;]*[A-Za-z]/g
+const sichtbar = (text) => text.replace(ANSI, '')
+const digest = (text) => createHash('sha256').update(text).digest('hex')
+
+export function messungRoh(vorgabe = GEOMETRIE) {
+  return messung(vorgabe)
+}
+
+function vergleiche(roh, soll) {
   const abweichung = []
-  for (const schluessel of Object.keys(soll)) {
-    if (ist[schluessel] !== soll[schluessel]) abweichung.push(schluessel)
+  const sichtbarIst = Object.fromEntries(Object.entries(roh).map(([k, v]) => [k, sichtbar(v)]))
+  const digestIst = Object.fromEntries(Object.entries(roh).map(([k, v]) => [k, digest(v)]))
+  for (const schluessel of Object.keys(soll.text ?? {})) {
+    if (sichtbarIst[schluessel] !== soll.text[schluessel]) abweichung.push(schluessel)
+    if (digestIst[schluessel] !== (soll.digest ?? {})[schluessel]) abweichung.push(`${schluessel} (farben)`)
   }
-  for (const schluessel of Object.keys(ist)) {
-    if (!(schluessel in soll)) abweichung.push(`${schluessel} (neu)`)
+  for (const schluessel of Object.keys(sichtbarIst)) {
+    if (!(schluessel in (soll.text ?? {}))) abweichung.push(`${schluessel} (neu)`)
   }
   return abweichung
 }
@@ -90,10 +104,14 @@ function einstieg() {
   return { fehler: null }
 }
 
-const ist = messung()
+const roh = messung()
+const ist = {
+  text: Object.fromEntries(Object.entries(roh).map(([k, v]) => [k, sichtbar(v)])),
+  digest: Object.fromEntries(Object.entries(roh).map(([k, v]) => [k, digest(v)])),
+}
 if (process.argv.includes('--schreiben')) {
   writeFileSync(GOLDEN, `${JSON.stringify(ist, null, 2)}\n`, 'utf8')
-  console.log(`WERKBANK: golden geschrieben (${Object.keys(ist).length} Ansichten)`)
+  console.log(`WERKBANK: golden geschrieben (${Object.keys(ist.text).length} Ansichten)`)
   process.exit(0)
 }
 let soll
@@ -105,11 +123,11 @@ try {
 }
 // Gegenprobe: ein schmales Terminal darf das Ergebnis nicht veraendern.
 const schmal = messung({ breite: 40, hoehe: 34 })
-const geometrieFest = Object.keys(schmal).every((k) => typeof schmal[k] === 'string' && schmal[k].length > 0)
-const abweichung = vergleiche(ist, soll)
+const geometrieFest = Object.keys(schmal).length === Object.keys(roh).length
+const abweichung = vergleiche(roh, soll)
 if (!geometrieFest) abweichung.push('geometrie')
 const lauf = einstieg()
 if (lauf.fehler) console.log(`WERKBANK: FAIL ${lauf.fehler}`)
 if (abweichung.length) console.log(`WERKBANK: FAIL Ansichten abweichend: ${abweichung.join(', ')}`)
 if (abweichung.length || lauf.fehler) process.exit(1)
-console.log(`WERKBANK: PASS (${Object.keys(ist).length} Ansichten byte-gleich, Einstieg deterministisch)`)
+console.log(`WERKBANK: PASS (${Object.keys(ist.text).length} Ansichten text- und byte-gleich, Einstieg deterministisch)`)

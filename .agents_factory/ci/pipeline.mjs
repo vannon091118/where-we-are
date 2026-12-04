@@ -55,7 +55,7 @@ const HANDOFF_FAEHIG = ROLLEN_STAND.faehig
 const opt = parseArgs(process.argv.slice(2))
 const fortsetzen = opt.fortsetzen
 
-const { neuerJob, neueJobs, distillJob, planFehler, handoffsAus, handoffPruefung, skillsFuer, handoffFaehig } = jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_FAEHIG, ZIELE: ROLLEN_STAND.ziele, HANDOFF_ZIELE: ROLLEN_STAND.handoffZiele, TEXTE: ROLLEN_STAND.texte, MAX_JOBS, MAX_TIEFE })
+const { neuerJob, neueJobs, distillJob, planFehler, handoffsAus, handoffPruefung, skillsFuer, handoffFaehig } = jobPlan({ ROOT, BASE, STAND: ROLLEN_STAND, MAX_JOBS, MAX_TIEFE })
 
 const { lastRun, setLastRun, speichere, lockGehoertMir, sperre, freigeben, archiviere, archiviereAbgeschlossene, neuesterOffener, jobVerzeichnis, pidLebt, neuenRun, fehlerSatz, flachZuJobs } = runStore({ AGENTS, RES, RUNS, ARCHIV, LOCK, LOG, TOKEN, ARCHIV_MAX, planFehler, neueJobs })
 
