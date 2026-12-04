@@ -37,8 +37,12 @@ def _erster_beleg_commit(root: Path) -> str | None:
     mit dem heutigen Vergleich nicht mehr nachrechenbar. Sie liegen damit vor
     dem Anfang der Kette und werden nicht geprueft; das steht so in
     `docs/08-validation/regel-durchsetzung.md`.
+
+    Merge-Commits sind kein Anfang: ihr Beleg entsteht auf dem Zweig gegen
+    dessen Kopf, nicht gegen den ersten Elternteil. Als Anfang gewaehlt, blocken
+    sie sich selbst — genau das passierte auf `main` nach dem Merge von #118.
     """
-    revs = (gitquery.text(root, "rev-list", "--first-parent", "--reverse", "HEAD") or "").split()
+    revs = (gitquery.text(root, "rev-list", "--first-parent", "--no-merges", "--reverse", "HEAD") or "").split()
     for sha in revs:
         blob = gitquery.bytes_out(root, "show", f"{sha}:{EVIDENZ}")
         if not blob:

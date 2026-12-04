@@ -38,8 +38,12 @@ mit Host und Bildschirm und ein Modellauf ohne Schluessel.
 ### Standfassung der Kette
 
 `config/run-evidence.json` traegt `arbeit.standVersion`. Der Stempel schreibt
-sie mit (`STAND_VERSION = 2`), und die Commit-Kette beginnt beim ersten Commit
-der ersten Elternkette, der diese Fassung traegt. Grund: Belege vor dieser
+sie mit (`STAND_VERSION = 3`), und die Commit-Kette beginnt beim ersten Commit
+der ersten Elternkette, der diese Fassung traegt. Merge-Commits sind davon
+ausgenommen: ihr Beleg entsteht auf dem Zweig gegen dessen Kopf, nicht gegen den
+ersten Elternteil. Als Kettenanfang gewaehlt blocken sie sich selbst — genau das
+passierte auf `main` nach dem Merge von #118 (`ae6f84b`), und die Auswahl
+ueberspringt sie deshalb. Grund: Belege vor dieser
 Fassung wurden mit dem kombinierten Diff eines Merges gebildet; der heutige
 Vergleich gegen den ersten Elternteil ergibt fuer sie zwangslaeufig einen
 anderen Stand. Diese Commits liegen vor dem Anfang der Kette und werden nicht
