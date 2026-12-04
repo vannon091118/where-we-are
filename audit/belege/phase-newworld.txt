@@ -1,86 +1,72 @@
 Belegprotokoll Audit Visible Player-0 World Simulation
-Stand: e85bff4
-Umgebung: gepflegter Arbeitsbaum /workspace/chats/d1befaff2c1b67adf3391e1a.
-Fuer die Gegenproben zusaetzlich ein frischer git-worktree auf e85bff4 unter
-/tmp/aud_wt (ohne build/, build/assets und cpp-core/build) und eine Kopie mit
-zurueckgebautem Altcode. Alle Zeilen sind echte Laeufe; die Protokollzeilen am
-Ende sind maschinell gebunden.
+Stand: dfe170e (Inhalt: 425d2d0)
+
+Umgebung: gepflegter Arbeitsbaum /workspace/chats/d1befaff2c1b67adf3391e1a,
+weston3 und Xwayland3 laufen auf DISPLAY=:109, Raylib 5.5 in /tmp/raylib-5.5,
+Mesa-swrast in /tmp/xroot/usr/lib/x86_64-linux-gnu/dri. Jede Zeile unten ist in
+dieser Runde wirklich gefahren; die gebundenen Belegzeilen am Ende werden bei
+jeder Abnahme erneut ausgefuehrt.
 
 Narrative Belege:
 
-1) Gate im gepflegten Baum: python3 scripts/preflight.py Exit 0, Ergebnis PASS,
-   keine Blockade, "Tests: Result: 413 passed, 0 failed", geprueft 892 Dateien.
-   (Ausgefuehrt vor dem Schreiben dieses Berichts; danach muss der
-   run-evidence-Stempel neu gesetzt werden, siehe Punkt 12.)
+1) A-69 im Bild: make -C host mit
+   RAYLIB_DIR=/tmp/raylib-5.5 LIBRARY_PATH=/tmp/xroot/usr/lib/x86_64-linux-gnu
+   CPATH=/tmp/xroot/usr/include => Exit 0, Binary 1.888.648 Byte. Frame-Lauf
+   DISPLAY=:109 LD_LIBRARY_PATH=... LIBGL_DRIVERS_PATH=... LIBGL_ALWAYS_SOFTWARE=1
+   MESA_LOADER_DRIVER_OVERRIDE=swrast ./host/build/where-we-are-host
+   --new-world-frames 300 => Exit 0 mit
+   "FRAME Jahr 0 Bevoelkerung 2211 Siedlungen 32 Chronik 29 hash fc4d4d94eb972a09",
+   "FRAME Jahr 30 ... 2997 ... 39 ... Chronik 47 ... a93d2ec531395924",
+   "FRAME Jahr 300 ... 2862 ... 44 ... Chronik 218 ... ede6eb0a8334060c",
+   "BELEG Frames 3, Hash verschieden ja, JSON ja", "UEBERGABE Jahr 300 spielbar 1".
+   Das PNG docs/09-planning/bilder/raylib-newworld-jahr-300.png zeigt das Panel
+   "CHRONIK Jahr 300 218 Zeilen" mit sechs Zeilen (Jahr 300 Krieg Region 4
+   Fraktion 4, Jahr 300 Krieg Region 3 Fraktion 3, ... Jahr 292 Unglueck Region 9
+   Fraktion 3). Die Zahl 218 ist dieselbe, die newworld 20261128 300 im Kern
+   meldet; die Zahlen der Doku stimmen.
 
-2) Frischer Arbeitsbaum: git worktree add --detach /tmp/aud_wt e85bff4, dort
-   fehlen build/, build/assets und cpp-core/build. bash scripts/ci_lokal.sh
-   Exit 0, "GESAMT: PASS (17/17 Gegenproben)", "CI_LOKAL: PASS". Damit ist A-66
-   erledigt: die Assets werden jetzt vor der Listenpruefung gebaut.
+2) A-67 Bau und Liste: make -C cpp-core clean all => Exit 0, danach
+   python3 scripts/patcher/bundle_reste.py --check => Exit 0, "LISTE: PASS
+   (288 Pfade)". cpp-core/Makefile Zeile 45 baut dafuer
+   $(BUILD_DIR)/host_headless mit; scripts/preflight_build.py faehrt
+   "clean all" und danach build_asset_atlas.py.
 
-3) Altcode-Gegenprobe im Worktree: simcore/src/world_history_balance.c Zeile 74
-   und 98 von SIMCORE_PREHISTORY_LAST_YEAR auf SIMCORE_HISTORY_YEARS
-   zurueckgebaut (Zeile 154 bleibt -1), make -C cpp-core all Exit 0, danach
-   ./cpp-core/build/test_simcore Exit 1 mit "Result: 410 passed, 3 failed":
-   "hash: full load with work is unchanged", "hash: full load without work is
-   unchanged" und "neue Welt: Vorgeschichte zaehlt rueckwaerts". Auf e85bff4
-   ohne Aenderung: 413 passed, 0 failed. Der Test faengt den alten Fehler.
+3) A-68 Altblock: ./cpp-core/build/test_simcore => Exit 0, 414 bestanden,
+   0 fehlgeschlagen, darunter "save: legacy RGN2 block loads ... PASS".
+   Gegenprobe im git-worktree auf dfe170e: in simcore/src/world_load_regions.c
+   die Zeile "if (count > history_slots)" auf "if (0 && count > history_slots)"
+   gesetzt, make -C cpp-core build/test_simcore Exit 0, danach
+   ./cpp-core/build/test_simcore Exit 1 mit "Result: 413 passed, 1 failed" und
+   "save: legacy RGN2 block loads ... FAIL". Der Test faengt eine kaputte
+   Slotpruefung; worktree danach entfernt.
 
-4) Restliste nach vollem Build (A-60, im Worktree): make -C cpp-core all Exit 0,
-   python3 scripts/patcher/bundle_reste.py --check Exit 1 mit zehn "+"-Zeilen
-   (bench_npc, bench_tick, longterm_bench, longterm_war_scenario, newworld_bench
-   und je .d), "LISTE: FAIL (288 Pfade)". Der Punkt ist offen.
+4) Kern und Uebergabe: newworld 20261128 300 => Jahr 300 population 2862,
+   sites 44, regionsAlive 12, history 218, handover playable 1, hashBefore
+   2fffd06874473d..., hashAfter f55cd648b89a930....
 
-5) Chronik und Uebergabe (im Worktree): newworld 20261128 300 -> Jahr 0 2211/32,
-   Jahr 30 2997/39, Jahr 300 2862/44, Handover playable 1, hashBefore
-   2fffd068..., hashAfter f55cd648...; newworld 31 300 -> Jahr 0 1888/28. Die
-   Zahlen der Doku gehoeren zu Seed 20261128, nicht zu Seed 31.
+5) Gate: python3 scripts/preflight.py => Exit 0, "Ergebnis: PASS", keine
+   Blockade, "Tests: Result: 414 passed, 0 failed", 895 Dateien geprueft.
+   bash scripts/ci_lokal.sh => Exit 0, "GESAMT: PASS (17/17 Gegenproben)",
+   "CI_LOKAL: PASS". Host/build wurde vor dem Gate entfernt (Build-Artefakt).
 
-6) Host und Chronik (A-62): Suche nach simcore_get_history in host ohne Treffer,
-   Exit 1; kein Host-Quelltext liest die Geschichte.
+6) Identitaet: git log --oneline -6 zeigt dfe170e, 425d2d0, 4e23b49, e85bff4,
+   d91ae07, 89fca3d; jeder Commit von VANNON091118
+   <vannon091118@users.noreply.github.com>, Body jeweils gefuellt, keine
+   Co-Authored-By- oder Generated-with-Zeile.
 
-7) Altblock (A-61): Suche nach HISTORY_SLOTS_V1 in cpp-core/tests ohne Treffer,
-   Exit 1; REGION_BLOCK_TAG_V2 ebenso ohne Testfall.
+Offen und deshalb Abnahme rot: A-53, A-54 (Modellschluessel, ausserhalb des
+Baums), A-59 (Werkbank-TTY nicht gefahren) sowie A-72 (seed fehlt im Frame-JSON)
+und A-73 (Host vergleicht seine Zahlen nicht gegen den Kern).
 
-8) Frame-JSON (A-65): Suche nach seed in
-   docs/09-planning/bilder/raylib-newworld-frames.json ohne Treffer, Exit 1; die
-   Datei hat nur ablauf, frames, renderer und zieljahr. Der Text der Doku nennt
-   Seed 20261128 (Treffer, Exit 0), das Feld fehlt weiter.
+Gebundene Belegzeilen:
 
-9) Stand-Zeilen: docs/12-projekt/technik.md:7, docs/07-engine/native-engine.md:115
-   und docs/08-validation/newworld-messung.md:3 nennen d91ae07 (Commit der
-   Messung und des Bugfixes). e85bff4 korrigiert nur die Seed-Angabe im Text,
-   nicht die Zahlen. Die Slotzahl steht genau einmal in simcore_types.h.
-
-10) Identitaet: git log --oneline -5 zeigt e85bff4, d91ae07, 89fca3d, 734da0c,
-    caba8df; Autor jedes Commits VANNON091118 <vannon091118@users.noreply.github.com>;
-    verbotene Trailer (Co-Authored-By, Generated with, Roboter-Emoji) 0 Treffer
-    in den Bodies der letzten zwei Commits.
-
-11) Kette: letztes Audit laut Bericht ist audit/2026-12-04-agent-board-4.md
-    (Stand 60907bd, Auftraege A-01 bis A-59). Offen bleiben A-53 und A-54
-    (Modellschluessel, laut Board ausserhalb des Baums) und A-59 (Werkbank in
-    dieser Runde nicht gefahren). Aus dem Phasenbericht
-    audit/phase-newworld.md (Stand 89fca3d) sind A-60, A-61, A-62 und A-65
-    offen, A-63, A-64 und A-66 erledigt.
-
-12) Hinweis zur Umgebung: solange dieser Bericht ungetrackt im Baum liegt,
-    meldet preflight_run_evidence einen verschobenen Stempel (frueher 64af16de,
-    zuletzt 2fb7e4ee). Nach dem Stempeln auf den Commit mit diesem Bericht ist
-    preflight wieder PASS; im frischen Worktree war es das ohne Zutun.
-
-Protokoll (maschinell gebunden, nur Befehle der Abnahme-Whitelist mit echtem Exit):
-- python3 scripts/audit_pruefen.py --self-test => Exit 0
-- python3 scripts/audit_abnahme.py --self-test => Exit 0
-- grep -rn "SIMCORE_HISTORY_YEARS" simcore/src/world_history_balance.c => Exit 1
-- grep -rn "simcore_get_history" host => Exit 1
-- grep -rn "HISTORY_SLOTS_V1" cpp-core/tests => Exit 1
-- grep -rn "seed" docs/09-planning/bilder/raylib-newworld-frames.json => Exit 1
-- grep -n "bench_npc" config/bundle-reste.txt => Exit 1
-- grep -n "SIMCORE_HISTORY_SLOTS 2048" simcore/include/simcore_types.h => Exit 0
-- grep -rn "Vorgeschichte zaehlt rueckwaerts" cpp-core/tests/test_new_world.c => Exit 0
-- grep -n "Stand:" docs/12-projekt/technik.md => Exit 0
-- grep -rn "Seed 20261128" docs => Exit 0
-- git log --oneline -5 => Exit 0
-- git show --stat e85bff4 => Exit 0
-- git status --porcelain => Exit 0
+- grep -rn "simcore_get_history" host/history_panel.c => Exit 0
+- grep -n "chronikZeilen" docs/09-planning/bilder/raylib-newworld-frames.json => Exit 0
+- grep -n "425d2d0" docs/12-projekt/technik.md => Exit 0
+- grep -n "SIMCORE_PREHISTORY_LAST_YEAR" simcore/src/world_history_balance.c => Exit 0
+- grep -n "LEGACY_SLOTS" cpp-core/tests/test_world_save_legacy.c => Exit 0
+- grep -n "simcore_get_history_count" host/history_panel.c => Exit 0
+- git log -1 --oneline => Exit 0
+- git rev-parse --short HEAD => Exit 0
+- grep -n "host_headless" cpp-core/Makefile => Exit 0
+- grep -n "clean" scripts/preflight_build.py => Exit 0
