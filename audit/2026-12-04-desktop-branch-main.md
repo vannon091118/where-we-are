@@ -67,7 +67,7 @@ Offene Punkte: 0
 |---|---|---|---|
 | Auftragstreue | 9.00 | Doppelte Doku entfernt, Stempel gesetzt, Bericht am HEAD; der Push auf main haengt am Gate, nicht an einer Behauptung. | Beleg: `git show --stat HEAD` Exit 0 |
 | Produktvision | 9.00 | Die Doku ist wieder aktuell: eine Ablage-Sektion, 395 Testzeile, der geschnittene Determinismus-Abschnitt ist heil. | Beleg: `grep -c '^## Ablage und Ignore-Regeln' docs/12-projekt/technik.md` Exit 0 |
-| Doku und Stand | 9.50 | Der Bericht bindet seinen Stand an den Fix-Commit und ist der Head-Bericht, den die Merge-Schwelle verlangt. | Beleg: `git rev-parse --short HEAD` Exit 0 |
+| Doku und Stand | 9.50 | Der Bericht bindet seinen Stand an den Fix-Commit f1904c8 und ist der Head-Bericht, den die Merge-Schwelle verlangt. | Beleg: `grep -n '^Stand:' audit/2026-12-04-desktop-branch-main.md` Exit 0 |
 | Korrektheit | 9.50 | Preflight PASS mit 806 Dateien und 395 von 395 Tests; alle Belege werden ausgefuehrt und verglichen, nicht geglaubt. | Beleg: `python3 scripts/preflight.py` Exit 0 |
 | Mechanische Erzwingung | 9.50 | Das Gate blockt den Merge bis zum Beleg, der Selbsttest faengt gefaelschte Exits und Shell-Metazeichen. | Beleg: `python3 scripts/audit_pruefen.py --self-test` Exit 0 |
 | Kein Parallelsystem | 7.50 | Das Auditformat hat einen Eigentuemer, die Rollen aber vier bis fuenf Registrierungen; die Drift hat den ersten Merge blockiert. | Beleg: `grep -c kein_ci scripts/audit_bericht.py` Exit 0 |
