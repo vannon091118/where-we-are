@@ -1,0 +1,61 @@
+{
+  "id": "T-23",
+  "titel": "A-78: Audit-Ausnahme verengen",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 1,
+  "agent": "orchestrator",
+  "ziel": "UNVERGLEICHEN in bundle_quellen.py von audit/ auf die zwei Berichtsdateien audit/phase-newworld.md und audit/belege/phase-newworld.txt verengen, sodass eine fremde Datei unter audit/ von patch_bundle --check gemeldet wird; Baumvergleich und Liste muessen die zwei Dateien weiterhin ausblenden, der Bundle-Check muss BUNDLE_PASS bleiben.",
+  "abnahme": [
+    "patch_bundle --check meldet eine angelegte Fremddatei unter audit/ mit ihrem Pfad und Exit 1.",
+    "patch_bundle --check ohne Fremddatei bleibt BUNDLE_PASS.",
+    "patch_bundle_tests laeuft mit 31 Tests OK (vorher rm -rf host/build)."
+  ],
+  "dateien": [
+    "scripts/patcher/bundle_quellen.py",
+    "scripts/patcher/patch_bundle.py"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "externer Slot 1 (editor) laeuft als builtin-20261204T184130-s1",
+  "ergebnis": "A-78 geschlossen: UNVERGLEICHEN enthaelt nur noch audit/phase-newworld.md, audit/belege/phase-newworld.txt, config/run-evidence.json und docs/00-governance/agent-verlauf.md. Neue Konstante AUDIT_ORDNER='audit/'; patch_bundle._ausserhalb(rel, root) nimmt unter audit/ nur Dateien aus, die per 'git ls-tree -r HEAD -- audit/' im HEAD verfolgt sind. Damit bleibt der Bericht beim Stand-Wechsel ausgenommen, eine abgelegte Fremddatei faellt aber im Baumvergleich auf. Das Bundle selbst patcht audit/ weiterhin nicht (SKIP enthaelt AUDIT_ORDNER). Proben in einem sauberen Worktree auf HEAD, weil im Hauptbaum parallel fuenf andere Slots editieren und das Ergebnis sonst nicht zurechenbar ist.",
+  "belege": [
+    "python3 -B scripts/patcher/patch_bundle.py --check im sauberen Worktree ohne Fremddatei => Exit 0",
+    "printf fremd > audit/probe-fremd.txt; python3 -B scripts/patcher/patch_bundle.py --check => Exit 1",
+    "rm audit/probe-fremd.txt; python3 -B scripts/patcher/patch_bundle.py --check => Exit 0",
+    "python3 -B scripts/patcher/patch_bundle_tests.py => Exit 0"
+  ],
+  "fragen": [
+    "An den Orchestrator: im Hauptbaum meldet bundle_reste --check 315 statt 288 Pfade, weil die sechs neuen Board-Tasks, die Claim-Dateien, .agents_factory/ci/extern.mjs und die externen Run-Ordner in die Erwartungsliste muessen; die Liste gehoert nach make stempel neu geschrieben. Im sauberen Worktree ohne Buildartefakte meldet sie 271 Pfade (fehlende Builds, nicht meine Aenderung)."
+  ],
+  "blocker": [],
+  "naechste_aktion": "Orchestrator: Liste neu schreiben (make stempel), pruefen, dann REVIEW auf DONE",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:20:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:41:30.453Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:41:30.482Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:45:23.303Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:46:25.617Z",
+      "von": "orchestrator"
+    }
+  ]
+}

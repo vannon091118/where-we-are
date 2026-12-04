@@ -1,0 +1,65 @@
+{
+  "id": "T-31",
+  "titel": "Doku-Zitate und Laufzeitpfade korrigieren",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 1,
+  "agent": "orchestrator",
+  "ziel": "Die fuenf Doku-Blocker aus T-29 und T-30 an der Stelle korrigieren, nicht drumherum: (1) docs/00-governance/agent-orchestrierung.md Zitat der board.mjs-Ausgabe byte-gleich machen (die Zeile endet auf 'oder CLAIMED ohne Claim'); (2) dieselbe Datei Zeile 49, Zitat des Claim-Grundes exakt; (3) docs/08-validation/werkbank-tty.md: agent_result/jobs/ ist nicht 'leer', sondern existiert auf dieser Maschine nicht; (4) .agents_factory/README.txt:636 nennt artifacts/agents/hook-app-interface.md, das nicht existiert - durch den tatsaechlichen Pfad ersetzen oder die Nennung streichen; (5) .agents_factory/README.txt:621 und docs/00-governance/agent-workflow.md:57-58: .agents_factory/state/reviews und state/request.json als Laufzeitpfad kennzeichnen, nicht als vorhandene Ablage.",
+  "abnahme": [
+    "Jede Korrektur nennt im Ergebnis alt und neu mit Datei:Zeile.",
+    "Die zitierten Ausgaben stimmen byte-gleich mit dem ueberein, was das Kommando ausgibt (selbst nachfahren).",
+    "Kein anderer Satz der Dateien wird umgeschrieben."
+  ],
+  "dateien": [
+    "docs/00-governance/agent-orchestrierung.md",
+    "docs/08-validation/werkbank-tty.md",
+    ".agents_factory/README.txt",
+    "docs/00-governance/agent-workflow.md"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    "T-29",
+    "T-30"
+  ],
+  "fortschritt": "externer Slot 1 (editor) laeuft als builtin-20261204T185102-s1",
+  "ergebnis": "Fuenf Doku-Blocker an der Stelle korrigiert. (1)+(2) docs/00-governance/agent-orchestrierung.md:48-54: Claim-Zitat war gekuerzt, jetzt byte-gleich mit board.mjs:171 inklusive 'oder CLAIMED ohne Claim'; Beleg-Block nennt das Scratch-Board (--root /tmp/root31) und die Task-ID des Laufs. Beide Blocker aus T-29/T-30 zeigten auf dieselbe Zeile. (3) docs/08-validation/werkbank-tty.md:51-53: 'jobs/ ist leer' -> 'existiert hier nicht', mit Grund. (4) .agents_factory/README.txt:636: toter Verweis auf artifacts/agents/hook-app-interface.md ersetzt; dort liegt nur runs/. (5) .agents_factory/README.txt:621 und docs/00-governance/agent-workflow.md:57-60: state/reviews und state/request.json als Laufzeitpfade gekennzeichnet.",
+  "belege": [
+    "board.mjs --root /tmp/root31 --id T-31 --claim --agent probe --slot 3 => Exit 1 (BOARD: BLOCK ... ohne Claim)",
+    "board.mjs --root /tmp/root31 --id T-31 --set --status DONE => Exit 1 (Statuswechsel IN_PROGRESS -> DONE ist nicht erlaubt)",
+    "sed -n '43,58p' docs/00-governance/agent-orchestrierung.md => Exit 0 (Zitat enthaelt 'oder CLAIMED ohne Claim')",
+    "ls artifacts/agents/ => Exit 0 (nur runs)",
+    "grep -n state/reviews .agents_factory/README.txt docs/00-governance/agent-workflow.md => Exit 0 (beide Laufzeitpfad)"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:55:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:51:02.201Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:51:02.230Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:52:31.445Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:52:39.591Z",
+      "von": "orchestrator"
+    }
+  ]
+}

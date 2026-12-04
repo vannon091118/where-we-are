@@ -243,6 +243,28 @@ Modi
 - dry:  Prompt rendern, nichts ausfuehren.
 - check: festes Skript ausfuehren; braucht das Feld befehl (basher, gate) und ist nur dem Main-Agenten erlaubt.
 
+Ohne Modellschluessel: externe Slots
+------------------------------------
+Fehlen `AGENT_BASE_URL`/`AGENT_KEYS` (oder scheitert der Modellspawn), besetzt
+der Main-Agent die sechs Slots mit dem eingebauten Spawn-Werkzeug seiner
+Host-Umgebung. Der Slot bekommt dieselbe Buchfuehrung wie ein Modelljob: Claim
+und Statuswechsel laufen ueber dasselbe Board, der Lauf bekommt einen Ordner
+unter `artifacts/agents/runs/builtin-*` mit `job.json` (`modus: "builtin"`),
+`meta.json`, `result.md` und `exit.json`.
+
+   node .agents_factory/ci/extern.mjs --start --id T-28 --slot 6 --agent editor
+   node .agents_factory/ci/extern.mjs --ende --run builtin-20261204T184124-s6 --ergebnis "..."
+   node .agents_factory/ci/extern.mjs --status
+
+`--start` verweigert den Lauf, solange ein Modellschluessel gesetzt ist; der
+Modellpfad ist dann zustaendig. Nur wenn er bewusst umgangen wird, kommt
+`--erzwingen` dazu. Grenze des Verfahrens, ausdruecklich: kein Modellaufruf,
+kein `CONTRACT:`-Block, kein `distill`, keine Modell-Bewertung. Es ersetzt den
+Modellpfad nicht, es haelt die sechs Slots arbeitsfaehig und das Board ehrlich.
+Regel 0a bleibt gewahrt, weil der Main-Agent den Slot vergibt und der Agent
+keinen Prozess und keinen weiteren Agenten startet; Regel 0d bleibt gewahrt,
+weil auch hier zuerst deterministisch geprueft wird.
+
 Pruefstrategie (mock/granular zuerst)
 ------------------------------------
 Ein echter Modelllauf ist die Ausnahme. Fuer Datenlieferung, Output-Contracts,
@@ -596,7 +618,8 @@ Grenzen
   an. Ohne aktiven Lauf startet er `pipeline.mjs --review` sofort; mit Lauf
   uebernimmt Slot B die Queue vor Hygiene und Fallback. Der Reviewer liefert
   `factory.review/v1` als JSON; Texttreffer nach GO/NO_GO gibt es nicht.
-  Checkpoints, Blocker und Fix-TODOs liegen in `.agents_factory/state/reviews`.
+  Checkpoints, Blocker und Fix-TODOs liegen in `.agents_factory/state/reviews`
+  (Laufzeitpfad: entsteht beim ersten Review, nicht im Baum vorfindbar).
 - Kein Lease ist `WAITING_FOR_EVENT`, kein Fehler. Bei aktiven Jobs wird nach
   deren Exit erneut geprueft; bleibt kein Job aktiv und keine Lease frei, endet
   der Job mit exit 97, statt still zu warten. Kein Polling, kein Timeout.
@@ -610,9 +633,9 @@ Grenzen
   freebuff-auditor). Genau dafuer existiert die Werkbank. Wer sie doch
   spawnen will, braucht eine Umgebung, die diese Agententypen registriert;
   alternativ lassen sich run_terminal_command und code_search direkt nutzen.
-- Freebuff-Hooks: führende Belegdatei ist
-  `artifacts/agents/hook-app-interface.md`; die App-Sicht ist Settings >
-  Hooks. Keine visuelle Bestätigung der Liste in dieser Sitzung.
+- Freebuff-Hooks: eine Belegdatei dazu liegt nicht im Baum (`artifacts/agents/`
+  enthält nur `runs/`); die App-Sicht ist Settings > Hooks. Keine visuelle
+  Bestätigung der Liste in dieser Sitzung.
 
 Live-Konsole (headed Terminal)
 ------------------------------

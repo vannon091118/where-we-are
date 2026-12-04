@@ -28,12 +28,12 @@ def sauber(text: str) -> str:
 
 
 class Tty:
-    def __init__(self) -> None:
+    def __init__(self, run: str | None = None) -> None:
         self.master, slave = pty.openpty()
         env = dict(os.environ)
         env["TERM"] = "xterm-256color"
         self.proc = subprocess.Popen(
-            ["node", str(LIVE)],
+            ["node", str(LIVE), *(["--run", run] if run else [])],
             cwd=str(ROOT),
             stdin=slave,
             stdout=slave,
@@ -88,13 +88,19 @@ class Tty:
 
 
 def main() -> int:
+    argv = sys.argv[1:]
+    run = argv[argv.index("--run") + 1] if "--run" in argv else None
     if not LIVE.is_file():
         print(f"BLOCK: {LIVE} fehlt")
         return 1
-    tty = Tty()
+    tty = Tty(run)
     fehler: list[str] = []
+    if run:
+        print(f"TTY: Lauf {run} angefordert")
     start = tty.warten_auf("WERKBANK")
-    if "RUN " not in start and "KEIN LAUF" not in start:
+    if run and "KEIN LAUF" in start:
+        fehler.append(f"--run {run}: die Werkbank kennt keinen Lauf {run}")
+    elif "RUN " not in start and "KEIN LAUF" not in start:
         fehler.append("Startbild ohne RUN/KEIN LAUF")
     tty.taste("2")
     panel2 = tty.warten_auf("WARTESCHLANGE")
@@ -106,7 +112,9 @@ def main() -> int:
         fehler.append("Taste 3 rendert keine Ereignisse")
     tty.taste("1")
     panel1 = tty.warten_auf("JOBS")
-    if "JOBS" not in panel1 and "Kein offener Lauf." not in panel1:
+    if run and "JOBS (" not in panel1:
+        fehler.append(f"--run {run}: Taste 1 rendert keine Jobliste")
+    elif "JOBS" not in panel1 and "Kein offener Lauf." not in panel1:
         fehler.append("Taste 1 rendert keine Jobliste")
     tty.taste("q")
     code = tty.ende()

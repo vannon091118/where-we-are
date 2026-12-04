@@ -23,6 +23,35 @@ muss den Prozess mit Exit 0 beenden. Fehlt ein Screen, endet der Lauf mit
 `BLOCK` und Exit 1; das Gate (`bash scripts/ci_lokal.sh`, Schritt
 „Werkbank-TTY“) ruft dasselbe Skript auf.
 
+## Mit einem bestimmten Lauf: `--run <nr>`
+
+```bash
+python3 scripts/verify_werkbank_tty.py --run 78
+```
+
+Mit `--run` startet der Verifier die Konsole als `node tools/werkbank-live.mjs
+--run <nr>` und verlangt danach strengere Bilder: das Startbild muss `RUN `
+zeigen, Taste 1 muss `JOBS (` rendern. Kennt die Werkbank den Lauf nicht, gilt
+das als `BLOCK` und der Lauf endet mit Exit 1 — sie fällt dann auf `KEIN LAUF`
+zurück, und ein stiller Durchlauf wäre genau der Fehler, den dieser Verifier
+finden soll. Ohne `--run` bleibt das Verhalten unverändert: dann ist der
+Leerlauf-Screen `KEIN LAUF` samt `Kein offener Lauf.` das erwartete Bild.
+
+Beide Fälle am 04.12.2026 gefahren:
+
+```
+python3 scripts/verify_werkbank_tty.py            => Exit 0, WERKBANK_TTY: PASS
+python3 scripts/verify_werkbank_tty.py --run 999  => Exit 1
+  BLOCK: --run 999: die Werkbank kennt keinen Lauf 999
+  BLOCK: --run 999: Taste 1 rendert keine Jobliste
+```
+
+Der Fall `JOBS (` mit einem echten archivierten Lauf ist auf dieser Maschine
+**nicht** gefahren: `.agents_factory/agent_result/jobs/` existiert hier nicht
+(der Ordner entsteht erst, wenn die Rotation einen Lauf dorthin verschiebt),
+und einen Lauf zu erfinden wäre eine Attrappe. Die Assertion steht im Skript und greift, sobald
+ein Lauf im Archiv liegt.
+
 ## Lauf vom 04.12.2026
 
 ```

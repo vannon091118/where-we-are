@@ -2,6 +2,25 @@
 
 0. Laeuft eine Pipeline, wird nicht gewartet: Doku-Kontrolle, Repo-Pfad-Check, Ordner-Hierarchie und Hygiene statisch gegen den Baum pruefen und korrigieren, die README ohne Technik auf den Projektstand ziehen. Ohne Bedarf genau ein kleiner, abgegrenzter Scope. Die eigentliche Arbeit ist der Distill-Report des Laufs. Die Runtime arbeitet ereignisgesteuert: kein Polling, kein `sleep`, keine wiederholten Echos, keine Timeout-Steuerung. Slot B belegt eine freie Kapazitaet nur bei anstehender Review; Hygiene und Fallback laufen nach dem letzten Hauptjob ausserhalb der Worker-Grenze (`AGENT_MAX_WORKERS`, Default 2). Aufgaben und Claims stehen im Agent Board unter `.agents_factory/board/tasks/`; `make board-check` prueft den Statusfluss. Der Bericht steht im Run unter `nebenbahn/`.
 
+## Ohne Modellschluessel (Stand 2026-12-04)
+
+Fehlen `AGENT_BASE_URL`/`AGENT_KEYS`, oder scheitert der Modellspawn, besetzt
+der Main-Agent die sechs Slots mit dem eingebauten Spawn-Werkzeug der
+Host-Umgebung. Der Slot laeuft durch dieselbe Buchfuehrung: Claim und
+Statuswechsel ueber das Board, Lauf-Ordner unter `artifacts/agents/runs/builtin-*`
+mit `job.json` (`modus: "builtin"`), `meta.json`, `result.md`, `exit.json`.
+
+    node .agents_factory/ci/extern.mjs --start --id T-28 --slot 6 --agent editor
+    node .agents_factory/ci/extern.mjs --ende --run builtin-20261204T184124-s6 --ergebnis "..."
+
+`--status` listet die externen Laeufe. `--start` verweigert den Lauf, solange
+ein Modellschluessel gesetzt ist; der Modellpfad ist dann zustaendig, und nur
+bewusst kommt `--erzwingen` dazu. Grenze: kein Modellaufruf, kein
+`CONTRACT:`-Block, kein `distill`, keine Modell-Bewertung — der Slot arbeitet,
+aber das Modellurteil fehlt. Regel 0a bleibt gewahrt, weil der Main-Agent den
+Slot vergibt und der Agent weder Prozess noch Agent startet; Regel 0d bleibt
+gewahrt, weil deterministische Pruefungen vorgehen.
+
 1. Vertrag und Owner lesen. Einen, nicht vierzig.
 2. Preflight. Blockade zuerst beseitigen.
 3. Änderung am Owner-Dokument und an `content/`, wenn sich eine Zahl ändert.
@@ -36,7 +55,8 @@ GO/NO_GO gibt es nicht. Ein GO gilt nur fuer den gespeicherten Hash einer Datei.
 NO_GO erzeugt Blocker und Fix-Aufgabe; freigegeben wird nur mit neuem GO auf
 dem korrigierten Stand und abgehakter Aufgabe. Checkpoints, Blocker und Fixes
 liegen standardmaessig unter `.agents_factory/state/reviews`, der aktive Request
-in `.agents_factory/state/request.json`. `AGENT_STATE_DIR` verschiebt diesen
+in `.agents_factory/state/request.json` (beide sind Laufzeitpfade: sie entstehen
+beim ersten Review und stehen nicht im Baum). `AGENT_STATE_DIR` verschiebt diesen
 State vollstaendig; der Pfad wird in `statePfade()` **bei jedem Zugriff** aus
 der Umgebung gelesen, nicht beim Import eingefroren. Damit koennen Tests die
 Variable auch nach dem Import setzen; `test/state-basis.mjs` belegt das. Ein Job ohne Lease ist `WAITING_FOR_EVENT`; bei aktiven Jobs wird nach

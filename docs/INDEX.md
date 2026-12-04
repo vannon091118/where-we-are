@@ -5,6 +5,7 @@ Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `artifact
 - [INDEX](00-governance/INDEX.md)
 - [master-blueprint](00-governance/master-blueprint.md)
 - [agent-operating-model](00-governance/agent-operating-model.md)
+- [agent-orchestrierung](00-governance/agent-orchestrierung.md)
 - [agent-workflow](00-governance/agent-workflow.md)
 - [agent-verlauf](00-governance/agent-verlauf.md)
 - [Auditvertrag](00-governance/audit-vertrag.md)

@@ -1,0 +1,76 @@
+{
+  "id": "T-29",
+  "titel": "Review der sechs Slot-Ergebnisse",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "crosscheck",
+  "slot": 1,
+  "agent": "orchestrator",
+  "ziel": "Die Aenderungen der Tasks T-23 bis T-28 unabhaengig gegen den Baum pruefen: Behauptungen in Doku und Ergebnis gegen Code und Dateien halten, kein Selbstlob uebernehmen. Jeder Widerspruch wird mit Datei, Zeile und Gegenprobe belegt; bestaetigte Punkte bleiben bestaetigt, nicht neu formuliert.",
+  "abnahme": [
+    "Jede gepruefte Behauptung steht mit Datei:Zeile und dem Befehl, der sie stuetzt oder widerlegt.",
+    "Widersprueche stehen als blocker im eigenen Task, nicht als Fussnote im Ergebnis.",
+    "Kein Befund ohne Gegenprobe; keine Aenderung an fremden Dateien."
+  ],
+  "dateien": [
+    "docs/00-governance/agent-orchestrierung.md",
+    "README.md",
+    "docs/08-validation/werkbank-tty.md",
+    ".agents_factory/ci/extern.mjs",
+    "scripts/patcher/bundle_quellen.py"
+  ],
+  "abhaengigkeiten": [
+    "T-23",
+    "T-24",
+    "T-25",
+    "T-26",
+    "T-27",
+    "T-28"
+  ],
+  "quellen": [],
+  "fortschritt": "externer Slot 1 (crosscheck) laeuft als builtin-20261204T184638-s1",
+  "ergebnis": "Review T-23 bis T-28 gegen den Baum, je Punkt mit Gegenprobe. (1) T-23 BESTAETIGT: Fremddatei audit/probe-review.txt => Fehler 'nicht aus Basis+Bundle und nicht erwartet: audit/probe-review.txt'; Datei in audit/belege/ => dito; ohne Datei keine audit-Treffer (49 uebrige Fehler = uncommittete Slot-Aenderungen, noch nicht im Bundle). Code: bundle_quellen.py UNVERGLEICHEN = AUDIT_BERICHT + run-evidence + agent-verlauf, SKIP enthaelt AUDIT_ORDNER; patch_bundle.py _ausserhalb(rel, root) prueft audit/-Dateien gegen _verfolgt() = git ls-tree HEAD -- audit/. (2) T-24 TEILWEISE WIDERLEGT: Slots 1..6 (board.mjs:170), Statusfluss gegen board-regeln.mjs:3/6-12 stimmt, REVIEW gibt den Slot frei (ARBEIT-Pruefung board.mjs:127); die zitierten Ausgaben stimmen BIS AUF die Claim-Zeile — board.mjs:171 sagt 'Claim nur aus QUEUED, BLOCKED oder CLAIMED ohne Claim', die Doku Zeile 56 zitiert sie ohne 'ohne Claim' als belegte Ausgabe. (3) T-25 BESTAETIGT: 2211/32/29, 2997/39/47, 2862/44/218 woertlich in docs/08-validation/newworld-messung.md:83-85 und README.md:118-120. (4) T-27 BESTAETIGT: ohne --run Exit 0 mit 'WERKBANK_TTY: PASS'; --run 999 Exit 1 mit zwei BLOCK-Zeilen; die Belegseite behauptet den JOBS(-Fall nicht als gefahren. (5) T-28 BESTAETIGT: README.txt:255-257 und agent-workflow.md:13-14 nennen dieselben Kommandos wie extern.mjs, --erzwingen deckt sich mit extern.mjs:50-51 und 71, kein Modellaufruf/CONTRACT behauptet. ZUSATZ: patch_bundle.py main() druckt nur fehler[:20]; in einem roten Bundle-Zustand faellt eine Fremddatei unter audit/ aus der Ausgabe.",
+  "belege": [
+    "python3 -B -c 'pb.pruefe()' mit audit/probe-review.txt => Exit 1, 50 Fehler, 1 audit-Treffer",
+    "python3 -B -c 'pb.pruefe()' ohne Fremddatei => Exit 1 (49 andere Fehler), 0 audit-Treffer",
+    "node .agents_factory/ci/board.mjs --id T-24 --claim --agent fremd --slot 4 => Exit 1, BLOCK T-24 ist DONE",
+    "grep -n '2211' docs/08-validation/newworld-messung.md => Exit 0, Zeile 83",
+    "python3 -B scripts/verify_werkbank_tty.py => Exit 0; derselbe Aufruf mit --run 999 => Exit 1",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0, BOARD: PASS"
+  ],
+  "fragen": [
+    "Sollen T-29/T-30 nicht von DONE der geprueften Tasks abhaengen? Der Gate verlangt DONE, damit ist ein Crosscheck konstruktiv immer nach der Freigabe dran; hier musste der Orchestrator erst sechs Tasks auf DONE setzen, bevor das Review claimen konnte."
+  ],
+  "blocker": [
+    "docs/00-governance/agent-orchestrierung.md:56 zitiert als belegte Ausgabe 'BOARD: BLOCK T-24 ist IN_PROGRESS; Claim nur aus QUEUED, BLOCKED oder CLAIMED' — board.mjs:171 gibt 'Claim nur aus QUEUED, BLOCKED oder CLAIMED ohne Claim' aus. Zitat korrigieren oder als gekuerzt kennzeichnen.",
+    "scripts/patcher/patch_bundle.py main() zeigt nur lauf.fehler[:20]: in einem bereits roten Bundle-Zustand faellt die Fremddatei unter audit/ aus der Ausgabe, obwohl pruefe() sie liefert. Fuer A-78 zaehlt die Ausgabe, nicht nur der Exit: audit/-Treffer muessen immer gedruckt werden."
+  ],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:50:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:46:38.983Z",
+      "von": "crosscheck"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:46:39.016Z",
+      "von": "crosscheck"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:50:23.683Z",
+      "von": "crosscheck"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:52:39.518Z",
+      "von": "orchestrator"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "T-28",
+  "titel": "Keyless-Betrieb in der Runtime-Doku verankern",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 6,
+  "agent": "orchestrator",
+  "ziel": ".agents_factory/README.txt und docs/00-governance/agent-workflow.md um den keyless Pfad ergaenzen: fehlen AGENT_BASE_URL/AGENT_KEYS oder scheitert der Modellspawn, besetzt der Main-Agent die sechs Slots mit dem eingebauten Spawn-Werkzeug, Claim und Run-Spuren laufen ueber .agents_factory/ci/extern.mjs; was dabei fehlt (CONTRACT, distill, Modell-Bewertung) steht als Grenze dabei.",
+  "abnahme": [
+    "Beide Dateien nennen dieselben zwei Kommandos aus extern.mjs.",
+    "Die Grenze ist benannt: kein Modellaufruf, kein CONTRACT-Block, kein distill.",
+    "Kein Widerspruch zu AGENTS.md Regel 0a/0d."
+  ],
+  "dateien": [
+    ".agents_factory/README.txt",
+    "docs/00-governance/agent-workflow.md"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "externer Slot 6 (editor) laeuft als builtin-20261204T184124-s6",
+  "ergebnis": "Keyless-Betrieb in beiden Doku-Dateien verankert. .agents_factory/README.txt hat einen neuen Abschnitt \"Ohne Modellschluessel: externe Slots\" zwischen Modi und Pruefstrategie; docs/00-governance/agent-workflow.md hat den Abschnitt \"Ohne Modellschluessel (Stand 2026-12-04)\" vor Schritt 1. Beide nennen dieselben zwei Kommandos: node .agents_factory/ci/extern.mjs --start --id T-28 --slot 6 --agent editor und --ende --run <id> --ergebnis \".\" sowie --status. Beide nennen die Spuren (Board-Claim/Statuswechsel, artifacts/agents/runs/builtin-* mit job.json modus=builtin, meta.json, result.md, exit.json), die Verweigerung ohne freien Modellpfad (--erzwingen nur bewusst) und die Grenze: kein Modellaufruf, kein CONTRACT-Block, kein distill, keine Modell-Bewertung. Regel 0a/0d sind ausdruecklich als gewahrt benannt, weil der Main den Slot vergibt und kein Agent Prozess oder Agent startet.",
+  "belege": [
+    "node .agents_factory/ci/extern.mjs --status => Exit 0 (sechs builtin-Laeufe, u. a. slot=6 T-28)",
+    "AGENT_KEYS=probe node .agents_factory/ci/extern.mjs --start --id T-24 --slot 4 --agent editor => Exit 1, BLOCK Modellschluessel vorhanden",
+    "node --check .agents_factory/ci/extern.mjs => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:20:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:41:24.941Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:41:24.971Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:44:47.308Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:46:25.773Z",
+      "von": "orchestrator"
+    }
+  ]
+}

@@ -60,15 +60,34 @@ def _scan(basis: Path) -> tuple[set[str], set[str]]:
     return dateien, links
 
 
-def _ausserhalb(rel: str) -> bool:
-    """Pfade, die bewusst nie im Bundle stehen (SKIP): Audit, Stempel, Verlauf."""
-    return any(rel == pfad or rel.startswith(pfad) for pfad in UNVERGLEICHEN)
+_VERFOLGT: dict[str, frozenset[str]] = {}
+
+
+def _verfolgt(root: Path) -> frozenset[str]:
+    """Dateien unter audit/, die im HEAD committet sind; nur die sind ausgenommen."""
+    schluessel = str(root)
+    if schluessel not in _VERFOLGT:
+        lauf = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "--name-only", "HEAD", "--",
+                               quellen.AUDIT_ORDNER], capture_output=True, text=True)
+        dateien = {z.strip() for z in lauf.stdout.splitlines() if z.strip()} if lauf.returncode == 0 else set()
+        _VERFOLGT[schluessel] = frozenset(dateien)
+    return _VERFOLGT[schluessel]
+
+
+def _ausserhalb(rel: str, root: Path) -> bool:
+    """Ausgenommen sind Stempel und Verlauf, der Auditbericht selbst und im HEAD
+    verfolgte Dateien unter audit/. Eine dort abgelegte Fremddatei nicht."""
+    if any(rel == pfad or rel.startswith(pfad) for pfad in UNVERGLEICHEN):
+        return True
+    if rel.startswith(quellen.AUDIT_ORDNER):
+        return rel in _verfolgt(root)
+    return False
 
 
 def baumvergleich(root: Path, ziel: Path, erwartet: set[str]) -> list[str]:
     abweichungen: list[str] = []
     gerechnet, gerechnet_links = _scan(ziel)
-    gerechnet = {rel for rel in gerechnet if not _ausserhalb(rel)}
+    gerechnet = {rel for rel in gerechnet if not _ausserhalb(rel, root)}
     for rel in sorted(gerechnet_links):
         abweichungen.append(f"Symlink nicht erlaubt: {rel}")
     for rel in sorted(gerechnet):
@@ -78,7 +97,7 @@ def baumvergleich(root: Path, ziel: Path, erwartet: set[str]) -> list[str]:
         elif echt.read_bytes() != (ziel / rel).read_bytes():
             abweichungen.append(f"weicht ab: {rel}")
     vorhanden, vorhanden_links = _scan(root)
-    vorhanden = {rel for rel in vorhanden if not _ausserhalb(rel)}
+    vorhanden = {rel for rel in vorhanden if not _ausserhalb(rel, root)}
     for rel in sorted(vorhanden_links):
         abweichungen.append(f"Symlink nicht erlaubt: {rel}")
     soll = bundle_reste.aus(vorhanden)
@@ -147,6 +166,29 @@ def pruefe(root: Path) -> Ergebnis:
     return _ende(q, status, abweichungen)
 
 
+PFAD_BEFUNDE = (
+    "nicht aus Basis+Bundle und nicht erwartet: ",
+    "weicht ab: ",
+    "nur in der Rekonstruktion: ",
+    "Liste veraltet: ",
+    "Symlink nicht erlaubt: ",
+)
+REST_GRENZE = 20
+
+
+def meldungen(fehler: list[str]) -> list[str]:
+    """Pfadabweichungen immer vollstaendig, den Rest gekappt — nie still."""
+    pfad = [zeile for zeile in fehler if zeile.startswith(PFAD_BEFUNDE)]
+    rest = [zeile for zeile in fehler if zeile not in pfad]
+    zeilen = list(pfad) + rest[:REST_GRENZE]
+    if len(rest) > REST_GRENZE:
+        zeilen.append(
+            f"... {len(rest) - REST_GRENZE} weitere Befunde nicht angezeigt; "
+            f"{len(pfad)} Pfadabweichungen stehen oben vollstaendig"
+        )
+    return zeilen
+
+
 def main(argv: list[str] | None = None) -> int:
     zerleger = argparse.ArgumentParser(description="Patch-Bundle gegen seine Basis nachrechnen")
     zerleger.add_argument("--root", default=".")
@@ -161,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"BUNDLE-ANKER: Commit {lauf.anker} verlangt {lauf.quellen}")
         dateien = len(sorted((Path("config/patches")).glob("*.wpatch.json")))
         print(f"BUNDLE-LISTE: {lauf.liste or f'{dateien} Patchdateien im Buendel'}")
-    for zeile in lauf.fehler[:20]:
+    for zeile in meldungen(lauf.fehler):
         print(f"- {zeile}")
     return 0 if lauf.status == quellen.PASS else 1
 

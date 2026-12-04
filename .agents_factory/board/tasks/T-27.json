@@ -1,0 +1,58 @@
+{
+  "id": "T-27",
+  "titel": "Werkbank-Verifier: Panel 1 mit echtem Lauf belegen",
+  "prioritaet": "P2",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 5,
+  "agent": "orchestrator",
+  "ziel": "scripts/verify_werkbank_tty.py um einen optionalen --run <nr> erweitern und in docs/08-validation/werkbank-tty.md dokumentieren: liegt ein archivierter Lauf vor, muss Taste 1 JOBS (n) rendern, sonst bleibt der Leerlauf-Screen mit klarer Begruendung. Kein Fixture-Zustand, keine Attrappe.",
+  "abnahme": [
+    "Ohne --run verhaelt sich der Verifier wie heute (Exit 0, Leerlauf dokumentiert).",
+    "Mit --run auf einen nicht vorhandenen Lauf endet er mit BLOCK und Exit 1.",
+    "Die Belegseite nennt beide Faelle und den Unterschied."
+  ],
+  "dateien": [
+    "scripts/verify_werkbank_tty.py",
+    "docs/08-validation/werkbank-tty.md"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "externer Slot 5 (editor) laeuft als builtin-20261204T184117-s5",
+  "ergebnis": "verify_werkbank_tty.py kennt jetzt --run <nr>: der Verifier startet die Konsole als 'node tools/werkbank-live.mjs --run <nr>', verlangt im Startbild 'RUN ' und nach Taste 1 'JOBS (', und wertet einen unbekannten Lauf als BLOCK. Ohne --run bleibt das Verhalten wie vorher (Leerlauf-Screen KEIN LAUF akzeptiert). Gefahren: ohne --run Exit 0 ('WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)'); mit --run 999 Exit 1 mit 'BLOCK: --run 999: die Werkbank kennt keinen Lauf 999' und 'BLOCK: --run 999: Taste 1 rendert keine Jobliste'. Der Fall 'JOBS (' mit echtem archiviertem Lauf ist NICHT gefahren: .agents_factory/agent_result/jobs/ ist leer, ein erfundener Lauf waere eine Attrappe; die Assertion steht im Skript und greift, sobald ein Lauf im Archiv liegt. Beide Faelle stehen mit Kommando und Exit in docs/08-validation/werkbank-tty.md.",
+  "belege": [
+    "python3 -B scripts/verify_werkbank_tty.py => Exit 0",
+    "python3 -B scripts/verify_werkbank_tty.py --run 999 => Exit 1 (zwei BLOCK-Zeilen)",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:20:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:41:17.978Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:41:18.011Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:43:10.491Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:46:25.740Z",
+      "von": "orchestrator"
+    }
+  ]
+}

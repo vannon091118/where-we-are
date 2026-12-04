@@ -1,0 +1,58 @@
+{
+  "id": "T-26",
+  "titel": "Doku-Pfade und Index gegen den Baum pruefen",
+  "prioritaet": "P2",
+  "status": "DONE",
+  "rolle": "code-searcher",
+  "slot": 4,
+  "agent": "orchestrator",
+  "ziel": "Alle in docs/ genannten Repo-Pfade stichprobenartig gegen den Baum pruefen, tote Pfade und falsche Verweise in docs/INDEX.md und den betroffenen Seiten korrigieren. Nur Pfade, keine Inhaltsneuschreibung.",
+  "abnahme": [
+    "Jede korrigierte Stelle nennt den alten und den neuen Pfad im Ergebnis.",
+    "python3 scripts/preflight.py bleibt Exit 0.",
+    "Kein Dokument wird umgeschrieben, das nicht einen toten Pfad enthielt."
+  ],
+  "dateien": [
+    "docs/INDEX.md"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "externer Slot 4 (code-searcher) laeuft als builtin-20261204T184123-s4",
+  "ergebnis": "Geprueft: 1077 pfadartige Verweise in docs/ und 497 relative Markdown-Links. 38 Verweise zeigen auf keine Datei; keiner ist eine falsche Pfadangabe in einem aktuellen Dokument: 25 sind Laufzeit- und Buildausgaben unter artifacts/ und build/ (gitignored), 8 stehen in docs/changelog ausdruecklich als Historie, 4 sind geplante Artefakte in docs/08-validation/cross-platform-plan.md (scripts/verify_cross.py, docs/08-validation/cross-evidence.json) und eine Widerrufsbedingung in docs/09-planning/ausnahmen.md (scripts/world_view_split.py), 2 sind in den Belegseiten selbst als '(historisch)' markiert (host/ui_events.c, host/ui_m34.c). Keine Korrektur: nichts geaendert, weil keine falsche Pfadangabe existiert; eine erfundene Korrektur waere schlimmer als der Befund. Frage an den Orchestrator: scripts/lightrig_adapter.py steht als Secret-Pfad in .gitignore Zeile 59 und in docs/12-projekt/technik.md, existiert aber nicht und ist nicht versioniert - tote Nennung entfernen? Das ist eine Inhaltsentscheidung. docs/INDEX.md wurde gemaess Auftrag nicht beruehrt (T-24 schreibt den Indexeintrag).",
+  "belege": [
+    "Pfadpruefung 1077 pfadartige Verweise, 38 ohne Datei, alle erklaert => Exit 0",
+    "Linkpruefung 497 relative Links, 0 defekt => Exit 0",
+    "node .agents_factory/ci/extern.mjs --start --id T-26 --slot 4, Run builtin-20261204T184123-s4 => Exit 0",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:20:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:41:23.026Z",
+      "von": "code-searcher"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:41:23.053Z",
+      "von": "code-searcher"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:44:27.367Z",
+      "von": "code-searcher"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:46:25.703Z",
+      "von": "orchestrator"
+    }
+  ]
+}
