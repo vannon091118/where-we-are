@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "where-we-are.native-mirror",
-  "createdAt": "2026-12-03",
+  "createdAt": "2026-12-04",
   "sourceRevision": "c62de712ac6812bcb1bad4732de5858092a59dca",
   "coreHash": "2b6385189c3f570163ea89532e52b9169d0f7c65ac4ad087c95acfea8e1a24bd",
   "startHash": "c3d1a10c972f9ddcf555ce3bb404b221a793556706a03150f99248fcb120c09f",
@@ -481,7 +481,7 @@
     "host/sim_host.c": "db0f78ecd077f4f7a526221d5648e652f830aed8e671cb8674977e51f2626a04",
     "host/world_actors.c": "90c5098dbd98f677990b4a5ccf3fd6bf62e80873c4ef30dcc1ad3095e75cf2ee",
     "host/world_projection.c": "c3c8feafa646b7ac17489002258cc108e55d43a5eb4a92cf2dde7e4bf75ac32a",
-    "scripts/golden.py": "6df360bdb006324d5fb5c40fa1b6bbecb231bc6a168dee956fc8a9bb46072b7a",
+    "scripts/golden.py": "e1a6728c730c157e33794fdb56c7629ec6c693e71ada8bfe05739380afe3227f",
     "scripts/parity.py": "a18f7b10dfd59d8b1708eff9f7d045a13d82e1fd59cedde89c88ce56bceee77f",
     "scripts/parity_core.py": "c9c63d44179e8a8f06f2049495855979adeba91359d52dead69ab21708756ea5",
     "simcore/include/simcore.h": "f4c9a1760d1d90b03e23f45fdd78eacd2d13df9c1e50b911cfee2cc49fbb68c5",
@@ -551,5 +551,5 @@
     "simcore/src/world_work.h": "5b065f9fad11a4abbc6c36dcbf75340edf1b97b91b71c06a40841fa1e445f843"
   },
   "hinweis": "Nur aus nativen C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe.",
-  "referenzHash": "1f890015a040cc237a45f32275cffbb93e7e4f7217a4d5e654eb0395122e7f0e"
+  "referenzHash": "8751c99bb781eef07ac72fccb1ff5fb6333f0ab118a9fbecf75355ab377552a7"
 }

@@ -1,0 +1,10 @@
+- git show --stat HEAD => Exit 0
+- grep -c '^## Ablage und Ignore-Regeln' docs/12-projekt/technik.md => Exit 0
+- grep -n '^Stand:' audit/2026-12-04-desktop-branch-main.md => Exit 0
+- python3 scripts/preflight.py => Exit 0
+- python3 scripts/audit_pruefen.py --self-test => Exit 0
+- grep -c kein_ci scripts/audit_bericht.py => Exit 0
+- python3 scripts/audit_abnahme.py --self-test => Exit 0
+- git config --get core.hooksPath => Exit 0
+- git log --oneline -3 => Exit 0
+- git status --porcelain => Exit 0

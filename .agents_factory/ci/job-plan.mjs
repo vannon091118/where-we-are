@@ -6,7 +6,7 @@ const HANDOFF_FAEHIG = new Set([
   'harvest', 'reason', 'crosscheck', 'synthesize', 'harden', 'compress',
   'kontext', 'thinker', 'code-searcher', 'code-researcher', 'file-picker',
   'editor', 'basher', 'gate', 'evil-twin', 'red-team', 'static-analyst',
-  'test-agent', 'export-mapper', 'function-mapper',
+  'test-agent', 'export-mapper', 'function-mapper', 'post-commit',
 ])
 
 export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, MAX_JOBS, MAX_TIEFE }) {

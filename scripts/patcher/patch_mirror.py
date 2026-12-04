@@ -84,6 +84,18 @@ def content_digest(root: Path) -> str:
 
 
 def revision(root: Path) -> str:
+    """Stand der Referenz: die Vertragsbasis, sonst HEAD.
+
+    Die drei Basisquellen (Vertrag, evidence-map, Spiegel) muessen denselben Wert
+    nennen; ein Lauf, der hier HEAD schreibt, macht das Buendel unpruefbar.
+    """
+    try:
+        vertrag = json.loads((Path(root) / "config/patch-contracts.json").read_text(encoding="utf-8"))
+        wert = str((vertrag.get("bundle") or {}).get("basis") or "")
+    except (OSError, ValueError, AttributeError):
+        wert = ""
+    if wert:
+        return wert
     kopf = patch_paths.kopf_revision(root)
     if kopf:
         return kopf

@@ -44,7 +44,9 @@ def _gruppen(ops: list[dict]) -> dict[str, list[dict]]:
 def baue(root: Path) -> tuple[int, list[str]]:
     vertrag = json.loads((root / VERTRAG).read_text(encoding="utf-8"))["bundle"]
     basis, kopf = vertrag["basis"], vertrag["basis"]
-    status = _git(root, "status", "--porcelain", "-z").decode("utf-8").split("\0")
+    # -uall: unverfolgte Dateien einzeln, nicht als Verzeichnis. Sonst fehlt der
+    # Inhalt eines neuen Ordners im Buendel und die Rekonstruktion bricht.
+    status = _git(root, "status", "--porcelain", "-z", "-uall").decode("utf-8").split("\0")
     geaendert = _git(root, "diff", "--name-only", basis).decode("utf-8").split()
     pfade: dict[str, str] = {}
     i = 0
@@ -64,6 +66,8 @@ def baue(root: Path) -> tuple[int, list[str]]:
         if any(rel.startswith(x) for x in SKIP) or "/__pycache__/" in rel or rel in ("COMMIT.OK", ".git"):
             continue
         p = root / rel
+        if rel.endswith("/") or p.is_dir():
+            continue  # ein Verzeichnis ist keine Operation; status nennt es nur untracked
         alt = _git(root, "show", f"{basis}:{rel}") if subprocess.run(
             ["git", "cat-file", "-e", f"{basis}:{rel}"], cwd=root, capture_output=True).returncode == 0 else None
         if code.strip() == "D" or (not p.exists() and alt is not None):

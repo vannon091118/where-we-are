@@ -37,7 +37,9 @@ from preflight_hooks import run as hooks_check, self_test as hooks_self_test
 from preflight_owners import run as owners_check, self_test as owners_self_test
 from preflight_pipeline import run as pipeline_check, self_test as pipeline_self_test
 from preflight_run_evidence import run as run_evidence_check, self_test as run_evidence_self_test
-from preflight_verlauf import check as verlauf_check, self_test as verlauf_self_test
+from audit_pruefen import check as audit_check, self_test as audit_self_test
+from preflight_verlauf import check as verlauf_check
+from verlauf_selbsttest import self_test as verlauf_self_test
 from preflight_werkbank import run as werkbank_check, self_test as werkbank_self_test
 from preflight_files import (
     collect_files,
@@ -54,6 +56,7 @@ from toolchain import self_test as toolchain_self_test
 
 CONFLICT_RE = re.compile(r"^<{7}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+BUNDLE = "config/patches/"  # erzeugte Patchdateien, keine Quelle
 
 
 def marker_pattern(markers: list[str]) -> re.Pattern[str]:
@@ -85,6 +88,7 @@ def self_test() -> None:
     hooks_self_test()
     werkbank_self_test()
     verlauf_self_test()
+    audit_self_test()
     pipeline_self_test()
     run_evidence_self_test()
     chain_self_test()
@@ -193,13 +197,17 @@ def main() -> int:
         if scratch_match(rel, cfg):
             blocking.append(f"Scratch-Datei: {rel}")
 
-        if rel not in excludes and markers.search(source):
+        # Das Buendel ist erzeugt: es zitiert Quelltext und traegt dessen Marker
+        # mit. Geprueft wird die Quelle, nicht ihre Kopie im Patch; der
+        # Konfliktmarker-Test gilt trotzdem.
+        wip = rel not in excludes and not rel.startswith(BUNDLE) and markers.search(source)
+        if wip:
             for line_number, line in enumerate(source.splitlines(), 1):
                 if markers.search(line):
                     blocking.append(f"Marker {rel}:{line_number}")
                 if CONFLICT_RE.match(line):
                     blocking.append(f"Konfliktmarker {rel}:{line_number}")
-        elif rel not in excludes:
+        else:
             for line_number, line in enumerate(source.splitlines(), 1):
                 if CONFLICT_RE.match(line):
                     blocking.append(f"Konfliktmarker {rel}:{line_number}")
@@ -247,6 +255,7 @@ def main() -> int:
     hooks_check(root, blocking)
     werkbank_check(root, blocking)
     verlauf_check(root, blocking)
+    audit_check(root, blocking)
     owners_check(root, contents, blocking)
     pipeline_check(root, contents, blocking)
     run_evidence_check(root, blocking, raw_changes)

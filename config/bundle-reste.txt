@@ -19,6 +19,7 @@
 .agents_factory/ci/hygiene.mjs
 .agents_factory/ci/job-plan.mjs
 .agents_factory/ci/job-runtime.mjs
+.agents_factory/ci/kompression.mjs
 .agents_factory/ci/leases.mjs
 .agents_factory/ci/llm.mjs
 .agents_factory/ci/matrix.json
@@ -52,7 +53,10 @@
 .agents_factory/contracts/output.json
 .agents_factory/hooks/commit-msg
 .agents_factory/hooks/factory-git-hook
+.agents_factory/hooks/post-checkout
+.agents_factory/hooks/post-commit
 .agents_factory/hooks/post-merge
+.agents_factory/hooks/post-rewrite
 .agents_factory/hooks/pre-commit
 .agents_factory/hooks/pre-merge-commit
 .agents_factory/hooks/pre-push
@@ -71,6 +75,8 @@
 .agents_factory/jobs/harden.json
 .agents_factory/jobs/harvest.json
 .agents_factory/jobs/kontext.json
+.agents_factory/jobs/post-commit.json
+.agents_factory/jobs/preflight.json
 .agents_factory/jobs/publish.json
 .agents_factory/jobs/reason.json
 .agents_factory/jobs/red-team.json
@@ -93,6 +99,8 @@
 .agents_factory/roles/harden.txt
 .agents_factory/roles/harvest.txt
 .agents_factory/roles/kontext.txt
+.agents_factory/roles/post-commit.txt
+.agents_factory/roles/preflight.txt
 .agents_factory/roles/publish.txt
 .agents_factory/roles/reason.txt
 .agents_factory/roles/red-team.txt

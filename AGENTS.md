@@ -255,8 +255,39 @@ Baum, gilt der Baum.
 
 Geteilt wird nicht der Rohordner, sondern das Dokument:
 `docs/00-governance/agent-verlauf.md` nennt je fertiger Kompression und je
-fertigem Distill-Report eine Zeile mit Datum, Art, Lauf und lokalem
-Quellpfad. `python3 scripts/preflight_verlauf.py --sammeln` haengt fehlende
-Zeilen an; der Preflight blockt, solange eine fertige lokale Datei fehlt.
-Damit sehen parallele Agenten auf anderen Systemen denselben Verlauf, ohne
+fertigem Distill-Report eine Zeile mit Datum, Art, Lauf, Status und Link auf
+ihr Dokument. `python3 scripts/preflight_verlauf.py --sammeln` schreibt fehlende
+Dokumente und Zeilen und repariert abweichende; der Preflight blockt, solange
+eine fertige lokale Datei fehlt, ein Dokument oder eine Zeile nicht zum
+Artefakt passt. `--prune` loescht lokale Kompressionen erst, wenn Dokument und
+Zeile in `HEAD` committet und im Upstream veroeffentlicht sind.
+Je Artefakt liegt der vollstaendige Inhalt unter `verlauf/<ID>.md` mit
+Digest; parallele Agenten lesen denselben Verlauf und denselben Report, ohne
 dass ihnen lokale Job-Ordner fehlen oder als gemeinsam unterstellt werden.
+
+## Regel 13: Audit am Ende jeder Phase (P0)
+
+Jede Phase endet mit einem Auditbericht unter `audit/<phase>.md` nach
+`audit/VORLAGE.md` und `docs/00-governance/audit-vertrag.md`: User-Aufgabe mit
+`Stand:`, Ergebnis des letzten Audits mit Status je Auftrag und
+`Offene Punkte: <n>`, zehn feste Kategorien mit Noten von 0.00 bis 10.00,
+Gesamtnote als Mittel und ausschliesslich ausfuehrliche Umsetzungsauftraege
+`A-NN` (was, wo, wie, Beleg; neue Doku ist kein Auftrag). Offene Punkte aus dem
+letzten Audit blocken PR und Merge unabhaengig von der Note. Der Audit kommt von
+einem Subagenten, nicht vom Main-Agent selbst. Die Detailpflicht gilt fuer
+Berichte nach `4170744`; die fuenf Berichte bis dahin bleiben Bestand.
+
+`scripts/audit_pruefen.py` prueft jeden Bericht bei jedem Preflight und ueber
+`make audit`; fehlende Kategorien, Noten ausserhalb 0.00-10.00, eine Zeile
+ohne Kommando und `Exit <n>`, ein abweichendes Mittel, ein fehlender oder
+nicht erreichter `Stand:`-Commit, ein fehlender Abgleich mit dem letzten
+Audit, eine fehlende oder falsche Zeile `Offene Punkte: <n>` und ein nicht
+ausfuehrlicher Auftrag blocken. Vor Push und Merge ist
+`python3 scripts/audit_pruefen.py --abnahme pr` bzw. `--abnahme merge`
+Pflicht; unter der Schwelle endet es mit Exit 1. Der Merge nach `main` laeuft ausschliesslich
+ueber `scripts/abnahme_merge.sh`; es ruft `--abnahme merge` auf und bricht
+unter der Schwelle ab. Ein CI gibt es nicht: Workflow- und Pipeline-Konfigurationen sind
+entfernt, `.github/` und `.circleci/` existieren nicht. PR ab Gesamt 8.00 und keiner
+Kategorie unter 7.00, Merge ab 8.00 und keiner unter 7.00, jeweils nur ohne
+offenen Punkt aus dem letzten Audit. Ein Merge unter der Schwelle ist ein
+Verstoss, kein Ermessen.

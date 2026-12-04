@@ -37,9 +37,9 @@ const LOCK = path.join(BASE, 'runtime.lock')
 const AGENTS = path.join(ROOT, 'AGENTS.md')
 const LOG = path.join(ROOT, 'artifacts', 'agents', 'runtime.log')
 
-const MAX_WORKER = 2
-const MAX_TIEFE = 12
-const MAX_JOBS = 100
+const MAX_WORKER = Number(process.env.AGENT_MAX_WORKERS || '2')
+const MAX_TIEFE = Number(process.env.AGENT_MAX_TIEFE || '12')
+const MAX_JOBS = Number(process.env.AGENT_MAX_JOBS || '100')
 const TOKEN = randomUUID()
 const ROLLEN = new Set([
   'harvest',
@@ -57,6 +57,8 @@ const ROLLEN = new Set([
   'editor',
   'basher',
   'gate',
+  'preflight',
+  'post-commit',
   'evil-twin',
   'red-team',
   'static-analyst',

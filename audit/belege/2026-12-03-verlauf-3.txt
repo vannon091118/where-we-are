@@ -1,0 +1,10 @@
+- make audit => Exit 0
+- python3 scripts/preflight.py => Exit 0
+- python3 scripts/audit_pruefen.py --abnahme merge => Exit 1
+- python3 scripts/audit_pruefen.py --self-test => Exit 0
+- python3 scripts/preflight_verlauf.py --self-test => Exit 0
+- bash scripts/abnahme_merge.sh => Exit 1
+- python3 -c "import sys;sys.path.insert(0,'scripts');from audit_bericht import kein_ci;from pathlib import Path;print(kein_ci(Path('.')))" => Exit 0
+- git show --stat 3dad07a => Exit 0
+- git config user.name => Exit 0
+- wc -l scripts/verlauf_selbsttest.py => Exit 0

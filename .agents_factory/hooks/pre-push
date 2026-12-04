@@ -1,3 +1,11 @@
 #!/bin/sh
 # Werkbank-Hook pre-push: Sperre und Freigabe kommen aus checkpoint.mjs.
-exec node "$(git rev-parse --show-toplevel)/.agents_factory/ci/hooks.mjs" pruefen
+# Zusaetzlich: ein Push auf main verlangt die Merge-Schwelle des Auditvertrags.
+node "$(git rev-parse --show-toplevel)/.agents_factory/ci/hooks.mjs" pruefen || exit 1
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main)
+      python3 "$(git rev-parse --show-toplevel)/scripts/audit_pruefen.py" --abnahme merge || exit 1
+      ;;
+  esac
+done

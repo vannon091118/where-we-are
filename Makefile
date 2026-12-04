@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: parity parity-check parity-evidence preflight gate hooks core ux-playtest host-live js-kette patch-search patch-index patch-check patch-check-vm patch-check-native patch-apply patch-doctor
+.PHONY: parity parity-check parity-evidence preflight gate hooks audit core ux-playtest host-live js-kette patch-search patch-index patch-check patch-check-vm patch-check-native patch-apply patch-doctor
 
 core:
 	$(MAKE) -C cpp-core build/libsimcore.so
@@ -49,6 +49,9 @@ js-kette: core
 
 hooks:
 	node .agents_factory/ci/run.mjs --init
+
+audit:
+	$(PYTHON) scripts/audit_pruefen.py
 
 patch-search:
 	$(PYTHON) scripts/patcher/search_cli.py --query "$(QUERY)"

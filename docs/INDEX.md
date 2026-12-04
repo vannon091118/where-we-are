@@ -7,6 +7,7 @@ Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `artifact
 - [agent-operating-model](00-governance/agent-operating-model.md)
 - [agent-workflow](00-governance/agent-workflow.md)
 - [agent-verlauf](00-governance/agent-verlauf.md)
+- [Auditvertrag](00-governance/audit-vertrag.md)
 - [decision-management](00-governance/decision-management.md)
 - [definition-of-done](00-governance/definition-of-done.md)
 - [engineering-guardrails](00-governance/engineering-guardrails.md)

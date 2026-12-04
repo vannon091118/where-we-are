@@ -117,12 +117,19 @@ nicht aus den Patchdateien; `config/evidence-map.json` und
 `docs/08-validation/patch-mirror.json` (`sourceRevision`) nennen dieselbe Basis.
 Weicht eine Quelle ab, ist das Ergebnis `BUNDLE_FAIL`, nicht "fast passend".
 
+Die Basis ist der Phasenstart und wird nicht umgeschrieben; der aelteste Commit
+mit `bundle.basis` in `config/patch-contracts.json` ist der Anker, und er nennt
+denselben Wert. Waechst `main` durch einen Merge, waechst das Buendel: `make
+stempel` schneidet die dazugekommenen Staende gegen dieselbe Basis, sodass
+Basis+Patch weiter Datei fuer Datei den Arbeitsbaum ergibt. Ein Merge ohne
+diesen Lauf faellt als `BUNDLE_FAIL`.
+
 `make gate` baut `core` und ruft `scripts/ci_lokal.sh`; das ist die einzige Kette.
 Als erster Schritt rechnet `scripts/patcher/patch_bundle.py` das Buendel nach.
 
 | Ergebnis | Bedeutung | Exit |
 |---|---|---|
-| `BUNDLE_PASS` | Rekonstruktion und Arbeitsbaum stimmen Datei fuer Datei ueberein | 0 |
+| `BUNDLE_PASS` | Rekonstruktion und Arbeitsbaum stimmen Datei fuer Datei ueberein, Basis und Anker passen | 0 |
 | `BUNDLE_FAIL` | Abweichung, fehlende Liste, falsche Basis, fremder Pfad | 1 |
 | `BUNDLE_MISSING` | `config/patches/` enthaelt kein `*.wpatch.json` | 1 |
 
