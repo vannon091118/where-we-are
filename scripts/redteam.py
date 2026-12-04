@@ -31,10 +31,16 @@ def git(*args: str) -> tuple[int, str]:
     return result.returncode, (result.stdout + result.stderr).strip()
 
 
-def _arbeitsstand(sandbox: Path) -> None:
+def _arbeitsstand(sandbox: Path) -> int:
+    """Kopiert den unfertigen Arbeitsstand; liefert die Zahl der Pfade.
+
+    Auf sauberem Baum ist die Zahl 0: dann darf der Sandbox-Stempel nicht
+    laufen, weil ein Beleg ohne Arbeitsstand eine Blockade ist.
+    """
     _, geaendert = git("diff", "--name-only", "HEAD")
     _, neu = git("ls-files", "--others", "--exclude-standard")
-    for rel in (geaendert.split() + neu.split()):
+    pfade = geaendert.split() + neu.split()
+    for rel in pfade:
         quelle = ROOT / rel
         ziel = sandbox / rel
         if not quelle.is_file():
@@ -42,6 +48,7 @@ def _arbeitsstand(sandbox: Path) -> None:
             continue
         ziel.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(quelle, ziel)
+    return len(pfade)
 
 
 def make_sandbox() -> Path:
@@ -50,9 +57,9 @@ def make_sandbox() -> Path:
     code, output = git("worktree", "add", "--detach", str(sandbox), "HEAD")
     if code != 0:
         raise SystemExit(f"BLOCK: Worktree nicht angelegt: {output}")
-    _arbeitsstand(sandbox)
-    subprocess.run([sys.executable, str(sandbox / "scripts" / "preflight_run_evidence.py"), "--stempel"],
-                   cwd=sandbox, capture_output=True, text=True)
+    if _arbeitsstand(sandbox):
+        subprocess.run([sys.executable, str(sandbox / "scripts" / "preflight_run_evidence.py"), "--stempel"],
+                       cwd=sandbox, capture_output=True, text=True)
     build = subprocess.run(["make", "-C", str(sandbox / "cpp-core"), "build/libsimcore.so"],
                            capture_output=True, text=True)
     if build.returncode != 0:
