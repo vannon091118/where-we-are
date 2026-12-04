@@ -4,7 +4,7 @@ Diese Datei ist die technische Beschreibung, die bewusst nicht in der
 [README](../../README.md) steht. Sie beschreibt den gebauten Stand, nicht die
 Vision. Für Spielidee, Gameplay und Stil ist die README zuständig.
 
-**Stand:** AUSSTEHEND
+**Stand:** 734da0c (Jahreslauf schreibt die Chronik, Block RGN3)
 
 ## Aufbau
 

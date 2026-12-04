@@ -1,6 +1,6 @@
 # Messung: Neue Welt bis Jahr 300 und Laden
 
-**Stand:** AUSSTEHEND
+**Stand:** 734da0c (Kern- und Messcommit; die Zahlen entstanden auf genau diesem Stand)
 
 Beleg für den sichtbaren Einstieg: wie lange der Kern von Jahr 0 bis Jahr 300
 rechnet, wie lange das Laden eines gespeicherten Stands dauert und was der
