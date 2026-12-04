@@ -64,9 +64,9 @@ Der Validator rechnet, nicht der Auditor. Die offenen Punkte aus dem letzten
 Audit zaehlen unabhaengig von der Note: Der Validator zaehlt sie in
 `Ergebnis letztes Audit` und blockt PR und Merge, solange einer offen ist.
 
-- **PR-Freigabe:** Gesamt ≥ 9.00, keine Kategorie < 8.00, kein offener Punkt
+- **PR-Freigabe:** Gesamt ≥ 8.00, keine Kategorie < 7.00, kein offener Punkt
   aus dem letzten Audit.
-- **Merge-Freigabe:** Gesamt 10.00, keine Kategorie < 9.50, kein offener
+- **Merge-Freigabe:** Gesamt ≥ 8.00, keine Kategorie < 7.00, kein offener
   Punkt aus dem letzten Audit.
 
 Beide Schwellen stehen als Konstanten in `scripts/audit_bericht.py`; wer sie

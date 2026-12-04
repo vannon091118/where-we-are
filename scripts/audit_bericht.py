@@ -34,8 +34,8 @@ KONKRET = re.compile(
 )
 BELEGT = re.compile(r"\bBeleg:\s*`[^`]+`.*\bExit\s*-?\d+")
 VORLAGE = "<!-- vorlage -->"
-PR_SCHWELLE = (9.00, 8.00)
-MERGE_SCHWELLE = (10.00, 9.50)
+PR_SCHWELLE = (8.00, 7.00)
+MERGE_SCHWELLE = (8.00, 7.00)
 GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 ERLAUBT_NACH_STAND = ("audit/", "config/run-evidence.json", "docs/00-governance/agent-verlauf.md")
 

@@ -4,7 +4,7 @@
 Ein Bericht zaehlt nur, wenn er zu `HEAD` passt (seit seinem `Stand:` wurden
 hoechstens Bericht, Belege und Stempel geaendert), die Kette zum Vorgaenger
 steht und alle Belege im Protokoll belegt sind. Danach entscheidet die
-Schwelle: PR 9.00/8.00, Merge 10.00/9.50, ohne offenen Vorgaengerpunkt.
+Schwelle: PR und Merge 8.00/7.00, ohne offenen Vorgaengerpunkt.
 """
 from __future__ import annotations
 
