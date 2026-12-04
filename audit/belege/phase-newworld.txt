@@ -54,3 +54,44 @@ Gebundene Belegzeilen:
 - git rev-parse --short HEAD => Exit 0
 - grep -n "host_headless" cpp-core/Makefile => Exit 0
 - grep -n "clean" scripts/preflight_build.py => Exit 0
+
+Nachtrag Stand 14a939a (Gate-Fix: Auditbericht und Stempel nicht mehr im Bundle)
+
+1) Bundle: python3 scripts/patcher/patch_bundle.py --check => Exit 0,
+   "BUNDLE: BUNDLE_PASS" gegen die Basis c62de712ac6812bcb1bad4732de5858092a59dca.
+2) Patch-Tests: nach `rm -rf host/build` (sonst kopiert die Fixture eigene
+   Buildartefakte und meldet host/build/where-we-are-host):
+   python3 scripts/patcher/patch_bundle_tests.py => Exit 0, "Ran 31 tests", "OK".
+3) Erwartungsliste: python3 scripts/patcher/bundle_reste.py --check => Exit 0,
+   "LISTE: PASS (288 Pfade)".
+4) Gegenprobe zur Freistellung: `printf 'x\n' > audit/schmuggel-probe.txt`
+   angelegt, danach python3 scripts/patcher/patch_bundle.py --check => Exit 0
+   ("BUNDLE_PASS"), die Probe wurde also NICHT gemeldet; Datei wieder geloescht.
+   Das ist die Luecke A-78 (Freistellung gilt fuer den ganzen Ordner audit/).
+5) TTY-Beleg bleibt: python3 scripts/verify_werkbank_tty.py => Exit 0,
+   "WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)".
+6) Tests: ./cpp-core/build/test_simcore => Exit 0, "414 passed, 0 failed".
+7) Gate: bash scripts/ci_lokal.sh => Exit 0, "CI_LOKAL: PASS".
+8) Preflight: python3 scripts/preflight.py => Exit 0.
+9) Identitaet: git log --oneline -3 zeigt 14a939a, 382d440, d7d9308; Autor
+   jeweils VANNON091118 <vannon091118@users.noreply.github.com>.
+
+Offen und deshalb Abnahme rot: A-53, A-54 (kein AGENT_BASE_URL/AGENT_KEYS, kein
+lokaler Modellserver). Aus dem Phasenbericht weiter offen: A-76 (seed im
+Frame-JSON), A-77 (Host vergleicht seine Zahlen nicht gegen den Kern), neu A-78
+(Bundle-Freistellung zu weit gefasst).
+
+Gebundene Belegzeilen:
+
+- grep -rn "simcore_get_history" host/history_panel.c => Exit 0
+- grep -n "chronikZeilen" docs/09-planning/bilder/raylib-newworld-frames.json => Exit 0
+- grep -n "Werkbank-TTY" scripts/ci_lokal.sh => Exit 0
+- grep -n "SIMCORE_PREHISTORY_LAST_YEAR" simcore/src/world_history_balance.c => Exit 0
+- grep -n "pty.openpty" scripts/verify_werkbank_tty.py => Exit 0
+- grep -n "_ausserhalb" scripts/patcher/patch_bundle.py => Exit 0
+- grep -n "UNVERGLEICHEN" docs/00-governance/patch-protocol.md => Exit 0
+- grep -n "simcore_get_history_count" host/history_panel.c => Exit 0
+- grep -n "verify_werkbank_tty" config/evidence-map.json => Exit 0
+- git rev-parse --short HEAD => Exit 0
+- grep -n "host_headless" cpp-core/Makefile => Exit 0
+- grep -n "clean" scripts/preflight_build.py => Exit 0
