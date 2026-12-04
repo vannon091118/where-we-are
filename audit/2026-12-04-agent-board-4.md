@@ -1,6 +1,6 @@
 ## User Aufgabe
 
-Stand: ee165d9
+Stand: b536ad2
 
 Auftrag "Persistent 6-Agent Orchestration": die vorhandene Agenten-Runtime
 nutzen, ein persistentes Agent Board als zentrale Task-Wahrheit, sechs dynamisch
@@ -76,6 +76,8 @@ Auftraege der Vorgaengerberichte, je eine Zeile mit Status:
 - A-50: erledigt — Push auf den Branch funktioniert mit der Repo-Identitaet VANNON091118, das Konto ist eingerichtet.
 - A-51: erledigt — die Union entsteht in rollen.mjs, job-plan.mjs verlangt sie als Parameter, pipeline reicht sie durch; grep zeigt keine zweite Ableitung.
 - A-52: erledigt — tools/werkbank-test.mjs rendert vier Ansichten und vergleicht byte-gleich gegen die Golden-Datei; Mutation der Beschriftung ergibt Exit 1, Zuruecknehmen Exit 0.
+- A-55: erledigt — jobPlan nimmt den Rollenstand als ein Objekt; mit dem echten Stand sind publish und editor erreichbar, post-commit und distill als Ziel abgelehnt, ein fehlender Stand wirft.
+- A-58: erledigt — die Golden-Datei haelt den lesbaren Text plus sha256 der Farbbytes; C.grau von 90 auf 37 ergibt Exit 1 mit (farben), Zuruecknehmen Exit 0.
 - A-53: offen — llm-Pfad mit echtem Modellaufruf belegen; ohne Modellschluessel in dieser Umgebung nicht lieferbar.
 - A-54: offen — Sechs-Slot-Zyklus in der Runtime fahren; ohne Modellschluessel nicht lieferbar.
 
@@ -91,9 +93,9 @@ Offene Punkte: 3
 | Korrektheit | 8.00 | Bytecode kippt das Gate nicht mehr, Werkbank-Test laeuft bei 40 Spalten gruen, Beleg: `make audit` Exit 0 |
 | Mechanische Erzwingung | 8.50 | Werkbank-Test im Preflight, rollen-check im Gate, Hooks blocken, Beleg: `python3 scripts/preflight.py` Exit 0 |
 | Kein Parallelsystem | 8.50 | eine Union, eine Registry, ein Fixture-Modul, Beleg: `git ls-files` Exit 0 |
-| Belege | 7.50 | Belege aus der Whitelist; die Golden-Datei pinnt den Renderer ab jetzt, nicht die Gleichheit zur Vorfassung, Beleg: `python3 scripts/audit_pruefen.py --self-test` Exit 0 |
+| Belege | 8.00 | Belege aus der Whitelist; die Golden-Datei pinnt Text und Farbbytes und faellt bei einer reinen Farbaenderung, Beleg: `python3 scripts/audit_pruefen.py --self-test` Exit 0 |
 | Sicherheit und Identitaet | 8.00 | Commit mit VANNON091118, kein Fremd-Attribut im Body, Beleg: `git rev-parse HEAD` Exit 0 |
-| Wartbarkeit | 7.50 | Module klein, toter Export entfernt; jobPlan traegt ZIELE und HANDOFF_ZIELE getrennt, Beleg: `make audit` Exit 0 |
+| Wartbarkeit | 8.00 | Module klein, toter Export entfernt, jobPlan bekommt einen Stand statt zweier Mengen, Beleg: `make audit` Exit 0 |
 | Lieferfaehigkeit | 7.00 | drei Commits, Arbeitsbaum leer, Gate gruen; PR und Merge bleiben unter der Schwelle, Beleg: `git status --porcelain` Exit 0 |
 
 Weitere Pruefungen des Main-Agent am Baum, ohne eigene Belegzeile, weil sie
@@ -112,21 +114,20 @@ Konsole selbst.
 
 ## Gesamtbewertung
 
-Gesamt: 7.80 / 10.00
+Gesamt: 7.90 / 10.00
 
 Die Schwelle 8.00 ist nicht erreicht, keine Kategorie liegt unter 7.00. PR und
 Merge bleiben gesperrt; offen sind A-48 (Schwelle), A-53 und A-54 (ohne
-Modellschluessel ausserhalb des Baums).
+Modellschluessel ausserhalb des Baums). A-55 und A-58 sind nachgezogen und
+erledigt; A-56 und A-57 bleiben als naechste Baumauftraege.
 
-Gegenueber 7.70 im Vorgaengerbericht sind die zwei baumloeslichen Auftraege
-erledigt und zwei gemessene Gate-Fehler behoben. Was die Note weiter begrenzt,
+Gegenueber 7.70 im Vorgaengerbericht sind vier baumloesliche Auftraege erledigt
+(A-51, A-52, A-55, A-58) und zwei gemessene Gate-Fehler behoben. Was die Note weiter begrenzt,
 ist benannt: der Runtime-Zyklus bleibt unbelegt, die Golden-Datei pinnt den
 Ist-Stand statt der Vorfassung, und jobPlan traegt zwei Parameter derselben
 Wahrheit.
 
 ## Umsetzungsauftraege
 
-- A-55: jobPlan soll den Rollenstand als ein Objekt bekommen statt ZIELE und HANDOFF_ZIELE getrennt, damit eine Union, die nicht zu den Zielleisten passt, strukturell unmoeglich wird; betroffen sind ci/job-plan.mjs und ci/pipeline.mjs. Beleg: `make audit` Exit 0 mit unveraenderten Handoff-Pruefungen im Selbsttest von ci/rollen-check.mjs.
 - A-56: den --once-Pfad von tools/werkbank-live.mjs gegen die Golden-Datei pruefen, indem der Zustand einspeisbar wird statt fest aus dem Dateisystem zu kommen; betroffen sind tools/werkbank-live.mjs und tools/werkbank-test.mjs. Beleg: `python3 scripts/preflight.py` Exit 0 mit einem Testfall, der den Einstieg mit festem Zustand rendert.
 - A-57: die Gleichheit der Werkbank-Ausgabe gegen die Vorfassung nachweisen, indem die alte Datei aus der Historie als Fixture unter tools/ abgelegt und gegen den neuen Renderer gelaufen wird; betroffen sind tools/werkbank-test.mjs und die neue Fixture. Beleg: `make audit` Exit 0 mit dem Vergleichsfall.
-- A-58: die Golden-Datei lesbar machen, indem ANSI-Sequenzen vor dem Vergleich normalisiert und die Rohbytes separat geprueft werden; betroffen ist tools/werkbank-test.mjs. Beleg: `git diff` zeigt eine Golden-Datei ohne Steuerzeichen, `node tools/werkbank-test.mjs` Exit 0.
