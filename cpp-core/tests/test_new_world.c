@@ -193,6 +193,40 @@ static int jahreslauf_schreibt_geschichte(void) {
     return ok;
 }
 
+/* Die Vorgeschichte zaehlt rueckwaerts. Der Fall prueft mehrere Seeds, weil
+   erst der Ausgleich am Ende der Jahre Zeilen schreibt und der nur bei
+   manchen Saaten zuschlaegt; ein Seed allein deckt die Stelle nicht ab. */
+static int vorgeschichte_zaehlt_rueckwaerts(void) {
+    static const uint64_t seeds[] = { 7u, 12u, 31u, 44u, 101u, 2026u };
+    for (size_t s = 0; s < sizeof(seeds) / sizeof(seeds[0]); ++s) {
+        simcore_config_t cfg = standard_config(seeds[s]);
+        simcore_world_t *world = NULL;
+        if (simcore_create(&world) != SIMCORE_OK
+            || simcore_init(world, &cfg) != SIMCORE_OK) {
+            simcore_destroy(world);
+            return 0;
+        }
+        uint32_t count = 0;
+        int ok = simcore_get_history_count(world, &count) == SIMCORE_OK && count > 0;
+        for (uint32_t i = 0; ok && i < count; ++i) {
+            simcore_history_view_t entry;
+            memset(&entry, 0, sizeof(entry));
+            ok = simcore_get_history(world, i, &entry) == SIMCORE_OK
+                && entry.year < 0 && entry.year >= -SIMCORE_HISTORY_YEARS;
+        }
+        simcore_history_view_t newest;
+        memset(&newest, 0, sizeof(newest));
+        ok = ok && simcore_get_history(world, 0, &newest) == SIMCORE_OK
+            && newest.kind == SIMCORE_HISTORY_ARRIVAL
+            && newest.year == SIMCORE_PREHISTORY_LAST_YEAR;
+        simcore_destroy(world);
+        if (!ok) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void run_new_world_tests(void) {
     CHECK("neue Welt: tote Gewichte werden abgelehnt",
           preflight_lehnt_tote_gewichte_ab());
@@ -201,4 +235,6 @@ void run_new_world_tests(void) {
     CHECK("neue Welt: Zieljahr 0 startet sofort", zieljahr_null_startet_sofort());
     CHECK("neue Welt: Jahreslauf schreibt die Chronik",
           jahreslauf_schreibt_geschichte());
+    CHECK("neue Welt: Vorgeschichte zaehlt rueckwaerts",
+          vorgeschichte_zaehlt_rueckwaerts());
 }

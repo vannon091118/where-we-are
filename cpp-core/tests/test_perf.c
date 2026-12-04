@@ -28,9 +28,9 @@
    (D-72), mit Feldversion 2 (D-81) wird sie in x periodisch; die Regel bleibt
    gleich; Regionen und Geschichte im Hash, deshalb am 04.12.2026 neu gemessen. */
 static const char *GOLDEN_WORK =
-    "7677b4e669867159217e48c25d78453dc331e71e6baa6ff33181693462bd573f";
+    "e040946680fb4468864d1ffa22655fe9f4a6582d1cfde24bf22dfa1f0c5d924c";
 static const char *GOLDEN_IDLE =
-    "2161ecfb02d1511d8d621ee4435036ce0e39d9d81f219c139dc625b18789eb94";
+    "6659062cdd426b9f8fbb80b9918bae2a6f88a00c57c050e707ae7f64cdd112d4";
 
 static void hex_of(const uint8_t hash[32], char out[65]) {
     static const char digits[] = "0123456789abcdef";

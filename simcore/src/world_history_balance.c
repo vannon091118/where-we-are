@@ -71,7 +71,7 @@ void world_balance_powers(simcore_world_t *world) {
             if (region->sites == 0u) {
                 region->sites = 1u;
             }
-            world_history_push(world, (int32_t)SIMCORE_HISTORY_YEARS, SIMCORE_HISTORY_SECESSION,
+            world_history_push(world, SIMCORE_PREHISTORY_LAST_YEAR, SIMCORE_HISTORY_SECESSION,
                 (int32_t)region->id, civs[c]);
         }
     }
@@ -95,7 +95,7 @@ void world_balance_powers(simcore_world_t *world) {
                 break;
             }
             world->regions[pick].faction = SIMCORE_FACTION_NEUTRAL;
-            world_history_push(world, (int32_t)SIMCORE_HISTORY_YEARS, SIMCORE_HISTORY_SECESSION,
+            world_history_push(world, SIMCORE_PREHISTORY_LAST_YEAR, SIMCORE_HISTORY_SECESSION,
                 (int32_t)world->regions[pick].id, SIMCORE_FACTION_NEUTRAL);
         }
     }
@@ -151,7 +151,7 @@ void world_choose_home(simcore_world_t *world) {
     home->sites = 0u;
     world->home_region = (uint32_t)best;
     world->claim_count = 0;
-    world_history_push(world, -1, SIMCORE_HISTORY_ARRIVAL,
+    world_history_push(world, SIMCORE_PREHISTORY_LAST_YEAR, SIMCORE_HISTORY_ARRIVAL,
         (int32_t)home->id, SIMCORE_FACTION_PLAYER);
 }
 

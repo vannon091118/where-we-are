@@ -43,7 +43,7 @@ Zustand am Ende desselben Laufs:
 | Größe | Wert |
 |---|---|
 | Jahr | 300 |
-| Geschichtszeilen | 244 (Start 24, nach 50 Jahren ~70, nach 300 Jahren 244) |
+| Geschichtszeilen | 244 (Start 24, nach 50 Jahren 72, nach 300 Jahren 244) |
 | Save-Größe | 95.118 Byte |
 
 Der Lauf schreibt seine Zeilen selbst: `simcore_longterm_run` legt je Jahr und

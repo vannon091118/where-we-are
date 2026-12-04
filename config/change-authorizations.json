@@ -128,6 +128,20 @@
    "reason": "Der Startzustand traegt die groessere Chronik und die Vorgeschichte zaehlt rueckwaerts von Jahr 0; bewusste Neubindung des Start-Hashes.",
    "authorizedBy": "owner",
    "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-19",
+   "kind": "contract",
+   "reason": "Der Ausgleich am Ende der Vorgeschichte stempelte seine Zeilen mit Jahr 60 statt mit dem letzten Vorgeschichtsjahr; der Save-Hash des Paritaetsvektors aendert sich dadurch. Bewusste Neubindung des Vektors.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-20",
+   "kind": "start",
+   "reason": "Vorgeschichtszeilen des Ausgleichs tragen jetzt Jahr -1; bewusste Neubindung des Start-Hashes.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
   }
  ]
 }

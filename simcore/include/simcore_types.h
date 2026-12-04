@@ -217,6 +217,7 @@ typedef enum {
 /* Vorgeschichte: Jahre vor dem Spielstart; 2048 Chronikzeilen im Block RGN3. */
 #define SIMCORE_HISTORY_YEARS 60
 #define SIMCORE_HISTORY_SLOTS 2048
+#define SIMCORE_PREHISTORY_LAST_YEAR (-1)
 
 /* Langzeit-Welt: Jahresmodule auf der Regionsebene. Sie werden sequenziell
    zugeschaltet; jeder Lauf ist reine Rechnung aus Seed, Jahr und Zustand. */
