@@ -39,8 +39,6 @@
 #define LT_ARIDITY_BASE 100u
 #define LT_METEOR_ARIDITY 1400
 #define LT_ARIDITY_FLOW 8
-#define LT_ARIDITY_PER_CAPACITY 8
-#define LT_ARIDITY_CAP_DROP 120
 
 /* Reihenfolge der Vorratsarten im Ledger; identisch zum oeffentlichen Trace. */
 #define LT_RES_FOOD 0
@@ -93,7 +91,6 @@ void world_lt_world_events(simcore_world_t *world, uint32_t year,
 void world_lt_weather(simcore_world_t *world, uint32_t year);
 void world_lt_aridity_seed(simcore_world_t *world);
 void world_lt_aridity_transport(simcore_world_t *world);
-int32_t world_lt_aridity_dryness(const simcore_region_t *region);
 void world_lt_disaster(simcore_world_t *world, uint32_t year,
                        simcore_longterm_view_t *view);
 void world_lt_npc_actions(simcore_world_t *world, uint32_t year,

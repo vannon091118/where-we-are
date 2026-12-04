@@ -18,6 +18,9 @@
 /* Groesse des aktuellen Regionenblocks (RGN4, 52 Byte je Region). */
 #define BLOCK_RGN4 (16u + SIMCORE_MAX_REGIONS * 52u + 4u \
                     + SIMCORE_HISTORY_SLOTS * LEGACY_REC)
+#define LEGACY_RGN3 (16u + SIMCORE_MAX_REGIONS * LEGACY_REGION + 4u \
+                    + SIMCORE_HISTORY_SLOTS * LEGACY_REC)
+#define TROCKEN_RECORD 52u
 #define TAG_RGN2 0x324e4752u
 
 static simcore_config_t standard_config(uint64_t seed) {
@@ -218,6 +221,88 @@ static int legacy_rgn2_block_loads(void) {
     return ok;
 }
 
+/* Save-Version 15: derselbe Stand ohne Trockenheit. Der Test baut den alten
+   Stand aus einem echten v16-Save (je Region vier Byte weniger, RGN3, Version
+   15) und prueft, dass er laedt und die Trockenheit aus dem Seed kommt. */
+static int legacy_v15_block_loads(void) {
+    simcore_config_t cfg = standard_config(44);
+    simcore_world_t *world = NULL;
+    simcore_longterm_view_t view;
+    memset(&view, 0, sizeof(view));
+    int ok = simcore_create(&world) == SIMCORE_OK
+        && simcore_start_world(world, &cfg, 120, &view) == SIMCORE_OK;
+    size_t size = 0;
+    uint8_t *save = NULL;
+    if (ok && simcore_save_size(world, &size) == SIMCORE_OK) {
+        save = (uint8_t *)malloc(size);
+    }
+    ok = ok && save != NULL && simcore_save(world, save, size) == SIMCORE_OK
+        && size > (size_t)BLOCK_RGN4 + 8u;
+    size_t prefix = 0;
+    size_t total = 0;
+    uint8_t *alt = NULL;
+    if (ok) {
+        prefix = size - (size_t)BLOCK_RGN4 - 8u;
+        total = prefix + (size_t)LEGACY_RGN3 + 8u;
+        alt = (uint8_t *)calloc(1, total);
+        ok = alt != NULL;
+    }
+    if (ok) {
+        const uint8_t *quelle = save + prefix;
+        uint8_t *ziel = alt + prefix;
+        memcpy(alt, save, prefix);
+        put32(ziel, 0x334e4752u);
+        put32(ziel + 4, 3u);
+        memcpy(ziel + 8, quelle + 8, 8);
+        for (uint32_t i = 0; i < (uint32_t)SIMCORE_MAX_REGIONS; ++i) {
+            memcpy(ziel + LEGACY_HEAD + (size_t)i * LEGACY_REGION,
+                   quelle + LEGACY_HEAD + (size_t)i * TROCKEN_RECORD,
+                   LEGACY_REGION);
+        }
+        size_t history = LEGACY_HEAD + (size_t)SIMCORE_MAX_REGIONS * LEGACY_REGION;
+        memcpy(ziel + history,
+               quelle + LEGACY_HEAD + (size_t)SIMCORE_MAX_REGIONS * TROCKEN_RECORD,
+               (size_t)LEGACY_RGN3 - history);
+        put32(alt + 4, 15u);
+        ok = sign(alt, total);
+    }
+    simcore_world_t *loaded = NULL;
+    simcore_world_t *frisch = NULL;
+    ok = ok && load_expect(&cfg, alt, total, SIMCORE_OK, &loaded)
+        && simcore_create(&frisch) == SIMCORE_OK
+        && simcore_init(frisch, &cfg) == SIMCORE_OK;
+    int32_t jahr_quelle = -1;
+    int32_t jahr_ziel = -1;
+    uint32_t zeilen = 0;
+    ok = ok && simcore_get_year(world, &jahr_quelle) == SIMCORE_OK
+        && simcore_get_year(loaded, &jahr_ziel) == SIMCORE_OK
+        && jahr_ziel == jahr_quelle
+        && simcore_get_history_count(loaded, &zeilen) == SIMCORE_OK;
+    for (uint32_t i = 0; ok && i < (uint32_t)SIMCORE_MAX_REGIONS; ++i) {
+        simcore_region_view_t a;
+        simcore_region_view_t b;
+        simcore_region_view_t seed;
+        memset(&a, 0, sizeof(a));
+        memset(&b, 0, sizeof(b));
+        memset(&seed, 0, sizeof(seed));
+        ok = simcore_get_region(world, i, &a) == SIMCORE_OK
+            && simcore_get_region(loaded, i, &b) == SIMCORE_OK
+            && simcore_get_region(frisch, i, &seed) == SIMCORE_OK
+            && b.col == a.col && b.row == a.row && b.climate == a.climate
+            && b.terrain == a.terrain && b.food == a.food && b.wood == a.wood
+            && b.stone == a.stone && b.ore == a.ore
+            && b.population == a.population && b.sites == a.sites
+            && b.faction == a.faction && b.aridity == seed.aridity;
+    }
+    free(alt);
+    free(save);
+    simcore_destroy(loaded);
+    simcore_destroy(frisch);
+    simcore_destroy(world);
+    return ok;
+}
+
 void run_world_save_legacy_tests(void) {
     CHECK("save: legacy RGN2 block loads", legacy_rgn2_block_loads());
+    CHECK("save: legacy v15 without aridity loads", legacy_v15_block_loads());
 }

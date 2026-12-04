@@ -5,12 +5,17 @@
 #include "world_longterm_internal.h"
 #include "world_regions.h"
 
-/* Ein Achtel des Gefaelles zum Nachbarn. Ganzzahlig, damit die Summe exakt
-   erhalten bleibt: der Abgang ist der Zugang. */
+/* Ein Achtel des Gefaelles zum Nachbarn, aufgerundet: ein Gefaelle von einer
+   Einheit wandert ganz, sonst erstarrt das Feld bei sieben Einheiten Rest. Der
+   Abgang ist der Zugang, also bleibt die Summe exakt erhalten. */
 static void world_lt_aridity_flow(simcore_region_t *from, simcore_region_t *to) {
-    int32_t delta = (to->aridity - from->aridity) / LT_ARIDITY_FLOW;
+    int32_t gap = to->aridity - from->aridity;
+    int32_t delta = gap / LT_ARIDITY_FLOW;
     if (delta == 0) {
-        return;
+        if (gap == 0) {
+            return;
+        }
+        delta = gap > 0 ? 1 : -1;
     }
     from->aridity += delta;
     to->aridity -= delta;
@@ -26,24 +31,14 @@ void world_lt_aridity_seed(simcore_world_t *world) {
     world->regions[hit].aridity += LT_METEOR_ARIDITY;
 }
 
-/* Jaehrlicher Transport: nach rechts und nach unten, jede Kante genau einmal. */
+/* Jaehrlicher Transport: jede Kante genau einmal, Nachbarschaft aus der
+   gemeinsamen Regel (world_regions_adjacent), nicht aus eigener Arithmetik. */
 void world_lt_aridity_transport(simcore_world_t *world) {
     for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
-        simcore_region_t *from = &world->regions[i];
-        if (from->col + 1 < (int32_t)SIMCORE_REGION_COLS) {
-            world_lt_aridity_flow(from, &world->regions[i + 1u]);
-        }
-        if (from->row + 1 < (int32_t)SIMCORE_REGION_ROWS) {
-            world_lt_aridity_flow(from, &world->regions[i + SIMCORE_REGION_COLS]);
+        for (uint32_t j = i + 1u; j < SIMCORE_MAX_REGIONS; ++j) {
+            if (world_regions_adjacent(&world->regions[i], &world->regions[j])) {
+                world_lt_aridity_flow(&world->regions[i], &world->regions[j]);
+            }
         }
     }
-}
-
-/* Wie viel Tragfaehigkeit die Trockenheit nimmt; nach oben gedeckelt. */
-int32_t world_lt_aridity_dryness(const simcore_region_t *region) {
-    int32_t dryness = region->aridity / LT_ARIDITY_PER_CAPACITY;
-    if (dryness < 0) {
-        return 0;
-    }
-    return dryness > LT_ARIDITY_CAP_DROP ? LT_ARIDITY_CAP_DROP : dryness;
 }

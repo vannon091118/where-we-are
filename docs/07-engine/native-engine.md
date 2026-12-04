@@ -121,7 +121,7 @@ kein Jahr selbst; HUD und Übergabe lesen das Jahr aus dem Kern
 `--new-world-frames <zieljahr>` läuft denselben Pfad und schreibt bei Jahr 0,
 30 und am Zieljahr einen Frame plus Pixel-Hash aus `LoadImageFromScreen` nach
 `docs/09-planning/bilder/raylib-newworld-frames.json`. Beleg (Seed 20261128,
-der `HOST_SEED`): Jahr 0 → 1997 Menschen, 30 Siedlungen, 30 Chronikzeilen; Jahr 30 → 2724/35, 48 Zeilen; Jahr 300 → 2598/44, 260 Zeilen, `hashBefore` `8688a138b39fd37777e98595197b5fa406b1d770f6589392aefec96331652833`, `hashAfter` `f28192da1c81a58af6421bd003cca20e18f5bc8dfe89907330dffbc87aa9ac10`.
+der `HOST_SEED`): Jahr 0 → 1997 Menschen, 30 Siedlungen, 30 Chronikzeilen; Jahr 30 → 2724/35, 48 Zeilen; Jahr 300 → 2731/44, 262 Zeilen, `hashBefore` `f36e7fde473cfba106ac38de6921b8fe0b72f6b3238bf1249c3fff11fde6dc1a`, `hashAfter` `ccdf4aca28f71bae12689d5abf1317696333d108ef402bd065709a6d325b16fd`.
 
 Im Bild steht seit dem 2026-12-04 das Chronik-Panel: `host/history_panel.c`
 zeigt „CHRONIK Jahr 300  260 Zeilen“ und die sechs jüngsten Einträge mit Jahr,

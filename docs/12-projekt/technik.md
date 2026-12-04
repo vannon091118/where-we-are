@@ -4,7 +4,7 @@ Diese Datei ist die technische Beschreibung, die bewusst nicht in der
 [README](../../README.md) steht. Sie beschreibt den gebauten Stand, nicht die
 Vision. Für Spielidee, Gameplay und Stil ist die README zuständig.
 
-**Stand:** 425d2d0 (Jahreslauf schreibt die Chronik, Vorgeschichte rückwärts, Block RGN3; letzter Inhalts-Commit, Commits danach ändern nur `audit/`)
+**Stand:** 9aedced (Trockenheit als Regionszustand: `aridity` wandert jährlich, wirkt auf die Tragfähigkeit und steht als RGN4 im Save; Reparaturen A-84/A-85 im Folgecommit)
 
 ## Aufbau
 

@@ -40,7 +40,7 @@ ausschliesslich ueber `scripts/abnahme_merge.sh`
   Startbedingungen, startet bei Jahr 0 und läuft über den Kern bis zum Zieljahr;
   `--new-world-frames` schreibt Frames bei Jahr 0, 30 und Ziel mit
   Pixel-Hash (`docs/09-planning/bilder/raylib-newworld-frames.json`). Seit
-  04.12.2026 schreibt der Jahreslauf selbst die Chronik (Block RGN3, 2048
+  04.12.2026 schreibt der Jahreslauf selbst die Chronik (Block RGN4, 2048
   Zeilen, Jahre korrekt, Save/Load erhält Liste und Hash); Lauf- und Ladezeit
   stehen in [newworld-messung](../08-validation/newworld-messung.md). Vertrag:
   [world-history-and-factions](../03-world/world-history-and-factions.md).

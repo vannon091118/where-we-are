@@ -19,12 +19,11 @@ simcore_result_t simcore_load(simcore_world_t *world, const uint8_t *buffer, siz
        Version 8 Arbeitsplatz und Rezept, Version 7 nur den Arbeitsplatz,
        Version 6 keins von beiden. Alle laden; fehlende Felder bleiben 0. */
     uint32_t version = read_u32_le(buffer + 4);
-    if (version != SAVE_VERSION && version != SAVE_VERSION_WITHOUT_FIELD
-        && version != SAVE_VERSION_WITHOUT_PEACE
-        && version != SAVE_VERSION_WITHOUT_WATCH
+    if (!SAVE_IS_CURRENT(version) && version != SAVE_VERSION_WITHOUT_WATER
+        && version != SAVE_VERSION_WITHOUT_PHYSICS && version != SAVE_VERSION_WITHOUT_FIELD
+        && version != SAVE_VERSION_WITHOUT_PEACE && version != SAVE_VERSION_WITHOUT_WATCH
         && version != SAVE_VERSION_WITHOUT_SKILL
-        && version != SAVE_VERSION_WITHOUT_RECIPE
-        && version != SAVE_VERSION_WITHOUT_WORK) {
+        && version != SAVE_VERSION_WITHOUT_RECIPE && version != SAVE_VERSION_WITHOUT_WORK) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
 

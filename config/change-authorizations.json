@@ -156,6 +156,20 @@
    "reason": "Wuestenphysik: aridity als Regionszustand, jaehrlicher Transport in world_lt_weather, Wirkung ueber world_terrain_capacity, Save 16 mit RGN4. Der Paritaetsvektor und das Golden-Register werden neu gebunden.",
    "authorizedBy": "owner",
    "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-23",
+   "kind": "start",
+   "reason": "Wuestenphysik: der Startzustand traegt jetzt die Trockenheit je Region; der Startzustand wird neu gemessen, weil Kapazitaet, Bevoelkerung und Chronik davon abhaengen.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-24",
+   "kind": "contract",
+   "reason": "Wuestenphysik: Vertrag neu binden, weil der Regionsblock mit RGN4 gewachsen ist und der Transport jedes Jahr auch bei kleinem Gefaelle bewegt.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
   }
  ]
 }

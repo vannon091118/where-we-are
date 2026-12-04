@@ -1,14 +1,14 @@
 {
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
-  "contractAuthorization": "CHG-22",
-  "coreHash": "fbd56cf8b57b726440f2b1acb8a48a57ee73a392725b9959cce62c0600c41ce4",
+  "contractAuthorization": "CHG-24",
+  "coreHash": "0e8c8239d80b3cdf11e19777729566b75d2a6faceee277ea7bf7ad1a47f2578a",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "generatedAt": "2026-12-04",
   "kernelPaths": "simcore",
   "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
-  "saveSha256": "702a83e5417af42457b67092fb52e80a65740a7bba0379a5c447922bf2872cb0",
+  "saveSha256": "0d168e403cb47ae9cea8018194816fb97d8526a697574ff99494f342d76c9f8c",
   "saveSize": 95166,
   "schemaVersion": 1,
-  "startChange": "CHG-21 Die Trockenheit je Region gehoert zum Startzustand: der Meteor ist ein Anfangswert, kein Ereignis.",
+  "startChange": "CHG-23 Trockenheit im Startzustand",
   "startHash": "253eff8381f33dce800f523336bf423748aa317fffbb58aa77abd3ccd0828d92"
 }

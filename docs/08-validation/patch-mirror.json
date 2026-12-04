@@ -3,13 +3,13 @@
   "kind": "where-we-are.native-mirror",
   "createdAt": "2026-12-04",
   "sourceRevision": "c62de712ac6812bcb1bad4732de5858092a59dca",
-  "coreHash": "fbd56cf8b57b726440f2b1acb8a48a57ee73a392725b9959cce62c0600c41ce4",
+  "coreHash": "0e8c8239d80b3cdf11e19777729566b75d2a6faceee277ea7bf7ad1a47f2578a",
   "startHash": "253eff8381f33dce800f523336bf423748aa317fffbb58aa77abd3ccd0828d92",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
   "save": {
     "size": 95166,
-    "sha256": "702a83e5417af42457b67092fb52e80a65740a7bba0379a5c447922bf2872cb0",
+    "sha256": "0d168e403cb47ae9cea8018194816fb97d8526a697574ff99494f342d76c9f8c",
     "roundTrip": true
   },
   "abi": {
@@ -514,22 +514,22 @@
     "simcore/src/world_day.c": "f79651a584abb699579cbe7bdae6532c739235e160980a13ada87322f168e66b",
     "simcore/src/world_draw.c": "7b9451bbfceb1cbc2c0bab7ecc37809b69a0629c2072a8776b41650febd6a266",
     "simcore/src/world_field.c": "f187b7f0978dfe6cac9e43c5fdfdbdb382b5b08dad98feaed11b3250bb90ab25",
-    "simcore/src/world_history.c": "4ed48ccb3db5a144cff43a83b35dbc6070549c220ee84494069324a7ba698a28",
+    "simcore/src/world_history.c": "df30a23b0d31989a8dcc993f255554dc132a6311d6bd7a0bd81f3c0af3b7a8de",
     "simcore/src/world_history_balance.c": "7139a855d8ef85d18d9a93419b52fdc46c69271e731361d80fc3810d9a292d9d",
     "simcore/src/world_internal.h": "2479cd702b2c2ee168355ce63ca470b938cc0bf6bd9a28a821c90864a2d5e16d",
     "simcore/src/world_knowledge.c": "4b44b4c40df7d41c4f973814705ddb314d8eccc752af2aede54094de044006a9",
-    "simcore/src/world_load.c": "e832774f643270a6ec450228c6e67cd612dcd405b1a655578726b2dadb96465a",
+    "simcore/src/world_load.c": "f19ea315baf1d588c05f24d0cb262dbffce0b6cd144f7c78fffac1c9b71c0d99",
     "simcore/src/world_load_field.c": "bcc6b3f6d8338fcfef69d41ac5836f29f55e4e6c98f202ed9061b1e056740478",
     "simcore/src/world_load_records.c": "981aed0823385b259cc0e9d65d1543aae3957f164ad116ae04f57fa4382a8346",
     "simcore/src/world_load_records.h": "5aa328d84ccb2a843f97ac7038143d1da5870e60656e583d918c6a51e3f17f67",
     "simcore/src/world_load_regions.c": "2667faca6f09740bcbdd8bb376b39e8f706d10bc8ed51eecf2cdf2a8530154ca",
     "simcore/src/world_load_regions.h": "5bf30d53585ca1e766e36d4c1b14fea799281debd366fabec2efddb56cf9af88",
     "simcore/src/world_longterm.c": "d15db9816036d97b2df06e24a67e218171350ea3baf4d056448d518e318f4cd2",
-    "simcore/src/world_longterm_aridity.c": "a928837f19a76bfa618fa0be8c34e1019625a0e5b3f8f276f31d466c77940d45",
+    "simcore/src/world_longterm_aridity.c": "5efa041fe32fb8becf29adfc7e69da348d2568c03f82459e880b2ddf666273c0",
     "simcore/src/world_longterm_environment.c": "e132286ff60081ee2b0a6b330a373259389620eef7c49b9e713ce9235668fa9d",
     "simcore/src/world_longterm_events.c": "944766b93c34eb6e1fa05cec8756cf4976bb608803e51e3b4503543bd2f35e6c",
     "simcore/src/world_longterm_history.c": "ee88c4f675f79124f1bf3805ff33dc9b1702dd183cb7057607c720efbfe4412f",
-    "simcore/src/world_longterm_internal.h": "b51ed10c51ebc4f8c897bb2e7188b93eb6f386af7a10032e3edaf0e09262ff8e",
+    "simcore/src/world_longterm_internal.h": "9cd4b81ef08e5c5bec38b0c8f6420a99a9be5e1e78fce92d6278ff6e738f2b15",
     "simcore/src/world_longterm_people.c": "984cea1f256bb43c461406a80d8fef4251cc73c9583d69e96c196dc08dd674a6",
     "simcore/src/world_longterm_trace.c": "d10e231ff9965002d865a348494544106cf649b61979054bd2aa7df95e1e09dd",
     "simcore/src/world_longterm_world.c": "8ea11c02ee8a699305b550f2a3bed1bcdc0f5c53b6ca903623235e8cc1c1108b",
@@ -567,5 +567,5 @@
     "simcore/src/world_year.c": "bebce3e4ebc962520531a4102b1e96103495fef21692791046f4454b0d24ecc7"
   },
   "hinweis": "Nur aus nativen C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe.",
-  "referenzHash": "40eec601436702c23fb1962bb348a667baa2403f5159ee003e31a8ed04ab0b66"
+  "referenzHash": "24cb08ccec6a70c356d0bf4fdf40a84456f8d9b5eae77f2fae395532d340c2bb"
 }

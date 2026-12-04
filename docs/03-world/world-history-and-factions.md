@@ -28,7 +28,7 @@ Belege für das Vorbild: [World generation](https://dwarffortresswiki.org/index.
 | Mächte | Krone, Hafen, Mark | `simcore_faction_t` |
 | Regionen je Macht am Start | 2 bis 6 | `balance_powers` |
 | Geschichtsplätze | 2048, jüngstes zuerst | `SIMCORE_HISTORY_SLOTS` |
-| Geschichtsblock im Save | RGN3, 2048 Zeilen; RGN2/RGN mit 12 Zeilen laden weiter | `world_save_internal.h` |
+| Geschichtsblock im Save | RGN4, 2048 Zeilen; RGN3/RGN2/RGN mit weniger Feldern laden weiter | `world_save_internal.h` |
 | Garnison | `3 + Bevölkerung / 60`, höchstens 12 | `world_simulate_history` |
 | Anspruchskosten | `10 + 2 × Garnison` Steine | `region_claim_stone_cost` |
 | Trockenheit | 0–99 aus dem Seed, eine Region zusätzlich `+1400` (Meteor) | `world_lt_aridity_seed` |
@@ -83,7 +83,7 @@ keinen zweiten Zähler und keine Zeile ohne Zustandsänderung. Ein ruhiges Jahr
 schreibt nichts; ein Lauf über 300 Jahre kam mit Seed 31 auf 244 Zeilen
 (Start 24). Zahl und Messaufbau: [newworld-messung](../08-validation/newworld-messung.md).
 
-Die Zeilen sind Weltzustand: sie stehen im Save (Block RGN3), überleben das
+Die Zeilen sind Weltzustand: sie stehen im Save (Block RGN4), überleben das
 Laden und gehen in den Zustands-Hash ein wie Regionen und Bevölkerung. Ist der
 Platz voll, fällt die älteste Zeile heraus; die Liste bleibt nach Jahren
 absteigend sortiert. Ein Save aus der Zeit davor (RGN2 mit zwölf Zeilen) lädt

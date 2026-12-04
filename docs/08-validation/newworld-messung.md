@@ -34,9 +34,9 @@ Was gemessen wird und was nicht:
 
 | Messung | Median | Streuung der 5 Runden |
 |---|---|---|
-| Lauf bis Jahr 300 (`jahr300`) | **3.426 ms** | 3.403 / 3.425 / 3.426 / 3.483 / 3.615 ms |
-| Laden eines Saves (`laden`) | **0.390 ms** | 0.384 / 0.388 / 0.390 / 0.390 / 0.393 ms |
-| Weltaufbau mit Vorgeschichte (`weltaufbau`) | 2.873 ms | 2.863 / 2.871 / 2.873 / 2.877 / 2.923 ms |
+| Lauf bis Jahr 300 (`jahr300`) | **3.418 ms** | 3.371 / 3.390 / 3.418 / 3.474 / 3.529 ms |
+| Laden eines Saves (`laden`) | **0.366 ms** | 0.359 / 0.362 / 0.366 / 0.366 / 0.382 ms |
+| Weltaufbau mit Vorgeschichte (`weltaufbau`) | 2.767 ms | 2.729 / 2.748 / 2.767 / 2.769 / 2.950 ms |
 
 Zustand am Ende desselben Laufs:
 
@@ -57,7 +57,12 @@ Die Trockenheit ändert die Zahlen, nicht die Messung: dieselbe Welt trägt seit
 Save-Version 16 ein Regionsfeld mehr (12 Regionen × 4 Byte), deshalb wächst der
 Save um 48 Byte. Zum Vergleich derselbe Befehl für die sichtbare Welt:
 `newworld 20261128 300` endet bei Jahr 300 mit
-`hashBefore` `8688a138b39fd37777e98595197b5fa406b1d770f6589392aefec96331652833` und `hashAfter` `f28192da1c81a58af6421bd003cca20e18f5bc8dfe89907330dffbc87aa9ac10` (Seed 31: `0b5ccfddf83592cdf966a782f67b637f35376dad2da1a12d7a1957ce0322c2dc` / `108fa910c932da6bac21ca98352bb2f40e415be9283aa3467918fe94ecb60184`).
+1997 Menschen, 30 Siedlungen und 30 Chronikzeilen (Jahr 30: 2724/35/48; Jahr 300:
+2731/44/262) mit `hashBefore` `f36e7fde473cfba106ac38de6921b8fe0b72f6b3238bf1249c3fff11fde6dc1a`
+und `hashAfter` `ccdf4aca28f71bae12689d5abf1317696333d108ef402bd065709a6d325b16fd`
+(Seed 31: 1839/29/25, Jahr 300 4832/44/219, Hashes
+`0dd3d826274fd188f44a977aabaa2a1487c05755ce906856e7f4be3a9b37781a` /
+`b7f72fe250525aa7a5fdc604c5e6f4b0d2f5c0d342015c30dc99f0705766ed9d`).
 
 Der Benchmark prüft nach dem Laden Hash und Chronik: `simcore_get_hash` der
 geladenen Welt muss dem gespeicherten Stand gleichen, `simcore_get_history_count`

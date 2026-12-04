@@ -126,6 +126,14 @@ static int dreihundert_jahre_verschiebung(void) {
         aufgenommen += ende[i] > start[i];
     }
     ok = ok && abgegeben > 0 && aufgenommen > 0;
+    /* Kein Einfrieren: auch nach dreihundert Jahren bewegt sich noch etwas,
+       und die Summe bleibt dabei unveraendert. */
+    int32_t spaeter[TROCKEN_TEST_REGIONEN];
+    int64_t summe_spaeter = 0;
+    memset(spaeter, 0, sizeof(spaeter));
+    ok = ok && jahre_laufen(world, 1) && trockenheit(world, spaeter, &summe_spaeter)
+        && summe_spaeter == summe_start
+        && memcmp(ende, spaeter, sizeof(ende)) != 0;
     simcore_destroy(world);
     return ok;
 }
@@ -171,6 +179,32 @@ static int trockenheit_senkt_tragfaehigkeit(void) {
         }
     }
     ok = ok && verlust_max == TROCKEN_DECKEL && verlust_min + 6 < verlust_max;
+    /* Der Meteor muss als Wueste messbar sein: mindestens 40 Tragfaehigkeit
+       unter der trockenheitsfreien Basis und weniger Menschen als der
+       Weltdurchschnitt. Ohne den Abzug faellt beides sofort um. */
+    int64_t summe_pop = 0;
+    uint32_t meteor = 0;
+    int32_t meteor_arid = -1;
+    for (uint32_t i = 0; ok && i < count; ++i) {
+        simcore_region_view_t view;
+        memset(&view, 0, sizeof(view));
+        if (simcore_get_region(world, i, &view) != SIMCORE_OK) {
+            ok = 0;
+            break;
+        }
+        summe_pop += view.population;
+        if (view.aridity > meteor_arid) {
+            meteor_arid = view.aridity;
+            meteor = i;
+        }
+    }
+    simcore_region_view_t hit;
+    memset(&hit, 0, sizeof(hit));
+    ok = ok && simcore_get_region(world, meteor, &hit) == SIMCORE_OK;
+    int32_t hit_terrain = hit.terrain < 0 || hit.terrain >= 6 ? 0 : hit.terrain;
+    int32_t trockenfrei = 90 + hit.food * 2 + bonus[hit_terrain];
+    ok = ok && trockenfrei - hit.capacity >= 40
+        && (int64_t)hit.population * (int64_t)count < summe_pop;
     simcore_destroy(world);
     return ok;
 }
