@@ -90,9 +90,9 @@ Was das belegt und was nicht:
 - Belegt ist der interaktive Pfad selbst: Raw-Modus, Redraw je Taste, die
   Panelwechsel 2 (Warteschlange) und 3 (Ereignisse), die Rückkehr auf 1 und das
   Beenden mit `q` (Exit 0).
-- Panel 1 zeigt hier `KEIN LAUF`, weil auf dieser Maschine kein Lauf im Archiv
-  liegt (`agent_result/jobs/` ist leer; die Run-Ordner sind lokal und nicht
-  versioniert). Die Jobliste selbst ist über den `--once`-Goldenpfad in
+- Panel 1 zeigt hier `KEIN LAUF`, weil in diesem Arbeitsbaum kein Lauf im
+  Archiv liegt (der Ordner `agent_result/jobs/` existiert auf dieser Maschine
+  nicht; Run-Ordner sind lokal und nicht versioniert). Die Jobliste selbst ist über den `--once`-Goldenpfad in
   `tools/werkbank-test.mjs` abgedeckt, nicht durch diese Seite.
 - Die Tastatur wird über eine PTY eingespeist, nicht über eine Attrappe: der
   Prozess sieht ein Terminal (`process.stdout.isTTY` wahr), sonst würde er
