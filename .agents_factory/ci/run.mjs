@@ -2,23 +2,30 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync } from 'node:fs'
-import { mkdir, readdir, readFile, rm, writeFile, access } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile, access } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { pruefeBefehl } from './guard.mjs'
 import { COMMIT_OK, STATUS0, STATUS1, installiereHooks } from './checkpoint.mjs'
-import { hatWerkzeuge } from './tools.mjs'
+import { hatWerkzeuge, rollenFehler, rollenStand } from './tools.mjs'
+import { startGrund } from './board-gate.mjs'
+import { accessSync, constants as fsKonstanten } from 'node:fs'
 import { ladeEnv } from './env.mjs'
 import { stamp } from './util.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 ladeEnv()
 const BASE = path.join(ROOT, '.agents_factory')
-const ROLES = path.join(BASE, 'roles')
 const JOBS = path.join(BASE, 'jobs')
 const RUNS = path.join(ROOT, 'artifacts', 'agents', 'runs')
 const PLATZHALTER = /\{\{([a-zA-Z0-9_]+)\}\}/g
+// Fail-closed: ein kaputter Rollenkopf darf keinen Prompt erzeugen.
+const rollenKaputt = rollenFehler()
+if (rollenKaputt.length) {
+  console.error(`ROLLEN: BLOCK ${rollenKaputt.join('; ')}`)
+  process.exit(2)
+}
 process.stdout.on('error', (fehler) => {
   if (fehler.code === 'EPIPE') process.exit(0)
 })
@@ -28,8 +35,23 @@ function blocke(text) {
   return 2
 }
 
+function findeCli(name) {
+  for (const dir of String(process.env.PATH ?? '').split(path.delimiter)) {
+    if (!dir) continue
+    try {
+      accessSync(path.join(dir, name), fsKonstanten.X_OK)
+      return path.join(dir, name)
+    } catch {
+      // naechster Pfad
+    }
+  }
+  return null
+}
+
 function args(argv) {
-  const opt = { set: {}, env: {}, mode: 'llm', role: null, payload: null, kontext: '', korrektur: '', freigaben: [], init: false }
+  const opt = { set: {}, env: {}, mode: 'llm', role: null, payload: null, kontext: '', korrektur: '', freigaben: [], init: false, backend: 'llm' }
+  // Ein Backend ist eine Austauschstelle, keine Option zum Selbstbauen: der
+  // Ergebnisvertrag (exit.json, result.md) muss fuer jedes Backend gelten.
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]
     if (a === '--init') opt.init = true
@@ -44,12 +66,20 @@ function args(argv) {
       opt.env[k] = rest.join('=')
     } else if (a === '--freigabe') {
       opt.freigaben = String(argv[++i] ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+    } else if (a === '--backend') {
+      opt.backend = String(argv[++i] ?? '').trim()
     } else return { fehler: `Unbekannte Option: ${a}` }
   }
   return opt
 }
 
 const felderVon = (text) => [...new Set([...text.matchAll(PLATZHALTER)].map((m) => m[1]))]
+// Ein Leser: der Stand aus ci/rollen.mjs. Kein zweites readFileSync auf roles/.
+const rollenText = (rolle) => {
+  const text = rollenStand().texte.get(rolle)
+  if (typeof text !== 'string') throw new Error(`Rolle ${rolle} hat keinen Rollentext`)
+  return text
+}
 const schreibeJson = (ziel, wert) => writeFile(ziel, `${JSON.stringify(wert, null, 2)}\n`, 'utf8')
 // Vorlagen behalten ihre Zeilenenden: sonst zeigt git status nach jedem Lauf
 // scheinbar geaenderte Jobdateien, deren Diff leer ist.
@@ -66,13 +96,11 @@ const gibtEs = async (p) => access(p).then(() => true, () => false)
 
 async function init() {
   await mkdir(JOBS, { recursive: true })
-  const dateien = (await readdir(ROLES)).filter((n) => n.endsWith('.txt')).sort()
-  for (const datei of dateien) {
-    const rolle = datei.replace(/\.txt$/, '')
+  for (const rolle of [...rollenStand().texte.keys()].sort()) {
     const ziel = path.join(JOBS, `${rolle}.json`)
     if (await gibtEs(ziel)) {
       const vorhanden = JSON.parse(await readFile(ziel, 'utf8'))
-      const noetig = felderVon(await readFile(path.join(ROLES, datei), 'utf8'))
+      const noetig = felderVon(rollenText(rolle))
       const fehlend = noetig.filter((k) => !(k in (vorhanden.felder ?? {})))
       if (!fehlend.length) {
         console.log(`vorhanden: ${rolle}`)
@@ -85,7 +113,7 @@ async function init() {
       console.log(`ergaenzt: ${rolle} (${fehlend.join(', ')})`)
       continue
     }
-    const felder = Object.fromEntries(felderVon(await readFile(path.join(ROLES, datei), 'utf8')).map((k) => [k, '']))
+    const felder = Object.fromEntries(felderVon(rollenText(rolle)).map((k) => [k, '']))
     await schreibeJson(ziel, {
       rolle,
       hinweis: `Felder füllen, dann: node .agents_factory/ci/run.mjs --role ${rolle}`,
@@ -148,7 +176,8 @@ async function start(opt) {
   if (!(await gibtEs(jobPfad))) return blocke(`Keine Auftragsvorlage: ${jobPfad}; erst node .agents_factory/ci/run.mjs --init`)
   const job = JSON.parse(await readFile(jobPfad, 'utf8'))
   const felder = { ...job.felder, ...opt.set }
-  const rohVorlage = await readFile(path.join(ROLES, `${opt.role}.txt`), 'utf8')
+  const rohVorlage = rollenStand().texte.get(opt.role)
+  if (typeof rohVorlage !== 'string') return blocke(`Rolle ${opt.role} hat keinen Rollentext`)
   const skillPfade = [...rohVorlage.matchAll(/^SKILLS:\s*(.+)$/gm)]
     .flatMap((treffer) => treffer[1].split(',').map((p) => p.trim()).filter(Boolean))
   const skillTexte = []
@@ -161,7 +190,7 @@ async function start(opt) {
       return blocke(`Skill nicht lesbar: ${skillPfad} (${fehler.message})`)
     }
   }
-  const vorlage = rohVorlage.replace(/^SKILLS:.*$/gm, '').trimStart()
+  const vorlage = rohVorlage.replace(/^(SKILLS|HANDOFF|ZIEL|WERKZEUGE):.*$/gm, '').trimStart()
   const skillBlock = skillTexte.join('\n\n')
   const hatSkillPlatzhalter = vorlage.includes('{{"Skillinhalt"}}')
   const freigabeText = opt.freigaben.length
@@ -180,6 +209,24 @@ async function start(opt) {
   const vorlageMitSkills = hatSkillPlatzhalter ? rollenText.replaceAll('{{"Skillinhalt"}}', skillBlock) : rollenText
   const leer = noetig.filter((k) => !String(felder[k] ?? '').trim())
   if (leer.length) return blocke(`Leere Pflichtfelder: ${leer.join(', ')}`)
+
+  // Board-Grenze: ein Start ohne geclaimte Aufgabe ist ein Start ohne Auftrag.
+  // Trockenlaeufe schreiben nichts und bleiben frei, alles andere braucht den Task.
+  let boardId = null
+  if (opt.mode !== 'dry') {
+    const grenze = startGrund(opt.role)
+    if (!grenze.ok) return blocke(grenze.grund)
+    boardId = grenze.aufgabe.id
+  }
+
+  if (opt.mode === 'llm' && opt.backend !== 'llm') {
+    if (opt.backend === 'freebuff') {
+      const cli = findeCli('freebuff')
+      if (!cli) return blocke('Backend freebuff: kein freebuff im PATH; ein Lauf ohne CLI waere ein leerer Lauf')
+      return blocke(`Backend freebuff: ${cli} gefunden, aber der Aufrufvertrag (Prompt, exit.json, result.md) ist im Baum nicht definiert; erst Vertrag festlegen, dann sperren aufheben`)
+    }
+    return blocke(`Unbekanntes Backend: ${opt.backend} (llm, freebuff)`)
+  }
 
   const befehl = String(felder.befehl ?? '')
   if (opt.mode === 'check' && befehl) {
@@ -220,6 +267,7 @@ async function start(opt) {
   await writeFile(path.join(dir, 'prompt.txt'), prompt, 'utf8')
   const jobDaten = {
     rolle: opt.role,
+    ...(boardId ? { board: { id: boardId } } : {}),
     modus: opt.mode,
     felder,
     skills: skillPfade,
@@ -240,6 +288,7 @@ async function start(opt) {
   await schreibeJson(path.join(dir, 'meta.json'), {
     id,
     rolle: opt.role,
+    ...(boardId ? { board: { id: boardId } } : {}),
     modus: opt.mode,
     skills: skillPfade,
     freigaben: opt.freigaben,
@@ -267,6 +316,8 @@ async function start(opt) {
       // die Pipeline ihn auch nach einem Absturz findet.
       AGENT_RESULT_DIR: process.env.AGENT_RESULT_DIR || path.join('.agents_factory', 'agent_result', id),
       AGENT_KEYS_DIR: path.relative(ROOT, path.join(BASE, 'keys')),
+      // Der Abschluss schreibt in genau diese Aufgabe; ohne ID schreibt er nicht.
+      AGENT_BOARD_ID: boardId ?? '',
       ...(opt.env ?? {}),
     }
     const kind = starte(process.execPath, { id, env, argv: [path.join(BASE, 'ci', 'llm.mjs'), id] })

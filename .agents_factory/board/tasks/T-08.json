@@ -1,0 +1,66 @@
+{
+  "id": "T-08",
+  "titel": "Doku-Wahrheit nach dem Eingriff in AGENTS.md, README.txt und agent-workflow.md",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "crosscheck",
+  "slot": 2,
+  "agent": "orchestrator",
+  "ziel": "Pruefen, ob die neuen Saetze zu Worker-Grenze, sechs Slots und Agent Board wahr sind und ob eine falsche Aussage uebrig geblieben ist.",
+  "abnahme": [
+    "Jeder neue Satz ist gegen Code oder Board geprueft, mit Datei:Zeile im Ergebnis.",
+    "Jede verbliebene Falschaussage zur Grenze steht mit Zitat und Zeilennummer im Ergebnis.",
+    "Es steht im Ergebnis, ob die README-Aussage zu 23 Rollendateien historisch gemeint ist oder als aktuelle Aussage falsch bleibt."
+  ],
+  "dateien": [
+    "AGENTS.md",
+    ".agents_factory/README.txt",
+    "docs/00-governance/agent-workflow.md",
+    ".agents_factory/ci/pipeline.mjs"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "Doku-Saetze einzeln gegen Code und Board geprueft",
+  "ergebnis": "CROSSCHECK T-08: Die neuen Saetze sind ueberwiegend wahr, zwei Stellen sind es nicht. WAHR (Code gegengelesen): (a) AGENTS.md neuer P0-Abschnitt 'Agent Board und sechs Slots' - jede dort genannte Pruefung existiert in board.mjs pruefen(): doppelte ID, unerlaubter Uebergang in Status und Verlauf, Claim ohne Arbeit (ARBEIT=CLAIMED/IN_PROGRESS), doppelter Slot, fehlende Rollendatei (roles/<rolle>.txt), fehlendes Pflichtfeld, DONE ohne Ergebnis oder Beleg. (b) 'AGENT_MAX_WORKERS begrenzt die Modelljobs je Run (Default 2, pipeline.mjs)' - pipeline.mjs:40 gelesen, Default '2'. (c) 'REVIEW heisst abgegeben, der Slot ist frei' - setze() ruft frei() bei REVIEW, ARBEIT enthaelt REVIEW nicht. (d) 'Claim ist eine Reservierung per Dateiexistenz, fremde Claims nur mit --force' - claim() prueft reserviert(), ohne --force BLOCK. (e) README-Abschnitt 'Agent Board': Temp-Datei plus renameSync, Claims unter board/claims/T-NN.lock, gitignored - git check-ignore trifft die Datei. (f) 'make board-check faehrt --pruefen' - Makefile:56-57 vorhanden. (g) agent-workflow.md Absatz 0 nennt Worker-Grenze, Boardpfad und board-check - deckungsgleich. FALSCH BZW. IRREFUEHREND (P1): '.agents_factory/README.txt' sagt im Pipeline-Abschnitt 'sechs Slots nur mit AGENT_MAX_WORKERS=6'. Das ist notwendig, aber nicht hinreichend: job-runtime.mjs:29-36 bildet anzahl = Math.max(1, schluessel().length) und belegt nur min(anzahl, MAX_WORKER) Key-Leases; mit sechs Workern und zwei Schluesseln bleiben es zwei echte Slots, die uebrigen Jobs gehen in WAITING_FOR_EVENT bis exit 97. Die Zahl der Schluessel (AGENT_KEYS, AGENT_KEYS_FILE, env.mjs:42-52) gehoert in denselben Satz. HISTORISCH, ABER MISSVERSTAENDLICH (P2): README.txt:497 'ROLLEN: 23 Rollendateien und 23 Datenzeilen in der Matrix' steht im Block 'Belege (01.12.2026)'; heute sind es 24 Rollendateien und 24 Jobdateien. Als datierter Beleg ist der Satz kein Fehler, ohne Stand-Marke liest er sich als Gegenwartsaussage; kleinste Korrektur ist ein Zusatz '(Stand 01.12.2026)', keine Umschreibung. VERBLIEBENE FALSCHAUSSAGEN IN KOMMENTAREN (P2, nicht Doku): ci/scheduler.mjs:1 'genau zwei Worker', ci/ci.mjs:2 'die zwei Worker', ci/run-store.mjs:74 und :126 'zwei Worker'. Alle vier sind seit AGENT_MAX_WORKERS falsch und gehoeren auf 'Worker bis AGENT_MAX_WORKERS'. Kein Treffer mehr fuer 'Zwei-Agenten-Grenze', 'dritter Agent' oder 'hoechstens zwei' in Markdown und Text.",
+  "belege": [
+    "node .agents_factory/ci/board.mjs --id T-08 --claim --agent crosscheck --slot 2 => Exit 0",
+    "sed -n '36,44p' .agents_factory/ci/pipeline.mjs (AGENT_MAX_WORKERS Default 2) => Exit 0",
+    "sed -n '24,38p' .agents_factory/ci/job-runtime.mjs (Key-Lease-Deckel min(anzahl, MAX_WORKER)) => Exit 0",
+    "ls .agents_factory/roles | wc -l (24 Rollendateien) => Exit 0",
+    "grep -n -A2 '^board' Makefile (board-check vorhanden) => Exit 0",
+    "git check-ignore -v .agents_factory/board/claims/T-08.lock => Exit 0",
+    "grep -rn 'Zwei-Agenten-Grenze|zwei Worker|dritter Agent' (nur Code-Kommentare) => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [
+    "P1 Doku: README.txt Pipeline-Abschnitt nennt AGENT_MAX_WORKERS=6 als hinreichend fuer sechs Slots; ohne sechs Key-Leases bleiben es min(Schluessel, Worker) echte Slots - Satz muss die Schluesselzahl nennen."
+  ],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T11:05:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:01:07.378Z",
+      "von": "crosscheck"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:01:42.741Z",
+      "von": "crosscheck"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:01:42.768Z",
+      "von": "crosscheck"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.307Z",
+      "von": "orchestrator"
+    }
+  ]
+}

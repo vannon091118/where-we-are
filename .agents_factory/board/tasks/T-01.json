@@ -1,0 +1,77 @@
+{
+  "id": "T-01",
+  "titel": "Verdrahtung des Boards in die bestehende Runtime",
+  "prioritaet": "P0",
+  "status": "DONE",
+  "rolle": "code-researcher",
+  "slot": 1,
+  "agent": "orchestrator",
+  "ziel": "Belegen, wo ein persistentes Board in run.mjs, pipeline.mjs, job-plan.mjs, job-runtime.mjs und reviews.mjs andocken muss, und wie sich AGENT_MAX_WORKERS auf sechs Slots auswirkt.",
+  "abnahme": [
+    "Jede Aussage nennt Datei und Zeilennummer und ist am Baum gelesen, nicht vermutet.",
+    "Die Worker-Grenze ist mit Fundstelle belegt (Variable, Default, Uebersteuerung).",
+    "Es steht im Ergebnis, ob sechs Slots ohne Codeaenderung moeglich sind und welche Bedingung dabei zuerst bricht."
+  ],
+  "dateien": [
+    ".agents_factory/ci/run.mjs",
+    ".agents_factory/ci/pipeline.mjs",
+    ".agents_factory/ci/job-plan.mjs",
+    ".agents_factory/ci/job-runtime.mjs",
+    ".agents_factory/ci/reviews.mjs"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    ".agents_factory/ci/pipeline.mjs:36,40,127",
+    ".agents_factory/ci/job-runtime.mjs:29-36,45,54,119-131,241,284",
+    ".agents_factory/ci/scheduler.mjs:78,96,110,117-118,134-136",
+    ".agents_factory/ci/job-plan.mjs:31-38",
+    ".agents_factory/ci/run-store.mjs:144-149,168-169",
+    ".agents_factory/ci/env.mjs:44-48",
+    ".agents_factory/ci/reviews.mjs:117",
+    "AGENTS.md:10"
+  ],
+  "fortschritt": "Recherche fertig. Die Taskdatei wurde direkt geschrieben, weil der CLI-Weg blockt (Befund im Blocker).",
+  "ergebnis": "(1) Worker-Grenze: pipeline.mjs:40 `const MAX_WORKER = Number(process.env.AGENT_MAX_WORKERS || '2')` — Default 2, Uebersteuerung nur per Env AGENT_MAX_WORKERS; weitergereicht in pipeline.mjs:127 an jobRuntime. Verbraucht in job-runtime.mjs:31 (freierKey) und :54 (freieLeases) als Math.min(anzahl, MAX_WORKER) sowie in scheduler.mjs:78 (Slot B) und :96 (aktiv.size >= MAX_WORKER). Doku-Gegenstueck: AGENTS.md:10 'Zwei-Agenten-Grenze'. (2) Sechs Slots ohne Codeaenderung: der Scheduler ja, der Betrieb nein. AGENT_MAX_WORKERS=6 genuegt formal; die erste brechende Bedingung sind die Key-Leases, nicht der Scheduler: job-runtime.mjs:29-36 bildet anzahl = Math.max(1, liste.length) aus env.mjs:44-48 (AGENT_KEYS, NVIDIA_API_KEYS, AGENT_KEYS_FILE) und vergibt nur key-<i>.lock fuer i < min(anzahl, MAX_WORKER). Zwei Schluessel heissen zwei echte Slots; Slots 3 bis 6 bekommen keinen Lease, job-runtime.mjs:123-131 setzt WAITING_FOR_EVENT, und scheduler.mjs:134-136 macht daraus Exit 97 'KEINE FREIE LEASE'. Zweite Grenze ist der eine Run-Lock (pipeline.mjs:36, Sperre run-store.mjs:144-149, Eigentum ueber Token :168-169, Abbruch ohne Lock job-runtime.mjs:119-122); er begrenzt Prozesse, nicht Slots. Dritte Grenze ist die Nebenarbeit: genau ein Slot B je Run (scheduler.mjs:78 mit nebenbahn.erledigt, Queue reviews.mjs:117). Ohne sechs Schluessel behauptet die Zahl sechs Slots und liefert zwei. (3) Einhaengepunkt: nicht in arbeite(). Job-Status ist Runtime-Wahrheit (job-plan.mjs:31-38 'offen', job-runtime.mjs:120 'laufend', :127 WAITING_FOR_EVENT, :241 'ok' oder 'fehler', :284 keyFrei am Ende; Start scheduler.mjs:96-110, Abschluss je Job nach :117-118 Promise.race). Eine Board-Abbildung gehoert an das Job-Ende (scheduler.mjs nach :117) oder in den Finalizer, nicht in den Jobpfad; sonst haengt jeder Modelljob an fremder I/O und der Lock wird unnoetig gehalten. Fuer Host-Subagenten ist das Board selbst die Wahrheit; beide Zustaende in einer Datei zu mischen waere ein Parallelsystem.",
+  "belege": [
+    "grep -n \"AGENT_MAX_WORKERS\" .agents_factory/ci/pipeline.mjs => Exit 0",
+    "grep -n \"Math.min(anzahl, MAX_WORKER)\" .agents_factory/ci/job-runtime.mjs => Exit 0",
+    "grep -n \"KEINE FREIE LEASE\" .agents_factory/ci/scheduler.mjs => Exit 0",
+    "grep -n \"keyFrei(lease)\" .agents_factory/ci/job-runtime.mjs => Exit 0",
+    "node .agents_factory/ci/board.mjs --id T-01 --claim --agent code-researcher --slot 1 => Exit 1"
+  ],
+  "fragen": [
+    "Sollen die sechs Slots ueber AGENT_KEYS_FILE mit sechs Schluesseln belegt werden, oder soll das Board Slots unabhaengig von Modell-Leases zaehlen?"
+  ],
+  "blocker": [
+    "board.mjs CLI: argumente() (.agents_factory/ci/board.mjs:38-41) fuehrt nur liste, pruefen, frei und hilfe als Schalter; --claim und --set verlangen deshalb einen Wert ('--claim braucht einen Wert', Exit 1).",
+    "board.mjs prueft den Claim ueber pruefeLease (PID-Lebendigkeit). Ein Claim aus einem kurzlebigen CLI-Prozess gilt nach dessen Ende als frei, also blockt jeder Folgeaufruf und --pruefen meldet 'REVIEW ohne Claim'. Claim-Existenz muss die Wahrheit sein, Lebendigkeit nur entscheiden, ob ein fremder Claim uebernommen werden darf."
+  ],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T10:42:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:02:00Z",
+      "von": "code-researcher"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:03:00Z",
+      "von": "code-researcher"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:12:00Z",
+      "von": "code-researcher"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.127Z",
+      "von": "orchestrator"
+    }
+  ]
+}

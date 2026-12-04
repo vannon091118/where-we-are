@@ -1,0 +1,60 @@
+{
+  "id": "T-32",
+  "titel": "patch_bundle-Ausgabe nicht auf 20 Zeilen kappen",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 2,
+  "agent": "orchestrator",
+  "ziel": "scripts/patcher/patch_bundle.py main() druckt nur lauf.fehler[:20]. In einem roten Bundle verschwinden dadurch gezielte Befunde wie eine Fremddatei unter audit/. Ausgabe so aendern, dass alle Fremdpfade und Abweichungen sichtbar bleiben, ohne die Ausgabe unlesbar zu machen: zuerst die Pfadabweichungen (nicht aus Basis+Bundle, weicht ab), dann die uebrigen, keine stille Kappung ohne Hinweis. Beleg: Gegenprobe mit einer Fremddatei unter audit/ in einem roten Bundle-Zustand.",
+  "abnahme": [
+    "Die Gegenprobe zeigt audit/<datei> in der CLI-Ausgabe, nicht nur im Exit.",
+    "Ohne Abweichungen bleibt BUNDLE_PASS mit Exit 0.",
+    "Kein Testfall in patch_bundle_tests.py wird abgeschwaecht."
+  ],
+  "dateien": [
+    "scripts/patcher/patch_bundle.py"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    "T-29",
+    "T-30"
+  ],
+  "fortschritt": "externer Slot 2 (editor) laeuft als builtin-20261204T185103-s2",
+  "ergebnis": "Ausgabelogik in main() ersetzt: neue Funktion meldungen(fehler) druckt Pfadabweichungen (nicht aus Basis+Bundle, weicht ab, nur in der Rekonstruktion, Liste veraltet, Symlink nicht erlaubt) vollstaendig und kappt nur den Rest auf 20 Zeilen, mit dem Hinweis '... N weitere Befunde nicht angezeigt; M Pfadabweichungen stehen oben vollstaendig'. Alte Zeile war 'for zeile in lauf.fehler[:20]' und hat in einem roten Bundle die gezielte Fremddatei unter audit/ verschluckt. Gegenprobe im roten Hauptbaum: audit/probe-t32.txt angelegt, Ausgabe enthaelt '- nicht aus Basis+Bundle und nicht erwartet: audit/probe-t32.txt' in Zeile 62 bei Exit 1; Datei wieder geloescht. Logik-Probe mit 30 Befunden (audit-Pfad an Position 27): audit-Pfad enthalten True, Kappungshinweis True, Pfadbefunde zuerst True, 25 Zeilen ausgegeben. patch_bundle_tests.py nicht angefasst.",
+  "belege": [
+    "python3 -B scripts/patcher/patch_bundle.py --check (rot ohne Probe) => Exit 1, 59 Befunde",
+    "python3 -B scripts/patcher/patch_bundle.py --check mit audit/probe-t32.txt => Exit 1, Treffer audit/probe-t32.txt in Zeile 62",
+    "python3 -B -c 'meldungen(30 Befunde, audit an Position 27)' => Exit 0, audit-Pfad True, Kappungshinweis True, 25 Zeilen"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:55:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:51:03.505Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:51:03.535Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:52:16.890Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:52:39.618Z",
+      "von": "orchestrator"
+    }
+  ]
+}

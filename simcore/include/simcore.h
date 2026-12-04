@@ -98,7 +98,14 @@ simcore_result_t simcore_claim_region(simcore_world_t *world, uint32_t region_id
 /* Vorgeschichte: Jahre, Ereignisse und wer am Ende wo siedelt. */
 simcore_result_t simcore_get_history_year(const simcore_world_t *world, int32_t *out_year);
 simcore_result_t simcore_get_history_count(const simcore_world_t *world, uint32_t *out_count);
+simcore_result_t simcore_get_year(const simcore_world_t *world, int32_t *out_year);
 simcore_result_t simcore_get_history(const simcore_world_t *world, uint32_t index, simcore_history_view_t *out_view);
+
+#include "simcore_start.h"
+simcore_result_t simcore_check_start(const simcore_config_t *cfg, int32_t years,
+                                     simcore_viability_t *out);
+simcore_result_t simcore_start_world(simcore_world_t *world, const simcore_config_t *cfg,
+                                     int32_t zieljahr, simcore_longterm_view_t *out_view);
 
 /* Langzeit-Welt: rechnet `years` Jahre auf der Regionsebene weiter, beginnend
    hinter `start_year`. Die Module lassen sich zwischen zwei Läufen zuschalten

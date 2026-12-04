@@ -15,6 +15,8 @@
 #include "m52_live.h"
 #include "longturn.h"
 #include "m6_live.h"
+#include "new_world.h"
+#include "new_world_frames.h"
 #include "playthrough.h"
 #include "map_demo.h"
 #include "save_check.h"
@@ -64,7 +66,8 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--longturn-bench") == 0
                     || strcmp(mode, "--dump-draw") == 0
                     || strcmp(mode, "--field-check") == 0
-                    || strcmp(mode, "--hud") == 0);
+                    || strcmp(mode, "--hud") == 0
+                    || strcmp(mode, "--new-world") == 0);
 }
 
 static int print_recipes(void) {
@@ -94,6 +97,10 @@ static int run_m4(const char *mode, int argc, char **argv) {
     if (strcmp(mode, "--map") == 0) return host_run_map_demo();
     if (strcmp(mode, "--world") == 0) return host_run_world_demo();
     if (strcmp(mode, "--world-live") == 0) return host_run_world_live();
+    if (strcmp(mode, "--new-world") == 0) {
+        int ziel = argc > 2 ? atoi(argv[2]) : 300;
+        return host_run_new_world(ziel);
+    }
     if (strcmp(mode, "--world-live-check") == 0) return host_run_world_live_check();
     if (strcmp(mode, "--dump-draw") == 0) return host_run_dump_draw();
     if (strcmp(mode, "--field-check") == 0) return host_run_field_check();
@@ -170,6 +177,9 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : NULL;
     if (mode && strcmp(mode, "--recipes") == 0) return print_recipes();
+    if (mode && strcmp(mode, "--new-world-frames") == 0) {
+        return host_run_new_world_frames_cli(argc > 2 ? argv[2] : NULL);
+    }
     if (is_m4_mode(mode)) return run_m4(mode, argc, argv);
 
     bool demo = mode && strcmp(mode, "--demo") == 0; const char *sequence = NULL;

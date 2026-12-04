@@ -1,0 +1,84 @@
+{
+  "id": "T-20",
+  "titel": "Unabhaengige Gegenpruefung der Rollen-Registry und der Bundle-Fixes",
+  "prioritaet": "P0",
+  "status": "DONE",
+  "rolle": "static-analyst",
+  "slot": 4,
+  "agent": "static-analyst",
+  "ziel": "Rein lesend am Baum belegen, ob die Rollen-Registry eine Quelle hat, die Zielmengen namensgleich zum Vorgängerstand sind, die beiden Bundle-Fehler weg sind und die Werkbank-Rollenpruefung rot werden kann.",
+  "abnahme": [
+    "Je Befund eine Zeile mit Datei:Zeile, Kommando, Exit und Urteil bestanden oder gebrochen.",
+    "Kein Befund ohne Beleg; jede Abweichung nennt die Stelle, an der die Behauptung zu stark ist.",
+    "Ausdrueckliche Liste der Stellen, die nicht geprueft wurden."
+  ],
+  "dateien": [
+    ".agents_factory/ci/rollen.mjs",
+    ".agents_factory/ci/rollen-check.mjs",
+    ".agents_factory/ci/tools.mjs",
+    ".agents_factory/ci/pipeline.mjs",
+    ".agents_factory/ci/job-plan.mjs",
+    ".agents_factory/ci/run.mjs",
+    "scripts/patcher/bundle_bauen.py",
+    "scripts/preflight_werkbank.py"
+  ],
+  "abhaengigkeiten": [
+    "T-10",
+    "T-12"
+  ],
+  "quellen": [
+    "git show HEAD:.agents_factory/ci/pipeline.mjs (HANDOFF_ZIELE, 21 Namen)",
+    "git show HEAD:.agents_factory/ci/job-plan.mjs (HANDOFF_FAEHIG, 21 Namen)",
+    ".agents_factory/roles/*.txt (23 Dateien)"
+  ],
+  "fortschritt": "Alle drei Pruefbloecke am Baum gefahren; zwei Abweichungen von der Behauptung dokumentiert (zweiter Dateizugriff in run.mjs, Forminkonsistenz im Fehlerfruehpfad von rollen.mjs).",
+  "ergebnis": "BESTANDEN: (1) rollen.mjs baut die Registry als einzige Stelle auf, tools.mjs:8 haelt den Stand, pipeline.mjs und job-plan.mjs enthalten keinen eigenen Lesezugriff (job-plan.mjs:11 ist nur ein Kommentar). (2) Zielmengen namensgleich zu HEAD: 21 Ziele, fehlt [], neu [], publish true, post-commit false, distill false, Selbst-Handoff true, 0 Fehler. (3) `ZIEL: alle, harvest` blockt mit Exit 1. (4) Rollendatei ohne Kopfzeilen blockt mit Exit 1 (2 Fehler). (5) rollen-check Selbsttest 15 Faelle Exit 0, echter Lauf PASS 23/21/23 Exit 0. (6) node --check auf sieben .mjs Exit 0. (7) bundle_bauen.py:82-84 schreibt keine Loeschoperation, wenn die Basis den Pfad nicht kennt (alt is None -> continue); vorher entstand dabei file_missing. (8) bundle_bauen.py:29-40 haengt an eine Zeile ohne Zeilenende den Standardmarker statt sie zu verkleben. (9) preflight_werkbank.py:20,34-48 ruft rollen-check als Subprozess, blockt bei Exit != 0, fehlender Datei oder fehlendem node; in einer Kopie 0 Blockaden gruen, mit kaputtem Kopf 3 Blockaden. ABWEICHUNG A: die Behauptung 'genau ein Leser von roles/' gilt nur fuer die Registry; run.mjs:75,81,94,157 liest Rollendateien weiter direkt (readdir/readFile) und board.mjs:13 kennt das Verzeichnis. run.mjs prueft rollenFehler() vorher und bricht mit Exit 2 ab, es ist also kein zweiter Aufbau der Registry, aber auch kein einzelner Leser. ABWEICHUNG B: rollen.mjs liefert im Fehlerfruehpfad (Zeilen 20-21) ein Objekt ohne `texte` (dafuer mit `zielbar`), im Erfolgspfad mit `texte` und ohne `zielbar`; ein Aufrufer, der `stand.texte` weitergibt, bekommt bei unlesbarem Verzeichnis undefined und jobPlan meldet dann irrefuehrend 'TEXTE sind Pflicht' statt 'Rollenverzeichnis nicht lesbar'.",
+  "belege": [
+    "grep -rn ladeRollen .agents_factory/ci/*.mjs => Exit 0, Aufbau nur rollen.mjs, Halter tools.mjs:8",
+    "node --input-type=module -e 'Vergleich ladeRollen gegen git show HEAD:pipeline/job-plan' => Exit 0, 21/21, fehlt [], neu [], publish true, post-commit false, distill false",
+    "node .agents_factory/ci/rollen-check.mjs --root /tmp/t20-mix (ZIEL: alle, harvest) => Exit 1, \"'alle' nur allein\"",
+    "node .agents_factory/ci/rollen-check.mjs --root /tmp/t20-kaputt (nur SKILLS) => Exit 1, HANDOFF und WERKZEUGE fehlen",
+    "node .agents_factory/ci/rollen-check.mjs --self-test => Exit 0 (15 Faelle)",
+    "node .agents_factory/ci/rollen-check.mjs => Exit 0 (23 Rollen, 21 handoff-faehig, 23 Jobvorlagen)",
+    "node --check auf rollen/tools/rollen-check/pipeline/job-plan/run/llm .mjs => Exit 0",
+    "sed -n 60,90p scripts/patcher/bundle_bauen.py => Exit 0, DELETE nur mit echter Basis",
+    "sed -n 29,45p scripts/patcher/bundle_bauen.py => Exit 0, Standardmarker statt verklebter Zeile",
+    "python3 -c '_diff(b\"a\", b\"a\\nb\") + patch_diff.anwenden' => Exit 0, Marker geschrieben, rundlauf 4/4 identisch",
+    "python3 -c import preflight_werkbank; rollen_registry(/tmp/t20-wk) gruen => 0 Blockaden, mit kaputtem Kopf => 3 Blockaden, Exit 0",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0",
+    "Audit Runde 6 hat die Lieferung am Baum nachgerechnet => Exit 0"
+  ],
+  "fragen": [
+    "Soll run.mjs seine Rollendateien ueber den Stand aus tools.mjs beziehen, damit es wirklich nur einen Dateizugriff auf roles/ gibt, oder bleibt der direkte Zugriff als bewusste Ausnahme dokumentiert?",
+    "Soll der Fehlerfruehpfad in rollen.mjs dieselbe Objektform liefern wie der Erfolgspfad (texte statt zielbar), damit die Fehlermeldung die Ursache nennt?"
+  ],
+  "blocker": [],
+  "naechste_aktion": "Entscheidung des Orchestrators zu den zwei Abweichungen: entweder run.mjs auf den Stand umstellen und den Fehlerfruehpfad angleichen (kleine Aenderung, beide in .agents_factory/ci/), oder beide als bewusste Grenze in AGENTS.md Regel 0a praezisieren, weil 'ein Leser' heute nur fuer die Registry gilt.",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T13:00:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T13:02:00Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T13:03:00Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T13:20:00Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:55:10.915Z",
+      "von": "static-analyst"
+    }
+  ]
+}

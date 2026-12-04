@@ -1,6 +1,7 @@
 /* Hash, Renderpfad und PNG-Ausgabe. Keine fachliche Regel. */
 #include "session.h"
 #include "hash.h"
+#include "new_world.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -31,6 +32,13 @@ bool host_live_advance(simcore_world_t *world, int *ticks_done,
     if (paused) {
         *accumulator = 0.0;
         return true;
+    }
+    /* Solange der Einstieg laeuft, geht die Zeit in Jahren voran: ein
+       Jahreslauf je Bild, danach wieder normale Ticks. */
+    if (host_new_world_active()) {
+        *accumulator = 0.0;
+        host_new_world_step(world);
+        if (host_new_world_active()) return true;
     }
     *accumulator += frame_seconds;
     while (*accumulator >= HOST_LIVE_TICK_SECONDS) {

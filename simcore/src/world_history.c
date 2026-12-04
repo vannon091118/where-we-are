@@ -39,6 +39,13 @@ void world_history_push(simcore_world_t *world, int32_t year, int32_t kind, int3
     world->history[0].faction = faction;
 }
 
+/* Die Jahre der Vorgeschichte zaehlen rueckwaerts von Jahr 0: das letzte Jahr
+   vor dem Spielstart ist -1. Sonst traegen Vorgeschichte und gespielter
+   Jahreslauf dieselben Zahlen, und die Chronik waere nicht eindeutig. */
+static int32_t prehistory_year(uint32_t year) {
+    return (int32_t)year - (SIMCORE_HISTORY_YEARS + 1);
+}
+
 int world_regions_adjacent(const simcore_region_t *a, const simcore_region_t *b) {
     return (a->col == b->col && (a->row - b->row == 1 || b->row - a->row == 1))
         || (a->row == b->row && (a->col - b->col == 1 || b->col - a->col == 1));
@@ -146,7 +153,7 @@ static void run_year(simcore_world_t *world, uint32_t year) {
         if (sites > region->sites) {
             region->sites = sites;
             if (sites == 2u || sites == SIMCORE_REGION_MAX_SITES) {
-                world_history_push(world, (int32_t)year, SIMCORE_HISTORY_FOUNDING,
+                world_history_push(world, prehistory_year(year), SIMCORE_HISTORY_FOUNDING,
                     (int32_t)region->id, region->faction);
             }
         }
@@ -167,7 +174,7 @@ static void run_year(simcore_world_t *world, uint32_t year) {
                 free_land->faction = region->faction;
                 free_land->population = 50u + world_pick(world->seed, j + year, 101u) % 40u;
                 free_land->sites = 1u;
-                world_history_push(world, (int32_t)year, SIMCORE_HISTORY_FOUNDING,
+                world_history_push(world, prehistory_year(year), SIMCORE_HISTORY_FOUNDING,
                     (int32_t)free_land->id, region->faction);
                 break;
             }
@@ -177,7 +184,7 @@ static void run_year(simcore_world_t *world, uint32_t year) {
         if (region->population < 40u) {
             region->faction = SIMCORE_FACTION_NEUTRAL;
             region->sites = region->sites > 1u ? region->sites - 1u : 1u;
-            world_history_push(world, (int32_t)year, SIMCORE_HISTORY_COLLAPSE,
+            world_history_push(world, prehistory_year(year), SIMCORE_HISTORY_COLLAPSE,
                 (int32_t)region->id, SIMCORE_FACTION_NEUTRAL);
         }
     }
@@ -212,7 +219,7 @@ static void run_year(simcore_world_t *world, uint32_t year) {
             if (attacker->population > defender->population * 3u / 2u
                 && world_pick(world->seed, i + j * 7u + year, 93u) % 100u < 30u) {
                 defender->faction = attacker->faction;
-                world_history_push(world, (int32_t)year, SIMCORE_HISTORY_WAR,
+                world_history_push(world, prehistory_year(year), SIMCORE_HISTORY_WAR,
                     (int32_t)defender->id, attacker->faction);
             }
         }

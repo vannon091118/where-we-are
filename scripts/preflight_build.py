@@ -47,18 +47,28 @@ def run_build_checks(root: Path, blocking: list[str]) -> str:
 
     try:
         compile_result = subprocess.run(
-            [make_pfad, "-C", str(root / "cpp-core"), "clean",
-             "build/test_simcore", "build/libsimcore.so", "build/libsimcore.a",
-             "build/simcore_cli"],
+            [make_pfad, "-C", str(root / "cpp-core"), "clean", "all"],
             capture_output=True, text=True, timeout=120, env=make_env(make_pfad),
         )
         if compile_result.returncode != 0:
             blocking.append(
-                "make clean build/test_simcore build/libsimcore.so fehlgeschlagen: "
+                "make clean all fehlgeschlagen: "
                 f"{compile_result.stderr.strip() or compile_result.stdout.strip()}"
             )
         else:
             zeilen.append("Build-Test: Kompilierung erfolgreich")
+            # Das Gate baut denselben Satz wie `make all` und legt die Assets
+            # dazu: nur so beschreibt die Erwartungsliste genau den Baum, den
+            # der Lauf hinterlaesst.
+            atlas = subprocess.run(
+                [sys.executable, str(root / "scripts" / "build_asset_atlas.py")],
+                capture_output=True, text=True, timeout=60, cwd=root,
+            )
+            if atlas.returncode != 0:
+                blocking.append(
+                    "build_asset_atlas.py fehlgeschlagen: "
+                    f"{atlas.stderr.strip() or atlas.stdout.strip()}"
+                )
             ssot = subprocess.run([sys.executable, str(root / "scripts" / "verify_ssot.py")], capture_output=True, text=True, timeout=60, cwd=root)
             if ssot.returncode:
                 blocking.append(f"SSOT-Konstanten verletzt: {ssot.stdout.strip() or ssot.stderr.strip()}")

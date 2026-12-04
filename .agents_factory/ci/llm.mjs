@@ -8,8 +8,9 @@ import { pruefeBefehl } from './guard.mjs'
 import { ladeEnv, pfadImBaum, schluessel } from './env.mjs'
 import { korrekturHinweis, ladeVertrag, pruefeAusgabe } from './contract.mjs'
 import { beginneModelllauf } from './checkpoint.mjs'
+import { abschluss as boardAbschluss } from './board-gate.mjs'
 import { StromWaechter } from './stream-guard.mjs'
-import { werkzeugeFuer } from './tools.mjs'
+import { rollenFehler, werkzeugeFuer } from './tools.mjs'
 import { spawnSync } from 'node:child_process'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -88,11 +89,29 @@ async function veroeffentliche() {
   }
 }
 
-async function fertig(code, text) {
+async function fertig(code, text, grund = '') {
   if (text) await new Promise((f) => strom.write(`${text}\n`, f))
   await new Promise((f) => strom.end(f))
   if (code === 0) await veroeffentliche()
-  const exitDaten = `${JSON.stringify({ exit: code, runId: id, beendet: new Date().toISOString() })}\n`
+  // Abschluss der Board-Schleife: ein fertiger Lauf schreibt sein Ergebnis in
+  // die geclaimte Aufgabe. Scheitert das, ist der Lauf kein Erfolg.
+  if (code === 0) {
+    const boardId = process.env.AGENT_BOARD_ID || ''
+    const geschlossen = boardAbschluss({ boardId, runId: id, ergebnisDatei: path.join(ergebnisZiel, 'result.md') })
+    if (!geschlossen.ok) {
+      code = 2
+      grund = `BOARD: ${geschlossen.grund}`
+      text = `${text ?? ''}\n\nBOARD: BLOCK ${geschlossen.grund}`.trim()
+      await new Promise((f) => strom.write(`BOARD: BLOCK ${geschlossen.grund}\n`, f))
+    }
+  }
+  const exitDaten = `${JSON.stringify({
+    exit: code,
+    status: code === 0 ? 'ok' : 'blocked',
+    grund,
+    runId: id,
+    beendet: new Date().toISOString(),
+  })}\n`
   await mkdir(ergebnisZiel, { recursive: true }).catch(() => {})
   if (code !== 0) {
     await writeFile(
@@ -174,6 +193,9 @@ try {
 } catch {
   jobInfo.gestartet = jobInfo.gestartet ?? null
 }
+// Muss vor metaDaten initialisiert sein: ein Block vor dem Modellaufruf schreibt
+// exit.json und result.md ueber fertig() und liest diese Variable.
+let korrekturVersucht = false
 const metaDaten = (exit) => ({
   rolle,
   id,
@@ -190,7 +212,22 @@ const metaDaten = (exit) => ({
   exit,
 })
 const vertrag = await ladeVertrag(path.join(ROOT, '.agents_factory'))
-const erlaubt = Array.isArray(werkzeugeFuer(rolle)) ? werkzeugeFuer(rolle) : []
+const erlaubt = werkzeugeFuer(rolle)
+const fehlerRolle = rollenFehler()
+const rollenBlock = !Array.isArray(erlaubt)
+  ? `Rolle ${rolle} ist in roles/ nicht registriert`
+  : fehlerRolle.length
+    ? `Rollenkoepfe fehlerhaft: ${fehlerRolle.join('; ')}`
+    : ''
+if (rollenBlock) {
+  // Kein Wurf: die Runtime erwartet exit.json und result.md in jedem Fall.
+  console.error(`ROLLEN: BLOCK ${rollenBlock}`)
+  await fertig(
+    2,
+    `## Block vor dem Modellaufruf\n\n${rollenBlock}\n\nroles/*.txt ist die einzige Rollenquelle. Ein fehlender oder gebrochener Rollenkopf wird nicht durch einen stillen Fallback ersetzt; der Job endet ohne Modellaufruf.`,
+    rollenBlock,
+  )
+}
 const freigaben = {
   tests: Array.isArray(jobInfo.freigaben) && jobInfo.freigaben.includes('tests'),
   scripts: Array.isArray(jobInfo.freigaben) && jobInfo.freigaben.includes('scripts'),
@@ -509,7 +546,6 @@ const nachrichten = [
 let letzterFehler = 'kein Versuch'
 let keyIndex = 0
 let nachgefasst = false
-let korrekturVersucht = false
 
 for (let schrittNummer = 0; schrittNummer < schritte; schrittNummer += 1) {
   let ergebnis = null

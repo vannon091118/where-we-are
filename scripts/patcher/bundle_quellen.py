@@ -109,8 +109,18 @@ def ermittle(root: Path) -> Quellen:
         ergebnis.liste_soll = [str(name) for name in liste] if isinstance(liste, list) else []
     return ergebnis
 
+# Auditbericht, Stempel und Verlauf entstehen NACH dem Stand-Commit und duerfen
+# sich laut audit_bericht.ERLAUBT_NACH_STAND seither aendern; im Bundle wuerden
+# sie die Abnahme gegen ihren eigenen Stand sperren.
+# Der Bericht und seine Belegdatei sind immer ausgenommen. Andere Dateien unter
+# audit/ nur, wenn sie im HEAD verfolgt sind (committet, also gelesen); eine
+# abgelegte Fremddatei faellt damit im Baumvergleich auf.
+AUDIT_BERICHT = ("audit/phase-newworld.md", "audit/belege/phase-newworld.txt")
+AUDIT_ORDNER = "audit/"
+UNVERGLEICHEN = (*AUDIT_BERICHT, "config/run-evidence.json", "docs/00-governance/agent-verlauf.md")
 SKIP = ("__pycache__/", "cpp-core/build/", "build/", "host/build/", "config/patches/",
-        "artifacts/preflight-report.md", ".wpatch-journal/")
+        "artifacts/", ".agents_factory/agent_result/", ".agents_factory/.env",
+        ".wpatch-journal/", AUDIT_ORDNER, *UNVERGLEICHEN)
 GRUPPEN = (("01-kern", "simcore/"), ("02-akzeptanz", "cpp-core/"),
            ("03-patcher", "scripts/patcher/"), ("04-skripte", "scripts/"),
            ("05-config", "config/"), ("06-belege", "docs/"))

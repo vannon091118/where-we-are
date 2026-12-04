@@ -9,15 +9,24 @@
 
 /* use_map: die Stätte steht auf ihren Kartenkoordinaten der 128x80-Region
    (M4). Ohne use_map bleiben die Rasterkoordinaten der M3-Schale. */
-static simcore_world_t *build(bool use_map) {
-    simcore_world_t *world = NULL;
-    if (simcore_create(&world) != SIMCORE_OK) return NULL;
+/* Die Startbedingungen des Hosts an genau einer Stelle. */
+bool host_world_config(simcore_config_t *out) {
+    if (!out) return false;
     simcore_config_t config = {
         HOST_SEED, HOST_TICK_MINUTES, HOST_TICKS_PER_DAY,
         HOST_FOOD_PER_DAY_MILLI, HOST_FOOD_RESOURCE, HOST_RATION_MILLI,
         HOST_HUNGER_PER_DAY, HOST_REST_PER_DAY, HOST_EAT_THRESHOLD,
         HOST_REST_THRESHOLD
     };
+    *out = config;
+    return true;
+}
+
+static simcore_world_t *build(bool use_map) {
+    simcore_world_t *world = NULL;
+    simcore_config_t config;
+    if (!host_world_config(&config)) return NULL;
+    if (simcore_create(&world) != SIMCORE_OK) return NULL;
     if (simcore_init(world, &config) != SIMCORE_OK) {
         fprintf(stderr, "BLOCK: simcore_init\n");
         simcore_destroy(world);

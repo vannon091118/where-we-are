@@ -3,6 +3,7 @@
 #include "world_hud.h"
 #include "font.h"
 #include "generated_content.h"
+#include "history_panel.h"
 #include "ui_shared.h"
 #include "view.h"
 
@@ -56,20 +57,35 @@ void host_world_hud_draw(const host_world_view_t *view,
                         provisions.level == 3 ? "Schwäche" : "Sterben";
     int64_t hour = (tick % HOST_TICKS_PER_DAY) * HOST_TICK_MINUTES / 60;
     int64_t minute = (tick % HOST_TICKS_PER_DAY) * HOST_TICK_MINUTES % 60;
-    int64_t jahr = day / 360 + 1;
+    /* Das Jahr kommt aus dem Kern; der Host zaehlt es nicht selbst. */
+    int32_t jahr = 0;
+    if (simcore_get_year(world, &jahr) != SIMCORE_OK) jahr = 0;
     int64_t monat = (day % 360) / 30 + 1;
     int64_t tag = day % 30 + 1;
+    uint32_t welt_population = 0, welt_sites = 0;
+    uint32_t regions_early = 0;
+    simcore_get_region_count(world, &regions_early);
+    for (uint32_t i = 0; i < regions_early; ++i) {
+        simcore_region_view_t r = { 0 };
+        if (simcore_get_region(world, i, &r) != SIMCORE_OK) continue;
+        welt_population += r.population;
+        welt_sites += r.sites;
+    }
     snprintf(line, sizeof(line),
-             "Jahr %lld · Monat %lld · Tag %lld · %02lld:%02lld  "
-             "Bürger %u  Räume %u  Lager %s  %s",
-             (long long)jahr, (long long)monat, (long long)tag,
+             "Jahr %d · Monat %lld · Tag %lld · %02lld:%02lld  "
+             "Bürger %u  Räume %u  Welt %u/%u  Lager %s  %s",
+             (int)jahr, (long long)monat, (long long)tag,
              (long long)hour, (long long)minute, citizens, rooms,
+             welt_population, welt_sites,
              milli_text(host_total_amount(world, HOST_FOOD_RESOURCE)), level);
     host_font_draw(line, 6.0f, 26.0f, 8, (Color){ 170, 180, 190, 255 });
     snprintf(line, sizeof(line), "Tote %u · Ankünfte %u · hungrig %u/%u",
              provisions.deaths, provisions.arrivals, provisions.hungry,
              citizens);
     host_font_draw(line, 6.0f, 36.0f, 8, (Color){ 206, 148, 138, 255 });
+    /* Die Chronik kommt aus dem Kern; das Panel zeigt dieselben Zeilen, die der
+       Frame-Beleg als JSON schreibt. */
+    host_history_panel_draw(world);
 
     /* Vollstaendige Welt: vier Spalten, drei Reihen, Farbe ist der Besitz.
        Die Karte sitzt in derselben Ansicht, nicht in einem zweiten Fenster. */

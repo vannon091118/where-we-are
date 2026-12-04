@@ -1,0 +1,81 @@
+{
+  "id": "T-06",
+  "titel": "Red-Team gegen den geplanten Board-Mechanismus",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "red-team",
+  "slot": 6,
+  "agent": "orchestrator",
+  "ziel": "Den Board-Mechanismus in .agents_factory/ci/board.mjs statisch angreifen: Doppelclaim, Absturz zwischen Schreiben und Umbenennen, toter Claim, fremder Claim, Pfadmanipulation, unerlaubter Statuswechsel.",
+  "abnahme": [
+    "Jeder Angriff steht mit Befund, betroffener Zeile und Schwere im Ergebnis.",
+    "Zu jedem Befund steht die konkrete Pruefung, die ihn im Code faengt oder warum sie fehlt.",
+    "Es steht im Ergebnis, welche Faelle das Board schon jetzt mechanisch abweist."
+  ],
+  "dateien": [
+    ".agents_factory/ci/board.mjs",
+    ".agents_factory/ci/leases.mjs"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    ".agents_factory/ci/board.mjs:31,36-49,62-68,83,94,103,110-140,143-176,178-188,220-236,255",
+    ".agents_factory/ci/leases.mjs:7-39",
+    "scripts/patcher/bundle_reste.py:15,35",
+    ".agents_factory/board/tasks/T-06.json",
+    ".agents_factory/board/tasks/T-01.json"
+  ],
+  "fortschritt": "Analyse abgeschlossen: 14 Befunde, 4 P0, 3 P1, 5 P2, 2 P3; jeder Befund mit Zeile und Schwere belegt. Die Taskdatei wurde nach dem CLI-Lauf direkt korrigiert, weil --beleg in den falschen Schluessel schreibt (P0-4).",
+  "ergebnis": "14 Befunde gegen board.mjs (276 Zeilen) und leases.mjs (52 Zeilen). P0-1: claim und set sind keine Schalter im Parser (Zeilen 36-44 nennen nur liste, pruefen, frei, hilfe); der in hilfe() Zeile 255 dokumentierte Aufruf --claim endet mit Exit 1 ('--claim braucht einen Wert'), --set ebenso; nur die Ersatzform --claim 1 laeuft. P0-2: Doppelclaim ist real moeglich; claim liest den Status (Zeile 145), prueft ihn (Zeile 150), prueft die Lease (Zeile 159), loescht dann den fremden Claim (Zeile 161) und legt neu an (Zeile 164). Die Claim-PID ist immer tot, weil der Claim-Aufruf ein kurzlebiger CLI-Prozess ist (belegt: T-02 pid 4082, T-03 pid 3905, T-04 pid 4020, alle ohne Prozess); damit liefert pruefeLease 'frei' und der rmSync in Zeile 161 raeumt den Claim des laufenden anderen Agenten weg. Die Statuspruefung Zeile 150 ist TOCTOU: sie arbeitet auf dem Stand von Zeile 145, also vor dem Loeschen. P0-3: frei (Zeilen 178-188) validiert die ID nicht; claimPfad (Zeile 83) macht path.join ohne Musterpruefung wie taskPfad (Zeile 54). Ein --id mit Punkt-Punkt-Segmenten laesst claimPfad aus claims/ ausbrechen und frei loescht dann per rmSync force eine Datei ausserhalb des Boards; der Eigentuemer-Schutz in Zeile 180-186 greift dabei nicht, weil er an der PID-Lebendigkeit haengt. P0-4: --beleg schreibt in den Schluessel beleg (Zeile 31 und Schleife Zeile 127-129), gelesen wird belege (Zeile 135 und 228). Folge: setze verweigert DONE mit 'DONE ohne Beleg', pruefen meldet dasselbe, und kein Task kann ueber die CLI je DONE werden. Belegt an meiner eigenen Taskdatei: sechs --beleg-Werte landeten in beleg, belege blieb leer. P1-5: setze (Zeile 110) prueft nur die Existenz irgendeines Claims (Zeile 130), nie den Eigentuemer gegen den schreibenden Agenten; jeder Prozess schreibt jede Taskdatei, und ohne rev-Feld gibt es keinen Schutz gegen Lost Update bei zwei Schreibern. P1-6: claim prueft Abhaengigkeiten nicht; nur pruefen (Zeile 231) tut das. Ein Task mit offener Abhaengigkeit ist claimbar. P1-7: die Temp-Datei liegt in tasks/ (Zeile 65); nach einem Absturz zwischen Schreiben und Umbenennen bleibt sie liegen, ids() ignoriert sie (Muster Zeile 72), pruefen meldet sie nicht, aber bundle_reste.py prueft per rglob alle Pfade unter .agents_factory (Zeilen 15 und 35) und macht daraus ein Gate-FAIL. P2-8: belege werden nicht auf Kommando plus Exit geprueft; ein DONE mit leerem Belegstring passiert die Pruefung. P2-9: DONE gibt den Claim frei (Zeile 136) bevor geschrieben wird (Zeile 139); ein Schreibfehler hinterlaesst REVIEW ohne Claim. P2-10: ein kaputtes Claim-JSON bricht frei mit einem JSON-Parse-Fehler ab (Zeile 181); der Claim ist dann nur per rm zu raeumen, weil pruefeLease bei Parse-Fehler 'belegt' meldet. P2-11: unbekannte Flags werden still geschluckt (Zeile 46-49); ein Tippfehler wie --satus ist ein erfolgreicher No-Op. P2-12: set --slot aendert den Slot einer laufenden Task ohne Slotpruefung; die Doppelbelegung faellt erst beim naechsten pruefen auf. P3-13: schreibe ohne fsync (Zeile 62-68), verlauf ohne Obergrenze, ids() je Schleifendurchlauf (Zeile 232). P3-14: lese folgt einem Symlink in tasks/ (Informationsleck), schreibe ersetzt dagegen den Symlink statt seines Ziels. Mechanisch gefangen sind: unbekannter Status, unerlaubter Uebergang im Status und im Verlauf, doppelte ID, Rolle ohne Datei, ungueltige Prioritaet, fehlende Pflichtfelder, Verlauf-Endstatus ungleich Status, Claim ohne Task (Zeile 235), DONE ohne Ergebnis oder Beleg, doppelter Slot in pruefen, Abhaengigkeit auf unbekannte ID und der gleichzeitige Doppelclaim ueber openSync wx (Zeile 164), der aber durch Zeile 161 entwertet wird.",
+  "belege": [
+    "node .agents_factory/ci/board.mjs --id T-06 --claim --agent red-team --slot 6 => Exit 1",
+    "node .agents_factory/ci/board.mjs --id T-06 --set --status IN_PROGRESS => Exit 1",
+    "grep -n openSync .agents_factory/ci/board.mjs => Exit 0",
+    "ps -p 4082 => Exit 1",
+    "node .agents_factory/ci/board.mjs --liste => Exit 0",
+    "wc -l .agents_factory/ci/board.mjs .agents_factory/ci/leases.mjs => Exit 0",
+    "grep -n beleg .agents_factory/ci/board.mjs => Exit 0",
+    "grep -n ^GRUPPEN scripts/patcher/bundle_reste.py => Exit 0",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 1"
+  ],
+  "fragen": [
+    "T-01 steht in REVIEW (Agent code-researcher, Slot 1) ohne Claim in claims/; --pruefen meldet 'T-01: REVIEW ohne Claim'. Ursache ist entweder der Doppelclaim-Pfad P0-2 oder ein direktes Schreiben der Taskdatei, das den Claim umgeht. Der Orchestrator muss entscheiden, ob T-01 erneut geclaimt oder auf DONE gesetzt wird.",
+    "Soll das Board Slots unabhaengig von Modell-Leases zaehlen (Host-Subagenten) oder an AGENT_MAX_WORKERS und die Key-Leases der Runtime gebunden bleiben? Ohne diese Entscheidung ist 'sechs Slots' eine Zahl ohne Deckung."
+  ],
+  "blocker": [
+    "P0-1 Parser: claim und set als Schalter in die Liste Zeile 36 aufnehmen, sonst ist das Board nicht bedienbar und jeder Agent faelscht seine Taskdatei von Hand.",
+    "P0-2 Doppelclaim: rmSync vor openSync (Zeile 161) entfernen und den Taskstatus nach dem Claim erneut lesen; sonst arbeiten zwei Agenten an derselben Task und der Verlauf des ersten geht verloren.",
+    "P0-3 Pfad: ID in claimPfad (Zeile 83) gegen das Muster aus taskPfad (Zeile 54) pruefen, sonst loescht frei Dateien ausserhalb von claims/.",
+    "P0-4 Belegschluessel: --beleg muss belege schreiben (Zeile 127 gegen Zeile 135 und 228); solange das nicht stimmt, ist DONE ueber die CLI unerreichbar und jeder Abschluss faelscht die Taskdatei.",
+    "P1-5 Eigentuemer: setze muss den Claim-Agenten gegen den schreibenden Agenten pruefen und eine Revisionsnummer fuehren.",
+    "P1-6 Abhaengigkeiten: claim muss offene Abhaengigkeiten ablehnen, nicht erst pruefen.",
+    "P1-7 Temp-Datei: Ablage aus tasks/ heraus in ein ignoriertes Verzeichnis oder Aufraeumen in pruefen, sonst blockt ein Absturz das Gate."
+  ],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T10:42:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T10:56:50.020Z",
+      "von": "red-team"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T10:56:50.055Z",
+      "von": "red-team"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T10:57:04.441Z",
+      "von": "red-team"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.238Z",
+      "von": "orchestrator"
+    }
+  ]
+}

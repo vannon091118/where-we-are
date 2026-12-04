@@ -71,7 +71,7 @@ export async function schreibeAbschluss(ziel, job, { exit, runId = null } = {}) 
 export function runStore({ AGENTS, RES, RUNS, ARCHIV, LOCK, LOG, TOKEN, ARCHIV_MAX, planFehler, neueJobs }) {
   const gibtEs = (p) => existsSync(p)
   let hatLock = false
-  // Manifest-Schreibvorgaenge laufen im Daemon-Prozess parallel (zwei Worker);
+  // Manifest-Schreibvorgaenge laufen im Daemon-Prozess parallel (Worker bis AGENT_MAX_WORKERS);
   // Write+rename auf dasselbe Ziel kollidiert dann auf Windows mit EPERM.
   let schreibKette = Promise.resolve()
 

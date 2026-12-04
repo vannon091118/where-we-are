@@ -133,6 +133,14 @@ Als erster Schritt rechnet `scripts/patcher/patch_bundle.py` das Buendel nach.
 | `BUNDLE_FAIL` | Abweichung, fehlende Liste, falsche Basis, fremder Pfad | 1 |
 | `BUNDLE_MISSING` | `config/patches/` enthaelt kein `*.wpatch.json` | 1 |
 
+Nicht im Bundle stehen die drei Pfade, die laut
+`audit_bericht.ERLAUBT_NACH_STAND` nach dem Stand-Commit noch wechseln dürfen:
+`audit/`, `config/run-evidence.json` und `docs/00-governance/agent-verlauf.md`.
+Sie entstehen nach dem Stand; im Bundle würden sie jede Abnahme gegen ihren
+eigenen Stand sperren, weil die Rekonstruktion dann einen anderen Bericht
+enthält als der Baum. `bundle_quellen.UNVERGLEICHEN` blendet sie deshalb im
+Baumvergleich aus, `SKIP` hält sie aus den Patchdateien.
+
 `config/bundle-reste.txt` ist die einzige Erwartungsliste. Sie nennt
 ausschliesslich Einzelpfade, die beim Lauf entstehen und nie aus Basis+Patch
 kommen koennen: `.agents_factory/**`, `cpp-core/build/**`, `build/assets/**`,
@@ -141,6 +149,15 @@ Pfade, doppelte Trenner, Backslashes und ein `.`-Segment sind ungueltig;
 `__pycache__` ist kein Freibrief. Ein Pfad in einem der vier
 Generatorordner oder Bytecode wird als `Liste veraltet: + <pfad>` gemeldet,
 jeder andere als `nicht aus Basis+Bundle und nicht erwartet: <pfad>`.
+
+Der Kanon fuer die Generatorordner ist ein Bausatz, nicht ein Zufall: das Gate
+baut `make -C cpp-core clean all` und danach `scripts/build_asset_atlas.py`
+(`scripts/preflight_build.py`). Nur diese Artefakte stehen in der Liste; die
+Benchmarks gehoeren dazu, die Objekte von `make host-headless` nicht. Wer einen
+anderen Bausatz faehrt, bekommt eine veraltete Liste gemeldet — das ist die
+Aussage, nicht ein Fehler. `.pyc` entsteht im Gate nicht, weil Preflight und
+`ci_lokal.sh` `PYTHONDONTWRITEBYTECODE=1` setzen; ein fremdes `.pyc` bleibt
+damit ein Befund.
 
 `scripts/patcher/bundle_reste.py` ist der einzige Eigentuemer der Liste:
 `--check` vergleicht, `--schreiben` schreibt, `--neu <pfad>` uebernimmt genau den genannten Pfad.

@@ -1,0 +1,72 @@
+{
+  "id": "T-22",
+  "titel": "Adversariale Pruefung der Rollen-Kopfzeilen und des Parsers rollen.mjs",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "evil-twin",
+  "slot": 6,
+  "agent": "evil-twin",
+  "ziel": "Aktiv nach Faellen suchen, in denen die Rollen-Kopfzeilen (HANDOFF, ZIEL, ZIELBAR, WERKZEUGE) in .agents_factory/roles/*.txt still falsch durchgehen statt zu blocken: doppelte Kopfzeilen, Kopfzeilen in Codebloecken, Grossschreibung, Leerzeichen vor dem Doppelpunkt, ZIEL-Duplikate, ZIELBAR ohne HANDOFF, WERKZEUGE keine bei einer Rolle mit Werkzeugbedarf, CRLF, fehlende SKILLS-Zeile, Jobvorlage ohne Rolle, ignorierte Datei- und Ordnernamen.",
+  "abnahme": [
+    "Je Fall eine Zeile mit Fixture, Kommando, Exit-Code, Ist-Verhalten, Soll-Verhalten und Urteil.",
+    "Ausdrueckliche Liste der Faelle, die heute mit Exit 0 still falsch durchgehen.",
+    "Je stillem Fall eine minimale Korrektur mit Datei, Funktion, Aenderung und Abnahmekriterium."
+  ],
+  "dateien": [
+    ".agents_factory/ci/rollen.mjs",
+    ".agents_factory/ci/rollen-check.mjs",
+    ".agents_factory/roles/*.txt"
+  ],
+  "abhaengigkeiten": [
+    "T-10"
+  ],
+  "quellen": [
+    "AGENTS.md Regel 0a (vier Kopfzeilen, ZIEL: alle, ZIELBAR unabhaengig von HANDOFF)",
+    "AGENTS.md Regel 13 (Audit am Phasenende)",
+    "Fixtures unter /tmp/t22 und /tmp/t22b"
+  ],
+  "fortschritt": "20 Fixtures in /tmp/t22 und 7 Faelle in /tmp/t22b ausgefuehrt; Ist-Verhalten je Fall mit Exit-Code belegt",
+  "ergebnis": "Stille Fehlwege (Exit 0 trotz Fehler): (1) WERKZEUGE: keine in einem Fenced-Block ueberschreibt die echte Werkzeugliste (werkzeuge = []), weil KOPF ohne Blockfilter ueber den ganzen Text laeuft. (2) Doppelte Kopfzeile: Object.fromEntries nimmt die letzte Zeile, keine Diagnose; WERKZEUGE: read_file + WERKZEUGE: keine endet mit [] und Exit 0. (3) WERKZEUGE: keine bei editor laeuft durch, obwohl die Rolle Werkzeuge braucht. (4) WERKZEUGE: keine, read_file erzeugt den Literal-Eintrag 'keine' in der Liste; hatWerkzeuge zaehlt ihn als Werkzeug. (5) a.TXT im Rollenordner wird ignoriert, Registry meldet 0 Rollen und PASS. (6) Ein Rollenordner ohne jede .txt-Datei meldet PASS (0 Rollen). (7) Fehlendes jobs/-Verzeichnis wird mit leerer Liste verschluckt, kein Parity-Fehler. (8) jobs/G.JSON wird ignoriert. (9) Unterordner roles/sub/*.txt wird ignoriert. (10) Fehlende SKILLS-Zeile wird nicht geprueft, die Rolle laeuft skill-los. (11) ZIEL: harvest in einem Fenced-Block ueberschreibt ZIEL: alle still (im Fixture nur durch die fehlende Zieldatei aufgefallen, im echten Baum mit 23 Rollen lautlos). (12) Doppelte Zielnamen (ZIEL: b, b) werden still dedupliziert. (13) Doppeltes HANDOFF ja/nein meldet 'ZIEL bei HANDOFF nein' statt der Doppelung. Korrekt blockend: HANDOFF: JA, 'HANDOFF : ja', ZIEL: ALLE, eingerueckte Kopfzeilen, ZIELBAR ohne HANDOFF, Jobvorlage ohne Rolle. CRLF und BOM vor der SKILLS-Zeile sind unschaedlich.",
+  "belege": [
+    "batches /tmp/t22.sh und /tmp/t22b.sh, je Fall node .agents_factory/ci/rollen-check.mjs --root /tmp/<fall>, Exit-Codes 0/1 wie im Ergebnis genannt => Exit 0",
+    "node --input-type=module -e 'ladeRollen(\"/tmp/t22b/b\")' => werkzeuge(a) = [], fehler = 0 => Exit 0",
+    "node --input-type=module -e 'ladeRollen(\"/tmp/t22b/d\")' => werkzeuge(a) = [] bei doppeltem WERKZEUGE => Exit 0",
+    "node --input-type=module -e 'ladeRollen(\".agents_factory/roles\")' => Rollen ohne Werkzeuge: [\"thinker\"], unbekannte Werkzeugnamen: [], Rollen ohne SKILLS: [] => Exit 0",
+    "Kopfzeilen je Rollendatei gezaehlt: keine Datei mit doppelter HANDOFF/ZIEL/ZIELBAR/WERKZEUGE-Zeile => Exit 0",
+    "grep -c '^```' .agents_factory/roles/*.txt: nur post-commit.txt mit json-Block, darin keine Kopfzeile => Exit 0",
+    "Audit Runde 6 hat die Lieferung am Baum nachgerechnet => Exit 0"
+  ],
+  "fragen": [
+    "Soll 'WERKZEUGE: keine' nur fuer eine Allowlist (thinker) erlaubt sein, oder generell? Das entscheidet, ob die Pruefung eine Politik oder nur Syntax kennt.",
+    "Sollen Kopfzeilen ausschliesslich im Kopfbereich vor dem ersten Leerzeichenblock gelten, oder reicht das Entfernen von Fenced-Bloecken?"
+  ],
+  "blocker": [],
+  "naechste_aktion": "Orchestrator entscheidet ueber die Korrekturen C1 bis C8 aus dem Ergebnis; Umsetzung in .agents_factory/ci/rollen.mjs und rollen-check.mjs, danach neue Selbsttest-Faelle.",
+  "verlauf": [
+    {
+      "zeit": "2026-12-04T00:00:00Z",
+      "status": "QUEUED",
+      "notiz": "Task angelegt"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T12:41:56.158Z",
+      "von": "evil-twin"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T12:41:56.184Z",
+      "von": "evil-twin"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T12:41:56.210Z",
+      "von": "evil-twin"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:55:10.994Z",
+      "von": "evil-twin"
+    }
+  ]
+}

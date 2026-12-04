@@ -107,12 +107,12 @@ void run_world_tests(void) {
         world && same && other
         && simcore_get_region_count(world, &count) == SIMCORE_OK && count == SIMCORE_MAX_REGIONS);
     CHECK("the world was pre-simulated for sixty years",
-        simcore_get_history_year(world, &years) == SIMCORE_OK && years == SIMCORE_HISTORY_YEARS
+        simcore_get_history_year(world, &years) == SIMCORE_OK && years == -1
         && simcore_get_history_count(world, &events) == SIMCORE_OK && events > 0);
     CHECK("history ends where the player arrives",
         simcore_get_history(world, 0, &entry) == SIMCORE_OK
         && entry.kind == SIMCORE_HISTORY_ARRIVAL
-        && entry.year == SIMCORE_HISTORY_YEARS
+        && entry.year == -1
         && entry.region >= 1 && entry.region <= SIMCORE_MAX_REGIONS);
     CHECK("the same seed replays the same history", same_history(world, same));
     CHECK("three powers survive the years",

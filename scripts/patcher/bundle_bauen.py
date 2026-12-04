@@ -9,6 +9,7 @@ und das Buendel in einem Lauf konsistent.
 from __future__ import annotations
 
 import argparse
+import base64
 import difflib
 import hashlib
 import json
@@ -26,10 +27,38 @@ def _git(root: Path, *args: str) -> bytes:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, check=True).stdout
 
 
+class BinärDatei(Exception):
+    """Ein Beleg ist kein Text; er gehoert als Binaeroperation ins Buendel."""
+
+
+def _binaer(op: str, rel: str, daten: bytes) -> dict:
+    return {
+        "op": op,
+        "path": rel,
+        "base_sha256": hashlib.sha256(b"").hexdigest(),
+        "content_base64": base64.b64encode(daten).decode("ascii"),
+        "content_sha256": hashlib.sha256(daten).hexdigest(),
+        "max_bytes": max(1, len(daten)),
+    }
+
+
 def _diff(alt: bytes | None, neu: bytes, rel: str) -> str:
-    return "".join(difflib.unified_diff((alt or b"").decode("utf-8", "surrogateescape").splitlines(True),
-                                        neu.decode("utf-8", "surrogateescape").splitlines(True),
-                                        fromfile=f"a/{rel}", tofile=f"b/{rel}", n=3))
+    # Belege sind binaer (PNG). Zeilenweise Vergleiche gibt es dort nicht; der
+    # Pruefer bindet Hashes, also steht im Buendel nur der neue Hash.
+    try:
+        (alt or b"").decode("utf-8")
+        neu.decode("utf-8")
+    except UnicodeDecodeError:
+        raise BinärDatei(rel)
+    # Eine Zeile ohne Zeilenende darf nicht mit der naechsten verklebt werden.
+    # Der Standardmarker sagt dem Leser, dass die Zeile ohne \n endet.
+    roh = difflib.unified_diff((alt or b"").decode("utf-8", "surrogateescape").splitlines(True),
+                               neu.decode("utf-8", "surrogateescape").splitlines(True),
+                               fromfile=f"a/{rel}", tofile=f"b/{rel}", n=3)
+    teile: list[str] = []
+    for zeile in roh:
+        teile.append(zeile if zeile.endswith("\n") else zeile + "\n\\ No newline at end of file\n")
+    return "".join(teile)
 
 
 def _gruppen(ops: list[dict]) -> dict[str, list[dict]]:
@@ -63,7 +92,7 @@ def baue(root: Path) -> tuple[int, list[str]]:
         pfade.setdefault(rel, " M")
     ops: list[dict] = []
     for rel, code in sorted(pfade.items()):
-        if any(rel.startswith(x) for x in SKIP) or "/__pycache__/" in rel or rel in ("COMMIT.OK", ".git"):
+        if any(rel == x or (x.endswith("/") and rel.startswith(x)) for x in SKIP) or "/__pycache__/" in rel or rel in ("COMMIT.OK", ".git"):
             continue
         p = root / rel
         if rel.endswith("/") or p.is_dir():
@@ -71,14 +100,24 @@ def baue(root: Path) -> tuple[int, list[str]]:
         alt = _git(root, "show", f"{basis}:{rel}") if subprocess.run(
             ["git", "cat-file", "-e", f"{basis}:{rel}"], cwd=root, capture_output=True).returncode == 0 else None
         if code.strip() == "D" or (not p.exists() and alt is not None):
-            ops.append({"op": "DELETE", "path": rel, "base_sha256": hashlib.sha256(alt or b"").hexdigest()})
+            if alt is None:
+                continue  # untracked und weg: in der Basis gibt es nichts zu loeschen
+            ops.append({"op": "DELETE", "path": rel, "base_sha256": hashlib.sha256(alt).hexdigest()})
         elif alt is None:
             neu = p.read_bytes()
-            ops.append({"op": "CREATE", "path": rel, "base_sha256": hashlib.sha256(b"").hexdigest(),
-                        "diff": _diff(b"", neu, rel)})
+            try:
+                ops.append({"op": "CREATE", "path": rel,
+                            "base_sha256": hashlib.sha256(b"").hexdigest(),
+                            "diff": _diff(b"", neu, rel)})
+            except BinärDatei:
+                ops.append(_binaer("BINARY_ADD", rel, neu))
         elif alt != (neu := p.read_bytes()):
-            ops.append({"op": "MODIFY", "path": rel, "base_sha256": hashlib.sha256(alt).hexdigest(),
-                        "diff": _diff(alt, neu, rel)})
+            try:
+                ops.append({"op": "MODIFY", "path": rel,
+                            "base_sha256": hashlib.sha256(alt).hexdigest(),
+                            "diff": _diff(alt, neu, rel)})
+            except BinärDatei:
+                ops.append(_binaer("BINARY_REPLACE", rel, neu))
     ziel = root / AUS
     ziel.mkdir(exist_ok=True)
     for datei in ziel.glob("*.wpatch.json"):

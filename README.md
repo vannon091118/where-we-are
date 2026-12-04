@@ -32,6 +32,26 @@ nur durch echte Arbeitstakte. Am Tageswechsel würfelt der Kern, ob daraus eine
 Erkenntnis wird. Selbst dann heißt Erkenntnis nicht Können: Ohne Werkzeug,
 Material und einen Ort, an dem es passiert, bleibt das Rezept gesperrt.
 
+## Wie die Welt beginnt
+
+Die Welt hat nicht nur eine Vergangenheit, sie lässt sich auch sichtbar
+starten: bei **Jahr 0**, auf der Karte, mit einem Zieljahr deiner Wahl
+(zwischen 0 und 1000). Vorher läuft eine Vorprüfung — der Kern rechnet 120
+Jahre auf einer Wegwerfwelt und urteilt an der Jahresbilanz: lebt noch
+Bevölkerung, ist kein Volk ausgestorben? Fällt das Urteil negativ aus, wird
+keine Welt gestartet. Es gibt keinen Knopf, der ein schlechtes Ergebnis
+überschreibt.
+
+Danach laufen die Jahre einzeln aus denselben Regeln, aus denen auch die
+Vorgeschichte entstanden ist: Wachstum gegen die Tragfähigkeit des Geländes,
+Städte, Landnahme, Krieg an Grenzen, Zerfall. Keine Ereignisliste, kein
+Drehbuch — was in der Chronik steht, ist vorher passiert. Am Zieljahr wird
+die entstandene Welt übergeben, und du spielst in ihr weiter.
+
+Die Chronik steht im Bild, unten links: „CHRONIK Jahr … N Zeilen“ und die
+sechs jüngsten Einträge mit Jahr, Art, Region und Fraktion. Sie liest denselben
+Zustand, den die Simulation führt — kein zweiter Zähler, keine Nacherzählung.
+
 ## Was du tust
 
 - **Räume setzen.** Wohnraum, Acker, Werkstatt, Lager, Weg — dazu die Schmiede
@@ -93,7 +113,22 @@ Mensch am Bildschirm; die Grenze steht im
 [UX-Playtest](docs/08-validation/ux-playtest.md). Ein echter Playtest bleibt
 offen.
 
-Der Kern baut im Prueflauf, 395 Tests laufen durch, Preflight meldet PASS;
+Der sichtbare Einstieg ist gebaut und im Bild belegt: Start bei Jahr 0 nach
+bestandener Vorprüfung, Jahreslauf bis zum Zieljahr, Chronik im Host-Panel. Der
+Lauf mit Zieljahr 300 und dem festen Seed ergibt Jahr 0 → 2211 Menschen, 32
+Siedlungen, 29 Chronikzeilen; Jahr 30 → 2997, 39, 47 Zeilen; Jahr 300 → 2862,
+44, 218 Zeilen. Dieselben Zeilenzahlen liefert der Kern ohne Host. Messung,
+Bilder und Grenzen stehen in der
+[Neue-Welt-Messung](docs/08-validation/newworld-messung.md).
+
+Nicht belegt und im Text oben nicht als Feature verkauft: Zieljahr 1000 ist
+nicht als eigener Messlauf gefahren, nur 0, 30 und 300. Der Modellpfad der
+Agent-Factory (echter Modellaufruf) und der Sechs-Slot-Zyklus in der Runtime
+sind ohne Modellschlüssel nicht gelaufen; sie stehen als offen im Audit, nicht
+als erledigt.
+
+Der Kern baut im Prueflauf, die C-Tests laufen durch (zuletzt 414), Preflight
+meldet PASS;
 verbindliches Gate ist die lokale Kette `make gate`, der `pre-commit`-Hook
 erzwingt Preflight. Ein CI gibt es nicht: Workflow- und Pipeline-Konfigurationen
 sind entfernt, das Gate ist `bash scripts/ci_lokal.sh`, und der Merge laeuft

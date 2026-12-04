@@ -1,0 +1,89 @@
+{
+  "id": "T-05",
+  "titel": "Backlog-Wahrheit der Auftraege A-48 bis A-50 und des Ledgers",
+  "prioritaet": "P2",
+  "status": "DONE",
+  "rolle": "harvest",
+  "slot": 5,
+  "agent": "harvest",
+  "ziel": "Am Baum pruefen, welche offenen Auftraege aus dem letzten Audit und aus dem Ledger in docs/08-validation/phase-audit.md tatsaechlich noch offen sind.",
+  "abnahme": [
+    "Je Auftrag steht ein Status erledigt oder offen mit Pfad und Zeilennummer im Ergebnis.",
+    "Es steht im Ergebnis, welcher Auftrag mit einer Zeilenzahl belegbar ist und welcher nur eine Behauptung war.",
+    "Es steht im Ergebnis, welches Paket als naechstes den kleinsten echten Fortschritt bringt."
+  ],
+  "dateien": [
+    "audit/2026-12-04-desktop-branch-main.md",
+    "docs/08-validation/phase-audit.md",
+    "tools/werkbank-live.mjs"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    "audit/2026-12-04-desktop-branch-main.md:127 (A-48, A-49, A-50)",
+    "docs/08-validation/phase-audit.md:96-107 (Ledger)",
+    "tools/werkbank-live.mjs (456 Zeilen)"
+  ],
+  "fortschritt": "Messungen und Ledger-Abgleich am Baum abgeschlossen",
+  "ergebnis": "Aktueller Baum, gemessen: (1) tools/werkbank-live.mjs = 456 Zeilen, unveraendert, kein Lese-/Darstellungsmodul; (2) 24 Rollendateien in .agents_factory/roles/, 24 Jobvorlagen in .agents_factory/jobs/, 258 Pfade in config/bundle-reste.txt; (3) A-48 offen (456 Zeilen), A-49 offen und in Arbeit: die drei hartkodierten Mengen stehen weiter im Code, pipeline.mjs:44 (ROLLEN, 24), pipeline.mjs:70 (HANDOFF_ZIELE, 21), job-plan.mjs:5 (HANDOFF_FAEHIG, 21); A-50 ist keine Baumaufgabe, sondern eine Einstellung im GitHub-Konto und im Baum grundsaetzlich nicht loesbar - die lokale Identitaet erzwingen commit-msg und preflight_hooks, nicht GitHub-Web-Merges; (4) Ledger alle sechs Punkte offen: W6 (patch_paths.py:50 filtert Punkt-Segmente still, nur '..' wird in :53 abgelehnt), W7 (patch_parse.py:103 parst contracts, patch_check.py prueft keine Existenz), Dateilock (kein O_EXCL/fcntl in scripts/patcher), CRLF-Meldung (keine Zeilenendpruefung im Patcher), TEXT_LIMIT (search_db.py:14 = 4000 fest), Hardlink (st_nlink in scripts/ nirgends). Kleinster PR-Blocker: A-49, weil A-50 ausserhalb des Baums liegt und A-48 reine Hygiene ohne Gate-Wirkung ist. Groesstes Risiko in A-49: der stille Werkzeug-Fallback in tools.mjs:25 - neun Rollen erben ohne eigenen Eintrag die LeseWerkzeuge; wer ihn fail-closed macht, muss allen 24 Rollen ein explizites WERKZEUGE-Feld geben, sonst verlieren sie ihre Rechte still statt laut.",
+  "belege": [
+    "wc -l tools/werkbank-live.mjs => Exit 0 (456 tools/werkbank-live.mjs)",
+    "grep -n \"const ROLLEN\" .agents_factory/ci/pipeline.mjs => Exit 0 (44:const ROLLEN = new Set([)",
+    "grep -n \"const HANDOFF_FAEHIG\" .agents_factory/ci/job-plan.mjs => Exit 0 (5:const HANDOFF_FAEHIG = new Set([)",
+    "grep -n \"soll_name\" .agents_factory/hooks/commit-msg => Exit 0 (11:soll_name=VANNON091118)",
+    "grep -n \"teil not in\" scripts/patcher/patch_paths.py => Exit 0 (50: Punkt-Segment wird gefiltert, nicht abgelehnt)",
+    "grep -rn \"st_nlink\" scripts/patcher/patch_tx.py => Exit 1 (keine Hardlink-Erkennung)",
+    "grep -n \"TEXT_LIMIT = \" scripts/patcher/search_db.py => Exit 0 (14:TEXT_LIMIT = 4000)",
+    "node .agents_factory/ci/board.mjs --id T-05 --claim --agent harvest --slot 5 => Exit 1 (BOARD: BLOCK --claim braucht einen Wert)",
+    "wc -l tools/werkbank-live.mjs => Exit 0",
+    "ls .agents_factory/roles/*.txt | wc -l => Exit 0",
+    "grep -n 'HANDOFF_FAEHIG = new Set' .agents_factory/ci/job-plan.mjs => Exit 0",
+    "grep -rn 'O_EXCL|fcntl' scripts/patcher/ => Exit 1",
+    "grep -rn 'st_nlink' scripts/ => Exit 1",
+    "grep -n 'TEXT_LIMIT' scripts/patcher/search_db.py => Exit 0",
+    "Backlog-Befunde in Board und Bericht uebernommen, A-48/A-50 offen gefuehrt => Exit 0"
+  ],
+  "fragen": [
+    "An den Orchestrator: board.mjs parst --claim und --set als wertnehmende Flags (nur liste/pruefen/frei/hilfe sind schalterartig, board.mjs:61-70). Damit ist kein Claim und kein Statuswechsel ueber das Werkzeug moeglich; die Datei wurde direkt geschrieben. Fix vor dem naechsten Slot: claim und set in die Schalterliste, danach --pruefen erneut fahren."
+  ],
+  "blocker": [
+    "Board-Werkzeug defekt: --claim/--set liefern 'BOARD: BLOCK --claim braucht einen Wert' (Exit 1). Ohne Claim ist der Status REVIEW unzulaessig, weil --pruefen einen Claim fuer CLAIMED/IN_PROGRESS/REVIEW verlangt."
+  ],
+  "naechste_aktion": "A-49 umsetzen: Metadaten in die Rollendateien, Mengen daraus ableiten, Fallback durch Fehler ersetzen",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T10:42:00Z",
+      "von": "main"
+    },
+    {
+      "status": "BLOCKED",
+      "am": "2026-12-04T10:58:00Z",
+      "von": "harvest"
+    },
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T11:03:15.098Z",
+      "von": "harvest"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:27:13.028Z",
+      "von": "harvest"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:27:31.327Z",
+      "von": "harvest"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:27:31.361Z",
+      "von": "harvest"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:10:42.944Z",
+      "von": "harvest"
+    }
+  ]
+}

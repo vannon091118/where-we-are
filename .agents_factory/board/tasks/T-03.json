@@ -1,0 +1,72 @@
+{
+  "id": "T-03",
+  "titel": "Rollen-Registrierung auf eine Quelle ziehen (Auftrag A-49)",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "function-mapper",
+  "slot": 3,
+  "agent": "orchestrator",
+  "ziel": "Jede Stelle finden, an der Rollen registriert, aufgezaehlt oder doppelt gepflegt werden (roles/, jobs/, ROLLEN, HANDOFF_FAEHIG, README, Doku), und den kleinsten Schnitt nennen, der daraus eine Quelle macht.",
+  "abnahme": [
+    "Jede Fundstelle steht mit Pfad und Zeilennummer im Ergebnis.",
+    "Der vorgeschlagene Schnitt nennt genau die zu aendernden Zeilen und was danach aus roles/ gelesen wird.",
+    "Das Ergebnis nennt die Gegenprobe, die eine neue Rolle ohne Registrierung als Fehler zeigt."
+  ],
+  "dateien": [
+    ".agents_factory/roles",
+    ".agents_factory/jobs",
+    ".agents_factory/ci/job-plan.mjs",
+    ".agents_factory/ci/job-runtime.mjs",
+    ".agents_factory/README.txt"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "abgeschlossen: alle sechs Registrierungsorte am Baum gelesen, Abgleich 24 Rollen gegen 24 Vorlagen gegen 24 ROLLEN gegen 24 Matrixzeilen gerechnet; Schneid und Gegenprobe stehen.",
+  "ergebnis": "A-49 BEFUND. Rollen werden an SECHS Orten gepflegt, nicht an einem.\n\n1. Inhalt (Quelle): .agents_factory/roles/*.txt, 24 Dateien. Jede traegt SKILLS: und Platzhalter; job-plan.mjs:16-28 liest sie bereits per Regex.\n2. Vorlagen: .agents_factory/jobs/*.json, 24 Dateien, jede wiederholt \"rolle\" als Feld.\n3. Identitaetsliste: .agents_factory/ci/pipeline.mjs:44-69, const ROLLEN = new Set([...]), 24 Literale.\n4. Handoff-Ziele: .agents_factory/ci/pipeline.mjs:70-92, HANDOFF_ZIELE, 21 Literale.\n5. Handoff-Erlaubnis: .agents_factory/ci/job-plan.mjs:5-10, HANDOFF_FAEHIG, 21 Literale.\n6. Werkzeugrechte: .agents_factory/ci/tools.mjs:6-22, WERKZEUG_SETS, nur 15 Eintraege; neun Rollen (compress, crosscheck, distill, harden, harvest, post-commit, publish, reason, synthesize) haben keinen Eintrag und erben still LESEN (tools.mjs:25). Dazu die Rollen-Matrix .agents_factory/README.txt:102-129 mit 24 Zeilen, deren Spalte Werkzeuge dieselbe Liste ein drittes Mal fuehrt.\n\nABGLEICH (ausgefuehrt, nicht geschaetzt): roles 24, jobs 24, ROLLEN 24, Matrix 24, Schnittmengen leer (keine Rolle fehlt irgendwo, keine Leiche). Die vier Identitaetslisten stimmen heute ueberein. Der Schaden liegt nicht im Ist-Zustand, sondern darin, dass vier Literale und eine Matrixzeile bei jeder neuen Rolle von Hand mitgezogen werden muessen und der Werkzeug-Fallback einen Fehler unsichtbar macht.\n\nBEREITS FALSCH: README.txt:497 behauptet \"23 Rollendateien und 23 Datenzeilen in der Matrix\"; es sind 24 und 24.\n\nKLEINSTER SCHNITT (vier Schritte, jede Zeile benannt):\na) roles/*.txt bekommt drei Kopfzeilen im vorhandenen SKILLS-Muster: \"WERKZEUGE: <liste>\", \"HANDOFF: ja|nein\", \"ZIEL: ja|nein\". Kein neues Format, derselbe Regex-Leser wie job-plan.mjs:16.\nb) tools.mjs:6-22 loeschen, WERKZEUG_SETS aus der Rollendatei ableiten, Fallback auf LESEN bei fehlender Zeile abschaffen (fehlende Zeile = Fehler, kein stilles Recht).\nc) pipeline.mjs:44-69 ROLLEN durch readdirSync(roles) ersetzen, 70-92 HANDOFF_ZIELE aus ZIEL: ja ableiten.\nd) job-plan.mjs:5-10 HANDOFF_FAEHIG aus HANDOFF: ja ableiten.\ne) README.txt:102-129 Werkzeugspalte leeren und auf roles/ verweisen, Zeile 497 auf 24/24 korrigieren.\n\nGEGENPROBE: ci/rollen-check.mjs, das fuer jede roles/*.txt die drei Kopfzeilen und die existierende jobs/<rolle>.json prueft, jede SKILLS-Pfadangabe gegen den Baum aufloest und fuer jede jobs/*.json eine Rollendatei verlangt; Exit 1 mit Rollenname. Zweite Probe ohne Umbau sofort fahrbar: Abgleich der vier Listen, die bei Abweichung mit Rollenname und Ort abbricht. Aufruf in ci_lokal.sh zwischen Buendel und Preflight.\n\nRISIKO: sechs Slots erhoehen die Zahl der Jobs, die eine Rolle aufloesen; der stille LESEN-Fallback verteilt dann Rechte, die niemand beschlossen hat.",
+  "belege": [
+    "ls .agents_factory/roles | wc -l => Exit 0 (24)",
+    "ls .agents_factory/jobs | wc -l => Exit 0 (24)",
+    "grep -n \"const ROLLEN = new Set(\" .agents_factory/ci/pipeline.mjs => Exit 0 (Zeile 44)",
+    "grep -n \"const HANDOFF_ZIELE = new Set(\" .agents_factory/ci/pipeline.mjs => Exit 0 (Zeile 70)",
+    "grep -n \"const HANDOFF_FAEHIG = new Set(\" .agents_factory/ci/job-plan.mjs => Exit 0 (Zeile 5)",
+    "grep -n \"WERKZEUG_SETS\\|werkzeugeFuer\" .agents_factory/ci/tools.mjs => Exit 0 (Zeile 6, 24)",
+    "grep -n \"23 Rollendateien\" .agents_factory/README.txt => Exit 0 (Zeile 497)",
+    "python3 -c \"Abgleich roles/jobs/ROLLEN/Matrix\" => Exit 0 (keine Differenz, 9 Rollen ohne Werkzeugeintrag)"
+  ],
+  "fragen": [
+    "Soll der stille LESEN-Fallback in tools.mjs sofort zum Fehler werden (Vorschlag: ja, fail-closed), oder erst nach dem Umbau der Kopfzeilen?",
+    "Sollen HANDOFF und ZIEL als Rolleneigenschaft in die Rollendatei (Vorschlag) oder als eine gemeinsame Richtlinienliste in einer Datei bleiben?"
+  ],
+  "blocker": [
+    "BEFUND board.mjs: --claim ist als Flag nicht aufrufbar, der Parser verlangt einen Wert (nur mit \"--claim ja\" nutzbar, board.mjs:30-42).",
+    "BEFUND board.mjs: --set und --pruefen pruefen den Claim per PID-Lebensdauer (claimStand ueber leases.mjs). Ein Host-Subagent hat keine dauerhafte PID; nach dem Claim-Prozess gilt die Arbeit als \"ohne Claim\". Fix: Existenz der Claimdatei verlangen, PID nur fuer das Stehlen eines fremden Claims nutzen."
+  ],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T10:42:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T10:55:34.842Z",
+      "von": "function-mapper"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:05:00Z",
+      "von": "function-mapper"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:05:00Z",
+      "von": "function-mapper"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.182Z",
+      "von": "orchestrator"
+    }
+  ]
+}

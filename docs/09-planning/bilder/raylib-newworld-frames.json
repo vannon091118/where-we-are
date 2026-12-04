@@ -1,0 +1,20 @@
+{
+  "zieljahr": 300,
+  "renderer": "Linux, Xwayland headless, Mesa llvmpipe (swrast)",
+  "ablauf": "simcore_check_start, simcore_init, simcore_longterm_run je Jahr, simcore_get_region, simcore_get_year, simcore_get_history_count",
+  "chronikJahr": 300,
+  "chronikZeilen": 218,
+  "chronik": [
+    {"jahr": 300, "art": 1, "region": 4, "fraktion": 4},
+    {"jahr": 300, "art": 1, "region": 3, "fraktion": 3},
+    {"jahr": 296, "art": 1, "region": 8, "fraktion": 2},
+    {"jahr": 296, "art": 1, "region": 4, "fraktion": 4},
+    {"jahr": 293, "art": 5, "region": 6, "fraktion": 3},
+    {"jahr": 292, "art": 5, "region": 9, "fraktion": 3}
+  ],
+  "frames": [
+    {"jahr": 0, "population": 2211, "sites": 32, "chronikZeilen": 29, "pixelHash": "fc4d4d94eb972a09", "pfad": "docs/09-planning/bilder/raylib-newworld-jahr-0.png", "notiz": "Jahr, Weltbevoelkerung, Siedlungen und Chronikzeilen aus dem Kern"},
+    {"jahr": 30, "population": 2997, "sites": 39, "chronikZeilen": 47, "pixelHash": "a93d2ec531395924", "pfad": "docs/09-planning/bilder/raylib-newworld-jahr-30.png", "notiz": "Jahr, Weltbevoelkerung, Siedlungen und Chronikzeilen aus dem Kern"},
+    {"jahr": 300, "population": 2862, "sites": 44, "chronikZeilen": 218, "pixelHash": "ede6eb0a8334060c", "pfad": "docs/09-planning/bilder/raylib-newworld-jahr-300.png", "notiz": "Jahr, Weltbevoelkerung, Siedlungen und Chronikzeilen aus dem Kern"}
+  ]
+}

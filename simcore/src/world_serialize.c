@@ -272,6 +272,7 @@ size_t serialize_world(const simcore_world_t *world, uint8_t *out) {
         pos += 4;
     }
 
+    pos += world_serialize_regions(world, out + pos);
     return pos;
 }
 
@@ -293,6 +294,7 @@ size_t serialized_size_world(const simcore_world_t *world) {
         size += WEAR_BLOCK_SIZE;
     }
     size += world_cargo_block_size(world);
+    size += world_region_block_size();
     return size;
 }
 

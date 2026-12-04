@@ -1,0 +1,66 @@
+{
+  "id": "T-02",
+  "titel": "Vorhandene Sperr- und Schreibprimitive statt zweiter Mechanik",
+  "prioritaet": "P0",
+  "status": "DONE",
+  "rolle": "code-searcher",
+  "slot": 2,
+  "agent": "orchestrator",
+  "ziel": "Alle vorhandenen Mittel fuer exklusives Schreiben, Claims, Lease-Pruefung und atomaren Ersatz im Baum finden und ihre Signaturen so notieren, dass das Board sie wiederverwendet statt nachzubauen.",
+  "abnahme": [
+    "Jede gefundene Funktion steht mit Pfad, Zeilennummer und Signatur im Ergebnis.",
+    "Es steht im Ergebnis, welche Primitive das Board benutzt und welche es bewusst nicht benutzt, mit Grund.",
+    "Kein Vorschlag baut eine zweite Ablage neben .agents_factory/."
+  ],
+  "dateien": [
+    ".agents_factory/ci/leases.mjs",
+    ".agents_factory/ci/run-store.mjs",
+    ".agents_factory/ci/reviews.mjs",
+    "scripts/patcher/patch_tx.py"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "Primitive gesucht, gelesen, gegen das Board gestellt; sieben Board-Defekte mit Zeile und Reproduktion belegt.",
+  "ergebnis": "BESTAND (Datei:Zeile, Signatur): leases.mjs:6 pruefeLease(datei)->'frei'|'belegt', erkennt tote PID und ENTFERNT dabei den Lease per rename+rm. checkpoint.mjs:92 beginneModelllauf(herkunft) mit openSync(STATUS1,'wx'), erster gewinnt, EEXIST wird geschluckt. job-runtime.mjs:26 freierKey() belegt key-<i>.lock per 'wx' und schreibt pid danach; :57 freieLeases() zaehlt ueber pruefeLease. reviews.mjs:183 lockErwerben(name) nimmt linkSync(temp,lock) als primaeren Atomarschritt und 'wx' nur als Fallback; :138 lockBesitzer; :152 renameSync beim Recyclen; :204 recycling() raeumt Locks toter PIDs auf. hook-store-sync.mjs:58 renameSync(tempStore,store) als atomarer Ersatz. run-store.mjs:71 runStore({...LOCK...}) bekommt die Sperre von aussen, :148 schreibt pid.json, :75 nennt Windows-EPERM bei Write+rename auf dasselbe Ziel. patch_tx.py:210 wende_an, :220 Journal, :223 Staging per tempfile.mkdtemp, :97 _pruefe_vor_wirkung (TOCTOU), :138 _zurueck (Rollback), :68 _journal_standard ins Git-Verzeichnis. BOARD BENUTZT: leases.mjs:7 pruefeLease, board.mjs:94 reserviert (Existenz), :62 schreibe per tmp+rename, :164 openSync 'wx'. BOARD-DEFEKTE: (a) board.mjs:87 claimStand prueft Lebendigkeit, :94 reserviert prueft Existenz - zwei Wahrheiten fuer eine Datei. (b) pruefeLease ist NICHT seiteneffektfrei: sie loescht den Lease einer toten PID, also zerstoert jedes blosse Nachsehen ueber :87 den Claim eines Agenten, dessen CLI-Prozess beendet ist. Reproduziert an T-02 selbst. (c) Damit wedged das Board: Status CLAIMED, Claimdatei weg, claim() :147 verlangt QUEUED oder BLOCKED, setze() :133 verlangt Reservierung - es gibt keinen legalen Rueckweg, nur Handarbeit an der JSON. (d) Kein recycling() wie reviews.mjs:204; tote Claims werden von --pruefen nicht gemeldet. (e) Kein linkSync-Pfad wie reviews.mjs:183 fuer Dateisysteme ohne verlaessliches O_EXCL. (f) claim() :143 prueft abhaengigkeiten nicht. (g) setze() :110 vergleicht den schreibenden Agenten nicht mit dem Claim-Inhaber, fremde Aufgaben sind ueberschreibbar. (h) argumente() :30 kennt nur liste/pruefen/frei/hilfe als Schalter, deshalb endet die dokumentierte Zeile :255 (--claim --agent X --slot 1) mit BLOCK und Exit 1; brauchbar nur mit Dummy-Wert. BEWUSST NICHT BENUTZT: Journal und Rollback aus patch_tx.py, weil das Board je Vorgang genau eine Datei schreibt. KEIN VORSCHLAG legt eine zweite Ablage an; alles bleibt unter .agents_factory/board und .agents_factory/ci.",
+  "belege": [
+    "node .agents_factory/ci/board.mjs --id T-02 --claim --agent code-searcher --slot 2 => Exit 1 (BOARD: BLOCK --claim braucht einen Wert)",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0 mit lebendem Claim, Exit 1 nach pruefeLease-Loeschung (CLAIMED ohne Claim)",
+    "node -e pruefeLease(claims/T-02.lock) => Exit 0, Ausgabe frei, Datei danach entfernt",
+    "kill -0 4082 => Exit 1 (No such process)",
+    "node .agents_factory/ci/board.mjs --id T-02 --set --status REVIEW => Exit 1 (CLAIMED -> REVIEW nicht erlaubt)"
+  ],
+  "fragen": [
+    "Claim: Existenz oder lebendige PID? Solange beide gelten, ist der Claim beliebig uebernehmbar und loeschbar.",
+    "Soll --set den Claim-Inhaber gegen --agent pruefen, damit fremde Ergebnisse nicht ueberschrieben werden?",
+    "Braucht das Board einen legalen Rueckweg fuer CLAIMED ohne Claimdatei, statt Handarbeit an der JSON?"
+  ],
+  "blocker": [],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T10:42:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T10:55:41.357Z",
+      "von": "code-searcher"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T10:57:00.602Z",
+      "von": "code-searcher"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T10:57:00.630Z",
+      "von": "code-searcher"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.154Z",
+      "von": "orchestrator"
+    }
+  ]
+}

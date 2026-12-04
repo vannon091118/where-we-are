@@ -19,11 +19,12 @@ M6_PROBE_SRC := acceptance/m6_probe.c
 TEST_SRC := $(TEST_DIR)/test_runner.c $(TEST_DIR)/test_simcore.c $(TEST_DIR)/test_needs.c $(TEST_DIR)/test_world.c \
 	$(TEST_DIR)/test_build.c $(TEST_DIR)/test_population.c \
 	$(TEST_DIR)/test_work.c $(TEST_DIR)/test_select.c $(TEST_DIR)/test_recipe.c \
-	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c $(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c $(TEST_DIR)/test_walk.c $(TEST_DIR)/test_agent.c $(TEST_DIR)/test_wear.c 	$(TEST_DIR)/test_transport.c $(TEST_DIR)/test_field.c $(TEST_DIR)/test_sha256.c
+	$(TEST_DIR)/test_store.c $(TEST_DIR)/test_perf.c $(TEST_DIR)/test_projectile.c $(TEST_DIR)/test_migration.c $(TEST_DIR)/test_pressure.c $(TEST_DIR)/test_knowledge.c $(TEST_DIR)/test_skill.c $(TEST_DIR)/test_raid.c $(TEST_DIR)/test_npc.c 	$(TEST_DIR)/test_longterm.c $(TEST_DIR)/test_longterm_world.c $(TEST_DIR)/test_world_start.c $(TEST_DIR)/test_new_world.c \
+	$(TEST_DIR)/test_world_save.c $(TEST_DIR)/test_world_save_legacy.c $(TEST_DIR)/test_walk.c $(TEST_DIR)/test_agent.c $(TEST_DIR)/test_wear.c 	$(TEST_DIR)/test_transport.c $(TEST_DIR)/test_field.c $(TEST_DIR)/test_sha256.c
 LIB := $(BUILD_DIR)/libsimcore.so
 STATIC := $(BUILD_DIR)/libsimcore.a
 CLI := $(BUILD_DIR)/simcore_cli
-CLI_SRC := acceptance/simcore_cli.c acceptance/cli_export.c acceptance/state_json.c acceptance/state_json_rooms.c acceptance/state_json_territory.c acceptance/longterm_json.c acceptance/cli_site.c
+CLI_SRC := acceptance/simcore_cli.c acceptance/cli_start.c acceptance/cli_new_world.c acceptance/cli_export.c acceptance/state_json.c acceptance/state_json_rooms.c acceptance/state_json_territory.c acceptance/longterm_json.c acceptance/cli_site.c
 BENCH := $(BUILD_DIR)/bench_tick
 BENCH_SRC := bench/bench_tick.c
 NPC_BENCH := $(BUILD_DIR)/bench_npc
@@ -34,8 +35,14 @@ LONGTERM := $(BUILD_DIR)/longterm_bench
 LONGTERM_SRC := bench/longterm_bench.c bench/longterm_support.c bench/longterm_regions.c
 WAR_SCENARIO := $(BUILD_DIR)/longterm_war_scenario
 WAR_SCENARIO_SRC := bench/longterm_war_scenario.c bench/longterm_support.c bench/longterm_regions.c
-.PHONY: all clean test run bench npc-bench history longterm war-scenario m6-probe verify-m6
-all: $(TEST) $(LIB) $(STATIC) $(CLI) $(BENCH) $(NPC_BENCH) $(LONGTERM) $(WAR_SCENARIO)
+NEWWORLD_BENCH := $(BUILD_DIR)/newworld_bench
+NEWWORLD_BENCH_SRC := bench/newworld_bench.c
+.PHONY: all clean test run bench npc-bench history longterm war-scenario newworld-bench m6-probe verify-m6
+# `all` baut auch den Headless-Host: golden.py misst damit die Zeichenliste,
+# und ein voller Bau muss genau die Menge erzeugen, die das Gate hinterlaesst
+# (config/bundle-reste.txt). Ohne ihn waere die Erwartungsliste je nach
+# Reihenfolge der Schritte alt.
+all: $(TEST) $(LIB) $(STATIC) $(CLI) $(BENCH) $(NPC_BENCH) $(LONGTERM) $(WAR_SCENARIO) $(NEWWORLD_BENCH) $(BUILD_DIR)/host_headless
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
@@ -68,6 +75,11 @@ $(WAR_SCENARIO): $(WAR_SCENARIO_SRC) $(OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(WAR_SCENARIO_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
 npc-bench: $(NPC_BENCH)
 	@./$(NPC_BENCH)$(EXE)
+# Messung des sichtbaren Einstiegs: Lauf bis Jahr 300 und Laden, Median aus Runden.
+$(NEWWORLD_BENCH): $(NEWWORLD_BENCH_SRC) $(OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(NEWWORLD_BENCH_SRC) $(OBJS) -o $@$(EXE) $(LDFLAGS)
+newworld-bench: $(NEWWORLD_BENCH)
+	@./$(NEWWORLD_BENCH)$(EXE)
 history: $(HISTORY)
 	@./$(HISTORY)$(EXE)
 longterm: $(LONGTERM)

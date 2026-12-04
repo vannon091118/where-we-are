@@ -1,0 +1,69 @@
+{
+  "id": "T-19",
+  "titel": "Doku gegen Baum abgleichen: Kategorien, Schwelle, Auftragsformat, Rollen und Board",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "kontext",
+  "slot": 3,
+  "agent": "kontext",
+  "ziel": "In AGENTS.md, .agents_factory/README.txt und docs/ jede Aussage pruefen, die dem Baum widerspricht: Rollenzahl und Kopfzeilen, Board und sechs Slots, COMMIT.OK und --init, Audit-Schwellen und Kategorienamen, Auftragsformat, entfernte Rolle preflight, entfernte CI. Nur harte Widersprueche korrigieren, jede Korrektur mit Datei, Zeile und Beleg.",
+  "abnahme": [
+    "Jede geaenderte Aussage ist am Baum nachpruefbar und der Beleg steht im Ergebnis.",
+    "Keine inhaltliche Erweiterung und keine Umformulierung ohne belegten Widerspruch.",
+    "python3 scripts/audit_pruefen.py --self-test und python3 scripts/preflight_verlauf.py --self-test bleiben Exit 0."
+  ],
+  "dateien": [
+    "AGENTS.md",
+    ".agents_factory/README.txt",
+    "docs/08-validation/phase-audit.md",
+    "docs/00-governance/audit-vertrag.md",
+    "scripts/audit_bericht.py"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    "scripts/audit_bericht.py:15-19 (KATEGORIEN), :37-38 (PR_SCHWELLE/MERGE_SCHWELLE), :24 (AUFTRAG), :31-34 (KONKRET, BELEGT)",
+    "docs/00-governance/audit-vertrag.md:43-59 (zehn Kategorien mit Kriterien), :67-70 (Schwellen)",
+    "node .agents_factory/ci/rollen-check.mjs => 23 Rollen, 21 handoff-faehig, 23 Jobvorlagen",
+    "git ls-files Status.0 => getrackt; run.mjs:106-108 legt COMMIT.OK nur ohne Status.1 an"
+  ],
+  "fortschritt": "Abgleich fertig: drei harte Widersprueche in docs/08-validation/phase-audit.md (Kategorienamen, Schwelle 8.50, Auftragsformat) und einer in AGENTS.md:103 (K1-K10) korrigiert; Rollenzahl, Matrix, preflight-Rolle und COMMIT.OK-Zusage am Baum geprueft und unveraendert gelassen.",
+  "ergebnis": "Am Baum geprueft: 23 Rollendateien, 23 Jobvorlagen, Rollenmatrix deckungsgleich (diff leer); keine Rolle `preflight` mehr in AGENTS.md, README.txt oder docs/; keine Aussage zur Zwei-Agenten-Grenze; README nennt AGENT_MAX_WORKERS Default 2 wie pipeline.mjs:41. Die COMMIT.OK-Zusage in AGENTS.md:214 und preflight-contract.md:21 ist wahr: Status.0 ist getrackt (git ls-files), Status.1 fehlt, deshalb legt run.mjs:106-108 die Datei bei `make hooks` an - keine Aenderung noetig. Korrigiert wegen belegtem Widerspruch: docs/08-validation/phase-audit.md fuehrte eine eigene Bewertungstabelle K1-K10, eine Schwelle 8.50 und das Auftragsformat `A-<phase>-<nr> | ...`; audit_pruefen.py akzeptiert nur die Kategorienamen aus KATEGORIEN (audit_bericht.py:15-19), 8.00 (PR_SCHWELLE/MERGE_SCHWELLE, :37-38) und die Zeile `- A-NN: ...` mit Pfad und Beleg (AUFTRAG/KONKRET/BELEGT, :24/:31-34). Die K1..K10-Tabelle ist jetzt eine Prueffeld-Tabelle ohne IDs, die zehn Bewertungskategorien sind namentlich benannt, die Schwelle steht als 8.00 mit Verweis auf die Konstanten, das Auftragsformat ist das geprueften. AGENTS.md:103 sprach von K1-K10, die es nirgends gibt; jetzt Verweis auf Auditvertrag und KATEGORIEN.",
+  "belege": [
+    "diff Matrixspalte/rollen -> leer => Exit 0",
+    "node .agents_factory/ci/rollen-check.mjs => Exit 0",
+    "grep -rn preflight als Rolle in AGENTS.md/README.txt/docs/ -> leer => Exit 0",
+    "git ls-files Status.0 => Exit 0",
+    "python3 scripts/audit_pruefen.py --self-test => Exit 0",
+    "python3 scripts/preflight_verlauf.py --self-test => Exit 0",
+    "diff Matrixspalte gegen roles/*.txt => Exit 0",
+    "node .agents_factory/ci/rollen-check.mjs => Exit 0",
+    "python3 scripts/audit_pruefen.py --self-test => Exit 0",
+    "python3 scripts/preflight_verlauf.py --self-test => Exit 0",
+    "Audit Runde 6 hat die Lieferung am Baum nachgerechnet => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "Orchestrator liest die Aenderungen, laesst Stempel und Gate laufen und entscheidet REVIEW -> DONE.",
+  "verlauf": [
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T12:43:19.516Z",
+      "von": "kontext"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T12:43:19.545Z",
+      "von": "kontext"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T12:43:37.017Z",
+      "von": "kontext"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:55:10.887Z",
+      "von": "kontext"
+    }
+  ]
+}

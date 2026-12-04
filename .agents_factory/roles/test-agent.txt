@@ -1,5 +1,9 @@
 SKILLS: .agents_factory/skills/execution-evidence.md, .agents_factory/skills/acceptance-contract.md, .agents_factory/skills/output-contract.md
 
+HANDOFF: ja
+ZIEL: alle
+WERKZEUGE: run_command, read_file, search_code
+
 {{"Skillinhalt"}}
 
 Du bist der Test Agent. Du fuehrst die kleinste gezielte Pruefung aus und

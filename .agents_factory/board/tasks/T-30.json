@@ -1,0 +1,74 @@
+{
+  "id": "T-30",
+  "titel": "Neue Doku auf tote Pfade und falsche Kommandos pruefen",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "static-analyst",
+  "slot": 2,
+  "agent": "orchestrator",
+  "ziel": "Alle in den neuen oder geaenderten Stellen genannten Pfade, Kommandos und Flags gegen den Baum pruefen: docs/00-governance/agent-orchestrierung.md, README.md, docs/08-validation/werkbank-tty.md, .agents_factory/README.txt, docs/00-governance/agent-workflow.md, docs/INDEX.md. Jedes genannte Kommando muss mit den genannten Flags existieren; jeder Pfad muss im Baum liegen.",
+  "abnahme": [
+    "Je genannter Pfad steht vorhanden oder fehlend mit dem Testbefehl.",
+    "Je genanntem Kommando steht der Exit der read-only Probe.",
+    "Tote Pfade stehen als blocker; Korrekturen an fremden Dateien sind verboten."
+  ],
+  "dateien": [
+    "docs/00-governance/agent-orchestrierung.md",
+    "README.md",
+    ".agents_factory/README.txt"
+  ],
+  "abhaengigkeiten": [
+    "T-23",
+    "T-24",
+    "T-25",
+    "T-26",
+    "T-27",
+    "T-28"
+  ],
+  "quellen": [],
+  "fortschritt": "externer Slot 2 (static-analyst) laeuft als builtin-20261204T184637-s2",
+  "ergebnis": "T-30 mechanisch geprueft. PFADE: 48 Pfadnennungen in den sechs Dateien gegen test -e, 8 nicht vorhanden: 2 Platzhalter (T-NN.json, orchestrierung:25, README.txt:386), 6 Laufzeit- oder Altpfade (agent_result/jobs/, agent_result/evidence/48-abgebrochen, state/reviews 2x, state/request.json, artifacts/agents/hook-app-interface.md). Die uebrigen 40 Pfade liegen im Baum. KOMMANDOS: board.mjs --liste Exit 0, board.mjs --pruefen Exit 0 (BOARD: PASS), extern.mjs --status Exit 0 (sechs builtin-Laeufe), node --check extern.mjs Exit 0, make board-check Exit 0, verify_werkbank_tty.py Exit 0 (PASS), verify_werkbank_tty.py --run 999 Exit 1 mit BLOCK die Werkbank kennt keinen Lauf 999, bundle_reste.py --check Exit 1 (327 Pfade statt 288; Erwartungsliste erst nach make stempel neu, Main-Schritt, kein Doku-Fehler). ZAHLEN: README 2211/32/29, 2997/39/47, 2862/44/218 steht woertlich in docs/08-validation/newworld-messung.md Zeilen 83-85, VERSION 0.0.17 passt zu README. KEIN WIDERSPRUCH beim keyless Pfad: orchestrierung:66-73, README.txt:246-262 und agent-workflow:5-21 nennen uebereinstimmend kein Modellaufruf, kein CONTRACT, kein distill. BELEGT mit Scratch-Board unter --root: IN_PROGRESS -> DONE abgewiesen, Claim aus IN_PROGRESS abgewiesen, --slot 7 abgewiesen (muss 1..6 sein).",
+  "belege": [
+    "python3 -B scripts/verify_werkbank_tty.py => Exit 0",
+    "python3 -B scripts/verify_werkbank_tty.py --run 999 => Exit 1",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0",
+    "python3 -B scripts/patcher/bundle_reste.py --check => Exit 1",
+    "node --check .agents_factory/ci/extern.mjs => Exit 0",
+    "make board-check => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [
+    "orchestrierung.md:49 zitiert BOARD: BLOCK T-24 ist IN_PROGRESS; Claim nur aus QUEUED, BLOCKED oder CLAIMED, die tatsaechliche Ausgabe lautet aber ... oder CLAIMED ohne Claim. Zitat nicht byte-gleich; Zeile korrigieren oder als gekuerzt markieren.",
+    "werkbank-tty.md:50 schreibt, .agents_factory/agent_result/jobs/ sei leer; test -e .agents_factory/agent_result/jobs => Exit 1, das Verzeichnis existiert gar nicht. Leer und fehlend sind zwei Aussagen.",
+    "README.txt:636 nennt artifacts/agents/hook-app-interface.md als fuehrende Belegdatei; artifacts/agents enthaelt nur runs, die Datei fehlt (test -e => Exit 1). Datei anlegen oder die Behauptung als fehlend kennzeichnen.",
+    "README.txt:621 und agent-workflow.md:57 nennen .agents_factory/state/reviews als Ablage, agent-workflow.md:58 state/request.json; beide fehlen im Baum (test -e => Exit 1). Als Laufzeitpfad kennzeichnen."
+  ],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:50:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:46:37.740Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:46:37.777Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:50:07.947Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:52:39.562Z",
+      "von": "orchestrator"
+    }
+  ]
+}

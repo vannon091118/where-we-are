@@ -1,0 +1,65 @@
+{
+  "id": "T-13",
+  "titel": "Vorabpruefung: was bricht, wenn Rollenmengen aus roles/ kommen",
+  "prioritaet": "P0",
+  "status": "DONE",
+  "rolle": "static-analyst",
+  "slot": 2,
+  "agent": "static-analyst",
+  "ziel": "Vor der Umsetzung von A-49 belegen, welche Stellen im Baum auf ROLLEN, HANDOFF_ZIELE, HANDOFF_FAEHIG und WERKZEUG_SETS zugreifen und was ein Verzeichnis-Scan als Quelle bricht.",
+  "abnahme": [
+    "Jede Lesestelle der vier Mengen steht mit Datei und Zeile im Ergebnis.",
+    "Es steht im Ergebnis, welche Rolle heute still die LeseWerkzeuge erbt und was fail-closed daraus macht.",
+    "Es steht im Ergebnis, ob run.mjs oder llm.mjs Rollen vor dem Lesen der Rollendatei pruefen, und ob ein fehlender Rolleneintrag dort zu einem harten Fehler oder zu einem stillen Fallback fuehrt."
+  ],
+  "dateien": [
+    ".agents_factory/ci/pipeline.mjs",
+    ".agents_factory/ci/job-plan.mjs",
+    ".agents_factory/ci/tools.mjs",
+    ".agents_factory/ci/run.mjs",
+    ".agents_factory/ci/llm.mjs"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "Analyse fertig: alle Lesestellen, Fallback-Pfade, stille LESEN-Erben, preflight-Widerspruch und Scan-Risiken belegt.",
+  "ergebnis": "VORABPRUEFUNG A-49 (alles am Baum gelesen, keine Vermutung).\n\n(1) LESESTELLEN DER VIER MENGEN\n- ROLLEN: definiert `pipeline.mjs:44-69`, gelesen in `job-plan.mjs:79` (planFehler) und `job-plan.mjs:115` (handoffPruefung), injiziert ueber `pipeline.mjs:97`. Kein Export, nur Parameter.\n- HANDOFF_ZIELE: definiert `pipeline.mjs:70-92`, gelesen `job-plan.mjs:116`, injiziert `pipeline.mjs:97`.\n- HANDOFF_FAEHIG: definiert `job-plan.mjs:5-10`, gelesen `job-plan.mjs:114`, exportiert `job-plan.mjs:137` als `handoffFaehig`.\n- WERKZEUG_SETS: definiert `tools.mjs:5-21`, gelesen `tools.mjs:23-25` (werkzeugeFuer) und `:28` (hatWerkzeuge); Aufrufer `llm.mjs:12`+`:193` (Werkzeugfreigabe) und `run.mjs:11`+`:173` (Prompt-Zweig keine Werkzeuge).\n- FUENFTER ORT, der es schon richtig macht: `board.mjs:13`+`:94` `rolleVorhanden` liest das Verzeichnis direkt, ohne Liste.\n- SECHSTER ORT mit eigener Wahrheit: `jobs/*.json`, 24 Vorlagen mit eigenem `rolle`-Feld, gelesen `run.mjs:147-150`.\n\n(2) FEHLENDE DATEI, FEHLENDE ZEILE - still oder hart?\n- Fehlende Rollendatei: `run.mjs:151` liest ohne try/catch; der einzige Aufruf `run.mjs:328` hat kein catch. Ergebnis: unbehandelte Rejection, Exit ungleich 0 mit Stacktrace, aber kein sauberer `BLOCK:`-Satz. Hart, aber undiagnostiziert.\n- Fehlende SKILLS-Zeile: `skillsFuer` (`job-plan.mjs:16-22`) faengt und liefert still `[]`; `handoffPruefung` blockt danach mit `Rolle X hat keinen Skill` (`:126`), also fail-closed nur auf dem Handoff-Pfad. `planFehler:79` prueft gegen das hartkodierte Set, nicht gegen die Datei, also passiert ein Plan mit Rolle ohne Datei die Planpruefung.\n- Fehlende WERKZEUG-Zeile: `tools.mjs:24` `WERKZEUG_SETS[rolle] ?? LESEN` - stiller Fallback auf Leserechte, nicht fail-closed.\n- HANDOFF und ZIEL: als Rolleneigenschaft gar nicht vorhanden, heute global hartkodiert.\n\n(3) STILLE LESEN-ERBEN (9 von 24): compress, crosscheck, distill, harden, harvest, post-commit, publish, reason, synthesize. Alle sind Plan-Rollen der Factory-Kette. Fail-closed ohne vorherige Kopfzeilen legt sie sofort lahm - die Reihenfolge ist deshalb: erst alle 24 Rollendateien ergaenzen, dann den Fallback entfernen.\n\n(4) WIDERSPRUCH preflight: `pipeline.mjs:60` fuehrt die Rolle weiter in ROLLEN; `roles/preflight.txt`, `jobs/preflight.json` und `tools.mjs:6` (`run_command`) existieren. `AGENTS.md` Regel 2 erklaert die Rolle fuer entfernt. Ein Plan kann sie also heute starten. Eigener Befund, P1, nicht Teil des Schnitts.\n\n(5) VERZEICHNIS-SCAN: 24 Dateien, ausschliesslich `.txt`, kein README, keine Unterordner. `readdirSync` ist nicht sortiergarantisiert, `.sort()` ist Pflicht. Zwei Dateien duerfen nicht planbar werden: `preflight` (entfernt) und `distill` (wird von `scheduler.mjs:16` und `job-plan.mjs:67` automatisch angehaengt, `job-plan.mjs:80` verbietet sie im Plan). Der Scan braucht deshalb ein Merkmal je Datei (z.B. `PLANBAR: nein`), sonst ist Ableiten sofort falsch. Ausserdem strippt `run.mjs:164` nur `^SKILLS:`-Zeilen; jede neue Kopfzeile landet wortwoertlich im Prompt, wenn der Renderer sie nicht mit entfernt.\n\n(6) IST-GLEICHHEIT, damit Ableiten nichts aendert: Dateien 24 == ROLLEN 24, Mengen identisch. HANDOFF_ZIELE 21 und HANDOFF_FAEHIG 21 sind echte Teilmengen. Asymmetrien, die als zwei getrennte Merkmale erhalten bleiben muessen: ROLLEN ohne Ziel = distill, post-commit, preflight; FAEHIG ohne Ziel = post-commit; ZIEL ohne FAEHIG = publish.",
+  "belege": [
+    "grep -rn ROLLEN HANDOFF_ZIELE HANDOFF_FAEHIG WERKZEUG_SETS in .agents_factory/ci => Exit 0",
+    "ls -1 .agents_factory/roles => Exit 0, 24 Dateien, nur .txt",
+    "sed -n 128,160p .agents_factory/ci/run.mjs => Exit 0, role-Datei ohne try/catch",
+    "sed -n 100,138p .agents_factory/ci/job-plan.mjs => Exit 0, handoffPruefung fail-closed",
+    "python3 Vergleich der Mengen gegen roles-Dateien => Exit 0, 24/24/21/21/15",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0",
+    "Befund preflight-Rolle entfernt, stiller LESEN-Fallback jetzt Exit 2 im Lauf => Exit 0"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "T-10 umsetzen mit dieser Reihenfolge: (a) alle 24 Rollendateien um PLANBAR/HANDOFF/ZIEL/WERKZEUGE ergaenzen und `run.mjs:164` mit strippen, (b) dann Sets aus dem Verzeichnis ableiten und Fallback entfernen, (c) Asymmetrien aus (6) als Test festschreiben. preflight-Widerspruch als eigener Task.",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T12:10:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:26:57.122Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:26:57.149Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:28:05.187Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:39:30.831Z",
+      "von": "static-analyst"
+    }
+  ]
+}

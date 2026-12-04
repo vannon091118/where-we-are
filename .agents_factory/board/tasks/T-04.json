@@ -1,0 +1,64 @@
+{
+  "id": "T-04",
+  "titel": "Aussagen, die bei sechs Slots und einem Board falsch werden",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "kontext",
+  "slot": 4,
+  "agent": "orchestrator",
+  "ziel": "Jede Aussage in AGENTS.md, README.txt, CLAUDE.md und docs/ finden, die der Zwei-Agenten-Grenze oder dem fehlenden Board widerspricht, und die kleinste korrekte Fassung nennen.",
+  "abnahme": [
+    "Jede Fundstelle steht mit Pfad, Zeilennummer und Zitat im Ergebnis.",
+    "Zu jeder Fundstelle steht die kleinste Korrektur, die den Satz wahr macht, ohne neue Doku anzulegen.",
+    "Es steht im Ergebnis, welche Saetze ausdruecklich wahr bleiben und nicht angefasst werden."
+  ],
+  "dateien": [
+    "AGENTS.md",
+    ".agents_factory/README.txt",
+    "CLAUDE.md",
+    "docs/00-governance/agent-workflow.md"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "Vier Dokumente gelesen, Widerspruchspass am Baum, Zitate mit Zeile belegt",
+  "ergebnis": "BEFUND 1 P0: AGENTS.md:11 nennt zweimal die Zwei-Agenten-Grenze und sagt: Slot B startet keinen dritten Agenten. Kleinste Korrektur: Grenze als Slot-Grenze benennen und auf sechs Slots (2 x 3) stellen; Slot B bleibt Review-Reservierung innerhalb der sechs, aus drittem Agenten wird siebter Slot. BEFUND 2 P1: .agents_factory/README.txt:289 Ueberschrift Pipeline (async, Inbox, zwei Worker) -> Slots aus AGENT_MAX_WORKERS. BEFUND 3 P1: README.txt:301 startet hoechstens zwei Worker -> hoechstens AGENT_MAX_WORKERS Worker, Default 2, Auftrag 6. BEFUND 4 P1: README.txt:313 Solange ein Platz der Zwei-Agenten-Grenze frei ist -> Solange ein Platz der Slot-Grenze frei ist. BEFUND 5 P1: README.txt:317 zaehlt gegen dieselbe Grenze wie die Hauptjobs, startet keinen dritten Agenten -> startet keinen zusaetzlichen Agenten. BEFUND 6 P1: README.txt:352 die hoechstens zwei Worker startet -> hoechstens AGENT_MAX_WORKERS Worker. BEFUND 7 P1: docs/00-governance/agent-workflow.md:3 ausserhalb der Zwei-Agenten-Grenze -> ausserhalb der Slot-Grenze. BEFUND 8 P1: Das Board ist nirgends dokumentiert; grep nach Agent Board findet nur .agents_factory/ci/board.mjs selbst. Kleinste Korrektur: ein P0-Satz in AGENTS.md und ein Abschnitt in README.txt, kein neues Dokument. BEFUND 9 P2: Kommentare luegen mit: ci/scheduler.mjs:1 genau zwei Worker, ci/ci.mjs:2 die zwei Worker, ci/run-store.mjs:74 und 126 zwei Worker. BEFUND 10 P1: Die CLI-Hilfe in ci/board.mjs dokumentiert --id T-01 --claim --agent X --slot 1, tatsaechlich endet das mit BOARD: BLOCK --claim braucht einen Wert (Exit 1); nur --claim 1 und --set 1 laufen. FALSCH IST DIE ZAHL, NICHT DIE SEMANTIK. WAHR BLEIBT und darf nicht angefasst werden: AGENTS.md:5 bis 9 (kein Polling, keine Timeouts, Ereignisse steuern), README.txt:305 bis 309 (Lease, exit 97, Promise.race), README.txt:319 bis 320 (keine Fristen, keine Statusabfragen als Warteersatz), agent-workflow.md:49 bis 58 (Checkpoint und Quarantaene), CLAUDE.md ohne Aussage zur Grenze (kein Widerspruch, nur eine Luecke), pipeline.mjs:40 Default 2 (wahr als Default, falsch als Gesetz). Widerspruchstraeger sind damit AGENTS.md, README.txt und agent-workflow.md; CLAUDE.md traegt ihn nicht.",
+  "belege": [
+    "grep -rn \"Zwei-Agenten-Grenze\" --include=*.md --include=*.txt . => Exit 0",
+    "awk \"NR>=311 && NR<=319\" .agents_factory/README.txt => Exit 0",
+    "sed -n \"38,43p\" .agents_factory/ci/pipeline.mjs => Exit 0",
+    "grep -rn \"zwei Worker|hoechstens zwei|AGENT_MAX_WORKERS\" --include=*.mjs --include=*.txt . => Exit 0",
+    "node .agents_factory/ci/board.mjs --id T-04 --claim --agent kontext --slot 4 => Exit 1"
+  ],
+  "fragen": [
+    "An Orchestrator: board.mjs --set schreibt die Flags beleg/frage/blocker unter falschem Schluessel (task.beleg statt task.belege, task.frage statt task.fragen); die Belege landen nicht im Pflichtfeld. Zweitens meldet --pruefen FAIL mit T-02: CLAIMED ohne Claim, weil claim() fremde Claims ueber pruefeLease als toten Prozess raeumt, obwohl setze/pruefen den Claim als blosse Datei behandeln. Nicht mein Task, aber boardweit."
+  ],
+  "blocker": [],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T10:42:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T10:55:39.218Z",
+      "von": "kontext"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T10:55:50.051Z",
+      "von": "kontext"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T10:56:27.147Z",
+      "von": "kontext"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.210Z",
+      "von": "orchestrator"
+    }
+  ]
+}

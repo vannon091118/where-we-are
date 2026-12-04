@@ -114,6 +114,9 @@ def build_commands() -> tuple[dict, list[dict]]:
     commands.append({"op": "add", "site": store_site, "resource": resources["wood_log"], "amount": 8})
     commands.append({"op": "buildsite", "site": free_ground})
     commands.append({"op": "tick", "count": int(kernel["ticksPerDay"]) * 3})
+    # Der Startpfad gehoert in den Pruefstrom: eine neue Welt beginnt bei
+    # Jahr 0 und laeuft 120 Jahre. Sonst bliebe der Kernstart ungemessen.
+    commands.append({"op": "start", "years": 120})
     return config, commands
 
 

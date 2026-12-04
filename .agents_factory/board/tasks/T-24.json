@@ -1,0 +1,62 @@
+{
+  "id": "T-24",
+  "titel": "Sechs-Slot-Orchestrierung als Vertrag dokumentieren",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 2,
+  "agent": "orchestrator",
+  "ziel": "Neue Datei docs/00-governance/agent-orchestrierung.md: sechs Slots (2x3), Rolling Spawn, Board als Wahrheit, Claim/Status/REVIEW/DONE, Handoff, Job-Spuren, und der Fallback ohne Modellschluessel ueber .agents_factory/ci/extern.mjs plus eingebautes Spawn-Werkzeug. Mit den echten Kommandos, nicht mit Prosa ueber Prosa.",
+  "abnahme": [
+    "Jedes Kommando im Dokument ist woertlich ausfuehrbar und im Baum vorhanden.",
+    "Der Fallback ist als Grenze benannt: kein CONTRACT-Block, kein distill, kein Modellaufruf.",
+    "Datei steht in docs/INDEX.md."
+  ],
+  "dateien": [
+    "docs/00-governance/agent-orchestrierung.md",
+    "docs/INDEX.md"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "externer Slot 2 (editor) laeuft als builtin-20261204T184129-s2",
+  "ergebnis": "docs/00-governance/agent-orchestrierung.md angelegt (89 Zeilen): sechs Slots als 2x3 Aufgaben, Rolling Spawn, Board als Wahrheit mit Statusfluss aus board-regeln.mjs, Handoff und Run-Ordner (job.json/meta.json/result.md/exit.json, CONTRACT nur bei Modelljobs) sowie der keyless Fallback ueber extern.mjs mit ausdruecklicher Grenze (kein Modellaufruf, kein CONTRACT, kein distill, kein Manifest-Eintrag). Jedes Kommando ist woertlich ausprobiert; die Abweisungen sind mit Exit und Ausgabe zitiert. Eintrag in docs/INDEX.md hinter agent-operating-model. Preflight meldet nur den fehlenden Stempel (config/run-evidence.json), den der Main-Agent nach seinen Aenderungen setzt; Datei- und Pfadpruefung ist unauffaellig.",
+  "belege": [
+    "node .agents_factory/ci/board.mjs --liste => Exit 0",
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0 (BOARD: PASS)",
+    "make board-check => Exit 0",
+    "node .agents_factory/ci/board.mjs --id T-24 --set --status DONE => Exit 1 (IN_PROGRESS -> DONE nicht erlaubt)",
+    "node .agents_factory/ci/board.mjs --id T-24 --claim --agent fremd --slot 4 => Exit 1 (T-24 ist IN_PROGRESS)",
+    "node .agents_factory/ci/extern.mjs --status => Exit 0",
+    "python3 scripts/preflight.py => Exit 1, nur Blockade config/run-evidence.json (Stempel fehlt, Main-Schritt)"
+  ],
+  "fragen": [],
+  "blocker": [],
+  "naechste_aktion": "claim mit --slot 1..6 und --agent <rolle>",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T18:20:00Z",
+      "von": "orchestrator"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T18:41:29.157Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T18:41:29.185Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T18:44:09.031Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T18:46:25.645Z",
+      "von": "orchestrator"
+    }
+  ]
+}

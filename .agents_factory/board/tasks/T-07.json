@@ -1,0 +1,65 @@
+{
+  "id": "T-07",
+  "titel": "Board-Reparatur gegen die vierzehn Red-Team-Befunde pruefen",
+  "prioritaet": "P0",
+  "status": "DONE",
+  "rolle": "static-analyst",
+  "slot": 1,
+  "agent": "orchestrator",
+  "ziel": "Unabhaengig pruefen, ob .agents_factory/ci/board.mjs die P0- und P1-Befunde aus T-06 wirklich schliesst, und jeden Befund mit Zeilennummer als geschlossen oder offen ausweisen.",
+  "abnahme": [
+    "Je Befund aus T-06 steht geschlossen oder offen mit Zeilennummer und Beleg im Ergebnis.",
+    "Kein Befund wird mit Verweis auf die Aussage des Editors als geschlossen gewertet, sondern nur mit gelesenem Code.",
+    "Ein neu gefundener Defekt steht mit Schwere im Ergebnis, auch wenn er nicht in T-06 stand."
+  ],
+  "dateien": [
+    ".agents_factory/ci/board.mjs",
+    ".agents_factory/ci/leases.mjs",
+    ".agents_factory/board/tasks/T-06.json"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [],
+  "fortschritt": "Alle 14 Befunde aus T-06 am reparierten Code geprueft, drei neue Befunde ergaenzt.",
+  "ergebnis": "T-06 gegen board.mjs (205 Zeilen) geprueft. P0-1 GESCHLOSSEN: SCHALTER Zeile 16 kennt claim und set; beide laufen als Schalter. P0-2 GESCHLOSSEN: claim prueft reserviert Zeile 173 und verweigert ohne --force (Exit 1 belegt), atomar ist openSync wx Zeile 183; Rest-Risiko: --force nimmt jeden Claim mit toter PID, was fuer Host-Agenten immer zutrifft. P0-3 GESCHLOSSEN: pruefeId Zeile 56 in claimPfad Zeile 65, --id ../../etc Exit 1. P0-4 GESCHLOSSEN: FELDER Zeile 31 schreibt beleg auf belege, pruefen meldet Restfelder. P1-5 TEILWEISE: Eigentuemerpruefung Zeile 140 greift nur mit --agent; ohne --agent schreibt jeder in eine fremde geclaimte Task, keine Revision gegen Lost Update. P1-6 GESCHLOSSEN: claim lehnt offene Abhaengigkeit Zeile 166 ab. P1-7 OFFEN: Temp-Datei Zeile 75 liegt weiter in tasks/, nach Absturz macht bundle_reste.py daraus Gate-FAIL. P2-8 OFFEN: nur Laenge geprueft (Zeile 146, 246), kein Format Kommando plus Exit. P2-9 GESCHLOSSEN: schreibe Zeile 148-149 vor frei Zeile 150. P2-10 GESCHLOSSEN: inhaber Zeile 98 faengt Parse-Fehler, frei raeumt. P2-11 OFFEN und belegt: --satus quatsch wird still geschluckt, Exit 0. P2-12 GESCHLOSSEN: Slotbereich und Doppelbelegung Zeile 122-127. P3-13 und P3-14 OFFEN (kein fsync, unbegrenzter Verlauf, Symlink in tasks/). NEU N-1 P1: der Claim-Reparaturpfad erzeugt einen ungueltigen Verlauf, claim erlaubt Status CLAIMED (Zeile 161), setzt CLAIMED erneut und schreibt den Eintrag; UEBERGAENGE Zeile 19 erlaubt das nicht, pruefen meldet Verlauf CLAIMED auf CLAIMED unerlaubt. NEU N-2 P1: stiller Claim-Entzug, setze ruft frei mit force (Zeile 150), und weil die Eigentuemerpruefung ohne --agent entfaellt, loescht jeder fremde Claim durch Setzen auf REVIEW. NEU N-3 P2: Slot-Anzeige luegt, REVIEW-Tasks behalten ihre Slotnummer in --liste, obwohl der Slot frei ist. NEU N-4 P2: --liste ignoriert --id, keine Einzelansicht.",
+  "belege": [
+    "node .agents_factory/ci/board.mjs --pruefen => Exit 0",
+    "node .agents_factory/ci/board.mjs --id T-07 --claim --agent static-analyst --slot 1 => Exit 0",
+    "node .agents_factory/ci/board.mjs --id T-07 --claim --agent static-analyst --slot 1 (zweiter Claim) => Exit 1",
+    "node .agents_factory/ci/board.mjs --id ../../etc --frei => Exit 1",
+    "node .agents_factory/ci/board.mjs --id T-07 --set --status IN_PROGRESS --satus quatsch => Exit 0"
+  ],
+  "fragen": [
+    "N-1: soll CLAIMED auf CLAIMED im Verlauf erlaubt werden oder soll der Reparaturpfad den Eintrag ueberspringen?"
+  ],
+  "blocker": [
+    "N-2 P1: fremder Claim ist ohne --force loeschbar, weil setze die Eigentuemerpruefung ohne --agent ueberspringt (Zeile 140 gegen Zeile 150)."
+  ],
+  "naechste_aktion": "abgenommen; Folgearbeiten stehen in T-10 und T-11",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T11:05:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:01:18.272Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:01:18.382Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:01:49.312Z",
+      "von": "static-analyst"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T11:03:15.270Z",
+      "von": "orchestrator"
+    }
+  ]
+}

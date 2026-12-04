@@ -128,8 +128,7 @@ const simcore_buoyancy_object_t *world_buoyancy_object(const simcore_world_t *wo
 
 struct simcore_world {
     int           initialized;
-    uint64_t      seed;
-    int64_t       tick;
+    uint64_t      seed;  int64_t tick;  int32_t year;
     uint32_t      site_count;
     int32_t       ticks_per_day;
     int64_t       food_per_day_milli;

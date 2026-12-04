@@ -17,7 +17,7 @@ LISTE = "config/bundle-reste.txt"
 # Lokale Workflow-Marken: Freigabe und Checkpoint-Stand existieren nur auf
 # einem Arbeitsplatz mit offenem Vorgang. Sie stehen in keiner Basis, sind
 # nicht versioniert und gehoeren deshalb in keine Erwartungsliste.
-MARKEN = frozenset({"COMMIT.OK", "Status.0", "Status.1"})
+MARKEN = frozenset({"COMMIT.OK", "Status.0", "Status.1", ".env"})
 
 
 def marke(rel: str) -> bool:

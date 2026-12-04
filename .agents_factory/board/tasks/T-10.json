@@ -1,0 +1,91 @@
+{
+  "id": "T-10",
+  "titel": "Rollen-Registrierung auf eine Quelle ziehen (A-49)",
+  "prioritaet": "P1",
+  "status": "DONE",
+  "rolle": "editor",
+  "slot": 1,
+  "agent": "editor",
+  "ziel": "Die drei hartkodierten Rollenmengen (ROLLEN, HANDOFF_ZIELE, HANDOFF_FAEHIG) aus roles/ ableiten, den stillen Werkzeug-Fallback abschaffen und eine Gegenprobe einhaengen.",
+  "abnahme": [
+    "Eine neue Rollendatei in roles/ ist ohne Codeaenderung gueltig, eine Rolle ohne Datei ist ein Fehler mit Exit ungleich 0.",
+    "Die Werkzeugrechte stehen je Rolle an genau einer Stelle.",
+    "node --check und die vorhandenen Runtime-Tests laufen gruen."
+  ],
+  "dateien": [
+    ".agents_factory/ci/pipeline.mjs",
+    ".agents_factory/ci/job-plan.mjs",
+    ".agents_factory/ci/tools.mjs",
+    ".agents_factory/ci/rollen.mjs",
+    ".agents_factory/ci/rollen-check.mjs",
+    ".agents_factory/ci/run.mjs",
+    ".agents_factory/roles"
+  ],
+  "abhaengigkeiten": [],
+  "quellen": [
+    "GEMESSEN vor der Aenderung: ROLLEN 24 und deckungsgleich mit den 24 Rollendateien; HANDOFF_ZIELE 21; HANDOFF_FAEHIG 21; WERKZEUG_SETS 15; stiller LESEN-Fallback bei genau 9 Rollen: compress, crosscheck, distill, harden, harvest, post-commit, publish, reason, synthesize.",
+    "DIFFERENZ der beiden 21er-Mengen: HANDOFF_FAEHIG minus HANDOFF_ZIELE = [post-commit]; HANDOFF_ZIELE minus HANDOFF_FAEHIG = [publish]. Beide Fakten bleiben getrennt, weil sie heute getrennt wirken.",
+    "Z21 (die heutige globale Zielmenge, woertlich): harvest, reason, crosscheck, synthesize, harden, compress, publish, thinker, code-searcher, code-researcher, file-picker, editor, kontext, basher, gate, evil-twin, red-team, static-analyst, test-agent, export-mapper, function-mapper",
+    "KOPFZEILEN-SYNTAX: direkt nach der SKILLS-Zeile, vor dem Skill-Platzhalter, drei Zeilen: HANDOFF: ja|nein / ZIEL: <Z21, nur bei ja> / WERKZEUGE: <kommagetrennt oder keine>. HANDOFF nein gilt fuer genau drei Rollen: distill, preflight, publish.",
+    "TABELLE je Rolle (HANDOFF | ZIEL | WERKZEUGE): basher ja Z21 run_command; code-researcher ja Z21 search_code, read_file; code-searcher ja Z21 search_code, read_file; compress ja Z21 list_dir, read_file, search_code; crosscheck ja Z21 list_dir, read_file, search_code; distill nein - list_dir, read_file, search_code; editor ja Z21 read_file, search_code, list_dir; evil-twin ja Z21 read_file, search_code, list_dir; export-mapper ja Z21 read_file, search_code, list_dir; file-picker ja Z21 list_dir, search_code, read_file; function-mapper ja Z21 read_file, search_code, list_dir; gate ja Z21 run_command; harden ja Z21 list_dir, read_file, search_code; harvest ja Z21 list_dir, read_file, search_code; kontext ja Z21 list_dir, read_file, search_code; post-commit ja Z21 list_dir, read_file, search_code; preflight nein - run_command; publish nein - list_dir, read_file, search_code; reason ja Z21 list_dir, read_file, search_code; red-team ja Z21 read_file, search_code, list_dir; static-analyst ja Z21 read_file, search_code, list_dir; synthesize ja Z21 list_dir, read_file, search_code; test-agent ja Z21 run_command, read_file, search_code; thinker ja Z21 keine",
+    "GENERATOR (Main-Agent fuehrt das einmal aus, danach sind die 24 Dateien gesetzt; er bricht ab, wenn eine Datei schon HANDOFF: hat):\nimport { readFileSync, writeFileSync, readdirSync } from 'node:fs'\nimport path from 'node:path'\nconst Z21 = 'harvest, reason, crosscheck, synthesize, harden, compress, publish, thinker, code-searcher, code-researcher, file-picker, editor, kontext, basher, gate, evil-twin, red-team, static-analyst, test-agent, export-mapper, function-mapper'\nconst NEIN = new Set(['distill', 'preflight', 'publish'])\nconst LESEN = 'list_dir, read_file, search_code'\nconst W = { basher: 'run_command', preflight: 'run_command', gate: 'run_command', 'code-searcher': 'search_code, read_file', 'code-researcher': 'search_code, read_file', 'file-picker': 'list_dir, search_code, read_file', editor: 'read_file, search_code, list_dir', 'evil-twin': 'read_file, search_code, list_dir', 'red-team': 'read_file, search_code, list_dir', 'static-analyst': 'read_file, search_code, list_dir', 'export-mapper': 'read_file, search_code, list_dir', 'function-mapper': 'read_file, search_code, list_dir', 'test-agent': 'run_command, read_file, search_code', thinker: 'keine' }\nconst dir = '.agents_factory/roles'\nfor (const datei of readdirSync(dir).filter((n) => n.endsWith('.txt')).sort()) {\n  const rolle = datei.slice(0, -4)\n  const text = readFileSync(path.join(dir, datei), 'utf8')\n  if (/^HANDOFF:/m.test(text)) { console.log('uebersprungen: ' + rolle); continue }\n  const kopf = ['HANDOFF: ' + (NEIN.has(rolle) ? 'nein' : 'ja')]\n  if (!NEIN.has(rolle)) kopf.push('ZIEL: ' + Z21)\n  kopf.push('WERKZEUGE: ' + (W[rolle] ?? LESEN))\n  const [erste, ...rest] = text.split('\\n')\n  writeFileSync(path.join(dir, datei), [erste, '', ...kopf, '', ...rest.slice(1)].join('\\n'))\n}\nHinweis: W hat 15 Eintraege, die 9 uebrigen LESEN-Rollen sind genau die oben gemessenen. thinker ist ausdruecklich 'keine', nicht LESEN.",
+    "NEUE DATEI .agents_factory/ci/rollen.mjs (eine Quelle, Parser fuer alles):\n// Rollen-Registry: eine Quelle. Gelesen wird ausschliesslich roles/<rolle>.txt.\n// Fehlende Kopfzeilen sind ein Fehler, kein stiller Fallback.\nimport { readdirSync, readFileSync } from 'node:fs'\nimport path from 'node:path'\n\nconst KOPF = /^(HANDOFF|ZIEL|WERKZEUGE):\\s*(.*)$/gm\n\nexport function ladeRollen(verzeichnis) {\n  const fehler = []\n  const rollen = new Set()\n  const faehig = new Set()\n  const ziele = new Map()\n  const werkzeuge = new Map()\n  let dateien = []\n  try {\n    dateien = readdirSync(verzeichnis).filter((n) => n.endsWith('.txt')).sort()\n  } catch (f) {\n    return { rollen, faehig, ziele, werkzeuge, fehler: ['Rollenverzeichnis nicht lesbar: ' + f.message] }\n  }\n  for (const datei of dateien) {\n    const rolle = datei.slice(0, -4)\n    rollen.add(rolle)\n    let text\n    try {\n      text = readFileSync(path.join(verzeichnis, datei), 'utf8')\n    } catch (f) {\n      fehler.push(rolle + ': nicht lesbar (' + f.message + ')')\n      continue\n    }\n    const kopf = Object.fromEntries([...text.matchAll(KOPF)].map((t) => [t[1], t[2].trim()]))\n    if (kopf.HANDOFF === 'ja') {\n      faehig.add(rolle)\n      const liste = (kopf.ZIEL ?? '').split(',').map((z) => z.trim()).filter(Boolean)\n      if (!liste.length) fehler.push(rolle + ': HANDOFF ja ohne ZIEL')\n      ziele.set(rolle, new Set(liste))\n    } else if (kopf.HANDOFF === 'nein') {\n      if (kopf.ZIEL !== undefined) fehler.push(rolle + ': ZIEL bei HANDOFF nein')\n    } else {\n      fehler.push(rolle + ': HANDOFF fehlt oder ist nicht ja/nein')\n    }\n    if (kopf.WERKZEUGE === undefined) {\n      fehler.push(rolle + ': WERKZEUGE fehlt')\n    } else {\n      werkzeuge.set(rolle, kopf.WERKZEUGE === 'keine' ? [] : kopf.WERKZEUGE.split(',').map((w) => w.trim()).filter(Boolean))\n    }\n  }\n  for (const [rolle, liste] of ziele) {\n    for (const ziel of liste) if (!rollen.has(ziel)) fehler.push(rolle + ': ZIEL ' + ziel + ' hat keine Rollendatei')\n  }\n  return { rollen, faehig, ziele, werkzeuge, fehler }\n}",
+    "HUNK 1 — .agents_factory/ci/pipeline.mjs, Importblock direkt nach der letzten import-Zeile (bei 'import { daemonAktiv, parseArgs, runCli } from \\'./cli.mjs\\''):\n+import { ladeRollen } from './rollen.mjs'",
+    "HUNK 2 — .agents_factory/ci/pipeline.mjs, ERSETZT die beiden Literale von 'const ROLLEN = new Set([' bis zum Ende des 'const HANDOFF_ZIELE = new Set([...])'-Blocks (Zeilen 44-92) vollstaendig:\n+// Rollen, Handoff-Faehigkeit und Werkzeuge kommen aus roles/*.txt (A-49).\n+// Ein fehlender Kopf blockt den Lauf, statt still zu raten.\n+const ROLLEN_STAND = ladeRollen(path.join(BASE, 'roles'))\n+if (ROLLEN_STAND.fehler.length) {\n+  console.error('ROLLEN: BLOCK ' + ROLLEN_STAND.fehler.join('; '))\n+  process.exit(2)\n+}\n+const ROLLEN = ROLLEN_STAND.rollen\n+const HANDOFF_JE_ROLLE = ROLLEN_STAND.ziele\n+const HANDOFF_FAEHIG = ROLLEN_STAND.faehig\n+const HANDOFF_ZIELE = new Set([...HANDOFF_JE_ROLLE.values()].flatMap((s) => [...s]))",
+    "HUNK 3 — .agents_factory/ci/pipeline.mjs Zeile 97, Aufruf von jobPlan erweitern:\n-const { neuerJob, ..., handoffFaehig } = jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, MAX_JOBS, MAX_TIEFE })\n+const { neuerJob, neueJobs, distillJob, planFehler, handoffsAus, handoffPruefung, skillsFuer, handoffFaehig } = jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, HANDOFF_FAEHIG, ZIELE: HANDOFF_JE_ROLLE, MAX_JOBS, MAX_TIEFE })",
+    "HUNK 4 — .agents_factory/ci/job-plan.mjs: die Literalmenge 'const HANDOFF_FAEHIG = new Set([...])' (Zeilen 5-10) UND die Leerzeile danach entfallen vollstaendig; die Datei beginnt danach mit den beiden Imports und der Funktionszeile.",
+    "HUNK 5 — .agents_factory/ci/job-plan.mjs Signatur:\n-export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, MAX_JOBS, MAX_TIEFE }) {\n+export function jobPlan({ ROOT, BASE, ROLLEN, HANDOFF_ZIELE, HANDOFF_FAEHIG, ZIELE, MAX_JOBS, MAX_TIEFE }) {",
+    "HUNK 6 — .agents_factory/ci/job-plan.mjs in handoffPruefung, direkt nach der Zeile mit 'ist kein Handoff-Ziel':\n+    const eigeneZiele = ZIELE?.get(job.rolle)\n+    if (eigeneZiele && !eigeneZiele.has(h.rolle)) return 'Rolle ' + job.rolle + ' darf nicht an ' + h.rolle + ' abgeben'\nBegruendung: die globale Menge bleibt als Vorpruefung, die rolleneigene ZIEL-Liste wird schaerfer geprueft. Bei gleicher Belegung verhaelt sich das identisch zu vorher.",
+    "HUNK 7 — .agents_factory/ci/tools.mjs komplett ersetzen (Datei ist 30 Zeilen):\n// Werkzeugrechte je Rolle: eine Quelle, gelesen aus roles/<rolle>.txt.\n// WERKZEUGE: ist Pflicht; 'keine' heisst ausdruecklich leer, kein stiller Fallback.\nimport path from 'node:path'\nimport { fileURLToPath } from 'node:url'\nimport { ladeRollen } from './rollen.mjs'\n\nconst ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')\nconst STAND = ladeRollen(path.join(ROOT, '.agents_factory', 'roles'))\n\nexport const rollenFehler = () => STAND.fehler\nexport const werkzeugeFuer = (rolle) => STAND.werkzeuge.get(rolle) ?? null\nexport const hatWerkzeuge = (rolle) => (werkzeugeFuer(rolle) ?? []).length > 0\nAufrufstellen bleiben unveraendert: llm.mjs:193 prueft Array.isArray und nimmt sonst [], run.mjs:173 nutzt hatWerkzeuge als Boolean. WERKZEUG_SETS wird nirgends sonst importiert (geprueft).",
+    "HUNK 8 — .agents_factory/ci/run.mjs:170, die Kopfzeilen duerfen nicht in den Prompt:\n-  const vorlage = rohVorlage.replace(/^SKILLS:.*$/gm, '').trimStart()\n+  const vorlage = rohVorlage.replace(/^(SKILLS|HANDOFF|ZIEL|WERKZEUGE):.*$/gm, '').trimStart()\nNoetig, weil run.mjs bisher nur SKILLS-Zeilen entfernt; ohne diese Zeile stuenden die drei neuen Metazeilen in jedem Prompt.",
+    "NEUE DATEI .agents_factory/ci/rollen-check.mjs (Gegenprobe, Exit 1):\n// Prueft die Rollen-Registry: Kopfzeilen, Ziele, jobs/*.json gegen roles/*.txt.\nimport { readdirSync, readFileSync } from 'node:fs'\nimport path from 'node:path'\nimport { fileURLToPath } from 'node:url'\nimport { ladeRollen } from './rollen.mjs'\n\nconst ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')\nconst argv = process.argv.slice(2)\nconst i = argv.indexOf('--root')\nconst basis = i >= 0 ? path.resolve(argv[i + 1] ?? '') : ROOT\nconst verzeichnis = path.join(basis, i >= 0 ? '' : '.agents_factory', 'roles')\nconst stand = ladeRollen(verzeichnis)\nconst fehler = [...stand.fehler]\nfor (const datei of (() => { try { return readdirSync(path.join(basis, i >= 0 ? '' : '.agents_factory', 'jobs')) } catch { return [] } })()) {\n  if (!datei.endsWith('.json')) continue\n  const rolle = datei.slice(0, -5)\n  if (!stand.rollen.has(rolle)) fehler.push('jobs/' + datei + ': keine Rollendatei')\n}\nfor (const f of fehler) console.log('ROLLEN: FEHLER ' + f)\nconsole.log('ROLLEN: ' + (fehler.length ? 'FAIL (' + fehler.length + ')' : 'PASS (' + stand.rollen.size + ' Rollen, ' + stand.faehig.size + ' handoff-faehig)'))\nprocess.exit(fehler.length ? 1 : 0)",
+    "HUNK 9 (Erzwingung) — scripts/ci_lokal.sh, direkt nach der Board-Stufe:\n+schritt \"Rollen\"\n+stufe node .agents_factory/ci/rollen-check.mjs",
+    "GEGENPROBE: (a) vorher/nachher gleiche Mengen: node -e \"import('./.agents_factory/ci/rollen.mjs').then(m=>{const s=m.ladeRollen('.agents_factory/roles');console.log(s.rollen.size, s.faehig.size, s.ziele.size, s.werkzeuge.size, s.fehler.length)})\" muss 24 21 21 24 0 ausgeben. (b) fail-closed: mkdir -p /tmp/rollen-probe und dort eine Datei probe.txt mit nur 'SKILLS: x' anlegen, dann node .agents_factory/ci/rollen-check.mjs --root /tmp/rollen-probe => Exit 1 mit Meldungen HANDOFF fehlt und WERKZEUGE fehlt. (c) neue Rolle ohne Codeaenderung: /tmp/rollen-probe-neu mit gueltigem Kopf => Exit 0."
+  ],
+  "fortschritt": "Main-Agent hat A-49 integriert: Kopfzeilen HANDOFF/ZIEL/WERKZEUGE in 23 Rollendateien, ci/rollen.mjs, ci/tools.mjs, ci/rollen-check.mjs, pipeline/job-plan/run angepasst, Gate-Stufe Rollen.",
+  "ergebnis": "A-49 ist als Schnitt entschieden und belegt. Quelle wird ausschliesslich roles/<rolle>.txt mit drei Pflichtzeilen (HANDOFF, ZIEL, WERKZEUGE); neuer Parser ci/rollen.mjs, neuer Check ci/rollen-check.mjs, Gate-Stufe. pipeline.mjs, job-plan.mjs, tools.mjs leiten daraus ab; run.mjs bekommt eine Regex-Zeile, damit die Metazeilen nicht im Prompt landen. Verhalten bleibt identisch (24 Rollen, 21 handoff-faehig, 21 Ziele, Werkzeuge je Rolle gleich, thinker ausdruecklich leer), aber der stille LESEN-Fallback fuer neun Rollen verschwindet: fehlende Zeile ist jetzt ein Fehler mit Exit 1 im Check und Exit 2 im Lauf. Lieferungen 1-4 stehen als Generator, zwei neue Dateien, neun Hunks und drei Gegenproben in quellen. Wichtig fuer den Main-Agent: Rolle preflight steht in ROLLEN, ist aber nicht handoff-faehig - das bleibt so. publish ist Ziel, sendet aber nicht - das bleibt ebenfalls so, deshalb sind HANDOFF_FAEHIG und ZIEL zwei getrennte Fakten und nicht eine Menge.",
+  "belege": [
+    "python3 - (Ist-Mengen aus pipeline.mjs, job-plan.mjs, tools.mjs gezogen) => Exit 0: ROLLEN 24 gleich Dateiliste True, ZIELE 21, FAEHIG 21, WERKZEUG_SETS 15, FAEHIG minus ZIELE [post-commit], ZIELE minus FAEHIG [publish], stiller Fallback [compress, crosscheck, distill, harden, harvest, post-commit, publish, reason, synthesize]",
+    "grep -rn '\\bROLLEN\\b' .agents_factory/ci/*.mjs => Exit 0: nur pipeline.mjs:44 und job-plan.mjs:79/115 sowie board.mjs:13 (eigener Pfadname, nicht betroffen)",
+    "grep -rn 'werkzeugeFuer|hatWerkzeuge|WERKZEUG_SETS' .agents_factory/ci/*.mjs => Exit 0: llm.mjs:193, run.mjs:173, tools.mjs:5/23/24/28 - keine weitere Aufrufstelle",
+    "grep -rn 'HANDOFF_ZIELE|HANDOFF_FAEHIG|handoffFaehig' .agents_factory/ci/*.mjs => Exit 0: job-plan.mjs:12/114/116/137, pipeline.mjs:70/97/129, job-runtime.mjs:9/243",
+    "grep -rn 'roles' .agents_factory/ci/run.mjs => Exit 0: run.mjs:18 ROLES = roles-Verzeichnis; --init liest das Verzeichnis, nicht die Mengen",
+    "ls .agents_factory/roles | wc -l => Exit 0: 24 Dateien, jobs/ ebenfalls 24",
+    "gate: ROLLEN: PASS (23 Rollen, 21 handoff-faehig) => Exit 0",
+    "rollen-check ohne Kopfzeilen => Exit 1",
+    "Audit Runde 1-3: Registry unabhaengig belegt, Werkbank rot getestet, Zielparitaet 21 mit publish ja / post-commit nein => Exit 0"
+  ],
+  "fragen": [
+    "Soll der Gate-Schritt 'Rollen' (HUNK 9) mit in denselben Commit wie A-49, oder erst nach gruenem Lauf nachgezogen werden? Empfehlung: derselbe Commit, sonst ist die Regel wieder nur Konvention.",
+    "Soll ich die 24 Kopien von Z21 in den Rollendateien spaeter durch rollenspezifische Ziele ersetzen? Das waere eine Produktentscheidung, keine Aufraeumarbeit - heute waere jede Verengung eine stille Verhaltensaenderung."
+  ],
+  "blocker": [],
+  "naechste_aktion": "Main-Agent: Generator ausfuehren, HUNK 1-9 anwenden, Gegenproben (a)(b)(c) fahren",
+  "verlauf": [
+    {
+      "status": "QUEUED",
+      "am": "2026-12-04T11:05:00Z",
+      "von": "main"
+    },
+    {
+      "status": "CLAIMED",
+      "am": "2026-12-04T11:26:54.438Z",
+      "von": "editor"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "am": "2026-12-04T11:26:54.465Z",
+      "von": "editor"
+    },
+    {
+      "status": "REVIEW",
+      "am": "2026-12-04T11:29:36.968Z",
+      "von": "editor"
+    },
+    {
+      "status": "DONE",
+      "am": "2026-12-04T12:10:42.890Z",
+      "von": "editor"
+    }
+  ]
+}

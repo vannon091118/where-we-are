@@ -1,0 +1,9 @@
+- python3 scripts/preflight.py => Exit 0
+- make audit => Exit 0
+- python3 scripts/preflight_verlauf.py --self-test => Exit 0
+- python3 scripts/audit_pruefen.py --self-test => Exit 0
+- python3 scripts/audit_abnahme.py --self-test => Exit 0
+- bash -n scripts/abnahme_merge.sh => Exit 0
+- git rev-parse HEAD => Exit 0
+- git status --porcelain => Exit 0
+- git ls-files => Exit 0
