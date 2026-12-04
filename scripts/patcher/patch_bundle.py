@@ -64,12 +64,20 @@ _VERFOLGT: dict[str, frozenset[str]] = {}
 
 
 def _verfolgt(root: Path) -> frozenset[str]:
-    """Dateien unter audit/, die im HEAD committet sind; nur die sind ausgenommen."""
+    """Dateien unter audit/, die im HEAD oder im Index stehen.
+
+    Der Index zaehlt mit, weil ein frischer Bericht erst durch seinen eigenen
+    Commit in HEAD kommt; ohne diese Zeile blockiert der Laufbeleg genau den
+    Commit, der den Bericht bringt.
+    """
     schluessel = str(root)
     if schluessel not in _VERFOLGT:
-        lauf = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "--name-only", "HEAD", "--",
-                               quellen.AUDIT_ORDNER], capture_output=True, text=True)
-        dateien = {z.strip() for z in lauf.stdout.splitlines() if z.strip()} if lauf.returncode == 0 else set()
+        dateien: set[str] = set()
+        for args in (("ls-tree", "-r", "--name-only", "HEAD"), ("ls-files",)):
+            lauf = subprocess.run(["git", "-C", str(root), *args, "--", quellen.AUDIT_ORDNER],
+                                  capture_output=True, text=True)
+            if lauf.returncode == 0:
+                dateien |= {z.strip() for z in lauf.stdout.splitlines() if z.strip()}
         _VERFOLGT[schluessel] = frozenset(dateien)
     return _VERFOLGT[schluessel]
 
