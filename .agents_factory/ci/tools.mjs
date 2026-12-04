@@ -9,6 +9,5 @@ const STAND = ladeRollen(path.join(ROOT, '.agents_factory', 'roles'))
 
 export const rollenStand = () => STAND
 export const rollenFehler = () => STAND.fehler
-export const handoffZiele = () => STAND.handoffZiele
 export const werkzeugeFuer = (rolle) => STAND.werkzeuge.get(rolle) ?? null
 export const hatWerkzeuge = (rolle) => (werkzeugeFuer(rolle) ?? []).length > 0
