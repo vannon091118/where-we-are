@@ -282,7 +282,7 @@ static simcore_result_t longterm_run(simcore_world_t *world, int32_t start_year,
     }
     out_view->module_years = (uint32_t)years * active;
     out_view->trace_digest = chain;
-    out_view->end_year = start_year + years;
+    out_view->end_year = start_year + years; world->year = out_view->end_year;
     out_view->population_end = world_lt_total_population(world);
     world_lt_count_regions(world, out_view->regions, &out_view->dominant,
                            &out_view->factions_alive);

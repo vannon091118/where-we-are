@@ -19,10 +19,20 @@ simcore_result_t world_load_regions(simcore_world_t *world, const uint8_t *buffe
         return SIMCORE_OK;
     }
     const uint8_t *head = buffer + blocks->regions_offset;
-    if (read_u32_le(head + 4) != (uint32_t)SIMCORE_MAX_REGIONS) {
+    size_t pos = 8;
+    if (blocks->has_year) {
+        if (read_u32_le(head + 4) != REGION_BLOCK_VERSION) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+        world->year = read_i32_le(head + 8);
+        if (world->year < 0 || world->year > SIMCORE_LONGTERM_MAX_YEARS) {
+            return SIMCORE_ERR_SAVE_CORRUPT;
+        }
+        pos = 16;
+    }
+    if (read_u32_le(head + pos - 4) != (uint32_t)SIMCORE_MAX_REGIONS) {
         return SIMCORE_ERR_SAVE_CORRUPT;
     }
-    size_t pos = 8;
     for (uint32_t i = 0; i < SIMCORE_MAX_REGIONS; ++i) {
         simcore_region_t region = world->regions[i];
         region.col = read_i32_le(head + pos);

@@ -78,9 +78,14 @@
    je Eintrag. Er steht zuletzt, hat eine feste Groesse und wird von hinten
    erkannt; ein Save ohne ihn laedt die Welt wie bisher aus dem Seed. */
 #define REGION_BLOCK_TAG UINT32_C(0x4e474552)
+#define REGION_BLOCK_TAG_V2 UINT32_C(0x324e4752)
+#define REGION_BLOCK_VERSION 2u
 #define REGION_RECORD_SIZE 48u
 #define HISTORY_RECORD_SIZE 16u
-#define SAVE_REGION_SIZE ((size_t)(8u \
+#define SAVE_REGION_SIZE_V1 ((size_t)(8u \
+    + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE \
+    + 4u + SIMCORE_HISTORY_SLOTS * HISTORY_RECORD_SIZE))
+#define SAVE_REGION_SIZE ((size_t)(16u \
     + SIMCORE_MAX_REGIONS * REGION_RECORD_SIZE \
     + 4u + SIMCORE_HISTORY_SLOTS * HISTORY_RECORD_SIZE))
 

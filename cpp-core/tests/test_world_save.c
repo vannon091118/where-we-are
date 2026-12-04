@@ -111,7 +111,11 @@ static int save_roundtrip_keeps_world(void) {
         && simcore_init(loaded, &cfg) == SIMCORE_OK
         && simcore_load(loaded, buffer, size) == SIMCORE_OK) {
         uint32_t history_after = 0;
-        ok = simcore_get_hash(loaded, after) == SIMCORE_OK
+        int32_t year_world = -1, year_loaded = -1;
+        ok = simcore_get_year(world, &year_world) == SIMCORE_OK
+            && simcore_get_year(loaded, &year_loaded) == SIMCORE_OK
+            && year_world == 300 && year_loaded == year_world;
+        ok = ok && simcore_get_hash(loaded, after) == SIMCORE_OK
             && memcmp(before, after, sizeof(before)) == 0
             && simcore_get_history_count(loaded, &history_after) == SIMCORE_OK
             && history_after == history_before;

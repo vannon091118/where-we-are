@@ -26,11 +26,21 @@ simcore_result_t world_parse_blocks(
        darum vor allen anderen optionalen Bloecken erkannt und abgezogen. */
     if (rest >= SAVE_REGION_SIZE) {
         const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE;
-        if (read_u32_le(head) == REGION_BLOCK_TAG) {
+        if (read_u32_le(head) == REGION_BLOCK_TAG_V2) {
             out->has_regions = 1;
+            out->has_year = 1;
             out->regions_offset = (size_t)(head - buffer);
             rest -= SAVE_REGION_SIZE;
             expected += SAVE_REGION_SIZE;
+        }
+    }
+    if (!out->has_regions && rest >= SAVE_REGION_SIZE_V1) {
+        const uint8_t *head = buffer + buffer_size - 8 - SAVE_REGION_SIZE_V1;
+        if (read_u32_le(head) == REGION_BLOCK_TAG) {
+            out->has_regions = 1;
+            out->regions_offset = (size_t)(head - buffer);
+            rest -= SAVE_REGION_SIZE_V1;
+            expected += SAVE_REGION_SIZE_V1;
         }
     }
     /* Alle weiteren Blöcke werden von hinten erkannt; das Ende liegt jetzt vor

@@ -135,6 +135,27 @@ static int world_stays_playable(void) {
     return ok && memcmp(before, after, sizeof(before)) != 0;
 }
 
+/* Das Jahr kommt aus dem Kern, nicht aus dem Host. */
+static int year_comes_from_core(void) {
+    simcore_config_t cfg = standard_config(31);
+    simcore_world_t *world = NULL;
+    simcore_longterm_view_t view;
+    memset(&view, 0, sizeof(view));
+    int32_t year = -1;
+    int ok = simcore_create(&world) == SIMCORE_OK
+        && simcore_start_world(world, &cfg, 0, &view) == SIMCORE_OK
+        && simcore_get_year(world, &year) == SIMCORE_OK && year == 0;
+    simcore_destroy(world);
+    world = NULL;
+    ok = ok && simcore_create(&world) == SIMCORE_OK
+        && simcore_start_world(world, &cfg, 300, &view) == SIMCORE_OK
+        && simcore_get_year(world, &year) == SIMCORE_OK && year == 300;
+    ok = ok && simcore_tick(world, cfg.ticks_per_day * 360) == SIMCORE_OK
+        && simcore_get_year(world, &year) == SIMCORE_OK && year == 301;
+    simcore_destroy(world);
+    return ok;
+}
+
 static int thousand_years_stay_in_bounds(void) {
     simcore_config_t cfg = standard_config(5);
     simcore_world_t *world = NULL;
@@ -177,4 +198,5 @@ void run_world_start_tests(void) {
     CHECK("start: world stays playable", world_stays_playable());
     CHECK("start: 1000 years stay in bounds", thousand_years_stay_in_bounds());
     CHECK("start: bad starts are rejected", bad_starts_are_rejected());
+    CHECK("start: year comes from core", year_comes_from_core());
 }

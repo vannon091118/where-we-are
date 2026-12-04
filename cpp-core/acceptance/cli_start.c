@@ -15,7 +15,7 @@
 
 /* Startbedingungen Jahr 0 aus content/kernel.json. Ein Ort fuer diese Werte
    im CLI-Pfad; der Host liest dieselben Zahlen aus seinem Header. */
-static simcore_config_t start_config(uint64_t seed) {
+simcore_config_t cli_start_config(uint64_t seed) {
     simcore_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
     cfg.seed = seed;
@@ -56,7 +56,7 @@ int cli_start_command(const char *line, simcore_world_t **world) {
         emit_status(SIMCORE_ERR_INVALID_ARG);
         return 1;
     }
-    simcore_config_t cfg = start_config((uint64_t)seed);
+    simcore_config_t cfg = cli_start_config((uint64_t)seed);
     simcore_viability_t verdict;
     memset(&verdict, 0, sizeof(verdict));
     simcore_result_t status = simcore_check_start(&cfg, (int32_t)pruefung, &verdict);

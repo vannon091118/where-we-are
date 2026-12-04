@@ -272,3 +272,5 @@ cpp-core/build/world_wear.d
 cpp-core/build/world_wear.o
 cpp-core/build/world_work.d
 cpp-core/build/world_work.o
+cpp-core/build/world_year.d
+cpp-core/build/world_year.o

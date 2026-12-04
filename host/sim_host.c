@@ -15,6 +15,7 @@
 #include "m52_live.h"
 #include "longturn.h"
 #include "m6_live.h"
+#include "new_world.h"
 #include "playthrough.h"
 #include "map_demo.h"
 #include "save_check.h"
@@ -64,7 +65,8 @@ static bool is_m4_mode(const char *mode) {
                     || strcmp(mode, "--longturn-bench") == 0
                     || strcmp(mode, "--dump-draw") == 0
                     || strcmp(mode, "--field-check") == 0
-                    || strcmp(mode, "--hud") == 0);
+                    || strcmp(mode, "--hud") == 0
+                    || strcmp(mode, "--new-world") == 0);
 }
 
 static int print_recipes(void) {
@@ -94,6 +96,10 @@ static int run_m4(const char *mode, int argc, char **argv) {
     if (strcmp(mode, "--map") == 0) return host_run_map_demo();
     if (strcmp(mode, "--world") == 0) return host_run_world_demo();
     if (strcmp(mode, "--world-live") == 0) return host_run_world_live();
+    if (strcmp(mode, "--new-world") == 0) {
+        int ziel = argc > 2 ? atoi(argv[2]) : 300;
+        return host_run_new_world(ziel);
+    }
     if (strcmp(mode, "--world-live-check") == 0) return host_run_world_live_check();
     if (strcmp(mode, "--dump-draw") == 0) return host_run_dump_draw();
     if (strcmp(mode, "--field-check") == 0) return host_run_field_check();

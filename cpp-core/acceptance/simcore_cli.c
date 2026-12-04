@@ -4,6 +4,7 @@
 #include "abi_asserts.h"
 #include "cli_export.h"
 #include "cli_start.h"
+#include "cli_new_world.h"
 
 #include <inttypes.h>
 #include <stdio.h>
@@ -57,7 +58,8 @@ int main(void) {
                 (int32_t)eat_threshold, (int32_t)rest_threshold
             };
             emit_status(simcore_init(world, &config));
-        } else if (cli_start_command(line, &world)) {
+        } else if (cli_start_command(line, &world)
+                   || cli_new_world_command(line, &world)) {
             /* Startbedingungen geprueft, Welt bis Zieljahr gerechnet. */
         } else if (!world) {
             printf("{\"status\":-3}\n");

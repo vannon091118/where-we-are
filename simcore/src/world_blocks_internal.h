@@ -21,6 +21,7 @@ typedef struct {
     int has_cargo;
     size_t regions_offset;
     int has_regions;
+    int has_year;
 } simcore_blocks_t;
 simcore_result_t world_parse_blocks(const uint8_t *buffer, size_t buffer_size,
                                     size_t fixed_size, size_t payload_size,

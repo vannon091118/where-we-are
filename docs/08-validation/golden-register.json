@@ -1,14 +1,14 @@
 {
   "contentDigest": "8c1e21274ad282b9bd8856232bde4a9aae653d874d4e44bccf67f3db2e058eb8",
-  "contractAuthorization": "CHG-13",
-  "coreHash": "fd438de9c2ad04b48c7be46879b84ae7868261fdc7edf97365056b74ddd9cbb6",
+  "contractAuthorization": "CHG-15",
+  "coreHash": "6c4bf815ea41c6c2f8ac07ff55c0ae921e4a4258cc691e5c338cad93279b1de9",
   "drawHash": "49b0e13ba197297ea0245a1e28611f67db83ecd1b2b58d635dd1441e2d1e8eca",
   "generatedAt": "2026-12-04",
   "kernelPaths": "simcore",
   "note": "Erzeugt von scripts/golden.py --write. Pruefung: make golden-check.",
-  "saveSha256": "c4dc49be8f08c21d011621b515d1c6eabab4c6e60bcdb836c02e3d5a649f2c04",
-  "saveSize": 62534,
+  "saveSha256": "11062cdc932de3cc73d4fa4cce2bf8ded392834587b44ed2e5c9dcefbb6516df",
+  "saveSize": 62542,
   "schemaVersion": 1,
-  "startChange": "CHG-14 Regionen und Geschichte im Save: Startzustand traegt den Regionenblock.",
-  "startHash": "fbd7fdcabd95593fc7f025f232662d4f5d231afa0c209f057822151a31557ba2"
+  "startChange": "CHG-16 Jahr im Kern und im Save: der Startzustand traegt das Jahr im Regionenblock (RGN2).",
+  "startHash": "e83fe459eee099040f8d2a68a9335e29e72401c46efc9779ae05e5aeb84fac00"
 }

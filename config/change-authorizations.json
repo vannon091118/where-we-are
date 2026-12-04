@@ -100,6 +100,20 @@
    "reason": "Der Startzustand enthaelt jetzt den Regionenblock und damit andere Hash-Bytes; bewusste Neubindung des Start-Hashes.",
    "authorizedBy": "owner",
    "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-15",
+   "kind": "contract",
+   "reason": "Die Welt fuehrt ihr Jahr im Kern (simcore_get_year) und speichert es im Regionenblock (Kennung RGN2, mit Version); Welt-Hash und Save-Groesse aendern sich dadurch. Neubindung von Vertrag, Golden-Register und Spiegelreferenz aus echten Laeufen.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
+  },
+  {
+   "id": "CHG-16",
+   "kind": "start",
+   "reason": "Der Startzustand traegt jetzt das Jahr und die neue Blockkennung; bewusste Neubindung des Start-Hashes.",
+   "authorizedBy": "owner",
+   "date": "2026-12-04"
   }
  ]
 }

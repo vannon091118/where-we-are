@@ -8,7 +8,11 @@ size_t world_region_block_size(void) {
 
 size_t world_serialize_regions(const simcore_world_t *world, uint8_t *out) {
     size_t pos = 0;
-    write_u32_le(out + pos, REGION_BLOCK_TAG);
+    write_u32_le(out + pos, REGION_BLOCK_TAG_V2);
+    pos += 4;
+    write_u32_le(out + pos, REGION_BLOCK_VERSION);
+    pos += 4;
+    write_i32_le(out + pos, world->year);
     pos += 4;
     write_u32_le(out + pos, (uint32_t)SIMCORE_MAX_REGIONS);
     pos += 4;

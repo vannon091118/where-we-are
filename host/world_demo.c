@@ -154,6 +154,12 @@ int host_run_world_live_flow(void) {
 int host_run_world_live(void) {
     simcore_world_t *world = host_build_world();
     if (!world) return 1;
+    return host_run_world_live_world(world);
+}
+
+/* Dieselbe Live-Ansicht, aber mit einer Welt, die der Aufrufer schon gestartet
+   hat. Der Einstieg bei Jahr 0 braucht das; die Ansicht bleibt eine. */
+int host_run_world_live_world(simcore_world_t *world) {
 
     SetConfigFlags(FLAG_VSYNC_HINT);
     InitWindow(WORLD_W, WORLD_H, "Where We Are - Native Live World");

@@ -145,11 +145,10 @@ void host_playthrough_cpu_step(simcore_world_t *world) {
     }
     if (++cpu_year_timer >= 360) {
         cpu_year_timer = 0;
-        int64_t day = 0;
+        int32_t jahr = 0;
         simcore_longterm_view_t view = { 0 };
-        if (simcore_get_day(world, &day) == SIMCORE_OK) {
-            simcore_longterm_run(world, (int32_t)(day / 360), 1,
-                                 SIMCORE_LONGTERM_ALL, &view);
+        if (simcore_get_year(world, &jahr) == SIMCORE_OK) {
+            simcore_longterm_run(world, jahr, 1, SIMCORE_LONGTERM_ALL, &view);
         }
     }
 }
