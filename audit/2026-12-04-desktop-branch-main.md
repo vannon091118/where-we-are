@@ -1,6 +1,6 @@
 ## User Aufgabe
 
-Stand: efe3adb
+Stand: 8eec562
 
 Bring den Fix-Branch 03a8920 als vollstaendiges Arbeitspaket auf main: die
 doppelte Doku ist dort schon entfernt, der Beleg-Stempel fuer den gemergten
