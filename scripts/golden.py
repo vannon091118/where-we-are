@@ -150,6 +150,11 @@ def write_register(start_change: str | None, authorization: str | None = None,
     if start_change:
         ident = authorizations.require(ROOT, start_authorization, "start")
         payload["startChange"] = f"{ident} {start_change}"
+    if (previous.get("contentDigest")
+            and previous["contentDigest"] != live["contentDigest"]
+            and not authorization):
+        print("BLOCK: content/ hat sich geaendert; Freigabe (contract) fehlt")
+        return 1
     if previous.get("coreHash") and previous["coreHash"] != live["coreHash"]:
         payload["contractAuthorization"] = authorizations.require(ROOT, authorization, "contract")
     elif previous.get("contractAuthorization"):

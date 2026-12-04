@@ -16,6 +16,7 @@
 #include "longturn.h"
 #include "m6_live.h"
 #include "new_world.h"
+#include "new_world_frames.h"
 #include "playthrough.h"
 #include "map_demo.h"
 #include "save_check.h"
@@ -176,6 +177,9 @@ static int run_window(simcore_world_t *world, bool demo, const char *sequence) {
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : NULL;
     if (mode && strcmp(mode, "--recipes") == 0) return print_recipes();
+    if (mode && strcmp(mode, "--new-world-frames") == 0) {
+        return host_run_new_world_frames_cli(argc > 2 ? argv[2] : NULL);
+    }
     if (is_m4_mode(mode)) return run_m4(mode, argc, argv);
 
     bool demo = mode && strcmp(mode, "--demo") == 0; const char *sequence = NULL;

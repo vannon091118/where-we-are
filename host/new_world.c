@@ -77,15 +77,12 @@ int host_run_new_world(int32_t zieljahr) {
     if (!host_world_config(&cfg)) return 1;
     simcore_world_t *world = host_build_world();
     if (!world) return 1;
-    simcore_longterm_view_t view;
-    memset(&view, 0, sizeof(view));
-    if (simcore_start_world(world, &cfg, 0, &view) != SIMCORE_OK) {
-        fprintf(stderr, "BLOCK: Start bei Jahr 0\n");
+    int32_t year = 0;
+    if (simcore_get_year(world, &year) != SIMCORE_OK || year != 0) {
+        fprintf(stderr, "BLOCK: Welt steht nicht bei Jahr 0\n");
         simcore_destroy(world);
         return 1;
     }
-    int32_t year = 0;
-    simcore_get_year(world, &year);
     printf("NEUE WELT gestartet bei Jahr %d, Zieljahr %d\n", (int)year, (int)zieljahr);
     host_new_world_begin(zieljahr);
     return host_run_world_live_world(world);

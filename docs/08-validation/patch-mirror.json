@@ -459,7 +459,7 @@
     "content/strings.json": "d378b75d069f0003dc5c6a972f39bfdbcff592fabf0a16378ce779e70ac73a04",
     "content/traits.json": "a662691bc2b5d086edc53af5a095e1159fd9ea80505b155126fced1ee269e21b",
     "content/transport.json": "a0a9aa7871154387d91b7ba07d09fe9f564033bc1bc7cbb5a3419eec5f2d59e2",
-    "cpp-core/Makefile": "a932862104cd3e42ec77913ab668e28251bff21cd2f782d0768893013882a02d",
+    "cpp-core/Makefile": "c91af29cd34d86467dd902edb3ec9a7e35b83bc93308e436152db67c9ae81e69",
     "cpp-core/acceptance/abi_asserts.h": "339430324b35d747c380b188245855b5dc07d1ef803002126d72948bcdc3cc7f",
     "cpp-core/acceptance/cli_export.c": "80b6b51340a7cffc0477440cbb40bc11a07e849224016099636ae00920d5b665",
     "cpp-core/acceptance/cli_export.h": "31181f60f3a69b4409a0fc60cab4d609407e305859970cc5afab68d6af3508a1",
@@ -476,7 +476,7 @@
     "cpp-core/acceptance/state_json.h": "347fb30d8917e333b3855ff6419bc8aa525ce6440dec0fccc38d9529bd97e172",
     "cpp-core/acceptance/state_json_rooms.c": "f3f4f26c4c91b3dbc1327157d8d643a2d38d6ea0fff8718497a17fa8a2b3e30b",
     "cpp-core/acceptance/state_json_territory.c": "200d42c67c31284cb0cb4272c96e7bbd8794306b428a2c04e6fb327133d7a625",
-    "host/Makefile": "c4e8e53ef7bb938145d83f75c16d839f421d6b2a3d02282242c7ae2376c63e17",
+    "host/Makefile": "8c249ce081d0e75cb6e3227cd0ed23f560610188824ae396fce4929ca703c2c2",
     "host/camera.c": "583c859d15f26eb0ae10ebc872c89ed4dea0ec3c470284e64f1d138f1e0ff6d6",
     "host/draw_dump.c": "1cf2515e2133bbc9ca910825a135895b41b396e331682bed310ba13df5a1dfb8",
     "host/draw_dump.h": "fb1ffb9c56d707eea364638c323553214ad88c19b1afd97abc076c4f932329b8",
@@ -486,10 +486,10 @@
     "host/live_actions.c": "f1fdac1a073677feda4c70c9ab845ea1d969c8b9cfce61a05b80ab509d9ffce2",
     "host/live_draw.c": "126d93f34f636e2aa1ff3a8e433dae5bdeeba708bf6637cac3dc344354439f52",
     "host/m6_live.c": "a208606e40e76f65e10ec2b5e438e5e9ede54e66f6b97c9f8249ebc37f2572ec",
-    "host/sim_host.c": "eb39e8a5cf001f6354f020ffd84796dd4c1e2303ddd723efa8f8318ea1eb155e",
+    "host/sim_host.c": "4c1376ec999282418b7f7c488199888dd7284e62919bae6d6a793850d20d44bb",
     "host/world_actors.c": "90c5098dbd98f677990b4a5ccf3fd6bf62e80873c4ef30dcc1ad3095e75cf2ee",
     "host/world_projection.c": "c3c8feafa646b7ac17489002258cc108e55d43a5eb4a92cf2dde7e4bf75ac32a",
-    "scripts/golden.py": "e1a6728c730c157e33794fdb56c7629ec6c693e71ada8bfe05739380afe3227f",
+    "scripts/golden.py": "62a102320741392669aca4abea1519b8a66486a37ba924343d3a994d814e5439",
     "scripts/parity.py": "b49764757f86240a58b44c2533454d7dea342a009def386e872b20cc47e432f6",
     "scripts/parity_core.py": "f6ccf79ef1b4c1e53608697e97b79defdb0824e7069c5699714a79041fddfb01",
     "simcore/include/simcore.h": "746146451c4019f93b178226eb4dac2213eeb347e38c38afb8be8a97e4271777",
@@ -565,5 +565,5 @@
     "simcore/src/world_year.c": "bebce3e4ebc962520531a4102b1e96103495fef21692791046f4454b0d24ecc7"
   },
   "hinweis": "Nur aus nativen C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe.",
-  "referenzHash": "91ac0dcdacc9d8e5dad7d098f18824ef44e97a4925bffe97621836582cf06dad"
+  "referenzHash": "297fa67d191eab59a707f947e84ccb8dccf11943a2580a73d6721bc0859f7576"
 }
