@@ -1,81 +1,89 @@
 Belegprotokoll Audit Visible Player-0 World Simulation
-Stand: f4b1972 (Inhalt der Mission: 425d2d0)
+Stand: ddea768 (Inhalt der Mission: 425d2d0)
 
 Umgebung: Arbeitsbaum /workspace/chats/d1befaff2c1b67adf3391e1a auf dem Branch
-freebuff/d1befaff2c1b67adf3391e1a, HEAD f4b19722b6fd3e34a64fe304daec4fa6b1f401ca,
+freebuff/d1befaff2c1b67adf3391e1a, HEAD ddea7686a04ba98000638fdf88c13fcd40caa48c,
 Arbeitsbaum sauber. Jede Zeile unten wurde in dieser Runde wirklich ausgefuehrt;
 die gebundenen Belegzeilen werden bei jeder Abnahme erneut gefahren und muessen
 denselben Exit liefern.
 
 Narrative Belege:
 
-1) A-78 gegengeprueft (Wegwerf-Worktree, damit der Hauptbaum unberuehrt bleibt):
-   `git worktree add --detach /tmp/audit-pruef-<pid> HEAD`, dort
-   `audit/probe-audit.txt` angelegt, dann
-   `python3 -B scripts/patcher/patch_bundle.py --check` => Exit 1, Ausgabe
-   enthaelt `nicht aus Basis+Bundle und nicht erwartet: audit/probe-audit.txt`.
-   Datei geloescht, erneut `--check` => Exit 0 mit `BUNDLE: BUNDLE_PASS`.
-   Worktree mit `git worktree remove --force` entfernt. Damit ist die
-   Freistellung auf Bericht, Belegdatei, Stempel und Verlauf verengt und eine
-   Fremddatei unter audit/ faellt auf.
+1) scripts/key-eintragen.sh, fuenf Szenarien in Wegwerfordnern (--datei), nie
+   gegen die echte .env, nie mit einem echten Schluessel:
+   `printf 'key1,key2\n' | bash scripts/key-eintragen.sh --datei <tmp>/a/.env`
+   => Exit 0, Inhalt `AGENT_KEYS=key1,key2`, Rechte 600.
+   `printf ' k1 ; k2 ; k3 \n' | ... --datei <tmp>/b/.env` => Exit 0, Inhalt
+   `AGENT_KEYS=k1,k2,k3` (Leerzeichen und Semikolon normalisiert).
+   `printf '\n' | ... --datei <tmp>/c/.env` => Exit 1
+   `BLOCK: keine Eingabe; nichts geschrieben`, keine Datei entstanden.
+   `printf 'a$b"c\n' | ... --datei <tmp>/d/.env` => Exit 1
+   `BLOCK: unerwartete Zeichen in der Eingabe; nichts geschrieben`, keine Datei.
+   Bestandsdatei mit `ANDERE=1`, `AGENT_KEYS=alt`, `MODUS=x`: nach dem Lauf
+   `ANDERE=1`, `MODUS=x`, genau eine Zeile `AGENT_KEYS=neu1,neu2`, Rechte 600.
+   Kontrolle gegen Echo: `grep` ueber alle Ausgabedateien findet keinen der
+   eingegebenen Werte - der Schluessel erscheint nirgends.
 
-2) Ausgabekappung: `grep -n "fehler\[:20\]" scripts/patcher/patch_bundle.py`
-   findet nichts mehr (Exit 1 erwartet und beobachtet), stattdessen
-   `def meldungen(...)`: Pfadabweichungen werden vollstaendig gedruckt, nur der
-   Rest wird gekappt und mit einem Hinweis versehen.
+2) Gegenprobe, die einen echten Mangel zeigte: in einem Verzeichnis mit Rechten
+   500 schlaegt das Schreiben fehl (`chmod` und `mv` melden "No such file or
+   directory"), das Skript druckt trotzdem `GESCHRIEBEN: .../ro/.env (1
+   Schluessel, chmod 600, gitignored)` und endet mit Exit 0. Ursache: `set -u -o
+   pipefail` ohne `set -e`, also laeuft es nach einem gescheiterten Schreibzugriff
+   weiter und meldet Erfolg. Als A-80 neu gestellt.
 
-3) Keyless Runner: `AGENT_KEYS=x node .agents_factory/ci/extern.mjs --start
-   --id T-24 --slot 1 --agent probe` => Exit 1 mit
-   `BLOCK Modellschluessel vorhanden: der Modellpfad ist zustaendig; externe
-   Slots nur mit --erzwingen`. `node .agents_factory/ci/extern.mjs --status`
-   => Exit 0 und listet die gebauten Laeufe `builtin-*` mit Board-ID, Slot und
-   Exit. `doctor.mjs` meldet `SCHLUESSEL=0`, also laeuft hier kein Modelljob.
+3) Inhaber-Ausnahme, positive und negative Proben gegen `lade_ausnahmen` mit
+   Wegwerf-Wurzeln (die echte config/audit-ausnahmen.json blieb unberuehrt):
+   - offener Punkt A-53 mit Inhaber und Grund => akzeptiert, keine Fehler.
+   - Punkt, der im Vorgaengerbericht nicht offen ist (A-99) =>
+     `A-99 ist im Vorgaengerbericht nicht offen`.
+   - fremder Absender (`von: Unbekannt`) => `'von' muss VANNON091118 sein`.
+   - zu kurzer Grund => `A-53 braucht einen Grund (mindestens 20 Zeichen)`.
+   - sechs Punkte => `hoechstens 5 Punkte`.
+   Alle vier Fehlerfaelle liefern eine leere Ausnahmeliste, also BLOCK, keine
+   Warnung.
 
-4) Board: `node .agents_factory/ci/board.mjs --pruefen` => Exit 0 mit
-   `BOARD: PASS`; `make board-check` => Exit 0. T-23 bis T-32 stehen auf DONE.
-   Der Gate hat in der Runde das Review zweimal abgewiesen (Claim erst nach
-   DONE der geprueften Tasks) — mechanisch, nicht per Zuruf.
+4) Patcher: die echte .env mit gueltigem Schluessel lag beim ersten Lauf mit im
+   Baum und der Patch-Bauer nahm sie mit (Praefixregel). Nach der Korrektur
+   (Eintraege ohne Schraegstrich gelten exakt, .env zusaetzlich aus der
+   Erwartungsliste) enthaelt keine Patchgruppe einen echten Wert; `grep` findet
+   in config/patches nur die Platzhalter `nvapi-...` aus
+   .agents_factory/.env.example. Kein Schluesselwert ist committet.
 
-5) Doku-Zitate reproduziert: Scratch-Board unter `--root /tmp/rootaudit` mit
-   T-31 in IN_PROGRESS; `board.mjs --root ... --id T-31 --claim --agent probe
-   --slot 3` => Exit 1 `BOARD: BLOCK T-31 ist IN_PROGRESS; Claim nur aus QUEUED,
-   BLOCKED oder CLAIMED ohne Claim`; `--set --status DONE` => Exit 1
-   `BOARD: BLOCK Statuswechsel IN_PROGRESS -> DONE ist nicht erlaubt`. Beide
-   Zeilen stehen byte-gleich in docs/00-governance/agent-orchestrierung.md.
-
-6) Gate-Laeufe dieser Runde: `python3 scripts/preflight.py` => Exit 0
+5) Gate-Laeufe dieser Runde: `python3 scripts/preflight.py` => Exit 0
    (`- Ergebnis: PASS`, Blockaden `keine`); `bash scripts/ci_lokal.sh` => Exit 0
    (`GESAMT: PASS (17/17 Gegenproben)`, `CI_LOKAL: PASS`);
-   `./cpp-core/build/test_simcore` => Exit 0 (`Result: 414 passed, 0 failed`);
-   `python3 -B scripts/verify_werkbank_tty.py` => Exit 0
-   (`WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)`);
-   `python3 -B scripts/patcher/bundle_reste.py --check` => Exit 0
-   (`LISTE: PASS (339 Pfade)`).
-
-Offen und nicht als erledigt gefuehrt: A-53 und A-54 (kein Modellschluessel,
-kein lokaler Modellserver; der keyless Runner ersetzt keinen Modelljob). Aus
-dem Phasenbericht weiter offen: A-76 (seed im Frame-JSON), A-77 (Host
-vergleicht seine Zahlen nicht gegen den Kern), A-74/A-75 (Fortschreibungen von
-A-53/A-54), neu A-79 (widerspruechlicher Satz in docs/08-validation/werkbank-tty.md).
+   `python3 -B scripts/patcher/patch_bundle.py --check` => Exit 0
+   (`BUNDLE: BUNDLE_PASS`); `python3 -B scripts/patcher/bundle_reste.py --check`
+   => Exit 0 (`LISTE: PASS (339 Pfade)`);
+   `python3 -B scripts/patcher/patch_bundle_tests.py` => Exit 0 (31 Tests, OK);
+   `make audit` => Exit 0. Die Modelljobs A-53/A-54 wurden nicht gefahren; sie
+   bleiben offen und stehen als Inhaber-Ausnahme in config/audit-ausnahmen.json.
 
 Gebundene Belegzeilen:
 
-- grep -rn "simcore_get_history" host/history_panel.c => Exit 0
-- grep -n "chronikZeilen" docs/09-planning/bilder/raylib-newworld-frames.json => Exit 0
-- grep -n "Werkbank-TTY" scripts/ci_lokal.sh => Exit 0
-- grep -n "SIMCORE_PREHISTORY_LAST_YEAR" simcore/src/world_history_balance.c => Exit 0
-- grep -n "pty.openpty" scripts/verify_werkbank_tty.py => Exit 0
-- grep -n "_ausserhalb" scripts/patcher/patch_bundle.py => Exit 0
-- grep -n "def meldungen" scripts/patcher/patch_bundle.py => Exit 0
-- grep -n "AUDIT_ORDNER" scripts/patcher/bundle_quellen.py => Exit 0
-- grep -n "UNVERGLEICHEN" docs/00-governance/patch-protocol.md => Exit 0
-- grep -n "simcore_get_history_count" host/history_panel.c => Exit 0
-- grep -n "verify_werkbank_tty" config/evidence-map.json => Exit 0
-- grep -n "agent-orchestrierung" docs/INDEX.md => Exit 0
-- grep -n "simcore_check_start" host/new_world.c => Exit 0
+- grep -n "read -rsp" scripts/key-eintragen.sh => Exit 0
+- grep -n "chmod 600" scripts/key-eintragen.sh => Exit 0
+- grep -n "AGENT_KEYS" scripts/key-eintragen.sh => Exit 0
+- grep -n ".env" .agents_factory/.gitignore => Exit 0
+- grep -n "key-eintragen" .agents_factory/README.txt => Exit 0
+- grep -n "lade_ausnahmen" scripts/audit_abnahme.py => Exit 0
+- grep -n "ist im Vorgaengerbericht nicht offen" scripts/audit_abnahme.py => Exit 0
+- grep -n "VANNON091118" config/audit-ausnahmen.json => Exit 0
+- grep -n "Inhaber-Ausnahme" docs/00-governance/audit-vertrag.md => Exit 0
+- grep -n "audit-ausnahmen.json" AGENTS.md => Exit 0
+- grep -n "agents_factory/.env" scripts/patcher/bundle_quellen.py => Exit 0
+- grep -n "endswith" scripts/patcher/bundle_bauen.py => Exit 0
+- grep -n "ist leer" docs/08-validation/werkbank-tty.md => Exit 0
+- grep -n "SCHLUESSEL" .agents_factory/ci/doctor.mjs => Exit 0
 - grep -n "erzwingen" .agents_factory/ci/extern.mjs => Exit 0
-- grep -n "board.mjs" .agents_factory/ci/extern.mjs => Exit 0
-- git rev-parse --short HEAD => Exit 0
+- grep -n "AGENT_KEYS" .agents_factory/ci/env.mjs => Exit 0
 - git log -1 --oneline => Exit 0
-- grep -n "host_headless" cpp-core/Makefile => Exit 0
-- grep -n "clean" scripts/preflight_build.py => Exit 0
+- git rev-parse --short HEAD => Exit 0
+- git show --stat ddea768 => Exit 0
+- git log --oneline -5 => Exit 0
+- python3 scripts/preflight.py => Exit 0
+- make audit => Exit 0
+- python3 scripts/audit_abnahme.py --self-test => Exit 0
+- python3 scripts/audit_pruefen.py --self-test => Exit 0
+- python3 scripts/preflight_verlauf.py --self-test => Exit 0
+- bash -n scripts/abnahme_merge.sh => Exit 0

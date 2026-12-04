@@ -34,6 +34,7 @@ WHITELIST_ARGV = (
     ("python3", "scripts/audit_pruefen.py", "--self-test"),
     ("python3", "scripts/audit_abnahme.py", "--self-test"),
     ("bash", "-n", "scripts/abnahme_merge.sh"),
+    ("bash", "-n", "scripts/key-eintragen.sh"),
     ("git", "ls-files"),
     ("git", "status"),
     ("git", "status", "--porcelain"),

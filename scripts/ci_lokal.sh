@@ -57,5 +57,8 @@ fi
 schritt "Werkbank-TTY"
 stufe python3 scripts/verify_werkbank_tty.py
 
+schritt "Key-Eingabe"
+stufe python3 scripts/verify_key_eintragen.py
+
 schritt "Ergebnis"
 echo "CI_LOKAL: PASS"

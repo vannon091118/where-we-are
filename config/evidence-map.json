@@ -306,6 +306,14 @@
       "gate": "preflight+ci",
       "owner": "Kernel",
       "grund": "Treibt tools/werkbank-live.mjs ueber eine echte PTY mit den Tasten 1/2/3 und q; belegt den interaktiven Pfad statt des Einmalpfads."
+    },
+    {
+      "script": "scripts/verify_key_eintragen.py",
+      "belege": [],
+      "umgebung": "ohne-host",
+      "gate": "preflight+ci",
+      "owner": "Tooling",
+      "grund": "Faehrt sechs Szenarien gegen scripts/key-eintragen.sh in einem Wegwerfverzeichnis: zwei Schluessel, Trenner-Normalisierung, leere Eingabe, Sonderzeichen, Bestandsdatei und nicht beschreibbares Ziel. Belegt ohne echten Schluessel, dass Erfolg nur bei geschriebener Zeile gemeldet wird."
     }
   ],
   "pflicht": [
