@@ -3,6 +3,36 @@
   "zweck": "Kein Verifier ohne Aufrufer, kein visueller Beleg ohne Quelle. Jeder scripts/verify_*.py steht hier mit Umgebung, Gate, Owner und Beleg; fehlt ein Eintrag, blockt Preflight.",
   "verifiers": [
     {
+      "script": "scripts/patcher/patch_check.py",
+      "belege": [
+        "scripts/patcher/patch_check_tests.py"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "make:patch-check",
+      "owner": "Kernel",
+      "grund": "Prueft Schema, Basis, Hashes, Impact und Validatoren, ohne den Arbeitsbaum zu aendern."
+    },
+    {
+      "script": "scripts/patcher/patch_mirror.py",
+      "belege": [
+        "docs/08-validation/patch-mirror.json"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "make:patch-check-vm",
+      "owner": "Kernel",
+      "grund": "Native Referenz aus echten C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe."
+    },
+    {
+      "script": "scripts/patcher/patch_validators.py",
+      "belege": [
+        "scripts/patcher/patch_validators_tests.py"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "make:patch-check",
+      "owner": "Kernel",
+      "grund": "Sprachpruefungen fuer Patchinhalte: C bleibt ohne nativen Lauf NATIVE_REQUIRED, unbekannte Typen sind UNSUPPORTED."
+    },
+    {
       "script": "scripts/verify_asset_lab_browser.py",
       "belege": [],
       "umgebung": "browser",
@@ -268,34 +298,14 @@
       "grund": "Prueft Asset-Quelle und ihre Browser-/Raylib-Verdrahtung, ohne Lauf."
     },
     {
-      "script": "scripts/patcher/patch_validators.py",
+      "script": "scripts/verify_werkbank_tty.py",
       "belege": [
-        "scripts/patcher/patch_validators_tests.py"
+        "docs/08-validation/werkbank-tty.md"
       ],
       "umgebung": "ohne-host",
-      "gate": "make:patch-check",
+      "gate": "preflight+ci",
       "owner": "Kernel",
-      "grund": "Sprachpruefungen fuer Patchinhalte: C bleibt ohne nativen Lauf NATIVE_REQUIRED, unbekannte Typen sind UNSUPPORTED."
-    },
-    {
-      "script": "scripts/patcher/patch_check.py",
-      "belege": [
-        "scripts/patcher/patch_check_tests.py"
-      ],
-      "umgebung": "ohne-host",
-      "gate": "make:patch-check",
-      "owner": "Kernel",
-      "grund": "Prueft Schema, Basis, Hashes, Impact und Validatoren, ohne den Arbeitsbaum zu aendern."
-    },
-    {
-      "script": "scripts/patcher/patch_mirror.py",
-      "belege": [
-        "docs/08-validation/patch-mirror.json"
-      ],
-      "umgebung": "ohne-host",
-      "gate": "make:patch-check-vm",
-      "owner": "Kernel",
-      "grund": "Native Referenz aus echten C-Laeufen; MIRROR_PASS ist keine C-Build-Freigabe."
+      "grund": "Treibt tools/werkbank-live.mjs ueber eine echte PTY mit den Tasten 1/2/3 und q; belegt den interaktiven Pfad statt des Einmalpfads."
     }
   ],
   "pflicht": [

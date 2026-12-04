@@ -78,6 +78,7 @@ Jede Datei unter `docs/` steht hier, außer den erzeugten Berichten in `artifact
 - [raylib-m4-evidence](08-validation/raylib-m4-evidence.md)
 - [m5-evidence](08-validation/m5-evidence.md)
 - [newworld-messung](08-validation/newworld-messung.md)
+- [werkbank-tty](08-validation/werkbank-tty.md)
 - [t2-planet-wrap](08-validation/t2-planet-wrap.md)
 - [m5-home-position-alternative](08-validation/m5-home-position-alternative.md)
 - [longterm-evidence](08-validation/longterm-evidence.md)

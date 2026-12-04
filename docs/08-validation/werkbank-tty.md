@@ -1,0 +1,70 @@
+# Beleg: Werkbank im echten TTY
+
+**Stand:** 425d2d0 (Inhaltsstand der Werkbank; Commits danach ändern nur diese
+Seite, das Skript und `audit/`)
+
+Die Werkbank ist eine Vollbildkonsole (`tools/werkbank-live.mjs`): sie schaltet
+den alternativen Bildschirm ein, liest Tasten im Raw-Modus und zeichnet bei
+jeder Eingabe neu. Bis hierher war nur der `--once`-Pfad gegen die
+Golden-Ausgabe geprüft; der interaktive Pfad war ungefahren. Diese Seite belegt
+ihn.
+
+## Aufruf
+
+```bash
+python3 scripts/verify_werkbank_tty.py
+```
+
+Das Skript öffnet eine echte Pseudoterminal (`pty.openpty`), startet dort
+`node tools/werkbank-live.mjs` — ohne `--once`, ohne `--zustand`, also mit dem
+echten Laufzeitstand — und schickt die Tasten der Reihe nach. Nach jeder Taste
+wartet es über `select` auf den erwarteten Screen, nicht auf eine Zeit. `q`
+muss den Prozess mit Exit 0 beenden. Fehlt ein Screen, endet der Lauf mit
+`BLOCK` und Exit 1; das Gate (`bash scripts/ci_lokal.sh`, Schritt
+„Werkbank-TTY“) ruft dasselbe Skript auf.
+
+## Lauf vom 04.12.2026
+
+```
+=== Screen nach Start ===
+ WERKBANK  4.12.2026, 17:54:32
+KEIN LAUF
+LAST_RUN=78   Status.0=da Status.1=fehlt COMMIT.OK=leer FREI   DAEMON=aus
+INBOX=0   WORKER=?   LEASES=0   REVIEWS queue=0 blocker=0
+-----------------------------------------------------------
+Kein offener Lauf. Start: node .agents_factory/ci/pipeline.mjs --zyklus "<Aufgabe>"
+=== Screen nach Taste 2 ===
+WARTESCHLANGE  0 Review(s), 0 offene Blocker
+  datei                                                   request      versuche
+  (leer)
+
+OFFENE BLOCKER
+  (keine)
+=== Screen nach Taste 3 ===
+EREIGNISSE  Sperren und Hook-Reviews
+  (keine)
+-----------------------------------------------------------
+q beenden   r neu zeichnen   1 Jobs   2 Warteschlange   3 Ereignisse
+=== Screen nach Taste 1 ===
+ WERKBANK  4.12.2026, 17:54:32
+KEIN LAUF
+LAST_RUN=78   Status.0=da Status.1=fehlt COMMIT.OK=leer FREI   DAEMON=aus
+INBOX=0   WORKER=?   LEASES=0   REVIEWS queue=0 blocker=0
+-----------------------------------------------------------
+Kein offener Lauf. Start: node .agents_factory/ci/pipeline.mjs --zyklus "<Aufgabe>"
+TTY: Exit nach q = 0
+WERKBANK_TTY: PASS (1, 2, 3 gerendert, q beendet mit 0)
+```
+
+Was das belegt und was nicht:
+
+- Belegt ist der interaktive Pfad selbst: Raw-Modus, Redraw je Taste, die
+  Panelwechsel 2 (Warteschlange) und 3 (Ereignisse), die Rückkehr auf 1 und das
+  Beenden mit `q` (Exit 0).
+- Panel 1 zeigt hier `KEIN LAUF`, weil auf dieser Maschine kein Lauf im Archiv
+  liegt (`agent_result/jobs/` ist leer; die Run-Ordner sind lokal und nicht
+  versioniert). Die Jobliste selbst ist über den `--once`-Goldenpfad in
+  `tools/werkbank-test.mjs` abgedeckt, nicht durch diese Seite.
+- Die Tastatur wird über eine PTY eingespeist, nicht über eine Attrappe: der
+  Prozess sieht ein Terminal (`process.stdout.isTTY` wahr), sonst würde er
+  seinen Einmalpfad nehmen und die Tasten gar nicht lesen.

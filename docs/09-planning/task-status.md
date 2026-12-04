@@ -18,6 +18,7 @@ python scripts/verify_roof_lod.py                   # PASS, M5.3-Dach + M6-LOD
 python scripts/verify_roof_negative.py --negative first  # NEGATIV PASS
 python scripts/verify_roof_negative.py --negative eave   # NEGATIV PASS
 python scripts/verify_save_store.py                 # PASS, SaveStore-Beleg
+python scripts/verify_werkbank_tty.py               # PASS, Werkbank über echte PTY: 1/2/3/q, Exit 0
 ```
 
 Der Preflight-Stand hängt an den Render-Belegen; bei parallelen Änderungen an

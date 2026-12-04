@@ -54,5 +54,8 @@ if [ "${1:-alle}" = "visual" ]; then
   stufe python3 -m compileall -q scripts preview
 fi
 
+schritt "Werkbank-TTY"
+stufe python3 scripts/verify_werkbank_tty.py
+
 schritt "Ergebnis"
 echo "CI_LOKAL: PASS"
