@@ -601,7 +601,9 @@ Live-Konsole (headed Terminal)
    node tools/werkbank-live.mjs --once     # ein Bild, kein TTY noetig
    node tools/werkbank-live.mjs --json     # Zustandsmodell fuer weitere Oberflaechen
    node tools/werkbank-live.mjs --run 75   # archivierten Lauf ansehen
-   node tools/werkbank-test.mjs            # Ausgabe gegen tools/werkbank-golden.json
+   node tools/werkbank-test.mjs            # Ausgabe gegen beide Golden-Dateien
+   node tools/werkbank-vorfassung.mjs      # Golden der Vorfassung (a416ffd) neu erzeugen
+   node tools/werkbank-live.mjs --once --zustand <datei> --breite 110 --hoehe 34
 
 Die gerenderte Ausgabe ist ein Testfall: `tools/werkbank-test.mjs` rendert einen
 festen Zustand in allen drei Panels und im leeren Fall und vergleicht Byte fuer

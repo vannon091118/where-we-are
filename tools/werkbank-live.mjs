@@ -2,7 +2,7 @@
 // Werkbank-Konsole: read-only Live-Ansicht, ereignisgesteuert ueber fs.watch. Aufruf: node tools/werkbank-live.mjs [--run <nr>] [--once] [--json]
 // Quelle, Zustand und Darstellung liegen in werkbank-quelle.mjs, werkbank-zustand.mjs
 // und werkbank-darstellung.mjs; hier bleibt nur die Verdrahtung.
-import { watch } from 'node:fs'
+import { readFileSync, watch } from 'node:fs'
 import path from 'node:path'
 import { ARCHIV, BASIS, RES, REVIEWS, RUNS, TRACE, jobVerzeichnis, laufendeLaeufe } from './werkbank-quelle.mjs'
 import { zustand } from './werkbank-zustand.mjs'
@@ -11,6 +11,11 @@ import { zeilenBauen } from './werkbank-darstellung.mjs'
 const argv = process.argv.slice(2)
 const wert = (n) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : null)
 const sollRun = wert('--run')
+// Einspeisbarer Zustand: --zustand <datei> rendert genau dieses JSON statt die
+// Runtime zu lesen. Damit ist der --once-Pfad gegen die Golden-Ausgabe pruefbar.
+const zustandDatei = wert('--zustand')
+const zahl = (n) => (wert(n) ? Number(wert(n)) : undefined)
+const geometrie = { breite: zahl('--breite'), hoehe: zahl('--hoehe') }
 const alsJson = argv.includes('--json')
 const einmal = argv.includes('--once') || alsJson
 const schliessen = (liste) => {
@@ -73,19 +78,21 @@ function anstoss() {
   })
 }
 
+const laden = (nr) => (zustandDatei ? JSON.parse(readFileSync(zustandDatei, 'utf8')) : zustand(nr))
+
 async function neu() {
-  const z = zustand(sollRun)
+  const z = laden(sollRun)
   if (z.run && auswahl >= z.run.jobs.length) auswahl = Math.max(0, z.run.jobs.length - 1)
   bewache(z)
-  process.stdout.write(`\x1b[H${zeilenBauen(z, auswahl, panel)}\x1b[J`)
+  process.stdout.write(`\x1b[H${zeilenBauen(z, auswahl, panel, geometrie)}\x1b[J`)
 }
 
-const start = zustand(sollRun)
+const start = laden(sollRun)
 if (alsJson) {
   process.stdout.write(`${JSON.stringify(start, null, 2)}\n`)
 } else if (einmal || !process.stdout.isTTY) {
   auswahl = Math.max(0, (start.run?.jobs.length ?? 1) - 1)
-  process.stdout.write(`${zeilenBauen(start, auswahl, 1)}\n`)
+  process.stdout.write(`${zeilenBauen(start, auswahl, 1, geometrie)}\n`)
 } else {
   interactive = true
   process.stdout.write('\x1b[?1049h\x1b[?25l')
