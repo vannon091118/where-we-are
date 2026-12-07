@@ -16,6 +16,7 @@ dort gemessen; dieser Verifier behauptet sie nicht.
 """
 from __future__ import annotations
 
+import os
 import re
 import socket
 import subprocess
@@ -73,9 +74,12 @@ def verhalten() -> list[str]:
 
 def server() -> list[str]:
     port = _frei()
+    # Umgebung erben, nicht ersetzen: sonst schreibt der Kindprozess Bytecode,
+    # den die Restliste nicht kennt, und das Gate scheitert an einem Nebeneffekt.
+    umgebung = {**os.environ, "HOST": "127.0.0.1", "PORT": str(port),
+                "PYTHONDONTWRITEBYTECODE": "1"}
     prozess = subprocess.Popen(
-        [sys.executable, "server.py"], cwd=ROOT / "preview",
-        env={"HOST": "127.0.0.1", "PORT": str(port), "PATH": "/usr/bin:/bin:/usr/local/bin"},
+        [sys.executable, "server.py"], cwd=ROOT / "preview", env=umgebung,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
