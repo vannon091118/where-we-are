@@ -155,7 +155,7 @@ Offene Punkte: 6
 | Korrektheit | 9.00 | Preflight faehrt die gebaute Suite mit 419 Tests und 0 Fehlern, 908 Dateien geprueft, Ergebnis PASS; die Panel-Uhr ist mechanisch geprueft und im Browser gegengemessen. `python3 scripts/preflight.py` Exit 0 |
 | Mechanische Erzwingung | 9.50 | Die Restpruefung haengt nicht mehr an lokalen Agentenlaeufen: frischer Clone von GitHub, 0 Dateien unter artifacts/, make gate Exit 0 mit LISTE: PASS (248 Pfade); der erste Clone-Lauf deckte den Bytecode-Nebeneffekt des Verifiers auf, der jetzt behoben ist. `grep -n "Panel-Uhr" scripts/ci_lokal.sh` Exit 0 |
 | Kein Parallelsystem | 9.50 | Eine Quelle, ein Feld, ein Set: `setPanelOpen` fuehrt `openPanels`, `panelPause` ist davon abgeleitet, `syncHoldChips` liest nur `panelPause`; kein zweiter Timer, keine zweite Zeitrechnung, kein Sonderpfad im Spielcode. `grep -n panelPause preview/lib/panel-clock.js` Exit 0 |
-| Belege | 9.00 | Belegprotokoll mit Kommando und Exit je Zeile, Commit-Bodies mit Messwerten, diesem Bericht und dem Bild aus dem Elternlauf; die Browserwerte stehen im PR-Text. `git log --oneline -3` Exit 0 |
+| Belege | 9.00 | Belegprotokoll mit Kommando und Exit je Zeile, Commit-Bodies mit Messwerten, diesem Bericht und dem Bild aus dem Elternlauf; die Browserwerte stehen in den Commit-Bodies und hier — der PR-Text ist in dieser Sitzung nicht aenderbar, weil das GitHub-Werkzeug fehlt. `git log --oneline -3` Exit 0 |
 | Sicherheit und Identitaet | 9.00 | Alle Commits laufen unter der Repo-Identitaet, kein Fremd-Attribut im Body, keine Ausnahmedatei, die Punkte wegschreibt. `git config --get user.email` Exit 0 |
 | Wartbarkeit | 9.00 | `HOLD_CHIPS` ist eine Tabelle, ein weiteres Panel ist ein Eintrag plus zwei Aufrufe; der Verifier liegt neben den anderen scripts/verify_* und ist in `config/evidence-map.json` mit Umgebung, Gate und Owner eingetragen. `grep -n verify_panel_uhr config/evidence-map.json` Exit 0 |
 | Lieferfaehigkeit | 6.50 | Der Code-Anteil ist fertig und im frischen Clone gruen, aber die Abnahme bleibt blockiert: A-97 ist zur Haelfte offen, und A-89 bis A-93 sind fremder beziehungsweise umgebungsgebundener Scope. Es gibt keine Ausnahme, also keine Freigabe. `grep -c audit-ausnahmen config/audit-ausnahmen.json` Exit 2 |
@@ -165,10 +165,12 @@ Offene Punkte: 6
 Gesamt: 8.80 / 10.00
 
 Die Note liegt ueber der Schwelle von 8.00, das Minimum mit 6.50 unter den
-geforderten 7.00, und ein Vorgaengerpunkt ist offen (A-97, zur Haelfte).
+geforderten 7.00, und sechs Vorgaengerpunkte sind offen: A-89 bis A-93 sowie
+A-97, das die Doku liefert, aber ausdruecklich auch A-89 bis A-91 verlangt.
 Damit ist die Abnahme nach `docs/00-governance/audit-vertrag.md` blockiert:
-nicht wegen fehlender Punkte, sondern weil fuenf Auftraege fremder Scope
-sind und der sechste halb offen bleibt. Der Code-Anteil dieser Runde ist
+nicht wegen fehlender Arbeit an diesem PR, sondern weil fuenf Auftraege
+fremder beziehungsweise umgebungsgebundener Scope sind und der sechste
+deshalb nur zur Haelfte offen bleibt. Der Code-Anteil dieser Runde ist
 fertig, im frischen Clone mit Exit 0 belegt und im Browser gemessen.
 
 ## Umsetzungsauftraege
