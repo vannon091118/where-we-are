@@ -3,6 +3,7 @@
    Jeder Slot zeigt, was drin ist: Seed, Tag, Tick und den Kern-Hash. Laden
    heißt: Befehlsstrom an den Kern schicken und den neuen Hash vergleichen. */
 import { SLOT_COUNT, listSlots, writeSlot, removeSlot, toExport, fromExport } from "./save.js";
+import { setPanelOpen } from "./panel-clock.js";
 
 const short = (hash) => (hash ? `${hash.slice(0, 12)}…` : "—");
 
@@ -100,11 +101,13 @@ export function mountSaves({ snapshot, restore, capture, say }) {
     const visible = panel.hidden;
     panel.hidden = !visible;
     open.setAttribute("aria-pressed", String(visible));
+    setPanelOpen("save", visible);
     if (visible) await draw();
   });
   close.addEventListener("click", () => {
     panel.hidden = true;
     open.setAttribute("aria-pressed", "false");
+    setPanelOpen("save", false);
   });
 
   exportButton.addEventListener("click", async () => {

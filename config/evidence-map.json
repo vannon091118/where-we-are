@@ -238,6 +238,16 @@
       "grund": "Dachokklusion M5.3 und die vier aktuellen M6-LOD-Stufen."
     },
     {
+      "script": "scripts/verify_panel_uhr.py",
+      "belege": [
+        "scripts/js_kette/panel_uhr.mjs"
+      ],
+      "umgebung": "ohne-host",
+      "gate": "make:gate",
+      "owner": "Presentation",
+      "grund": "Vier Vollbild-Panels halten die Uhr ueber `panelPause`; Marken, Verdrahtung und die Trennung von `game.paused` werden ohne Browser geprueft, die Tick-Differenz im Browser gemessen."
+    },
+    {
       "script": "scripts/verify_roof_negative.py",
       "belege": [],
       "umgebung": "ohne-host",

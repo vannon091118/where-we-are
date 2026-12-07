@@ -153,6 +153,18 @@ class Generator(Fixture):
         self.assertIn(b".agents_factory/ci/boese.sh", self.hash_liste())
         self.assertEqual(bundle_reste.main(["--root", str(self.root_local), "--check"]), 0)
 
+    def test_maschinenrest_wird_weder_erwartet_noch_gemeldet(self) -> None:
+        for pfad in ("artifacts/agents/runs/lauf-1/exit.json",
+                     ".agents_factory/jobs/job-1/job.json",
+                     ".agents_factory/ci/hooks/pre-commit"):
+            _schreibe(self.root_local / pfad, "{}")
+        erwartet = bundle_reste.soll(self.root_local)
+        for pfad in ("artifacts/agents/runs/lauf-1/exit.json",
+                     ".agents_factory/jobs/job-1/job.json",
+                     ".agents_factory/ci/hooks/pre-commit"):
+            self.assertNotIn(pfad, erwartet)
+        self.assertEqual(bundle_reste.main(["--root", str(self.root_local), "--check"]), 0)
+
     def test_fremder_bytecode_ist_veraltet(self) -> None:
         _schreibe(self.root_local / "scripts/__pycache__/boese.cpython-313.pyc", "x")
         self.assertEqual(bundle_reste.main(["--root", str(self.root_local), "--check"]), 1)

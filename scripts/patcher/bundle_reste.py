@@ -18,6 +18,14 @@ LISTE = "config/bundle-reste.txt"
 # einem Arbeitsplatz mit offenem Vorgang. Sie stehen in keiner Basis, sind
 # nicht versioniert und gehoeren deshalb in keine Erwartungsliste.
 MARKEN = frozenset({"COMMIT.OK", "Status.0", "Status.1", ".env"})
+# Maschinenrest: Verzeichnisse, die nur ein Arbeitsplatz mit offenem Vorgang
+# hat (Agentenlaeufe, Job-Ergebnisse, erzeugte Hooks, Board-Aufgaben). Sie
+# entstehen nie aus Basis+Patch und nie aus dem Gate; eine Erwartungsliste mit
+# ihnen ist in einem frischen Clone unerfuellbar. Sie werden weder erwartet
+# noch als fremde Datei gemeldet.
+MASCHINE = ("artifacts/agents/", ".agents_factory/agent_result/",
+            ".agents_factory/jobs/", ".agents_factory/board/tasks/",
+            ".agents_factory/ci/hooks/")
 
 
 def marke(rel: str) -> bool:
@@ -29,7 +37,8 @@ def aus(pfade: set[str]) -> set[str]:
     """Filtert relative Pfade auf die Generatorordner und Bytecode."""
     reste = {pfad for pfad in pfade if pfad == ".git" or pfad.endswith(".pyc")
              or any(pfad.startswith(gruppe + "/") for gruppe in GRUPPEN)}
-    return {pfad for pfad in reste if not marke(pfad)}
+    return {pfad for pfad in reste
+            if not marke(pfad) and not pfad.startswith(MASCHINE)}
 
 
 def _baum(root: Path) -> set[str]:

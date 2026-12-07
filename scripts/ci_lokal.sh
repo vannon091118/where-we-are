@@ -26,6 +26,9 @@ stufe python3 scripts/parity.py --check
 schritt "Goldwerte"
 stufe python3 scripts/golden.py --check
 
+schritt "Panel-Uhr"
+stufe python3 scripts/verify_panel_uhr.py
+
 schritt "Patch-Vertrag"
 stufe python3 scripts/patcher/patch_tests.py
 for suite in patch_check_tests patch_validators_tests patch_mirror_tests patch_impact_tests patch_bundle_tests; do

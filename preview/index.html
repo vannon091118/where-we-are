@@ -138,6 +138,12 @@
   .panelHead h2 { margin:0; font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
     letter-spacing:.14em; text-transform:uppercase; }
   .panelHead button { border:none; background:none; color:var(--muted); font-size:16px; padding:2px 6px; }
+  /* Zeitstillstand im Panel: nur eine Marke am vorhandenen Pausenzustand,
+     keine zweite Uhr und keine eigene Zeitrechnung. */
+  .holdChip { margin-left:auto; font:600 10px/1.2 ui-monospace, monospace; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--warn); border:1px solid var(--warn); border-radius:6px;
+    padding:3px 7px; white-space:nowrap; }
+  .holdChip[hidden] { display:none; }
   .search { display:flex; flex-direction:column; gap:4px; }
   .search span { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
   .search input { font:inherit; font-size:13px; color:var(--ink); background:#161510;
@@ -285,6 +291,7 @@
     <section class="age" id="agePanel" hidden aria-label="Weltalter">
       <div class="panelHead">
         <h2>Weltalter · Jahresspur</h2>
+        <span class="holdChip" id="ageHold" role="status" hidden>❚❚ Zeit steht</span>
         <button id="ageClose" aria-label="Weltalter schließen">×</button>
       </div>
       <p class="ageIntro" id="ageIntro">Die Vorgeschichte ist gespielt. Der Weltalter-Lauf setzt dahinter an und rechnet Jahre aus Seed und Weltzustand — dieselbe Zahl für denselben Plan.</p>
@@ -316,6 +323,7 @@
     <section class="panel" id="dayPanel" hidden aria-label="Tagebuch">
       <div class="panelHead">
         <h2>Tagebuch · Tag für Tag</h2>
+        <span class="holdChip" id="dayHold" role="status" hidden>❚❚ Zeit steht</span>
         <button id="dayClose" aria-label="Tagebuch schließen">×</button>
       </div>
       <p class="saveIntro">Jeder Eintrag ist die Differenz zweier Kern-Snapshots am Tageswechsel. Der Kern rechnet, die Seite liest.</p>
@@ -327,6 +335,7 @@
     <section class="panel" id="savePanel" hidden aria-label="Spielstände">
       <div class="panelHead">
         <h2>Spielstände · drei Slots</h2>
+        <span class="holdChip" id="saveHold" role="status" hidden>❚❚ Zeit steht</span>
         <button id="saveClose" aria-label="Spielstände schließen">×</button>
       </div>
       <p class="saveIntro">Der Stand ist der Befehlsstrom. Laden lässt den Kern neu rechnen und vergleicht den Hash.</p>
@@ -343,6 +352,7 @@
     <section class="panel" id="workPanel" hidden aria-label="Arbeit">
       <div class="panelHead">
         <h2>Arbeit</h2>
+        <span class="holdChip" id="workHold" role="status" hidden>❚❚ Zeit steht</span>
         <button id="workClose" aria-label="Arbeit schließen">×</button>
       </div>
       <label class="search" for="workSearch">
