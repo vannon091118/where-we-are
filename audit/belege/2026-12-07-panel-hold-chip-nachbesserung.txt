@@ -1,0 +1,12 @@
+- python3 scripts/patcher/bundle_reste.py --check => Exit 0
+- python3 scripts/verify_panel_uhr.py => Exit 0
+- python3 scripts/patcher/patch_bundle_tests.py => Exit 0
+- python3 scripts/preflight.py => Exit 0
+- grep -n "Die Uhr steht" docs/02-gameplay/start-slice.md => Exit 0
+- grep -n "panelPause" preview/lib/panel-clock.js => Exit 0
+- grep -n "HOLD_CHIPS" preview/lib/panel-clock.js => Exit 0
+- ls config/audit-ausnahmen.json => Exit 2
+- git log --oneline -3 => Exit 0
+- git log -3 --format=%ae => Exit 0
+- git status --short => Exit 0
+- python3 scripts/audit_pruefen.py --pruefen audit/2026-12-07-panel-hold-chip-nachbesserung.md => Exit 0
