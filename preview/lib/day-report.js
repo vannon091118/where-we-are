@@ -3,6 +3,7 @@
    dem Kern oder die Differenz zweier Kern-Antworten. Es wird nichts simuliert
    und kein Befehl geschickt: der Bericht ist reine Lesart. */
 import { game, el } from "./state.js";
+import { setPanelOpen } from "./panel-clock.js";
 
 const size = (milli) => (Number(milli || 0) / 1000).toLocaleString("de-DE", {
   minimumFractionDigits: 1, maximumFractionDigits: 1,
@@ -204,6 +205,7 @@ export function mountDayReport() {
   const toggle = (open) => {
     panel.hidden = !open;
     knob.setAttribute("aria-pressed", String(open));
+    setPanelOpen("day", open);
     if (open) {
       delete knob.dataset.fresh;
       const log = el("dayLog");

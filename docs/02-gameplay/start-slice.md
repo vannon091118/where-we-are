@@ -51,6 +51,14 @@ Die Seite zeigt in der Lage „Wissen Abbau: 3,6 von 8,0 bis Verzimmter Schacht"
 
 Wissen ist Fähigkeit geworden, aber nicht automatisch: **Können** wächst nur durch Arbeit an einem Ort (ein Punkt je 24 Zyklen, bis 100), die Fähigkeit ist `Können + Pool/25` (Können additiv, Pool in pool/25-Ordnung), und nur ein **erkanntes** Verfahren zieht daraus Nutzen (`Ertrag × (100 + Fähigkeit) / 100`). Rezepte ohne erkannte Voraussetzung sind gesperrt (`-29`) — Werkzeug und Material bleiben zusätzlich Pflicht.
 
+## Die Uhr steht, solange eine Fläche offen ist
+
+Ein Vollbild-Panel (Weltalter, Tagebuch, Spielstände, Arbeit) hält die Uhr an, damit niemand beim Lesen Zeit verliert. Der Zustand heißt `game.panelPause` und gehört der Ansicht: `setPanelOpen(name, open)` in `preview/lib/panel-clock.js` führt die offenen Flächen in einem Set, und `panelPause` ist wahr, solange das Set nicht leer ist. Der Kern rechnet deshalb nicht weiter, weil der Tick-Pfad in `preview/game.js` bei `panelPause` aussteigt; es gibt keine zweite Zeitrechnung und keinen zweiten Timer.
+
+Die Handpause bleibt getrennt: `game.paused` gehört dem Spieler, `panelPause` der Ansicht. Ein Panel setzt oder löscht `paused` nie, und nach dem Schließen läuft die Zeit nur weiter, wenn sie vorher lief. Angezeigt wird der Stillstand durch die Marke `❚❚ Zeit steht` im Kopf des Panels, die an genau diesem Zustand hängt (`HOLD_CHIPS` in `preview/lib/panel-clock.js`) und nichts behauptet, was nicht schon gilt.
+
+`scripts/verify_panel_uhr.py` prüft die Verdrahtung mechanisch: jede Fläche trägt ihre Marke, jede Fläche meldet sich bei `setPanelOpen`, und `game.paused` übersteht das Öffnen und Schließen. Die Tick-Differenz im laufenden Spiel wird im Browser gemessen, nicht im Verifier behauptet.
+
 ## Kein Spielende — außer alle Bewohner sterben
 
 Es gibt keinen Sieg und keinen Zieltag; der Tag zählt offen weiter. Ein leerer Vorrat, Hunger, Schwäche, einzelne Tote und Stagnation ändern den Status nicht: Sie ändern die Lage, die Zahlen und das Bild. Eroberung der Heimat ist Besatzung, kein Ende (siehe `security-and-conflict.md`). Das einzige Spielende ist eine Siedlung ohne Bewohner: Dann meldet der Kern `game_over = 1`.

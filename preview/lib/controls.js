@@ -2,10 +2,12 @@
    Die Uhr und der Kern bleiben in game.js; hier hängen nur die Griffe. */
 import { game, el } from "./state.js";
 import { setBuildVisible } from "./build-ui.js";
+import { setPanelOpen } from "./panel-clock.js";
 
 export function setWorkOpen(open) {
   el("workPanel").hidden = !open;
   el("work").setAttribute("aria-pressed", String(open));
+  setPanelOpen("work", open);
 }
 
 /* Suche filtert die Tasten, ohne den Zustand zu ändern. */

@@ -323,6 +323,7 @@
     <section class="panel" id="dayPanel" hidden aria-label="Tagebuch">
       <div class="panelHead">
         <h2>Tagebuch · Tag für Tag</h2>
+        <span class="holdChip" id="dayHold" role="status" hidden>❚❚ Zeit steht</span>
         <button id="dayClose" aria-label="Tagebuch schließen">×</button>
       </div>
       <p class="saveIntro">Jeder Eintrag ist die Differenz zweier Kern-Snapshots am Tageswechsel. Der Kern rechnet, die Seite liest.</p>
@@ -334,6 +335,7 @@
     <section class="panel" id="savePanel" hidden aria-label="Spielstände">
       <div class="panelHead">
         <h2>Spielstände · drei Slots</h2>
+        <span class="holdChip" id="saveHold" role="status" hidden>❚❚ Zeit steht</span>
         <button id="saveClose" aria-label="Spielstände schließen">×</button>
       </div>
       <p class="saveIntro">Der Stand ist der Befehlsstrom. Laden lässt den Kern neu rechnen und vergleicht den Hash.</p>
@@ -350,6 +352,7 @@
     <section class="panel" id="workPanel" hidden aria-label="Arbeit">
       <div class="panelHead">
         <h2>Arbeit</h2>
+        <span class="holdChip" id="workHold" role="status" hidden>❚❚ Zeit steht</span>
         <button id="workClose" aria-label="Arbeit schließen">×</button>
       </div>
       <label class="search" for="workSearch">

@@ -4,14 +4,18 @@
 import { game, el } from "./state.js";
 
 const openPanels = new Set();
-const HOLD_CHIPS = ["ageHold"];
+/* Marke im Panel-Kopf -> Name des Panels. Die Tabelle ist die einzige Stelle,
+   die Marken kennt; `setPanelOpen` schaltet sie mit. Eine Marke steht nur,
+   wenn genau ihr Panel offen ist und die Uhr deshalb steht. */
+const HOLD_CHIPS = { ageHold: "age", dayHold: "day", saveHold: "save", workHold: "work" };
 
 /* Die Marke in den Panel-Köpfen hängt am selben Zustand wie der Pausenknopf:
-   sie behauptet nichts, sie zeigt nur, was `panelPause` ohnehin schon sagt. */
+   sie behauptet nichts, sie zeigt nur, was `panelPause` und die offenen Panels
+   ohnehin schon sagen. */
 function syncHoldChips() {
-  for (const id of HOLD_CHIPS) {
+  for (const [id, panel] of Object.entries(HOLD_CHIPS)) {
     const chip = el(id);
-    if (chip) chip.hidden = !game.panelPause;
+    if (chip) chip.hidden = !(game.panelPause && openPanels.has(panel));
   }
 }
 
