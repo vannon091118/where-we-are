@@ -1,6 +1,7 @@
 - python3 scripts/preflight.py => Exit 0
 - grep -n setPanelOpen preview/lib/day-report.js preview/lib/save-ui.js preview/lib/controls.js => Exit 0
 - grep -n HOLD_CHIPS preview/lib/panel-clock.js => Exit 0
+- grep -n MASCHINE scripts/patcher/bundle_reste.py => Exit 0
 - grep -n "Die Uhr steht" docs/02-gameplay/start-slice.md => Exit 0
 - grep -n "Panel-Uhr" scripts/ci_lokal.sh => Exit 0
 - grep -n panelPause preview/lib/panel-clock.js => Exit 0
