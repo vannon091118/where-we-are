@@ -4,13 +4,25 @@
 import { game, el } from "./state.js";
 
 const openPanels = new Set();
+const HOLD_CHIPS = ["ageHold"];
+
+/* Die Marke in den Panel-Köpfen hängt am selben Zustand wie der Pausenknopf:
+   sie behauptet nichts, sie zeigt nur, was `panelPause` ohnehin schon sagt. */
+function syncHoldChips() {
+  for (const id of HOLD_CHIPS) {
+    const chip = el(id);
+    if (chip) chip.hidden = !game.panelPause;
+  }
+}
 
 export function syncClockButton() {
   const button = el("pause");
-  if (!button) return;
   const paused = game.paused || game.panelPause;
-  button.textContent = paused ? "▶" : "❚❚";
-  button.setAttribute("aria-label", paused ? "Zeit weiterlaufen lassen" : "Zeit anhalten");
+  if (button) {
+    button.textContent = paused ? "▶" : "❚❚";
+    button.setAttribute("aria-label", paused ? "Zeit weiterlaufen lassen" : "Zeit anhalten");
+  }
+  syncHoldChips();
 }
 
 export function setPanelOpen(name, open) {
