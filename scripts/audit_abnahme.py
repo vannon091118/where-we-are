@@ -205,11 +205,10 @@ def abnahme(wurzel: Path, stufe: str) -> int:
     schwelle = PR_SCHWELLE if stufe == "pr" else MERGE_SCHWELLE
     offen_rest = offen - len(ausnahmen)
     frei = gesamt >= schwelle[0] and minimum >= schwelle[1] and offen_rest == 0
-    zusatz = ""
-    if ausnahmen:
-        zusatz = f" (Ausnahme: {', '.join(sorted(ausnahmen))})"
+    zusatz = f" (Ausnahme: {', '.join(sorted(ausnahmen))})" if ausnahmen else ""
+    namen = f" [{', '.join(sorted(offene_ids(teile, wurzel)))}]" if offen else ""
     print(f"{pfad.name}: Gesamt {gesamt:.2f}, Minimum {minimum:.2f}, "
-          f"offene Vorgaengerpunkte {offen}{zusatz}; {stufe.upper()} {'frei' if frei else 'blockiert'}")
+          f"offene Vorgaengerpunkte {offen}{namen}{zusatz}; {stufe.upper()} {'frei' if frei else 'blockiert'}")
     return 0 if frei else 1
 
 
